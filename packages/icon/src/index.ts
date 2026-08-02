@@ -9,7 +9,6 @@ export * from "./components/external-link-filled-icon";
 export * from "./components/folder-icon";
 export * from "./components/folder-filled-icon";
 export * from "./components/grip-horizontal-icon";
-export * from "./components/logo-apple";
 export * from "./components/logo-discord";
 export * from "./components/logo-google";
 export * from "./components/logo-linkedin";

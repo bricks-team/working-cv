@@ -14,7 +14,7 @@ Better Auth.
 
 ## Contract
 
-- Supported providers are Google, Apple, Discord, Twitter, and LinkedIn. A provider is enabled only
+- Supported providers are Google, Discord, Twitter, and LinkedIn. A provider is enabled only
   when its complete credential group is present.
 - Google requests only the `openid`, `email`, and `profile` scopes.
 - Better Auth is served under `/api/auth/*` by the standalone API Worker. `BETTER_AUTH_URL` is the
@@ -24,10 +24,12 @@ Better Auth.
   `https://api.working.cv/api/auth/callback/google`.
 - Social sign-in supplies an absolute post-authentication callback derived from the web origin. The
   production application callback is `https://www.working.cv/dashboard`.
+- The API Worker redirects `/dashboard` to the primary configured web origin so authentication
+  fallbacks cannot strand the browser on the API host.
 - Browser auth requests include credentials and are accepted only from configured `WEB_ORIGINS`.
 - Protected routes and GraphQL resolvers obtain the session from Better Auth rather than trusting
   client assertions.
-- Account linking is enabled for the five configured providers.
+- Account linking is enabled for the four configured providers.
 
 ## Done
 

@@ -11,7 +11,6 @@
   "login_terms": "By continuing, you agree to the {#terms_link}Terms of Service{/terms_link} and {#privacy_link}Privacy Policy{/privacy_link}.",
   "auth_continue_with_google": "Continue with Google",
   "auth_continue_with_discord": "Continue with Discord",
-  "auth_continue_with_apple": "Continue with Apple",
   "auth_continue_with_linkedin": "Continue with LinkedIn",
   "auth_continue_with_x": "Continue with X",
   "auth_error": "Couldn't connect. Please try again.",
