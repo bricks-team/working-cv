@@ -22,7 +22,11 @@ This workspace is `@working-cv/web`, a Vite CSR application using TanStack Route
 
 ## Verification
 
-Keep tests compact and risk-based. Prioritize unit tests for authentication decisions, proxy headers and cookies, environment parsing, URL safety, and Relay serialization. Avoid tests that only restate route delegation, test-runner discovery, basic rendering, unreachable internal states, or framework behavior.
+Keep tests compact and risk-based. Prioritize unit tests for route authentication decisions,
+credentialed direct-API requests and CORS/session boundaries, API URL resolution, absolute
+post-authentication callbacks, URL safety, and Relay serialization. Avoid tests that only restate
+route delegation, test-runner discovery, basic rendering, unreachable internal states, or
+framework behavior.
 
 Run from the repository root:
 

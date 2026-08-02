@@ -18,7 +18,9 @@ Better Auth.
   when its complete credential group is present.
 - Google requests only the `openid`, `email`, and `profile` scopes.
 - Better Auth is served under `/api/auth/*` by the standalone API Worker. `BETTER_AUTH_URL` is the
-  API's public origin, so the production Google provider callback is
+  API's public origin. Local standalone development therefore uses
+  `BETTER_AUTH_URL=http://127.0.0.1:8787`, matching the server `dev` port and the browser client's
+  default API origin. The production Google provider callback is
   `https://api.working.cv/api/auth/callback/google`.
 - Social sign-in supplies an absolute post-authentication callback derived from the web origin. The
   production application callback is `https://www.working.cv/dashboard`.

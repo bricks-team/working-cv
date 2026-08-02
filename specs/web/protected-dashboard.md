@@ -23,8 +23,9 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
 - A new document receives a generated browser key, an encrypted empty document, IndexedDB key
   storage, and automatic account-recovery setup when the API has a recovery KEK.
 - An existing document loads its key from IndexedDB. If that key is absent and account recovery is
-  enabled, the dashboard requests the wrapped key from the API, stores it in IndexedDB, and decrypts
-  the document in the browser.
+  enabled, `recoverAccountKey` unwraps the key on the API and returns the base64 document key to the
+  authenticated browser. The browser imports that returned key, stores the resulting `CryptoKey` in
+  IndexedDB, and decrypts the document locally.
 - Desktop renders a stable 240px side navigation, optionally collapsed to 56px, beside an independently scrolling content region.
 - The dashboard top header is mobile-only; desktop must not duplicate navigation or consume vertical space with a second header.
 - Navigation icons use filled variants, remain optically centered, and expose the active route with `aria-current="page"`.
@@ -42,8 +43,8 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
   ordering.
 - Errors surface in the route or dialog without losing unrelated edits.
 - Desktop navigation and content appear at stable final geometry.
-- Route and encryption loading render the dashboard skeleton while session, GraphQL data, or key
-  recovery are pending.
+- The encrypted editor renders the dashboard skeleton while it initializes a new document, loads a
+  key from IndexedDB, or performs account-key recovery.
 
 ## Verification
 
@@ -52,4 +53,5 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
 - Perform dashboard manual QA for create, edit, delete, and reorder flows.
 - Verify keyboard open, cancel, save, Escape, and trigger-focus restoration for every editor dialog.
 - Verify mobile and desktop navigation at the breakpoint, including the absence of a desktop top header.
-- Under a slow-network browser run, verify the loading shell appears before data resolves and the skeleton-to-dashboard transition keeps cumulative layout shift at or below 0.1.
+- Delay document initialization or account-key recovery and verify that the dashboard skeleton
+  remains visible until the encrypted document is unlocked.

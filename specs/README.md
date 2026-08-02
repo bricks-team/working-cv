@@ -16,7 +16,8 @@ Research is not a product contract. When an external reference changes, review i
 
 - `process/`: how specs are written and maintained.
 - `web/`: Vite/TanStack Router routes, screens, localization, and client interactions.
-- `server/`: API, auth, database, middleware, Relay, and deployment contracts.
+- `server/`: API, authentication, CORS and sessions, database, recovery, Relay, and deployment
+  contracts.
 - `server/encrypted-user-data.md`: private CV encryption, recovery, and public publication
   boundaries.
 - `packages/`: shared workspace packages consumed by apps.
