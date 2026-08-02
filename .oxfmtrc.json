@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "**/.next/**",
+    "**/.nx/**",
+    "**/dist/**",
+    "**/.open-next/**",
+    "**/drizzle/**",
+    "**/__generated__/**",
+    "**/next-env.d.ts",
+    "**/routeTree.gen.ts",
+    "**/schema.graphql",
+    ".yarn/**",
+    "yarn.lock",
+    "**/*.tsbuildinfo"
+  ]
+}

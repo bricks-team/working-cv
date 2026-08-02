@@ -1,0 +1,42 @@
+{
+  "name": "@working-cv/root",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "docs/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "lerna run dev --parallel --stream",
+    "build": "lerna run build",
+    "lint": "oxlint --deny-warnings . && oxfmt --check .",
+    "lint:fix": "oxlint --fix --deny-warnings . && oxfmt .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "schema:check": "yarn workspace @working-cv/server schema && yarn workspace @working-cv/server schema:check",
+    "quality:no-excuse": "node scripts/check-no-excuse.mjs",
+    "quality:research": "node scripts/check-research.mjs",
+    "quality:boundaries": "node --test scripts/check-workspace-boundaries.test.mjs && node scripts/check-workspace-boundaries.mjs",
+    "verify": "yarn lint && yarn workspace @working-cv/web relay:check && yarn schema:check && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn typecheck",
+    "typecheck": "lerna run typecheck",
+    "test": "node --test scripts/*.test.mjs && lerna run test",
+    "test:e2e": "playwright test --config apps/web/playwright.config.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.29.8",
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@playwright/test": "^1.62.1",
+    "husky": "^9.1.7",
+    "lerna": "^10.0.0",
+    "oxfmt": "^0.61.0",
+    "oxlint": "^1.76.0"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "packageManager": "yarn@4.17.1"
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "jsx-a11y",
+    "nextjs",
+    "vitest",
+    "node",
+    "promise"
+  ],
+  "categories": {
+    "correctness": "deny",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "ignorePatterns": [
+    "**/.next/**",
+    "**/.nx/**",
+    "**/dist/**",
+    "**/.open-next/**",
+    "**/drizzle/**",
+    "**/__generated__/**",
+    "**/next-env.d.ts",
+    "**/routeTree.gen.ts",
+    "**/schema.graphql",
+    ".yarn/**",
+    "**/*.tsbuildinfo"
+  ],
+  "settings": {
+    "next": {
+      "rootDir": ["apps/web"]
+    }
+  },
+  "rules": {
+    "import/no-unassigned-import": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "oxc/no-map-spread": "off",
+    "promise/always-return": "off",
+    "react/no-object-type-as-default-prop": "off",
+    "react/no-unstable-nested-components": "off",
+    "react/react-in-jsx-scope": "off",
+    "unicorn/no-useless-fallback-in-spread": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
+      "rules": {
+        "eslint/no-shadow": "off",
+        "eslint/no-underscore-dangle": "off",
+        "jsx-a11y/anchor-has-content": "off",
+        "jsx-a11y/control-has-associated-label": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "nextjs/no-html-link-for-pages": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-sort": "off",
+        "unicorn/prefer-set-has": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/require-mock-type-parameters": "off"
+      }
+    },
+    {
+      "files": ["docs/storybook/.storybook/**/*.ts"],
+      "rules": {
+        "eslint/no-shadow": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/app/**/*.ts", "apps/web/src/app/**/*.tsx"],
+      "rules": {
+        "eslint/no-underscore-dangle": "off"
+      }
+    }
+  ]
+}

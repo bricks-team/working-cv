@@ -1,0 +1,66 @@
+type AccountRecovery {
+  enabled: Boolean
+}
+
+type Cv implements Node {
+  accountRecovery: AccountRecovery!
+  canonicalUsername: String
+  encryptedDocument: EncryptedDocument
+  id: ID!
+  publicSnapshot: PublicCv
+  redirected: Boolean!
+}
+
+type EncryptedDocument {
+  algorithm: String!
+  ciphertext: String!
+  nonce: String!
+  schemaVersion: Int!
+  version: Int!
+}
+
+input EncryptedDocumentInput {
+  algorithm: String!
+  ciphertext: String!
+  nonce: String!
+  schemaVersion: Int!
+  version: Int!
+}
+
+type Mutation {
+  changeUsername(input: UsernameInput!): Username
+  enableAccountRecovery(documentKey: String!): Cv
+  publishCv(input: PublicCvInput!): Cv
+  recoverAccountKey: String
+  saveEncryptedDocument(input: EncryptedDocumentInput!): Cv
+  unpublishCv: Cv
+}
+
+interface Node {
+  id: ID!
+}
+
+type PublicCv {
+  payload: String
+  version: Int
+}
+
+input PublicCvInput {
+  payload: String!
+  version: Int!
+}
+
+type Query {
+  cvByUsername(username: String!): Cv
+  node(id: ID!): Node
+  nodes(ids: [ID!]!): [Node]!
+  viewer: Cv
+}
+
+type Username {
+  username: String
+}
+
+input UsernameInput {
+  username: String!
+}

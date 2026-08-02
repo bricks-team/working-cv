@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "main": "src/index.ts",
+  "name": "working-cv-server",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true,
+    },
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "working-cv-db",
+      "database_id": "49710ce5-925a-4782-8847-c14e8f1eb28c",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  "keep_vars": true,
+}

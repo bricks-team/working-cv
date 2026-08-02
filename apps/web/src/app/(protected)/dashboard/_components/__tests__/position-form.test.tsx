@@ -1,0 +1,60 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import { PositionForm } from "../position-form";
+
+vi.mock("~/hooks/use-company-search", () => ({
+  useCompanySearch: () => ({ companies: [], isSearching: false }),
+}));
+
+vi.mock("~/lib/i18n", () => ({
+  useTranslations: () => (key: string) => key,
+}));
+
+const initial = {
+  id: "position-1",
+  company: "Analytical Engines",
+  role: "Programmer",
+  startDate: "2026-06",
+  endDate: "2026-08",
+  location: null,
+  summary: null,
+  highlights: [],
+};
+
+it("gives month triggers distinct names containing their value", () => {
+  render(<PositionForm initial={initial} onSave={vi.fn()} />);
+
+  expect(screen.getByRole("button", { name: "startDate 2026-06" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "endDate 2026-08" })).toBeInTheDocument();
+});
+
+it("submits a selected month in yyyy-MM form", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<PositionForm initial={initial} mode="edit" onSave={onSave} />);
+
+  await user.click(screen.getByRole("button", { name: "startDate 2026-06" }));
+  await user.click(screen.getByRole("option", { name: /7월 2026/i }));
+  await user.click(screen.getByRole("button", { name: "updatePosition" }));
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startDate: "2026-07" }));
+});
+
+it("associates required errors and submits the edited field payload", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<PositionForm onSave={onSave} />);
+
+  const company = screen.getByRole("textbox", { name: "company" });
+  await user.click(screen.getByRole("button", { name: "addPosition" }));
+  expect(company).toHaveAccessibleDescription("companyRequired");
+
+  await user.type(company, "Babbage Labs");
+  await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
+  await user.click(screen.getByRole("button", { name: "addPosition" }));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ company: "Babbage Labs", role: "Engineer" }),
+  );
+});

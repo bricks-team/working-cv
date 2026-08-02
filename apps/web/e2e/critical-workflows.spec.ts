@@ -1,0 +1,228 @@
+import { expect, test } from "@playwright/test";
+
+const LOGIN_URL_PATTERN = /\/login$/;
+const DASHBOARD_URL_PATTERN = /\/dashboard$/;
+const MAX_CLS = 0.1;
+async function unlockDashboard(page: import("@playwright/test").Page) {
+  const profileButton = page.getByRole("button", { name: "Profile" }).first();
+  if (await profileButton.isVisible().catch(() => false)) return;
+  await expect(profileButton).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+async function installLayoutShiftObserver(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    let cumulativeLayoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
+        if (!shift.hadRecentInput) {
+          cumulativeLayoutShift += shift.value;
+        }
+      }
+    }).observe({ buffered: true, type: "layout-shift" });
+    Object.defineProperty(window, "workingCvCls", {
+      get: () => cumulativeLayoutShift,
+    });
+  });
+}
+
+async function readLayoutShift(page: import("@playwright/test").Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(250);
+  return page.evaluate(() => (window as Window & { workingCvCls?: number }).workingCvCls ?? 0);
+}
+
+async function expectCenteredHeading(page: import("@playwright/test").Page) {
+  const heading = page.getByRole("heading").first();
+  const headingBox = await heading.boundingBox();
+  const viewport = page.viewportSize();
+  const mainBox = await page.locator("main").boundingBox();
+  const layoutCenter = (mainBox?.x ?? 0) + (mainBox?.width ?? 0) / 2;
+  expect(headingBox).not.toBeNull();
+  expect(mainBox).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(
+    Math.abs((headingBox?.x ?? 0) + (headingBox?.width ?? 0) / 2 - layoutCenter),
+  ).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    viewport?.width ?? 0,
+  );
+}
+
+test("keeps public font delivery within the layout-shift budget", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await installLayoutShiftObserver(page);
+
+  await page.goto("/");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expectCenteredHeading(page);
+  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectCenteredHeading(page);
+  await page.reload();
+  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+
+  await page.route("https://cdn.jsdelivr.net/**", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("heading")).toBeVisible();
+  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+
+  await context.close();
+});
+
+test("redirects unauthenticated users to login", async ({ browser }) => {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+
+  await page.goto("/dashboard");
+
+  await expect(page).toHaveURL(LOGIN_URL_PATTERN);
+  await context.close();
+});
+
+test("initializes an encrypted document and manages a project", async ({ page }) => {
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  await page.route("**/api/graphql", async (route) => {
+    if ((route.request().postData() ?? "").includes("saveProfile")) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    await route.continue();
+  });
+
+  await page.getByLabel("Display name").fill("E2E Engineer");
+  await page.getByLabel("Headline").fill("Harness Specialist");
+  await page.getByLabel("Bio").fill("Builds reliable delivery systems.");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Profile saved.")).toBeVisible();
+
+  await page.evaluate(() => {
+    const transitionProperties: string[] = [];
+    document.addEventListener("transitionrun", (event) => {
+      if ((event.target as HTMLElement).getAttribute("role") === "dialog") {
+        transitionProperties.push(event.propertyName);
+      }
+    });
+    Object.defineProperty(window, "workingCvDialogTransitions", {
+      configurable: true,
+      get: () => transitionProperties,
+    });
+  });
+  await page.getByRole("button", { name: "Add link" }).click();
+  const linkDialog = page.getByRole("dialog", { name: "Add link" });
+  await expect(linkDialog).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { workingCvDialogTransitions?: string[] }).workingCvDialogTransitions
+            ?.length ?? 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+  await linkDialog.getByRole("button", { name: "Cancel" }).click();
+
+  const sections = page.locator('nav[aria-label="CV sections"]:visible');
+  await sections.getByRole("button", { name: "Projects" }).click();
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.getByRole("button", { name: "Add project" }).click();
+  const projectDialog = page.getByRole("dialog", { name: "Add project" });
+  const dialogBody = projectDialog.locator("[data-dialog-body]");
+  const dialogFooter = projectDialog.locator("[data-dialog-footer]");
+  await expect(dialogBody).toBeVisible();
+  await expect(dialogFooter).toBeVisible();
+  const dialogLayout = await projectDialog.evaluate((dialog) => {
+    const body = dialog.querySelector<HTMLElement>("[data-dialog-body]");
+    const footer = dialog.querySelector<HTMLElement>("[data-dialog-footer]");
+    if (!body || !footer) throw new Error("Dialog layout markers are missing");
+    return {
+      bodyClientHeight: body.clientHeight,
+      bodyScrollHeight: body.scrollHeight,
+      bodyWidth: body.getBoundingClientRect().width,
+      footerWidth: footer.getBoundingClientRect().width,
+      overflowY: getComputedStyle(body).overflowY,
+    };
+  });
+  expect(dialogLayout.overflowY).toBe("auto");
+  expect(dialogLayout.bodyScrollHeight).toBeGreaterThan(dialogLayout.bodyClientHeight);
+  expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
+  await page.getByLabel("Title").fill("D1 Harness");
+  await page.getByLabel("Type").fill("Open source");
+  await page.getByLabel("Description").fill("Verifies isolated migrations.");
+  await page.getByRole("button", { name: "Add project" }).click();
+
+  await expect(page.getByText("D1 Harness", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Title").fill("D1 Integration Harness");
+  await page.getByRole("button", { name: "Update project" }).click();
+  await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
+});
+
+test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await installLayoutShiftObserver(page);
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const desktopNavigation = page.locator('nav[aria-label="CV sections"]').first();
+  const responsiveHeader = page
+    .getByRole("button", { name: "Open navigation" })
+    .locator("xpath=ancestor::header");
+  await expect(desktopNavigation).toBeVisible();
+  await expect(responsiveHeader).toBeHidden();
+  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(desktopNavigation).toBeHidden();
+  await expect(responsiveHeader).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
+  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+});
+
+test("keeps the mobile navigation drawer interruptible and reduced-motion safe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const openButton = page.getByRole("button", { name: "Open navigation" });
+  await openButton.click();
+  const dialog = page.getByRole("dialog", { name: "CV sections" });
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((element) => element.classList.contains("ease-easing-drawer")))
+    .toBe(true);
+
+  await page.getByRole("button", { name: "Close navigation" }).click();
+  await expect(dialog).toBeHidden();
+  await openButton.click();
+  await expect(dialog).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Close navigation" }).click();
+  await openButton.click();
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((element) => getComputedStyle(element).transitionDuration))
+    .toBe("0s");
+});
+
+test("keeps navigation items reachable by keyboard on the dashboard", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
+  await unlockDashboard(page);
+
+  const profile = page.getByRole("button", { name: "Profile" }).first();
+  await profile.focus();
+  await page.keyboard.press("Tab");
+
+  await expect(page.getByRole("button", { name: "Experience" }).first()).toBeFocused();
+});

@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { parseServerEnv, requireDbBinding } from "../env";
+
+const validInput = {
+  BETTER_AUTH_SECRET: "a-secure-test-secret-with-32-characters",
+  BETTER_AUTH_URL: "http://localhost:3000",
+  WEB_ORIGINS: "http://localhost:3000",
+};
+
+describe("parseServerEnv", () => {
+  it("accepts the minimal server environment", () => {
+    expect(parseServerEnv(validInput)).toMatchObject(validInput);
+  });
+
+  it("rejects placeholder secrets without exposing their value", () => {
+    const placeholder = "your-secret-here";
+
+    try {
+      parseServerEnv({ ...validInput, BETTER_AUTH_SECRET: placeholder });
+      throw new Error("expected placeholder secret to be rejected");
+    } catch (error) {
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toContain("BETTER_AUTH_SECRET");
+      expect((error as Error).message).not.toContain(placeholder);
+    }
+  });
+
+  it("rejects invalid public URLs", () => {
+    expect(() => parseServerEnv({ ...validInput, BETTER_AUTH_URL: "ftp://working.cv" })).toThrow(
+      "BETTER_AUTH_URL",
+    );
+  });
+
+  it("requires OAuth credentials in complete pairs", () => {
+    expect(() => parseServerEnv({ ...validInput, GOOGLE_CLIENT_ID: "client-id" })).toThrow(
+      "GOOGLE_CLIENT_SECRET",
+    );
+  });
+
+  it("requires every Apple credential when Apple auth is configured", () => {
+    expect(() => parseServerEnv({ ...validInput, APPLE_CLIENT_ID: "service-id" })).toThrow(
+      "APPLE_TEAM_ID",
+    );
+  });
+
+  it("normalizes empty optional credentials", () => {
+    expect(
+      parseServerEnv({ ...validInput, GOOGLE_CLIENT_ID: "" }).GOOGLE_CLIENT_ID,
+    ).toBeUndefined();
+  });
+});
+
+describe("requireDbBinding", () => {
+  it("rejects a missing D1 binding", () => {
+    expect(() => requireDbBinding(undefined)).toThrow("DB");
+  });
+});

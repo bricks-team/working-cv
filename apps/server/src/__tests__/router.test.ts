@@ -1,0 +1,68 @@
+import { describe, expect, it, vi } from "vitest";
+import { createServer } from "../index";
+
+function createTestServer() {
+  const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
+  const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
+  const handleGraphQL = vi.fn(() => new Response("graphql"));
+  return {
+    handleAuth,
+    handleDevAuth,
+    handleGraphQL,
+    server: createServer({ handleAuth, handleDevAuth, handleGraphQL }),
+  };
+}
+
+describe("server router", () => {
+  it("reports health", async () => {
+    const { server } = createTestServer();
+    const response = await server.fetch(new Request("https://server.test/health"));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ status: "ok" });
+  });
+
+  it("keeps health independent from application handlers", async () => {
+    const { handleAuth, handleGraphQL, server } = createTestServer();
+    await server.fetch(new Request("https://server.test/health"));
+
+    expect(handleAuth).not.toHaveBeenCalled();
+    expect(handleGraphQL).not.toHaveBeenCalled();
+  });
+
+  it("delegates auth requests", async () => {
+    const { handleAuth, server } = createTestServer();
+    const request = new Request("https://server.test/api/auth/session");
+    const response = await server.fetch(request);
+
+    expect(response.status).toBe(201);
+    expect(handleAuth).toHaveBeenCalledWith(request);
+  });
+
+  it("delegates development auth requests", async () => {
+    const { handleDevAuth, server } = createTestServer();
+    const request = new Request("https://server.test/api/dev/login", { method: "POST" });
+    const response = await server.fetch(request);
+
+    expect(response.status).toBe(202);
+    expect(handleDevAuth).toHaveBeenCalledWith(request);
+  });
+
+  it("delegates GraphQL requests", async () => {
+    const { handleGraphQL, server } = createTestServer();
+    const request = new Request("https://server.test/api/graphql", {
+      method: "POST",
+    });
+    const response = await server.fetch(request);
+
+    expect(response.status).toBe(200);
+    expect(handleGraphQL).toHaveBeenCalledWith(request);
+  });
+
+  it("rejects unknown routes", async () => {
+    const { server } = createTestServer();
+    const response = await server.fetch(new Request("https://server.test/missing"));
+
+    expect(response.status).toBe(404);
+  });
+});

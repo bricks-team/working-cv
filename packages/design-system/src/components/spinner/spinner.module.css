@@ -1,0 +1,65 @@
+@layer components {
+  @keyframes spinner-blade-fade {
+    0% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0.15;
+    }
+  }
+
+  .spinner {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    --spinner-duration: var(--motion-duration-decorative, 1s);
+    pointer-events: none;
+  }
+
+  .spinner[data-spinner-size="small"] .blade {
+    left: 5.25px;
+    width: 1.5px;
+    height: 4px;
+    transform-origin: center -2px;
+  }
+
+  .spinner[data-spinner-size="medium"] .blade {
+    left: 7px;
+    width: 2px;
+    height: 5px;
+    transform-origin: center -3px;
+  }
+
+  .spinner[data-spinner-size="large"] .blade {
+    left: 9px;
+    width: 2px;
+    height: 6px;
+    transform-origin: center -4px;
+  }
+
+  .blade {
+    position: absolute;
+    bottom: 0;
+    background-color: currentColor;
+    animation: spinner-blade-fade var(--spinner-duration) linear infinite;
+  }
+
+  @keyframes spinner-reduced-pulse {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blade {
+      animation: spinner-reduced-pulse 2s ease-in-out infinite;
+      animation-delay: 0s !important;
+    }
+  }
+}

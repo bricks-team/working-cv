@@ -1,0 +1,282 @@
+{
+  "metadata": {
+    "description": "Your professional CV, powered by working.cv"
+  },
+  "home": {
+    "title": "Create a professional CV in minutes.",
+    "subtitle": "Build your CV without the hassle, and let your work speak for itself.",
+    "tagline": "For writers, creators, and professionals of every kind. <logo>working.cv</logo> helps your expertise stand out.",
+    "getStarted": "Get started",
+    "explore": "Explore"
+  },
+  "login": {
+    "title": "Continue with your account",
+    "subtitle": "Log in or sign up to get started.",
+    "createAccount": "Don't have an account? We'll create one for you.",
+    "terms": "By continuing, you agree to the <termsLink>Terms of Service</termsLink> and <privacyLink>Privacy Policy</privacyLink>."
+  },
+  "auth": {
+    "continueWithGoogle": "Continue with Google",
+    "continueWithDiscord": "Continue with Discord",
+    "continueWithApple": "Continue with Apple",
+    "continueWithLinkedin": "Continue with LinkedIn",
+    "continueWithX": "Continue with X",
+    "error": "Couldn't connect. Please try again."
+  },
+  "dashboard": {
+    "title": "CV editor",
+    "sections": "CV sections",
+    "editor": "Editor",
+    "loading": "Loading dashboard",
+    "viewProfile": "View profile",
+    "profileSettings": "Profile settings",
+    "usernameChangeFailed": "Couldn't change that username. Please try another.",
+    "signOut": "Sign out",
+    "navigation": {
+      "open": "Open navigation",
+      "close": "Close navigation",
+      "collapse": "Collapse navigation",
+      "expand": "Expand navigation"
+    },
+    "experience": "Experience",
+    "projects": "Projects",
+    "profile": "Profile",
+    "present": "Present",
+    "add": "Add",
+    "addPosition": "Add experience",
+    "addProject": "Add project",
+    "delete": "Delete",
+    "edit": "Edit",
+    "editPosition": "Edit experience",
+    "editProfile": "Edit profile",
+    "editProject": "Edit project",
+    "encryption": {
+      "pending": "Preparing encrypted CV...",
+      "publicVisibility": "Public profile",
+      "publicVisibilityDescription": "Let anyone with your profile link view the latest published CV.",
+      "publish": "Publish CV",
+      "updatePublicCv": "Update public CV",
+      "accountRecoveryPending": "Unlocking with account recovery...",
+      "accountRecoveryFailed": "Account recovery is unavailable."
+    },
+    "metrics": {
+      "profile": "Profile",
+      "experience": "Experience",
+      "projects": "Projects",
+      "ready": "Complete",
+      "empty": "Empty"
+    },
+    "actions": {
+      "profile": "Profile",
+      "profileDescription": "Name, headline, bio, links, and skills.",
+      "experience": "Experience",
+      "experienceDescription": "Roles, dates, summaries, and highlights.",
+      "projects": "Projects",
+      "projectsDescription": "Selected work, URLs, and project tags."
+    },
+    "snackbar": {
+      "close": "Close notification",
+      "positionAdded": "Experience added.",
+      "positionDeleted": "Experience deleted.",
+      "positionUpdated": "Experience updated.",
+      "profileSaved": "Profile saved.",
+      "projectAdded": "Project added.",
+      "projectDeleted": "Project deleted.",
+      "published": "CV published.",
+      "unpublished": "Public CV hidden.",
+      "projectUpdated": "Project updated."
+    },
+    "errors": {
+      "loadFailed": "Couldn't load CV data. Please try again.",
+      "saveFailed": "Couldn't save profile. Please try again.",
+      "addPositionFailed": "Couldn't add experience. Please try again.",
+      "updatePositionFailed": "Couldn't update experience. Please try again.",
+      "deletePositionFailed": "Couldn't delete experience. Please try again.",
+      "addProjectFailed": "Couldn't add project. Please try again.",
+      "updateProjectFailed": "Couldn't update project. Please try again.",
+      "deleteProjectFailed": "Couldn't delete project. Please try again.",
+      "orderFailed": "Couldn't save the order. Please try again.",
+      "publishFailed": "Couldn't publish the CV. Please try again.",
+      "unpublishFailed": "Couldn't hide the public CV. Please try again."
+    },
+    "confirm": {
+      "title": "Confirm",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deletePosition": "Delete this experience?",
+      "deleteProject": "Delete this project?"
+    }
+  },
+  "username": {
+    "title": "Pick a username",
+    "description": "Choose the address you will use when you publish your CV.",
+    "label": "Username",
+    "placeholder": "johndoe",
+    "urlHint": "When you publish your CV, it will be available at working.cv/{username}. You can change this later.",
+    "saving": "Saving...",
+    "continue": "Continue",
+    "errors": {
+      "required": "Username is required.",
+      "minLength": "Username must be at least 3 characters.",
+      "invalidChars": "Only lowercase letters, numbers, hyphens, and underscores are allowed.",
+      "reserved": "That username isn't available. Please try another.",
+      "failed": "Couldn't set that username. Please try a different one."
+    }
+  },
+  "onboardingProfile": {
+    "eyebrow": "Step 2 of 2",
+    "title": "Set up your public profile",
+    "description": "Set the name and headline visitors see first, then continue editing the rest of your CV.",
+    "formTitle": "Basic profile",
+    "formDescription": "You can add links, skills, experience, and projects from the dashboard next.",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Your name",
+    "headline": "Headline",
+    "headlinePlaceholder": "Software Engineer",
+    "bio": "Bio",
+    "bioPlaceholder": "Briefly describe what you do and the problems you solve well.",
+    "continue": "Start editing your CV",
+    "errors": {
+      "displayNameRequired": "Display name is required."
+    }
+  },
+  "profileForm": {
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Your name",
+    "headline": "Headline",
+    "headlinePlaceholder": "Software Engineer",
+    "bio": "Bio",
+    "bioPlaceholder": "A short bio...",
+    "location": "Location",
+    "locationPlaceholder": "Seoul, South Korea",
+    "website": "Website",
+    "websitePlaceholder": "https://example.com",
+    "skills": "Skills",
+    "skillsPlaceholder": "e.g. React, PostgreSQL, AWS",
+    "skillCandidates": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Python",
+      "Java",
+      "Spring Boot",
+      "SQL",
+      "PostgreSQL",
+      "AWS",
+      "Docker",
+      "Git",
+      "GraphQL"
+    ],
+    "links": "Links",
+    "addLink": "Add link",
+    "addLinkTitle": "Add link",
+    "editLink": "Edit link",
+    "editLinkTitle": "Edit link",
+    "linkDialogDescription": "Enter the label and URL shown on your profile.",
+    "linkLabel": "Label",
+    "linkUrl": "URL",
+    "cancel": "Cancel",
+    "saveLink": "Save link",
+    "labelPlaceholder": "Label",
+    "urlPlaceholder": "https://...",
+    "remove": "Remove",
+    "publicUrl": "Your resume is published at working.cv/{username}",
+    "publicVisibility": "Public resume",
+    "publicVisibilityDescription": "Allow anyone with your URL to view your published resume.",
+    "saveUsername": "Save username",
+    "username": "Username",
+    "saving": "Saving...",
+    "saveProfile": "Save profile"
+  },
+  "positionForm": {
+    "company": "Company",
+    "companyRequired": "Company is required.",
+    "companyPlaceholder": "Company name",
+    "companySearching": "Searching companies...",
+    "companySearchEmpty": "No matching companies found.",
+    "role": "Role",
+    "roleRequired": "Role is required.",
+    "rolePlaceholder": "Software Engineer",
+    "startDate": "Start date",
+    "startDatePlaceholder": "2023-01",
+    "endDate": "End date",
+    "endDatePlaceholder": "Present",
+    "location": "Location",
+    "locationPlaceholder": "Seoul, South Korea",
+    "summary": "Summary",
+    "summaryPlaceholder": "Briefly describe your role...",
+    "highlights": "Highlights",
+    "highlightsPlaceholder": "One highlight per line...",
+    "saving": "Saving...",
+    "currentlyWorking": "I currently work here",
+    "addPosition": "Add experience",
+    "updatePosition": "Update experience",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "projectForm": {
+    "title": "Title",
+    "titlePlaceholder": "Project name",
+    "period": "Period",
+    "periodPlaceholder": "2024 - Present",
+    "kind": "Type",
+    "kindPlaceholder": "Side project, open source...",
+    "url": "URL",
+    "urlPlaceholder": "https://...",
+    "description": "Description",
+    "descriptionPlaceholder": "What does this project do?",
+    "tags": "Tags",
+    "tagsPlaceholder": "React, TypeScript, open source",
+    "tagCandidates": ["React", "TypeScript", "Open source", "Accessibility"],
+    "saving": "Saving...",
+    "addProject": "Add project",
+    "updateProject": "Update project",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "cv": {
+    "experience": "Experience",
+    "projects": "Projects",
+    "present": "Present",
+    "link": "Link",
+    "edit": "Edit",
+    "editProfile": "Edit profile",
+    "website": "Website",
+    "manageExperience": "Edit experience",
+    "manageProjects": "Edit projects",
+    "emptyExperience": "No experience added yet.",
+    "emptyProjects": "No projects added yet."
+  },
+  "accessibility": {
+    "dragToReorder": "Drag to reorder",
+    "dragStarted": "Picked up item",
+    "dragOver": "Item is at position {position}",
+    "dragEnded": "Item was placed at position {position}",
+    "dragCancelled": "Dragging was canceled",
+    "skipToContent": "Skip to content"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Please try again.",
+    "somethingWentWrong": "Something went wrong.",
+    "tryAgain": "Try again",
+    "goHome": "Go home"
+  },
+  "notFound": {
+    "title": "CV not found",
+    "description": "We couldn't find a CV for this user.",
+    "goHome": "Go home"
+  },
+  "legal": {
+    "privacyPolicy": {
+      "title": "Privacy Policy",
+      "description": "Privacy Policy for working.cv"
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "Terms of Service for working.cv"
+    }
+  }
+}

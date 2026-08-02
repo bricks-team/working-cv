@@ -1,0 +1,135 @@
+"use client";
+
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { CloseIcon } from "@working-cv/icon";
+import {
+  createContext,
+  forwardRef,
+  useContext,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
+import { cn } from "../../cn";
+
+export type DialogSize = "large" | "medium" | "small";
+
+const sizeClassNames: Record<DialogSize, string> = {
+  large: "max-w-2xl",
+  medium: "max-w-lg",
+  small: "max-w-sm",
+};
+
+const DialogLayerContext = createContext(0);
+
+function layerZIndex(base: "modal" | "overlay", layer: number) {
+  return `calc(var(--z-${base}) + ${layer} * var(--z-index-dialog-layer-step))`;
+}
+
+function Content({
+  children,
+  className,
+  size = "medium",
+  style,
+  ...props
+}: ComponentProps<typeof BaseDialog.Popup> & { size?: DialogSize }) {
+  const layer = useContext(DialogLayerContext);
+  const backdropZIndex = layerZIndex("overlay", layer);
+  const popupZIndex = layerZIndex("modal", layer);
+  const floatingZIndex = `calc(${popupZIndex} + 1)`;
+  const floatingLayerStyle = {
+    "--z-index-dropdown": floatingZIndex,
+    "--z-index-overlay": floatingZIndex,
+  } as CSSProperties;
+
+  return (
+    <DialogLayerContext value={layer + 1}>
+      <BaseDialog.Portal style={floatingLayerStyle}>
+        <BaseDialog.Backdrop
+          className="fixed inset-0 z-overlay bg-background-overlay transition-opacity duration-normal ease-easing-standard data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+          data-dialog-backdrop=""
+          style={{ zIndex: backdropZIndex }}
+        />
+        <BaseDialog.Popup
+          className={cn(
+            "fixed top-1/2 left-1/2 z-modal flex max-h-[85dvh] w-[calc(100vw-var(--dimension-8))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-overlay bg-background-layer-elevated text-foreground-neutral shadow-elevation-modal outline-none transition-[scale,opacity] duration-normal ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            sizeClassNames[size],
+            className,
+          )}
+          style={{ ...style, zIndex: popupZIndex }}
+          {...props}
+        >
+          {children}
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </DialogLayerContext>
+  );
+}
+
+const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
+  <div
+    data-dialog-body=""
+    className={cn(
+      "min-h-0 flex-1 overflow-y-auto overscroll-contain p-dimension-4 pb-[max(var(--dimension-4),env(safe-area-inset-bottom))]",
+      className,
+    )}
+    ref={ref}
+    {...props}
+  />
+));
+Body.displayName = "Dialog.Body";
+
+function Close({
+  "aria-label": ariaLabel,
+  children,
+  className,
+  style,
+  ...props
+}: ComponentProps<typeof BaseDialog.Close>) {
+  const iconOnly = children == null;
+  return (
+    <BaseDialog.Close
+      {...props}
+      aria-label={ariaLabel ?? (children ? undefined : "Close")}
+      className={cn(
+        "rounded-control-small text-foreground-muted outline-none hover:bg-background-transparent-hover data-[pressed]:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color",
+        iconOnly &&
+          "absolute top-dimension-3 right-dimension-3 inline-flex items-center justify-center",
+        className,
+      )}
+      style={
+        iconOnly
+          ? {
+              minHeight: "var(--control-height-large)",
+              minWidth: "var(--control-height-large)",
+              ...style,
+            }
+          : style
+      }
+    >
+      {children ?? <CloseIcon aria-hidden="true" size={16} />}
+    </BaseDialog.Close>
+  );
+}
+
+function Title({ className, ...props }: ComponentProps<typeof BaseDialog.Title>) {
+  return <BaseDialog.Title className={cn("text-heading font-semibold", className)} {...props} />;
+}
+
+function Description({ className, ...props }: ComponentProps<typeof BaseDialog.Description>) {
+  return (
+    <BaseDialog.Description
+      className={cn("mt-dimension-1 text-body-small text-foreground-muted", className)}
+      {...props}
+    />
+  );
+}
+
+export const Dialog = Object.assign(BaseDialog.Root, {
+  Body,
+  Close,
+  Content,
+  Description,
+  Root: BaseDialog.Root,
+  Title,
+  Trigger: BaseDialog.Trigger,
+});

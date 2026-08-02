@@ -1,0 +1,69 @@
+type RequestHandler = (request: Request) => Response | Promise<Response>;
+
+import { getAuth } from "./auth";
+import { createCorsPolicy, handleCors, withCors } from "./cors";
+import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
+import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
+import { createGraphQLHandler } from "./graphql/handler";
+
+interface ServerDependencies {
+  allowedOrigins?: string;
+  handleAuth: RequestHandler;
+  handleDevAuth: DevAuthHandler;
+  handleGraphQL: RequestHandler;
+}
+
+export function createServer({
+  allowedOrigins = "",
+  handleAuth,
+  handleDevAuth,
+  handleGraphQL,
+}: ServerDependencies) {
+  const corsPolicy = createCorsPolicy(allowedOrigins);
+  return {
+    fetch(request: Request): Response | Promise<Response> {
+      const preflight = handleCors(request, corsPolicy);
+      if (preflight) {
+        return preflight;
+      }
+      const { pathname } = new URL(request.url);
+      let response: Response | Promise<Response>;
+      if (pathname === "/health" && request.method === "GET") {
+        response = Response.json({ status: "ok" });
+      } else if (pathname === "/api/graphql") {
+        response = handleGraphQL(request);
+      } else if (pathname === "/api/dev/login") {
+        response = handleDevAuth(request);
+      } else if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
+        response = handleAuth(request);
+      } else {
+        response = new Response("Not Found", { status: 404 });
+      }
+      return Promise.resolve(response).then((resolved) => withCors(request, resolved, corsPolicy));
+    },
+  };
+}
+
+const runtimeByDatabase = new WeakMap<D1Database, ReturnType<typeof createServer>>();
+
+function getRuntime(bindings: ServerBindings) {
+  const database = requireDbBinding(bindings.DB);
+  const cached = runtimeByDatabase.get(database);
+  if (cached) {
+    return cached;
+  }
+  const server = createServer({
+    allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
+    handleAuth: async (request) => (await getAuth(bindings)).handler(request),
+    handleDevAuth: createDevAuthHandler(bindings),
+    handleGraphQL: createGraphQLHandler(bindings),
+  });
+  runtimeByDatabase.set(database, server);
+  return server;
+}
+
+export default {
+  fetch(request: Request, bindings: ServerBindings): Promise<Response> {
+    return Promise.resolve(getRuntime(bindings).fetch(request));
+  },
+} satisfies ExportedHandler<ServerBindings>;

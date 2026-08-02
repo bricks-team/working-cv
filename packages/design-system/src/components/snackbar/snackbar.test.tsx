@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useSnackbar, SnackbarProvider } from "./snackbar";
+import { describe, expect, it, vi } from "vitest";
+
+function Trigger() {
+  const snackbar = useSnackbar();
+  return (
+    <>
+      <button onClick={() => snackbar.create({ message: "Profile saved" })} type="button">
+        Save
+      </button>
+      <button
+        onClick={() => snackbar.create({ message: "Project saved", variant: "positive" })}
+        type="button"
+      >
+        Save project
+      </button>
+    </>
+  );
+}
+
+function renderSnackbar() {
+  return render(
+    <SnackbarProvider closeLabel="Close notification" timeout={4000}>
+      <Trigger />
+    </SnackbarProvider>,
+  );
+}
+
+describe("SnackbarProvider", () => {
+  it("announces a positive message with status semantics", async () => {
+    const user = userEvent.setup();
+    renderSnackbar();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByTestId("snackbar-region")).toHaveClass(
+      "fixed",
+      "inset-x-0",
+      "top-0",
+      "justify-center",
+      "pt-[max(1rem,env(safe-area-inset-top))]",
+    );
+    expect(screen.getByRole("status")).toHaveClass(
+      "w-full",
+      "max-w-[22.25rem]",
+      "px-dimension-3",
+      "py-dimension-2",
+    );
+    expect(screen.getByRole("status")).not.toHaveClass("min-h-control-height-medium");
+    expect(screen.getByRole("status")).toHaveTextContent("Profile saved");
+    expect(screen.getByRole("button", { name: "Close notification" })).toBeVisible();
+  });
+
+  it("uses a compact open motion contract", async () => {
+    const user = userEvent.setup();
+    renderSnackbar();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByRole("status")).toHaveAttribute("data-state", "open");
+    expect(screen.getByRole("status")).toHaveClass(
+      "transition-[opacity,transform]",
+      "duration-fast",
+      "motion-reduce:transition-none",
+    );
+  });
+
+  it("replaces the current message when a new message is created", async () => {
+    const user = userEvent.setup();
+    renderSnackbar();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Save project" }));
+
+    expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Project saved");
+  });
+
+  it("starts a fresh timeout for a replacement message", () => {
+    vi.useFakeTimers();
+    try {
+      renderSnackbar();
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.click(screen.getByRole("button", { name: "Save project" }));
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole("status")).toHaveTextContent("Project saved");
+      act(() => vi.advanceTimersByTime(3000));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("supports manual dismissal", async () => {
+    const user = userEvent.setup();
+    renderSnackbar();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Close notification" }));
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("automatically dismisses after the configured timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      renderSnackbar();
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(4000));
+
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("pauses dismissal while the snackbar is hovered", () => {
+    vi.useFakeTimers();
+    try {
+      renderSnackbar();
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      const status = screen.getByRole("status");
+
+      fireEvent.mouseEnter(status);
+      act(() => vi.advanceTimersByTime(4000));
+      expect(screen.getByRole("status")).toBeInTheDocument();
+
+      fireEvent.mouseLeave(status);
+      act(() => vi.advanceTimersByTime(4000));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("preserves the remaining timeout when interaction pauses it", () => {
+    vi.useFakeTimers();
+    try {
+      renderSnackbar();
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      const status = screen.getByRole("status");
+
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.mouseEnter(status);
+      act(() => vi.advanceTimersByTime(3000));
+      expect(screen.getByRole("status")).toBeInTheDocument();
+
+      fireEvent.mouseLeave(status);
+      act(() => vi.advanceTimersByTime(999));
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
