@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { check, maxLength, minLength, optional, pipe, regex, string, transform } from "valibot";
-import { createAppleClientSecret } from "./auth-apple-secret";
 import { getDb } from "./db";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { isReservedUsername } from "./validations";
@@ -34,16 +33,6 @@ export function createGoogleOAuthOptions(clientId: string, clientSecret: string)
 async function createAuth(bindings: ServerBindings) {
   const env = parseServerEnv(bindings);
   const db = getDb(bindings.DB);
-  const appleClientSecret =
-    env.APPLE_CLIENT_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY
-      ? await createAppleClientSecret({
-          teamId: env.APPLE_TEAM_ID,
-          clientId: env.APPLE_CLIENT_ID,
-          keyId: env.APPLE_KEY_ID,
-          privateKey: env.APPLE_PRIVATE_KEY,
-        })
-      : undefined;
-
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "sqlite" }),
@@ -62,14 +51,6 @@ async function createAuth(bindings: ServerBindings) {
             discord: {
               clientId: env.DISCORD_CLIENT_ID,
               clientSecret: env.DISCORD_CLIENT_SECRET,
-            },
-          }
-        : {}),
-      ...(appleClientSecret && env.APPLE_CLIENT_ID
-        ? {
-            apple: {
-              clientId: env.APPLE_CLIENT_ID,
-              clientSecret: appleClientSecret,
             },
           }
         : {}),
@@ -93,7 +74,7 @@ async function createAuth(bindings: ServerBindings) {
     account: {
       accountLinking: {
         enabled: true,
-        trustedProviders: ["google", "apple", "discord", "twitter", "linkedin"],
+        trustedProviders: ["google", "discord", "twitter", "linkedin"],
       },
     },
     user: {

@@ -9,7 +9,7 @@ working.cv (hereinafter "the Site") complies with applicable laws including the 
 The Site collects the following personal information through social login (OAuth):
 
 - **Required items**: Name, email address, profile image (if provided)
-- **Collection method**: Automatic collection through third-party OAuth authentication via Google, Discord, Apple, LinkedIn, X, etc.
+- **Collection method**: Automatic collection through third-party OAuth authentication via Google, Discord, LinkedIn, and X
 
 Information directly entered by users during the use of the Service (CV content, username, etc.) is also collected and stored. Private CV content is encrypted in the browser before it is stored in the service database. The document key is stored on the user's device. When account recovery is available, the browser also sends that document key to the authenticated API, which encrypts it with a service-managed recovery key and stores the encrypted key wrapper. During signed-in recovery, the API decrypts the wrapper and returns the document key to the user's browser. This means the service operator can recover a document key when it has both the service-managed recovery key and the stored database records. If account recovery is unavailable and the device key is lost, the private CV cannot be opened on that device.
 

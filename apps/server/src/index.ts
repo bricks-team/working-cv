@@ -13,6 +13,13 @@ interface ServerDependencies {
   handleGraphQL: RequestHandler;
 }
 
+function resolvePrimaryWebOrigin(allowedOrigins: string) {
+  return allowedOrigins
+    .split(",")
+    .map((origin) => origin.trim())
+    .find(Boolean);
+}
+
 export function createServer({
   allowedOrigins = "",
   handleAuth,
@@ -36,6 +43,11 @@ export function createServer({
         response = handleDevAuth(request);
       } else if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
         response = handleAuth(request);
+      } else if (pathname === "/dashboard" && request.method === "GET") {
+        const webOrigin = resolvePrimaryWebOrigin(allowedOrigins);
+        response = webOrigin
+          ? Response.redirect(new URL("/dashboard", webOrigin), 302)
+          : new Response("Not Found", { status: 404 });
       } else {
         response = new Response("Not Found", { status: 404 });
       }

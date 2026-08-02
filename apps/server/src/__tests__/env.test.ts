@@ -37,12 +37,6 @@ describe("parseServerEnv", () => {
     );
   });
 
-  it("requires every Apple credential when Apple auth is configured", () => {
-    expect(() => parseServerEnv({ ...validInput, APPLE_CLIENT_ID: "service-id" })).toThrow(
-      "APPLE_TEAM_ID",
-    );
-  });
-
   it("normalizes empty optional credentials", () => {
     expect(
       parseServerEnv({ ...validInput, GOOGLE_CLIENT_ID: "" }).GOOGLE_CLIENT_ID,

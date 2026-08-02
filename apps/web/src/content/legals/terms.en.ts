@@ -1,6 +1,6 @@
 export const content = `# Terms of Service
 
-**Last updated: March 6, 2026**
+**Last updated: August 3, 2026**
 
 These Terms of Service (hereinafter "Terms") govern the rights, obligations, and responsibilities between working.cv (hereinafter "the Site") and users in relation to the use of the website services (hereinafter "Service") provided by the Site. By agreeing to these Terms, users may use the Service provided by the Site.
 
@@ -11,7 +11,7 @@ These Terms of Service (hereinafter "Terms") govern the rights, obligations, and
 
 ## 2. Use of Service
 
-Users may use the Service provided by the Site in accordance with these Terms and applicable laws. The Site provides sign-up and login functionality through social login (Google, Discord, Apple, LinkedIn, X, etc.), and users can create, edit, and publish their resumes.
+Users may use the Service provided by the Site in accordance with these Terms and applicable laws. The Site provides sign-up and login functionality through social login (Google, Discord, LinkedIn, and X), and users can create, edit, and publish their resumes.
 
 ## 3. Account and Authentication
 

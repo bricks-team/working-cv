@@ -37,19 +37,11 @@ const serverEnvSchema = object({
   TWITTER_CLIENT_SECRET: optionalCredential,
   LINKEDIN_CLIENT_ID: optionalCredential,
   LINKEDIN_CLIENT_SECRET: optionalCredential,
-  APPLE_CLIENT_ID: optionalCredential,
-  APPLE_TEAM_ID: optionalCredential,
-  APPLE_KEY_ID: optionalCredential,
-  APPLE_PRIVATE_KEY: optionalCredential,
   ACCOUNT_RECOVERY_KEK: optionalCredential,
 });
 
 export interface ServerEnv {
   ACCOUNT_RECOVERY_KEK?: string;
-  APPLE_CLIENT_ID?: string;
-  APPLE_KEY_ID?: string;
-  APPLE_PRIVATE_KEY?: string;
-  APPLE_TEAM_ID?: string;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   DISCORD_CLIENT_ID?: string;
@@ -74,7 +66,6 @@ const CREDENTIAL_GROUPS = [
   ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
   ["TWITTER_CLIENT_ID", "TWITTER_CLIENT_SECRET"],
   ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"],
-  ["APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"],
 ] as const;
 
 function invalidFields(fields: Iterable<string>): Error {
