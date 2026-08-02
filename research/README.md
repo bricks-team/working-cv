@@ -1,24 +1,26 @@
-# Product Reference Research
+# Research Evidence
 
-This directory records primary-source evidence used to inform product and engineering decisions. Research is context, not a runtime dependency or a license to copy external code.
+This directory preserves evidence that still explains a current repository decision. It is not a backlog, implementation plan, review log, or archive. Git history retains superseded material.
 
-## Required Shape
+## Information Architecture
 
-Every research note must include:
+- `external/` contains revalidated primary or official external evidence. Every note records the review date, sources, adoption boundary, provenance constraints, and repository files that demonstrate the local outcome.
+- `internal/` contains repository-owned decisions that are not already explained better by a current spec. These notes rely on local evidence and do not cite external URLs.
+- `template.md` provides copyable contracts for both note types.
 
-- the primary source URL and the date reviewed;
-- the useful behavior or principle observed;
-- what working.cv adopts and what it deliberately does not adopt;
-- local files or tests that prove the resulting decision;
-- license or provenance constraints when source code is involved.
+Subdirectories may group related notes. The validator discovers Markdown notes recursively under `external/` and `internal/`.
 
-Superseded or unverified notes are removed rather than kept beside authoritative research. Git history remains the archive.
+## Authority
 
-## Document Hierarchy
+External research is context, not a runtime dependency or permission to copy source, branding, APIs, assets, or token names. Current authority remains with:
 
-1. Research explains the evidence and alternatives considered.
-2. `DESIGN.md` records the current product-level design decisions.
-3. `specs/` turns those decisions into implementation contracts.
-4. Source, tests, Storybook, and manual QA provide implementation evidence.
+1. `DESIGN.md` for product-level design decisions;
+2. `specs/` for implementation contracts;
+3. source, tests, and Storybook for implemented behavior;
+4. external research for evidence and rejected alternatives.
 
-When these layers disagree, update the stale layer in the same pull request as the behavior change. Revisit time-sensitive external claims before relying on them; a previous review date is not proof that a source is still current.
+When these layers disagree, update or remove the stale research. Revalidate time-sensitive external claims against primary or official sources before relying on them.
+
+## Lifecycle
+
+Keep a note only while its evidence is current, its local evidence paths exist, and it contributes context not captured more clearly elsewhere. Remove completed plans, point-in-time review results, duplicates, and superseded decisions instead of marking them historical.

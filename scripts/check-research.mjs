@@ -4,10 +4,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const requiredSections = [
+const externalSections = [
+  ["research-sources", "Sources"],
   ["research-adopt", "Adopt"],
   ["research-do-not-adopt", "Do Not Adopt"],
   ["research-provenance", "Provenance"],
+  ["research-local-evidence", "Local Evidence"],
+];
+
+const internalSections = [
+  ["research-decision", "Decision"],
+  ["research-rationale", "Rationale"],
   ["research-local-evidence", "Local Evidence"],
 ];
 
@@ -22,28 +29,41 @@ function violation(ruleId, message) {
   return { message, ruleId };
 }
 
-export function validateResearchNote(source, pathExists = existsSync) {
+export function validateResearchNote(source, type, pathExists = existsSync) {
   const violations = [];
 
-  if (!/(?:^|\n)- Reviewed: \d{4}-\d{2}-\d{2}\s*(?:\n|$)/.test(source)) {
+  if (type === "external" && !/(?:^|\n)- Reviewed: \d{4}-\d{2}-\d{2}\s*(?:\n|$)/.test(source)) {
     violations.push(violation("research-review-date", "Research note needs a reviewed date"));
   }
 
+  const requiredSections = type === "external" ? externalSections : internalSections;
   for (const [ruleId, heading] of requiredSections) {
     if (!sectionContent(source, heading)) {
       violations.push(violation(ruleId, `Research note needs non-empty ${heading} content`));
     }
   }
 
-  const sources = sectionContent(source, "Source") ?? sectionContent(source, "Sources");
-  if (!sources || !/https:\/\//.test(sources)) {
-    violations.push(violation("research-primary-source", "Research note needs a primary source"));
+  const sources = sectionContent(source, "Sources");
+  if (type === "external" && sources && !/https:\/\//.test(sources)) {
+    violations.push(
+      violation("research-sources", "External research Sources need an HTTPS primary source"),
+    );
+  }
+
+  if (type === "internal" && /https?:\/\//.test(source)) {
+    violations.push(
+      violation(
+        "research-internal-external-url",
+        "Internal research notes must rely on repository evidence, not external URLs",
+      ),
+    );
   }
 
   const evidence = sectionContent(source, "Local Evidence");
   const evidencePaths = [
-    ...(evidence?.matchAll(/`((?:apps|packages|specs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g) ??
-      []),
+    ...(evidence?.matchAll(
+      /`((?:apps|packages|specs|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g,
+    ) ?? []),
   ];
   if (evidence && evidencePaths.length === 0) {
     violations.push(
@@ -65,17 +85,36 @@ export function validateResearchNote(source, pathExists = existsSync) {
   return violations;
 }
 
-function researchFiles() {
-  return execFileSync("git", ["ls-files", "-co", "--exclude-standard", "research/*.md"], {
-    encoding: "utf8",
-  })
+export function researchFiles(root = process.cwd()) {
+  return execFileSync(
+    "git",
+    [
+      "-C",
+      root,
+      "ls-files",
+      "-co",
+      "--exclude-standard",
+      "--",
+      "research/external",
+      "research/internal",
+    ],
+    { encoding: "utf8" },
+  )
     .split("\n")
-    .filter((file) => file && file !== "research/README.md");
+    .filter((file) => file.endsWith(".md"))
+    .toSorted();
+}
+
+function researchType(file) {
+  return file.startsWith("research/external/") ? "external" : "internal";
 }
 
 function main() {
   const violations = researchFiles().flatMap((file) =>
-    validateResearchNote(readFileSync(file, "utf8")).map((item) => ({ ...item, file })),
+    validateResearchNote(readFileSync(file, "utf8"), researchType(file)).map((item) => ({
+      ...item,
+      file,
+    })),
   );
 
   for (const item of violations) {
