@@ -1,8 +1,8 @@
 "use client";
 
-import { LogoApple, LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
+import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
 import { Button, Callout, VStack } from "@working-cv/design-system";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -10,7 +10,6 @@ import { m } from "~/paraglide/messages";
 const providers = [
   { id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google },
   { id: "discord", Icon: LogoDiscord, label: m.auth_continue_with_discord },
-  { id: "apple", Icon: LogoApple, label: m.auth_continue_with_apple },
   { id: "linkedin", Icon: LogoLinkedin, label: m.auth_continue_with_linkedin },
   { id: "twitter", Icon: LogoX, label: m.auth_continue_with_x },
 ] as const;
@@ -25,6 +24,16 @@ export function AuthForms() {
   const [pendingProvider, setPendingProvider] = useState<(typeof providers)[number]["id"] | null>(
     null,
   );
+
+  useEffect(() => {
+    function restoreActions() {
+      setIsDevLoginPending(false);
+      setPendingProvider(null);
+    }
+
+    window.addEventListener("pageshow", restoreActions);
+    return () => window.removeEventListener("pageshow", restoreActions);
+  }, []);
 
   async function handleDevLogin() {
     setIsDevLoginPending(true);

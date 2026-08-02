@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signIn } from "~/lib/auth-client";
@@ -31,6 +31,19 @@ describe("AuthForms", () => {
         callbackURL: "https://www.working.cv/dashboard",
       }),
     );
+  });
+
+  it("restores provider actions after returning through browser history", async () => {
+    const user = userEvent.setup();
+
+    render(<AuthForms />);
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
+
+    expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeDisabled();
+
+    fireEvent(window, new Event("pageshow"));
+
+    expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeEnabled();
   });
 
   it("sends development login to the configured API origin with credentials", async () => {
