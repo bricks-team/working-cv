@@ -85,14 +85,8 @@ test("reports forbidden framework artifact directories even when Git ignores the
     });
 
     assert.equal(result.status, 1);
-    assert.match(
-      result.stderr,
-      /^apps\/web\/\.next:1:1: \[no-inactive-framework-artifact\]/m,
-    );
-    assert.match(
-      result.stderr,
-      /^apps\/web\/\.open-next:1:1: \[no-inactive-framework-artifact\]/m,
-    );
+    assert.match(result.stderr, /^apps\/web\/\.next:1:1: \[no-inactive-framework-artifact\]/m);
+    assert.match(result.stderr, /^apps\/web\/\.open-next:1:1: \[no-inactive-framework-artifact\]/m);
   } finally {
     rmSync(root, { force: true, recursive: true });
   }
