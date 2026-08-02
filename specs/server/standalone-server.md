@@ -14,12 +14,12 @@ Run authentication, GraphQL, account recovery, and D1 in a standalone API Worker
 ## Local Development
 
 1. Create `apps/server/.env` from `apps/server/.env.example`, replace the auth secret placeholder,
-   and set `BETTER_AUTH_URL=http://127.0.0.1:8787`. The checked-in server `dev` script binds
+   and set `BETTER_AUTH_URL=http://localhost:8787`. The checked-in server `dev` script binds
    Wrangler to port `8787`; the example's web-origin value is not a usable standalone API base URL.
 2. Set `WEB_ORIGINS` to the exact browser origin used for the Vite app. The Vite development port
    is `3000` by default.
 3. Set `VITE_SERVER_URL` for the web build when the server is not available at the default
-   `http://127.0.0.1:8787`.
+   `http://localhost:8787`.
 4. `yarn workspace @working-cv/server dev` applies local D1 migrations before starting the Worker.
    Run `yarn workspace @working-cv/server db:migrate:local` separately when validating migrations
    without starting the Worker.

@@ -29,7 +29,7 @@ browser-only state.
 ## Authentication URLs
 
 Browser API calls use the standalone API origin and include credentials. Production resolves that
-origin to `https://api.working.cv`; development defaults to `http://127.0.0.1:8787`.
+origin to `https://api.working.cv`; development defaults to `http://localhost:8787`.
 
 OAuth has two destinations:
 

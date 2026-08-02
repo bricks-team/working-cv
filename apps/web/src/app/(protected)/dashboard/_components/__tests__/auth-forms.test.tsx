@@ -43,7 +43,7 @@ describe("AuthForms", () => {
     await user.click(screen.getByRole("button", { name: "Dev login" }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8787/api/dev/login",
+      "http://localhost:8787/api/dev/login",
       expect.objectContaining({ credentials: "include", method: "POST" }),
     );
   });
