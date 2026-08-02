@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
@@ -8,6 +9,11 @@ export default defineConfig({
     outDir: "dist",
   },
   plugins: [
+    paraglideVitePlugin({
+      project: "./project.inlang",
+      outdir: "./src/paraglide",
+      strategy: ["cookie", "preferredLanguage", "baseLocale"],
+    }),
     tanstackRouter({
       autoCodeSplitting: true,
       routeFileIgnorePattern: "__tests__",
