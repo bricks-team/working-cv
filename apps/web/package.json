@@ -13,7 +13,7 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "yarn relay && vite build",
     "build:cloudflare": "yarn build && yarn verify:cloudflare",
-    "deploy": "yarn build:cloudflare && wrangler deploy",
+    "deploy": "wrangler deploy",
     "start": "vite preview",
     "typecheck": "yarn paraglide && yarn relay && tsc --noEmit",
     "test": "yarn paraglide && yarn relay && vitest run",
