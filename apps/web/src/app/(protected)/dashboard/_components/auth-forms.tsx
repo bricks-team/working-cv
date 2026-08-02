@@ -2,21 +2,24 @@
 
 import { LogoApple, LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
 import { Button, Callout, VStack } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import { useState } from "react";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
+import { m } from "~/paraglide/messages";
 
 const providers = [
-  { id: "google", Icon: LogoGoogle, labelKey: "continueWithGoogle" },
-  { id: "discord", Icon: LogoDiscord, labelKey: "continueWithDiscord" },
-  { id: "apple", Icon: LogoApple, labelKey: "continueWithApple" },
-  { id: "linkedin", Icon: LogoLinkedin, labelKey: "continueWithLinkedin" },
-  { id: "twitter", Icon: LogoX, labelKey: "continueWithX" },
+  { id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google },
+  { id: "discord", Icon: LogoDiscord, label: m.auth_continue_with_discord },
+  { id: "apple", Icon: LogoApple, label: m.auth_continue_with_apple },
+  { id: "linkedin", Icon: LogoLinkedin, label: m.auth_continue_with_linkedin },
+  { id: "twitter", Icon: LogoX, label: m.auth_continue_with_x },
 ] as const;
 
+function getPostAuthCallbackURL() {
+  return new URL("/dashboard", window.location.origin).toString();
+}
+
 export function AuthForms() {
-  const t = useTranslations("auth");
   const [error, setError] = useState<string | null>(null);
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<(typeof providers)[number]["id"] | null>(
@@ -30,7 +33,7 @@ export function AuthForms() {
       await requestBrowser("/api/dev/login", { method: "POST" });
       window.location.assign("/dashboard");
     } catch {
-      setError(t("error"));
+      setError(m.auth_error());
       setIsDevLoginPending(false);
     }
   }
@@ -40,10 +43,10 @@ export function AuthForms() {
     setPendingProvider(id);
     signIn.social({
       provider: id,
-      callbackURL: "/dashboard",
+      callbackURL: getPostAuthCallbackURL(),
       fetchOptions: {
         onError: () => {
-          setError(t("error"));
+          setError(m.auth_error());
           setPendingProvider(null);
         },
       },
@@ -65,7 +68,7 @@ export function AuthForms() {
           Dev login
         </Button>
       ) : null}
-      {providers.map(({ id, Icon, labelKey }) => (
+      {providers.map(({ id, Icon, label }) => (
         <Button
           className="justify-center"
           key={id}
@@ -76,7 +79,7 @@ export function AuthForms() {
           size="medium"
           variant="outline"
         >
-          {t(labelKey)}
+          {label()}
         </Button>
       ))}
     </VStack>

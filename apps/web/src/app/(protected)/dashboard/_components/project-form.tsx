@@ -12,8 +12,9 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import type { ProjectData } from "~/lib/types";
+import { projectTagCandidates } from "~/i18n/constants";
+import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
 
 interface ProjectFormProps {
@@ -31,10 +32,6 @@ export function ProjectForm({
   onCancel,
   onSave,
 }: ProjectFormProps) {
-  const t = useTranslations("projectForm");
-  const tagCandidates = t
-    .raw<string[]>("tagCandidates")
-    .filter((candidate): candidate is string => typeof candidate === "string");
   const form = useForm({
     defaultValues: {
       description: initial?.description ?? "",
@@ -72,14 +69,16 @@ export function ProjectForm({
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
-              validators={{ onSubmit: ({ value }) => (!value.trim() ? t("title") : undefined) }}
+              validators={{
+                onSubmit: ({ value }) => (!value.trim() ? m.project_form_title() : undefined),
+              }}
             >
               {(field) => (
                 <Field.Root controlId="title" invalid={field.state.meta.errors.length > 0} required>
-                  <Field.Label>{t("title")}</Field.Label>
+                  <Field.Label>{m.project_form_title()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={t("titlePlaceholder")}
+                    placeholder={m.project_form_title_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}
@@ -93,10 +92,10 @@ export function ProjectForm({
             <form.Field name="period">
               {(field) => (
                 <Field.Root controlId="period">
-                  <Field.Label>{t("period")}</Field.Label>
+                  <Field.Label>{m.project_form_period()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={t("periodPlaceholder")}
+                    placeholder={m.project_form_period_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}
@@ -107,10 +106,10 @@ export function ProjectForm({
             <form.Field name="kind">
               {(field) => (
                 <Field.Root controlId="kind">
-                  <Field.Label>{t("kind")}</Field.Label>
+                  <Field.Label>{m.project_form_kind()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={t("kindPlaceholder")}
+                    placeholder={m.project_form_kind_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}
@@ -121,10 +120,10 @@ export function ProjectForm({
             <form.Field name="url">
               {(field) => (
                 <Field.Root controlId="url">
-                  <Field.Label>{t("url")}</Field.Label>
+                  <Field.Label>{m.project_form_url()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={t("urlPlaceholder")}
+                    placeholder={m.project_form_url_placeholder()}
                     stretch
                     type="url"
                     value={field.state.value}
@@ -136,10 +135,10 @@ export function ProjectForm({
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="description">
-                <Field.Label>{t("description")}</Field.Label>
+                <Field.Label>{m.project_form_description()}</Field.Label>
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
-                  placeholder={t("descriptionPlaceholder")}
+                  placeholder={m.project_form_description_placeholder()}
                   rows={2}
                   stretch
                   value={field.state.value}
@@ -150,12 +149,12 @@ export function ProjectForm({
           <form.Field name="tags">
             {(field) => (
               <Field.Root controlId="tags">
-                <Field.Label>{t("tags")}</Field.Label>
+                <Field.Label>{m.project_form_tags()}</Field.Label>
                 <TagPickerField
-                  ariaLabel={t("tags")}
-                  candidates={tagCandidates}
+                  ariaLabel={m.project_form_tags()}
+                  candidates={[...projectTagCandidates]}
                   onValueChange={field.handleChange}
-                  placeholder={t("tagsPlaceholder")}
+                  placeholder={m.project_form_tags_placeholder()}
                   value={field.state.value}
                 />
               </Field.Root>
@@ -177,11 +176,11 @@ export function ProjectForm({
             type="button"
             variant="ghost"
           >
-            {t("cancel")}
+            {m.project_form_cancel()}
           </Button>
         ) : null}
         <Button loading={form.state.isSubmitting} type="submit">
-          {t(mode === "edit" ? "updateProject" : "addProject")}
+          {mode === "edit" ? m.project_form_update_project() : m.project_form_add_project()}
         </Button>
       </HStack>
     </Box>

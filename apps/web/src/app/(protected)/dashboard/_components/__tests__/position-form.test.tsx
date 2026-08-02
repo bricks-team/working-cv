@@ -7,8 +7,16 @@ vi.mock("~/hooks/use-company-search", () => ({
   useCompanySearch: () => ({ companies: [], isSearching: false }),
 }));
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^position_form_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
 }));
 
 const initial = {

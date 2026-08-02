@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "~/lib/i18n";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "~/paraglide/runtime";
 import { LoginContent } from "../login-content";
 
 vi.mock("motion/react", () => ({
@@ -26,12 +26,16 @@ vi.mock("../../../../(protected)/dashboard/_components/auth-forms", () => ({
 }));
 
 describe("LoginContent", () => {
+  beforeEach(() => {
+    setLocale("ko", { reload: false });
+  });
+
+  afterEach(() => {
+    setLocale("en", { reload: false });
+  });
+
   it("names the login region with a visible heading and renders both legal links", () => {
-    render(
-      <I18nProvider locale="ko">
-        <LoginContent />
-      </I18nProvider>,
-    );
+    render(<LoginContent />);
 
     expect(screen.getByRole("heading", { level: 1, name: "계정으로 계속하기" })).toBeVisible();
     expect(screen.getByRole("region", { name: "계정으로 계속하기" })).toBeVisible();

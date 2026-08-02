@@ -4,14 +4,6 @@ import type { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { HomeContent } from "../home-content";
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => {
-    const translate = (key: string) => key;
-    translate.rich = (key: string) => key;
-    return translate;
-  },
-}));
-
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: PropsWithChildren<{ to: string }>) => <a href={to}>{children}</a>,
 }));
@@ -32,10 +24,8 @@ describe("HomeContent", () => {
   it("centers its logo and action group on the hero axis", () => {
     render(<HomeContent />);
 
-    expect(screen.getByRole("heading", { name: "title" }).parentElement).toHaveClass(
-      "flex",
-      "flex-col",
-      "items-center",
-    );
+    expect(
+      screen.getByRole("heading", { name: "Create a professional CV in minutes." }).parentElement,
+    ).toHaveClass("flex", "flex-col", "items-center");
   });
 });

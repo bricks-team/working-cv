@@ -1,11 +1,11 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { getInitialLocale, persistLocale } from "~/lib/i18n/locale";
-import { I18nProvider, useTranslations } from "~/lib/i18n";
+import { useEffect } from "react";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { ErrorContent } from "~/components/error-content";
 import { NotFoundContent } from "~/components/not-found-content";
+import { m } from "~/paraglide/messages";
+import { getLocale } from "~/paraglide/runtime";
 
 export const Route = createRootRoute({
   component: RootRoute,
@@ -14,56 +14,51 @@ export const Route = createRootRoute({
 });
 
 function RootRoute() {
-  const [locale] = useState(() =>
-    getInitialLocale({ cookie: document.cookie, language: navigator.language }),
-  );
-
   useEffect(() => {
-    persistLocale(locale);
-    document.documentElement.lang = locale;
-    document.title = "working.cv";
-  }, [locale]);
+    document.documentElement.lang = getLocale();
+  }, []);
 
   return (
     <ThemeProvider>
       <RelayProvider>
-        <I18nProvider locale={locale}>
-          <SkipLink />
-          <main className="flex w-full min-w-0 flex-1 flex-col" id="main-content">
-            <Outlet />
-          </main>
-        </I18nProvider>
+        <SkipLink />
+        <main className="flex w-full min-w-0 flex-1 flex-col" id="main-content">
+          <Outlet />
+        </main>
       </RelayProvider>
     </ThemeProvider>
   );
 }
 
 function SkipLink() {
-  const t = useTranslations("accessibility");
   return (
     <a
       className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-toast focus:rounded focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-md"
       href="#main-content"
     >
-      {t("skipToContent")}
+      {m.accessibility_skip_to_content()}
     </a>
   );
 }
 
 function RootError({ reset }: { reset: () => void }) {
-  const t = useTranslations("error");
   return (
     <ErrorContent
-      description={t("description")}
-      goHome={t("goHome")}
+      description={m.error_description()}
+      goHome={m.error_go_home()}
       retry={reset}
-      title={t("title")}
-      tryAgain={t("tryAgain")}
+      title={m.error_title()}
+      tryAgain={m.error_try_again()}
     />
   );
 }
 
 function RootNotFound() {
-  const t = useTranslations("notFound");
-  return <NotFoundContent description={t("description")} goHome={t("goHome")} title={t("title")} />;
+  return (
+    <NotFoundContent
+      description={m.not_found_description()}
+      goHome={m.not_found_go_home()}
+      title={m.not_found_title()}
+    />
+  );
 }

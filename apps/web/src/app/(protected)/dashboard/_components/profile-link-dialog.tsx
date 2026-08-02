@@ -2,9 +2,9 @@
 
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Dialog, Field, HStack, TextField, VStack } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import { useEffect, useState } from "react";
 import type { CvLink } from "~/lib/types";
+import { m } from "~/paraglide/messages";
 
 interface ProfileLinkDialogProps {
   initial?: CvLink;
@@ -21,7 +21,6 @@ export function ProfileLinkDialog({
   onSave,
   open,
 }: ProfileLinkDialogProps) {
-  const t = useTranslations("profileForm");
   const [entered, setEntered] = useState(false);
   const form = useForm({
     defaultValues: { label: initial?.label ?? "", url: initial?.url ?? "" },
@@ -58,13 +57,16 @@ export function ProfileLinkDialog({
           }}
         >
           <Dialog.Body className="p-5">
-            <Dialog.Title>{t(mode === "add" ? "addLinkTitle" : "editLinkTitle")}</Dialog.Title>
-            <Dialog.Description>{t("linkDialogDescription")}</Dialog.Description>
+            <Dialog.Title>
+              {mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title()}
+            </Dialog.Title>
+            <Dialog.Description>{m.profile_form_link_dialog_description()}</Dialog.Description>
             <VStack className="mt-5" gap="x4">
               <form.Field
                 name="label"
                 validators={{
-                  onSubmit: ({ value }) => (!value.trim() ? t("linkLabel") : undefined),
+                  onSubmit: ({ value }) =>
+                    !value.trim() ? m.profile_form_link_label() : undefined,
                 }}
               >
                 {(field) => (
@@ -73,11 +75,11 @@ export function ProfileLinkDialog({
                     invalid={field.state.meta.errors.length > 0}
                     required
                   >
-                    <Field.Label>{t("linkLabel")}</Field.Label>
+                    <Field.Label>{m.profile_form_link_label()}</Field.Label>
                     <TextField
                       autoFocus
                       onChange={(event) => field.handleChange(event.target.value)}
-                      placeholder={t("labelPlaceholder")}
+                      placeholder={m.profile_form_label_placeholder()}
                       stretch
                       type="text"
                       value={field.state.value}
@@ -90,7 +92,9 @@ export function ProfileLinkDialog({
               </form.Field>
               <form.Field
                 name="url"
-                validators={{ onSubmit: ({ value }) => (!value.trim() ? t("linkUrl") : undefined) }}
+                validators={{
+                  onSubmit: ({ value }) => (!value.trim() ? m.profile_form_link_url() : undefined),
+                }}
               >
                 {(field) => (
                   <Field.Root
@@ -98,10 +102,10 @@ export function ProfileLinkDialog({
                     invalid={field.state.meta.errors.length > 0}
                     required
                   >
-                    <Field.Label>{t("linkUrl")}</Field.Label>
+                    <Field.Label>{m.profile_form_link_url()}</Field.Label>
                     <TextField
                       onChange={(event) => field.handleChange(event.target.value)}
-                      placeholder={t("urlPlaceholder")}
+                      placeholder={m.profile_form_url_placeholder()}
                       stretch
                       type="url"
                       value={field.state.value}
@@ -122,9 +126,9 @@ export function ProfileLinkDialog({
             justify="end"
           >
             <Button onClick={onCancel} type="button" variant="ghost">
-              {t("cancel")}
+              {m.profile_form_cancel()}
             </Button>
-            <Button type="submit">{t("saveLink")}</Button>
+            <Button type="submit">{m.profile_form_save_link()}</Button>
           </HStack>
         </Box>
       </Dialog.Content>

@@ -2,10 +2,10 @@
 
 import { PencilIcon } from "@working-cv/icon";
 import { Badge, Chip, cn, EmptyState, IconButton } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import { useId } from "react";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
+import { m } from "~/paraglide/messages";
 
 const PROTOCOL_RE = /^https?:\/\//;
 
@@ -45,7 +45,6 @@ export function CvView({
   editable = false,
   onEditSection,
 }: CvViewProps) {
-  const t = useTranslations("cv");
   const profileHeadingId = useId();
 
   const links = profile?.links ?? [];
@@ -65,7 +64,7 @@ export function CvView({
         >
           {editable ? (
             <div className="absolute -top-2 -right-2">
-              <EditButton label={t("editProfile")} onClick={() => onEditSection?.("profile")} />
+              <EditButton label={m.cv_edit_profile()} onClick={() => onEditSection?.("profile")} />
             </div>
           ) : null}
           <h1
@@ -91,7 +90,7 @@ export function CvView({
             ) : null}
             {profile?.website ? (
               <a
-                aria-label={`${t("website")}: ${websiteLabel}`}
+                aria-label={`${m.cv_website()}: ${websiteLabel}`}
                 className="min-w-0 max-w-full break-words text-text-secondary underline decoration-text-secondary underline-offset-3 [overflow-wrap:anywhere] transition-colors duration-fast ease-easing-standard hover:text-text-primary hover:decoration-text-primary motion-reduce:transition-none"
                 href={sanitizeUrl(profile.website)}
                 rel="noopener noreferrer"
@@ -149,11 +148,11 @@ export function CvView({
               <section>
                 <div className="mb-5 flex items-center justify-between gap-3 border-border-strong border-b pb-2">
                   <h2 className="font-semibold text-sm text-text-primary tracking-tight">
-                    {t("experience")}
+                    {m.cv_experience()}
                   </h2>
                   {editable ? (
                     <EditButton
-                      label={t("manageExperience")}
+                      label={m.cv_manage_experience()}
                       onClick={() => onEditSection?.("positions")}
                     />
                   ) : null}
@@ -167,7 +166,7 @@ export function CvView({
                       >
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
                           <p className="tabular-nums">
-                            {`${pos.startDate} - ${pos.endDate ?? t("present")}`}
+                            {`${pos.startDate} - ${pos.endDate ?? m.cv_present()}`}
                           </p>
                           {pos.location ? <p>{pos.location}</p> : null}
                         </div>
@@ -192,7 +191,10 @@ export function CvView({
                     ))}
                   </div>
                 ) : (
-                  <EmptyState className="items-center text-center" title={t("emptyExperience")} />
+                  <EmptyState
+                    className="items-center text-center"
+                    title={m.cv_empty_experience()}
+                  />
                 )}
               </section>
             ) : null}
@@ -201,11 +203,11 @@ export function CvView({
               <section>
                 <div className="mb-5 flex items-center justify-between gap-3 border-border-strong border-b pb-2">
                   <h2 className="font-semibold text-sm text-text-primary tracking-tight">
-                    {t("projects")}
+                    {m.cv_projects()}
                   </h2>
                   {editable ? (
                     <EditButton
-                      label={t("manageProjects")}
+                      label={m.cv_manage_projects()}
                       onClick={() => onEditSection?.("projects")}
                     />
                   ) : null}
@@ -227,7 +229,7 @@ export function CvView({
                               rel="noopener noreferrer"
                               target="_blank"
                             >
-                              {t("link")}
+                              {m.cv_link()}
                             </a>
                           ) : null}
                         </div>
@@ -258,7 +260,7 @@ export function CvView({
                     ))}
                   </div>
                 ) : (
-                  <EmptyState className="items-center text-center" title={t("emptyProjects")} />
+                  <EmptyState className="items-center text-center" title={m.cv_empty_projects()} />
                 )}
               </section>
             ) : null}

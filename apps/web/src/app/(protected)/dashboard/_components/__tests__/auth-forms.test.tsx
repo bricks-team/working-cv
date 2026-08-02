@@ -1,22 +1,38 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { signIn } from "~/lib/auth-client";
 import { AuthForms } from "../auth-forms";
 
 vi.mock("~/lib/auth-client", () => ({
   signIn: { social: vi.fn() },
 }));
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) =>
-    key === "error" ? "Couldn't connect. Please try again." : key,
-}));
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
+beforeEach(() => {
+  (
+    globalThis as typeof globalThis & { jsdom: { reconfigure: (options: { url: string }) => void } }
+  ).jsdom.reconfigure({ url: "https://www.working.cv/login" });
+});
+
 describe("AuthForms", () => {
+  it("sends an absolute dashboard callback URL for Google login", async () => {
+    const user = userEvent.setup();
+
+    render(<AuthForms />);
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
+
+    expect(signIn.social).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: "google",
+        callbackURL: "https://www.working.cv/dashboard",
+      }),
+    );
+  });
+
   it("sends development login to the configured API origin with credentials", async () => {
     const user = userEvent.setup();
     const fetchMock = vi

@@ -1,7 +1,6 @@
 "use client";
 
 import { Box } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import type { CvSection } from "~/components/cv-view";
@@ -10,6 +9,7 @@ import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProjectForm } from "./project-form";
+import { m } from "~/paraglide/messages";
 
 type ProfilePayload = Omit<ProfileData, "positionOrder" | "projectOrder">;
 type PositionPayload = Omit<PositionData, "id">;
@@ -57,13 +57,10 @@ export function DashboardEditPanel({
   projects,
   username,
 }: DashboardEditPanelProps) {
-  const t = useTranslations("dashboard");
-  const tCv = useTranslations("cv");
-
   return match(activeSection)
     .with("profile", () => (
-      <section aria-label={t("editProfile")}>
-        <PanelTitle>{t("editProfile")}</PanelTitle>
+      <section aria-label={m.dashboard_edit_profile()}>
+        <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
         <PanelBody>
           <ProfileForm
             initial={profile}
@@ -77,14 +74,14 @@ export function DashboardEditPanel({
       </section>
     ))
     .with("positions", () => (
-      <section aria-label={t("experience")}>
-        <PanelTitle>{t("experience")}</PanelTitle>
+      <section aria-label={m.dashboard_experience()}>
+        <PanelTitle>{m.dashboard_experience()}</PanelTitle>
         <PanelBody>
           <ListSectionEditor
-            addLabel={t("addPosition")}
-            deleteLabel={t("delete")}
-            editLabel={t("edit")}
-            emptyLabel={tCv("emptyExperience")}
+            addLabel={m.dashboard_add_position()}
+            deleteLabel={m.dashboard_delete()}
+            editLabel={m.dashboard_edit()}
+            emptyLabel={m.cv_empty_experience()}
             getDescription={(position) => position.company}
             getTitle={(position) => position.role}
             items={positions}
@@ -112,14 +109,14 @@ export function DashboardEditPanel({
       </section>
     ))
     .with("projects", () => (
-      <section aria-label={t("projects")}>
-        <PanelTitle>{t("projects")}</PanelTitle>
+      <section aria-label={m.dashboard_projects()}>
+        <PanelTitle>{m.dashboard_projects()}</PanelTitle>
         <PanelBody>
           <ListSectionEditor
-            addLabel={t("addProject")}
-            deleteLabel={t("delete")}
-            editLabel={t("edit")}
-            emptyLabel={tCv("emptyProjects")}
+            addLabel={m.dashboard_add_project()}
+            deleteLabel={m.dashboard_delete()}
+            editLabel={m.dashboard_edit()}
+            emptyLabel={m.cv_empty_projects()}
             getDescription={(project) =>
               [project.period, project.kind].filter(Boolean).join(" · ") || project.url || null
             }
