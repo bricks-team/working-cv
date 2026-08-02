@@ -4,7 +4,7 @@ import { parseWebEnv } from "../env-schema";
 describe("parseWebEnv", () => {
   it.each([{}, { SERVER_URL: "" }])("uses the local server URL for %j", (input) => {
     expect(parseWebEnv(input)).toEqual({
-      SERVER_URL: "http://127.0.0.1:8787",
+      SERVER_URL: "http://localhost:8787",
     });
   });
 

@@ -15,12 +15,13 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { omit } from "es-toolkit";
-import { useTranslations } from "~/lib/i18n";
 import { useCallback, useRef, useState } from "react";
 
 import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { TagPickerField } from "./tag-picker-field";
+import { skillCandidates } from "~/i18n/constants";
+import { m } from "~/paraglide/messages";
 
 interface LinkWithId extends CvLink {
   _id: number;
@@ -56,10 +57,6 @@ export function ProfileForm({
   published = false,
   username: initialUsername = "",
 }: ProfileFormProps) {
-  const t = useTranslations("profileForm");
-  const skillCandidates = t
-    .raw<string[]>("skillCandidates")
-    .filter((candidate: unknown): candidate is string => typeof candidate === "string");
   const nextLinkId = useRef(0);
   const linkTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [changingUsername, setChangingUsername] = useState(false);
@@ -178,20 +175,20 @@ export function ProfileForm({
           <VStack gap="x4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-label font-medium">{t("publicVisibility")}</p>
+                <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
                 <p className="mt-1 text-body-small text-foreground-neutral-subtle">
-                  {t("publicVisibilityDescription")}
+                  {m.profile_form_public_visibility_description()}
                 </p>
               </div>
               <Switch
-                aria-label={t("publicVisibility")}
+                aria-label={m.profile_form_public_visibility()}
                 checked={isPublished}
                 disabled={!onPublicationChange}
                 onCheckedChange={(checked) => void updatePublication(checked)}
               />
             </div>
             <Field.Root controlId="username">
-              <Field.Label>{t("username")}</Field.Label>
+              <Field.Label>{m.profile_form_username()}</Field.Label>
               <div className="flex gap-2">
                 <TextField
                   onChange={(event) => setValue("username", event.target.value)}
@@ -207,12 +204,12 @@ export function ProfileForm({
                   type="button"
                   variant="outline"
                 >
-                  {t("saveUsername")}
+                  {m.profile_form_save_username()}
                 </Button>
               </div>
               <Field.Footer>
                 <Field.Description>
-                  {t("publicUrl", { username: values.username || "username" })}
+                  {m.profile_form_public_url({ username: values.username || "username" })}
                 </Field.Description>
               </Field.Footer>
             </Field.Root>
@@ -221,20 +218,20 @@ export function ProfileForm({
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="displayName">
-              <Field.Label>{t("displayName")}</Field.Label>
+              <Field.Label>{m.profile_form_display_name()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("displayName", e.target.value)}
-                placeholder={t("displayNamePlaceholder")}
+                placeholder={m.profile_form_display_name_placeholder()}
                 stretch
                 type="text"
                 value={values.displayName}
               />
             </Field.Root>
             <Field.Root controlId="headline">
-              <Field.Label>{t("headline")}</Field.Label>
+              <Field.Label>{m.profile_form_headline()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("headline", e.target.value)}
-                placeholder={t("headlinePlaceholder")}
+                placeholder={m.profile_form_headline_placeholder()}
                 stretch
                 type="text"
                 value={values.headline}
@@ -243,10 +240,10 @@ export function ProfileForm({
           </Grid>
 
           <Field.Root controlId="bio">
-            <Field.Label>{t("bio")}</Field.Label>
+            <Field.Label>{m.profile_form_bio()}</Field.Label>
             <Textarea
               onChange={(e) => setValue("bio", e.target.value)}
-              placeholder={t("bioPlaceholder")}
+              placeholder={m.profile_form_bio_placeholder()}
               rows={3}
               stretch
               value={values.bio}
@@ -255,20 +252,20 @@ export function ProfileForm({
 
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="location">
-              <Field.Label>{t("location")}</Field.Label>
+              <Field.Label>{m.profile_form_location()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("location", e.target.value)}
-                placeholder={t("locationPlaceholder")}
+                placeholder={m.profile_form_location_placeholder()}
                 stretch
                 type="text"
                 value={values.location}
               />
             </Field.Root>
             <Field.Root controlId="website">
-              <Field.Label>{t("website")}</Field.Label>
+              <Field.Label>{m.profile_form_website()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("website", e.target.value)}
-                placeholder={t("websitePlaceholder")}
+                placeholder={m.profile_form_website_placeholder()}
                 stretch
                 type="url"
                 value={values.website}
@@ -279,12 +276,12 @@ export function ProfileForm({
 
         <Box className="border-border border-t pt-5">
           <Field.Root controlId="skills">
-            <Field.Label>{t("skills")}</Field.Label>
+            <Field.Label>{m.profile_form_skills()}</Field.Label>
             <TagPickerField
-              ariaLabel={t("skills")}
-              candidates={skillCandidates}
+              ariaLabel={m.profile_form_skills()}
+              candidates={[...skillCandidates]}
               onValueChange={(nextSkills) => setValue("skills", nextSkills)}
-              placeholder={t("skillsPlaceholder")}
+              placeholder={m.profile_form_skills_placeholder()}
               value={values.skills}
             />
           </Field.Root>
@@ -294,7 +291,7 @@ export function ProfileForm({
           <VStack aria-labelledby="links-heading" className="min-w-0" as="fieldset" gap="x3">
             <HStack align="center" justify="between">
               <span className="font-medium text-sm text-text-primary" id="links-heading">
-                {t("links")}
+                {m.profile_form_links()}
               </span>
               <Button
                 disabled={saving}
@@ -304,7 +301,7 @@ export function ProfileForm({
                 type="button"
                 variant="outline"
               >
-                <Button.Label>{t("addLink")}</Button.Label>
+                <Button.Label>{m.profile_form_add_link()}</Button.Label>
               </Button>
             </HStack>
             {values.links.length > 0 ? (
@@ -324,7 +321,7 @@ export function ProfileForm({
                     </div>
                     <HStack className="shrink-0" gap="x1">
                       <IconButton
-                        aria-label={`${t("editLink")} ${link.label}`}
+                        aria-label={`${m.profile_form_edit_link()} ${link.label}`}
                         disabled={saving}
                         icon={<PencilIcon />}
                         onClick={(event) =>
@@ -334,7 +331,7 @@ export function ProfileForm({
                         type="button"
                       />
                       <IconButton
-                        aria-label={`${t("remove")} ${link.label}`}
+                        aria-label={`${m.profile_form_remove()} ${link.label}`}
                         disabled={saving}
                         icon={<CloseIcon />}
                         onClick={() => removeLink(i)}
@@ -357,7 +354,7 @@ export function ProfileForm({
         justify="end"
       >
         <Button loading={saving} type="submit">
-          {t("saveProfile")}
+          {m.profile_form_save_profile()}
         </Button>
       </HStack>
 

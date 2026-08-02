@@ -1,5 +1,4 @@
 node_modules/
-.next/
 dist/
 coverage/
 .env
@@ -7,7 +6,6 @@ coverage/
 .env.production
 .DS_Store
 *.tsbuildinfo
-.open-next/
 .omc
 .omx
 .omo

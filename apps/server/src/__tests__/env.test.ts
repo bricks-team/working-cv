@@ -3,7 +3,7 @@ import { parseServerEnv, requireDbBinding } from "../env";
 
 const validInput = {
   BETTER_AUTH_SECRET: "a-secure-test-secret-with-32-characters",
-  BETTER_AUTH_URL: "http://localhost:3000",
+  BETTER_AUTH_URL: "http://localhost:8787",
   WEB_ORIGINS: "http://localhost:3000",
 };
 

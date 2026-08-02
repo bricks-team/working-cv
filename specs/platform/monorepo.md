@@ -6,8 +6,8 @@ Keep workspace boundaries clear across apps, packages, and docs.
 
 ## Context
 
-- Root package manager: Yarn 4.
-- Workspace task runner: Lerna with its Nx-powered pipeline.
+- Root package manager: Yarn 4, pinned by [`package.json`](../../package.json).
+- Workspace task runner: Lerna with the pipeline in [`nx.json`](../../nx.json).
 - Workspaces: `apps/*`, `packages/*`, and `docs/*`.
 - Browser application: `apps/web`.
 - Auth, GraphQL, and D1 Worker: `apps/server`.
@@ -18,7 +18,7 @@ Keep workspace boundaries clear across apps, packages, and docs.
 - End-user apps belong in `apps`.
 - Shared libraries belong in `packages`.
 - Documentation apps belong in `docs`.
-- Cross-package changes must keep dependency direction explicit.
+- Cross-package changes keep dependency direction explicit.
 - Web code reaches server behavior only through HTTP; it must not import server,
   database, or GraphQL implementation modules.
 

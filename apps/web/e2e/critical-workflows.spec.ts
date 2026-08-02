@@ -86,6 +86,22 @@ test("redirects unauthenticated users to login", async ({ browser }) => {
   await context.close();
 });
 
+test("establishes and consumes a development session across localhost origins", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Dev login" }).click();
+
+  await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
+  await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible();
+  await context.close();
+});
+
 test("initializes an encrypted document and manages a project", async ({ page }) => {
   await page.goto("/dashboard");
   await unlockDashboard(page);

@@ -21,10 +21,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripHorizontalIcon } from "@working-cv/icon";
 import { Box, HStack, IconButton, VStack } from "@working-cv/design-system";
-import { useTranslations } from "~/lib/i18n";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { m } from "~/paraglide/messages";
 
 interface RowProps {
   children: ReactNode;
@@ -97,8 +97,6 @@ export function SortableList<T>({
   renderItem,
   onReorder,
 }: SortableListProps<T>) {
-  const t = useTranslations("accessibility");
-
   const [localItems, setLocalItems] = useState<T[]>(items);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
@@ -151,32 +149,32 @@ export function SortableList<T>({
     setDragWidth(null);
   }
 
-  const dragLabel = t("dragToReorder");
+  const dragLabel = m.accessibility_drag_to_reorder();
 
   const announcements = useMemo(
     () => ({
       onDragStart() {
-        return t("dragStarted");
+        return m.accessibility_drag_started();
       },
       onDragOver({ over }: DragOverEvent) {
         if (over) {
           const position = localIds.indexOf(String(over.id)) + 1;
-          return t("dragOver", { position });
+          return m.accessibility_drag_over({ position });
         }
         return "";
       },
       onDragEnd({ over }: DragEndEvent) {
         if (over) {
           const position = localIds.indexOf(String(over.id)) + 1;
-          return t("dragEnded", { position });
+          return m.accessibility_drag_ended({ position });
         }
-        return t("dragCancelled");
+        return m.accessibility_drag_cancelled();
       },
       onDragCancel() {
-        return t("dragCancelled");
+        return m.accessibility_drag_cancelled();
       },
     }),
-    [t, localIds],
+    [localIds],
   );
 
   return (

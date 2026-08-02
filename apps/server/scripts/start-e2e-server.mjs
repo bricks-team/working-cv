@@ -10,6 +10,7 @@ const persistTo = resolve(repositoryRoot, ".e2e/d1");
 const secret = "working-cv-e2e-secret-with-32-characters";
 const serverPort = process.env.E2E_SERVER_PORT ?? "8787";
 const webPort = process.env.E2E_WEB_PORT ?? "3000";
+const serverOrigin = `http://localhost:${serverPort}`;
 const webOrigin = `http://localhost:${webPort}`;
 
 rmSync(persistTo, { force: true, recursive: true });
@@ -35,7 +36,7 @@ const child = spawn(
     "--var",
     `BETTER_AUTH_SECRET:${secret}`,
     "--var",
-    `BETTER_AUTH_URL:${webOrigin}`,
+    `BETTER_AUTH_URL:${serverOrigin}`,
     "--var",
     `WEB_ORIGINS:${webOrigin}`,
     "--var",

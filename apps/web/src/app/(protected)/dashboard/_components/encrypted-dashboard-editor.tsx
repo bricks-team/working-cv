@@ -3,7 +3,6 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useTranslations } from "~/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
@@ -33,6 +32,7 @@ import type { ProfileData } from "~/lib/types";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DashboardShell } from "./dashboard-shell";
+import { m } from "~/paraglide/messages";
 
 interface ServerEncryptedDocument {
   readonly algorithm: string;
@@ -67,10 +67,8 @@ interface EncryptedDashboardEditorProps {
 }
 
 export function EncryptedDashboardEditor(props: EncryptedDashboardEditorProps) {
-  const t = useTranslations("dashboard");
-
   return (
-    <SnackbarProvider closeLabel={t("snackbar.close")}>
+    <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
       <EncryptedDashboardEditorContent {...props} />
     </SnackbarProvider>
   );
@@ -85,7 +83,6 @@ function EncryptedDashboardEditorContent({
   published,
   userId,
 }: EncryptedDashboardEditorProps) {
-  const t = useTranslations("dashboard");
   const [commitInitialize] = useMutation<useEncryptedCvMutationsSaveMutation>(InitializeMutation);
   const [commitRecover] = useMutation<EncryptedDashboardEditorRecoverMutation>(RecoverMutation);
   const [commitEnableRecovery] = useMutation<EncryptedDashboardEditorInitializeRecoveryMutation>(
@@ -233,15 +230,20 @@ function EncryptedDashboardEditorContent({
       return (
         <div className="flex min-h-dvh items-center justify-center bg-background-layer p-4">
           <div className="flex max-w-md flex-col items-center gap-4">
-            <Callout tone="critical">{t("encryption.accountRecoveryFailed")}</Callout>
+            <Callout tone="critical">{m.dashboard_encryption_account_recovery_failed()}</Callout>
             <Button onClick={() => void handleRecoverySignOut()} type="button">
-              {t("signOut")}
+              {m.dashboard_sign_out()}
             </Button>
           </div>
         </div>
       );
     }
-    return <DashboardSkeleton loadingLabel={t("loading")} sectionsLabel={t("sections")} />;
+    return (
+      <DashboardSkeleton
+        loadingLabel={m.dashboard_loading()}
+        sectionsLabel={m.dashboard_sections()}
+      />
+    );
   }
 
   const setUnlockedDocument = (next: SetStateAction<CvDocument>) => {
@@ -288,7 +290,6 @@ function UnlockedDashboardEditor({
   published,
   setDocument,
 }: UnlockedDashboardEditorProps) {
-  const t = useTranslations("dashboard");
   const [commitChangeUsername] =
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [isPublished, setIsPublished] = useState(published);
@@ -304,17 +305,17 @@ function UnlockedDashboardEditor({
   const actions = useEncryptedCvMutations({
     callbacks: useMemo(
       () => ({
-        onAddPositionSuccess: () => create({ message: t("snackbar.positionAdded") }),
-        onAddProjectSuccess: () => create({ message: t("snackbar.projectAdded") }),
-        onDeletePositionSuccess: () => create({ message: t("snackbar.positionDeleted") }),
-        onDeleteProjectSuccess: () => create({ message: t("snackbar.projectDeleted") }),
-        onSaveProfileSuccess: () => create({ message: t("snackbar.profileSaved") }),
-        onUpdatePositionSuccess: () => create({ message: t("snackbar.positionUpdated") }),
-        onUpdateProjectSuccess: () => create({ message: t("snackbar.projectUpdated") }),
-        onPublishSuccess: () => create({ message: t("snackbar.published") }),
-        onUnpublishSuccess: () => create({ message: t("snackbar.unpublished") }),
+        onAddPositionSuccess: () => create({ message: m.dashboard_snackbar_position_added() }),
+        onAddProjectSuccess: () => create({ message: m.dashboard_snackbar_project_added() }),
+        onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
+        onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
+        onSaveProfileSuccess: () => create({ message: m.dashboard_snackbar_profile_saved() }),
+        onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
+        onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
+        onPublishSuccess: () => create({ message: m.dashboard_snackbar_published() }),
+        onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create, t],
+      [create],
     ),
     document,
     documentKey,
@@ -394,11 +395,11 @@ function UnlockedDashboardEditor({
         void navigate({ replace: true, to: "/dashboard" });
         return true;
       } catch {
-        create({ message: t("usernameChangeFailed") });
+        create({ message: m.dashboard_username_change_failed() });
         return false;
       }
     },
-    [commitChangeUsername, create, navigate, t],
+    [commitChangeUsername, create, navigate],
   );
 
   return (
@@ -406,26 +407,26 @@ function UnlockedDashboardEditor({
       <DashboardShell
         actions={[
           {
-            description: t("actions.profileDescription"),
-            label: t("actions.profile"),
+            description: m.dashboard_actions_profile_description(),
+            label: m.dashboard_actions_profile(),
             section: "profile",
           },
           {
-            description: t("actions.experienceDescription"),
-            label: t("actions.experience"),
+            description: m.dashboard_actions_experience_description(),
+            label: m.dashboard_actions_experience(),
             section: "positions",
           },
           {
-            description: t("actions.projectsDescription"),
-            label: t("actions.projects"),
+            description: m.dashboard_actions_projects_description(),
+            label: m.dashboard_actions_projects(),
             section: "projects",
           },
         ]}
         activeSection={activeSection}
         avatarUrl={avatarUrl}
-        closeNavigationLabel={t("navigation.close")}
-        collapseNavigationLabel={t("navigation.collapse")}
-        editorLabel={t("editor")}
+        closeNavigationLabel={m.dashboard_navigation_close()}
+        collapseNavigationLabel={m.dashboard_navigation_collapse()}
+        editorLabel={m.dashboard_editor()}
         editorPanel={
           <>
             {actions.fetchError ? (
@@ -436,7 +437,7 @@ function UnlockedDashboardEditor({
             <div className="flex justify-end gap-2 border-border border-b p-3">
               {isPublished ? (
                 <Button onClick={() => void actions.publish()} size="small" type="button">
-                  {t("encryption.updatePublicCv")}
+                  {m.dashboard_encryption_update_public_cv()}
                 </Button>
               ) : null}
             </div>
@@ -463,30 +464,30 @@ function UnlockedDashboardEditor({
             />
           </>
         }
-        expandNavigationLabel={t("navigation.expand")}
+        expandNavigationLabel={m.dashboard_navigation_expand()}
         handle={currentHandle}
         onAction={handleSectionChange}
         onSignOut={handleSignOut}
-        openNavigationLabel={t("navigation.open")}
+        openNavigationLabel={m.dashboard_navigation_open()}
         profileHref={isPublished ? `/${currentHandle}` : undefined}
-        profileLabel={t("viewProfile")}
-        profileSettingsLabel={t("profileSettings")}
-        sectionsLabel={t("sections")}
-        signOutLabel={t("signOut")}
-        title={t("title")}
+        profileLabel={m.dashboard_view_profile()}
+        profileSettingsLabel={m.dashboard_profile_settings()}
+        sectionsLabel={m.dashboard_sections()}
+        signOutLabel={m.dashboard_sign_out()}
+        title={m.dashboard_title()}
       />
       <ConfirmModal
-        cancelLabel={t("confirm.cancel")}
-        confirmLabel={t("confirm.delete")}
+        cancelLabel={m.dashboard_confirm_cancel()}
+        confirmLabel={m.dashboard_confirm_delete()}
         message={
           actions.pendingDelete?.type === "position"
-            ? t("confirm.deletePosition")
-            : t("confirm.deleteProject")
+            ? m.dashboard_confirm_delete_position()
+            : m.dashboard_confirm_delete_project()
         }
         onCancel={actions.cancelDelete}
         onConfirm={actions.confirmDelete}
         open={actions.pendingDelete !== null}
-        title={t("confirm.title")}
+        title={m.dashboard_confirm_title()}
       />
     </>
   );

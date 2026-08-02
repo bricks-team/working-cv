@@ -12,7 +12,7 @@
 - Package manager: yarn.
 - Remove incidental code comments. Keep comments only when they document non-obvious invariants, public compatibility contracts, deprecations, or external tool/runtime constraints; write those comments as JSDoc (`/** ... */`) immediately above the symbol or block they document.
 - Do not add `//` or plain `/* ... */` comments in code unless a generated file or external tool contract requires that exact syntax.
-- Exclude generated artifacts from source-quality pattern scans and manual cleanup passes, including `**/__generated__/**`, `next-env.d.ts`, `schema.graphql`, and Drizzle metadata.
+- Exclude generated artifacts from source-quality pattern scans and manual cleanup passes, including `**/__generated__/**`, `schema.graphql`, and Drizzle metadata.
 
 ### Instructions
 
@@ -26,13 +26,14 @@
 - Do not guess; search the web instead.
 - When accessing `github.com`, use the GitHub CLI (`gh`) instead of browser-based workflows when possible.
 - Use GraphQL + Relay for frontend server-state management: page-level components own queries, child components declare fragments. The GraphQL schema (Pothos + graphql-yoga) is served at `/api/graphql`; run `yarn relay` (in `apps/web`) to regenerate the schema and Relay artifacts before typecheck/build.
-- Stage only relevant files; exclude auto-generated files (e.g. `next-env.d.ts`).
+- Stage only relevant files and exclude auto-generated files.
 - Split unrelated changes into separate commits for clarity.
 
 ### Monorepo Structure Map
 
 - `apps/`: Standalone applications consumed by end users.
-  - `apps/web/`: `@working-cv/web` — main web application (Next.js).
+  - `apps/web/`: `@working-cv/web` — Vite/TanStack Router client application.
+  - `apps/server/`: `@working-cv/server` — authentication, GraphQL, recovery, and D1 Worker.
 - `packages/`: Shared packages consumed across apps.
   - `packages/design-system/`: `@working-cv/design-system` — UI component library.
   - `packages/icon/`: `@working-cv/icon` — icon set.

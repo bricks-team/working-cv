@@ -3,10 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ListSectionEditor } from "../list-section-editor";
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) => key,
-}));
-
 it("exposes keyboard-accessible edit and delete actions", async () => {
   const user = userEvent.setup();
   const onRequestDelete = vi.fn();

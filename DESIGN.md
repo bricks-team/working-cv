@@ -1,6 +1,7 @@
 # working.cv Design System
 
-`DESIGN.md` records current product decisions. External evidence and rejected alternatives live in `research/`; implementation contracts live in `specs/`.
+This file records the current product design contract. External evidence lives in `research/`, and
+behavioral contracts live in `specs/`.
 
 ## Identity
 
@@ -8,13 +9,13 @@ working.cv is a quiet professional dossier: document-first, restrained, and comf
 
 ## Source of Truth
 
-| Concern                               | Authoritative implementation                                                              |
-| ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Primitive values                      | `packages/design-system/tokens/scale.css`                                                 |
-| Semantic roles and component geometry | `packages/design-system/tokens/semantic.css` and `packages/design-system/tokens/dark.css` |
-| Shared control sizing                 | `packages/design-system/src/recipes/control-size.ts`                                      |
-| Component variants and states         | Component recipes under `packages/design-system/src/recipes`                              |
-| Product behavior                      | Specs under `specs/`                                                                      |
+| Concern                               | Authoritative implementation                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Primitive values                      | [`packages/design-system/tokens/scale.css`](packages/design-system/tokens/scale.css)                                  |
+| Semantic roles and component geometry | [`semantic.css`](packages/design-system/tokens/semantic.css) and [`dark.css`](packages/design-system/tokens/dark.css) |
+| Shared control sizing                 | [`control-size.ts`](packages/design-system/src/recipes/control-size.ts)                                               |
+| Component variants and states         | [`packages/design-system/src/recipes`](packages/design-system/src/recipes)                                            |
+| Product behavior                      | [`specs/`](specs)                                                                                                     |
 
 Application code uses semantic utilities and tokens. Add or revise a semantic role before introducing an unexplained raw color, dimension, shadow, or duration.
 
@@ -32,7 +33,7 @@ Light and dark themes must preserve semantic contrast and state distinction. Pub
 
 ## Typography
 
-The root layout loads the pinned Pretendard Variable dynamic-subset stylesheet. The sans stack begins with `Pretendard Variable`, followed by Pretendard and Korean/system fallbacks.
+The HTML shell loads the pinned Pretendard Variable dynamic-subset stylesheet. The sans stack begins with `Pretendard Variable`, followed by Pretendard and Korean/system fallbacks.
 
 | Token           | Size | Typical use                              |
 | --------------- | ---- | ---------------------------------------- |
@@ -49,7 +50,7 @@ Named weights are regular 400, medium 500, semibold 600, and bold 600. No produc
 
 Spacing and geometry use the dimension scale in `packages/design-system/tokens/scale.css`, with a 4px core rhythm and 2px intermediate steps where optical alignment requires them.
 
-All single-line Button, IconButton, TextField, and Select trigger sizes share this scale:
+Single-line Button, IconButton, TextField, and Select trigger sizes share this height scale:
 
 | Size      | Height |
 | --------- | ------ |
@@ -60,7 +61,7 @@ All single-line Button, IconButton, TextField, and Select trigger sizes share th
 | `xlarge`  | 44px   |
 | `xxlarge` | 48px   |
 
-Size affects height, horizontal padding, icon size, gap, and text size as one coordinated recipe. `medium` is the default. Inputs and Select controls use 12px text at `xsmall` and `small`, while buttons keep 14px action labels across the compact scale; 14px is also the default from `medium` upward. 16px body text remains reserved for long-form content. Use `xsmall` through `large` for the primary action scale; keep `xlarge` and `xxlarge` for prominent compositions only. Loading buttons reuse the shared `Spinner` primitive at the nearest matching icon size instead of substituting text or a second loading pattern.
+Size coordinates height, padding, icons, gaps, and typography. `medium` is the default. Buttons use 12px labels at `xsmall` and 14px labels at larger sizes. Select triggers use 12px at `xsmall` and `small`, then 14px. Text fields preserve 16px input text below the `sm` breakpoint and use 14px from that breakpoint upward. Loading buttons reuse the shared `Spinner` primitive at the nearest matching icon size.
 
 ## Components and States
 
@@ -72,11 +73,11 @@ Empty content uses the `EmptyState` surface with a concise heading, optional sup
 
 Inputs and select triggers use layer backgrounds, semantic borders, visible focus rings, disabled roles, and the shared control scale. Dialogs use an overlay, elevated surface, focus containment, Escape dismissal when safe, and trigger focus restoration.
 
-Switches use `small`, `medium`, and `large` sizes with 16/28px, 20/36px, and 24/44px track geometry; the thumb stays inset by 2px and translates by the track-to-thumb delta. Month Picker states use semantic neutral hover, selected, range, disabled, and theme-aware brand roles.
+Switches use `small`, `medium`, and `large` sizes with 16/26px, 24/38px, and 32/52px track geometry. Their thumbs are 12px, 20px, and 26px respectively. Month Picker states use semantic neutral hover, selected, range, disabled, and theme-aware brand roles.
 
 ## Layouts
 
-Public home and login content centers within the available viewport without relying on a late client-side measurement. Public CV content remains a single readable document flow, up to 960px wide, and stacks before reducing text size.
+Public home and login content centers within the available viewport without relying on a late client-side measurement. Public CV content remains a single readable document flow, up to 768px wide, and stacks before reducing text size.
 
 The authenticated dashboard uses a 240px expanded desktop side navigation and a 56px collapsed rail. The right content region owns scrolling and must not render a duplicate desktop header; the top header is mobile-only. Current navigation items use `aria-current="page"`, filled icons, centered geometry, and distinct hover, pressed, selected, and selected-pressed roles.
 
@@ -88,7 +89,6 @@ Creating or editing a focused profile entry, including links, positions, and pro
 
 - Fast interaction feedback: 100ms.
 - Standard component transitions: 200ms using the standard easing token.
-- Animate opacity, transform, and color-like properties only unless a component contract requires measured geometry.
 - Select and Menu popups use fast scale/opacity entry and exit; highlighted items and Date Picker cells use fast color transitions to preserve state continuity.
 - Use borders and tonal shifts for structure; reserve raised, overlay, and modal shadows for actual elevation.
 - Respect `prefers-reduced-motion` for non-essential transitions.

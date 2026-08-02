@@ -5,8 +5,16 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CvView } from "../cv-view";
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^cv_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
 }));
 
 describe("CvView", () => {

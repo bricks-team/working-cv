@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorContent } from "~/components/error-content";
 import { CvView } from "~/components/cv-view";
 import { NotFoundContent } from "~/components/not-found-content";
-import { useTranslations } from "~/lib/i18n";
+import { m } from "~/paraglide/messages";
 import { requestGraphQL } from "~/lib/browser-api/client";
 import {
   CV_BY_USERNAME_QUERY,
@@ -19,8 +19,6 @@ export const Route = createFileRoute("/$username")({
 function PublicCvRoute() {
   const { username } = Route.useParams();
   const navigate = useNavigate();
-  const t = useTranslations("error");
-  const notFound = useTranslations("notFound");
   const [state, setState] = useState<{ data?: PublicCvData; error?: Error; loading: boolean }>({
     loading: true,
   });
@@ -61,20 +59,20 @@ function PublicCvRoute() {
   if (state.error) {
     return (
       <ErrorContent
-        description={t("description")}
-        goHome={t("goHome")}
+        description={m.error_description()}
+        goHome={m.error_go_home()}
         retry={() => void load()}
-        title={t("title")}
-        tryAgain={t("tryAgain")}
+        title={m.error_title()}
+        tryAgain={m.error_try_again()}
       />
     );
   }
   if (!state.data) {
     return (
       <NotFoundContent
-        description={notFound("description")}
-        goHome={notFound("goHome")}
-        title={notFound("title")}
+        description={m.not_found_description()}
+        goHome={m.not_found_go_home()}
+        title={m.not_found_title()}
       />
     );
   }

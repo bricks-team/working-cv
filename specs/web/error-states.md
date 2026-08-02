@@ -7,17 +7,20 @@ consistent.
 
 ## Context
 
-- Global error: `apps/web/src/app/global-error.tsx`.
-- App error: `apps/web/src/app/error.tsx`.
-- App not found: `apps/web/src/app/not-found.tsx`.
-- Shared content: `apps/web/src/components/error-content.tsx` and
-  `apps/web/src/components/not-found-content.tsx`.
+- Root route states:
+  [`apps/web/src/routes/__root.tsx`](../../apps/web/src/routes/__root.tsx).
+- Public CV states:
+  [`apps/web/src/routes/$username.tsx`](../../apps/web/src/routes/$username.tsx).
+- Shared content: [`error-content.tsx`](../../apps/web/src/components/error-content.tsx) and
+  [`not-found-content.tsx`](../../apps/web/src/components/not-found-content.tsx).
 
 ## Contract
 
-- Route-specific errors should use the nearest error boundary.
-- Global errors should avoid assuming app providers are available.
-- Not-found states should offer a safe navigation path.
+- Root route failures render the shared error content with retry and home actions.
+- A missing public snapshot renders not-found content; a public API failure renders retryable error
+  content.
+- Error UI does not expose raw errors, stack traces, or secrets.
+- Error descriptions retain alert semantics while the overall visual tone remains calm.
 
 ## Done
 

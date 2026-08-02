@@ -6,15 +6,15 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
+import { ParaglideMessage } from "~/components/paraglide-message";
 import { fadeIn } from "~/lib/animations";
-import { useTranslations } from "~/lib/i18n";
+import { m } from "~/paraglide/messages";
 
 export function HomeContent() {
-  const t = useTranslations("home");
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
-    <FocusedPageShell aria-label={t("title")} contentSize="standard">
+    <FocusedPageShell aria-label={m.home_title()} contentSize="standard">
       <div className="flex flex-col items-center">
         <motion.div {...fadeIn(0, reducedMotion)}>
           <WorkingCvWordmark className="h-5 w-auto md:h-6" />
@@ -23,21 +23,24 @@ export function HomeContent() {
           className="mt-12 text-balance break-keep text-center font-semibold text-2xl text-text-primary md:text-[26px]"
           {...fadeIn(0.15, reducedMotion)}
         >
-          {t("title")}
+          {m.home_title()}
         </motion.h1>
 
         <motion.div
           className="mt-8 flex flex-col text-balance break-keep text-center text-md text-text-secondary leading-[1.4] md:text-[17px]"
           {...fadeIn(0.3, reducedMotion)}
         >
-          <p>{t("subtitle")}</p>
+          <p>{m.home_subtitle()}</p>
 
           <p className="mt-4">
-            {t.rich("tagline", {
-              logo: () => (
-                <WorkingCvWordmark className="inline-block h-[0.6em] w-auto align-baseline" />
-              ),
-            })}
+            <ParaglideMessage
+              markup={{
+                logo: () => (
+                  <WorkingCvWordmark className="inline-block h-[0.6em] w-auto align-baseline" />
+                ),
+              }}
+              message={m.home_tagline}
+            />
           </p>
         </motion.div>
 
@@ -48,7 +51,7 @@ export function HomeContent() {
             shape="rounded"
             size="large"
           >
-            {t("getStarted")}
+            {m.home_get_started()}
           </Button.Link>
           <Button.Link
             className="min-w-28 bg-surface-subtle"
@@ -57,7 +60,7 @@ export function HomeContent() {
             size="large"
             variant="ghost"
           >
-            {t("explore")}
+            {m.home_explore()}
           </Button.Link>
         </motion.div>
       </div>

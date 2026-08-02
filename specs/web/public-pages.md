@@ -7,19 +7,23 @@ without requiring authentication.
 
 ## Context
 
-- Home: `apps/web/src/app/(public)/page.tsx`.
-- Login: `apps/web/src/app/(public)/login/page.tsx`.
-- Public CV: `apps/web/src/app/(public)/[username]/page.tsx`.
-- Legal content: `apps/web/src/content/legals`.
+- Home route: [`apps/web/src/routes/index.tsx`](../../apps/web/src/routes/index.tsx).
+- Login route: [`apps/web/src/routes/login.tsx`](../../apps/web/src/routes/login.tsx).
+- Public CV route: [`apps/web/src/routes/$username.tsx`](../../apps/web/src/routes/$username.tsx).
+- Legal routes: [`apps/web/src/routes/legals`](../../apps/web/src/routes/legals).
+- Legal content: [`apps/web/src/content/legals`](../../apps/web/src/content/legals).
 
 ## Contract
 
 - Public CV pages load only the explicit `publicSnapshot` by username and render the CV content the user chose to publish.
 - A username without a public snapshot renders the route-specific not-found state.
+- An unexpired previous username redirects to the owner's canonical username before rendering the
+  current public snapshot.
 - Login stays accessible even when protected routes redirect unauthenticated users.
-- Legal pages render localized static content.
-- The root layout loads the pinned Pretendard Variable `v1.3.9` dynamic-subset stylesheet through a link and uses the shared sans token on every route.
-- The root layout preconnects to the stylesheet origin. System fallbacks keep content readable if the CDN is slow or unavailable.
+- Legal pages render static English or Korean content from the Paraglide locale.
+- [`apps/web/index.html`](../../apps/web/index.html) loads the pinned Pretendard Variable `v1.3.9`
+  dynamic-subset stylesheet and preconnects to its origin. System fallbacks keep content readable
+  if the CDN is unavailable.
 - Home and login content remain vertically and horizontally centered in the available viewport across mobile and desktop sizes.
 - Public actions use the shared control scale and design-system variants; route links rendered through Button preserve anchor semantics.
 
@@ -27,7 +31,7 @@ without requiring authentication.
 
 - Public pages remain reachable from a signed-out browser session.
 - Missing usernames produce the route-specific not-found state.
-- Font loading, shared layout changes, and authenticated-shell changes do not move public content to the top edge or introduce a duplicate header.
+- Font loading and shared layout changes preserve the centered home and login composition.
 
 ## Verification
 

@@ -1,12 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) =>
-    ({
-      "actions.profileDescription": "Manage the information shown on your CV.",
-      editProfile: "Edit profile",
-    })[key] ?? key,
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^dashboard_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
 }));
 
 vi.mock("../profile-form", () => ({ ProfileForm: () => <div>Profile form</div> }));
@@ -39,8 +43,8 @@ describe("DashboardEditPanel", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Edit profile" })).toHaveClass("sr-only");
-    expect(screen.queryByText("Manage the information shown on your CV.")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "editProfile" })).toHaveClass("sr-only");
+    expect(screen.queryByText("actionsProfileDescription")).not.toBeInTheDocument();
     expect(screen.getByText("Profile form")).toBeInTheDocument();
   });
 });

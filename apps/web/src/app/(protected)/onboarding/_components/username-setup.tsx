@@ -4,7 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import { Button, Field, Spacer, TextField } from "@working-cv/design-system";
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
-import { useTranslations } from "~/lib/i18n";
+import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
 import { fadeIn } from "~/lib/animations";
@@ -12,7 +12,6 @@ import { getUsernameError, normalizeUsername } from "~/lib/forms/validators";
 import { authClient } from "~/lib/auth-client";
 
 export function UsernameSetup() {
-  const t = useTranslations("username");
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion() ?? false;
   const form = useForm({
@@ -22,25 +21,25 @@ export function UsernameSetup() {
         const { error } = await authClient.updateUser({
           username: normalizeUsername(value.username),
         });
-        if (error) throw new Error(error.message ?? t("errors.failed"));
+        if (error) throw new Error(error.message ?? m.username_errors_failed());
         await navigate({ replace: true, to: routes.dashboard });
       } catch {
-        throw new Error(t("errors.failed"));
+        throw new Error(m.username_errors_failed());
       }
     },
   });
 
   return (
-    <FocusedPageShell aria-label={t("title")} contentSize="narrow">
+    <FocusedPageShell aria-label={m.username_title()} contentSize="narrow">
       <motion.h1 className="text-center font-semibold text-xl" {...fadeIn(0, reducedMotion)}>
-        {t("title")}
+        {m.username_title()}
       </motion.h1>
       <Spacer size="x3" />
       <motion.p
         className="text-balance break-keep text-center text-base text-text-secondary"
         {...fadeIn(0.1, reducedMotion)}
       >
-        {t("description")}
+        {m.username_description()}
       </motion.p>
 
       <Spacer size="x8" />
@@ -57,11 +56,11 @@ export function UsernameSetup() {
           validators={{
             onChange: ({ value }) => {
               const error = getUsernameError(value);
-              return error ? t(`errors.${error}`) : undefined;
+              return error ? usernameErrorMessage(error) : undefined;
             },
             onSubmit: ({ value }) => {
               const error = getUsernameError(value);
-              return error ? t(`errors.${error}`) : undefined;
+              return error ? usernameErrorMessage(error) : undefined;
             },
           }}
         >
@@ -70,13 +69,13 @@ export function UsernameSetup() {
             return (
               <Field.Root controlId="username" invalid={Boolean(error)} required>
                 <Field.Header>
-                  <Field.Label>{t("label")}</Field.Label>
+                  <Field.Label>{m.username_label()}</Field.Label>
                 </Field.Header>
                 <TextField
                   autoFocus
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
-                  placeholder={t("placeholder")}
+                  placeholder={m.username_placeholder()}
                   stretch
                   type="text"
                   value={field.state.value}
@@ -86,7 +85,7 @@ export function UsernameSetup() {
                     <Field.Error>{error}</Field.Error>
                   ) : (
                     <Field.Description>
-                      {t("urlHint", { username: field.state.value || "username" })}
+                      {m.username_url_hint({ username: field.state.value || "username" })}
                     </Field.Description>
                   )}
                 </Field.Footer>
@@ -104,11 +103,26 @@ export function UsernameSetup() {
               size="large"
               type="submit"
             >
-              {loading ? t("saving") : t("continue")}
+              {loading ? m.username_saving() : m.username_continue()}
             </Button>
           )}
         </form.Subscribe>
       </motion.form>
     </FocusedPageShell>
   );
+}
+
+function usernameErrorMessage(error: ReturnType<typeof getUsernameError>) {
+  switch (error) {
+    case "invalidChars":
+      return m.username_errors_invalid_chars();
+    case "minLength":
+      return m.username_errors_min_length();
+    case "required":
+      return m.username_errors_required();
+    case "reserved":
+      return m.username_errors_reserved();
+    default:
+      return undefined;
+  }
 }

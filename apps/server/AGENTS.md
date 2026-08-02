@@ -7,7 +7,7 @@ This workspace is `@working-cv/server`, the standalone Cloudflare Worker that ow
 ## Architecture
 
 - Keep the Worker entrypoint thin. Put authentication in `src/auth.ts`, environment contracts in `src/env.ts`, database code in `src/db/`, and GraphQL code in `src/graphql/`.
-- Build the GraphQL schema with Pothos and serve it through graphql-yoga. Preserve Relay-compatible node IDs, pagination, and mutation payloads.
+- Build the GraphQL schema with Pothos and serve it through graphql-yoga. Preserve Relay-compatible node IDs and the checked-in schema contract.
 - Treat the D1 binding and parsed environment as request-scoped dependencies. Validate configuration without logging secret values.
 - Keep Drizzle schema changes in `src/db/schema.ts` and generate additive migrations under `drizzle/`.
 - Do not access remote D1, apply remote migrations, deploy Workers, or mutate Cloudflare secrets unless the user explicitly requests it.

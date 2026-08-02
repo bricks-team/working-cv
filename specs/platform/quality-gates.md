@@ -15,19 +15,20 @@ smallest useful verification.
 - Local D1 integration: `yarn workspace @working-cv/server test:integration`.
 - Critical browser workflows when affected: `yarn test:e2e`.
 - Production bundles: server `build` and web `build:cloudflare` workspace scripts.
+- Pull request jobs: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 ## Contract
 
 - Frontend code changes must run `yarn lint`.
 - GraphQL query or schema changes must regenerate Relay artifacts.
-- Generated files should be committed only when they are the direct output of the
-  source change.
+- Generated files are committed only when they are the direct output of the source change.
 - Tests protect security, data, accessibility, compatibility, and user-flow
   contracts at the lowest sufficient layer. Numeric coverage is not a quality gate.
 - Commits must use scoped Conventional Commits as defined in `AGENTS.md`.
 - External reference names may appear in `research/` for provenance, but remain prohibited in product source and APIs unless a documented interoperability contract requires them.
 - Research notes use primary sources, include a review date, distinguish adopted and rejected behavior, and identify local evidence.
-- Pull request CI runs static checks and standard tests as separate jobs.
+- Ready-for-review pull requests run static checks, unit plus D1 integration tests, and Chromium
+  browser tests as separate jobs.
 - CI must never use remote D1 or deployment credentials.
 
 ## Done
