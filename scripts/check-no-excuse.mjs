@@ -8,6 +8,7 @@ import { parse } from "@babel/parser";
 
 const EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 const IGNORED_DIRS = new Set(["node_modules", ".git", ".nx"]);
+const FORBIDDEN_ARTIFACT_DIRECTORIES = ["apps/web/.next", "apps/web/.open-next"];
 const TS_IGNORE_RE = /@ts-ignore/;
 const TS_EXPECT_ERROR_RE = /@ts-expect-error/;
 const LEGACY_PACKAGE = ["@working-cv", "ui"].join("/");
@@ -54,6 +55,10 @@ function discoverRepositoryFiles() {
     .filter(Boolean)
     .filter((file) => existsSync(file))
     .filter((file) => !isIgnored(file));
+}
+
+function findForbiddenArtifactDirectories() {
+  return FORBIDDEN_ARTIFACT_DIRECTORIES.filter((directory) => existsSync(directory));
 }
 
 function discoverTypeScriptFiles(files) {
@@ -205,6 +210,18 @@ function checkIdentifiers(file) {
 }
 
 function main() {
+  const forbiddenArtifactDirectories = findForbiddenArtifactDirectories();
+  if (forbiddenArtifactDirectories.length > 0) {
+    for (const directory of forbiddenArtifactDirectories) {
+      console.error(
+        `${directory}:1:1: [no-inactive-framework-artifact] ` +
+          "Inactive framework artifact directories are not allowed",
+      );
+    }
+    console.error(`${forbiddenArtifactDirectories.length} forbidden artifact directories.`);
+    process.exit(1);
+  }
+
   const repositoryFiles = discoverRepositoryFiles();
   const typeScriptFiles = discoverTypeScriptFiles(repositoryFiles);
   const violations = [

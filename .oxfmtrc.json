@@ -3,7 +3,6 @@
   "ignorePatterns": [
     "**/.nx/**",
     "**/dist/**",
-    "**/.open-next/**",
     "**/drizzle/**",
     "**/__generated__/**",
     "**/routeTree.gen.ts",
