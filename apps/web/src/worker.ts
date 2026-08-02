@@ -1,5 +1,5 @@
 interface Env {
-  ASSETS: Fetcher;
+  ASSETS: Pick<Fetcher, "fetch">;
 }
 
 export default {
@@ -9,6 +9,6 @@ export default {
       return response;
     }
 
-    return env.ASSETS.fetch(new Request(new URL("/index.html", request.url), request));
+    return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
   },
 } satisfies ExportedHandler<Env>;
