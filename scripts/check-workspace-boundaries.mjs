@@ -8,7 +8,6 @@ const FORBIDDEN_WEB_IMPORTS = [
   "@pothos/core",
   "@pothos/plugin-relay",
   "better-auth/adapters",
-  "better-auth/next-js",
   "drizzle-orm",
   "graphql-yoga",
   "~/lib/auth",

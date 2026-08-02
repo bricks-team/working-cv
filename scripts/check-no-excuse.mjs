@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "@babel/parser";
 
 const EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
-const IGNORED_DIRS = new Set(["node_modules", ".git", ".next", ".nx"]);
+const IGNORED_DIRS = new Set(["node_modules", ".git", ".nx"]);
 const TS_IGNORE_RE = /@ts-ignore/;
 const TS_EXPECT_ERROR_RE = /@ts-expect-error/;
 const LEGACY_PACKAGE = ["@working-cv", "ui"].join("/");
@@ -42,7 +42,6 @@ export function isIgnored(file) {
     file.startsWith(".yarn/releases/") ||
     parts.some((part) => IGNORED_DIRS.has(part)) ||
     parts.includes("__generated__") ||
-    file === "apps/web/next-env.d.ts" ||
     file === "apps/web/src/routeTree.gen.ts" ||
     file === "apps/server/schema.graphql" ||
     file.startsWith("apps/server/drizzle/meta/")

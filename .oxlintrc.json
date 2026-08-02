@@ -8,7 +8,6 @@
     "import",
     "react",
     "jsx-a11y",
-    "nextjs",
     "vitest",
     "node",
     "promise"
@@ -19,23 +18,16 @@
     "perf": "warn"
   },
   "ignorePatterns": [
-    "**/.next/**",
     "**/.nx/**",
     "**/dist/**",
     "**/.open-next/**",
     "**/drizzle/**",
     "**/__generated__/**",
-    "**/next-env.d.ts",
     "**/routeTree.gen.ts",
     "**/schema.graphql",
     ".yarn/**",
     "**/*.tsbuildinfo"
   ],
-  "settings": {
-    "next": {
-      "rootDir": ["apps/web"]
-    }
-  },
   "rules": {
     "import/no-unassigned-import": "off",
     "jsx-a11y/no-autofocus": "off",
@@ -55,7 +47,6 @@
         "jsx-a11y/anchor-has-content": "off",
         "jsx-a11y/control-has-associated-label": "off",
         "jsx-a11y/prefer-tag-over-role": "off",
-        "nextjs/no-html-link-for-pages": "off",
         "unicorn/consistent-function-scoping": "off",
         "unicorn/no-array-sort": "off",
         "unicorn/prefer-set-has": "off",

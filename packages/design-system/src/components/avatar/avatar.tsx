@@ -86,7 +86,6 @@ type AvatarImageProps = ComponentProps<"img">;
 function AvatarImage({ alt = "", className, onError, onLoad, ...props }: AvatarImageProps) {
   const imageStatus = useContext(ImageStatusContext);
   return (
-    // oxlint-disable-next-line next/no-img-element -- Shared design-system components cannot depend on Next.js image optimization.
     <img
       alt={alt}
       className={cn(

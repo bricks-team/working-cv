@@ -54,14 +54,13 @@ test("reports every prohibited identifier with its exact relative path", () => {
   );
 });
 
-test("excludes only declared generated repository paths", () => {
+test("excludes only active generated repository paths", () => {
   assert.equal(isIgnored("packages/design-system/src/__generated__/query.ts"), true);
-  assert.equal(isIgnored("apps/web/next-env.d.ts"), true);
   assert.equal(isIgnored("apps/web/src/routeTree.gen.ts"), true);
   assert.equal(isIgnored("apps/server/schema.graphql"), true);
   assert.equal(isIgnored("apps/server/drizzle/meta/0001_snapshot.json"), true);
   assert.equal(isIgnored(".yarn/releases/yarn-4.17.1.cjs"), true);
+  assert.equal(isIgnored("apps/web/.next/cache/types.ts"), false);
   assert.equal(isIgnored("docs/meta/note.md"), false);
   assert.equal(isIgnored("docs/contracts/schema.graphql"), false);
-  assert.equal(isIgnored("packages/example/next-env.d.ts"), false);
 });
