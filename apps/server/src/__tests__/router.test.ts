@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createServer } from "../index";
 
-function createTestServer() {
+function createTestServer(allowedOrigins?: string) {
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
@@ -9,7 +9,7 @@ function createTestServer() {
     handleAuth,
     handleDevAuth,
     handleGraphQL,
-    server: createServer({ handleAuth, handleDevAuth, handleGraphQL }),
+    server: createServer({ allowedOrigins, handleAuth, handleDevAuth, handleGraphQL }),
   };
 }
 
@@ -57,6 +57,16 @@ describe("server router", () => {
 
     expect(response.status).toBe(200);
     expect(handleGraphQL).toHaveBeenCalledWith(request);
+  });
+
+  it("redirects dashboard fallbacks to the primary web origin", async () => {
+    const { server } = createTestServer(
+      "https://www.working.cv, http://localhost:3000",
+    );
+    const response = await server.fetch(new Request("https://api.working.cv/dashboard"));
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://www.working.cv/dashboard");
   });
 
   it("rejects unknown routes", async () => {
