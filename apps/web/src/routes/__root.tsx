@@ -1,7 +1,7 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getInitialLocale, persistLocale } from "~/lib/i18n/locale";
-import { getMessages, I18nProvider, useTranslations } from "~/lib/i18n";
+import { I18nProvider, useTranslations } from "~/lib/i18n";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { ErrorContent } from "~/components/error-content";
@@ -21,7 +21,7 @@ function RootRoute() {
   useEffect(() => {
     persistLocale(locale);
     document.documentElement.lang = locale;
-    document.title = getMessages(locale).metadata.description;
+    document.title = "working.cv";
   }, [locale]);
 
   return (
