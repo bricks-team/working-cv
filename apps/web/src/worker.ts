@@ -1,5 +1,5 @@
 interface Env {
-  ASSETS: Fetcher;
+  ASSETS: Pick<Fetcher, "fetch">;
 }
 
 export default {

@@ -18,7 +18,7 @@ describe("web worker", () => {
       typeof worker.fetch
     >[0];
     const response = await worker.fetch(request, {
-      ASSETS: { fetch } as unknown as Fetcher,
+      ASSETS: { fetch },
     });
 
     expect(response.status).toBe(200);
