@@ -2,8 +2,16 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SortableList } from "../sortable-list";
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^accessibility_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
 }));
 
 afterEach(() => vi.restoreAllMocks());

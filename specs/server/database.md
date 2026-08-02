@@ -2,31 +2,38 @@
 
 ## Target
 
-Persist account records, encrypted private CV envelopes, public CV snapshots, and
-legacy migration records in Cloudflare D1 through Drizzle.
+Persist accounts, encrypted private CV envelopes, public CV snapshots, recovery-key wrappers, and
+username redirects in Cloudflare D1 through Drizzle.
 
 ## Context
 
-- Schema: `apps/server/src/db/schema.ts`.
-- DB client: `apps/server/src/db/index.ts`.
-- Migrations: `apps/server/drizzle`.
-- Drizzle config: `apps/server/drizzle.config.ts`.
+- Schema: [`apps/server/src/db/schema.ts`](../../apps/server/src/db/schema.ts).
+- DB client: [`apps/server/src/db/index.ts`](../../apps/server/src/db/index.ts).
+- Migrations: [`apps/server/drizzle`](../../apps/server/drizzle).
+- Drizzle config: [`apps/server/drizzle.config.ts`](../../apps/server/drizzle.config.ts).
 - Encrypted document table: `encrypted_cv_document`.
 - Public snapshot table: `public_cv`.
+- Recovery wrapper table: `account_recovery_key`.
+- Username redirect table: `username_redirect`.
 
 ## Contract
 
-- User-owned records must cascade or be scoped by `userId`.
-- Private CV content is stored in `encrypted_cv_document` as ciphertext and key-envelope metadata.
+- User-owned records cascade on account deletion and are scoped by `userId`.
+- Private CV content is stored in `encrypted_cv_document` as ciphertext, nonce, algorithm, schema
+  version, and envelope version.
 - Public CV content is stored in `public_cv` only after an explicit publish operation.
-- Legacy profile, position, and project rows are readable through the migration field only while an encrypted envelope does not exist.
-- Legacy rows are deleted after encrypted storage and public snapshot publication are complete.
-- Migration files must be generated and committed with schema changes.
+- Account recovery stores an AES-GCM wrapper for the document key; `ACCOUNT_RECOVERY_KEK` remains
+  outside D1.
+- A username change stores the previous username with a 30-day expiry so public routes can resolve
+  a canonical username.
+- Drizzle migrations under `apps/server/drizzle` are the active D1 schema mechanism. Schema changes
+  generate and commit additive migration SQL and metadata.
 
 ## Done
 
 - Data access preserves ownership boundaries and encrypted/private/public storage boundaries.
-- Local and remote migration commands remain documented in package scripts.
+- `db:migrate:local` applies migrations to local D1. `db:migrate:remote` is reserved for an
+  explicitly authorized deployment.
 
 ## Verification
 

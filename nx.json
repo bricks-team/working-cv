@@ -3,12 +3,7 @@
   "targetDefaults": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        "{projectRoot}/.next/**",
-        "!{projectRoot}/.next/cache/**",
-        "{projectRoot}/dist/**",
-        "{projectRoot}/storybook-static/**"
-      ]
+      "outputs": ["{projectRoot}/dist/**", "{projectRoot}/storybook-static/**"]
     },
     "dev": {
       "cache": false,

@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "~/lib/i18n";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import PublishMutation from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";
@@ -26,6 +25,7 @@ import {
   type CvDocument,
   type EncryptedDocumentEnvelope,
 } from "~/lib/crypto/cv-document";
+import { m } from "~/paraglide/messages";
 
 type ProfilePayload = Omit<ProfileData, "positionOrder" | "projectOrder">;
 type PositionPayload = Omit<PositionData, "id">;
@@ -68,7 +68,6 @@ export function useEncryptedCvMutations({
   ownerId,
   setDocument,
 }: UseEncryptedCvMutationsOptions) {
-  const t = useTranslations("dashboard");
   const [commitSave] = useMutation<useEncryptedCvMutationsSaveMutation>(SaveMutation);
   const [commitPublish] = useMutation<useEncryptedCvMutationsPublishMutation>(PublishMutation);
   const [commitUnpublish] =
@@ -89,7 +88,7 @@ export function useEncryptedCvMutations({
               variables: { input: saveInput(nextEnvelope) },
               onCompleted: (_, errors) => {
                 if (errors?.length) {
-                  setFetchError(t("errors.saveFailed"));
+                  setFetchError(m.dashboard_errors_save_failed());
                   resolve(false);
                 } else {
                   setDocument(nextDocument);
@@ -98,17 +97,17 @@ export function useEncryptedCvMutations({
                 }
               },
               onError: () => {
-                setFetchError(t("errors.saveFailed"));
+                setFetchError(m.dashboard_errors_save_failed());
                 resolve(false);
               },
             });
           })
           .catch(() => {
-            setFetchError(t("errors.saveFailed"));
+            setFetchError(m.dashboard_errors_save_failed());
             resolve(false);
           });
       }),
-    [commitSave, documentKey, ownerId, setDocument, t],
+    [commitSave, documentKey, ownerId, setDocument],
   );
 
   const saveProfile = useCallback(
@@ -209,7 +208,7 @@ export function useEncryptedCvMutations({
           variables: { input: { payload: serializePublicCv(document), version: 1 } },
           onCompleted: (_, errors) => {
             if (errors?.length) {
-              setFetchError(t("errors.publishFailed"));
+              setFetchError(m.dashboard_errors_publish_failed());
               resolve(false);
               return;
             }
@@ -217,12 +216,12 @@ export function useEncryptedCvMutations({
             resolve(true);
           },
           onError: () => {
-            setFetchError(t("errors.publishFailed"));
+            setFetchError(m.dashboard_errors_publish_failed());
             resolve(false);
           },
         });
       }),
-    [callbacks, commitPublish, document, t],
+    [callbacks, commitPublish, document],
   );
 
   const unpublish = useCallback(
@@ -232,7 +231,7 @@ export function useEncryptedCvMutations({
           variables: {},
           onCompleted: (_, errors) => {
             if (errors?.length) {
-              setFetchError(t("errors.unpublishFailed"));
+              setFetchError(m.dashboard_errors_unpublish_failed());
               resolve(false);
             } else {
               callbacks.onUnpublishSuccess?.();
@@ -240,12 +239,12 @@ export function useEncryptedCvMutations({
             }
           },
           onError: () => {
-            setFetchError(t("errors.unpublishFailed"));
+            setFetchError(m.dashboard_errors_unpublish_failed());
             resolve(false);
           },
         });
       }),
-    [callbacks, commitUnpublish, t],
+    [callbacks, commitUnpublish],
   );
 
   const requestDeletePosition = useCallback((id: string) => {

@@ -1,6 +1,6 @@
 import { check, object, optional, pipe, safeParse, string, url } from "valibot";
 
-const LOCAL_SERVER_URL = "http://127.0.0.1:8787";
+const LOCAL_SERVER_URL = "http://localhost:8787";
 const HTTP_URL_PATTERN = /^https?:\/\//;
 const PLACEHOLDER_PATTERN = /^(your-|change-me|placeholder)/i;
 

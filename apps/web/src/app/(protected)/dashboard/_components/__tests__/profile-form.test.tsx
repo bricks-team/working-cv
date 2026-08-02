@@ -8,50 +8,16 @@ function expectNoDuplicateIds(container: HTMLElement) {
   expect(ids).toHaveLength(new Set(ids).size);
 }
 
-const profileFormMessages = {
-  addLink: "addLink",
-  addLinkTitle: "addLinkTitle",
-  bio: "bio",
-  bioPlaceholder: "bioPlaceholder",
-  cancel: "cancel",
-  displayName: "displayName",
-  displayNamePlaceholder: "displayNamePlaceholder",
-  editLink: "editLink",
-  editLinkTitle: "editLinkTitle",
-  headline: "headline",
-  headlinePlaceholder: "headlinePlaceholder",
-  labelPlaceholder: "labelPlaceholder",
-  linkDialogDescription: "linkDialogDescription",
-  linkLabel: "linkLabel",
-  linkUrl: "linkUrl",
-  links: "links",
-  location: "location",
-  locationPlaceholder: "locationPlaceholder",
-  publicUrl: "publicUrl",
-  publicVisibility: "publicVisibility",
-  publicVisibilityDescription: "publicVisibilityDescription",
-  remove: "remove",
-  saveLink: "saveLink",
-  saveProfile: "saveProfile",
-  saveUsername: "saveUsername",
-  username: "username",
-  skillCandidates: ["Facilitation", "TypeScript", "Systems thinking"],
-  skills: "skills",
-  skillsPlaceholder: "skillsPlaceholder",
-  urlPlaceholder: "urlPlaceholder",
-  website: "website",
-  websitePlaceholder: "websitePlaceholder",
-};
-
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => {
-    const t = (key: keyof typeof profileFormMessages) => {
-      const value = profileFormMessages[key];
-      return typeof value === "string" ? value : key;
-    };
-    t.raw = (key: keyof typeof profileFormMessages) => profileFormMessages[key];
-    return t;
-  },
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^profile_form_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
 }));
 
 it("keeps the skill picker candidate select labeled by the parent field without duplicate ids", () => {
@@ -163,7 +129,7 @@ it("saves selected candidate and custom skills without changing profile serializ
   );
 
   await user.click(screen.getByRole("combobox", { name: "skills" }));
-  await user.click(await screen.findByRole("option", { name: "Facilitation" }));
+  await user.click(await screen.findByRole("option", { name: "JavaScript" }));
   await user.type(screen.getByRole("textbox", { name: "skills" }), "Mentoring{Enter}");
   await user.click(screen.getByRole("button", { name: "saveProfile" }));
 
@@ -174,7 +140,7 @@ it("saves selected candidate and custom skills without changing profile serializ
       headline: null,
       links: [],
       location: null,
-      skills: ["Facilitation", "Mentoring"],
+      skills: ["JavaScript", "Mentoring"],
       website: null,
     }),
   );

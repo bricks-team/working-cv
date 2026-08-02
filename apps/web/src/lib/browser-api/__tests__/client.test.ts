@@ -30,7 +30,7 @@ describe("browser API client", () => {
     await requestBrowser("/health", { method: "GET" });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8787/health",
+      "http://localhost:8787/health",
       expect.objectContaining({ credentials: "include", method: "GET" }),
     );
   });
@@ -41,7 +41,7 @@ describe("browser API client", () => {
 
     await expect(getSession()).resolves.toEqual(session);
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8787/api/auth/get-session",
+      "http://localhost:8787/api/auth/get-session",
       expect.objectContaining({ credentials: "include" }),
     );
   });
@@ -55,7 +55,7 @@ describe("browser API client", () => {
       data: { viewer: { id: "user-1" } },
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8787/api/graphql",
+      "http://localhost:8787/api/graphql",
       expect.objectContaining({
         body: JSON.stringify({ query: "query Viewer { viewer { id } }", variables: {} }),
         credentials: "include",

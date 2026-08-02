@@ -7,8 +7,8 @@ const state = vi.hoisted(() => ({
   mutation: vi.fn(),
 }));
 
-vi.mock("~/lib/i18n", () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy({}, { get: (_, key) => () => String(key) }),
 }));
 
 vi.mock("react-relay", () => ({

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { isIgnored } from "./check-no-excuse.mjs";
@@ -54,14 +55,39 @@ test("reports every prohibited identifier with its exact relative path", () => {
   );
 });
 
-test("excludes only declared generated repository paths", () => {
+test("excludes only active generated repository paths", () => {
   assert.equal(isIgnored("packages/design-system/src/__generated__/query.ts"), true);
-  assert.equal(isIgnored("apps/web/next-env.d.ts"), true);
   assert.equal(isIgnored("apps/web/src/routeTree.gen.ts"), true);
   assert.equal(isIgnored("apps/server/schema.graphql"), true);
   assert.equal(isIgnored("apps/server/drizzle/meta/0001_snapshot.json"), true);
   assert.equal(isIgnored(".yarn/releases/yarn-4.17.1.cjs"), true);
+  assert.equal(isIgnored("apps/web/.next/cache/types.ts"), false);
   assert.equal(isIgnored("docs/meta/note.md"), false);
   assert.equal(isIgnored("docs/contracts/schema.graphql"), false);
-  assert.equal(isIgnored("packages/example/next-env.d.ts"), false);
+});
+
+test("reports forbidden framework artifact directories even when Git ignores them", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "working-cv-no-excuse-"));
+
+  try {
+    const init = spawnSync("git", ["init", "--quiet", root], { encoding: "utf8" });
+    assert.equal(init.status, 0, init.stderr);
+
+    writeFileSync(path.join(root, ".gitignore"), ".next/\n.open-next/\n");
+    for (const directory of ["apps/web/.next", "apps/web/.open-next"]) {
+      mkdirSync(path.join(root, directory), { recursive: true });
+      writeFileSync(path.join(root, directory, "artifact.txt"), "generated\n");
+    }
+
+    const result = spawnSync(process.execPath, [path.resolve("scripts/check-no-excuse.mjs")], {
+      cwd: root,
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /^apps\/web\/\.next:1:1: \[no-inactive-framework-artifact\]/m);
+    assert.match(result.stderr, /^apps\/web\/\.open-next:1:1: \[no-inactive-framework-artifact\]/m);
+  } finally {
+    rmSync(root, { force: true, recursive: true });
+  }
 });

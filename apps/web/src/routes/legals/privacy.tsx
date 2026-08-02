@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DocumentPage } from "~/components/document-page";
-import { useLocale } from "~/lib/i18n";
+import { getLocale } from "~/paraglide/runtime";
 import { content as contentEn } from "~/content/legals/privacy.en";
 import { content as contentKo } from "~/content/legals/privacy.ko";
 
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/legals/privacy")({
 });
 
 function PrivacyPolicyPage() {
-  const locale = useLocale();
+  const locale = getLocale();
   return (
     <DocumentPage>
       <Markdown remarkPlugins={[remarkGfm]}>{contentMap[locale]}</Markdown>
