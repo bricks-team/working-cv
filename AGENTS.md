@@ -33,6 +33,7 @@
 
 - `apps/`: Standalone applications consumed by end users.
   - `apps/web/`: `@working-cv/web` — Vite/TanStack Router client application.
+  - `apps/server/`: `@working-cv/server` — authentication, GraphQL, recovery, and D1 Worker.
 - `packages/`: Shared packages consumed across apps.
   - `packages/design-system/`: `@working-cv/design-system` — UI component library.
   - `packages/icon/`: `@working-cv/icon` — icon set.

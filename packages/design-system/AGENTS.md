@@ -8,7 +8,7 @@ This workspace is `@working-cv/design-system`, the shared component and design-t
 
 - Treat the repository-level `DESIGN.md` and the token files under `tokens/` as the visual contract.
 - Prefer Base UI primitives for behavior that requires focus management, keyboard navigation, dismissal, or positioning.
-- Keep components application-agnostic. Do not import Next.js, Relay, application messages, routes, or business logic.
+- Keep components application-agnostic. Do not import application runtimes, Relay, application messages, routes, or business logic.
 - Use semantic tokens instead of hard-coded product colors. Preserve the `[data-theme="dark"]` theme contract.
 - Forward relevant DOM props and refs, provide visible focus states, and preserve accessible names and keyboard behavior.
 - Reuse existing variants and composition patterns before adding new component-specific APIs.

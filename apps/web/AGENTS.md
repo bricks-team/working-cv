@@ -6,10 +6,10 @@ This workspace is `@working-cv/web`, a Vite CSR application using TanStack Route
 
 ## Architecture
 
-- Keep server state in GraphQL + Relay. Page-level components own queries; child components declare fragments.
+- Keep server state in GraphQL + Relay. Route pages own queries directly or render a page root that owns the route query; child components declare fragments or receive typed data.
 - Access authentication, GraphQL, and D1 through the standalone server HTTP boundary. Do not add database access to this workspace.
 - Reuse `@working-cv/design-system` components and `@working-cv/icon` icons before creating local equivalents.
-- Update `messages/en.json` and `messages/ko.json` together for user-facing copy.
+- Update `messages/en.json` and `messages/ko.json` together for user-facing copy and use the generated Paraglide message/runtime modules.
 - Access the standalone API through `VITE_SERVER_URL`; this workspace never owns server credentials.
 
 ## Browser and GraphQL Contracts

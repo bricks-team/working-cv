@@ -1,11 +1,7 @@
 # Specs
 
-This directory is the working contract for product and engineering changes.
-Specs follow the OpenAI Codex guidance shape: state the goal, provide context,
-name constraints, define "done when", and keep verification close to the work.
-
-Reference: OpenAI Codex best practices,
-`https://developers.openai.com/codex/learn/best-practices`.
+This directory contains the current product and engineering contracts. A spec names its runtime
+evidence, observable behavior, and verification commands.
 
 ## Evidence Hierarchy
 
@@ -19,9 +15,10 @@ Research is not a product contract. When an external reference changes, review i
 ## Layout
 
 - `process/`: how specs are written and maintained.
-- `web/`: user-facing Next.js routes, screens, and client interactions.
+- `web/`: Vite/TanStack Router routes, screens, localization, and client interactions.
 - `server/`: API, auth, database, middleware, Relay, and deployment contracts.
-- `server/e2ee-user-data.md`: private CV encryption, recovery, and public publication boundaries.
+- `server/encrypted-user-data.md`: private CV encryption, recovery, and public publication
+  boundaries.
 - `packages/`: shared workspace packages consumed by apps.
 - `docs/`: documentation and Storybook surfaces.
 - `platform/`: monorepo tooling, CI, and release constraints.
@@ -54,5 +51,6 @@ One sentence describing the outcome.
 - Commands, tests, manual QA, or review checks.
 ```
 
-Keep specs brief. Add detail only when it changes implementation, review, or QA.
-Use repository-relative paths for local evidence and primary URLs for external research.
+Keep specs brief and present-tense. Delete a spec when its contract no longer exists; Git history is
+the archive. Use repository-relative links for local evidence and primary URLs for external
+research.

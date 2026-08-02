@@ -27,12 +27,10 @@ The handoff path is:
 3. A focused spec defines observable behavior and acceptance criteria.
 4. Implementation and tests provide evidence against that contract.
 
-## OpenAI-Style Prompt Contract
+## Task Contract
 
-OpenAI Codex guidance recommends giving an agent four task anchors: goal,
-context, constraints, and done-when criteria. Specs in this repository use the
-same shape so a human reviewer or coding agent can move from document to
-implementation without guessing.
+Specs give a human reviewer or coding agent four anchors: goal, context, constraints, and
+done-when criteria.
 
 - `Goal`: the user-facing or system-facing outcome.
 - `Context`: relevant files, folders, routes, errors, and prior decisions.
@@ -48,7 +46,7 @@ Use this structure for feature specs, behavior changes, and larger refactors.
 
 ## Status
 
-Draft | Ready for implementation | In progress | Shipped | Superseded
+Draft | Ready for implementation | In progress | Current
 
 ## Context
 
@@ -191,7 +189,8 @@ During implementation, treat the spec as the contract. If code discovery reveals
 1. `Draft`: Intent is being shaped. Open questions are expected.
 2. `Ready for implementation`: Scope and acceptance criteria are stable.
 3. `In progress`: Implementation has started.
-4. `Shipped`: The behavior is released or merged.
-5. `Superseded`: Another spec or decision replaces this one.
+4. Current contract: after implementation, rewrite the spec as a present-tense description of the
+   behavior and its evidence.
 
-Do not delete superseded specs unless they contain sensitive information. Link to the replacement and keep the decision history available for future maintainers.
+Delete completed plans, replaced designs, and specs for inactive behavior. Git history preserves
+the decision record.

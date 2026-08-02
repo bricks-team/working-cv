@@ -2,36 +2,48 @@
 
 ## Target
 
-Provide the authenticated workspace for editing profile, position, and project
-content.
+Provide the authenticated workspace for editing the browser-decrypted CV document.
 
 ## Context
 
-- Dashboard page: `apps/web/src/app/(protected)/dashboard/page.tsx`.
-- Dashboard UI: `apps/web/src/app/(protected)/dashboard/_components`.
-- Mutations hook: `apps/web/src/hooks/use-cv-mutations.ts`.
+- Dashboard route: [`apps/web/src/routes/dashboard.tsx`](../../apps/web/src/routes/dashboard.tsx).
+- Dashboard UI:
+  [`apps/web/src/app/(protected)/dashboard/_components`](../../apps/web/src/app/%28protected%29/dashboard/_components).
+- Mutations hook:
+  [`apps/web/src/hooks/use-encrypted-cv-mutations.ts`](../../apps/web/src/hooks/use-encrypted-cv-mutations.ts).
 - Generated Relay artifacts live in `apps/web/src/__generated__`.
 
 ## Contract
 
-- The dashboard must require an authenticated session.
-- Page-level components own Relay queries.
+- The dashboard requires an authenticated session and username before it renders user data.
+- `DashboardRoot` owns the dashboard Relay query rendered by the route.
 - Child components receive data through Relay fragments or typed props.
-- Reordering, add, update, and delete flows must preserve the CV preview state.
+- Profile, reorder, add, update, and delete flows create a new encrypted document envelope and
+  persist it through `saveEncryptedDocument`.
+- A new document receives a generated browser key, an encrypted empty document, IndexedDB key
+  storage, and automatic account-recovery setup when the API has a recovery KEK.
+- An existing document loads its key from IndexedDB. If that key is absent and account recovery is
+  enabled, the dashboard requests the wrapped key from the API, stores it in IndexedDB, and decrypts
+  the document in the browser.
 - Desktop renders a stable 240px side navigation, optionally collapsed to 56px, beside an independently scrolling content region.
 - The dashboard top header is mobile-only; desktop must not duplicate navigation or consume vertical space with a second header.
 - Navigation icons use filled variants, remain optically centered, and expose the active route with `aria-current="page"`.
 - Navigation hover, pressed, selected, and selected-pressed states use distinct semantic roles with token-backed transitions and reduced-motion behavior.
 - Adding or editing a profile link, position, or project opens a dialog. Cancel leaves existing data unchanged; save commits the draft and closes the dialog.
 - Closing an editor dialog restores focus to the exact add or edit action that opened it.
-- Profile-link drafts remain local until the profile form is submitted; position and project dialogs keep their existing mutation ownership.
+- Profile-link drafts remain local until the profile form is submitted; position and project
+  dialogs persist their own encrypted updates.
+- Publishing sends the readable public projection explicitly; private edits do not update an
+  existing public snapshot until the user publishes again.
 
 ## Done
 
-- Authenticated users can edit profile, positions, projects, and ordering.
+- Authenticated users with an unlocked document can edit profile, positions, projects, and
+  ordering.
 - Errors surface in the route or dialog without losing unrelated edits.
-- Desktop navigation and content appear at their final geometry without a hydration-driven layout shift.
-- Route loading renders the geometry-matched dashboard skeleton while session and GraphQL data are pending; session lookup is deduplicated per request and profile existence comes from the dashboard query.
+- Desktop navigation and content appear at stable final geometry.
+- Route and encryption loading render the dashboard skeleton while session, GraphQL data, or key
+  recovery are pending.
 
 ## Verification
 

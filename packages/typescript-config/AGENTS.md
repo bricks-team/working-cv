@@ -7,7 +7,7 @@ This workspace is `@working-cv/typescript-config`, the shared TypeScript configu
 ## Configuration Contracts
 
 - Keep `base.json` suitable for every workspace and React library settings in `react-library.json`.
-- Preserve strict type checking, bundler module resolution, isolated modules, and no-emit behavior unless a repository-wide migration explicitly changes them.
+- Preserve strict type checking, bundler module resolution, isolated modules, and no-emit behavior unless the repository-wide contract explicitly changes them.
 - Do not add application paths, aliases, generated-file locations, or package-specific globals to shared presets.
 - Keep presets composable through relative `extends` entries and publish every intended preset through the package `files` contract.
 - Treat a shared config change as repository-wide even when the diff is one JSON file.
