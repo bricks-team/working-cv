@@ -25,6 +25,7 @@
 ### Task 1: Paraglide Compiler and Runtime Contract
 
 **Files:**
+
 - Create: `apps/web/project.inlang/settings.json`
 - Create: `apps/web/src/paraglide/` through the Paraglide compiler
 - Create: `apps/web/src/i18n/constants.ts`
@@ -41,6 +42,7 @@
 - Delete: `apps/web/src/lib/i18n/messages.ts`
 
 **Interfaces:**
+
 - Produces: generated `m` message functions from `~/paraglide/messages.js`
 - Produces: `getLocale()` and `setLocale()` from `~/paraglide/runtime.js`
 - Produces: typed `skillCandidates` and `projectTagCandidates` constants
@@ -65,7 +67,7 @@ paraglideVitePlugin({
   project: "./project.inlang",
   outdir: "./src/paraglide",
   strategy: ["cookie", "preferredLanguage", "baseLocale"],
-})
+});
 ```
 
 Configure the inlang project for `en` and `ko`, with `en` as the base locale. Flatten message identifiers into stable snake_case functions such as `home_title`, `auth_error`, and `accessibility_drag_over`. Convert `{position}` parameters to typed Paraglide parameters. Convert the home tagline and login legal sentence to Paraglide markup messages.
@@ -91,7 +93,12 @@ export const skillCandidates = [
   "Git",
   "GraphQL",
 ] as const;
-export const projectTagCandidates = ["React", "TypeScript", "Open source", "Accessibility"] as const;
+export const projectTagCandidates = [
+  "React",
+  "TypeScript",
+  "Open source",
+  "Accessibility",
+] as const;
 ```
 
 - [ ] **Step 5: Generate messages and remove the custom runtime**
@@ -121,6 +128,7 @@ git commit -m "refactor(web): adopt paraglide messages"
 ### Task 2: Component Migration, Document Metadata, and Authentication Redirect
 
 **Files:**
+
 - Modify: every `apps/web/src/**/*.tsx` and `apps/web/src/**/*.ts` consumer of `~/lib/i18n`
 - Modify: affected component tests under `apps/web/src/**/__tests__/**`
 - Modify: `apps/web/src/routes/__root.tsx`
@@ -129,6 +137,7 @@ git commit -m "refactor(web): adopt paraglide messages"
 - Verify: `apps/web/index.html`
 
 **Interfaces:**
+
 - Consumes: Task 1 generated `m`, `getLocale()`, and suggestion constants
 - Produces: direct typed message calls in every component and hook
 - Produces: `getPostAuthCallbackURL(): string` or an equivalent focused helper that returns an absolute `/dashboard` URL from `window.location.origin`
@@ -159,9 +168,7 @@ Expected: FAIL showing `/dashboard` instead of the absolute web URL.
 Replace namespace translators with direct generated functions. Map dynamic label selections to function references instead of string keys:
 
 ```ts
-const providers = [
-  { id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google },
-] as const;
+const providers = [{ id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google }] as const;
 ```
 
 Use Paraglide markup callbacks for `home_tagline` and `login_terms`. Replace `useLocale()` in legal routes with `getLocale()`. Use the typed constants from Task 1 for suggestion lists.
@@ -212,6 +219,7 @@ git commit -m "refactor(web): use typed localized messages"
 ### Task 3: Inactive Framework and Compatibility Configuration Cleanup
 
 **Files:**
+
 - Delete: `packages/typescript-config/nextjs.json`
 - Modify: `packages/typescript-config/AGENTS.md`
 - Modify: `nx.json`
@@ -224,6 +232,7 @@ git commit -m "refactor(web): use typed localized messages"
 - Remove local artifact: `apps/web/.next/`
 
 **Interfaces:**
+
 - Produces: configuration that names only active Vite, Relay, Cloudflare, and workspace outputs
 - Preserves: the product's `Next.js` skill candidate
 
@@ -264,6 +273,7 @@ git commit -m "chore(root): remove inactive framework configuration"
 ### Task 4: Research Information Architecture and Validator
 
 **Files:**
+
 - Modify: `research/README.md`
 - Create: `research/template.md`
 - Create: `research/external/*.md` from authoritative current external evidence
@@ -273,6 +283,7 @@ git commit -m "chore(root): remove inactive framework configuration"
 - Modify: `scripts/check-research.test.mjs`
 
 **Interfaces:**
+
 - Produces: `validateResearchNote(source, type, pathExists)` or an equivalently explicit validator
 - Produces: recursive discovery under `research/external/` and `research/internal/`
 
@@ -321,6 +332,7 @@ git commit -m "docs(root): organize research evidence"
 ### Task 5: Current-State Documentation and Contract Alignment
 
 **Files:**
+
 - Modify: `DESIGN.md`
 - Modify or delete: `docs/**/*.md`
 - Modify or delete: `specs/**/*.md`
@@ -330,6 +342,7 @@ git commit -m "docs(root): organize research evidence"
 - Regenerate: `apps/web/src/__generated__/**` only when source schema or operations require it
 
 **Interfaces:**
+
 - Consumes: Tasks 1–4 runtime and repository contracts
 - Produces: current architecture documentation with direct evidence links
 
@@ -373,10 +386,12 @@ git commit -m "docs(root): align current architecture contracts"
 ### Task 6: Full Verification, OAuth Evidence, and Pull Request
 
 **Files:**
+
 - Modify only files required to correct verification failures
 - Create: task evidence under the SDD workspace, not the repository
 
 **Interfaces:**
+
 - Consumes: all previous task commits
 - Produces: a pushed feature branch and ready-for-review GitHub pull request targeting `main`
 
