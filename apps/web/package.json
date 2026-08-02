@@ -9,13 +9,14 @@
     "relay:validate": "yarn relay:schema && relay-compiler --validate",
     "relay:check": "yarn relay:validate && git diff --exit-code -- ../server/schema.graphql src/__generated__",
     "relay:watch": "yarn relay:schema && relay-compiler --watch",
+    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale",
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "yarn relay && vite build",
     "build:cloudflare": "yarn build && yarn verify:cloudflare",
     "deploy": "yarn build:cloudflare && wrangler deploy",
     "start": "vite preview",
-    "typecheck": "yarn relay && tsc --noEmit",
-    "test": "yarn relay && vitest run",
+    "typecheck": "yarn paraglide && yarn relay && tsc --noEmit",
+    "test": "yarn paraglide && yarn relay && vitest run",
     "verify:cloudflare": "node scripts/verify-cloudflare-build.mjs"
   },
   "dependencies": {
