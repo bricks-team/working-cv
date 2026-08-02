@@ -60,9 +60,7 @@ describe("server router", () => {
   });
 
   it("redirects dashboard fallbacks to the primary web origin", async () => {
-    const { server } = createTestServer(
-      "https://www.working.cv, http://localhost:3000",
-    );
+    const { server } = createTestServer("https://www.working.cv, http://localhost:3000");
     const response = await server.fetch(new Request("https://api.working.cv/dashboard"));
 
     expect(response.status).toBe(302);
