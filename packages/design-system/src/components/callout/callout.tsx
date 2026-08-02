@@ -21,7 +21,6 @@ const toneClassNames: Record<CalloutTone, string> = {
   warning: "bg-background-warning-subtle text-foreground-warning-contrast",
 };
 
-/** Critical callouts always expose alert semantics; other tones preserve caller-provided roles. */
 export function Callout({
   children,
   className,
