@@ -2,7 +2,7 @@
 
 import { LogoApple, LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
 import { Button, Callout, VStack } from "@working-cv/design-system";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -25,6 +25,16 @@ export function AuthForms() {
   const [pendingProvider, setPendingProvider] = useState<(typeof providers)[number]["id"] | null>(
     null,
   );
+
+  useEffect(() => {
+    function restoreActions() {
+      setIsDevLoginPending(false);
+      setPendingProvider(null);
+    }
+
+    window.addEventListener("pageshow", restoreActions);
+    return () => window.removeEventListener("pageshow", restoreActions);
+  }, []);
 
   async function handleDevLogin() {
     setIsDevLoginPending(true);
