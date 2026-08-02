@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Textarea, TextField } from "../text-field";
@@ -173,6 +176,3 @@ describe("Field", () => {
     expect(input).not.toHaveAttribute("id", label.getAttribute("for"));
   });
 });
-// @vitest-environment jsdom
-
-import "@testing-library/jest-dom/vitest";
