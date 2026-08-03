@@ -48,11 +48,11 @@ export function DashboardSkeleton({
       >
         <div className="box-border min-h-16 shrink-0 p-2">
           <div className="flex flex-col gap-3 overflow-hidden pr-12">
-            <div className="flex h-10 items-center pl-2">
+            <div className="flex h-9 items-center pl-2">
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
-            <div className="flex h-10 items-center gap-3 px-2">
-              <Skeleton className="size-9" radius="full" />
+            <div className="flex h-9 items-center gap-3 px-2">
+              <Skeleton className="size-8 shrink-0" radius="full" />
               <Skeleton
                 className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28 flex-1"
                 radius="8"

@@ -11,8 +11,9 @@
 
 - Align single-line button horizontal padding with the shared input control scale and cocso-ui
   padding-inline values: xsmall 8px, small 10px, medium 12px, large 14px, xlarge 16px.
-- Keep icon-only actions square (`aspect-square`, zero inline padding) so collapsed navigation and
-  icon buttons stay 1:1.
+- Keep icon-only action buttons square (`aspect-square`, zero inline padding).
+- For side navigation collapse, keep prefix icons fixed in the rail instead of recentering them;
+  fade labels while the nav width animates.
 
 ### Do Not Adopt
 

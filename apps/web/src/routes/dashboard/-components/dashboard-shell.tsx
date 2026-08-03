@@ -103,7 +103,7 @@ export function DashboardShell({
             >
               <HStack
                 align="center"
-                className="h-10 min-w-0 overflow-hidden pr-12 pl-2"
+                className="h-9 min-w-0 overflow-hidden pr-12 pl-2"
                 as="a"
                 href="/"
               >
@@ -141,7 +141,7 @@ export function DashboardShell({
                   >
                     <SideNavigation.Header className="border-border border-b">
                       <div className="flex flex-col gap-3 pr-12">
-                        <HStack align="center" className="h-10 min-w-0 px-1">
+                        <HStack align="center" className="h-9 min-w-0 px-1">
                           <WorkingCvWordmark className="h-3 w-auto" />
                         </HStack>
                         <DashboardUserMenu

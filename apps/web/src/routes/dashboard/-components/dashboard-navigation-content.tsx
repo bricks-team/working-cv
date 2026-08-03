@@ -123,8 +123,7 @@ export function DashboardUserMenu({
             as="button"
             align="center"
             className={cn(
-              "h-10 w-full cursor-pointer overflow-hidden rounded-control-small px-2 text-left outline-none transition-[background-color,box-shadow,opacity,transform] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none",
-              collapsed ? "aspect-square w-10 justify-center px-0" : "justify-start",
+              "h-9 w-full cursor-pointer justify-start overflow-hidden rounded-control-small px-2 text-left outline-none transition-[background-color,box-shadow,opacity,transform] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none",
               collapsed && "pointer-events-none scale-95 opacity-0",
             )}
             aria-hidden={collapsed || undefined}
@@ -133,7 +132,7 @@ export function DashboardUserMenu({
             type="button"
           >
             <span className="shrink-0">
-              <Avatar size="36">
+              <Avatar size="32">
                 {imageSrc ? (
                   <Avatar.Image
                     alt={handle}
