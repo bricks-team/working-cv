@@ -3,13 +3,14 @@
 import { Box } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
-import type { CvSection } from "~/components/cv-view";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import { m } from "~/paraglide/messages";
+import type { DashboardSection } from "./dashboard-sections";
 import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
+import { ProfileSettingsForm } from "./profile-settings-form";
 import { ProjectForm } from "./project-form";
-import { m } from "~/paraglide/messages";
 
 type ProfilePayload = Omit<ProfileData, "positionOrder" | "projectOrder">;
 type PositionPayload = Omit<PositionData, "id">;
@@ -36,7 +37,7 @@ interface DashboardEditActions {
 
 interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
-  readonly activeSection: CvSection;
+  readonly activeSection: DashboardSection;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
@@ -62,10 +63,16 @@ export function DashboardEditPanel({
       <section aria-label={m.dashboard_edit_profile()}>
         <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
         <PanelBody>
-          <ProfileForm
-            initial={profile}
+          <ProfileForm initial={profile} onSave={actions.saveProfile} />
+        </PanelBody>
+      </section>
+    ))
+    .with("settings", () => (
+      <section aria-label={m.dashboard_profile_settings()}>
+        <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
+        <PanelBody>
+          <ProfileSettingsForm
             onPublicationChange={onPublicationChange}
-            onSave={actions.saveProfile}
             onUsernameChange={onUsernameChange}
             published={published}
             username={username}

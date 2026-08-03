@@ -13,7 +13,7 @@ import type { useEncryptedCvMutationsSaveMutation } from "~/__generated__/useEnc
 import type { EncryptedDashboardEditorRecoverMutation } from "~/__generated__/EncryptedDashboardEditorRecoverMutation.graphql";
 import type { EncryptedDashboardEditorInitializeRecoveryMutation } from "~/__generated__/EncryptedDashboardEditorInitializeRecoveryMutation.graphql";
 import type { EncryptedDashboardEditorChangeUsernameMutation } from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
-import type { CvSection } from "~/components/cv-view";
+import type { DashboardSection } from "./dashboard-sections";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useEncryptedCvMutations } from "~/hooks/use-encrypted-cv-mutations";
 import { createEmptyCvDocument } from "~/lib/crypto/cv-document-store";
@@ -57,7 +57,7 @@ function createStoredEnvelope(
 }
 
 interface EncryptedDashboardEditorProps {
-  readonly activeSection: CvSection;
+  readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
   readonly accountRecoveryEnabled: boolean;
   readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
@@ -270,7 +270,7 @@ function EncryptedDashboardEditorContent({
 }
 
 interface UnlockedDashboardEditorProps {
-  readonly activeSection: CvSection;
+  readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
   readonly document: CvDocument;
   readonly documentKey: CryptoKey;
@@ -358,7 +358,7 @@ function UnlockedDashboardEditor({
   }, []);
 
   const handleSectionChange = useCallback(
-    (section: CvSection) => {
+    (section: DashboardSection) => {
       void navigate({ search: { section }, to: "/dashboard" });
     },
     [navigate],
@@ -392,7 +392,7 @@ function UnlockedDashboardEditor({
           });
         });
         setCurrentHandle(changed);
-        void navigate({ replace: true, to: "/dashboard" });
+        void navigate({ replace: true, search: { section: "settings" }, to: "/dashboard" });
         return true;
       } catch {
         create({ message: m.dashboard_username_change_failed() });

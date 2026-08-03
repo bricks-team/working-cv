@@ -140,7 +140,7 @@ describe("DashboardShell", () => {
     expect(menu.parentElement).toHaveClass("z-dropdown");
     await user.click(within(menu).getByRole("menuitem", { name: "Profile settings" }));
 
-    expect(onAction).toHaveBeenCalledWith("profile");
+    expect(onAction).toHaveBeenCalledWith("settings");
     expect(screen.queryByRole("dialog", { name: "CV sections" })).not.toBeInTheDocument();
   });
 
@@ -155,7 +155,7 @@ describe("DashboardShell", () => {
     await user.click(screen.getByRole("button", { name: "haklee" }));
     await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
-    expect(onAction).toHaveBeenCalledWith("profile");
+    expect(onAction).toHaveBeenCalledWith("settings");
 
     await user.click(screen.getByRole("button", { name: "haklee" }));
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));

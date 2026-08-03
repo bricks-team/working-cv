@@ -45,9 +45,9 @@ describe("Field", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toBeRequired();
     expect(input).toHaveAccessibleDescription("Work address Invalid address");
-    expect(screen.getByText("Email")).toHaveClass("text-body", "font-medium");
-    expect(screen.getByText("Work address")).toHaveClass("text-body-small", "font-normal");
-    expect(screen.getByText("Invalid address")).toHaveClass("text-body-small", "font-normal");
+    expect(screen.getByText("Email")).toHaveClass("text-body-small", "font-medium");
+    expect(screen.getByText("Work address")).toHaveClass("text-caption", "font-normal");
+    expect(screen.getByText("Invalid address")).toHaveClass("text-caption", "font-normal");
     expect(screen.getByText("Invalid address")).toHaveAttribute("role", "alert");
   });
 
