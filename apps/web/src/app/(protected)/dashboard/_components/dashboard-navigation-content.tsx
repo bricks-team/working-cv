@@ -9,6 +9,7 @@ import {
 import { Avatar, cn, HStack, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState, type ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
+import type { DashboardSection } from "./dashboard-sections";
 
 export interface DashboardAction {
   readonly description: string;
@@ -18,8 +19,8 @@ export interface DashboardAction {
 
 interface DashboardNavigationContentProps {
   readonly actions: readonly DashboardAction[];
-  readonly activeSection: CvSection;
-  readonly onAction: (section: CvSection) => void;
+  readonly activeSection: DashboardSection;
+  readonly onAction: (section: DashboardSection) => void;
   readonly onNavigate?: () => void;
   readonly profileHref?: string;
   readonly profileLabel: string;

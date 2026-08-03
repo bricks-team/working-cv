@@ -15,6 +15,12 @@ describe("public route tree", () => {
     expect(router.buildLocation({ params: { username: "ada" }, to: "/$username" }).pathname).toBe(
       "/ada",
     );
+    expect(
+      router.buildLocation({ search: { section: "settings" }, to: "/dashboard" }),
+    ).toMatchObject({
+      pathname: "/dashboard",
+      search: { section: "settings" },
+    });
   });
 
   it("normalizes a valid public CV payload for the client view", () => {

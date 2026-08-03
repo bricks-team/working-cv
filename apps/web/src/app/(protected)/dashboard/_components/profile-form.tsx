@@ -9,7 +9,6 @@ import {
   Grid,
   HStack,
   IconButton,
-  Switch,
   Textarea,
   TextField,
   VStack,
@@ -31,11 +30,7 @@ type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
 
 interface ProfileFormProps {
   initial: ProfileData | null;
-  onPublicationChange?: (published: boolean) => Promise<boolean | void>;
   onSave: (data: Omit<ProfileData, "positionOrder" | "projectOrder">) => Promise<boolean | void>;
-  onUsernameChange?: (username: string) => Promise<boolean | void>;
-  published?: boolean;
-  username?: string;
 }
 
 type ProfileFormValues = {
@@ -45,22 +40,12 @@ type ProfileFormValues = {
   links: LinkWithId[];
   location: string;
   skills: string[];
-  username: string;
   website: string;
 };
 
-export function ProfileForm({
-  initial,
-  onPublicationChange,
-  onSave,
-  onUsernameChange,
-  published = false,
-  username: initialUsername = "",
-}: ProfileFormProps) {
+export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   const nextLinkId = useRef(0);
   const linkTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [changingUsername, setChangingUsername] = useState(false);
-  const [isPublished, setIsPublished] = useState(published);
   const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
   const defaultValues: ProfileFormValues = {
     bio: initial?.bio ?? "",
@@ -69,7 +54,6 @@ export function ProfileForm({
     links: (initial?.links ?? []).map((link) => ({ ...link, _id: nextLinkId.current++ })),
     location: initial?.location ?? "",
     skills: initial?.skills ?? [],
-    username: initialUsername,
     website: initial?.website ?? "",
   };
   const [values, setValues] = useState(defaultValues);
@@ -137,30 +121,6 @@ export function ProfileForm({
     [setValue, values.links],
   );
 
-  const updateUsername = useCallback(async () => {
-    if (!onUsernameChange) return;
-    setChangingUsername(true);
-    try {
-      const updated = await onUsernameChange(values.username);
-      if (updated === false) {
-        setValue("username", initialUsername);
-      }
-    } finally {
-      setChangingUsername(false);
-    }
-  }, [initialUsername, onUsernameChange, setValue, values.username]);
-
-  const updatePublication = useCallback(
-    async (nextPublished: boolean) => {
-      if (!onPublicationChange) return;
-      const updated = await onPublicationChange(nextPublished);
-      if (updated !== false) {
-        setIsPublished(nextPublished);
-      }
-    },
-    [onPublicationChange],
-  );
-
   return (
     <Box
       aria-busy={saving || undefined}
@@ -171,50 +131,6 @@ export function ProfileForm({
       }}
     >
       <VStack className="p-5" gap="x5">
-        <Box className="border-border border-b pb-5">
-          <VStack gap="x4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
-                <p className="mt-1 text-body-small text-foreground-neutral-subtle">
-                  {m.profile_form_public_visibility_description()}
-                </p>
-              </div>
-              <Switch
-                aria-label={m.profile_form_public_visibility()}
-                checked={isPublished}
-                disabled={!onPublicationChange}
-                onCheckedChange={(checked) => void updatePublication(checked)}
-              />
-            </div>
-            <Field.Root controlId="username">
-              <Field.Label>{m.profile_form_username()}</Field.Label>
-              <div className="flex gap-2">
-                <TextField
-                  onChange={(event) => setValue("username", event.target.value)}
-                  stretch
-                  value={values.username}
-                />
-                <Button
-                  disabled={
-                    !onUsernameChange || changingUsername || values.username === initialUsername
-                  }
-                  loading={changingUsername}
-                  onClick={() => void updateUsername()}
-                  type="button"
-                  variant="outline"
-                >
-                  {m.profile_form_save_username()}
-                </Button>
-              </div>
-              <Field.Footer>
-                <Field.Description>
-                  {m.profile_form_public_url({ username: values.username || "username" })}
-                </Field.Description>
-              </Field.Footer>
-            </Field.Root>
-          </VStack>
-        </Box>
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="displayName">
