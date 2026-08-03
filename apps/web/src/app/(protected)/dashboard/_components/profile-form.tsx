@@ -221,7 +221,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
               </Button>
             </HStack>
             {values.links.length > 0 ? (
-              <Box className="overflow-hidden rounded-container border border-border bg-surface">
+              <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
                 {values.links.map((link, i) => (
                   <HStack
                     align="center"

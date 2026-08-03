@@ -100,7 +100,7 @@ export function ListSectionEditor<TItem extends ListItem>({
       {items.length > 0 ? <HStack justify="end">{addButton}</HStack> : null}
 
       {items.length > 0 ? (
-        <Box className="overflow-hidden rounded-container border border-border bg-surface">
+        <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
           <SortableList
             items={items}
             keyExtractor={(item) => item.id}
@@ -112,7 +112,7 @@ export function ListSectionEditor<TItem extends ListItem>({
               return (
                 <HStack
                   align="center"
-                  className="group/item border-border border-b bg-surface px-4 py-3 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none last:border-b-0 hover:bg-background-transparent-hover active:bg-background-transparent-pressed"
+                  className="group/item border-border border-b px-4 py-3 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none last:border-b-0 hover:bg-background-transparent-hover active:bg-background-transparent-pressed"
                   gap="x3"
                 >
                   <Button

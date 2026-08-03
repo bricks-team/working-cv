@@ -8,7 +8,7 @@
   --background-neutral-weak: var(--color-neutral-100);
   --background-neutral-weak-hover: var(--color-neutral-200);
   --background-neutral-weak-pressed: var(--color-neutral-300);
-  --background-side-navigation: var(--color-neutral-100);
+  --background-side-navigation: var(--color-neutral-50);
   --background-side-navigation-scrollbar: #0000000c;
   --background-transparent-hover: #00000007;
   --background-transparent-pressed: #0000000c;
