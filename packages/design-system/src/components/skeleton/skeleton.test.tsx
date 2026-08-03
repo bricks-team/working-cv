@@ -14,11 +14,11 @@ describe("Skeleton", () => {
   });
 
   it("supports radius and tone variants", () => {
-    const { container } = render(<Skeleton height={48} radius="full" tone="accent" width={120} />);
+    const { container } = render(<Skeleton className="h-12 w-28" radius="10" tone="accent" />);
     const skeleton = container.firstChild;
 
-    expect(skeleton).toHaveAttribute("data-skeleton-radius", "full");
+    expect(skeleton).toHaveAttribute("data-skeleton-radius", "10");
     expect(skeleton).toHaveAttribute("data-skeleton-tone", "accent");
-    expect(skeleton).toHaveStyle({ height: "48px", width: "120px" });
+    expect(skeleton).toHaveClass("h-12", "w-28");
   });
 });

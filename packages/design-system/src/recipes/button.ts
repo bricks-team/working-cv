@@ -2,6 +2,7 @@ import { cn } from "../cn";
 import {
   controlHeightClassNames,
   controlIconClassNames,
+  controlIconSizeClassNames,
   controlIconSizeValues,
   controlTextClassNames,
   type ControlSize,
@@ -38,10 +39,10 @@ const radiusClassNames: Record<ControlSize, string> = {
 
 const buttonPaddingClassNames: Record<ControlSize, string> = {
   xsmall: "px-dimension-2",
-  small: "px-dimension-3-5",
-  medium: "px-dimension-3-5",
-  large: "px-dimension-4",
-  xlarge: "px-dimension-5",
+  small: "px-dimension-2-5",
+  medium: "px-dimension-3",
+  large: "px-dimension-3-5",
+  xlarge: "px-dimension-4",
   xxlarge: "px-dimension-5",
 };
 
@@ -86,3 +87,4 @@ export function buttonRecipe({
 }
 
 export const iconSizeByControlSize = controlIconSizeValues;
+export const iconSizeClassNameByControlSize = controlIconSizeClassNames;

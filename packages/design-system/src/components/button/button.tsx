@@ -15,7 +15,7 @@ import { controlGapClassNames } from "../../recipes/control-size";
 import { Spinner, type SpinnerSize } from "../spinner";
 import {
   buttonRecipe,
-  iconSizeByControlSize,
+  iconSizeClassNameByControlSize,
   type ButtonShape,
   type ButtonVariant,
   type ControlSize,
@@ -164,8 +164,11 @@ function ButtonRoot({
       render={render}
     >
       <span
-        className={cn("inline-flex items-center", controlGapClassNames[size])}
-        style={{ opacity: loading ? 0 : undefined }}
+        className={cn(
+          "inline-flex items-center",
+          controlGapClassNames[size],
+          loading && "opacity-0",
+        )}
       >
         {prefix ? <Prefix>{prefix}</Prefix> : null}
         <span className="min-w-0">{children}</span>
@@ -254,8 +257,10 @@ export function IconButton({
     >
       <span
         aria-hidden="true"
-        className="inline-flex items-center justify-center [&>svg]:h-full [&>svg]:w-full"
-        style={{ height: iconSizeByControlSize[size], width: iconSizeByControlSize[size] }}
+        className={cn(
+          "inline-flex aspect-square items-center justify-center [&>svg]:size-full",
+          iconSizeClassNameByControlSize[size],
+        )}
       >
         {icon}
       </span>

@@ -22,16 +22,16 @@ describe("Button", () => {
       "text-body-small",
       "leading-5",
       "rounded-control",
-      "px-dimension-3-5",
+      "px-dimension-3",
     );
   });
 
   it.each([
     ["xsmall", "px-dimension-2"],
-    ["small", "px-dimension-3-5"],
-    ["medium", "px-dimension-3-5"],
-    ["large", "px-dimension-4"],
-    ["xlarge", "px-dimension-5"],
+    ["small", "px-dimension-2-5"],
+    ["medium", "px-dimension-3"],
+    ["large", "px-dimension-3-5"],
+    ["xlarge", "px-dimension-4"],
     ["xxlarge", "px-dimension-5"],
   ] as const)("uses consistent inline padding for %s actions", (size, paddingClassName) => {
     render(<Button size={size}>Save</Button>);

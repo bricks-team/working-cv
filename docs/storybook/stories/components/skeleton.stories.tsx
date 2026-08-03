@@ -4,10 +4,10 @@ import type { Meta, StoryObj } from "@storybook/react";
 function SkeletonCatalog() {
   return (
     <Stack gap="x3">
-      <Skeleton height={32} radius="8" width={180} />
-      <Skeleton height={16} radius="0" width={280} />
-      <Skeleton height={48} radius="16" tone="accent" width="100%" />
-      <Skeleton height={48} radius="full" width={48} />
+      <Skeleton className="h-3 w-40" radius="8" />
+      <Skeleton className="h-control-height-large w-full" radius="10" />
+      <Skeleton className="h-12 w-full" radius="16" tone="accent" />
+      <Skeleton className="size-12" radius="full" />
     </Stack>
   );
 }
