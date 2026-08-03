@@ -51,10 +51,10 @@ export function DashboardSkeleton({
             <div className="flex h-10 items-center pl-2">
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
-            <div className="flex h-11 items-center gap-3 px-2">
+            <div className="flex h-10 items-center gap-3 px-2">
               <Skeleton className="size-9" radius="full" />
               <Skeleton
-                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-[112px] flex-1"
+                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28 flex-1"
                 radius="8"
               />
             </div>
@@ -70,21 +70,24 @@ export function DashboardSkeleton({
               />
             </div>
             {[0, 1, 2].map((item) => (
-              <SideNavigationItemSkeleton key={item} labelWidth={item === 1 ? 92 : 72} />
+              <SideNavigationItemSkeleton
+                key={item}
+                labelClassName={item === 1 ? "max-w-[5.75rem]" : "max-w-[4.5rem]"}
+              />
             ))}
           </div>
         </div>
 
         <div className="shrink-0 p-2">
-          {published ? <SideNavigationItemSkeleton labelWidth={96} /> : null}
-          <SideNavigationItemSkeleton labelWidth={112} />
+          {published ? <SideNavigationItemSkeleton labelClassName="max-w-24" /> : null}
+          <SideNavigationItemSkeleton labelClassName="max-w-28" />
         </div>
       </nav>
 
       <div className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
           <WorkingCvWordmark className="h-3 w-auto" />
-          <Skeleton className="size-9" radius="16" />
+          <Skeleton className="aspect-square size-9" radius="10" />
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
           <div className="mx-auto w-full max-w-4xl">
@@ -124,6 +127,12 @@ export function DashboardPanelSkeleton({
 }
 
 function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
+  const linkRowWidths = [
+    { primary: "max-w-32", secondary: "max-w-28" },
+    { primary: "max-w-40", secondary: "max-w-28" },
+    { primary: "max-w-32", secondary: "max-w-24" },
+  ] as const;
+
   return (
     <>
       <VStack className="p-5" gap="x5">
@@ -145,7 +154,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
 
         <PanelSection>
           <VStack gap="x3">
-            <SectionHeadingRowSkeleton actionWidth="5.5rem" titleWidth="3rem" />
+            <SectionHeadingRowSkeleton />
             {linkCount > 0 ? (
               <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
                 {Array.from({ length: Math.min(linkCount, 3) }, (_, item) => (
@@ -157,24 +166,22 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                   >
                     <div className="min-w-0 flex-1">
                       <Skeleton
-                        className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))]"
+                        className={`h-[calc(var(--font-size-body-small)*var(--line-height-normal))] ${linkRowWidths[item]?.primary ?? "max-w-32"}`}
                         radius="8"
-                        style={{ maxWidth: item === 1 ? 160 : 128 }}
                       />
                       <Skeleton
-                        className="mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))]"
+                        className={`mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))] ${linkRowWidths[item]?.secondary ?? "max-w-28"}`}
                         radius="8"
-                        style={{ maxWidth: item === 2 ? 96 : 112 }}
                       />
                     </div>
                     <HStack className="shrink-0" gap="x1">
                       <Skeleton
-                        className="h-control-height-small w-control-height-small"
-                        radius="16"
+                        className="aspect-square h-control-height-small w-control-height-small"
+                        radius="8"
                       />
                       <Skeleton
-                        className="h-control-height-small w-control-height-small"
-                        radius="16"
+                        className="aspect-square h-control-height-small w-control-height-small"
+                        radius="8"
                       />
                     </HStack>
                   </HStack>
@@ -185,7 +192,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
         </PanelSection>
       </VStack>
 
-      <PanelFooterSkeleton buttonWidth="7rem" />
+      <PanelFooterSkeleton />
     </>
   );
 }
@@ -201,16 +208,16 @@ function SettingsSkeleton() {
 
 function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
   const rowWidths = [
-    { primary: 128, secondary: 112 },
-    { primary: 160, secondary: 112 },
-    { primary: 128, secondary: 96 },
+    { primaryClassName: "max-w-32", secondaryClassName: "max-w-28" },
+    { primaryClassName: "max-w-40", secondaryClassName: "max-w-28" },
+    { primaryClassName: "max-w-32", secondaryClassName: "max-w-24" },
   ] as const;
 
   return (
     <VStack className="p-5" gap="x3">
       {itemCount > 0 ? (
         <HStack justify="end">
-          <Skeleton className="h-control-height-small w-28" radius="16" />
+          <Skeleton className="h-control-height-small w-28" radius="8" />
         </HStack>
       ) : null}
 
@@ -219,8 +226,8 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
           {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
             <ListItemRowSkeleton
               key={item}
-              primaryWidth={rowWidths[item]?.primary ?? 128}
-              secondaryWidth={rowWidths[item]?.secondary ?? 112}
+              primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
+              secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
             />
           ))}
         </Box>

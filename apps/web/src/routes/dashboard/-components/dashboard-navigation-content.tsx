@@ -123,14 +123,13 @@ export function DashboardUserMenu({
             as="button"
             align="center"
             className={cn(
-              "w-full overflow-hidden rounded-control-small px-2 text-left outline-none transition-[background-color,box-shadow,opacity,transform] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none",
-              collapsed ? "justify-center" : "justify-start",
+              "h-10 w-full cursor-pointer overflow-hidden rounded-control-small px-2 text-left outline-none transition-[background-color,box-shadow,opacity,transform] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none",
+              collapsed ? "aspect-square w-10 justify-center px-0" : "justify-start",
               collapsed && "pointer-events-none scale-95 opacity-0",
             )}
             aria-hidden={collapsed || undefined}
             inert={collapsed || undefined}
             gap="x3"
-            style={{ cursor: "pointer" }}
             type="button"
           >
             <span className="shrink-0">

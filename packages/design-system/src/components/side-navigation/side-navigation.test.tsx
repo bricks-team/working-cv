@@ -111,11 +111,18 @@ describe("SideNavigation", () => {
       "duration-normal",
     );
     expect(screen.getByRole("button", { name: "Profile" })).toHaveClass(
-      "transition-[padding,background-color]",
+      "transition-[padding,background-color,width,height]",
       "duration-normal",
+      "h-10",
     );
-    expect(prefix).toHaveClass("transition-colors", "motion-reduce:transition-none");
-    expect(screen.getByRole("button", { name: "Toggle navigation" })).toHaveClass("size-10");
+    expect(prefix).toHaveClass(
+      "transition-[color,left,transform]",
+      "motion-reduce:transition-none",
+    );
+    expect(screen.getByRole("button", { name: "Toggle navigation" })).toHaveClass(
+      "size-9",
+      "aspect-square",
+    );
   });
 
   it("settles canceled root transitions and forwards the native event", () => {

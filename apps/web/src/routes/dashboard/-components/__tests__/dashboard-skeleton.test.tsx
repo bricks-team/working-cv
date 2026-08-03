@@ -35,14 +35,14 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(container.querySelector(".h-control-height-medium")).toBeTruthy();
   });
 
-  it("uses rounded skeleton radii instead of square bars", () => {
+  it("uses text bones at 8px and control bones at the shared control radius", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={0} />);
-    const bones = container.querySelectorAll("[data-skeleton-radius]");
+    const bones = [...container.querySelectorAll("[data-skeleton-radius]")];
 
     expect(bones.length).toBeGreaterThan(0);
-    expect([...bones].every((bone) => bone.getAttribute("data-skeleton-radius") !== "0")).toBe(
-      true,
-    );
+    expect(bones.some((bone) => bone.getAttribute("data-skeleton-radius") === "8")).toBe(true);
+    expect(bones.some((bone) => bone.getAttribute("data-skeleton-radius") === "10")).toBe(true);
+    expect(bones.every((bone) => bone.getAttribute("data-skeleton-radius") !== "16")).toBe(true);
   });
 
   it("renders an empty list placeholder when there are no items", () => {
