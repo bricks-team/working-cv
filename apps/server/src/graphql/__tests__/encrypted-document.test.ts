@@ -209,7 +209,7 @@ describe("encrypted document GraphQL contract", () => {
       contextValue: makeContext(null),
       document: parse(`query Public {
         cvByUsername(username: "ada") {
-          accountRecovery { enabled }
+          accountRecovery { available enabled }
           encryptedDocument { ciphertext }
           publicSnapshot { payload }
         }
@@ -220,10 +220,31 @@ describe("encrypted document GraphQL contract", () => {
     expect(result.errors).toBeUndefined();
     expect(result.data).toMatchObject({
       cvByUsername: {
-        accountRecovery: { enabled: false },
+        accountRecovery: { available: false, enabled: false },
         encryptedDocument: null,
         publicSnapshot: { payload: '{"profile":{"displayName":"Public name"}}' },
       },
+    });
+  });
+
+  it("reports whether account recovery is available for the authenticated owner", async () => {
+    mockAccountRecoveryFindFirst.mockResolvedValue(null);
+    const context = makeContext("user-1");
+    context.accountRecoveryKek = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+
+    const result = await execute({
+      contextValue: context,
+      document: parse(`query Viewer {
+        viewer {
+          accountRecovery { available enabled }
+        }
+      }`),
+      schema,
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toEqual({
+      viewer: { accountRecovery: { available: true, enabled: false } },
     });
   });
 

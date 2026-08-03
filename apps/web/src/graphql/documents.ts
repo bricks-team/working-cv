@@ -13,6 +13,7 @@ export const dashboardDocuments = [
           version
         }
         accountRecovery {
+          available
           enabled
         }
         publicSnapshot {

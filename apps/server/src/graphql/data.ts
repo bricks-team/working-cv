@@ -35,6 +35,7 @@ export interface PublicCvSource {
 }
 
 export interface AccountRecoverySource {
+  available: boolean;
   enabled: boolean;
 }
 
@@ -54,11 +55,12 @@ export async function loadAccountRecovery(
   ctx: GraphQLContext,
   userId: string,
 ): Promise<AccountRecoverySource> {
+  const available = Boolean(ctx.accountRecoveryKek);
   const row = await ctx.db.query.accountRecoveryKey.findFirst({
     where: eq(accountRecoveryKey.userId, userId),
     columns: { id: true },
   });
-  return { enabled: Boolean(row) };
+  return { available, enabled: Boolean(row) };
 }
 
 export async function loadPublicCvByUsername(
