@@ -137,7 +137,7 @@ function ListSkeleton() {
       <div className="flex justify-end">
         <Skeleton height={32} width={112} />
       </div>
-      <div className="flex flex-col overflow-hidden rounded-container border border-border bg-surface">
+      <div className="flex flex-col overflow-hidden rounded-container border border-border bg-background-neutral-weak">
         {[0, 1, 2].map((item) => (
           <div
             className="flex h-16 items-center gap-3 border-border border-b px-4 py-3 last:border-b-0"
