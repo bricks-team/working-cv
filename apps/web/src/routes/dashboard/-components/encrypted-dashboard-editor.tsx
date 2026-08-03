@@ -80,6 +80,7 @@ function EncryptedDashboardEditorContent({
     ))
     .with({ status: "loading" }, () => (
       <DashboardSkeleton
+        activeSection={activeSection}
         loadingLabel={m.dashboard_loading()}
         sectionsLabel={m.dashboard_sections()}
       />
