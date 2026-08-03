@@ -60,7 +60,7 @@
       }
     },
     {
-      "files": ["apps/web/src/app/**/*.ts", "apps/web/src/app/**/*.tsx"],
+      "files": ["apps/web/src/routes/**/*.ts", "apps/web/src/routes/**/*.tsx"],
       "rules": {
         "eslint/no-underscore-dangle": "off"
       }

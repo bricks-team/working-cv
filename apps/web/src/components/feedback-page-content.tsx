@@ -1,5 +1,3 @@
-"use client";
-
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { cn } from "@working-cv/design-system";
 import { motion, useReducedMotion } from "motion/react";

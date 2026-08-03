@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { router } from "~/router";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 
-vi.mock("~/app/(protected)/dashboard/_components/dashboard-root", () => ({
+vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
   DashboardRoot: () => null,
 }));
 

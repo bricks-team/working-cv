@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX } from "../src/app/(protected)/dashboard/_components/dashboard-layout-measurement";
+import { DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX } from "../src/routes/dashboard/-components/dashboard-layout-measurement";
 
 async function unlockDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();

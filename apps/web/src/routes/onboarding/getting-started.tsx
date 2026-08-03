@@ -1,6 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { UsernameSetup } from "~/app/(protected)/onboarding/_components/username-setup";
+import { UsernameSetup } from "./-components/username-setup";
 import type { ServerSession } from "~/lib/browser-api/client";
 import { getSession } from "~/lib/browser-api/client";
 
