@@ -54,6 +54,7 @@ function DashboardContent({ activeSection, avatarUrl, handle, userId }: Dashboar
       avatarUrl={avatarUrl}
       handle={handle}
       encryptedDocument={data.viewer.encryptedDocument}
+      accountRecoveryAvailable={Boolean(data.viewer.accountRecovery?.available)}
       accountRecoveryEnabled={Boolean(data.viewer.accountRecovery?.enabled)}
       published={Boolean(data.viewer.publicSnapshot)}
       userId={userId}

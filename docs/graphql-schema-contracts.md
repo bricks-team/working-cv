@@ -18,6 +18,7 @@ contract consumed by Relay and reviewed in pull requests.
 
 - `viewer.encryptedDocument` is the authenticated owner's private dashboard envelope. It contains
   ciphertext, nonce, algorithm, schema version, and envelope version.
+- `viewer.accountRecovery.available` reports whether `ACCOUNT_RECOVERY_KEK` is configured.
 - `viewer.accountRecovery.enabled` reports whether an account-recovery key wrapper exists.
 - `saveEncryptedDocument` accepts only the client-generated envelope.
 - `enableAccountRecovery` wraps the browser-generated document key with the configured

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<476f5c6495cc76c9e6c014069c12f70d>>
+ * @generated SignedSource<<4ce8b77b54c753fcbffaf2d08e0c3789>>
  * @lightSyntaxTransform
  */
 
@@ -12,7 +12,8 @@ export type DashboardQuery$variables = Record<PropertyKey, never>;
 export type DashboardQuery$data = {
   readonly viewer: {
     readonly accountRecovery: {
-      readonly enabled: boolean | null | undefined;
+      readonly available: boolean;
+      readonly enabled: boolean;
     };
     readonly encryptedDocument: {
       readonly algorithm: string;
@@ -108,6 +109,13 @@ v1 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "available",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "enabled",
             "storageKey": null
           }
@@ -148,16 +156,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "52a19065197fc0ccf3734b2dca099ff8",
+    "cacheID": "10ebd978756112ebcb0163a5279c7e78",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    id\n    encryptedDocument {\n      algorithm\n      ciphertext\n      nonce\n      schemaVersion\n      version\n    }\n    accountRecovery {\n      enabled\n    }\n    publicSnapshot {\n      version\n    }\n  }\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    id\n    encryptedDocument {\n      algorithm\n      ciphertext\n      nonce\n      schemaVersion\n      version\n    }\n    accountRecovery {\n      available\n      enabled\n    }\n    publicSnapshot {\n      version\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f0cae4a4f44b43332c1d4ab36c063e9e";
+(node as any).hash = "0b9721a500239ec7877980245372d781";
 
 export default node;

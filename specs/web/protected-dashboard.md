@@ -22,10 +22,11 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
   persist it through `saveEncryptedDocument`.
 - A new document receives a generated browser key, an encrypted empty document, IndexedDB key
   storage, and automatic account-recovery setup when the API has a recovery KEK.
-- An existing document loads its key from IndexedDB. If that key is absent and account recovery is
-  enabled, `recoverAccountKey` unwraps the key on the API and returns the base64 document key to the
-  authenticated browser. The browser imports that returned key, stores the resulting `CryptoKey` in
-  IndexedDB, and decrypts the document locally.
+- An existing document loads its key from IndexedDB. If recovery is available but not yet enabled,
+  the dashboard exports that local key and backfills `enableAccountRecovery`.
+- If that key is absent, `recoverAccountKey` unwraps the key on the API and returns the base64
+  document key to the authenticated browser. The browser imports that returned key, stores the
+  exported key material in IndexedDB, and decrypts the document locally.
 - Desktop renders a stable 240px side navigation, optionally collapsed to 56px, beside an independently scrolling content region.
 - The dashboard top header is mobile-only; desktop must not duplicate navigation or consume vertical space with a second header.
 - Navigation icons use filled variants, remain optically centered, and expose the active route with `aria-current="page"`.

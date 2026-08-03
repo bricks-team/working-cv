@@ -1,5 +1,6 @@
 type AccountRecovery {
-  enabled: Boolean
+  available: Boolean!
+  enabled: Boolean!
 }
 
 type Cv implements Node {
