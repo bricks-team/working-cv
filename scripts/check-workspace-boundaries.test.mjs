@@ -27,9 +27,9 @@ describe("findForbiddenWebImports", () => {
       "apps/web/src/components/confirm-modal.tsx",
       "apps/web/src/components/error-content.tsx",
       "apps/web/src/components/not-found-content.tsx",
-      "apps/web/src/app/(protected)/onboarding/_components/username-setup.tsx",
-      "apps/web/src/app/(public)/_components/home-content.tsx",
-      "apps/web/src/app/(public)/login/_components/login-content.tsx",
+      "apps/web/src/routes/onboarding/-components/username-setup.tsx",
+      "apps/web/src/routes/-components/home-content.tsx",
+      "apps/web/src/routes/login/-components/login-content.tsx",
     ];
 
     assert.deepEqual(checkWorkspaceBoundaries(consumers), []);

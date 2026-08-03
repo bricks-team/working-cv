@@ -8,7 +8,7 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
 
 - Dashboard route: [`apps/web/src/routes/dashboard.tsx`](../../apps/web/src/routes/dashboard.tsx).
 - Dashboard UI:
-  [`apps/web/src/app/(protected)/dashboard/_components`](../../apps/web/src/app/%28protected%29/dashboard/_components).
+  [`apps/web/src/routes/dashboard/-components`](../../apps/web/src/routes/dashboard/-components).
 - Mutations hook:
   [`apps/web/src/hooks/use-encrypted-cv-mutations.ts`](../../apps/web/src/hooks/use-encrypted-cv-mutations.ts).
 - Generated Relay artifacts live in `apps/web/src/__generated__`.

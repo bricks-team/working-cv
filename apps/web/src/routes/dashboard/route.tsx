@@ -1,0 +1,63 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { DashboardRoot } from "./-components/dashboard-root";
+import { DashboardSkeleton } from "./-components/dashboard-skeleton";
+import type { DashboardSection } from "./-components/dashboard-sections";
+import { routes } from "~/constants/routes";
+import { getSession } from "~/lib/browser-api/client";
+import { m } from "~/paraglide/messages";
+
+const dashboardSections = [
+  "profile",
+  "positions",
+  "projects",
+  "settings",
+] as const satisfies readonly DashboardSection[];
+type DashboardSearch = { section?: DashboardSection };
+
+function getActiveSection(value: unknown): DashboardSection | undefined {
+  return dashboardSections.includes(value as DashboardSection)
+    ? (value as DashboardSection)
+    : undefined;
+}
+
+export const Route = createFileRoute("/dashboard")({
+  beforeLoad: async () => {
+    const session = await getSession();
+    if (!session) {
+      throw redirect({ to: routes.login });
+    }
+    if (!session.user.username || !session.user.id) {
+      throw redirect({ to: routes.onboarding });
+    }
+    return { session };
+  },
+  component: DashboardRoute,
+  pendingComponent: DashboardPending,
+  validateSearch: (search: Record<string, unknown>): DashboardSearch => {
+    const section = getActiveSection(search.section);
+    return section ? { section } : {};
+  },
+});
+
+function DashboardPending() {
+  return (
+    <DashboardSkeleton
+      loadingLabel={m.dashboard_loading()}
+      sectionsLabel={m.dashboard_sections()}
+    />
+  );
+}
+
+function DashboardRoute() {
+  const { session } = Route.useRouteContext();
+  const { section = "profile" } = Route.useSearch();
+
+  return (
+    <DashboardRoot
+      activeSection={section}
+      avatarUrl={session.user.image ?? undefined}
+      handle={session.user.username ?? ""}
+      userId={session.user.id}
+    />
+  );
+}

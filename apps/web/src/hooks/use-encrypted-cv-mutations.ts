@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import PublishMutation from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";

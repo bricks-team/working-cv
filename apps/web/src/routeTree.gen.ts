@@ -8,230 +8,233 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as UsernameRouteImport } from "./routes/$username";
-import { Route as DashboardRouteImport } from "./routes/dashboard";
-import { Route as LoginRouteImport } from "./routes/login";
-import { Route as OnboardingRouteImport } from "./routes/onboarding";
-import { Route as LegalsPrivacyRouteImport } from "./routes/legals/privacy";
-import { Route as LegalsTermsRouteImport } from "./routes/legals/terms";
-import { Route as OnboardingIndexRouteImport } from "./routes/onboarding/index";
-import { Route as OnboardingGettingStartedRouteImport } from "./routes/onboarding/getting-started";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as UsernameRouteImport } from './routes/$username'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as LoginRouteRouteImport } from './routes/login/route'
+import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
+import { Route as LegalsPrivacyRouteImport } from './routes/legals/privacy'
+import { Route as LegalsTermsRouteImport } from './routes/legals/terms'
+import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
+import { Route as OnboardingGettingStartedRouteImport } from './routes/onboarding/getting-started'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const UsernameRoute = UsernameRouteImport.update({
-  id: "/$username",
-  path: "/$username",
+  id: '/$username',
+  path: '/$username',
   getParentRoute: () => rootRouteImport,
-} as any);
-const DashboardRoute = DashboardRouteImport.update({
-  id: "/dashboard",
-  path: "/dashboard",
+} as any)
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
-} as any);
-const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+} as any)
+const LoginRouteRoute = LoginRouteRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: "/onboarding",
-  path: "/onboarding",
+} as any)
+const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LegalsPrivacyRoute = LegalsPrivacyRouteImport.update({
-  id: "/legals/privacy",
-  path: "/legals/privacy",
+  id: '/legals/privacy',
+  path: '/legals/privacy',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LegalsTermsRoute = LegalsTermsRouteImport.update({
-  id: "/legals/terms",
-  path: "/legals/terms",
+  id: '/legals/terms',
+  path: '/legals/terms',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => OnboardingRoute,
-} as any);
-const OnboardingGettingStartedRoute = OnboardingGettingStartedRouteImport.update({
-  id: "/getting-started",
-  path: "/getting-started",
-  getParentRoute: () => OnboardingRoute,
-} as any);
+  id: '/',
+  path: '/',
+  getParentRoute: () => OnboardingRouteRoute,
+} as any)
+const OnboardingGettingStartedRoute =
+  OnboardingGettingStartedRouteImport.update({
+    id: '/getting-started',
+    path: '/getting-started',
+    getParentRoute: () => OnboardingRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/$username": typeof UsernameRoute;
-  "/dashboard": typeof DashboardRoute;
-  "/login": typeof LoginRoute;
-  "/onboarding": typeof OnboardingRouteWithChildren;
-  "/legals/privacy": typeof LegalsPrivacyRoute;
-  "/legals/terms": typeof LegalsTermsRoute;
-  "/onboarding/getting-started": typeof OnboardingGettingStartedRoute;
-  "/onboarding/": typeof OnboardingIndexRoute;
+  '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRoute
+  '/login': typeof LoginRouteRoute
+  '/onboarding': typeof OnboardingRouteRouteWithChildren
+  '/$username': typeof UsernameRoute
+  '/legals/privacy': typeof LegalsPrivacyRoute
+  '/legals/terms': typeof LegalsTermsRoute
+  '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/onboarding/': typeof OnboardingIndexRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/$username": typeof UsernameRoute;
-  "/dashboard": typeof DashboardRoute;
-  "/login": typeof LoginRoute;
-  "/legals/privacy": typeof LegalsPrivacyRoute;
-  "/legals/terms": typeof LegalsTermsRoute;
-  "/onboarding/getting-started": typeof OnboardingGettingStartedRoute;
-  "/onboarding": typeof OnboardingIndexRoute;
+  '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRoute
+  '/login': typeof LoginRouteRoute
+  '/$username': typeof UsernameRoute
+  '/legals/privacy': typeof LegalsPrivacyRoute
+  '/legals/terms': typeof LegalsTermsRoute
+  '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/onboarding': typeof OnboardingIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/$username": typeof UsernameRoute;
-  "/dashboard": typeof DashboardRoute;
-  "/login": typeof LoginRoute;
-  "/onboarding": typeof OnboardingRouteWithChildren;
-  "/legals/privacy": typeof LegalsPrivacyRoute;
-  "/legals/terms": typeof LegalsTermsRoute;
-  "/onboarding/getting-started": typeof OnboardingGettingStartedRoute;
-  "/onboarding/": typeof OnboardingIndexRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRoute
+  '/login': typeof LoginRouteRoute
+  '/onboarding': typeof OnboardingRouteRouteWithChildren
+  '/$username': typeof UsernameRoute
+  '/legals/privacy': typeof LegalsPrivacyRoute
+  '/legals/terms': typeof LegalsTermsRoute
+  '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/onboarding/': typeof OnboardingIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/$username"
-    | "/dashboard"
-    | "/login"
-    | "/onboarding"
-    | "/legals/privacy"
-    | "/legals/terms"
-    | "/onboarding/getting-started"
-    | "/onboarding/";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/onboarding'
+    | '/$username'
+    | '/legals/privacy'
+    | '/legals/terms'
+    | '/onboarding/getting-started'
+    | '/onboarding/'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/$username"
-    | "/dashboard"
-    | "/login"
-    | "/legals/privacy"
-    | "/legals/terms"
-    | "/onboarding/getting-started"
-    | "/onboarding";
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/$username'
+    | '/legals/privacy'
+    | '/legals/terms'
+    | '/onboarding/getting-started'
+    | '/onboarding'
   id:
-    | "__root__"
-    | "/"
-    | "/$username"
-    | "/dashboard"
-    | "/login"
-    | "/onboarding"
-    | "/legals/privacy"
-    | "/legals/terms"
-    | "/onboarding/getting-started"
-    | "/onboarding/";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/onboarding'
+    | '/$username'
+    | '/legals/privacy'
+    | '/legals/terms'
+    | '/onboarding/getting-started'
+    | '/onboarding/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  UsernameRoute: typeof UsernameRoute;
-  DashboardRoute: typeof DashboardRoute;
-  LoginRoute: typeof LoginRoute;
-  OnboardingRoute: typeof OnboardingRouteWithChildren;
-  LegalsPrivacyRoute: typeof LegalsPrivacyRoute;
-  LegalsTermsRoute: typeof LegalsTermsRoute;
+  IndexRoute: typeof IndexRoute
+  DashboardRouteRoute: typeof DashboardRouteRoute
+  LoginRouteRoute: typeof LoginRouteRoute
+  OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
+  UsernameRoute: typeof UsernameRoute
+  LegalsPrivacyRoute: typeof LegalsPrivacyRoute
+  LegalsTermsRoute: typeof LegalsTermsRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/$username": {
-      id: "/$username";
-      path: "/$username";
-      fullPath: "/$username";
-      preLoaderRoute: typeof UsernameRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/dashboard": {
-      id: "/dashboard";
-      path: "/dashboard";
-      fullPath: "/dashboard";
-      preLoaderRoute: typeof DashboardRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/login": {
-      id: "/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/onboarding": {
-      id: "/onboarding";
-      path: "/onboarding";
-      fullPath: "/onboarding";
-      preLoaderRoute: typeof OnboardingRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/legals/privacy": {
-      id: "/legals/privacy";
-      path: "/legals/privacy";
-      fullPath: "/legals/privacy";
-      preLoaderRoute: typeof LegalsPrivacyRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/legals/terms": {
-      id: "/legals/terms";
-      path: "/legals/terms";
-      fullPath: "/legals/terms";
-      preLoaderRoute: typeof LegalsTermsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/onboarding/": {
-      id: "/onboarding/";
-      path: "/";
-      fullPath: "/onboarding/";
-      preLoaderRoute: typeof OnboardingIndexRouteImport;
-      parentRoute: typeof OnboardingRoute;
-    };
-    "/onboarding/getting-started": {
-      id: "/onboarding/getting-started";
-      path: "/getting-started";
-      fullPath: "/onboarding/getting-started";
-      preLoaderRoute: typeof OnboardingGettingStartedRouteImport;
-      parentRoute: typeof OnboardingRoute;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$username': {
+      id: '/$username'
+      path: '/$username'
+      fullPath: '/$username'
+      preLoaderRoute: typeof UsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legals/privacy': {
+      id: '/legals/privacy'
+      path: '/legals/privacy'
+      fullPath: '/legals/privacy'
+      preLoaderRoute: typeof LegalsPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legals/terms': {
+      id: '/legals/terms'
+      path: '/legals/terms'
+      fullPath: '/legals/terms'
+      preLoaderRoute: typeof LegalsTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding/': {
+      id: '/onboarding/'
+      path: '/'
+      fullPath: '/onboarding/'
+      preLoaderRoute: typeof OnboardingIndexRouteImport
+      parentRoute: typeof OnboardingRouteRoute
+    }
+    '/onboarding/getting-started': {
+      id: '/onboarding/getting-started'
+      path: '/getting-started'
+      fullPath: '/onboarding/getting-started'
+      preLoaderRoute: typeof OnboardingGettingStartedRouteImport
+      parentRoute: typeof OnboardingRouteRoute
+    }
   }
 }
 
-interface OnboardingRouteChildren {
-  OnboardingGettingStartedRoute: typeof OnboardingGettingStartedRoute;
-  OnboardingIndexRoute: typeof OnboardingIndexRoute;
+interface OnboardingRouteRouteChildren {
+  OnboardingGettingStartedRoute: typeof OnboardingGettingStartedRoute
+  OnboardingIndexRoute: typeof OnboardingIndexRoute
 }
 
-const OnboardingRouteChildren: OnboardingRouteChildren = {
+const OnboardingRouteRouteChildren: OnboardingRouteRouteChildren = {
   OnboardingGettingStartedRoute: OnboardingGettingStartedRoute,
   OnboardingIndexRoute: OnboardingIndexRoute,
-};
+}
 
-const OnboardingRouteWithChildren = OnboardingRoute._addFileChildren(OnboardingRouteChildren);
+const OnboardingRouteRouteWithChildren = OnboardingRouteRoute._addFileChildren(
+  OnboardingRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRouteRoute: DashboardRouteRoute,
+  LoginRouteRoute: LoginRouteRoute,
+  OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
   UsernameRoute: UsernameRoute,
-  DashboardRoute: DashboardRoute,
-  LoginRoute: LoginRoute,
-  OnboardingRoute: OnboardingRouteWithChildren,
   LegalsPrivacyRoute: LegalsPrivacyRoute,
   LegalsTermsRoute: LegalsTermsRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()

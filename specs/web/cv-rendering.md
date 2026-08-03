@@ -10,7 +10,7 @@ usable by editing surfaces.
 - Shared CV view: `apps/web/src/components/cv-view.tsx`.
 - Public CV route: [`apps/web/src/routes/$username.tsx`](../../apps/web/src/routes/$username.tsx).
 - Dashboard editor:
-  [`apps/web/src/app/(protected)/dashboard/_components`](../../apps/web/src/app/%28protected%29/dashboard/_components).
+  [`apps/web/src/routes/dashboard/-components`](../../apps/web/src/routes/dashboard/-components).
 - Private model: [`apps/web/src/lib/crypto/cv-document.ts`](../../apps/web/src/lib/crypto/cv-document.ts).
 - Public payload parser: [`apps/web/src/lib/public-cv.ts`](../../apps/web/src/lib/public-cv.ts).
 
