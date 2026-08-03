@@ -75,6 +75,7 @@ export function DashboardShell({
     onAction,
     profileHref,
     profileLabel,
+    profileSettingsLabel,
     sectionsLabel,
   };
   const userMenuProps = {

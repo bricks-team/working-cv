@@ -1,4 +1,4 @@
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -56,7 +56,9 @@ vi.mock("../dashboard-edit-panel", () => ({
 }));
 
 vi.mock("../dashboard-shell", () => ({
-  DashboardShell: ({ editorPanel }: { editorPanel: ReactNode }) => <div>{editorPanel}</div>,
+  DashboardShell: ({ editorPanel }: { editorPanel: ReactNode }) => (
+    <div data-testid="dashboard-shell">{editorPanel}</div>
+  ),
 }));
 
 vi.mock("~/components/confirm-modal", () => ({
@@ -96,5 +98,29 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
+  });
+
+  it("does not render an empty publication toolbar above the editor", async () => {
+    state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
+
+    render(
+      <EncryptedDashboardEditor
+        accountRecoveryEnabled={false}
+        activeSection="profile"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        published={false}
+        userId="user-1"
+      />,
+    );
+
+    const shell = await screen.findByTestId("dashboard-shell");
+    expect(shell).toBeEmptyDOMElement();
   });
 });

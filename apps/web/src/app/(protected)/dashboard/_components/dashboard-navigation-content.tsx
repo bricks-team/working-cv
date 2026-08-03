@@ -4,6 +4,7 @@ import {
   BriefcaseFilledIcon,
   ExternalLinkFilledIcon,
   FolderFilledIcon,
+  PencilIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, cn, HStack, Menu, SideNavigation } from "@working-cv/design-system";
@@ -24,6 +25,7 @@ interface DashboardNavigationContentProps {
   readonly onNavigate?: () => void;
   readonly profileHref?: string;
   readonly profileLabel: string;
+  readonly profileSettingsLabel: string;
   readonly sectionsLabel: string;
 }
 
@@ -51,6 +53,7 @@ export function DashboardNavigationContent({
   onNavigate,
   profileHref,
   profileLabel,
+  profileSettingsLabel,
   sectionsLabel,
 }: DashboardNavigationContentProps) {
   return (
@@ -75,8 +78,8 @@ export function DashboardNavigationContent({
         </SideNavigation.Group>
       </SideNavigation.Content>
 
-      {profileHref ? (
-        <SideNavigation.Footer className="pb-[max(var(--dimension-2),env(safe-area-inset-bottom))]">
+      <SideNavigation.Footer className="pb-[max(var(--dimension-2),env(safe-area-inset-bottom))]">
+        {profileHref ? (
           <SideNavigation.Item
             onClick={onNavigate}
             render={<a aria-label={profileLabel} href={profileHref} />}
@@ -84,8 +87,18 @@ export function DashboardNavigationContent({
             <SideNavigation.ItemPrefixIcon svg={<ExternalLinkFilledIcon />} />
             <SideNavigation.ItemLabel>{profileLabel}</SideNavigation.ItemLabel>
           </SideNavigation.Item>
-        </SideNavigation.Footer>
-      ) : null}
+        ) : null}
+        <SideNavigation.Item
+          current={activeSection === "settings"}
+          onClick={() => {
+            onAction("settings");
+            onNavigate?.();
+          }}
+        >
+          <SideNavigation.ItemPrefixIcon svg={<PencilIcon />} />
+          <SideNavigation.ItemLabel>{profileSettingsLabel}</SideNavigation.ItemLabel>
+        </SideNavigation.Item>
+      </SideNavigation.Footer>
     </>
   );
 }
@@ -136,7 +149,7 @@ export function DashboardUserMenu({
             </span>
             <span
               className={cn(
-                "min-w-0 flex-1 truncate text-t4 leading-t4 text-foreground-neutral",
+                "min-w-0 flex-1 truncate font-medium text-t4 leading-t4 text-foreground-neutral",
                 collapsed && "hidden",
               )}
             >
