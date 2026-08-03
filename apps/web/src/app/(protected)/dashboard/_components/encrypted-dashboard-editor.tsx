@@ -171,7 +171,6 @@ function EncryptedDashboardEditorContent({
       void enableAutomaticRecovery(created.key).catch(() => undefined);
     } catch {
       setDocumentState(null);
-      setRecoveryFailed(true);
     }
   }, [commitInitialize, createDocument, enableAutomaticRecovery, userId]);
 
