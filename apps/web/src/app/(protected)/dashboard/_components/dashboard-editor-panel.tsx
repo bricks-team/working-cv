@@ -6,6 +6,7 @@ import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import type { EditorPanelState } from "./dashboard-editor-state";
 import type { DashboardSection } from "./dashboard-sections";
+import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 import { DashboardPanelSkeleton } from "./dashboard-skeleton";
 
@@ -62,7 +63,19 @@ export function DashboardEditorPanel({
         <output aria-busy="true" aria-label={m.dashboard_loading()} className="sr-only">
           {m.dashboard_loading()}
         </output>
-        <DashboardPanelSkeleton activeSection={section} />
+        <div {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
+          <DashboardPanelSkeleton
+            activeSection={section}
+            linkCount={profile?.links?.length ?? 0}
+            listItemCount={
+              section === "positions"
+                ? positions.length
+                : section === "projects"
+                  ? projects.length
+                  : 0
+            }
+          />
+        </div>
       </>
     ))
     .with({ kind: "ready" }, () => (
