@@ -10,6 +10,19 @@ describe("DashboardSkeleton", () => {
     expect(screen.getByRole("banner")).toBeVisible();
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBeInTheDocument();
   });
+
+  it("reflects the active section while the document unlocks", () => {
+    const { container } = render(
+      <DashboardSkeleton
+        activeSection="projects"
+        loadingLabel="Loading dashboard"
+        sectionsLabel="CV sections"
+      />,
+    );
+
+    expect(container.querySelector('[data-dashboard-skeleton-section="projects"]')).toBeTruthy();
+    expect(container.querySelector(".bg-background-neutral-weak")).toBeTruthy();
+  });
 });
 
 describe("DashboardPanelSkeleton layout structure", () => {
@@ -20,6 +33,16 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(container.querySelector(".h-control-height-large")).toBeTruthy();
     expect(container.querySelector(".min-h-\\[94px\\]")).toBeTruthy();
     expect(container.querySelector(".h-control-height-medium")).toBeTruthy();
+  });
+
+  it("uses rounded skeleton radii instead of square bars", () => {
+    const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={0} />);
+    const bones = container.querySelectorAll("[data-skeleton-radius]");
+
+    expect(bones.length).toBeGreaterThan(0);
+    expect([...bones].every((bone) => bone.getAttribute("data-skeleton-radius") !== "0")).toBe(
+      true,
+    );
   });
 
   it("renders an empty list placeholder when there are no items", () => {

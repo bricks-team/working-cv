@@ -6,7 +6,7 @@ const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-heigh
 const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
 
 export function FieldControlSkeleton({
-  controlClassName = "h-control-height-large w-full rounded-control",
+  controlClassName = "h-control-height-large w-full",
   labelWidth = "4.5rem",
 }: {
   readonly controlClassName?: string;
@@ -14,8 +14,8 @@ export function FieldControlSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} rounded-none`} style={{ width: labelWidth }} />
-      <Skeleton className={controlClassName} />
+      <Skeleton className={labelLineClassName} radius="8" style={{ width: labelWidth }} />
+      <Skeleton className={controlClassName} radius="16" />
     </Field.Root>
   );
 }
@@ -23,8 +23,8 @@ export function FieldControlSkeleton({
 export function TextareaFieldSkeleton({ labelWidth = "4.5rem" }: { readonly labelWidth?: string }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} rounded-none`} style={{ width: labelWidth }} />
-      <Skeleton className="min-h-[94px] w-full rounded-control" />
+      <Skeleton className={labelLineClassName} radius="8" style={{ width: labelWidth }} />
+      <Skeleton className="min-h-[94px] w-full" radius="16" />
     </Field.Root>
   );
 }
@@ -36,13 +36,16 @@ export function TagPickerFieldSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} rounded-none`} style={{ width: labelWidth }} />
+      <Skeleton className={labelLineClassName} radius="8" style={{ width: labelWidth }} />
       <div className="flex flex-col gap-dimension-2">
         <div className="flex flex-wrap gap-between-chips" />
         <div className="flex flex-wrap items-center gap-dimension-2">
-          <Skeleton className="h-control-height-large min-w-40 w-40 rounded-control" />
-          <Skeleton className="h-control-height-large min-w-0 flex-1 rounded-control" />
-          <Skeleton className="h-control-height-small w-control-height-small shrink-0 rounded-control" />
+          <Skeleton className="h-control-height-large min-w-40 w-40" radius="16" />
+          <Skeleton className="h-control-height-large min-w-0 flex-1" radius="16" />
+          <Skeleton
+            className="h-control-height-small w-control-height-small shrink-0"
+            radius="16"
+          />
         </div>
       </div>
     </Field.Root>
@@ -52,13 +55,13 @@ export function TagPickerFieldSkeleton({
 export function UsernameFieldSkeleton() {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} w-[4.5rem] rounded-none`} />
+      <Skeleton className={`${labelLineClassName} w-[4.5rem]`} radius="8" />
       <div className="flex gap-2">
-        <Skeleton className="h-control-height-large min-w-0 flex-1 rounded-control" />
-        <Skeleton className="h-control-height-medium w-28 shrink-0 rounded-control" />
+        <Skeleton className="h-control-height-large min-w-0 flex-1" radius="16" />
+        <Skeleton className="h-control-height-medium w-28 shrink-0" radius="16" />
       </div>
       <Field.Footer>
-        <Skeleton className={`${captionLineClassName} w-56 max-w-full rounded-none`} />
+        <Skeleton className={`${captionLineClassName} w-56 max-w-full`} radius="8" />
       </Field.Footer>
     </Field.Root>
   );
@@ -71,10 +74,7 @@ export function PanelFooterSkeleton({ buttonWidth = "7rem" }: { readonly buttonW
       data-dialog-footer=""
       justify="end"
     >
-      <Skeleton
-        className="h-control-height-medium rounded-control"
-        style={{ width: buttonWidth }}
-      />
+      <Skeleton className="h-control-height-medium" radius="16" style={{ width: buttonWidth }} />
     </HStack>
   );
 }
@@ -82,9 +82,10 @@ export function PanelFooterSkeleton({ buttonWidth = "7rem" }: { readonly buttonW
 export function SideNavigationItemSkeleton({ labelWidth }: { readonly labelWidth: number }) {
   return (
     <div className="relative flex h-11 w-full items-center gap-3 overflow-hidden px-2">
-      <Skeleton className="absolute top-1/2 left-2 size-5 -translate-y-1/2 rounded-control-small" />
+      <Skeleton className="absolute top-1/2 left-2 size-5 -translate-y-1/2" radius="8" />
       <Skeleton
-        className={`relative min-w-0 flex-1 p-1.5 pl-8 ${labelLineClassName} rounded-none`}
+        className={`relative min-w-0 flex-1 p-1.5 pl-8 ${labelLineClassName}`}
+        radius="8"
         style={{ maxWidth: labelWidth }}
       />
     </div>
@@ -101,18 +102,12 @@ export function ListItemRowSkeleton({
   return (
     <HStack align="center" className="border-border border-b px-4 py-3 last:border-b-0" gap="x3">
       <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
-        <Skeleton
-          className={`${labelLineClassName} rounded-none`}
-          style={{ maxWidth: primaryWidth }}
-        />
-        <Skeleton
-          className={`${labelLineClassName} rounded-none`}
-          style={{ maxWidth: secondaryWidth }}
-        />
+        <Skeleton className={labelLineClassName} radius="8" style={{ maxWidth: primaryWidth }} />
+        <Skeleton className={labelLineClassName} radius="8" style={{ maxWidth: secondaryWidth }} />
       </div>
       <HStack className="shrink-0" gap="x1">
-        <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
-        <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
+        <Skeleton className="h-control-height-small w-control-height-small" radius="16" />
+        <Skeleton className="h-control-height-small w-control-height-small" radius="16" />
       </HStack>
     </HStack>
   );
@@ -121,9 +116,9 @@ export function ListItemRowSkeleton({
 export function EmptyListSkeleton() {
   return (
     <div className="flex flex-col items-start rounded-container border border-stroke-neutral border-dashed bg-background-layer px-4 py-4">
-      <Skeleton className={`${labelLineClassName} w-48 max-w-full rounded-none`} />
+      <Skeleton className={`${labelLineClassName} w-48 max-w-full`} radius="8" />
       <div className="mt-3">
-        <Skeleton className="h-control-height-small w-28 rounded-control" />
+        <Skeleton className="h-control-height-small w-28" radius="16" />
       </div>
     </div>
   );
@@ -133,10 +128,10 @@ export function PublicationRowSkeleton() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <Skeleton className={`${labelLineClassName} w-24 rounded-none`} />
-        <Skeleton className={`mt-1 ${labelLineClassName} w-64 max-w-full rounded-none`} />
+        <Skeleton className={`${labelLineClassName} w-24`} radius="8" />
+        <Skeleton className={`mt-1 ${labelLineClassName} w-64 max-w-full`} radius="8" />
       </div>
-      <Skeleton className="h-6 w-[38px] rounded-pill" />
+      <Skeleton className="h-6 w-[38px]" radius="full" />
     </div>
   );
 }
@@ -150,8 +145,8 @@ export function SectionHeadingRowSkeleton({
 }) {
   return (
     <HStack align="center" justify="between">
-      <Skeleton className={`${labelLineClassName} rounded-none`} style={{ width: titleWidth }} />
-      <Skeleton className="h-control-height-small rounded-control" style={{ width: actionWidth }} />
+      <Skeleton className={labelLineClassName} radius="8" style={{ width: titleWidth }} />
+      <Skeleton className="h-control-height-small" radius="16" style={{ width: actionWidth }} />
     </HStack>
   );
 }
