@@ -1,14 +1,25 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { Skeleton } from "@working-cv/design-system";
+import type { DashboardSection } from "./dashboard-sections";
 
 interface DashboardSkeletonProps {
+  activeSection?: DashboardSection;
   loadingLabel: string;
+  published?: boolean;
   sectionsLabel: string;
 }
 
-export function DashboardSkeleton({ loadingLabel, sectionsLabel }: DashboardSkeletonProps) {
+export function DashboardSkeleton({
+  activeSection = "profile",
+  loadingLabel,
+  published = false,
+  sectionsLabel,
+}: DashboardSkeletonProps) {
   return (
-    <div className="flex h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral">
+    <div
+      className="flex h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral"
+      data-dashboard-skeleton-section={activeSection}
+    >
       <output aria-busy="true" aria-label={loadingLabel} className="sr-only">
         {loadingLabel}
       </output>
@@ -36,7 +47,8 @@ export function DashboardSkeleton({ loadingLabel, sectionsLabel }: DashboardSkel
             </div>
           ))}
         </div>
-        <div className="p-2">
+        <div className="flex flex-col gap-1 p-2">
+          {published ? <Skeleton height={44} width="100%" /> : null}
           <Skeleton height={44} width="100%" />
         </div>
       </nav>
@@ -47,26 +59,107 @@ export function DashboardSkeleton({ loadingLabel, sectionsLabel }: DashboardSkel
           <Skeleton height={36} width={36} />
         </header>
         <div className="min-h-full px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
-          <div className="mx-auto w-full max-w-4xl rounded-container border border-border bg-background-layer-elevated">
-            <div className="flex flex-col gap-4 p-5">
-              <div className="flex items-center justify-between">
-                <Skeleton height={20} width={112} />
-                <Skeleton height={28} width={72} />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Skeleton height={40} width="100%" />
-                <Skeleton height={40} width="100%" />
-              </div>
-              <Skeleton height={40} width="100%" />
-              <div className="flex flex-col gap-2 border-border border-t pt-4">
-                <Skeleton height={14} width={96} />
-                <Skeleton height={14} width="72%" />
-                <Skeleton height={14} width="44%" />
-              </div>
+          <div className="mx-auto w-full max-w-4xl">
+            <div
+              className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+              data-dashboard-skeleton-panel=""
+            >
+              {activeSection === "settings" ? <SettingsSkeleton /> : null}
+              {activeSection === "profile" ? <ProfileSkeleton /> : null}
+              {activeSection === "positions" || activeSection === "projects" ? (
+                <ListSkeleton />
+              ) : null}
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <>
+      <div className="flex flex-col gap-5 p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FieldSkeleton />
+          <FieldSkeleton />
+        </div>
+        <FieldSkeleton height={94} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FieldSkeleton />
+          <FieldSkeleton />
+        </div>
+        <div className="flex flex-col gap-2 border-border border-t pt-5">
+          <Skeleton height={14} width={64} />
+          <Skeleton height={40} width="100%" />
+        </div>
+        <div className="flex flex-col gap-3 border-border border-t pt-5">
+          <div className="flex items-center justify-between">
+            <Skeleton height={16} width={48} />
+            <Skeleton height={32} width={88} />
+          </div>
+          <Skeleton height={56} width="100%" />
+        </div>
+      </div>
+      <div className="flex justify-end border-border border-t bg-surface-subtle px-5 py-4">
+        <Skeleton height={40} width={112} />
+      </div>
+    </>
+  );
+}
+
+function SettingsSkeleton() {
+  return (
+    <div className="flex flex-col gap-5 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <Skeleton height={14} width={96} />
+          <Skeleton height={12} width={256} />
+        </div>
+        <Skeleton height={24} radius="full" width={38} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton height={14} width={72} />
+        <div className="flex gap-2">
+          <Skeleton height={40} width="100%" />
+          <Skeleton height={40} width={112} />
+        </div>
+        <Skeleton height={12} width={224} />
+      </div>
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 p-5">
+      <div className="flex justify-end">
+        <Skeleton height={32} width={112} />
+      </div>
+      <div className="flex flex-col overflow-hidden rounded-container border border-border bg-surface">
+        {[0, 1, 2].map((item) => (
+          <div
+            className="flex h-16 items-center gap-3 border-border border-b px-4 py-3 last:border-b-0"
+            key={item}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton height={14} width={item === 1 ? 160 : 128} />
+              <Skeleton height={12} width={item === 2 ? 96 : 112} />
+            </div>
+            <Skeleton height={32} width={64} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FieldSkeleton({ height = 40 }: { height?: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Skeleton height={14} width={72} />
+      <Skeleton height={height} width="100%" />
     </div>
   );
 }

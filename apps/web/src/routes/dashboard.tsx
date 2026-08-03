@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardRoot } from "~/app/(protected)/dashboard/_components/dashboard-root";
+import { DashboardSkeleton } from "~/app/(protected)/dashboard/_components/dashboard-skeleton";
 import type { DashboardSection } from "~/app/(protected)/dashboard/_components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { getSession } from "~/lib/browser-api/client";
+import { m } from "~/paraglide/messages";
 
 const dashboardSections = [
   "profile",
@@ -30,11 +32,21 @@ export const Route = createFileRoute("/dashboard")({
     return { session };
   },
   component: DashboardRoute,
+  pendingComponent: DashboardPending,
   validateSearch: (search: Record<string, unknown>): DashboardSearch => {
     const section = getActiveSection(search.section);
     return section ? { section } : {};
   },
 });
+
+function DashboardPending() {
+  return (
+    <DashboardSkeleton
+      loadingLabel={m.dashboard_loading()}
+      sectionsLabel={m.dashboard_sections()}
+    />
+  );
+}
 
 function DashboardRoute() {
   const { session } = Route.useRouteContext();

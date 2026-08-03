@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   loadDocumentKey: vi.fn(),
   mutation: vi.fn(),
+  navigate: vi.fn(),
 }));
 
 vi.mock("~/paraglide/messages", () => ({
@@ -14,6 +15,10 @@ vi.mock("~/paraglide/messages", () => ({
 vi.mock("react-relay", () => ({
   graphql: () => null,
   useMutation: () => [state.mutation],
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => state.navigate,
 }));
 
 vi.mock("~/lib/crypto/cv-document", () => ({
@@ -56,8 +61,19 @@ vi.mock("../dashboard-edit-panel", () => ({
 }));
 
 vi.mock("../dashboard-shell", () => ({
-  DashboardShell: ({ editorPanel }: { editorPanel: ReactNode }) => (
-    <div data-testid="dashboard-shell">{editorPanel}</div>
+  DashboardShell: ({
+    editorPanel,
+    onAction,
+  }: {
+    editorPanel: ReactNode;
+    onAction: (section: "projects") => void;
+  }) => (
+    <>
+      <button onClick={() => onAction("projects")} type="button">
+        Switch section
+      </button>
+      <div data-testid="dashboard-shell">{editorPanel}</div>
+    </>
   ),
 }));
 
@@ -73,6 +89,7 @@ describe("EncryptedDashboardEditor", () => {
   beforeEach(() => {
     state.loadDocumentKey.mockReset().mockResolvedValue(null);
     state.mutation.mockReset();
+    state.navigate.mockReset().mockResolvedValue(undefined);
   });
 
   it("recovers an opted-in encrypted CV once when the dashboard opens", async () => {
@@ -122,5 +139,32 @@ describe("EncryptedDashboardEditor", () => {
 
     const shell = await screen.findByTestId("dashboard-shell");
     expect(shell).toBeEmptyDOMElement();
+  });
+
+  it("shows the dashboard skeleton while changing sections", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup();
+    state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
+
+    render(
+      <EncryptedDashboardEditor
+        accountRecoveryEnabled={false}
+        activeSection="profile"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        published={false}
+        userId="user-1"
+      />,
+    );
+
+    await screen.findByTestId("dashboard-shell");
+    await user.click(screen.getByRole("button", { name: "Switch section" }));
+
+    expect(screen.getByRole("status", { name: "dashboard_loading" })).toBeInTheDocument();
   });
 });

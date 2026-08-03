@@ -280,6 +280,8 @@ interface UnlockedDashboardEditorProps {
   readonly setDocument: React.Dispatch<React.SetStateAction<CvDocument>>;
 }
 
+const SECTION_LOADING_DURATION_MS = 180;
+
 function UnlockedDashboardEditor({
   activeSection,
   avatarUrl,
@@ -294,6 +296,7 @@ function UnlockedDashboardEditor({
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
+  const [loadingSection, setLoadingSection] = useState<DashboardSection | null>(null);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const positions = useMemo(
@@ -359,10 +362,20 @@ function UnlockedDashboardEditor({
 
   const handleSectionChange = useCallback(
     (section: DashboardSection) => {
-      void navigate({ search: { section }, to: "/dashboard" });
+      if (section === activeSection) return;
+      setLoadingSection(section);
+      void navigate({ search: { section }, to: "/dashboard" }).catch(() => {
+        setLoadingSection(null);
+      });
     },
-    [navigate],
+    [activeSection, navigate],
   );
+
+  useEffect(() => {
+    if (loadingSection !== activeSection) return;
+    const timeout = window.setTimeout(() => setLoadingSection(null), SECTION_LOADING_DURATION_MS);
+    return () => window.clearTimeout(timeout);
+  }, [activeSection, loadingSection]);
 
   const handlePublicationChange = useCallback(
     async (nextPublished: boolean) => {
@@ -401,6 +414,17 @@ function UnlockedDashboardEditor({
     },
     [commitChangeUsername, create, navigate],
   );
+
+  if (loadingSection) {
+    return (
+      <DashboardSkeleton
+        activeSection={loadingSection}
+        loadingLabel={m.dashboard_loading()}
+        published={isPublished}
+        sectionsLabel={m.dashboard_sections()}
+      />
+    );
+  }
 
   return (
     <>
