@@ -33,7 +33,7 @@ describe("dashboard-editor-state", () => {
       nonce: "nonce",
       ownerId: "user-1",
       schemaVersion: 1,
-      version: 1,
+      version: 1 as const,
     };
     const setDocument = () => undefined;
 
