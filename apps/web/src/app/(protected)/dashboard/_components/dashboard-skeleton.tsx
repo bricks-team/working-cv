@@ -1,10 +1,26 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { Box, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { match } from "ts-pattern";
+import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
+import {
+  EmptyListSkeleton,
+  FieldControlSkeleton,
+  ListItemRowSkeleton,
+  PanelFooterSkeleton,
+  PanelSection,
+  PublicationRowSkeleton,
+  SectionHeadingRowSkeleton,
+  SideNavigationItemSkeleton,
+  TagPickerFieldSkeleton,
+  TextareaFieldSkeleton,
+  UsernameFieldSkeleton,
+} from "./dashboard-skeleton-primitives";
 
 interface DashboardSkeletonProps {
   activeSection?: DashboardSection;
+  linkCount?: number;
+  listItemCount?: number;
   loadingLabel: string;
   published?: boolean;
   sectionsLabel: string;
@@ -12,6 +28,8 @@ interface DashboardSkeletonProps {
 
 export function DashboardSkeleton({
   activeSection = "profile",
+  linkCount = 0,
+  listItemCount = 3,
   loadingLabel,
   published = false,
   sectionsLabel,
@@ -34,8 +52,8 @@ export function DashboardSkeleton({
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
             <div className="flex h-11 items-center gap-3 px-2">
-              <Skeleton height={36} radius="full" width={36} />
-              <Skeleton className="max-w-[112px] flex-1" height={14} />
+              <Skeleton className="size-9 rounded-pill" />
+              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-[112px] flex-1 rounded-none" />
             </div>
           </div>
         </div>
@@ -43,7 +61,7 @@ export function DashboardSkeleton({
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">
           <div className="flex flex-col">
             <div className="p-1.5">
-              <Skeleton height={14} width={72} />
+              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem] rounded-none" />
             </div>
             {[0, 1, 2].map((item) => (
               <SideNavigationItemSkeleton key={item} labelWidth={item === 1 ? 92 : 72} />
@@ -60,15 +78,19 @@ export function DashboardSkeleton({
       <div className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
           <WorkingCvWordmark className="h-3 w-auto" />
-          <Skeleton height={36} radius="8" width={36} />
+          <Skeleton className="size-9 rounded-control" />
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
           <div className="mx-auto w-full max-w-4xl">
             <div
               className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
-              data-dashboard-skeleton-panel=""
+              {...{ [DASHBOARD_SKELETON_PANEL]: "" }}
             >
-              <DashboardPanelSkeleton activeSection={activeSection} />
+              <DashboardPanelSkeleton
+                activeSection={activeSection}
+                linkCount={linkCount}
+                listItemCount={listItemCount}
+              />
             </div>
           </div>
         </div>
@@ -79,61 +101,77 @@ export function DashboardSkeleton({
 
 interface DashboardPanelSkeletonProps {
   readonly activeSection?: DashboardSection;
+  readonly linkCount?: number;
+  readonly listItemCount?: number;
 }
 
-export function DashboardPanelSkeleton({ activeSection = "profile" }: DashboardPanelSkeletonProps) {
+export function DashboardPanelSkeleton({
+  activeSection = "profile",
+  linkCount = 0,
+  listItemCount = 3,
+}: DashboardPanelSkeletonProps) {
   return match(activeSection)
     .with("settings", () => <SettingsSkeleton />)
-    .with("profile", () => <ProfileSkeleton />)
-    .with("positions", "projects", () => <ListSkeleton />)
+    .with("profile", () => <ProfileSkeleton linkCount={linkCount} />)
+    .with("positions", "projects", () => <ListSkeleton itemCount={listItemCount} />)
     .exhaustive();
 }
 
-function SideNavigationItemSkeleton({ labelWidth }: { readonly labelWidth: number }) {
-  return (
-    <div className="relative flex h-11 items-center px-2">
-      <Skeleton
-        className="absolute top-1/2 left-2 -translate-y-1/2"
-        height={20}
-        radius="8"
-        width={20}
-      />
-      <Skeleton className="ml-8 flex-1" height={14} width={labelWidth} />
-    </div>
-  );
-}
-
-function ProfileSkeleton() {
+function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
   return (
     <>
       <VStack className="p-5" gap="x5">
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
-            <FieldSkeleton />
-            <FieldSkeleton />
+            <FieldControlSkeleton />
+            <FieldControlSkeleton />
           </Grid>
-          <FieldSkeleton multiline />
+          <TextareaFieldSkeleton />
           <Grid className="sm:grid-cols-2" gap="x4">
-            <FieldSkeleton />
-            <FieldSkeleton />
+            <FieldControlSkeleton />
+            <FieldControlSkeleton />
           </Grid>
         </VStack>
 
-        <Box className="border-border border-t pt-5">
-          <FieldSkeleton />
-        </Box>
+        <PanelSection>
+          <TagPickerFieldSkeleton />
+        </PanelSection>
 
-        <Box className="border-border border-t pt-5">
-          <HStack align="center" justify="between">
-            <Skeleton height={14} width={48} />
-            <Skeleton height={32} width={88} />
-          </HStack>
-        </Box>
+        <PanelSection>
+          <VStack gap="x3">
+            <SectionHeadingRowSkeleton actionWidth="5.5rem" titleWidth="3rem" />
+            {linkCount > 0 ? (
+              <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
+                {Array.from({ length: Math.min(linkCount, 3) }, (_, item) => (
+                  <HStack
+                    align="center"
+                    className="border-border border-b px-3 py-2 last:border-b-0"
+                    gap="x3"
+                    key={item}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <Skeleton
+                        className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] rounded-none"
+                        style={{ maxWidth: item === 1 ? 160 : 128 }}
+                      />
+                      <Skeleton
+                        className="mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))] rounded-none"
+                        style={{ maxWidth: item === 2 ? 96 : 112 }}
+                      />
+                    </div>
+                    <HStack className="shrink-0" gap="x1">
+                      <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
+                      <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
+                    </HStack>
+                  </HStack>
+                ))}
+              </Box>
+            ) : null}
+          </VStack>
+        </PanelSection>
       </VStack>
 
-      <HStack className="border-border border-t bg-surface-subtle px-5 py-4" justify="end">
-        <Skeleton height={36} width={112} />
-      </HStack>
+      <PanelFooterSkeleton buttonWidth="7rem" />
     </>
   );
 }
@@ -141,60 +179,40 @@ function ProfileSkeleton() {
 function SettingsSkeleton() {
   return (
     <VStack className="p-5" gap="x5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Skeleton height={14} width={96} />
-          <Skeleton className="mt-1" height={14} width={256} />
-        </div>
-        <Skeleton height={24} radius="full" width={38} />
-      </div>
-
-      <div className="flex w-full flex-col gap-dimension-2">
-        <Skeleton height={14} width={72} />
-        <div className="flex gap-2">
-          <Skeleton className="min-w-0 flex-1" height={40} />
-          <Skeleton height={36} width={112} />
-        </div>
-        <Skeleton height={12} width={224} />
-      </div>
+      <PublicationRowSkeleton />
+      <UsernameFieldSkeleton />
     </VStack>
   );
 }
 
-function ListSkeleton() {
+function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
+  const rowWidths = [
+    { primary: 128, secondary: 112 },
+    { primary: 160, secondary: 112 },
+    { primary: 128, secondary: 96 },
+  ] as const;
+
   return (
     <VStack className="p-5" gap="x3">
-      <HStack justify="end">
-        <Skeleton height={32} width={112} />
-      </HStack>
-      <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
-        {[0, 1, 2].map((item) => (
-          <HStack
-            align="center"
-            className="border-border border-b px-4 py-3 last:border-b-0"
-            gap="x3"
-            key={item}
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <Skeleton height={14} width={item === 1 ? 160 : 128} />
-              <Skeleton height={12} width={item === 2 ? 96 : 112} />
-            </div>
-            <HStack className="shrink-0" gap="x1">
-              <Skeleton height={32} radius="8" width={32} />
-              <Skeleton height={32} radius="8" width={32} />
-            </HStack>
-          </HStack>
-        ))}
-      </Box>
-    </VStack>
-  );
-}
+      {itemCount > 0 ? (
+        <HStack justify="end">
+          <Skeleton className="h-control-height-small w-28 rounded-control" />
+        </HStack>
+      ) : null}
 
-function FieldSkeleton({ multiline = false }: { readonly multiline?: boolean }) {
-  return (
-    <div className="flex w-full flex-col gap-dimension-2">
-      <Skeleton height={14} width={72} />
-      <Skeleton height={multiline ? 94 : 40} width="100%" />
-    </div>
+      {itemCount > 0 ? (
+        <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
+          {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
+            <ListItemRowSkeleton
+              key={item}
+              primaryWidth={rowWidths[item]?.primary ?? 128}
+              secondaryWidth={rowWidths[item]?.secondary ?? 112}
+            />
+          ))}
+        </Box>
+      ) : (
+        <EmptyListSkeleton />
+      )}
+    </VStack>
   );
 }
