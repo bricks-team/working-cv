@@ -39,12 +39,12 @@ it("keeps the skill picker candidate select labeled by the parent field without 
   expectNoDuplicateIds(container);
 });
 
-it("places public CV visibility in the profile settings form", () => {
+it("keeps publication and username controls out of profile editing", () => {
   render(<ProfileForm initial={{ displayName: "Alex" }} onSave={vi.fn()} />);
 
-  expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeInTheDocument();
-  expect(screen.getByText("publicVisibilityDescription")).toBeInTheDocument();
-  expect(screen.getByText("publicUrl")).toBeInTheDocument();
+  expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: "username" })).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "displayName" })).toBeInTheDocument();
 });
 
 it("uses one modal draft flow to add, cancel, edit, remove, and submit profile links", async () => {
