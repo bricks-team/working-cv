@@ -434,13 +434,6 @@ function UnlockedDashboardEditor({
                 {actions.fetchError}
               </Callout>
             ) : null}
-            <div className="flex justify-end gap-2 border-border border-b p-3">
-              {isPublished ? (
-                <Button onClick={() => void actions.publish()} size="small" type="button">
-                  {m.dashboard_encryption_update_public_cv()}
-                </Button>
-              ) : null}
-            </div>
             <DashboardEditPanel
               actions={{
                 addPosition: actions.addPosition,
