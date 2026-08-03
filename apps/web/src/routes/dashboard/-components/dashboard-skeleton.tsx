@@ -52,8 +52,11 @@ export function DashboardSkeleton({
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
             <div className="flex h-11 items-center gap-3 px-2">
-              <Skeleton className="size-9 rounded-pill" />
-              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-[112px] flex-1 rounded-none" />
+              <Skeleton className="size-9" radius="full" />
+              <Skeleton
+                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-[112px] flex-1"
+                radius="8"
+              />
             </div>
           </div>
         </div>
@@ -61,7 +64,10 @@ export function DashboardSkeleton({
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">
           <div className="flex flex-col">
             <div className="p-1.5">
-              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem] rounded-none" />
+              <Skeleton
+                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem]"
+                radius="8"
+              />
             </div>
             {[0, 1, 2].map((item) => (
               <SideNavigationItemSkeleton key={item} labelWidth={item === 1 ? 92 : 72} />
@@ -78,7 +84,7 @@ export function DashboardSkeleton({
       <div className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
           <WorkingCvWordmark className="h-3 w-auto" />
-          <Skeleton className="size-9 rounded-control" />
+          <Skeleton className="size-9" radius="16" />
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
           <div className="mx-auto w-full max-w-4xl">
@@ -151,17 +157,25 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                   >
                     <div className="min-w-0 flex-1">
                       <Skeleton
-                        className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] rounded-none"
+                        className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))]"
+                        radius="8"
                         style={{ maxWidth: item === 1 ? 160 : 128 }}
                       />
                       <Skeleton
-                        className="mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))] rounded-none"
+                        className="mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))]"
+                        radius="8"
                         style={{ maxWidth: item === 2 ? 96 : 112 }}
                       />
                     </div>
                     <HStack className="shrink-0" gap="x1">
-                      <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
-                      <Skeleton className="h-control-height-small w-control-height-small rounded-control" />
+                      <Skeleton
+                        className="h-control-height-small w-control-height-small"
+                        radius="16"
+                      />
+                      <Skeleton
+                        className="h-control-height-small w-control-height-small"
+                        radius="16"
+                      />
                     </HStack>
                   </HStack>
                 ))}
@@ -196,7 +210,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
     <VStack className="p-5" gap="x3">
       {itemCount > 0 ? (
         <HStack justify="end">
-          <Skeleton className="h-control-height-small w-28 rounded-control" />
+          <Skeleton className="h-control-height-small w-28" radius="16" />
         </HStack>
       ) : null}
 

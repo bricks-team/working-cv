@@ -40,8 +40,11 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardPending() {
+  const { section = "profile" } = Route.useSearch();
+
   return (
     <DashboardSkeleton
+      activeSection={section}
       loadingLabel={m.dashboard_loading()}
       sectionsLabel={m.dashboard_sections()}
     />

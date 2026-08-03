@@ -230,4 +230,28 @@ describe("EncryptedDashboardEditor", () => {
     expect(screen.getByTestId("dashboard-shell")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Switch section" })).toBeInTheDocument();
   });
+
+  it("keeps the active section on the unlock skeleton before the document opens", () => {
+    state.loadDocumentKey.mockReturnValue(new Promise(() => undefined));
+
+    const { container } = render(
+      <EncryptedDashboardEditor
+        accountRecoveryAvailable={false}
+        accountRecoveryEnabled={false}
+        activeSection="projects"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        published={false}
+        userId="user-1"
+      />,
+    );
+
+    expect(container.querySelector('[data-dashboard-skeleton-section="projects"]')).toBeTruthy();
+  });
 });
