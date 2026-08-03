@@ -42,8 +42,12 @@ export function ProfileLinkDialog({
       open={open}
     >
       <Dialog.Content
+        className={
+          entered
+            ? "opacity-100 transition-opacity duration-fast ease-easing-standard"
+            : "opacity-0 transition-opacity duration-fast ease-easing-standard"
+        }
         size="small"
-        style={{ opacity: entered ? 1 : 0, transition: "opacity 120ms ease" }}
       >
         <Dialog.Close />
         <Box

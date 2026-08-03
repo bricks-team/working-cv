@@ -34,6 +34,10 @@
     border-radius: var(--radius-control-small);
   }
 
+  .skeleton[data-skeleton-radius="10"] {
+    border-radius: var(--radius-control);
+  }
+
   .skeleton[data-skeleton-radius="16"] {
     border-radius: var(--radius-container);
   }

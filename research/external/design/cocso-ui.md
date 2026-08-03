@@ -1,0 +1,33 @@
+# cocso-ui control geometry
+
+- Reviewed: 2026-08-04
+
+### Sources
+
+- [cocso-ui repository](https://github.com/cocso/cocso-ui)
+- [Generated button size tokens](https://github.com/cocso/cocso-ui/blob/main/ecosystem/codegen/generated/button.css)
+
+### Adopt
+
+- Align single-line button horizontal padding with the shared input control scale and cocso-ui
+  padding-inline values: xsmall 8px, small 10px, medium 12px, large 14px, xlarge 16px.
+- Keep icon-only actions square (`aspect-square`, zero inline padding) so collapsed navigation and
+  icon buttons stay 1:1.
+
+### Do Not Adopt
+
+- Do not copy cocso-ui source, CSS variable names, package APIs, branding, or codegen output.
+- Do not adopt cocso-ui content-padding wrappers when local Button already centers label/prefix
+  slots through shared gap tokens.
+
+### Provenance
+
+cocso-ui is treated as behavioral evidence only. Local implementations keep repository-owned
+recipes, semantic tokens, and component APIs.
+
+### Local Evidence
+
+- `packages/design-system/src/recipes/button.ts`
+- `packages/design-system/src/recipes/control-size.ts`
+- `packages/design-system/src/components/side-navigation/side-navigation.tsx`
+- `specs/packages/design-system.md`

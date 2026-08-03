@@ -80,3 +80,12 @@ export const controlIconSizeValues: Record<ControlSize, string> = {
   xlarge: "20px",
   xxlarge: "20px",
 };
+
+export const controlIconSizeClassNames: Record<ControlSize, string> = {
+  xsmall: "size-[14px]",
+  small: "size-4",
+  medium: "size-4",
+  large: "size-[18px]",
+  xlarge: "size-5",
+  xxlarge: "size-5",
+};

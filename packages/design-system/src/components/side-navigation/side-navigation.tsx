@@ -148,7 +148,7 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
     return (
       <button
         className={cn(
-          "absolute top-3 right-3 inline-flex size-10 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-2.5 text-foreground-placeholder outline-none transition-[right,background-color] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-2 [&>svg]:size-[18px]",
+          "absolute top-3 right-3 inline-flex aspect-square size-9 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-[right,background-color] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-2 [&>svg]:size-4",
           className,
         )}
         data-side-navigation-state={collapsed ? "collapsed" : "expanded"}
@@ -267,7 +267,7 @@ export interface SideNavigationItemProps extends Omit<
 }
 
 const itemClassName =
-  "group/side-navigation-item relative flex h-11 w-full items-center gap-3 overflow-hidden rounded-navigation-item border-0 bg-transparent px-2 text-left outline-none transition-[padding,background-color] duration-normal [scroll-margin-block:8px_24px] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-normal [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed group-data-[side-navigation-state=collapsed]/side-navigation:px-2.5 data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
+  "group/side-navigation-item relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-navigation-item border-0 bg-transparent px-2 text-left outline-none transition-[padding,background-color,width,height] duration-normal [scroll-margin-block:8px_24px] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-normal [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed group-data-[side-navigation-state=collapsed]/side-navigation:mx-auto group-data-[side-navigation-state=collapsed]/side-navigation:aspect-square group-data-[side-navigation-state=collapsed]/side-navigation:h-10 group-data-[side-navigation-state=collapsed]/side-navigation:w-10 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-0 data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
 
 const Item = forwardRef<HTMLElement, SideNavigationItemProps>(
   ({ children, className, current = false, disabled = false, onClick, render, ...props }, ref) => {
@@ -342,7 +342,7 @@ const ItemPrefixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
+          "absolute top-1/2 left-2 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-[color,left,transform] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2 group-data-[side-navigation-state=collapsed]/side-navigation:-translate-x-1/2 [&>svg]:size-full",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
