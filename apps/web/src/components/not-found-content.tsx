@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@working-cv/design-system";
 import { routes } from "~/constants/routes";
 import { FeedbackPageContent } from "./feedback-page-content";

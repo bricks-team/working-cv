@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { RelayEnvironmentProvider } from "react-relay";

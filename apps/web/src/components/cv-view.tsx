@@ -1,5 +1,3 @@
-"use client";
-
 import { PencilIcon } from "@working-cv/icon";
 import { Badge, Chip, cn, EmptyState, IconButton } from "@working-cv/design-system";
 import { useId } from "react";

@@ -6,10 +6,10 @@ import { lazy, Suspense, useState, type ComponentType, type ReactNode } from "re
 const CANDIDATES = ["Research", "Writing", "Design", "Accessibility"];
 const tagPickerFieldModules = import.meta.glob<{
   TagPickerField: ComponentType<TagPickerFieldProps>;
-}>("../../../../apps/web/src/app/(protected)/dashboard/_components/tag-picker-field.tsx");
+}>("../../../../apps/web/src/routes/dashboard/-components/tag-picker-field.tsx");
 const loadTagPickerFieldModule =
   tagPickerFieldModules[
-    "../../../../apps/web/src/app/(protected)/dashboard/_components/tag-picker-field.tsx"
+    "../../../../apps/web/src/routes/dashboard/-components/tag-picker-field.tsx"
   ];
 
 interface TagPickerFieldProps {

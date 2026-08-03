@@ -15,6 +15,8 @@ This workspace is `@working-cv/web`, a Vite CSR application using TanStack Route
 ## Browser and GraphQL Contracts
 
 - Keep browser routes in `src/routes/` and use TanStack Router navigation instead of framework-specific links or navigation APIs.
+- Co-locate route-only UI under ignored folders prefixed with `-` (for example `routes/dashboard/-components/`, `routes/dashboard/-hooks/`). Keep shared UI in `src/components/`.
+- Do not add `"use client"` — this is a Vite CSR app with no React Server Components boundary.
 - Keep forms headless and typed with TanStack Form; compose them with the shared design-system controls.
 - Run `yarn relay` after changing GraphQL operations, fragments, or the server schema.
 - Do not manually edit `src/__generated__/**` or `../server/schema.graphql`.

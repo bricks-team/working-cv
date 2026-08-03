@@ -10,7 +10,7 @@ Guide signed-in users to reserve a valid username before using their public CV.
 - Getting-started route:
   [`apps/web/src/routes/onboarding/getting-started.tsx`](../../apps/web/src/routes/onboarding/getting-started.tsx).
 - Username setup:
-  [`apps/web/src/app/(protected)/onboarding/_components`](../../apps/web/src/app/%28protected%29/onboarding/_components).
+  [`apps/web/src/routes/onboarding/-components`](../../apps/web/src/routes/onboarding/-components).
 - Validation: [`apps/web/src/lib/validations.ts`](../../apps/web/src/lib/validations.ts).
 
 ## Contract

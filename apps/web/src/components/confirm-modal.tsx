@@ -1,5 +1,3 @@
-"use client";
-
 import { Button, Dialog } from "@working-cv/design-system";
 
 interface ConfirmModalProps {

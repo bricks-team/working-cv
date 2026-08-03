@@ -40,7 +40,7 @@ OAuth has two destinations:
   The production value is `https://www.working.cv/dashboard`.
 
 The callback construction is enforced by
-[`auth-forms.test.tsx`](../../apps/web/src/app/%28protected%29/dashboard/_components/__tests__/auth-forms.test.tsx).
+[`auth-forms.test.tsx`](../../apps/web/src/components/__tests__/auth-forms.test.tsx).
 
 ## Verification
 
