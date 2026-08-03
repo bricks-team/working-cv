@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
+import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
@@ -58,101 +59,105 @@ export function DashboardEditPanel({
   projects,
   username,
 }: DashboardEditPanelProps) {
-  return match(activeSection)
-    .with("profile", () => (
-      <section aria-label={m.dashboard_edit_profile()}>
-        <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
-        <PanelBody>
-          <ProfileForm initial={profile} onSave={actions.saveProfile} />
-        </PanelBody>
-      </section>
-    ))
-    .with("settings", () => (
-      <section aria-label={m.dashboard_profile_settings()}>
-        <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
-        <PanelBody>
-          <ProfileSettingsForm
-            onPublicationChange={onPublicationChange}
-            onUsernameChange={onUsernameChange}
-            published={published}
-            username={username}
-          />
-        </PanelBody>
-      </section>
-    ))
-    .with("positions", () => (
-      <section aria-label={m.dashboard_experience()}>
-        <PanelTitle>{m.dashboard_experience()}</PanelTitle>
-        <PanelBody>
-          <ListSectionEditor
-            addLabel={m.dashboard_add_position()}
-            deleteLabel={m.dashboard_delete()}
-            editLabel={m.dashboard_edit()}
-            emptyLabel={m.cv_empty_experience()}
-            getDescription={(position) => position.company}
-            getTitle={(position) => position.role}
-            items={positions}
-            onReorder={actions.reorderPositions}
-            onRequestDelete={actions.deletePosition}
-            renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-              <PositionForm
-                initial={item ?? undefined}
-                inDialog={inDialog}
-                key={item?.id ?? "position-new"}
-                mode={mode === "edit" ? "edit" : undefined}
-                onCancel={onCancel}
-                onSave={async (data) => {
-                  const saved = item
-                    ? await actions.updatePosition({ data, id: item.id })
-                    : await actions.addPosition(data);
-                  if (saved !== false) {
-                    onDone();
-                  }
-                }}
+  return (
+    <div {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
+      {match(activeSection)
+        .with("profile", () => (
+          <section aria-label={m.dashboard_edit_profile()}>
+            <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
+            <PanelBody>
+              <ProfileForm initial={profile} onSave={actions.saveProfile} />
+            </PanelBody>
+          </section>
+        ))
+        .with("settings", () => (
+          <section aria-label={m.dashboard_profile_settings()}>
+            <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
+            <PanelBody>
+              <ProfileSettingsForm
+                onPublicationChange={onPublicationChange}
+                onUsernameChange={onUsernameChange}
+                published={published}
+                username={username}
               />
-            )}
-          />
-        </PanelBody>
-      </section>
-    ))
-    .with("projects", () => (
-      <section aria-label={m.dashboard_projects()}>
-        <PanelTitle>{m.dashboard_projects()}</PanelTitle>
-        <PanelBody>
-          <ListSectionEditor
-            addLabel={m.dashboard_add_project()}
-            deleteLabel={m.dashboard_delete()}
-            editLabel={m.dashboard_edit()}
-            emptyLabel={m.cv_empty_projects()}
-            getDescription={(project) =>
-              [project.period, project.kind].filter(Boolean).join(" · ") || project.url || null
-            }
-            getTitle={(project) => project.title}
-            items={projects}
-            onReorder={actions.reorderProjects}
-            onRequestDelete={actions.deleteProject}
-            renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-              <ProjectForm
-                initial={item ?? undefined}
-                inDialog={inDialog}
-                key={item?.id ?? "project-new"}
-                mode={mode === "edit" ? "edit" : undefined}
-                onCancel={onCancel}
-                onSave={async (data) => {
-                  const saved = item
-                    ? await actions.updateProject({ data, id: item.id })
-                    : await actions.addProject(data);
-                  if (saved !== false) {
-                    onDone();
-                  }
-                }}
+            </PanelBody>
+          </section>
+        ))
+        .with("positions", () => (
+          <section aria-label={m.dashboard_experience()}>
+            <PanelTitle>{m.dashboard_experience()}</PanelTitle>
+            <PanelBody>
+              <ListSectionEditor
+                addLabel={m.dashboard_add_position()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_experience()}
+                getDescription={(position) => position.company}
+                getTitle={(position) => position.role}
+                items={positions}
+                onReorder={actions.reorderPositions}
+                onRequestDelete={actions.deletePosition}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <PositionForm
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "position-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updatePosition({ data, id: item.id })
+                        : await actions.addPosition(data);
+                      if (saved !== false) {
+                        onDone();
+                      }
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-        </PanelBody>
-      </section>
-    ))
-    .exhaustive();
+            </PanelBody>
+          </section>
+        ))
+        .with("projects", () => (
+          <section aria-label={m.dashboard_projects()}>
+            <PanelTitle>{m.dashboard_projects()}</PanelTitle>
+            <PanelBody>
+              <ListSectionEditor
+                addLabel={m.dashboard_add_project()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_projects()}
+                getDescription={(project) =>
+                  [project.period, project.kind].filter(Boolean).join(" · ") || project.url || null
+                }
+                getTitle={(project) => project.title}
+                items={projects}
+                onReorder={actions.reorderProjects}
+                onRequestDelete={actions.deleteProject}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <ProjectForm
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "project-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updateProject({ data, id: item.id })
+                        : await actions.addProject(data);
+                      if (saved !== false) {
+                        onDone();
+                      }
+                    }}
+                  />
+                )}
+              />
+            </PanelBody>
+          </section>
+        ))
+        .exhaustive()}
+    </div>
+  );
 }
 
 function PanelTitle({ children }: { readonly children: ReactNode }) {

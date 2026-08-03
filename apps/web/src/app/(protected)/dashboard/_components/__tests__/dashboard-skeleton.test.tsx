@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DashboardSkeleton } from "../dashboard-skeleton";
+import { DashboardPanelSkeleton, DashboardSkeleton } from "../dashboard-skeleton";
 
 describe("DashboardSkeleton", () => {
   it("exposes loading status and both responsive landmarks", () => {
@@ -9,5 +9,37 @@ describe("DashboardSkeleton", () => {
     expect(screen.getByRole("navigation", { name: "CV sections" })).toBeVisible();
     expect(screen.getByRole("banner")).toBeVisible();
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBeInTheDocument();
+  });
+});
+
+describe("DashboardPanelSkeleton layout structure", () => {
+  it("mirrors profile field spacing with design-system field roots", () => {
+    const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={0} />);
+
+    expect(container.querySelectorAll('[class*="gap-dimension-2"]')).not.toHaveLength(0);
+    expect(container.querySelector(".h-control-height-large")).toBeTruthy();
+    expect(container.querySelector(".min-h-\\[94px\\]")).toBeTruthy();
+    expect(container.querySelector(".h-control-height-medium")).toBeTruthy();
+  });
+
+  it("renders an empty list placeholder when there are no items", () => {
+    const { container } = render(
+      <DashboardPanelSkeleton activeSection="projects" listItemCount={0} />,
+    );
+
+    expect(container.querySelector(".border-dashed")).toBeTruthy();
+    expect(container.querySelector(".h-control-height-small")).toBeTruthy();
+  });
+
+  it("renders link rows only when links exist", () => {
+    const withoutLinks = render(
+      <DashboardPanelSkeleton activeSection="profile" linkCount={0} />,
+    ).container;
+    const withLinks = render(
+      <DashboardPanelSkeleton activeSection="profile" linkCount={2} />,
+    ).container;
+
+    expect(withoutLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
+    expect(withLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(1);
   });
 });
