@@ -52,7 +52,7 @@ test("keeps section transition skeletons aligned with loaded list panels", async
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  await desktopSections(page).getByRole("button", { name: "Projects" }).click();
+  await desktopSections(page).getByRole("button", { name: "Projects", exact: true }).click();
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
 
   const loadedHeight = await readPanelHeight(
@@ -60,10 +60,10 @@ test("keeps section transition skeletons aligned with loaded list panels", async
     '[data-dashboard-layout-panel][data-dashboard-layout-section="projects"]',
   );
 
-  await desktopSections(page).getByRole("button", { name: "Profile" }).click();
+  await desktopSections(page).getByRole("button", { name: "Profile", exact: true }).click();
   await expect(page.locator('[data-dashboard-layout-section="profile"]')).toBeVisible();
 
-  await desktopSections(page).getByRole("button", { name: "Projects" }).click();
+  await desktopSections(page).getByRole("button", { name: "Projects", exact: true }).click();
 
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
