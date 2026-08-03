@@ -7,7 +7,14 @@ async function unlockDashboard(page: import("@playwright/test").Page) {
 }
 
 async function readPanelHeight(page: import("@playwright/test").Page, selector: string) {
-  return page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().height);
+}
+
+function desktopSections(page: import("@playwright/test").Page) {
+  return page.locator('nav[aria-label="CV sections"]').first();
 }
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
@@ -34,9 +41,10 @@ test("keeps the profile panel skeleton within the loaded panel height budget", a
     '[data-dashboard-layout-panel][data-dashboard-layout-section="profile"]',
   );
 
-  expect(Math.abs(skeletonHeight - loadedHeight)).toBeLessThanOrEqual(
-    DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX,
-  );
+  expect(
+    Math.abs(skeletonHeight - loadedHeight),
+    `skeleton=${skeletonHeight}px loaded=${loadedHeight}px`,
+  ).toBeLessThanOrEqual(DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX);
 });
 
 test("keeps section transition skeletons aligned with loaded list panels", async ({ page }) => {
@@ -44,10 +52,7 @@ test("keeps section transition skeletons aligned with loaded list panels", async
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  await page
-    .locator('nav[aria-label="CV sections"]:visible')
-    .getByRole("button", { name: "Projects" })
-    .click();
+  await desktopSections(page).getByRole("button", { name: "Projects" }).click();
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
 
   const loadedHeight = await readPanelHeight(
@@ -55,14 +60,10 @@ test("keeps section transition skeletons aligned with loaded list panels", async
     '[data-dashboard-layout-panel][data-dashboard-layout-section="projects"]',
   );
 
-  await page
-    .locator('nav[aria-label="CV sections"]:visible')
-    .getByRole("button", { name: "Profile" })
-    .click();
-  await page
-    .locator('nav[aria-label="CV sections"]:visible')
-    .getByRole("button", { name: "Projects" })
-    .click();
+  await desktopSections(page).getByRole("button", { name: "Profile" }).click();
+  await expect(page.locator('[data-dashboard-layout-section="profile"]')).toBeVisible();
+
+  await desktopSections(page).getByRole("button", { name: "Projects" }).click();
 
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
@@ -73,10 +74,12 @@ test("keeps section transition skeletons aligned with loaded list panels", async
     '[data-dashboard-layout-panel][data-dashboard-layout-section="projects"]',
   );
 
-  expect(Math.abs(skeletonHeight - settledHeight)).toBeLessThanOrEqual(
-    DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX,
-  );
-  expect(Math.abs(loadedHeight - settledHeight)).toBeLessThanOrEqual(
-    DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX,
-  );
+  expect(
+    Math.abs(skeletonHeight - settledHeight),
+    `skeleton=${skeletonHeight}px settled=${settledHeight}px`,
+  ).toBeLessThanOrEqual(DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX);
+  expect(
+    Math.abs(loadedHeight - settledHeight),
+    `loaded=${loadedHeight}px settled=${settledHeight}px`,
+  ).toBeLessThanOrEqual(DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX);
 });

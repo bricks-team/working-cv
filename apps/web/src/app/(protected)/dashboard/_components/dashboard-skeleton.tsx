@@ -52,8 +52,8 @@ export function DashboardSkeleton({
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
             <div className="flex h-11 items-center gap-3 px-2">
-              <Skeleton className="size-9 rounded-full" />
-              <Skeleton className="h-[var(--text-body-small--line-height)] max-w-[112px] flex-1 rounded-none" />
+              <Skeleton className="size-9 rounded-pill" />
+              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-[112px] flex-1 rounded-none" />
             </div>
           </div>
         </div>
@@ -61,7 +61,7 @@ export function DashboardSkeleton({
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">
           <div className="flex flex-col">
             <div className="p-1.5">
-              <Skeleton className="h-[var(--text-body-small--line-height)] w-[4.5rem] rounded-none" />
+              <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem] rounded-none" />
             </div>
             {[0, 1, 2].map((item) => (
               <SideNavigationItemSkeleton key={item} labelWidth={item === 1 ? 92 : 72} />
@@ -151,11 +151,11 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                   >
                     <div className="min-w-0 flex-1">
                       <Skeleton
-                        className="h-[var(--text-body-small--line-height)] rounded-none"
+                        className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] rounded-none"
                         style={{ maxWidth: item === 1 ? 160 : 128 }}
                       />
                       <Skeleton
-                        className="mt-1 h-[var(--text-caption--line-height)] rounded-none"
+                        className="mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))] rounded-none"
                         style={{ maxWidth: item === 2 ? 96 : 112 }}
                       />
                     </div>

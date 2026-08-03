@@ -1,8 +1,9 @@
 import { Box, Field, HStack, Skeleton } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
-const labelLineClassName = "h-[var(--text-body-small--line-height)]";
-const captionLineClassName = "h-[var(--text-caption--line-height)]";
+/** Body-small text line box: font-size × normal line-height (unitless token is not a valid CSS length alone). */
+const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-height-normal))]";
+const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
 
 export function FieldControlSkeleton({
   controlClassName = "h-control-height-large w-full rounded-control",
@@ -37,6 +38,7 @@ export function TagPickerFieldSkeleton({
     <Field.Root>
       <Skeleton className={`${labelLineClassName} rounded-none`} style={{ width: labelWidth }} />
       <div className="flex flex-col gap-dimension-2">
+        <div className="flex flex-wrap gap-between-chips" />
         <div className="flex flex-wrap items-center gap-dimension-2">
           <Skeleton className="h-control-height-large min-w-40 w-40 rounded-control" />
           <Skeleton className="h-control-height-large min-w-0 flex-1 rounded-control" />
@@ -80,7 +82,7 @@ export function PanelFooterSkeleton({ buttonWidth = "7rem" }: { readonly buttonW
 export function SideNavigationItemSkeleton({ labelWidth }: { readonly labelWidth: number }) {
   return (
     <div className="relative flex h-11 w-full items-center gap-3 overflow-hidden px-2">
-      <Skeleton className="absolute top-1/2 left-2 size-5 -translate-y-1/2 rounded-[8px]" />
+      <Skeleton className="absolute top-1/2 left-2 size-5 -translate-y-1/2 rounded-control-small" />
       <Skeleton
         className={`relative min-w-0 flex-1 p-1.5 pl-8 ${labelLineClassName} rounded-none`}
         style={{ maxWidth: labelWidth }}
@@ -134,7 +136,7 @@ export function PublicationRowSkeleton() {
         <Skeleton className={`${labelLineClassName} w-24 rounded-none`} />
         <Skeleton className={`mt-1 ${labelLineClassName} w-64 max-w-full rounded-none`} />
       </div>
-      <Skeleton className="h-6 w-[38px] rounded-full" />
+      <Skeleton className="h-6 w-[38px] rounded-pill" />
     </div>
   );
 }
