@@ -8,7 +8,7 @@ without requiring authentication.
 ## Context
 
 - Home route: [`apps/web/src/routes/index.tsx`](../../apps/web/src/routes/index.tsx).
-- Login route: [`apps/web/src/routes/login.tsx`](../../apps/web/src/routes/login.tsx).
+- Login route: [`apps/web/src/routes/login/route.tsx`](../../apps/web/src/routes/login/route.tsx).
 - Public CV route: [`apps/web/src/routes/$username.tsx`](../../apps/web/src/routes/$username.tsx).
 - Legal routes: [`apps/web/src/routes/legals`](../../apps/web/src/routes/legals).
 - Legal content: [`apps/web/src/content/legals`](../../apps/web/src/content/legals).
@@ -40,3 +40,10 @@ without requiring authentication.
   known or intentionally missing username path.
 - Compare home and login at mobile and desktop viewport sizes after global typography or shell changes.
 - On font-delivery changes, capture cold-cache, warm-cache, and blocked-CDN runs. Cumulative layout shift must remain at or below 0.1; calibrate fallback metrics if font swapping exceeds that budget.
+
+## Brand metadata
+
+Static share and icon metadata lives in [`apps/web/index.html`](../../apps/web/index.html) and
+[`apps/web/public/`](../../apps/web/public). The Cloudflare build must copy favicon, apple-touch,
+and `og-image.png` into `dist/`, and Open Graph image URLs must remain absolute
+(`https://www.working.cv/og-image.png`) so crawlers can resolve them.
