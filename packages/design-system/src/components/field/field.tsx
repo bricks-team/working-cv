@@ -59,7 +59,7 @@ function Header({ className, ...props }: ComponentProps<"div">) {
 function Label({ className, ...props }: ComponentProps<typeof BaseField.Label>) {
   return (
     <BaseField.Label
-      className={cn("text-body font-medium text-foreground-neutral", className)}
+      className={cn("text-body-small font-medium text-foreground-neutral", className)}
       {...props}
     />
   );
@@ -77,7 +77,7 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
 function Description({ className, ...props }: ComponentProps<typeof BaseField.Description>) {
   return (
     <BaseField.Description
-      className={cn("text-body-small font-normal text-foreground-muted", className)}
+      className={cn("text-caption font-normal text-foreground-muted", className)}
       {...props}
     />
   );
@@ -89,7 +89,7 @@ function ErrorMessage({ className, ...props }: ErrorMessageProps) {
   const field = useFieldContext();
   return (
     <BaseField.Error
-      className={cn("text-body-small font-normal text-foreground-danger", className)}
+      className={cn("text-caption font-normal text-foreground-danger", className)}
       match={field?.invalid}
       {...props}
       role="alert"
