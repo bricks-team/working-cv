@@ -100,13 +100,13 @@ export function ListItemRowSkeleton({
 }) {
   return (
     <HStack align="center" className="border-border border-b px-4 py-3 last:border-b-0" gap="x3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
         <Skeleton
           className={`${labelLineClassName} rounded-none`}
           style={{ maxWidth: primaryWidth }}
         />
         <Skeleton
-          className={`${captionLineClassName} rounded-none`}
+          className={`${labelLineClassName} rounded-none`}
           style={{ maxWidth: secondaryWidth }}
         />
       </div>
