@@ -3,11 +3,11 @@
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
-import type { CvSection } from "~/components/cv-view";
 import { EncryptedDashboardEditor } from "./encrypted-dashboard-editor";
+import type { DashboardSection } from "./dashboard-sections";
 
 interface DashboardRootProps {
-  activeSection: CvSection;
+  activeSection: DashboardSection;
   avatarUrl?: string;
   handle: string;
   userId: string;

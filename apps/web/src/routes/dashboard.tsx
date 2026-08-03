@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardRoot } from "~/app/(protected)/dashboard/_components/dashboard-root";
-import type { CvSection } from "~/components/cv-view";
+import type { DashboardSection } from "~/app/(protected)/dashboard/_components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { getSession } from "~/lib/browser-api/client";
 
@@ -8,11 +8,14 @@ const dashboardSections = [
   "profile",
   "positions",
   "projects",
-] as const satisfies readonly CvSection[];
-type DashboardSearch = { section?: CvSection };
+  "settings",
+] as const satisfies readonly DashboardSection[];
+type DashboardSearch = { section?: DashboardSection };
 
-function getActiveSection(value: unknown): CvSection | undefined {
-  return dashboardSections.includes(value as CvSection) ? (value as CvSection) : undefined;
+function getActiveSection(value: unknown): DashboardSection | undefined {
+  return dashboardSections.includes(value as DashboardSection)
+    ? (value as DashboardSection)
+    : undefined;
 }
 
 export const Route = createFileRoute("/dashboard")({

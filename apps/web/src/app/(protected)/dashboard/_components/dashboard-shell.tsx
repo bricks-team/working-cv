@@ -3,16 +3,16 @@
 import { PanelLeftIcon, WorkingCvWordmark } from "@working-cv/icon";
 import { Box, cn, Dialog, HStack, IconButton, SideNavigation } from "@working-cv/design-system";
 import { useEffect, useState, type ReactNode } from "react";
-import type { CvSection } from "~/components/cv-view";
 import {
   DashboardNavigationContent,
   DashboardUserMenu,
   type DashboardAction,
 } from "./dashboard-navigation-content";
+import type { DashboardSection } from "./dashboard-sections";
 
 interface DashboardShellProps {
   readonly actions: readonly DashboardAction[];
-  readonly activeSection: CvSection;
+  readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
   readonly closeNavigationLabel: string;
   readonly collapseNavigationLabel: string;
@@ -20,7 +20,7 @@ interface DashboardShellProps {
   readonly editorPanel: ReactNode;
   readonly expandNavigationLabel: string;
   readonly handle: string;
-  readonly onAction: (section: CvSection) => void;
+  readonly onAction: (section: DashboardSection) => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
@@ -80,7 +80,7 @@ export function DashboardShell({
   const userMenuProps = {
     avatarUrl,
     handle,
-    onProfileSettings: () => onAction("profile"),
+    onProfileSettings: () => onAction("settings"),
     onSignOut,
     profileSettingsLabel,
     signOutLabel,
