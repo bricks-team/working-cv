@@ -93,13 +93,13 @@ export function SideNavigationItemSkeleton({
   readonly labelClassName: string;
 }) {
   return (
-    <div className="relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
+    <div className="relative flex h-9 w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
       <Skeleton
         className="absolute top-1/2 left-2 aspect-square size-5 -translate-y-1/2"
         radius="8"
       />
-      <div className="relative min-w-0 flex-1 p-1.5 pl-8">
-        <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
+      <div className="relative flex min-h-0 min-w-0 flex-1 items-center p-1.5 pl-8">
+        <Skeleton className={`${labelLineClassName} w-full ${labelClassName}`} radius="8" />
       </div>
     </div>
   );
