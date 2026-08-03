@@ -59,6 +59,7 @@ function createStoredEnvelope(
 interface EncryptedDashboardEditorProps {
   readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
+  readonly accountRecoveryAvailable: boolean;
   readonly accountRecoveryEnabled: boolean;
   readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
   readonly handle: string;
@@ -77,6 +78,7 @@ export function EncryptedDashboardEditor(props: EncryptedDashboardEditorProps) {
 function EncryptedDashboardEditorContent({
   activeSection,
   avatarUrl,
+  accountRecoveryAvailable,
   accountRecoveryEnabled,
   encryptedDocument,
   handle,
@@ -93,11 +95,12 @@ function EncryptedDashboardEditorContent({
   const [envelope, setEnvelope] = useState<EncryptedDocumentEnvelope | null>(null);
   const [recoveryFailed, setRecoveryFailed] = useState(false);
   const initializationAttempted = useRef(false);
-  const recoveryAttempted = useRef(false);
+  const unlockAttempted = useRef(false);
+  const recoveryBackfillAttempted = useRef(false);
 
   const enableAutomaticRecovery = useCallback(
     async (key: CryptoKey) => {
-      if (accountRecoveryEnabled) return;
+      if (!accountRecoveryAvailable || accountRecoveryEnabled) return;
       const documentKeyValue = await exportDocumentKey(key);
       await new Promise<void>((resolve, reject) => {
         commitEnableRecovery({
@@ -113,7 +116,7 @@ function EncryptedDashboardEditorContent({
         });
       });
     },
-    [accountRecoveryEnabled, commitEnableRecovery],
+    [accountRecoveryAvailable, accountRecoveryEnabled, commitEnableRecovery],
   );
 
   const createDocument = useCallback(async () => {
@@ -126,6 +129,23 @@ function EncryptedDashboardEditorContent({
       envelope: encrypted,
     };
   }, [userId]);
+
+  const unlockWithKey = useCallback(
+    async (key: CryptoKey) => {
+      if (!encryptedDocument) {
+        throw new Error("Encrypted document not found");
+      }
+      const storedEnvelope = createStoredEnvelope(encryptedDocument, userId);
+      const document = await decryptDocument(storedEnvelope, key, userId);
+      setDocumentState(document);
+      setDocumentKey(key);
+      setEnvelope(storedEnvelope);
+      await saveDocumentKey(userId, key);
+      setRecoveryFailed(false);
+      return key;
+    },
+    [encryptedDocument, userId],
+  );
 
   const initializeDocument = useCallback(async () => {
     try {
@@ -151,39 +171,30 @@ function EncryptedDashboardEditorContent({
       void enableAutomaticRecovery(created.key).catch(() => undefined);
     } catch {
       setDocumentState(null);
+      setRecoveryFailed(true);
     }
   }, [commitInitialize, createDocument, enableAutomaticRecovery, userId]);
 
   const recoverDocument = useCallback(async () => {
-    try {
-      if (!encryptedDocument) {
-        throw new Error("Encrypted document not found");
-      }
-      const keyValue = await new Promise<string>((resolve, reject) => {
-        commitRecover({
-          variables: {},
-          onCompleted: (response, errors) => {
-            if (errors?.length || !response.recoverAccountKey) {
-              reject(new Error("Account recovery failed"));
-            } else {
-              resolve(response.recoverAccountKey);
-            }
-          },
-          onError: reject,
-        });
-      });
-      const key = await importDocumentKey(keyValue);
-      const storedEnvelope = createStoredEnvelope(encryptedDocument, userId);
-      const document = await decryptDocument(storedEnvelope, key, userId);
-      setDocumentState(document);
-      setDocumentKey(key);
-      setEnvelope(storedEnvelope);
-      await saveDocumentKey(userId, key);
-      setRecoveryFailed(false);
-    } catch {
-      setRecoveryFailed(true);
+    if (!encryptedDocument) {
+      throw new Error("Encrypted document not found");
     }
-  }, [commitRecover, encryptedDocument, userId]);
+    const keyValue = await new Promise<string>((resolve, reject) => {
+      commitRecover({
+        variables: {},
+        onCompleted: (response, errors) => {
+          if (errors?.length || !response.recoverAccountKey) {
+            reject(new Error("Account recovery failed"));
+          } else {
+            resolve(response.recoverAccountKey);
+          }
+        },
+        onError: reject,
+      });
+    });
+    const key = await importDocumentKey(keyValue);
+    await unlockWithKey(key);
+  }, [commitRecover, encryptedDocument, unlockWithKey]);
 
   useEffect(() => {
     if (encryptedDocument || initializationAttempted.current) return;
@@ -192,28 +203,38 @@ function EncryptedDashboardEditorContent({
   }, [encryptedDocument, initializeDocument]);
 
   useEffect(() => {
-    if (!encryptedDocument || recoveryAttempted.current) return;
-    recoveryAttempted.current = true;
+    if (!encryptedDocument || unlockAttempted.current) return;
+    unlockAttempted.current = true;
     void loadDocumentKey(userId)
       .then(async (key) => {
         if (!key) return false;
-        const storedEnvelope = createStoredEnvelope(encryptedDocument, userId);
-        const document = await decryptDocument(storedEnvelope, key, userId);
-        setDocumentState(document);
-        setDocumentKey(key);
-        setEnvelope(storedEnvelope);
+        await unlockWithKey(key);
         return true;
       })
       .catch(() => false)
-      .then((unlocked) => {
-        if (!unlocked && accountRecoveryEnabled) {
-          void recoverDocument();
-          return;
+      .then(async (unlocked) => {
+        if (unlocked) return;
+        try {
+          await recoverDocument();
+        } catch {
+          setRecoveryFailed(true);
         }
-        if (!unlocked) setRecoveryFailed(true);
       })
       .catch(() => undefined);
-  }, [accountRecoveryEnabled, encryptedDocument, recoverDocument, userId]);
+  }, [encryptedDocument, recoverDocument, unlockWithKey, userId]);
+
+  useEffect(() => {
+    if (
+      !documentKey ||
+      !accountRecoveryAvailable ||
+      accountRecoveryEnabled ||
+      recoveryBackfillAttempted.current
+    ) {
+      return;
+    }
+    recoveryBackfillAttempted.current = true;
+    void enableAutomaticRecovery(documentKey).catch(() => undefined);
+  }, [accountRecoveryAvailable, accountRecoveryEnabled, documentKey, enableAutomaticRecovery]);
 
   const handleRecoverySignOut = useCallback(async () => {
     await signOut({

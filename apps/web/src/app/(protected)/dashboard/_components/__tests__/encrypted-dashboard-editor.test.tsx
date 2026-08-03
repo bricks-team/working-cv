@@ -99,7 +99,66 @@ describe("EncryptedDashboardEditor", () => {
 
     render(
       <EncryptedDashboardEditor
+        accountRecoveryAvailable
         accountRecoveryEnabled
+        activeSection="profile"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        published={false}
+        userId="user-1"
+      />,
+    );
+
+    await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
+  });
+
+  it("registers account recovery when a local key unlocks and recovery is missing", async () => {
+    state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
+    state.mutation.mockImplementation(({ onCompleted }) => {
+      onCompleted({ enableAccountRecovery: { id: "cv" } }, null);
+    });
+
+    render(
+      <EncryptedDashboardEditor
+        accountRecoveryAvailable
+        accountRecoveryEnabled={false}
+        activeSection="profile"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        published={false}
+        userId="user-1"
+      />,
+    );
+
+    await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
+    expect(state.mutation.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        variables: { documentKey: "document-key" },
+      }),
+    );
+  });
+
+  it("attempts account recovery when the local key is missing", async () => {
+    state.mutation.mockImplementation(({ onCompleted }) => {
+      onCompleted({ recoverAccountKey: "document-key" }, null);
+    });
+
+    render(
+      <EncryptedDashboardEditor
+        accountRecoveryAvailable
+        accountRecoveryEnabled={false}
         activeSection="profile"
         encryptedDocument={{
           algorithm: "AES-256-GCM",
@@ -122,6 +181,7 @@ describe("EncryptedDashboardEditor", () => {
 
     render(
       <EncryptedDashboardEditor
+        accountRecoveryAvailable={false}
         accountRecoveryEnabled={false}
         activeSection="profile"
         encryptedDocument={{
@@ -147,6 +207,7 @@ describe("EncryptedDashboardEditor", () => {
 
     render(
       <EncryptedDashboardEditor
+        accountRecoveryAvailable={false}
         accountRecoveryEnabled={false}
         activeSection="profile"
         encryptedDocument={{

@@ -31,8 +31,16 @@ PublicCvRef.implement({
 
 const AccountRecoveryRef = builder.objectRef<AccountRecoverySource>("AccountRecovery");
 AccountRecoveryRef.implement({
-  fields: (t) => ({ enabled: t.exposeBoolean("enabled") }),
+  fields: (t) => ({
+    available: t.exposeBoolean("available", { nullable: false }),
+    enabled: t.exposeBoolean("enabled", { nullable: false }),
+  }),
 });
+
+const unavailableAccountRecovery: AccountRecoverySource = {
+  available: false,
+  enabled: false,
+};
 
 export const CvRef = builder.objectRef<CvSource>("Cv");
 builder.node(CvRef, {
@@ -49,7 +57,9 @@ builder.node(CvRef, {
       type: AccountRecoveryRef,
       nullable: false,
       resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId ? loadAccountRecovery(ctx, parent.userId) : { enabled: false },
+        ctx.userId === parent.userId
+          ? loadAccountRecovery(ctx, parent.userId)
+          : unavailableAccountRecovery,
     }),
     publicSnapshot: t.field({
       type: PublicCvRef,
