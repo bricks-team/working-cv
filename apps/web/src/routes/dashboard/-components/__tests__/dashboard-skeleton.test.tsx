@@ -11,6 +11,17 @@ describe("DashboardSkeleton", () => {
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBeInTheDocument();
   });
 
+  it("matches side navigation item row height", () => {
+    const { container } = render(
+      <DashboardSkeleton loadingLabel="Loading dashboard" sectionsLabel="CV sections" />,
+    );
+    const nav = screen.getByRole("navigation", { name: "CV sections" });
+    const itemRows = [...nav.querySelectorAll(".h-9.rounded-navigation-item")];
+
+    expect(itemRows.length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelector(".h-10.rounded-navigation-item")).toBeNull();
+  });
+
   it("reflects the active section while the document unlocks", () => {
     const { container } = render(
       <DashboardSkeleton
