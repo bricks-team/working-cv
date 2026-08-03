@@ -65,11 +65,26 @@ describe("DashboardShell", () => {
     expect(screen.getByRole("button", { name: "haklee" })).toHaveClass(
       "focus-visible:ring-focus-ring-color",
     );
+    expect(screen.getByText("haklee")).toHaveClass("font-medium");
     expect(screen.getByRole("banner")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Experience" }));
 
     expect(onAction).toHaveBeenCalledWith("positions");
     expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute("href", "/haklee");
+  });
+
+  it("places profile settings at the bottom of the side navigation", async () => {
+    const user = userEvent.setup();
+    const { onAction } = renderShell();
+
+    const navigation = screen.getByRole("navigation", { name: "CV sections" });
+    const settings = within(navigation).getByRole("button", { name: "Profile settings" });
+
+    expect(settings).toBeVisible();
+    expect(settings.parentElement?.parentElement).toHaveClass("shrink-0");
+    await user.click(settings);
+
+    expect(onAction).toHaveBeenCalledWith("settings");
   });
 
   it("hides the desktop profile menu from the collapsed rail without a layout jump", async () => {
