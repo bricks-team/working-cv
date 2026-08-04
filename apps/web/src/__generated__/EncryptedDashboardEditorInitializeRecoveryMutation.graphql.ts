@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c7a1ea517e135fd086fd8378b28f23d4>>
+ * @generated SignedSource<<925c8c12d43828570d0e96544c7f6c03>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,10 @@ export type EncryptedDashboardEditorInitializeRecoveryMutation$variables = {
 };
 export type EncryptedDashboardEditorInitializeRecoveryMutation$data = {
   readonly enableAccountRecovery: {
+    readonly accountRecovery: {
+      readonly available: boolean;
+      readonly enabled: boolean;
+    };
     readonly id: string;
   } | null | undefined;
 };
@@ -50,6 +54,31 @@ v1 = [
         "kind": "ScalarField",
         "name": "id",
         "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "AccountRecovery",
+        "kind": "LinkedField",
+        "name": "accountRecovery",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "available",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "enabled",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "storageKey": null
@@ -73,16 +102,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "4304f17da7f146f212b4f4ed2c81990b",
+    "cacheID": "6cf6faac75ebf01b33dc6b768bfab562",
     "id": null,
     "metadata": {},
     "name": "EncryptedDashboardEditorInitializeRecoveryMutation",
     "operationKind": "mutation",
-    "text": "mutation EncryptedDashboardEditorInitializeRecoveryMutation(\n  $documentKey: String!\n) {\n  enableAccountRecovery(documentKey: $documentKey) {\n    id\n  }\n}\n"
+    "text": "mutation EncryptedDashboardEditorInitializeRecoveryMutation(\n  $documentKey: String!\n) {\n  enableAccountRecovery(documentKey: $documentKey) {\n    id\n    accountRecovery {\n      available\n      enabled\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7e3bca3b504b6d16c97dbea280ff76fd";
+(node as any).hash = "9cfe01fdb4b11b15c1303f49326b4176";
 
 export default node;

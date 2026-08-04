@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import {
   toDocumentUnlockState,
+  type AccountRecoveryFailureReason,
   type DocumentUnlockState,
 } from "../-components/dashboard-editor-state";
 import { useMutation } from "react-relay";
+import type { RecordSourceSelectorProxy } from "relay-runtime";
 import InitializeMutation from "~/__generated__/EncryptedDashboardEditorInitializeMutation.graphql";
 import InitializeRecoveryMutation from "~/__generated__/EncryptedDashboardEditorInitializeRecoveryMutation.graphql";
 import RecoverMutation from "~/__generated__/EncryptedDashboardEditorRecoverMutation.graphql";
-import type { useEncryptedCvMutationsSaveMutation } from "~/__generated__/useEncryptedCvMutationsSaveMutation.graphql";
+import type { EncryptedDashboardEditorInitializeMutation } from "~/__generated__/EncryptedDashboardEditorInitializeMutation.graphql";
 import type { EncryptedDashboardEditorRecoverMutation } from "~/__generated__/EncryptedDashboardEditorRecoverMutation.graphql";
 import type { EncryptedDashboardEditorInitializeRecoveryMutation } from "~/__generated__/EncryptedDashboardEditorInitializeRecoveryMutation.graphql";
 import { createEmptyCvDocument } from "~/lib/crypto/cv-document-store";
@@ -30,6 +32,11 @@ interface ServerEncryptedDocument {
   readonly version: number;
 }
 
+interface GraphQLErrorLike {
+  readonly extensions?: Record<string, unknown> | null;
+  readonly message?: string;
+}
+
 function createStoredEnvelope(
   encryptedDocument: ServerEncryptedDocument,
   ownerId: string,
@@ -42,6 +49,36 @@ function createStoredEnvelope(
     schemaVersion: encryptedDocument.schemaVersion,
     version: 1,
   };
+}
+
+function recoveryFailureFromErrors(
+  errors: readonly GraphQLErrorLike[] | null | undefined,
+): AccountRecoveryFailureReason {
+  const code = errors?.[0]?.extensions?.code;
+  if (code === "ACCOUNT_RECOVERY_UNAVAILABLE") return "unavailable";
+  if (code === "NOT_FOUND") return "missing";
+  return "failed";
+}
+
+function markAccountRecoveryEnabled(store: RecordSourceSelectorProxy) {
+  store
+    .getRoot()
+    .getLinkedRecord("viewer")
+    ?.getLinkedRecord("accountRecovery")
+    ?.setValue(true, "enabled");
+}
+
+const ENABLE_RECOVERY_ATTEMPTS = 3;
+
+async function retryOperation(operation: () => Promise<void>, attempts: number): Promise<void> {
+  try {
+    await operation();
+  } catch (error) {
+    if (attempts <= 1) {
+      throw error;
+    }
+    await retryOperation(operation, attempts - 1);
+  }
 }
 
 interface UseDocumentUnlockOptions {
@@ -57,7 +94,8 @@ export function useDocumentUnlock({
   encryptedDocument,
   userId,
 }: UseDocumentUnlockOptions) {
-  const [commitInitialize] = useMutation<useEncryptedCvMutationsSaveMutation>(InitializeMutation);
+  const [commitInitialize] =
+    useMutation<EncryptedDashboardEditorInitializeMutation>(InitializeMutation);
   const [commitRecover] = useMutation<EncryptedDashboardEditorRecoverMutation>(RecoverMutation);
   const [commitEnableRecovery] = useMutation<EncryptedDashboardEditorInitializeRecoveryMutation>(
     InitializeRecoveryMutation,
@@ -65,30 +103,45 @@ export function useDocumentUnlock({
   const [documentState, setDocumentState] = useState<CvDocument | null>(null);
   const [documentKey, setDocumentKey] = useState<CryptoKey | null>(null);
   const [envelope, setEnvelope] = useState<EncryptedDocumentEnvelope | null>(null);
-  const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [recoveryFailureReason, setRecoveryFailureReason] =
+    useState<AccountRecoveryFailureReason | null>(null);
+  const [unlockGeneration, setUnlockGeneration] = useState(0);
+  const [recoveryEnabledLocally, setRecoveryEnabledLocally] = useState(accountRecoveryEnabled);
   const initializationAttemptedFor = useRef<string | null>(null);
   const unlockAttemptedFor = useRef<string | null>(null);
   const recoveryBackfillAttemptedFor = useRef<string | null>(null);
 
+  useEffect(() => {
+    setRecoveryEnabledLocally(accountRecoveryEnabled);
+  }, [accountRecoveryEnabled]);
+
   const enableAutomaticRecovery = useCallback(
     async (key: CryptoKey) => {
-      if (!accountRecoveryAvailable || accountRecoveryEnabled) return;
+      if (!accountRecoveryAvailable || recoveryEnabledLocally) return;
       const documentKeyValue = await exportDocumentKey(key);
-      await new Promise<void>((resolve, reject) => {
-        commitEnableRecovery({
-          variables: { documentKey: documentKeyValue },
-          onCompleted: (_, errors) => {
-            if (errors?.length) {
-              reject(new Error("Account recovery setup failed"));
-              return;
-            }
-            resolve();
-          },
-          onError: reject,
-        });
-      });
+      await retryOperation(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            commitEnableRecovery({
+              variables: { documentKey: documentKeyValue },
+              updater: (store) => {
+                markAccountRecoveryEnabled(store);
+              },
+              onCompleted: (_, errors) => {
+                if (errors?.length) {
+                  reject(new Error("Account recovery setup failed"));
+                  return;
+                }
+                resolve();
+              },
+              onError: reject,
+            });
+          }),
+        ENABLE_RECOVERY_ATTEMPTS,
+      );
+      setRecoveryEnabledLocally(true);
     },
-    [accountRecoveryAvailable, accountRecoveryEnabled, commitEnableRecovery],
+    [accountRecoveryAvailable, commitEnableRecovery, recoveryEnabledLocally],
   );
 
   const createDocument = useCallback(async () => {
@@ -113,7 +166,7 @@ export function useDocumentUnlock({
       setDocumentKey(key);
       setEnvelope(storedEnvelope);
       await saveDocumentKey(userId, key);
-      setRecoveryFailed(false);
+      setRecoveryFailureReason(null);
       return key;
     },
     [encryptedDocument, userId],
@@ -123,9 +176,17 @@ export function useDocumentUnlock({
     try {
       const created = await createDocument();
       const { ownerId: _ownerId, ...input } = created.envelope;
+      const documentKeyValue = accountRecoveryAvailable
+        ? await exportDocumentKey(created.key)
+        : undefined;
       await new Promise<void>((resolve, reject) => {
         commitInitialize({
-          variables: { input },
+          variables: { input, documentKey: documentKeyValue },
+          updater: (store) => {
+            if (documentKeyValue) {
+              markAccountRecoveryEnabled(store);
+            }
+          },
           onCompleted: (_, errors) => {
             if (errors?.length) {
               reject(new Error("Encrypted document initialization failed"));
@@ -140,22 +201,36 @@ export function useDocumentUnlock({
       setDocumentKey(created.key);
       setEnvelope(created.envelope);
       await saveDocumentKey(userId, created.key);
-      void enableAutomaticRecovery(created.key).catch(() => undefined);
+      if (documentKeyValue) {
+        setRecoveryEnabledLocally(true);
+      } else {
+        await enableAutomaticRecovery(created.key);
+      }
     } catch {
       setDocumentState(null);
     }
-  }, [commitInitialize, createDocument, enableAutomaticRecovery, userId]);
+  }, [accountRecoveryAvailable, commitInitialize, createDocument, enableAutomaticRecovery, userId]);
 
   const recoverDocument = useCallback(async () => {
     if (!encryptedDocument) {
       throw new Error("Encrypted document not found");
+    }
+    if (!accountRecoveryAvailable) {
+      const error = new Error("Account recovery unavailable");
+      (error as Error & { recoveryReason: AccountRecoveryFailureReason }).recoveryReason =
+        "unavailable";
+      throw error;
     }
     const keyValue = await new Promise<string>((resolve, reject) => {
       commitRecover({
         variables: {},
         onCompleted: (response, errors) => {
           if (errors?.length || !response.recoverAccountKey) {
-            reject(new Error("Account recovery failed"));
+            const error = new Error("Account recovery failed") as Error & {
+              recoveryReason: AccountRecoveryFailureReason;
+            };
+            error.recoveryReason = recoveryFailureFromErrors(errors);
+            reject(error);
           } else {
             resolve(response.recoverAccountKey);
           }
@@ -165,7 +240,13 @@ export function useDocumentUnlock({
     });
     const key = await importDocumentKey(keyValue);
     await unlockWithKey(key);
-  }, [commitRecover, encryptedDocument, unlockWithKey]);
+  }, [accountRecoveryAvailable, commitRecover, encryptedDocument, unlockWithKey]);
+
+  const retryUnlock = useCallback(() => {
+    setRecoveryFailureReason(null);
+    unlockAttemptedFor.current = null;
+    setUnlockGeneration((generation) => generation + 1);
+  }, []);
 
   useEffect(() => {
     if (encryptedDocument || initializationAttemptedFor.current === userId) return;
@@ -174,8 +255,10 @@ export function useDocumentUnlock({
   }, [encryptedDocument, initializeDocument, userId]);
 
   useEffect(() => {
-    if (!encryptedDocument || unlockAttemptedFor.current === userId) return;
-    unlockAttemptedFor.current = userId;
+    if (!encryptedDocument || unlockAttemptedFor.current === `${userId}:${unlockGeneration}`) {
+      return;
+    }
+    unlockAttemptedFor.current = `${userId}:${unlockGeneration}`;
     void loadDocumentKey(userId)
       .then(async (key) => {
         if (!key) return false;
@@ -187,29 +270,49 @@ export function useDocumentUnlock({
         if (unlocked) return;
         try {
           await recoverDocument();
-        } catch {
-          setRecoveryFailed(true);
+        } catch (error) {
+          const reason =
+            error &&
+            typeof error === "object" &&
+            "recoveryReason" in error &&
+            (error.recoveryReason === "unavailable" ||
+              error.recoveryReason === "missing" ||
+              error.recoveryReason === "failed")
+              ? error.recoveryReason
+              : accountRecoveryAvailable
+                ? "failed"
+                : "unavailable";
+          setRecoveryFailureReason(reason);
         }
       })
       .catch(() => undefined);
-  }, [encryptedDocument, recoverDocument, unlockWithKey, userId]);
+  }, [
+    accountRecoveryAvailable,
+    encryptedDocument,
+    recoverDocument,
+    unlockGeneration,
+    unlockWithKey,
+    userId,
+  ]);
 
   useEffect(() => {
     if (
       !documentKey ||
       !accountRecoveryAvailable ||
-      accountRecoveryEnabled ||
+      recoveryEnabledLocally ||
       recoveryBackfillAttemptedFor.current === userId
     ) {
       return;
     }
     recoveryBackfillAttemptedFor.current = userId;
-    void enableAutomaticRecovery(documentKey).catch(() => undefined);
+    void enableAutomaticRecovery(documentKey).catch(() => {
+      recoveryBackfillAttemptedFor.current = null;
+    });
   }, [
     accountRecoveryAvailable,
-    accountRecoveryEnabled,
     documentKey,
     enableAutomaticRecovery,
+    recoveryEnabledLocally,
     userId,
   ]);
 
@@ -228,10 +331,11 @@ export function useDocumentUnlock({
         documentKey,
         documentState,
         envelope,
-        recoveryFailed,
+        recoveryFailureReason,
+        retryUnlock,
         setDocument,
       }),
-    [documentKey, documentState, envelope, recoveryFailed, setDocument],
+    [documentKey, documentState, envelope, recoveryFailureReason, retryUnlock, setDocument],
   );
 
   return { state };

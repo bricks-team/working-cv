@@ -7,15 +7,21 @@ import {
 
 describe("dashboard-editor-state", () => {
   it("maps unlock inputs to a recovery_failed state", () => {
+    const onRetry = () => undefined;
     expect(
       toDocumentUnlockState({
         documentKey: null,
         documentState: null,
         envelope: null,
-        recoveryFailed: true,
+        recoveryFailureReason: "missing",
+        retryUnlock: onRetry,
         setDocument: () => undefined,
       }),
-    ).toEqual({ status: "recovery_failed" });
+    ).toEqual({
+      status: "recovery_failed",
+      reason: "missing",
+      onRetry,
+    });
   });
 
   it("maps unlock inputs to an unlocked state", () => {
@@ -42,7 +48,8 @@ describe("dashboard-editor-state", () => {
         documentKey,
         documentState: document,
         envelope,
-        recoveryFailed: false,
+        recoveryFailureReason: null,
+        retryUnlock: () => undefined,
         setDocument,
       }),
     ).toEqual({
