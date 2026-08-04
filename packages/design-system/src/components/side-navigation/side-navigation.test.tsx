@@ -115,7 +115,11 @@ describe("SideNavigation", () => {
       "duration-normal",
       "h-9",
     );
-    expect(prefix).toHaveClass("left-2-5", "transition-colors", "motion-reduce:transition-none");
+    expect(prefix).toHaveClass(
+      "left-dimension-2-5",
+      "transition-colors",
+      "motion-reduce:transition-none",
+    );
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );
@@ -131,7 +135,7 @@ describe("SideNavigation", () => {
     const prefix = screen.getByTestId("prefix").parentElement;
     const trigger = screen.getByRole("button", { name: "Toggle navigation" });
 
-    expect(prefix).toHaveClass("left-2-5");
+    expect(prefix).toHaveClass("left-dimension-2-5");
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );

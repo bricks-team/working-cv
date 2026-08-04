@@ -13,8 +13,8 @@
   padding-inline values: xsmall 8px, small 10px, medium 12px, large 14px, xlarge 16px.
 - Keep icon-only action buttons square (`aspect-square`, zero inline padding).
 - For side navigation collapse, keep prefix icons at a fixed inset that is optically centered in
-  the collapsed 56px rail (`left-2-5` with content `px-2`); fade labels while the nav width
-  animates. Center the collapse trigger with `right-1/2` + `translate-x-1/2` when collapsed.
+  the collapsed 56px rail (`left-dimension-2-5` with content `px-2`); fade labels while the nav
+  width animates. Center the collapse trigger with `right-1/2` + `translate-x-1/2` when collapsed.
 
 ### Do Not Adopt
 
