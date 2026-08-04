@@ -184,4 +184,17 @@ describe("design token contract", () => {
       "--background-critical-subtle: color-mix( in oklch, var(--color-critical-500) 18%, var(--color-neutral-950) )",
     );
   });
+
+  it("keeps dark surfaces and borders on distinct steps", () => {
+    const dark = read("dark.css");
+
+    expect(dark).toContain("--background-layer: var(--color-neutral-950)");
+    expect(dark).toContain("--background-layer-elevated: var(--color-neutral-900)");
+    expect(dark).toContain("--background-neutral: var(--color-neutral-800)");
+    expect(dark).toContain("--background-neutral-weak: var(--color-neutral-800)");
+    expect(dark).toContain("--background-side-navigation: var(--color-neutral-950)");
+    expect(dark).toContain("--stroke-neutral: var(--color-neutral-700)");
+    expect(dark).toContain("--stroke-neutral-muted: var(--color-neutral-700)");
+    expect(dark).toContain("--stroke-neutral-weak: var(--color-neutral-800)");
+  });
 });
