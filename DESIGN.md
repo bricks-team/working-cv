@@ -29,7 +29,7 @@ Application code uses semantic utilities and tokens. Add or revise a semantic ro
 - `stroke-control`, `stroke-neutral`, `stroke-neutral-muted`, `stroke-neutral-contrast`, and `stroke-focus` express control boundaries and focus.
 - Brand and critical roles are used only for action hierarchy and genuine destructive or error states.
 
-Light and dark themes must preserve semantic contrast and state distinction. Public CV surfaces remain predominantly monochrome.
+Light and dark themes must preserve semantic contrast and state distinction. In dark mode, keep canvas (`layer` / side navigation), elevated panels, inset neutrals, and strokes on distinct steps so section borders and skeleton bones remain visible. Public CV surfaces remain predominantly monochrome.
 
 ## Typography
 

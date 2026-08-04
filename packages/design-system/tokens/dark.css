@@ -1,6 +1,6 @@
 [data-theme="dark"] {
-  --background-layer: var(--color-neutral-900);
-  --background-layer-elevated: var(--color-neutral-800);
+  --background-layer: var(--color-neutral-950);
+  --background-layer-elevated: var(--color-neutral-900);
   --background-neutral: var(--color-neutral-800);
   --background-neutral-hover: var(--color-neutral-700);
   --background-neutral-inverted: var(--color-neutral-100);
@@ -59,9 +59,9 @@
   --foreground-warning-contrast: var(--color-neutral-50);
   --foreground-on-critical: var(--color-neutral-950);
 
-  --stroke-neutral: var(--color-neutral-800);
+  --stroke-neutral: var(--color-neutral-700);
   --stroke-neutral-weak: var(--color-neutral-800);
-  --stroke-neutral-muted: var(--color-neutral-800);
+  --stroke-neutral-muted: var(--color-neutral-700);
   --stroke-neutral-contrast: var(--color-neutral-100);
   --stroke-control: var(--color-neutral-600);
   --stroke-strong: var(--color-neutral-500);

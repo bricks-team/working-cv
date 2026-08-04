@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
 import { useLayoutEffect } from "react";
+import {
+  applyResolvedTheme,
+  readThemePreference,
+  resolveTheme,
+  THEME_STORAGE_KEY,
+} from "~/lib/theme";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
-    const storedTheme = window.localStorage.getItem("theme");
-    const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : "system";
+    const preference = readThemePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const applyTheme = () => {
-      const resolvedTheme = theme === "system" ? (media.matches ? "dark" : "light") : theme;
-      document.documentElement.dataset.theme = resolvedTheme;
-      document.documentElement.style.colorScheme = resolvedTheme;
+      applyResolvedTheme(resolveTheme(preference, media.matches));
+      document.documentElement.style.backgroundColor = "";
     };
 
     applyTheme();
-    if (theme === "system") {
+    if (preference === "system") {
       media.addEventListener("change", applyTheme);
       return () => media.removeEventListener("change", applyTheme);
     }
