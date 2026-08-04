@@ -194,7 +194,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
     return (
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
+          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
         )}
         data-scrolled={scrolled ? "" : undefined}
@@ -214,7 +214,14 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
 Content.displayName = "SideNavigation.Content";
 
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div className={cn("shrink-0 p-2 empty:hidden", className)} ref={ref} {...props} />
+  <div
+    className={cn(
+      "shrink-0 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+      className,
+    )}
+    ref={ref}
+    {...props}
+  />
 ));
 Footer.displayName = "SideNavigation.Footer";
 
@@ -342,7 +349,7 @@ const ItemPrefixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 left-dimension-2-5 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
+          "absolute top-1/2 left-2 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
