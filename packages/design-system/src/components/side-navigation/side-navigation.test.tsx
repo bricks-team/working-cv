@@ -105,7 +105,7 @@ describe("SideNavigation", () => {
     expect(label).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:-translate-x-1",
     );
-    expect(content).toHaveClass("transition-[gap,box-shadow]", "duration-normal");
+    expect(content).toHaveClass("transition-[gap,box-shadow,padding]", "duration-normal");
     expect(screen.getByText("Workspace")).toHaveClass(
       "transition-[margin,opacity]",
       "duration-normal",
@@ -115,11 +115,7 @@ describe("SideNavigation", () => {
       "duration-normal",
       "h-9",
     );
-    expect(prefix).toHaveClass(
-      "left-dimension-2-5",
-      "transition-colors",
-      "motion-reduce:transition-none",
-    );
+    expect(prefix).toHaveClass("left-2", "transition-colors", "motion-reduce:transition-none");
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );
@@ -129,13 +125,20 @@ describe("SideNavigation", () => {
     );
   });
 
-  it("centers rail icons when collapsed without recentering via left", () => {
+  it("uses a 36px square item rail when collapsed without recentering via left", () => {
     render(<NavigationFixture collapsed />);
 
     const prefix = screen.getByTestId("prefix").parentElement;
+    const content = screen.getByTestId("content");
     const trigger = screen.getByRole("button", { name: "Toggle navigation" });
 
-    expect(prefix).toHaveClass("left-dimension-2-5");
+    expect(content).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+    );
+    expect(screen.getByText("Footer")).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+    );
+    expect(prefix).toHaveClass("left-2");
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );
