@@ -135,7 +135,7 @@ export function ListItemRowSkeleton({
 export function EmptyListSkeleton() {
   return (
     <div className="flex flex-col items-start rounded-container border border-stroke-neutral border-dashed bg-background-layer px-4 py-4">
-      <Skeleton className={`${labelLineClassName} w-48 max-w-full`} radius="8" />
+      <Skeleton className={`block ${labelLineClassName} w-48 max-w-full`} radius="8" />
       <div className="mt-3">
         <Skeleton className="h-control-height-small w-28" radius="8" />
       </div>
@@ -146,11 +146,11 @@ export function EmptyListSkeleton() {
 export function PublicationRowSkeleton() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <Skeleton className={`${labelLineClassName} w-24`} radius="8" />
-        <Skeleton className={`mt-1 ${labelLineClassName} w-64 max-w-full`} radius="8" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <Skeleton className={`block ${labelLineClassName} w-24`} radius="8" />
+        <Skeleton className={`block ${labelLineClassName} w-64 max-w-full`} radius="8" />
       </div>
-      <Skeleton className="h-6 w-[38px]" radius="full" />
+      <Skeleton className="h-6 w-[38px] shrink-0" radius="full" />
     </div>
   );
 }

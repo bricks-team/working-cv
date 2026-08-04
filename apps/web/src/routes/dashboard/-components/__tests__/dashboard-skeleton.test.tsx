@@ -65,6 +65,15 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(container.querySelector(".h-control-height-small")).toBeTruthy();
   });
 
+  it("stacks settings publication copy above the switch bone", () => {
+    const { container } = render(<DashboardPanelSkeleton activeSection="settings" />);
+    const publicationCopy = container.querySelector(".flex.min-w-0.flex-1.flex-col.gap-1");
+
+    expect(publicationCopy).toBeTruthy();
+    expect(publicationCopy?.children).toHaveLength(2);
+    expect(container.querySelector(".h-6.w-\\[38px\\]")).toBeTruthy();
+  });
+
   it("renders link rows only when links exist", () => {
     const withoutLinks = render(
       <DashboardPanelSkeleton activeSection="profile" linkCount={0} />,

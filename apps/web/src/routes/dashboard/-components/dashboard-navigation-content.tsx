@@ -80,7 +80,14 @@ export function DashboardNavigationContent({
         {profileHref ? (
           <SideNavigation.Item
             onClick={onNavigate}
-            render={<a aria-label={profileLabel} href={profileHref} />}
+            render={
+              <a
+                aria-label={profileLabel}
+                href={profileHref}
+                rel="noopener noreferrer"
+                target="_blank"
+              />
+            }
           >
             <SideNavigation.ItemPrefixIcon svg={<ExternalLinkFilledIcon />} />
             <SideNavigation.ItemLabel>{profileLabel}</SideNavigation.ItemLabel>

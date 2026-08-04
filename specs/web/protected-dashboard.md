@@ -34,6 +34,8 @@ Provide the authenticated workspace for editing the browser-decrypted CV documen
 - Desktop renders a stable 240px side navigation, optionally collapsed to 56px, beside an independently scrolling content region.
 - The dashboard top header is mobile-only; desktop must not duplicate navigation or consume vertical space with a second header.
 - Navigation icons use filled variants, remain optically centered, and expose the active route with `aria-current="page"`.
+- The published-profile action opens the public CV in a new browsing context (`target="_blank"` with
+  `rel="noopener noreferrer"`).
 - Navigation hover, pressed, selected, and selected-pressed states use distinct semantic roles with token-backed transitions and reduced-motion behavior.
 - Adding or editing a profile link, position, or project opens a dialog. Cancel leaves existing data unchanged; save commits the draft and closes the dialog.
 - Closing an editor dialog restores focus to the exact add or edit action that opened it.
