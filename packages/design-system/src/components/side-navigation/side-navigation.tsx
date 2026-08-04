@@ -342,7 +342,7 @@ const ItemPrefixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 left-2-5 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
+          "absolute top-1/2 left-dimension-2-5 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
