@@ -71,6 +71,11 @@ describe("DashboardShell", () => {
 
     expect(onAction).toHaveBeenCalledWith("positions");
     expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute("href", "/haklee");
+    expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
   });
 
   it("places profile settings at the bottom of the side navigation", async () => {
