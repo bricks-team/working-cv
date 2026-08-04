@@ -115,13 +115,29 @@ describe("SideNavigation", () => {
       "duration-normal",
       "h-9",
     );
-    expect(prefix).toHaveClass("transition-colors", "motion-reduce:transition-none");
+    expect(prefix).toHaveClass("left-2-5", "transition-colors", "motion-reduce:transition-none");
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );
     expect(screen.getByRole("button", { name: "Toggle navigation" })).toHaveClass(
       "size-9",
       "aspect-square",
+    );
+  });
+
+  it("centers rail icons when collapsed without recentering via left", () => {
+    render(<NavigationFixture collapsed />);
+
+    const prefix = screen.getByTestId("prefix").parentElement;
+    const trigger = screen.getByRole("button", { name: "Toggle navigation" });
+
+    expect(prefix).toHaveClass("left-2-5");
+    expect(prefix).not.toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
+    );
+    expect(trigger).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2",
+      "group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2",
     );
   });
 

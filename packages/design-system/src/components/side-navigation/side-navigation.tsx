@@ -148,7 +148,7 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
     return (
       <button
         className={cn(
-          "absolute top-3 right-2 inline-flex aspect-square size-9 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-colors duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-4",
+          "absolute top-3 right-2 inline-flex aspect-square size-9 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-[color,right,transform] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2 group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2 [&>svg]:size-4",
           className,
         )}
         data-side-navigation-state={collapsed ? "collapsed" : "expanded"}
@@ -318,7 +318,7 @@ const ItemLabel = forwardRef<HTMLSpanElement, ComponentProps<"span">>(
     return (
       <span
         className={cn(
-          "relative min-w-0 flex-1 truncate p-1.5 pl-8 text-body-small font-medium text-foreground-muted transition-[color,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
+          "relative min-w-0 flex-1 truncate p-1.5 pl-9 text-body-small font-medium text-foreground-muted transition-[color,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
@@ -342,7 +342,7 @@ const ItemPrefixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 left-2 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
+          "absolute top-1/2 left-2-5 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,

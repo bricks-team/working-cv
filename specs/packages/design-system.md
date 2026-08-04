@@ -26,8 +26,9 @@ Provide reusable accessible UI components for the web app and Storybook.
   14px from that breakpoint upward.
 - Button horizontal padding matches the shared input scale: `xsmall` 8px, `small` 10px,
   `medium` 12px, `large` 14px, `xlarge` 16px, `xxlarge` 20px. Icon-only actions stay square.
-- Side navigation items use the 36px (`h-9`) control row. Prefix icons stay fixed at the rail
-  inset while labels fade on collapse, so icons do not recenter when the sidebar width changes.
+- Side navigation items use the 36px (`h-9`) control row. Prefix icons stay at a fixed `left-2-5`
+  inset so the 20px icon is centered in the 56px collapsed rail without a left/right recenter
+  animation; labels fade on collapse.
 - Menu and select popup items use the `medium` 36px control height and 12px horizontal padding so popup actions align with the shared control scale.
 - Named font weights are limited to 400, 500, and 600; bold resolves to 600.
 - Interactive variants define hover, pressed, focus-visible, and disabled behavior. Selected controls additionally define selected and selected-pressed behavior.
