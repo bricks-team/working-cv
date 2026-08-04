@@ -2,9 +2,15 @@ import type { SetStateAction } from "react";
 import type { CvDocument, EncryptedDocumentEnvelope } from "~/lib/crypto/cv-document";
 import type { DashboardSection } from "./dashboard-sections";
 
+export type AccountRecoveryFailureReason = "unavailable" | "missing" | "failed";
+
 export type DocumentUnlockState =
   | { status: "loading" }
-  | { status: "recovery_failed" }
+  | {
+      status: "recovery_failed";
+      reason: AccountRecoveryFailureReason;
+      onRetry: () => void;
+    }
   | {
       status: "unlocked";
       document: CvDocument;
@@ -38,17 +44,23 @@ export function toDocumentUnlockState({
   documentKey,
   documentState,
   envelope,
-  recoveryFailed,
+  recoveryFailureReason,
+  retryUnlock,
   setDocument,
 }: {
   documentKey: CryptoKey | null;
   documentState: CvDocument | null;
   envelope: EncryptedDocumentEnvelope | null;
-  recoveryFailed: boolean;
+  recoveryFailureReason: AccountRecoveryFailureReason | null;
+  retryUnlock: () => void;
   setDocument: (next: SetStateAction<CvDocument>) => void;
 }): DocumentUnlockState {
-  if (recoveryFailed) {
-    return { status: "recovery_failed" };
+  if (recoveryFailureReason) {
+    return {
+      status: "recovery_failed",
+      reason: recoveryFailureReason,
+      onRetry: retryUnlock,
+    };
   }
   if (documentState && documentKey && envelope) {
     return {

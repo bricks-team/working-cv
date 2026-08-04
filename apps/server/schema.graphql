@@ -33,7 +33,7 @@ type Mutation {
   enableAccountRecovery(documentKey: String!): Cv
   publishCv(input: PublicCvInput!): Cv
   recoverAccountKey: String
-  saveEncryptedDocument(input: EncryptedDocumentInput!): Cv
+  saveEncryptedDocument(documentKey: String, input: EncryptedDocumentInput!): Cv
   unpublishCv: Cv
 }
 

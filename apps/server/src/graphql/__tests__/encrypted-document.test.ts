@@ -126,6 +126,37 @@ describe("encrypted document GraphQL contract", () => {
     expect(recover.data).toEqual({ recoverAccountKey: documentKey });
   });
 
+  it("wraps account recovery while saving an encrypted document when a key is provided", async () => {
+    const documentKey = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=";
+    const kek = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    const context = makeContext("user-1");
+    context.accountRecoveryKek = kek;
+
+    const result = await execute({
+      contextValue: context,
+      document: parse(`
+        mutation Save($input: EncryptedDocumentInput!, $documentKey: String) {
+          saveEncryptedDocument(input: $input, documentKey: $documentKey) {
+            id
+            accountRecovery { available enabled }
+          }
+        }
+      `),
+      schema,
+      variableValues: { input, documentKey },
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(mockInsert).toHaveBeenCalledTimes(2);
+    mockAccountRecoveryFindFirst.mockResolvedValue(mockValues.mock.calls.at(-1)?.[0]);
+    const recovery = await execute({
+      contextValue: context,
+      document: parse("mutation { recoverAccountKey }"),
+      schema,
+    });
+    expect(recovery.data).toEqual({ recoverAccountKey: documentKey });
+  });
+
   it("returns only the authenticated user's encrypted envelope", async () => {
     mockEncryptedFindFirst.mockResolvedValue({ userId: "user-1", ...input });
 

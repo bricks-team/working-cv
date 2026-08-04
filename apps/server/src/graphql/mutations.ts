@@ -21,6 +21,31 @@ function requireUserId(ctx: GraphQLContext): string {
   return ctx.userId;
 }
 
+async function storeAccountRecoveryWrapper(
+  ctx: GraphQLContext,
+  userId: string,
+  documentKey: string,
+): Promise<void> {
+  if (!ctx.accountRecoveryKek) {
+    throw new GraphQLError("Account recovery is not configured", {
+      extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
+    });
+  }
+  let envelope;
+  try {
+    envelope = await wrapAccountRecoveryKey(documentKey, userId, ctx.accountRecoveryKek);
+  } catch {
+    throw validationError("Invalid document key");
+  }
+  await ctx.db
+    .insert(accountRecoveryKey)
+    .values({ userId, ...envelope, updatedAt: new Date() })
+    .onConflictDoUpdate({
+      target: accountRecoveryKey.userId,
+      set: { ...envelope, updatedAt: new Date() },
+    });
+}
+
 function assertEncryptedDocumentInput(input: typeof EncryptedDocumentInput.$inferInput): void {
   if (
     input.algorithm !== "AES-256-GCM" ||
@@ -106,8 +131,11 @@ builder.mutationType({
     }),
     saveEncryptedDocument: t.field({
       type: CvRef,
-      args: { input: t.arg({ type: EncryptedDocumentInput, required: true }) },
-      resolve: async (_root, { input }, ctx) => {
+      args: {
+        documentKey: t.arg.string(),
+        input: t.arg({ type: EncryptedDocumentInput, required: true }),
+      },
+      resolve: async (_root, { documentKey, input }, ctx) => {
         const userId = requireUserId(ctx);
         assertEncryptedDocumentInput(input);
         await ctx.db
@@ -117,6 +145,9 @@ builder.mutationType({
             target: encryptedCvDocument.userId,
             set: { ...input, updatedAt: new Date() },
           });
+        if (documentKey && ctx.accountRecoveryKek) {
+          await storeAccountRecoveryWrapper(ctx, userId, documentKey);
+        }
         return { userId };
       },
     }),
@@ -125,24 +156,7 @@ builder.mutationType({
       args: { documentKey: t.arg.string({ required: true }) },
       resolve: async (_root, { documentKey }, ctx) => {
         const userId = requireUserId(ctx);
-        if (!ctx.accountRecoveryKek) {
-          throw new GraphQLError("Account recovery is not configured", {
-            extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
-          });
-        }
-        let envelope;
-        try {
-          envelope = await wrapAccountRecoveryKey(documentKey, userId, ctx.accountRecoveryKek);
-        } catch {
-          throw validationError("Invalid document key");
-        }
-        await ctx.db
-          .insert(accountRecoveryKey)
-          .values({ userId, ...envelope, updatedAt: new Date() })
-          .onConflictDoUpdate({
-            target: accountRecoveryKey.userId,
-            set: { ...envelope, updatedAt: new Date() },
-          });
+        await storeAccountRecoveryWrapper(ctx, userId, documentKey);
         return { userId };
       },
     }),
