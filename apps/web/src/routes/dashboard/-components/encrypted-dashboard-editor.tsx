@@ -75,8 +75,12 @@ function EncryptedDashboardEditorContent({
   }, []);
 
   return match(state)
-    .with({ status: "recovery_failed" }, () => (
-      <DashboardRecoveryFailedView onSignOut={handleRecoverySignOut} />
+    .with({ status: "recovery_failed" }, (failed) => (
+      <DashboardRecoveryFailedView
+        onRetry={failed.onRetry}
+        onSignOut={handleRecoverySignOut}
+        reason={failed.reason}
+      />
     ))
     .with({ status: "loading" }, () => (
       <DashboardSkeleton
@@ -101,17 +105,32 @@ function EncryptedDashboardEditorContent({
 }
 
 function DashboardRecoveryFailedView({
+  onRetry,
   onSignOut,
+  reason,
 }: {
+  readonly onRetry: () => void;
   readonly onSignOut: () => void | Promise<void>;
+  readonly reason: "unavailable" | "missing" | "failed";
 }) {
+  const message = match(reason)
+    .with("unavailable", () => m.dashboard_encryption_account_recovery_unavailable())
+    .with("missing", () => m.dashboard_encryption_account_recovery_missing())
+    .with("failed", () => m.dashboard_encryption_account_recovery_failed())
+    .exhaustive();
+
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background-layer p-4">
       <div className="flex max-w-md flex-col items-center gap-4">
-        <Callout tone="critical">{m.dashboard_encryption_account_recovery_failed()}</Callout>
-        <Button onClick={() => void onSignOut()} type="button">
-          {m.dashboard_sign_out()}
-        </Button>
+        <Callout tone="critical">{message}</Callout>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button onClick={onRetry} type="button" variant="outline">
+            {m.dashboard_encryption_account_recovery_retry()}
+          </Button>
+          <Button onClick={() => void onSignOut()} type="button">
+            {m.dashboard_sign_out()}
+          </Button>
+        </div>
       </div>
     </div>
   );

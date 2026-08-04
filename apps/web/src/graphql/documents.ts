@@ -30,9 +30,16 @@ export const dashboardDocuments = [
     }
   `,
   graphql`
-    mutation EncryptedDashboardEditorInitializeMutation($input: EncryptedDocumentInput!) {
-      saveEncryptedDocument(input: $input) {
+    mutation EncryptedDashboardEditorInitializeMutation(
+      $input: EncryptedDocumentInput!
+      $documentKey: String
+    ) {
+      saveEncryptedDocument(input: $input, documentKey: $documentKey) {
         id
+        accountRecovery {
+          available
+          enabled
+        }
       }
     }
   `,
@@ -40,6 +47,10 @@ export const dashboardDocuments = [
     mutation EncryptedDashboardEditorInitializeRecoveryMutation($documentKey: String!) {
       enableAccountRecovery(documentKey: $documentKey) {
         id
+        accountRecovery {
+          available
+          enabled
+        }
       }
     }
   `,
