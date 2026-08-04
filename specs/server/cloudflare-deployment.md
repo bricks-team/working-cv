@@ -31,13 +31,13 @@ Both Cloudflare services run their commands from the repository root:
 - Configure server `BETTER_AUTH_URL` to the API origin and configure `BETTER_AUTH_SECRET`,
   `WEB_ORIGINS`, and
   complete OAuth credential groups through Cloudflare secrets and variables.
-- Optionally configure `ACCOUNT_RECOVERY_KEK` as a Cloudflare secret containing a
-  base64-encoded 256-bit key. This secret must not be stored in D1 or source
-  control. The API uses it to wrap the browser-generated document key and unwrap that key for an
-  authenticated recovery request. Possession of the KEK and the D1 data is sufficient to recover
-  document keys.
-  Generate one with `openssl rand -base64 32` and set it with
-  `wrangler secret put ACCOUNT_RECOVERY_KEK`.
+- Configure `ACCOUNT_RECOVERY_KEK` as a Cloudflare secret containing a base64-encoded 256-bit key
+  whenever users need to unlock an encrypted CV on more than one device. This secret must not be
+  stored in D1 or source control. The API uses it to wrap the browser-generated document key and
+  unwrap that key for an authenticated recovery request. Possession of the KEK and the D1 data is
+  sufficient to recover document keys. Generate one with `openssl rand -base64 32` and set it with
+  `wrangler secret put ACCOUNT_RECOVERY_KEK`. Without this secret, each browser can only open the CV
+  if its own IndexedDB still holds the document key.
 - Pull request CI never receives deployment credentials or applies remote D1 migrations.
 
 ## Done

@@ -26,9 +26,10 @@ and publish readable content only through an explicit snapshot.
 
 ## Account Recovery Contract
 
-- When `ACCOUNT_RECOVERY_KEK` is configured, the dashboard automatically exports the document key
-  and calls `enableAccountRecovery` after creating a document, and also backfills that wrapper when
-  an existing local key unlocks a document that is missing recovery.
+- When `ACCOUNT_RECOVERY_KEK` is configured, document initialization may pass the exported document
+  key to `saveEncryptedDocument` so the API wraps recovery in the same request. The dashboard also
+  exports the document key and calls `enableAccountRecovery` after creating a document when needed,
+  and backfills that wrapper when an existing local key unlocks a document that is missing recovery.
 - `viewer.accountRecovery.available` reports whether `ACCOUNT_RECOVERY_KEK` is configured.
   `viewer.accountRecovery.enabled` reports whether a recovery wrapper already exists for the user.
 - The API validates a base64-encoded 256-bit document key, wraps it with AES-256-GCM under
@@ -42,8 +43,8 @@ and publish readable content only through an explicit snapshot.
 - `ACCOUNT_RECOVERY_KEK` remains outside D1 and source control. A D1 export alone does not contain
   the KEK, but the service operator can recover document keys when the KEK and D1 data are both
   available.
-- If the KEK is not configured, recovery setup is skipped; a device without its IndexedDB key cannot
-  open an existing encrypted document.
+- Multi-device unlock requires `ACCOUNT_RECOVERY_KEK`. If the KEK is not configured, recovery setup
+  is skipped and a device without its IndexedDB key cannot open an existing encrypted document.
 
 ## Public Snapshot Contract
 
