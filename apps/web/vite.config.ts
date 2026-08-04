@@ -2,13 +2,28 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { getThemeBootstrapScript } from "./src/lib/theme";
+
+function themeBootstrapPlugin(): Plugin {
+  return {
+    name: "working-cv-theme-bootstrap",
+    transformIndexHtml(html) {
+      const bootstrap = [
+        `<script>${getThemeBootstrapScript()}</script>`,
+        '<style>html{background-color:#fff;color-scheme:light}html[data-theme="dark"]{background-color:oklch(0.145 0 none);color-scheme:dark}</style>',
+      ].join("");
+      return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${bootstrap}`);
+    },
+  };
+}
 
 export default defineConfig({
   build: {
     outDir: "dist",
   },
   plugins: [
+    themeBootstrapPlugin(),
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",

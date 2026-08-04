@@ -22,6 +22,14 @@ The web workspace is a client-rendered Vite application. TanStack Router generat
   and missing snapshots use the route-specific states in
   [`apps/web/src/routes/$username.tsx`](../../apps/web/src/routes/$username.tsx).
 
+## Theme bootstrap
+
+This workspace is CSR-only. Theme preference is applied with a blocking head script injected by
+Vite from [`apps/web/src/lib/theme.ts`](../../apps/web/src/lib/theme.ts) so `data-theme` exists
+before first paint. [`ThemeProvider`](../../apps/web/src/providers/theme-provider.tsx) owns runtime
+OS preference updates. If the app later adopts TanStack Start SSR, reuse the same script body via
+`ScriptOnce`.
+
 Route guards obtain session state from the standalone API through
 [`getSession`](../../apps/web/src/lib/browser-api/client.ts). They do not infer authentication from
 browser-only state.

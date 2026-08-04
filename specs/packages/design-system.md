@@ -41,6 +41,8 @@ Provide reusable accessible UI components for the web app and Storybook.
 - Component tests and stories cover the relevant variants.
 - The same size name has the same height across supported single-line controls.
 - Light and dark semantic tokens preserve state distinction without application-local raw colors.
+- Dark canvas (`background-layer`, side navigation), elevated panels, neutral insets, and strokes stay on
+  distinct neutral steps so section borders and skeleton bones remain visible.
 - Tests protect interaction, accessibility, complex state, or public contracts at the lowest useful
   layer. Storybook covers visual states that benefit from catalog review.
 
