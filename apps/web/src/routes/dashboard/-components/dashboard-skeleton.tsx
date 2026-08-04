@@ -165,14 +165,16 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                     key={item}
                   >
                     <div className="min-w-0 flex-1">
-                      <Skeleton
-                        className={`h-[calc(var(--font-size-body-small)*var(--line-height-normal))] ${linkRowWidths[item]?.primary ?? "max-w-32"}`}
-                        radius="8"
-                      />
-                      <Skeleton
-                        className={`mt-1 h-[calc(var(--font-size-caption)*var(--line-height-normal))] ${linkRowWidths[item]?.secondary ?? "max-w-28"}`}
-                        radius="8"
-                      />
+                      <div className="flex flex-col gap-1">
+                        <Skeleton
+                          className={`block h-[calc(var(--font-size-body-small)*var(--line-height-normal))] ${linkRowWidths[item]?.primary ?? "max-w-32"}`}
+                          radius="8"
+                        />
+                        <Skeleton
+                          className={`block h-[calc(var(--font-size-caption)*var(--line-height-normal))] ${linkRowWidths[item]?.secondary ?? "max-w-28"}`}
+                          radius="8"
+                        />
+                      </div>
                     </div>
                     <HStack className="shrink-0" gap="x1">
                       <Skeleton
