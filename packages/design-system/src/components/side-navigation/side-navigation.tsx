@@ -138,7 +138,11 @@ const Root = forwardRef<HTMLElement, SideNavigationRootProps>(
 Root.displayName = "SideNavigation.Root";
 
 const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div className={cn("box-border min-h-16 shrink-0 p-2", className)} ref={ref} {...props} />
+  <div
+    className={cn("box-border min-h-control-height-xxlarge shrink-0 p-2", className)}
+    ref={ref}
+    {...props}
+  />
 ));
 Header.displayName = "SideNavigation.Header";
 
@@ -148,7 +152,7 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
     return (
       <button
         className={cn(
-          "absolute top-3 right-2 inline-flex aspect-square size-9 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-[color,right,transform] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2 group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2 [&>svg]:size-4",
+          "absolute top-2 right-2 inline-flex aspect-square size-control-height-small cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-[color,right,transform] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2 group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2 [&>svg]:size-4",
           className,
         )}
         data-side-navigation-state={collapsed ? "collapsed" : "expanded"}
@@ -194,7 +198,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
     return (
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
+          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-3 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
         )}
         data-scrolled={scrolled ? "" : undefined}
@@ -216,7 +220,7 @@ Content.displayName = "SideNavigation.Content";
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
   <div
     className={cn(
-      "shrink-0 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+      "shrink-0 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-3",
       className,
     )}
     ref={ref}
@@ -274,7 +278,7 @@ export interface SideNavigationItemProps extends Omit<
 }
 
 const itemClassName =
-  "group/side-navigation-item relative flex h-9 w-full items-center gap-3 overflow-hidden rounded-navigation-item border-0 bg-transparent px-2 text-left outline-none transition-[background-color] duration-normal [scroll-margin-block:8px_24px] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-normal [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
+  "group/side-navigation-item relative flex h-control-height-small w-full items-center gap-3 overflow-hidden rounded-navigation-item border-0 bg-transparent px-2 text-left outline-none transition-[background-color] duration-normal [scroll-margin-block:8px_24px] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-normal [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
 
 const Item = forwardRef<HTMLElement, SideNavigationItemProps>(
   ({ children, className, current = false, disabled = false, onClick, render, ...props }, ref) => {

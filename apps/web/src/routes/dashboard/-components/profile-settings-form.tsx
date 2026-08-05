@@ -45,11 +45,11 @@ export function ProfileSettingsForm({
 
   return (
     <Box>
-      <VStack className="p-5" gap="x5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <VStack className="p-dimension-5" gap="x5">
+        <div className="flex flex-wrap items-center justify-between gap-dimension-3">
           <div>
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
-            <p className="mt-1 text-body-small text-foreground-neutral-subtle">
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
               {m.profile_form_public_visibility_description()}
             </p>
           </div>
@@ -60,30 +60,32 @@ export function ProfileSettingsForm({
             onCheckedChange={(checked) => void updatePublication(checked)}
           />
         </div>
-        <Field.Root controlId="username">
-          <Field.Label>{m.profile_form_username()}</Field.Label>
-          <div className="flex gap-2">
-            <TextField
-              onChange={(event) => setUsername(event.target.value)}
-              stretch
-              value={username}
-            />
-            <Button
-              disabled={!onUsernameChange || changingUsername || username === initialUsername}
-              loading={changingUsername}
-              onClick={() => void updateUsername()}
-              type="button"
-              variant="outline"
-            >
-              {m.profile_form_save_username()}
-            </Button>
-          </div>
-          <Field.Footer>
-            <Field.Description>
-              {m.profile_form_public_url({ username: username || "username" })}
-            </Field.Description>
-          </Field.Footer>
-        </Field.Root>
+        <Box className="border-border border-t pt-dimension-5">
+          <Field.Root controlId="username">
+            <Field.Label>{m.profile_form_username()}</Field.Label>
+            <div className="flex gap-dimension-2">
+              <TextField
+                onChange={(event) => setUsername(event.target.value)}
+                stretch
+                value={username}
+              />
+              <Button
+                disabled={!onUsernameChange || changingUsername || username === initialUsername}
+                loading={changingUsername}
+                onClick={() => void updateUsername()}
+                type="button"
+                variant="outline"
+              >
+                {m.profile_form_save_username()}
+              </Button>
+            </div>
+            <Field.Footer>
+              <Field.Description>
+                {m.profile_form_public_url({ username: username || "username" })}
+              </Field.Description>
+            </Field.Footer>
+          </Field.Root>
+        </Box>
       </VStack>
     </Box>
   );

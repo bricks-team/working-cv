@@ -128,7 +128,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
         void form.handleSubmit();
       }}
     >
-      <VStack className="p-5" gap="x5">
+      <VStack className="p-dimension-5" gap="x5">
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="displayName">
@@ -188,7 +188,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           </Grid>
         </VStack>
 
-        <Box className="border-border border-t pt-5">
+        <Box className="border-border border-t pt-dimension-5">
           <Field.Root controlId="skills">
             <Field.Label>{m.profile_form_skills()}</Field.Label>
             <TagPickerField
@@ -201,7 +201,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           </Field.Root>
         </Box>
 
-        <Box className="border-border border-t pt-5">
+        <Box className="border-border border-t pt-dimension-5">
           <VStack aria-labelledby="links-heading" className="min-w-0" as="fieldset" gap="x3">
             <HStack align="center" justify="between">
               <span className="font-medium text-sm text-text-primary" id="links-heading">
@@ -219,11 +219,11 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
               </Button>
             </HStack>
             {values.links.length > 0 ? (
-              <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
+              <div>
                 {values.links.map((link, i) => (
                   <HStack
                     align="center"
-                    className="border-border border-b px-3 py-2 last:border-b-0"
+                    className="border-border border-b px-dimension-3 py-dimension-2 last:border-b-0"
                     gap="x3"
                     key={link._id}
                   >
@@ -256,14 +256,14 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                     </HStack>
                   </HStack>
                 ))}
-              </Box>
+              </div>
             ) : null}
           </VStack>
         </Box>
       </VStack>
 
       <HStack
-        className="border-border border-t bg-surface-subtle px-5 py-4"
+        className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
         data-dialog-footer=""
         justify="end"
       >

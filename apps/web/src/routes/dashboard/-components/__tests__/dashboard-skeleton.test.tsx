@@ -16,10 +16,12 @@ describe("DashboardSkeleton", () => {
       <DashboardSkeleton loadingLabel="Loading dashboard" sectionsLabel="CV sections" />,
     );
     const nav = screen.getByRole("navigation", { name: "CV sections" });
-    const itemRows = [...nav.querySelectorAll(".h-9.rounded-navigation-item")];
+    const itemRows = [...nav.querySelectorAll(".h-control-height-small.rounded-navigation-item")];
 
     expect(itemRows.length).toBeGreaterThanOrEqual(3);
-    expect(container.querySelector(".h-10.rounded-navigation-item")).toBeNull();
+    expect(container.querySelector(".h-9.rounded-navigation-item")).toBeNull();
+    expect(nav.querySelector('[data-skeleton-radius="full"].size-dimension-7')).toBeTruthy();
+    expect(nav.querySelector(".absolute.top-2.right-2.size-control-height-small")).toBeTruthy();
   });
 
   it("reflects the active section while the document unlocks", () => {
@@ -32,7 +34,7 @@ describe("DashboardSkeleton", () => {
     );
 
     expect(container.querySelector('[data-dashboard-skeleton-section="projects"]')).toBeTruthy();
-    expect(container.querySelector(".bg-background-neutral-weak")).toBeTruthy();
+    expect(container.querySelector(".bg-background-neutral-weak")).toBeNull();
   });
 });
 
@@ -61,7 +63,8 @@ describe("DashboardPanelSkeleton layout structure", () => {
       <DashboardPanelSkeleton activeSection="projects" listItemCount={0} />,
     );
 
-    expect(container.querySelector(".border-dashed")).toBeTruthy();
+    expect(container.querySelector(".border-dashed")).toBeNull();
+    expect(container.querySelector(".rounded-container")).toBeNull();
     expect(container.querySelector(".h-control-height-small")).toBeTruthy();
   });
 
@@ -71,8 +74,9 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
     expect(publicationCopy).toBeTruthy();
     expect(publicationCopy?.children).toHaveLength(2);
-    expect(publicationCopy?.children[1]).toHaveClass("mt-1");
+    expect(publicationCopy?.children[1]).toHaveClass("mt-dimension-1");
     expect(container.querySelector(".h-6.w-\\[38px\\]")).toBeTruthy();
+    expect(container.querySelector(".border-t.pt-dimension-5")).toBeTruthy();
   });
 
   it("renders link rows only when links exist", () => {
@@ -84,12 +88,15 @@ describe("DashboardPanelSkeleton layout structure", () => {
     ).container;
 
     expect(withoutLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
-    expect(withLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(1);
+    expect(withLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
+    expect(withLinks.querySelectorAll(".border-b.px-dimension-3.py-dimension-2")).toHaveLength(2);
   });
 
   it("matches loaded link-row line boxes without an extra vertical gap", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={1} />);
-    const linkCopy = container.querySelector(".bg-background-neutral-weak .min-w-0.flex-1");
+    const linkCopy = container.querySelector(
+      ".border-b.px-dimension-3.py-dimension-2 .min-w-0.flex-1",
+    );
 
     expect(linkCopy?.children).toHaveLength(2);
     expect(linkCopy?.children[0]).toHaveClass("h-5");
