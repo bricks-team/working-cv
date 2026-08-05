@@ -1,13 +1,5 @@
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
-import {
-  Box,
-  Button,
-  Dialog,
-  EmptyState,
-  HStack,
-  IconButton,
-  VStack,
-} from "@working-cv/design-system";
+import { Button, Dialog, EmptyState, HStack, IconButton, VStack } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { SortableList } from "./sortable-list";
@@ -94,72 +86,74 @@ export function ListSectionEditor<TItem extends ListItem>({
   );
 
   return (
-    <VStack className="p-5" gap="x3">
+    <VStack className="p-dimension-5" gap="x3">
       {items.length > 0 ? <HStack justify="end">{addButton}</HStack> : null}
 
       {items.length > 0 ? (
-        <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
-          <SortableList
-            items={items}
-            keyExtractor={(item) => item.id}
-            onReorder={onReorder}
-            renderItem={(item) => {
-              const title = getTitle(item);
-              const description = getDescription?.(item);
+        <SortableList
+          items={items}
+          keyExtractor={(item) => item.id}
+          onReorder={onReorder}
+          renderItem={(item) => {
+            const title = getTitle(item);
+            const description = getDescription?.(item);
 
-              return (
+            return (
+              <HStack
+                align="center"
+                className="group/item border-border border-b px-dimension-4 py-dimension-3 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none last:border-b-0 hover:bg-background-transparent-hover active:bg-background-transparent-pressed"
+                gap="x3"
+              >
+                <Button
+                  className="h-auto min-w-0 flex-1 justify-start rounded-none px-0 py-0 text-left font-normal hover:bg-transparent active:bg-transparent"
+                  onClick={() => setEditTarget(item.id)}
+                  size="small"
+                  type="button"
+                  variant="ghost"
+                >
+                  <Button.Label>
+                    <span className="flex min-w-0 items-baseline gap-dimension-1 text-body-small leading-5">
+                      <span className="truncate font-medium text-text-primary">{title}</span>
+                      {description ? (
+                        <>
+                          <span className="shrink-0 text-text-tertiary">·</span>
+                          <span className="truncate text-text-tertiary">{description}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </Button.Label>
+                </Button>
                 <HStack
                   align="center"
-                  className="group/item border-border border-b px-4 py-3 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none last:border-b-0 hover:bg-background-transparent-hover active:bg-background-transparent-pressed"
-                  gap="x3"
+                  className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-60 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
+                  gap="x1"
                 >
-                  <Button
-                    className="h-auto min-w-0 flex-1 justify-start rounded-none px-0 py-0 text-left font-normal hover:bg-transparent active:bg-transparent"
+                  <IconButton
+                    aria-label={`${editLabel} ${title}`}
+                    icon={<PencilIcon />}
                     onClick={() => setEditTarget(item.id)}
                     size="small"
                     type="button"
+                  />
+                  <IconButton
+                    aria-label={`${deleteLabel} ${title}`}
+                    icon={<CloseIcon />}
+                    onClick={() => requestDelete(item.id)}
+                    size="small"
+                    type="button"
                     variant="ghost"
-                  >
-                    <Button.Label>
-                      <span className="flex min-w-0 items-baseline gap-dimension-1 text-body-small leading-5">
-                        <span className="truncate font-medium text-text-primary">{title}</span>
-                        {description ? (
-                          <>
-                            <span className="shrink-0 text-text-tertiary">·</span>
-                            <span className="truncate text-text-tertiary">{description}</span>
-                          </>
-                        ) : null}
-                      </span>
-                    </Button.Label>
-                  </Button>
-                  <HStack
-                    align="center"
-                    className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-60 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
-                    gap="x1"
-                  >
-                    <IconButton
-                      aria-label={`${editLabel} ${title}`}
-                      icon={<PencilIcon />}
-                      onClick={() => setEditTarget(item.id)}
-                      size="small"
-                      type="button"
-                    />
-                    <IconButton
-                      aria-label={`${deleteLabel} ${title}`}
-                      icon={<CloseIcon />}
-                      onClick={() => requestDelete(item.id)}
-                      size="small"
-                      type="button"
-                      variant="ghost"
-                    />
-                  </HStack>
+                  />
                 </HStack>
-              );
-            }}
-          />
-        </Box>
+              </HStack>
+            );
+          }}
+        />
       ) : (
-        <EmptyState action={addButton} title={emptyLabel} />
+        <EmptyState
+          action={addButton}
+          className="rounded-none border-0 bg-transparent px-0"
+          title={emptyLabel}
+        />
       )}
 
       <Dialog.Root onOpenChange={(open) => !open && setEditTarget(null)} open={isEditing}>

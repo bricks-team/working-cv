@@ -139,7 +139,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
 
   return (
     <>
-      <VStack className="p-5" gap="x5">
+      <VStack className="p-dimension-5" gap="x5">
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <FieldControlSkeleton />
@@ -160,11 +160,11 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
           <VStack gap="x3">
             <SectionHeadingRowSkeleton />
             {linkCount > 0 ? (
-              <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
+              <div>
                 {Array.from({ length: Math.min(linkCount, 3) }, (_, item) => (
                   <HStack
                     align="center"
-                    className="border-border border-b px-3 py-2 last:border-b-0"
+                    className="border-border border-b px-dimension-3 py-dimension-2 last:border-b-0"
                     gap="x3"
                     key={item}
                   >
@@ -190,7 +190,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                     </HStack>
                   </HStack>
                 ))}
-              </Box>
+              </div>
             ) : null}
           </VStack>
         </PanelSection>
@@ -203,9 +203,11 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
 
 function SettingsSkeleton() {
   return (
-    <VStack className="p-5" gap="x5">
+    <VStack className="p-dimension-5" gap="x5">
       <PublicationRowSkeleton />
-      <UsernameFieldSkeleton />
+      <PanelSection>
+        <UsernameFieldSkeleton />
+      </PanelSection>
     </VStack>
   );
 }
@@ -218,7 +220,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
   ] as const;
 
   return (
-    <VStack className="p-5" gap="x3">
+    <VStack className="p-dimension-5" gap="x3">
       {itemCount > 0 ? (
         <HStack justify="end">
           <Skeleton className="h-control-height-small w-28" radius="8" />
@@ -226,7 +228,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
       ) : null}
 
       {itemCount > 0 ? (
-        <Box className="overflow-hidden rounded-container border border-border bg-background-neutral-weak">
+        <div>
           {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
             <ListItemRowSkeleton
               key={item}
@@ -234,7 +236,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
               secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
             />
           ))}
-        </Box>
+        </div>
       ) : (
         <EmptyListSkeleton />
       )}
