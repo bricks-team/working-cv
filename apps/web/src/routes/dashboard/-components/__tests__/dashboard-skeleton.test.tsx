@@ -67,10 +67,11 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
   it("stacks settings publication copy above the switch bone", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="settings" />);
-    const publicationCopy = container.querySelector(".flex.min-w-0.flex-1.flex-col.gap-1");
+    const publicationCopy = container.querySelector(".min-w-0.flex-1");
 
     expect(publicationCopy).toBeTruthy();
     expect(publicationCopy?.children).toHaveLength(2);
+    expect(publicationCopy?.children[1]).toHaveClass("mt-1");
     expect(container.querySelector(".h-6.w-\\[38px\\]")).toBeTruthy();
   });
 
@@ -84,5 +85,15 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
     expect(withoutLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
     expect(withLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(1);
+  });
+
+  it("matches loaded link-row line boxes without an extra vertical gap", () => {
+    const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={1} />);
+    const linkCopy = container.querySelector(".bg-background-neutral-weak .min-w-0.flex-1");
+
+    expect(linkCopy?.children).toHaveLength(2);
+    expect(linkCopy?.children[0]).toHaveClass("h-5");
+    expect(linkCopy?.children[1]).toHaveClass("h-4");
+    expect(linkCopy?.querySelector(".gap-1")).toBeNull();
   });
 });
