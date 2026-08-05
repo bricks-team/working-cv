@@ -13,10 +13,11 @@ import {
 } from "react";
 import { cn } from "../../cn";
 
-export type AvatarSize = "24" | "32" | "36" | "40";
+export type AvatarSize = "24" | "28" | "32" | "36" | "40";
 
 const sizeValues: Record<AvatarSize, string> = {
   "24": "var(--dimension-6)",
+  "28": "var(--dimension-7)",
   "32": "var(--dimension-8)",
   "36": "var(--dimension-9)",
   "40": "var(--dimension-10)",
