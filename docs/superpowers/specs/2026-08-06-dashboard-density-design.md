@@ -8,9 +8,9 @@ experience, project, and profile-settings sections.
 
 ## Scope
 
-- Reduce expanded and collapsed side-navigation item height and hit area from 36px to 32px.
+- Set expanded and collapsed side-navigation item height and hit area to 36px.
 - Compact the desktop and mobile side-navigation header, wordmark row, user-profile row, avatar,
-  and collapse trigger around the same 32px control scale.
+  and collapse trigger around the same 36px control scale.
 - Keep the existing 240px expanded and 56px collapsed navigation widths.
 - Apply the same navigation geometry to the dashboard loading skeleton to prevent layout shift.
 - Keep one outer dashboard editor panel and remove nested card treatment from editable content.
@@ -36,20 +36,20 @@ editors keep their existing elevated dialog boundary and behavior.
 
 ## Side navigation geometry
 
-Navigation items use a 32px row and hit area in expanded and collapsed states. The 20px item icons
+Navigation items use a 36px row and hit area in expanded and collapsed states. The 20px item icons
 remain unchanged while their inset and label spacing are realigned to the smaller row. The
-wordmark and profile rows use the same 32px height, the avatar becomes 28px, and the collapse
-trigger becomes 32px. Header padding and the gap between the wordmark and profile are reduced
+wordmark and profile rows use the same 36px height, the avatar uses 32px, and the collapse
+trigger uses 36px. Header padding and the gap between the wordmark and profile are reduced
 without changing the expanded or collapsed rail width.
 
 The mobile drawer and dashboard skeleton mirror these measurements. Focus visibility,
-`aria-current`, keyboard operation, and collapsed-state semantics remain unchanged. The 32px hit
+`aria-current`, keyboard operation, and collapsed-state semantics remain unchanged. The 36px hit
 area is an intentional compact-density exception to the usual 44px touch-target recommendation.
 
 ## Tokens and component boundaries
 
 Existing dimension and control-height tokens are used instead of new unexplained pixel values.
-Repeated 32px, 28px, padding, and gap values map to the existing dimension scale. Shared
+Repeated 36px, 32px, padding, and gap values map to the existing dimension scale. Shared
 `SideNavigation` owns navigation geometry, while dashboard components own the product-specific
 wordmark, user menu, panel, list, and skeleton composition.
 
@@ -59,7 +59,7 @@ part of the branch because they support visible hierarchy after nested surfaces 
 
 ## Testing and verification
 
-- Update the shared side-navigation contract tests for 32px items and trigger geometry.
+- Update the shared side-navigation contract tests for 36px items and trigger geometry.
 - Update dashboard shell and skeleton parity tests where compact header, avatar, item, or trigger
   measurements are intentional contracts.
 - Update focused component tests only where they protect the flattened list or profile-link

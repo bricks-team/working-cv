@@ -113,19 +113,19 @@ describe("SideNavigation", () => {
     expect(screen.getByRole("button", { name: "Profile" })).toHaveClass(
       "transition-[background-color]",
       "duration-normal",
-      "h-control-height-small",
+      "h-control-height-medium",
     );
     expect(prefix).toHaveClass("left-2", "transition-colors", "motion-reduce:transition-none");
     expect(prefix).not.toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
     );
     expect(screen.getByRole("button", { name: "Toggle navigation" })).toHaveClass(
-      "size-control-height-small",
+      "size-control-height-medium",
       "aspect-square",
     );
   });
 
-  it("uses a 32px square item rail when collapsed without recentering via left", () => {
+  it("uses a 36px square item rail when collapsed without recentering via left", () => {
     render(<NavigationFixture collapsed />);
 
     const prefix = screen.getByTestId("prefix").parentElement;
@@ -133,10 +133,10 @@ describe("SideNavigation", () => {
     const trigger = screen.getByRole("button", { name: "Toggle navigation" });
 
     expect(content).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-3",
+      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
     );
     expect(screen.getByText("Footer")).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-3",
+      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
     );
     expect(prefix).toHaveClass("left-2");
     expect(prefix).not.toHaveClass(

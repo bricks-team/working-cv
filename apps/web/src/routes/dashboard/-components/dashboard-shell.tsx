@@ -96,14 +96,14 @@ export function DashboardShell({
             <div
               aria-hidden={navigationCollapsed || undefined}
               className={cn(
-                "flex max-h-[calc(var(--control-height-small)*2+var(--dimension-2))] flex-col gap-dimension-2 overflow-hidden transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
+                "flex max-h-[calc(var(--control-height-medium)*2+var(--dimension-3))] flex-col gap-dimension-3 overflow-hidden transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
                 navigationCollapsed && "max-h-0 -translate-y-1 opacity-0",
               )}
               inert={navigationCollapsed || undefined}
             >
               <HStack
                 align="center"
-                className="h-control-height-small min-w-0 overflow-hidden pr-12 pl-2"
+                className="h-control-height-medium min-w-0 overflow-hidden pr-12 pl-2"
                 as="a"
                 href="/"
               >
@@ -130,13 +130,7 @@ export function DashboardShell({
 
             <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
               <Dialog.Trigger
-                render={
-                  <IconButton
-                    aria-label={openNavigationLabel}
-                    icon={<PanelLeftIcon />}
-                    size="small"
-                  />
-                }
+                render={<IconButton aria-label={openNavigationLabel} icon={<PanelLeftIcon />} />}
               />
               <Dialog.Content className="top-0 left-0 h-dvh max-h-none w-[min(320px,100vw)] max-w-none translate-x-0 translate-y-0 overscroll-contain rounded-none bg-transparent !p-0 shadow-none data-starting-style:-translate-x-full data-ending-style:-translate-x-full data-starting-style:scale-100 data-ending-style:scale-100 data-starting-style:opacity-100 data-ending-style:opacity-100 data-starting-style:will-change-transform data-ending-style:will-change-transform transition-transform duration-normal ease-easing-drawer motion-reduce:transition-none motion-reduce:duration-0">
                 <Dialog.Title className="sr-only">{sectionsLabel}</Dialog.Title>
@@ -146,8 +140,8 @@ export function DashboardShell({
                     className="h-full w-full shadow-none"
                   >
                     <SideNavigation.Header className="border-border border-b">
-                      <div className="flex flex-col gap-dimension-2 pr-12">
-                        <HStack align="center" className="h-control-height-small min-w-0 px-1">
+                      <div className="flex flex-col gap-dimension-3 pr-12">
+                        <HStack align="center" className="h-control-height-medium min-w-0 px-1">
                           <WorkingCvWordmark className="h-3 w-auto" />
                         </HStack>
                         <DashboardUserMenu
@@ -160,8 +154,8 @@ export function DashboardShell({
                         aria-label={closeNavigationLabel}
                         className="absolute top-2 right-2"
                         style={{
-                          minHeight: "var(--control-height-small)",
-                          minWidth: "var(--control-height-small)",
+                          minHeight: "var(--control-height-medium)",
+                          minWidth: "var(--control-height-medium)",
                         }}
                       />
                     </SideNavigation.Header>
