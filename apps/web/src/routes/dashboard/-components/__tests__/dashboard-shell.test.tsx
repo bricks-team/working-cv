@@ -64,9 +64,7 @@ describe("DashboardShell", () => {
     const accountTrigger = screen.getByRole("button", { name: "haklee" });
     expect(accountTrigger).toBeVisible();
     expect(accountTrigger).toHaveClass("h-control-height-small");
-    expect(accountTrigger).toHaveClass(
-      "focus-visible:ring-focus-ring-color",
-    );
+    expect(accountTrigger).toHaveClass("focus-visible:ring-focus-ring-color");
     expect(screen.getByRole("img", { name: "haklee" }).parentElement).toHaveStyle({
       height: "var(--dimension-7)",
       width: "var(--dimension-7)",

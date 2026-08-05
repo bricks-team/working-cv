@@ -16,9 +16,7 @@ describe("DashboardSkeleton", () => {
       <DashboardSkeleton loadingLabel="Loading dashboard" sectionsLabel="CV sections" />,
     );
     const nav = screen.getByRole("navigation", { name: "CV sections" });
-    const itemRows = [
-      ...nav.querySelectorAll(".h-control-height-small.rounded-navigation-item"),
-    ];
+    const itemRows = [...nav.querySelectorAll(".h-control-height-small.rounded-navigation-item")];
 
     expect(itemRows.length).toBeGreaterThanOrEqual(3);
     expect(container.querySelector(".h-9.rounded-navigation-item")).toBeNull();

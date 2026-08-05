@@ -1,5 +1,5 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
-import { Box, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
+import { Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -59,10 +59,7 @@ export function DashboardSkeleton({
               />
             </div>
           </div>
-          <Skeleton
-            className="absolute top-2 right-2 size-control-height-small"
-            radius="8"
-          />
+          <Skeleton className="absolute top-2 right-2 size-control-height-small" radius="8" />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">

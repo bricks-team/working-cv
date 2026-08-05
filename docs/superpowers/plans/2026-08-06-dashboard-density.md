@@ -41,10 +41,12 @@
 ### Task 1: Preserve dark-theme divider hierarchy
 
 **Files:**
+
 - Modify: `packages/design-system/tokens/dark.css`
 - Test: `packages/design-system/tokens/tokens.test.ts`
 
 **Interfaces:**
+
 - Consumes: semantic stroke roles from `semantic.css`.
 - Produces: theme-aware neutral, muted, control, and strong strokes used by the flatter editor layout.
 
@@ -79,12 +81,14 @@ git commit -m "fix(ui): strengthen dark surface dividers"
 ### Task 2: Compact shared side-navigation geometry
 
 **Files:**
+
 - Modify: `packages/design-system/src/components/side-navigation/side-navigation.tsx`
 - Test: `packages/design-system/src/components/side-navigation/side-navigation.test.tsx`
 - Modify: `packages/design-system/src/components/avatar/avatar.tsx`
 - Test: `packages/design-system/src/components/avatar/avatar.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `--control-height-small` (32px), `--dimension-2` (8px), and existing navigation width/radius tokens.
 - Produces: 32px `SideNavigation.Item` and `SideNavigation.Trigger` geometry plus `AvatarSize = "24" | "28" | "32" | "36" | "40"`.
 
@@ -130,6 +134,7 @@ git commit -m "feat(ui): compact side navigation geometry"
 ### Task 3: Compact dashboard navigation composition and skeleton
 
 **Files:**
+
 - Modify: `apps/web/src/routes/dashboard/-components/dashboard-shell.tsx`
 - Modify: `apps/web/src/routes/dashboard/-components/dashboard-navigation-content.tsx`
 - Modify: `apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx`
@@ -138,6 +143,7 @@ git commit -m "feat(ui): compact side navigation geometry"
 - Test: `apps/web/src/routes/dashboard/-components/__tests__/dashboard-skeleton.test.tsx`
 
 **Interfaces:**
+
 - Consumes: compact shared navigation geometry from Task 2 and existing `Avatar size="28"` support.
 - Produces: matching loaded, mobile-drawer, and loading navigation layouts without changing `DashboardShellProps`.
 
@@ -179,6 +185,7 @@ git commit -m "feat(web): compact dashboard navigation"
 ### Task 4: Flatten dashboard editor collections
 
 **Files:**
+
 - Modify: `apps/web/src/routes/dashboard/-components/list-section-editor.tsx`
 - Modify: `apps/web/src/routes/dashboard/-components/profile-form.tsx`
 - Modify: `apps/web/src/routes/dashboard/-components/profile-settings-form.tsx`
@@ -187,6 +194,7 @@ git commit -m "feat(web): compact dashboard navigation"
 - Test: `apps/web/src/routes/dashboard/-components/__tests__/dashboard-skeleton.test.tsx`
 
 **Interfaces:**
+
 - Consumes: outer panel boundary from `DashboardShell` and existing list/form callbacks.
 - Produces: divider-only position, project, and profile-link rows plus flat dashboard empty states; public props remain unchanged.
 
@@ -232,9 +240,11 @@ git commit -m "feat(web): flatten dashboard editor surfaces"
 ### Task 5: Verify and publish
 
 **Files:**
+
 - Verify: all files committed in Tasks 1–4
 
 **Interfaces:**
+
 - Consumes: complete branch implementation.
 - Produces: a verified pull request ready for squash merge.
 
