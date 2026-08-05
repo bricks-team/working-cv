@@ -46,20 +46,20 @@ export function DashboardSkeleton({
         aria-label={sectionsLabel}
         className="relative hidden h-full w-side-navigation-width-expanded shrink-0 flex-col overflow-x-hidden bg-background-side-navigation shadow-[inset_-1px_0_0_0_var(--stroke-neutral-muted)] md:flex"
       >
-        <div className="box-border min-h-control-height-xxlarge shrink-0 p-2">
-          <div className="flex flex-col gap-dimension-2 overflow-hidden pr-12">
-            <div className="flex h-control-height-small items-center pl-2">
+        <div className="box-border min-h-dimension-13 shrink-0 p-2">
+          <div className="flex flex-col gap-dimension-3 overflow-hidden pr-12">
+            <div className="flex h-control-height-medium items-center pl-2">
               <WorkingCvWordmark className="h-3 w-auto shrink-0" />
             </div>
-            <div className="flex h-control-height-small items-center gap-3 px-2">
-              <Skeleton className="size-dimension-7 shrink-0" radius="full" />
+            <div className="flex h-control-height-medium items-center gap-3 px-2">
+              <Skeleton className="size-dimension-8 shrink-0" radius="full" />
               <Skeleton
                 className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28 flex-1"
                 radius="8"
               />
             </div>
           </div>
-          <Skeleton className="absolute top-2 right-2 size-control-height-small" radius="8" />
+          <Skeleton className="absolute top-2 right-2 size-control-height-medium" radius="8" />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">
@@ -88,7 +88,7 @@ export function DashboardSkeleton({
       <div className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
           <WorkingCvWordmark className="h-3 w-auto" />
-          <Skeleton className="aspect-square size-control-height-small" radius="8" />
+          <Skeleton className="aspect-square size-control-height-medium" radius="10" />
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
           <div className="mx-auto w-full max-w-4xl">
