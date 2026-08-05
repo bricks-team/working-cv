@@ -80,7 +80,7 @@ export function PanelFooterSkeleton({
 }) {
   return (
     <HStack
-      className="border-border border-t bg-surface-subtle px-5 py-4"
+      className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
       data-dialog-footer=""
       justify="end"
     >
@@ -95,7 +95,7 @@ export function SideNavigationItemSkeleton({
   readonly labelClassName: string;
 }) {
   return (
-    <div className="relative flex h-9 w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
+    <div className="relative flex h-control-height-small w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
       <Skeleton
         className="absolute top-1/2 left-2 aspect-square size-5 -translate-y-1/2"
         radius="8"
@@ -115,7 +115,11 @@ export function ListItemRowSkeleton({
   readonly secondaryClassName: string;
 }) {
   return (
-    <HStack align="center" className="border-border border-b px-4 py-3 last:border-b-0" gap="x3">
+    <HStack
+      align="center"
+      className="border-border border-b px-dimension-4 py-dimension-3 last:border-b-0"
+      gap="x3"
+    >
       <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
         <Skeleton className={`${labelLineClassName} ${primaryClassName}`} radius="8" />
         <Skeleton className={`${labelLineClassName} ${secondaryClassName}`} radius="8" />
@@ -136,7 +140,7 @@ export function ListItemRowSkeleton({
 
 export function EmptyListSkeleton() {
   return (
-    <div className="flex flex-col items-start rounded-container border border-stroke-neutral border-dashed bg-background-layer px-4 py-4">
+    <div className="flex flex-col items-start py-dimension-4">
       <Skeleton className={`block ${labelLineClassName} w-48 max-w-full`} radius="8" />
       <div className="mt-3">
         <Skeleton className="h-control-height-small w-28" radius="8" />
@@ -150,7 +154,10 @@ export function PublicationRowSkeleton() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1">
         <Skeleton className={`block ${labelLineClassName} w-24`} radius="8" />
-        <Skeleton className={`mt-1 block ${labelLineClassName} w-64 max-w-full`} radius="8" />
+        <Skeleton
+          className={`mt-dimension-1 block ${labelLineClassName} w-64 max-w-full`}
+          radius="8"
+        />
       </div>
       <Skeleton className="h-6 w-[38px] shrink-0" radius="full" />
     </div>
@@ -173,5 +180,5 @@ export function SectionHeadingRowSkeleton({
 }
 
 export function PanelSection({ children }: { readonly children: ReactNode }) {
-  return <Box className="border-border border-t pt-5">{children}</Box>;
+  return <Box className="border-border border-t pt-dimension-5">{children}</Box>;
 }

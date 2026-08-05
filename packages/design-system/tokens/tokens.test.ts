@@ -187,14 +187,21 @@ describe("design token contract", () => {
 
   it("keeps dark surfaces and borders on distinct steps", () => {
     const dark = read("dark.css");
+    const darkCompact = dark.replace(/\s+/g, "");
 
     expect(dark).toContain("--background-layer: var(--color-neutral-950)");
     expect(dark).toContain("--background-layer-elevated: var(--color-neutral-900)");
     expect(dark).toContain("--background-neutral: var(--color-neutral-800)");
     expect(dark).toContain("--background-neutral-weak: var(--color-neutral-800)");
     expect(dark).toContain("--background-side-navigation: var(--color-neutral-950)");
-    expect(dark).toContain("--stroke-neutral: var(--color-neutral-700)");
-    expect(dark).toContain("--stroke-neutral-muted: var(--color-neutral-700)");
+    expect(darkCompact).toContain(
+      "--stroke-neutral:color-mix(inoklch,var(--color-neutral-800)65%,var(--color-neutral-700))",
+    );
+    expect(darkCompact).toContain(
+      "--stroke-neutral-muted:color-mix(inoklch,var(--color-neutral-800)65%,var(--color-neutral-700))",
+    );
     expect(dark).toContain("--stroke-neutral-weak: var(--color-neutral-800)");
+    expect(dark).toContain("--stroke-control: var(--color-neutral-700)");
+    expect(dark).toContain("--stroke-strong: var(--color-neutral-600)");
   });
 });

@@ -7,6 +7,19 @@ import { describe, expect, it } from "vitest";
 import { Avatar } from "./index";
 
 describe("Avatar", () => {
+  it("supports a token-backed compact size", () => {
+    const { container } = render(
+      <Avatar size="28">
+        <Avatar.Fallback>HL</Avatar.Fallback>
+      </Avatar>,
+    );
+
+    expect(container.firstElementChild).toHaveStyle({
+      height: "var(--dimension-7)",
+      width: "var(--dimension-7)",
+    });
+  });
+
   it("hides fallback text when a meaningful image alt is present", () => {
     render(
       <Avatar>
