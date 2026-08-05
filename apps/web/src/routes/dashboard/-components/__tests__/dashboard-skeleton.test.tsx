@@ -16,10 +16,14 @@ describe("DashboardSkeleton", () => {
       <DashboardSkeleton loadingLabel="Loading dashboard" sectionsLabel="CV sections" />,
     );
     const nav = screen.getByRole("navigation", { name: "CV sections" });
-    const itemRows = [...nav.querySelectorAll(".h-9.rounded-navigation-item")];
+    const itemRows = [
+      ...nav.querySelectorAll(".h-control-height-small.rounded-navigation-item"),
+    ];
 
     expect(itemRows.length).toBeGreaterThanOrEqual(3);
-    expect(container.querySelector(".h-10.rounded-navigation-item")).toBeNull();
+    expect(container.querySelector(".h-9.rounded-navigation-item")).toBeNull();
+    expect(nav.querySelector('[data-skeleton-radius="full"].size-dimension-7')).toBeTruthy();
+    expect(nav.querySelector(".absolute.top-2.right-2.size-control-height-small")).toBeTruthy();
   });
 
   it("reflects the active section while the document unlocks", () => {

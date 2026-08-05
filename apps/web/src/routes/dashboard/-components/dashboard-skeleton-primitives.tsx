@@ -95,7 +95,7 @@ export function SideNavigationItemSkeleton({
   readonly labelClassName: string;
 }) {
   return (
-    <div className="relative flex h-9 w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
+    <div className="relative flex h-control-height-small w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
       <Skeleton
         className="absolute top-1/2 left-2 aspect-square size-5 -translate-y-1/2"
         radius="8"

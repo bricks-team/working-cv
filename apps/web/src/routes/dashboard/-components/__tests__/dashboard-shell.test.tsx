@@ -61,10 +61,16 @@ describe("DashboardShell", () => {
       "fill",
       "currentColor",
     );
-    expect(screen.getByRole("button", { name: "haklee" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "haklee" })).toHaveClass(
+    const accountTrigger = screen.getByRole("button", { name: "haklee" });
+    expect(accountTrigger).toBeVisible();
+    expect(accountTrigger).toHaveClass("h-control-height-small");
+    expect(accountTrigger).toHaveClass(
       "focus-visible:ring-focus-ring-color",
     );
+    expect(screen.getByRole("img", { name: "haklee" }).parentElement).toHaveStyle({
+      height: "var(--dimension-7)",
+      width: "var(--dimension-7)",
+    });
     expect(screen.getByText("haklee")).toHaveClass("font-medium");
     expect(screen.getByRole("banner")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Experience" }));
