@@ -63,11 +63,11 @@ describe("DashboardShell", () => {
     );
     const accountTrigger = screen.getByRole("button", { name: "haklee" });
     expect(accountTrigger).toBeVisible();
-    expect(accountTrigger).toHaveClass("h-control-height-small");
+    expect(accountTrigger).toHaveClass("h-control-height-medium");
     expect(accountTrigger).toHaveClass("focus-visible:ring-focus-ring-color");
     expect(screen.getByRole("img", { name: "haklee" }).parentElement).toHaveStyle({
-      height: "var(--dimension-7)",
-      width: "var(--dimension-7)",
+      height: "var(--dimension-8)",
+      width: "var(--dimension-8)",
     });
     expect(screen.getByText("haklee")).toHaveClass("font-medium");
     expect(screen.getByRole("banner")).toBeVisible();
