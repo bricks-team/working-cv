@@ -59,12 +59,16 @@
   --foreground-warning-contrast: var(--color-neutral-50);
   --foreground-on-critical: var(--color-neutral-950);
 
-  --stroke-neutral: var(--color-neutral-700);
+  --stroke-neutral: color-mix(in oklch, var(--color-neutral-800) 65%, var(--color-neutral-700));
   --stroke-neutral-weak: var(--color-neutral-800);
-  --stroke-neutral-muted: var(--color-neutral-700);
+  --stroke-neutral-muted: color-mix(
+    in oklch,
+    var(--color-neutral-800) 65%,
+    var(--color-neutral-700)
+  );
   --stroke-neutral-contrast: var(--color-neutral-100);
-  --stroke-control: var(--color-neutral-600);
-  --stroke-strong: var(--color-neutral-500);
+  --stroke-control: var(--color-neutral-700);
+  --stroke-strong: var(--color-neutral-600);
   --stroke-focus: var(--color-brand-100);
   --stroke-brand: var(--color-brand-100);
   --stroke-critical: var(--color-critical-400);
