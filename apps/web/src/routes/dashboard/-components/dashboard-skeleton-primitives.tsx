@@ -1,9 +1,11 @@
 import { Box, Field, HStack, Skeleton } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
-/** Body-small text line box: font-size × normal line-height (unitless token is not a valid CSS length alone). */
+/** Body-small / caption line boxes: font-size × normal line-height (unitless token is not a valid CSS length alone). */
 const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-height-normal))]";
 const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
+/** Matches `text-sm leading-5` used by loaded section headings (not Field.Label's 1.5 line-height). */
+const tightBodyLineClassName = "h-5";
 
 export function FieldControlSkeleton({
   controlClassName = "h-control-height-large w-full",
@@ -146,9 +148,9 @@ export function EmptyListSkeleton() {
 export function PublicationRowSkeleton() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="min-w-0 flex-1">
         <Skeleton className={`block ${labelLineClassName} w-24`} radius="8" />
-        <Skeleton className={`block ${labelLineClassName} w-64 max-w-full`} radius="8" />
+        <Skeleton className={`mt-1 block ${labelLineClassName} w-64 max-w-full`} radius="8" />
       </div>
       <Skeleton className="h-6 w-[38px] shrink-0" radius="full" />
     </div>
@@ -164,7 +166,7 @@ export function SectionHeadingRowSkeleton({
 }) {
   return (
     <HStack align="center" justify="between">
-      <Skeleton className={`${labelLineClassName} ${titleClassName}`} radius="8" />
+      <Skeleton className={`${tightBodyLineClassName} ${titleClassName}`} radius="8" />
       <Skeleton className={`h-control-height-small ${actionClassName}`} radius="8" />
     </HStack>
   );
