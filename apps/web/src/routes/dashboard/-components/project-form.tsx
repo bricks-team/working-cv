@@ -63,7 +63,7 @@ export function ProjectForm({
       }}
     >
       <Dialog.Body className={inDialog ? "p-0" : "overflow-visible p-0"}>
-        <VStack className="p-5" gap="x5">
+        <VStack className="p-dimension-5" gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
@@ -162,7 +162,7 @@ export function ProjectForm({
       </Dialog.Body>
       <HStack
         align="center"
-        className="border-border border-t bg-surface-subtle px-5 py-4"
+        className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
         data-dialog-footer=""
         gap="x3"
         justify="end"

@@ -208,8 +208,8 @@ export function ListItemRowSkeleton({
       gap="x3"
     >
       <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
-        <Skeleton className={`${labelLineClassName} ${primaryClassName}`} radius="8" />
-        <Skeleton className={`${labelLineClassName} ${secondaryClassName}`} radius="8" />
+        <Skeleton className={`${labelLineClassName} w-full ${primaryClassName}`} radius="8" />
+        <Skeleton className={`${labelLineClassName} w-full ${secondaryClassName}`} radius="8" />
       </div>
       <HStack className="shrink-0" gap="x1">
         <Skeleton

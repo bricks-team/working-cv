@@ -23,13 +23,13 @@ describe("Dialog", () => {
 
     const content = screen.getByRole("dialog", { name: "Long content" });
     expect(content).toHaveClass("flex", "max-h-[85dvh]", "overflow-hidden");
-    expect(content).not.toHaveClass("p-dimension-4");
+    expect(content).not.toHaveClass("p-dimension-5");
     expect(screen.getByTestId("dialog-body")).toHaveClass(
       "min-h-0",
       "flex-1",
       "overflow-y-auto",
       "overscroll-contain",
-      "p-dimension-4",
+      "p-dimension-5",
     );
   });
 
@@ -45,7 +45,7 @@ describe("Dialog", () => {
     );
 
     const content = screen.getByRole("dialog", { name: "Edge-to-edge content" });
-    expect(content).not.toHaveClass("p-dimension-4");
+    expect(content).not.toHaveClass("p-dimension-5");
     expect(screen.getByRole("dialog").firstElementChild).toHaveClass("p-0");
   });
 

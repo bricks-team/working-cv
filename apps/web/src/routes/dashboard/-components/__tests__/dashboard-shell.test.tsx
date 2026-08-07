@@ -125,6 +125,7 @@ describe("DashboardShell", () => {
       "shadow-elevation-modal",
       "p-dimension-6",
     );
+    expect(dialog).toHaveClass("w-side-navigation-width-expanded", "max-w-full");
     expect(mobileNavigation).toHaveClass("bg-background-side-navigation");
     await user.click(within(mobileNavigation).getByRole("button", { name: "Projects" }));
 
@@ -141,7 +142,7 @@ describe("DashboardShell", () => {
     const mobileNavigation = within(dialog).getByRole("navigation", { name: "CV sections" });
     const [header, content, footer] = Array.from(mobileNavigation.children);
 
-    expect(dialog).toHaveClass("w-[min(320px,100vw)]");
+    expect(dialog).toHaveClass("w-side-navigation-width-expanded", "max-w-full");
     expect(dialog).toHaveClass("!p-0");
 
     expect(header).toHaveClass("p-2");
