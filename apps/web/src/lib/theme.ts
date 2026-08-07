@@ -5,7 +5,7 @@ export type ResolvedTheme = "light" | "dark";
 
 /** Approximate canvas fills used before design-system CSS loads (matches dark `background-layer`). */
 export const THEME_BOOTSTRAP_BACKGROUNDS = {
-  dark: "oklch(0.145 0 none)",
+  dark: "oklch(0.1 0 none)",
   light: "oklch(1 0 none)",
 } as const;
 

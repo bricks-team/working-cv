@@ -11,6 +11,7 @@
   --color-neutral-800: oklch(0.32 0 none);
   --color-neutral-900: oklch(0.2044 0 none);
   --color-neutral-950: oklch(0.145 0 none);
+  --color-neutral-1000: oklch(0.1 0 none);
 
   --color-brand-100: oklch(0.9619 0 none);
   --color-brand-200: oklch(0.9001 0 none);
