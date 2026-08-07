@@ -174,7 +174,7 @@ export function DashboardShell({
             data-dashboard-content=""
           >
             <div className="mx-auto w-full max-w-4xl">
-              <section className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+              <section>
                 <h2 className="sr-only">{editorLabel}</h2>
                 {editorPanel}
               </section>

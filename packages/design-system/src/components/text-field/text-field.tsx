@@ -25,7 +25,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     id,
     name,
     required,
-    size = "large",
+    size = "medium",
     standalone = false,
     stretch = false,
     ...props

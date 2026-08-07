@@ -94,10 +94,7 @@ export function DashboardSkeleton({
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
           <div className="mx-auto w-full max-w-4xl">
-            <div
-              className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
-              {...{ [DASHBOARD_SKELETON_PANEL]: "" }}
-            >
+            <div {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
               <DashboardPanelSkeleton
                 activeSection={activeSection}
                 linkCount={linkCount}
@@ -139,7 +136,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
   ] as const;
 
   return (
-    <>
+    <div className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
@@ -200,18 +197,20 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
       </VStack>
 
       <PanelFooterSkeleton buttonLabel={m.profile_form_save_profile()} />
-    </>
+    </div>
   );
 }
 
 function SettingsSkeleton() {
   return (
-    <VStack className="p-dimension-5" gap="x5">
-      <PublicationRowSkeleton />
-      <PanelSection>
-        <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
-      </PanelSection>
-    </VStack>
+    <div className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+      <VStack className="p-dimension-5" gap="x5">
+        <PublicationRowSkeleton />
+        <PanelSection>
+          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+        </PanelSection>
+      </VStack>
+    </div>
   );
 }
 
@@ -230,26 +229,31 @@ function ListSkeleton({
   ] as const;
 
   return (
-    <VStack className="p-dimension-5" gap="x3">
-      {itemCount > 0 ? (
-        <HStack justify="end">
-          <ButtonSkeleton label={addLabel} prefix size="small" />
-        </HStack>
-      ) : null}
+    <VStack gap="x3">
+      <HStack justify="end">
+        <ButtonSkeleton label={addLabel} prefix size="small" />
+      </HStack>
 
-      {itemCount > 0 ? (
-        <div>
-          {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
-            <ListItemRowSkeleton
-              key={item}
-              primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
-              secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyListSkeleton actionLabel={addLabel} />
-      )}
+      <div
+        className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+        data-dashboard-list-card=""
+      >
+        <VStack className="p-dimension-5" gap="x3">
+          {itemCount > 0 ? (
+            <div>
+              {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
+                <ListItemRowSkeleton
+                  key={item}
+                  primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
+                  secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyListSkeleton />
+          )}
+        </VStack>
+      </div>
     </VStack>
   );
 }
