@@ -154,7 +154,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
         </VStack>
 
         <PanelSection>
-          <TagPickerFieldSkeleton />
+          <TagPickerFieldSkeleton placeholder={m.profile_form_skills_placeholder()} />
         </PanelSection>
 
         <PanelSection>

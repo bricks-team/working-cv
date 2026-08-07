@@ -58,6 +58,23 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(bones.every((bone) => bone.getAttribute("data-skeleton-radius") !== "16")).toBe(true);
   });
 
+  it("keeps bordered control geometry outside inset content bones", () => {
+    const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={0} />);
+    const controls = [...container.querySelectorAll("[data-dashboard-control-skeleton]")];
+
+    expect(controls).toHaveLength(7);
+    for (const control of controls) {
+      expect(control).toHaveClass(
+        "border",
+        "border-stroke-control",
+        "bg-background-layer",
+        "px-dimension-3-5",
+      );
+      expect(control).not.toHaveAttribute("data-skeleton-radius");
+      expect(control.querySelector('[data-skeleton-radius="8"].h-5')).toBeTruthy();
+    }
+  });
+
   it("renders an empty list placeholder when there are no items", () => {
     const { container } = render(
       <DashboardPanelSkeleton activeSection="projects" listItemCount={0} />,

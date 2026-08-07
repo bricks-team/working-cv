@@ -19,6 +19,7 @@ vi.mock("~/paraglide/messages", () => ({
     dashboard_sections: () => "CV sections",
     profile_form_add_link: () => "Add link",
     profile_form_save_profile: () => "Save profile",
+    profile_form_skills_placeholder: () => "e.g. React, PostgreSQL, AWS",
   },
 }));
 
