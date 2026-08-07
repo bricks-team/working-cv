@@ -42,8 +42,8 @@ export function MonthRangeFields({
         trigger={
           <Button
             aria-label={`${startDateLabel} ${startDate || startDatePlaceholder}`}
-            className="w-full justify-start"
-            prefix={<SelectorIcon />}
+            className="w-full justify-start [&>span]:w-full [&>span>span:first-child]:flex-1 [&>span>span:first-child]:text-left"
+            suffix={<SelectorIcon />}
             type="button"
             variant="outline"
           >
@@ -59,9 +59,9 @@ export function MonthRangeFields({
         trigger={
           <Button
             aria-label={`${endDateLabel} ${endDateDisabled ? endDatePlaceholder : endDate || endDatePlaceholder}`}
-            className="w-full justify-start"
+            className="w-full justify-start [&>span]:w-full [&>span>span:first-child]:flex-1 [&>span>span:first-child]:text-left"
             disabled={endDateDisabled}
-            prefix={<SelectorIcon />}
+            suffix={<SelectorIcon />}
             type="button"
             variant="outline"
           >
