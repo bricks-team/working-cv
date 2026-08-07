@@ -43,17 +43,21 @@ describe("SnackbarProvider", () => {
       "inset-x-0",
       "top-0",
       "justify-center",
-      "pt-[max(1rem,env(safe-area-inset-top))]",
+      "pt-[max(0.75rem,env(safe-area-inset-top))]",
     );
     expect(screen.getByRole("status")).toHaveClass(
       "w-full",
       "max-w-[22.25rem]",
-      "px-dimension-3",
       "py-dimension-2",
+      "pr-dimension-2",
+      "pl-dimension-3",
     );
     expect(screen.getByRole("status")).not.toHaveClass("min-h-control-height-medium");
     expect(screen.getByRole("status")).toHaveTextContent("Profile saved");
-    expect(screen.getByRole("button", { name: "Close notification" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close notification" })).toHaveClass(
+      "size-dimension-7",
+      "before:-inset-2",
+    );
   });
 
   it("uses a compact open motion contract", async () => {
@@ -65,7 +69,8 @@ describe("SnackbarProvider", () => {
     expect(screen.getByRole("status")).toHaveAttribute("data-state", "open");
     expect(screen.getByRole("status")).toHaveClass(
       "transition-[opacity,transform]",
-      "duration-fast",
+      "duration-200",
+      "ease-[cubic-bezier(0.16,1,0.3,1)]",
       "motion-reduce:transition-none",
     );
   });
@@ -99,13 +104,22 @@ describe("SnackbarProvider", () => {
   });
 
   it("supports manual dismissal", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup();
-    renderSnackbar();
+    try {
+      renderSnackbar();
 
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    await user.click(screen.getByRole("button", { name: "Close notification" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      await user.click(screen.getByRole("button", { name: "Close notification" }));
 
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      const exitingSnackbar = screen.getByText("Profile saved").closest("[data-state]");
+      expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
+      act(() => vi.advanceTimersByTime(150));
+      expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("automatically dismisses after the configured timeout", async () => {
@@ -118,6 +132,12 @@ describe("SnackbarProvider", () => {
       act(() => vi.advanceTimersByTime(4000));
 
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByText("Profile saved").closest("[data-state]")).toHaveAttribute(
+        "data-state",
+        "closed",
+      );
+      act(() => vi.advanceTimersByTime(150));
+      expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

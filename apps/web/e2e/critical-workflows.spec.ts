@@ -117,7 +117,35 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByLabel("Headline").fill("Harness Specialist");
   await page.getByLabel("Bio").fill("Builds reliable delivery systems.");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Profile saved.")).toBeVisible();
+  const profileSnackbar = page.getByRole("status");
+  await expect(profileSnackbar).toHaveText("Profile saved.");
+  const snackbarGeometry = await profileSnackbar.evaluate((element) => {
+    const closeButton = element.querySelector<HTMLButtonElement>("button");
+    if (!closeButton) throw new Error("Snackbar close button is missing");
+    const snackbarRect = element.getBoundingClientRect();
+    const closeRect = closeButton.getBoundingClientRect();
+    const styles = getComputedStyle(element);
+    const closeHitArea = getComputedStyle(closeButton, "::before");
+    return {
+      closeHeight: closeRect.height,
+      closeHitAreaInset: closeHitArea.inset,
+      height: snackbarRect.height,
+      transitionDuration: styles.transitionDuration,
+      transitionProperty: styles.transitionProperty,
+    };
+  });
+  expect(snackbarGeometry.height).toBe(44);
+  expect(snackbarGeometry.closeHeight).toBe(28);
+  expect(snackbarGeometry.closeHitAreaInset).toBe("-8px");
+  expect(snackbarGeometry.transitionDuration).toBe("0.2s");
+  expect(snackbarGeometry.transitionProperty).toContain("opacity");
+  expect(snackbarGeometry.transitionProperty).toContain("transform");
+  await page.getByRole("button", { name: "Close notification" }).click();
+  const exitingSnackbar = page
+    .getByText("Profile saved.")
+    .locator("xpath=ancestor::*[@data-state]");
+  await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
+  await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
   await page.evaluate(() => {
     const transitionProperties: string[] = [];
