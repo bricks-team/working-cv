@@ -1,5 +1,5 @@
 import { PlusIcon } from "@working-cv/icon";
-import { Box, Button, Field, HStack, Skeleton } from "@working-cv/design-system";
+import { Box, Button, cn, Field, HStack, Skeleton } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
 /** Body-small / caption line boxes: font-size × normal line-height (unitless token is not a valid CSS length alone). */
@@ -7,6 +7,51 @@ const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-heigh
 const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
 /** Matches `text-sm leading-5` used by loaded section headings (not Field.Label's 1.5 line-height). */
 const tightBodyLineClassName = "h-5";
+
+function ControlSkeleton({
+  className,
+  lineClassName = "w-2/5 max-w-40",
+  multiline = false,
+  sizingLabel,
+}: {
+  readonly className?: string;
+  readonly lineClassName?: string;
+  readonly multiline?: boolean;
+  readonly sizingLabel?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "relative box-border inline-flex h-control-height-large items-center rounded-control border border-stroke-control bg-background-layer px-dimension-3-5",
+        multiline &&
+          "min-h-[94px] flex-col items-start justify-start gap-dimension-2 py-dimension-3",
+        className,
+      )}
+      data-dashboard-control-skeleton=""
+    >
+      {sizingLabel ? (
+        <>
+          <Skeleton
+            className={cn(
+              "absolute top-1/2 left-dimension-3-5 -translate-y-1/2",
+              tightBodyLineClassName,
+              lineClassName,
+            )}
+            radius="8"
+          />
+          <span className="invisible whitespace-nowrap text-body-small leading-5">
+            {sizingLabel}
+          </span>
+          <span className="invisible size-4 shrink-0" />
+        </>
+      ) : (
+        <Skeleton className={cn(tightBodyLineClassName, lineClassName)} radius="8" />
+      )}
+      {multiline ? <Skeleton className={`${tightBodyLineClassName} w-1/4`} radius="8" /> : null}
+    </div>
+  );
+}
 
 export function ButtonSkeleton({
   label,
@@ -48,7 +93,7 @@ export function FieldControlSkeleton({
   return (
     <Field.Root>
       <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
-      <Skeleton className={controlClassName} radius="10" />
+      <ControlSkeleton className={controlClassName} />
     </Field.Root>
   );
 }
@@ -61,15 +106,17 @@ export function TextareaFieldSkeleton({
   return (
     <Field.Root>
       <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
-      <Skeleton className="min-h-[94px] w-full" radius="10" />
+      <ControlSkeleton className="w-full" lineClassName="w-1/3 max-w-56" multiline />
     </Field.Root>
   );
 }
 
 export function TagPickerFieldSkeleton({
   labelClassName = "w-[4.5rem]",
+  placeholder,
 }: {
   readonly labelClassName?: string;
+  readonly placeholder: string;
 }) {
   return (
     <Field.Root>
@@ -77,8 +124,8 @@ export function TagPickerFieldSkeleton({
       <div className="flex flex-col gap-dimension-2">
         <div className="flex flex-wrap gap-between-chips" />
         <div className="flex flex-wrap items-center gap-dimension-2">
-          <Skeleton className="h-control-height-large min-w-40 w-40" radius="10" />
-          <Skeleton className="h-control-height-large min-w-0 flex-1" radius="10" />
+          <ControlSkeleton className="min-w-40" lineClassName="w-3/5" sizingLabel={placeholder} />
+          <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-2/5 max-w-48" />
           <Skeleton
             className="aspect-square h-control-height-small w-control-height-small shrink-0"
             data-dashboard-button-skeleton=""
@@ -95,7 +142,7 @@ export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: strin
     <Field.Root>
       <Skeleton className={`${labelLineClassName} w-[4.5rem]`} radius="8" />
       <div className="flex gap-2">
-        <Skeleton className="h-control-height-large min-w-0 flex-1" radius="10" />
+        <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" />
         <ButtonSkeleton label={saveLabel} />
       </div>
       <Field.Footer>
