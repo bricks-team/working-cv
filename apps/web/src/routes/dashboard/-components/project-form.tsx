@@ -55,7 +55,7 @@ export function ProjectForm({
         title: value.title,
         url: value.url || null,
       });
-      if (!mode && saved !== false) form.reset();
+      if (!inDialog && !mode && saved !== false) form.reset();
     },
   });
 

@@ -46,6 +46,14 @@ export function ListSectionEditor<TItem extends ListItem>({
   renderEditor,
 }: ListSectionEditorProps<TItem>) {
   const [editTarget, setEditTarget] = useState<EditTarget>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+
+  const openEditor = (target: Exclude<EditTarget, null>) => {
+    setEditTarget(target);
+    setEditorOpen(true);
+  };
+
+  const dismissEditor = () => setEditorOpen(false);
 
   const selectedItem =
     editTarget && editTarget !== "new"
@@ -58,8 +66,8 @@ export function ListSectionEditor<TItem extends ListItem>({
         inDialog: true,
         item: selectedItem,
         mode: editTarget === "new" ? "new" : "edit",
-        onCancel: () => setEditTarget(null),
-        onDone: () => setEditTarget(null),
+        onCancel: dismissEditor,
+        onDone: dismissEditor,
       })
     : null;
 
@@ -77,7 +85,7 @@ export function ListSectionEditor<TItem extends ListItem>({
 
   const addButton = (
     <Button
-      onClick={() => setEditTarget("new")}
+      onClick={() => openEditor("new")}
       prefix={<PlusIcon />}
       size="small"
       type="button"
@@ -110,7 +118,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                   <HStack align="center" className="min-w-0 flex-1" gap="x2">
                     <Button
                       className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full [&>span>span]:w-full"
-                      onClick={() => setEditTarget(item.id)}
+                      onClick={() => openEditor(item.id)}
                       size="small"
                       type="button"
                       variant="ghost"
@@ -141,7 +149,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                       <IconButton
                         aria-label={`${editLabel} ${title}`}
                         icon={<PencilIcon />}
-                        onClick={() => setEditTarget(item.id)}
+                        onClick={() => openEditor(item.id)}
                         size="small"
                         type="button"
                       />
@@ -164,7 +172,13 @@ export function ListSectionEditor<TItem extends ListItem>({
         </VStack>
       </div>
 
-      <Dialog.Root onOpenChange={(open) => !open && setEditTarget(null)} open={isEditing}>
+      <Dialog.Root
+        onOpenChange={setEditorOpen}
+        onOpenChangeComplete={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+        open={editorOpen && isEditing}
+      >
         <Dialog.Content size="large">
           <Dialog.Title className="sr-only">{editorTitle}</Dialog.Title>
           <Dialog.Close className="z-10" />
