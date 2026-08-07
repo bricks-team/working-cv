@@ -1,4 +1,5 @@
 import { Button, Dialog } from "@working-cv/design-system";
+import { useEffect, useState } from "react";
 
 interface ConfirmModalProps {
   cancelLabel: string;
@@ -19,6 +20,14 @@ export function ConfirmModal({
   open,
   title,
 }: ConfirmModalProps) {
+  const [retainedMessage, setRetainedMessage] = useState(message);
+
+  useEffect(() => {
+    if (open) {
+      setRetainedMessage(message);
+    }
+  }, [message, open]);
+
   return (
     <Dialog
       onOpenChange={(o) => {
@@ -33,7 +42,7 @@ export function ConfirmModal({
         <Dialog.Body>
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Description className="mt-4 text-sm text-text-secondary">
-            {message}
+            {open ? message : retainedMessage}
           </Dialog.Description>
           <div className="mt-6 flex justify-end gap-2">
             <Button onClick={onCancel} size="small" type="button" variant="ghost">

@@ -58,7 +58,7 @@ export function PositionForm({
         startDate: value.startDate,
         summary: value.summary || null,
       });
-      if (!mode && saved !== false) form.reset();
+      if (!inDialog && !mode && saved !== false) form.reset();
     },
   });
 

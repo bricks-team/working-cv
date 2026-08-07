@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Dialog, Field, HStack, TextField, VStack } from "@working-cv/design-system";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { CvLink } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
@@ -8,6 +8,7 @@ interface ProfileLinkDialogProps {
   initial?: CvLink;
   mode: "add" | "edit";
   onCancel: () => void;
+  onCloseComplete: () => void;
   onSave: (link: CvLink) => void;
   open: boolean;
 }
@@ -16,39 +17,30 @@ export function ProfileLinkDialog({
   initial,
   mode,
   onCancel,
+  onCloseComplete,
   onSave,
   open,
 }: ProfileLinkDialogProps) {
-  const [entered, setEntered] = useState(false);
   const form = useForm({
     defaultValues: { label: initial?.label ?? "", url: initial?.url ?? "" },
     onSubmit: ({ value }) => onSave({ label: value.label.trim(), url: value.url.trim() }),
   });
 
   useEffect(() => {
-    if (!open) {
-      setEntered(false);
-      return;
-    }
-    const frame = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(frame);
-  }, [open]);
+    if (open) form.reset({ label: initial?.label ?? "", url: initial?.url ?? "" });
+  }, [form, initial?.label, initial?.url, open]);
 
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onCancel();
       }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (!nextOpen) onCloseComplete();
+      }}
       open={open}
     >
-      <Dialog.Content
-        className={
-          entered
-            ? "opacity-100 transition-opacity duration-fast ease-easing-standard"
-            : "opacity-0 transition-opacity duration-fast ease-easing-standard"
-        }
-        size="small"
-      >
+      <Dialog.Content size="small">
         <Dialog.Close />
         <Box
           as="form"

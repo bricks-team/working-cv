@@ -23,6 +23,16 @@ describe("Dialog", () => {
 
     const content = screen.getByRole("dialog", { name: "Long content" });
     expect(content).toHaveClass("flex", "max-h-[85dvh]", "overflow-hidden");
+    expect(content).toHaveClass(
+      "transition-[scale,opacity]",
+      "duration-normal",
+      "ease-easing-standard",
+      "data-starting-style:scale-95",
+      "data-starting-style:opacity-0",
+      "data-ending-style:scale-95",
+      "data-ending-style:opacity-0",
+      "motion-reduce:transition-none",
+    );
     expect(content).not.toHaveClass("p-dimension-5");
     expect(screen.getByTestId("dialog-body")).toHaveClass(
       "min-h-0",

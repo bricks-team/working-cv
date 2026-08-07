@@ -45,6 +45,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   const nextLinkId = useRef(0);
   const linkTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const defaultValues: ProfileFormValues = {
     bio: initial?.bio ?? "",
     displayName: initial?.displayName ?? "",
@@ -87,11 +88,16 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
     (target: Exclude<LinkEditTarget, null>, trigger: HTMLButtonElement) => {
       linkTriggerRef.current = trigger;
       setLinkEditTarget(target);
+      setLinkDialogOpen(true);
     },
     [],
   );
 
   const closeLinkDialog = useCallback(() => {
+    setLinkDialogOpen(false);
+  }, []);
+
+  const finishLinkDialogClose = useCallback(() => {
     setLinkEditTarget(null);
     queueMicrotask(() => linkTriggerRef.current?.focus());
   }, []);
@@ -273,11 +279,6 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
       </HStack>
 
       <ProfileLinkDialog
-        key={
-          linkEditTarget
-            ? `${linkEditTarget.kind}-${linkEditTarget.kind === "edit" ? linkEditTarget.id : "new"}`
-            : "closed"
-        }
         initial={
           linkEditTarget?.kind === "edit"
             ? values.links.find((link) => link._id === linkEditTarget.id)
@@ -285,12 +286,13 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
         }
         mode={linkEditTarget?.kind === "edit" ? "edit" : "add"}
         onCancel={closeLinkDialog}
+        onCloseComplete={finishLinkDialogClose}
         onSave={(value) => {
           if (linkEditTarget) {
             saveLink(linkEditTarget, value);
           }
         }}
-        open={linkEditTarget !== null}
+        open={linkDialogOpen}
       />
     </Box>
   );

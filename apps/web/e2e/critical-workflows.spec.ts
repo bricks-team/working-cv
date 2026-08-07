@@ -3,6 +3,47 @@ import { expect, test } from "@playwright/test";
 const LOGIN_URL_PATTERN = /\/login$/;
 const DASHBOARD_URL_PATTERN = /\/dashboard$/;
 const MAX_CLS = 0.1;
+type DialogTransitionPhase = "enter" | "exit";
+
+async function installDialogTransitionObserver(page: import("@playwright/test").Page) {
+  await page.evaluate(() => {
+    const transitions = { enter: 0, exit: 0 };
+    document.addEventListener("transitionrun", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.getAttribute("role") === "dialog") {
+        transitions[target.hasAttribute("data-ending-style") ? "exit" : "enter"] += 1;
+      }
+    });
+    Object.defineProperty(window, "workingCvDialogTransitions", {
+      configurable: true,
+      get: () => transitions,
+    });
+  });
+}
+
+async function readDialogTransitionCount(
+  page: import("@playwright/test").Page,
+  phase: DialogTransitionPhase,
+) {
+  return page.evaluate(
+    (transitionPhase) =>
+      (
+        window as Window & {
+          workingCvDialogTransitions?: Record<DialogTransitionPhase, number>;
+        }
+      ).workingCvDialogTransitions?.[transitionPhase] ?? 0,
+    phase,
+  );
+}
+
+async function expectDialogTransitionAfter(
+  page: import("@playwright/test").Page,
+  phase: DialogTransitionPhase,
+  previousCount: number,
+) {
+  await expect.poll(() => readDialogTransitionCount(page, phase)).toBeGreaterThan(previousCount);
+}
+
 async function unlockDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();
   if (await profileButton.isVisible().catch(() => false)) return;
@@ -147,31 +188,17 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
-  await page.evaluate(() => {
-    const transitionProperties: string[] = [];
-    document.addEventListener("transitionrun", (event) => {
-      if ((event.target as HTMLElement).getAttribute("role") === "dialog") {
-        transitionProperties.push(event.propertyName);
-      }
-    });
-    Object.defineProperty(window, "workingCvDialogTransitions", {
-      configurable: true,
-      get: () => transitionProperties,
-    });
-  });
+  await installDialogTransitionObserver(page);
   await page.getByRole("button", { name: "Add link" }).click();
   const linkDialog = page.getByRole("dialog", { name: "Add link" });
   await expect(linkDialog).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as Window & { workingCvDialogTransitions?: string[] }).workingCvDialogTransitions
-            ?.length ?? 0,
-      ),
-    )
-    .toBeGreaterThan(0);
+  await expectDialogTransitionAfter(page, "enter", 0);
+  const linkExitCount = await readDialogTransitionCount(page, "exit");
   await linkDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(linkDialog).toHaveAttribute("data-ending-style");
+  await expect(linkDialog.getByRole("heading", { name: "Add link" })).toBeAttached();
+  await expectDialogTransitionAfter(page, "exit", linkExitCount);
+  await expect(linkDialog).toHaveCount(0);
 
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
   await sections.getByRole("button", { name: "Profile settings" }).click();
@@ -183,6 +210,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
 
   await sections.getByRole("button", { name: "Projects" }).click();
   await page.setViewportSize({ width: 390, height: 600 });
+  const projectEnterCount = await readDialogTransitionCount(page, "enter");
   await page.getByRole("button", { name: "Add project" }).click();
   const projectDialog = page.getByRole("dialog", { name: "Add project" });
   const dialogBody = projectDialog.locator("[data-dialog-body]");
@@ -204,10 +232,23 @@ test("initializes an encrypted document and manages a project", async ({ page })
   expect(dialogLayout.overflowY).toBe("auto");
   expect(dialogLayout.bodyScrollHeight).toBeGreaterThan(dialogLayout.bodyClientHeight);
   expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
+  const startDateTrigger = projectDialog.getByRole("button", { name: "Start date 2024-01" });
+  const dateTriggerGeometry = await startDateTrigger.evaluate((trigger) => {
+    const icon = trigger.querySelector<HTMLElement>("[data-button-icon]");
+    if (!icon) throw new Error("Month trigger icon is missing");
+    const triggerRect = trigger.getBoundingClientRect();
+    const iconRect = icon.getBoundingClientRect();
+    return {
+      iconCenter: iconRect.x + iconRect.width / 2,
+      triggerCenter: triggerRect.x + triggerRect.width / 2,
+    };
+  });
+  expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
+  await expectDialogTransitionAfter(page, "enter", projectEnterCount);
   await page.getByLabel("Title").fill("D1 Harness");
   await page.getByLabel("Type").fill("Open source");
   const projectYear = new Date().getFullYear();
-  await projectDialog.getByRole("button", { name: "Start date 2024-01" }).click();
+  await startDateTrigger.click();
   await page
     .getByRole("dialog", { name: "Start date" })
     .getByRole("option", { name: `Choose 1월 ${projectYear}`, exact: true })
@@ -218,7 +259,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
     .click();
   await page.getByLabel("Description").fill("Verifies isolated migrations.");
+  const projectExitCount = await readDialogTransitionCount(page, "exit");
   await page.getByRole("button", { name: "Add project" }).click();
+  await expect(projectDialog).toHaveAttribute("data-ending-style");
+  await expect(projectDialog.getByLabel("Title")).toHaveValue("D1 Harness");
+  await expectDialogTransitionAfter(page, "exit", projectExitCount);
 
   await expect(page.getByText("D1 Harness", { exact: true })).toBeVisible();
   await expect(
@@ -228,6 +273,17 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectRow = page
     .getByText("D1 Harness", { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
+  const confirmEnterCount = await readDialogTransitionCount(page, "enter");
+  await projectRow.getByRole("button", { name: "Delete D1 Harness" }).click();
+  const confirmDialog = page.getByRole("dialog", { name: "Confirm" });
+  await expect(confirmDialog).toBeVisible();
+  await expectDialogTransitionAfter(page, "enter", confirmEnterCount);
+  const confirmExitCount = await readDialogTransitionCount(page, "exit");
+  await confirmDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirmDialog).toHaveAttribute("data-ending-style");
+  await expect(confirmDialog.getByText("Delete this project?")).toBeAttached();
+  await expectDialogTransitionAfter(page, "exit", confirmExitCount);
+  await expect(confirmDialog).toHaveCount(0);
   await projectRow.hover();
   await expect
     .poll(() => projectRow.evaluate((element) => getComputedStyle(element).backgroundColor))
