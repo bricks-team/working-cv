@@ -58,12 +58,12 @@ export function ProfileLinkDialog({
             void form.handleSubmit();
           }}
         >
-          <Dialog.Body className="p-5">
+          <Dialog.Body className="p-dimension-5">
             <Dialog.Title>
               {mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title()}
             </Dialog.Title>
             <Dialog.Description>{m.profile_form_link_dialog_description()}</Dialog.Description>
-            <VStack className="mt-5" gap="x4">
+            <VStack className="mt-dimension-5" gap="x4">
               <form.Field
                 name="label"
                 validators={{
@@ -122,7 +122,7 @@ export function ProfileLinkDialog({
           </Dialog.Body>
           <HStack
             align="center"
-            className="border-border border-t bg-surface-subtle px-5 py-4"
+            className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
             data-dialog-footer=""
             gap="x2"
             justify="end"

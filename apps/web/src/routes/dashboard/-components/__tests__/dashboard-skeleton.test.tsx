@@ -103,6 +103,21 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(container.querySelectorAll("[data-dashboard-list-item-skeleton]")).toHaveLength(3);
   });
 
+  it("gives populated project text bones a measurable width", () => {
+    const { container } = render(
+      <DashboardPanelSkeleton activeSection="projects" listItemCount={2} />,
+    );
+    const rows = container.querySelectorAll("[data-dashboard-list-item-skeleton]");
+
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const textBones = row.firstElementChild?.querySelectorAll('[data-skeleton-radius="8"]');
+      expect(textBones).toBeDefined();
+      expect(textBones).toHaveLength(2);
+      for (const bone of textBones ?? []) expect(bone).toHaveClass("w-full");
+    }
+  });
+
   it("stacks settings publication copy above the switch bone", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="settings" />);
     const publicationCopy = container.querySelector(".min-w-0.flex-1");

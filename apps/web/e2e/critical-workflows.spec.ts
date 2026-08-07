@@ -217,6 +217,16 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
     .poll(() => dialog.evaluate((element) => element.classList.contains("ease-easing-drawer")))
     .toBe(true);
 
+  await page.waitForTimeout(250);
+  const dialogWidth = await dialog.evaluate((element) => element.getBoundingClientRect().width);
+  const navigationWidth = await dialog
+    .getByRole("navigation", { name: "CV sections" })
+    .evaluate((element) => element.getBoundingClientRect().width);
+  expect(dialogWidth).toBe(navigationWidth);
+  await page.mouse.click(300, 422);
+  await expect(dialog).toBeHidden();
+
+  await openButton.click();
   await page.getByRole("button", { name: "Close navigation" }).click();
   await expect(dialog).toBeHidden();
   await openButton.click();

@@ -69,7 +69,7 @@ const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...
   <div
     data-dialog-body=""
     className={cn(
-      "min-h-0 flex-1 overflow-y-auto overscroll-contain p-dimension-4 pb-[max(var(--dimension-4),env(safe-area-inset-bottom))]",
+      "min-h-0 flex-1 overflow-y-auto overscroll-contain p-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
       className,
     )}
     ref={ref}
