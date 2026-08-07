@@ -48,8 +48,10 @@ describe("ProjectForm", () => {
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith({
         description: null,
+        endDate: null,
         kind: null,
         period: null,
+        startDate: null,
         tags: ["React", "Stakeholder review"],
         title: "Public roadmap",
         url: null,
@@ -86,8 +88,10 @@ describe("ProjectForm", () => {
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith({
         description: null,
+        endDate: null,
         kind: null,
         period: null,
+        startDate: null,
         tags: ["Existing", "TypeScript"],
         title: "Existing project",
         url: null,
@@ -95,5 +99,33 @@ describe("ProjectForm", () => {
     );
     expect(screen.getByRole("button", { name: "Remove Existing" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove TypeScript" })).toBeInTheDocument();
+  });
+
+  it("uses structured project months and submits the selected range", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <ProjectForm
+        initial={{
+          endDate: "2024-06",
+          id: "project-1",
+          startDate: "2024-01",
+          title: "Timeline",
+        }}
+        mode="edit"
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "startDate 2024-01" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "endDate 2024-06" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "startDate 2024-01" }));
+    await user.click(await screen.findByRole("option", { name: /7월 2024/i }));
+    await user.click(screen.getByRole("button", { name: "updateProject" }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ endDate: "2024-06", startDate: "2024-07" }),
+    );
   });
 });

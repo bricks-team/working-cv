@@ -111,10 +111,9 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
     expect(rows).toHaveLength(2);
     for (const row of rows) {
-      const textBones = row.firstElementChild?.querySelectorAll('[data-skeleton-radius="8"]');
-      expect(textBones).toBeDefined();
+      const textBones = row.querySelectorAll('[data-skeleton-radius="8"].w-full');
       expect(textBones).toHaveLength(2);
-      for (const bone of textBones ?? []) expect(bone).toHaveClass("w-full");
+      for (const bone of textBones) expect(bone).toHaveClass("w-full");
     }
   });
 

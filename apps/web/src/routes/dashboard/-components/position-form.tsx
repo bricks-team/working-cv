@@ -7,38 +7,14 @@ import {
   Field,
   Grid,
   HStack,
-  MonthPicker,
   Textarea,
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { SelectorIcon } from "@working-cv/icon";
-import { format, parse } from "date-fns";
-import type { ComponentProps } from "react";
 import type { PositionData } from "~/lib/types";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
-
-const DATE_FMT = "yyyy-MM";
-const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-function parseDate(value: string): Date | null {
-  if (!(value && DATE_RE.test(value))) return null;
-  const date = parse(value, DATE_FMT, new Date());
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function DateTrigger(props: ComponentProps<typeof Button>) {
-  return (
-    <Button
-      className="w-full justify-start"
-      prefix={<SelectorIcon />}
-      type="button"
-      variant="outline"
-      {...props}
-    />
-  );
-}
+import { MonthRangeFields } from "./month-range-fields";
 
 interface PositionFormProps {
   readonly inDialog?: boolean;
@@ -179,42 +155,17 @@ export function PositionForm({
             })}
           >
             {(values) => (
-              <Grid className="sm:grid-cols-2" gap="x4">
-                <MonthPicker
-                  ariaLabel={m.position_form_start_date()}
-                  onValueChange={(date) =>
-                    form.setFieldValue("startDate", date ? format(date, DATE_FMT) : "")
-                  }
-                  trigger={
-                    <DateTrigger
-                      aria-label={`${m.position_form_start_date()} ${values.startDate || m.position_form_start_date_placeholder()}`}
-                    >
-                      {values.startDate || m.position_form_start_date_placeholder()}
-                    </DateTrigger>
-                  }
-                  value={parseDate(values.startDate) ?? undefined}
-                />
-                <MonthPicker
-                  ariaLabel={m.position_form_end_date()}
-                  disabled={values.currentlyWorking}
-                  onValueChange={(date) =>
-                    form.setFieldValue("endDate", date ? format(date, DATE_FMT) : "")
-                  }
-                  trigger={
-                    <DateTrigger
-                      aria-label={`${m.position_form_end_date()} ${values.currentlyWorking ? m.position_form_end_date_placeholder() : values.endDate || m.position_form_end_date_placeholder()}`}
-                      disabled={values.currentlyWorking}
-                    >
-                      {values.currentlyWorking
-                        ? m.position_form_end_date_placeholder()
-                        : values.endDate || m.position_form_end_date_placeholder()}
-                    </DateTrigger>
-                  }
-                  value={
-                    values.currentlyWorking ? undefined : (parseDate(values.endDate) ?? undefined)
-                  }
-                />
-              </Grid>
+              <MonthRangeFields
+                endDate={values.endDate}
+                endDateDisabled={values.currentlyWorking}
+                endDateLabel={m.position_form_end_date()}
+                endDatePlaceholder={m.position_form_end_date_placeholder()}
+                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
+                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
+                startDate={values.startDate}
+                startDateLabel={m.position_form_start_date()}
+                startDatePlaceholder={m.position_form_start_date_placeholder()}
+              />
             )}
           </form.Subscribe>
 

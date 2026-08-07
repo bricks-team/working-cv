@@ -1,4 +1,29 @@
 import type { CvDocument, CvPosition, CvProfile, CvProject } from "./cv-document";
+import { compareCvDateRanges } from "~/lib/cv-date";
+
+function orderedItems<T extends { id: string }>(items: T[], order: string[]) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const ordered = order.flatMap((id) => {
+    const item = byId.get(id);
+    if (!item) return [];
+    byId.delete(id);
+    return [item];
+  });
+  return [...ordered, ...byId.values()];
+}
+
+function insertByDate<T extends { id: string }>(
+  items: T[],
+  order: string[],
+  nextItem: T,
+  compare: (next: T, existing: T) => number,
+) {
+  const ordered = orderedItems(items, order);
+  const insertionIndex = ordered.findIndex((item) => compare(nextItem, item) < 0);
+  const nextOrder = ordered.map((item) => item.id);
+  nextOrder.splice(insertionIndex === -1 ? nextOrder.length : insertionIndex, 0, nextItem.id);
+  return nextOrder;
+}
 
 export function createEmptyCvDocument(): CvDocument {
   return {
@@ -20,7 +45,12 @@ export function updateProfileInDocument(
 export function addPositionToDocument(document: CvDocument, position: CvPosition): CvDocument {
   return {
     ...document,
-    positionOrder: [...document.positionOrder, position.id],
+    positionOrder: insertByDate(
+      document.positions,
+      document.positionOrder,
+      position,
+      compareCvDateRanges,
+    ),
     positions: [...document.positions, position],
   };
 }
@@ -47,7 +77,12 @@ export function deletePositionFromDocument(document: CvDocument, id: string): Cv
 export function addProjectToDocument(document: CvDocument, project: CvProject): CvDocument {
   return {
     ...document,
-    projectOrder: [...document.projectOrder, project.id],
+    projectOrder: insertByDate(
+      document.projects,
+      document.projectOrder,
+      project,
+      (next, existing) => compareCvDateRanges(next, existing, next.period, existing.period),
+    ),
     projects: [...document.projects, project],
   };
 }

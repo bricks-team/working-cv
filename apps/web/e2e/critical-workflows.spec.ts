@@ -146,6 +146,13 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await linkDialog.getByRole("button", { name: "Cancel" }).click();
 
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
+  await sections.getByRole("button", { name: "Profile settings" }).click();
+  const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
+  if (!(await publicationSwitch.isChecked())) {
+    await publicationSwitch.click();
+    await expect(publicationSwitch).toBeChecked();
+  }
+
   await sections.getByRole("button", { name: "Projects" }).click();
   await page.setViewportSize({ width: 390, height: 600 });
   await page.getByRole("button", { name: "Add project" }).click();
@@ -171,13 +178,46 @@ test("initializes an encrypted document and manages a project", async ({ page })
   expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
   await page.getByLabel("Title").fill("D1 Harness");
   await page.getByLabel("Type").fill("Open source");
+  const projectYear = new Date().getFullYear();
+  await projectDialog.getByRole("button", { name: "Start date 2024-01" }).click();
+  await page
+    .getByRole("dialog", { name: "Start date" })
+    .getByRole("option", { name: `Choose 1월 ${projectYear}`, exact: true })
+    .click();
+  await projectDialog.getByRole("button", { name: "End date Present" }).click();
+  await page
+    .getByRole("dialog", { name: "End date" })
+    .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
+    .click();
   await page.getByLabel("Description").fill("Verifies isolated migrations.");
   await page.getByRole("button", { name: "Add project" }).click();
 
   await expect(page.getByText("D1 Harness", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(`${projectYear}-01 – ${projectYear}-07`, { exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const projectRow = page
+    .getByText("D1 Harness", { exact: true })
+    .locator("xpath=ancestor::*[@data-sortable-row]");
+  await projectRow.hover();
+  await expect
+    .poll(() => projectRow.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe("rgba(0, 0, 0, 0)");
+  const dragHandle = projectRow.getByRole("button", { name: "Drag to reorder" });
+  await dragHandle.focus();
+  await dragHandle.press("Space");
+  await expect(projectRow.locator("xpath=ancestor::li")).toHaveAttribute("data-dragging", "true");
+  await dragHandle.press("Escape");
+  await expect(projectRow.locator("xpath=ancestor::li")).not.toHaveAttribute("data-dragging");
   await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Title").fill("D1 Integration Harness");
   await page.getByRole("button", { name: "Update project" }).click();
+  await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
+
+  const publicHref = await page.getByRole("link", { name: "View profile" }).getAttribute("href");
+  if (!publicHref) throw new Error("Published profile link is missing");
+  await page.goto(publicHref);
   await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
 });
 

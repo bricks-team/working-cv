@@ -48,6 +48,7 @@ interface UseEncryptedCvMutationsOptions {
   document: CvDocument;
   documentKey: CryptoKey;
   ownerId: string;
+  published: boolean;
   setDocument: Dispatch<SetStateAction<CvDocument>>;
 }
 
@@ -64,6 +65,7 @@ export function useEncryptedCvMutations({
   document,
   documentKey,
   ownerId,
+  published,
   setDocument,
 }: UseEncryptedCvMutationsOptions) {
   const [commitSave] = useMutation<useEncryptedCvMutationsSaveMutation>(SaveMutation);
@@ -75,6 +77,29 @@ export function useEncryptedCvMutations({
     id: string;
     type: "position" | "project";
   } | null>(null);
+
+  const publishDocument = useCallback(
+    (nextDocument: CvDocument, onSuccess?: () => void) =>
+      new Promise<boolean>((resolve) => {
+        commitPublish({
+          variables: { input: { payload: serializePublicCv(nextDocument), version: 1 } },
+          onCompleted: (_, errors) => {
+            if (errors?.length) {
+              setFetchError(m.dashboard_errors_publish_failed());
+              resolve(false);
+              return;
+            }
+            onSuccess?.();
+            resolve(true);
+          },
+          onError: () => {
+            setFetchError(m.dashboard_errors_publish_failed());
+            resolve(false);
+          },
+        });
+      }),
+    [commitPublish],
+  );
 
   const persist = useCallback(
     (nextDocument: CvDocument, onSuccess?: () => void) =>
@@ -90,8 +115,12 @@ export function useEncryptedCvMutations({
                   resolve(false);
                 } else {
                   setDocument(nextDocument);
-                  onSuccess?.();
-                  resolve(true);
+                  void (published ? publishDocument(nextDocument) : Promise.resolve(true)).then(
+                    () => {
+                      onSuccess?.();
+                      resolve(true);
+                    },
+                  );
                 }
               },
               onError: () => {
@@ -105,7 +134,7 @@ export function useEncryptedCvMutations({
             resolve(false);
           });
       }),
-    [commitSave, documentKey, ownerId, setDocument],
+    [commitSave, documentKey, ownerId, publishDocument, published, setDocument],
   );
 
   const saveProfile = useCallback(
@@ -165,9 +194,11 @@ export function useEncryptedCvMutations({
       persist(
         addProjectToDocument(document, {
           description: data.description ?? null,
+          endDate: data.endDate ?? null,
           id: crypto.randomUUID(),
           kind: data.kind ?? null,
           period: data.period ?? null,
+          startDate: data.startDate ?? null,
           tags: data.tags ?? [],
           title: data.title,
           url: data.url ?? null,
@@ -182,8 +213,10 @@ export function useEncryptedCvMutations({
       persist(
         updateProjectInDocument(document, id, {
           description: data.description ?? null,
+          endDate: data.endDate ?? null,
           kind: data.kind ?? null,
           period: data.period ?? null,
+          startDate: data.startDate ?? null,
           tags: data.tags ?? [],
           title: data.title,
           url: data.url ?? null,
@@ -200,26 +233,8 @@ export function useEncryptedCvMutations({
   );
 
   const publish = useCallback(
-    () =>
-      new Promise<boolean>((resolve) => {
-        commitPublish({
-          variables: { input: { payload: serializePublicCv(document), version: 1 } },
-          onCompleted: (_, errors) => {
-            if (errors?.length) {
-              setFetchError(m.dashboard_errors_publish_failed());
-              resolve(false);
-              return;
-            }
-            callbacks.onPublishSuccess?.();
-            resolve(true);
-          },
-          onError: () => {
-            setFetchError(m.dashboard_errors_publish_failed());
-            resolve(false);
-          },
-        });
-      }),
-    [callbacks, commitPublish, document],
+    () => publishDocument(document, callbacks.onPublishSuccess),
+    [callbacks.onPublishSuccess, document, publishDocument],
   );
 
   const unpublish = useCallback(

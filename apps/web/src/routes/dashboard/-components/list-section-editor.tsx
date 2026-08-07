@@ -24,6 +24,7 @@ interface ListSectionEditorProps<TItem extends ListItem> {
   readonly editLabel: string;
   readonly emptyLabel: string;
   readonly getDescription?: (item: TItem) => string | null;
+  readonly getMetadata?: (item: TItem) => string | null;
   readonly getTitle: (item: TItem) => string;
   readonly items: TItem[];
   readonly onReorder: (fromIndex: number, toIndex: number) => void;
@@ -37,6 +38,7 @@ export function ListSectionEditor<TItem extends ListItem>({
   editLabel,
   emptyLabel,
   getDescription,
+  getMetadata,
   getTitle,
   items,
   onReorder,
@@ -102,35 +104,38 @@ export function ListSectionEditor<TItem extends ListItem>({
               renderItem={(item) => {
                 const title = getTitle(item);
                 const description = getDescription?.(item);
+                const metadata = getMetadata?.(item);
 
                 return (
-                  <HStack
-                    align="center"
-                    className="group/item border-border border-b px-dimension-4 py-dimension-3 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none last:border-b-0 hover:bg-background-transparent-hover active:bg-background-transparent-pressed"
-                    gap="x3"
-                  >
+                  <HStack align="center" className="min-w-0 flex-1" gap="x2">
                     <Button
-                      className="h-auto min-w-0 flex-1 justify-start rounded-none px-0 py-0 text-left font-normal hover:bg-transparent active:bg-transparent"
+                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full [&>span>span]:w-full"
                       onClick={() => setEditTarget(item.id)}
                       size="small"
                       type="button"
                       variant="ghost"
                     >
-                      <Button.Label>
-                        <span className="flex min-w-0 items-baseline gap-dimension-1 text-body-small leading-5">
-                          <span className="truncate font-medium text-text-primary">{title}</span>
+                      <Button.Label className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                        <span className="flex min-w-0 flex-col gap-dimension-1">
+                          <span className="truncate text-body-small font-medium text-text-primary leading-5">
+                            {title}
+                          </span>
                           {description ? (
-                            <>
-                              <span className="shrink-0 text-text-tertiary">·</span>
-                              <span className="truncate text-text-tertiary">{description}</span>
-                            </>
+                            <span className="truncate text-caption text-text-tertiary leading-4">
+                              {description}
+                            </span>
                           ) : null}
                         </span>
+                        {metadata ? (
+                          <span className="shrink-0 tabular-nums text-caption text-text-secondary leading-4 sm:text-right">
+                            {metadata}
+                          </span>
+                        ) : null}
                       </Button.Label>
                     </Button>
                     <HStack
                       align="center"
-                      className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-60 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
+                      className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-50 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
                       gap="x1"
                     >
                       <IconButton

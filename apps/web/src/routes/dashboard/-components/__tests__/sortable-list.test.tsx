@@ -54,6 +54,8 @@ it("reorders items with the keyboard drag action", async () => {
   firstHandle.focus();
   fireEvent.keyDown(firstHandle, { code: "Space", key: " " });
   await waitFor(() => expect(firstHandle).toHaveAttribute("aria-pressed", "true"));
+  expect(firstHandle.closest("li")).toHaveAttribute("data-dragging", "true");
+  expect(document.querySelector("[data-sortable-row] .ring-1")).toBeNull();
   fireEvent.keyDown(firstHandle, { code: "ArrowDown", key: "ArrowDown" });
   fireEvent.keyDown(firstHandle, { code: "Space", key: " " });
 

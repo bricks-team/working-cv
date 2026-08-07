@@ -2,6 +2,7 @@ import { PencilIcon } from "@working-cv/icon";
 import { Badge, Chip, cn, EmptyState, IconButton } from "@working-cv/design-system";
 import { useId } from "react";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import { formatCvDateRange } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 
@@ -218,7 +219,11 @@ export function CvView({
                         key={proj.id}
                       >
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
-                          {proj.period ? <p className="tabular-nums">{proj.period}</p> : null}
+                          {formatCvDateRange(proj, m.cv_present(), proj.period) ? (
+                            <p className="tabular-nums">
+                              {formatCvDateRange(proj, m.cv_present(), proj.period)}
+                            </p>
+                          ) : null}
                           {proj.kind ? <p>{proj.kind}</p> : null}
                           {proj.url ? (
                             <a
