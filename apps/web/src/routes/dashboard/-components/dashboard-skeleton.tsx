@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import {
+  ButtonSkeleton,
   EmptyListSkeleton,
   FieldControlSkeleton,
   ListItemRowSkeleton,
@@ -16,6 +17,7 @@ import {
   TextareaFieldSkeleton,
   UsernameFieldSkeleton,
 } from "./dashboard-skeleton-primitives";
+import { m } from "~/paraglide/messages";
 
 interface DashboardSkeletonProps {
   activeSection?: DashboardSection;
@@ -63,8 +65,8 @@ export function DashboardSkeleton({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6">
-          <div className="flex flex-col">
-            <div className="p-1.5">
+          <div className="flex flex-col gap-dimension-1">
+            <div className="flex h-dimension-8 shrink-0 items-center px-1.5">
               <Skeleton
                 className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem]"
                 radius="8"
@@ -79,7 +81,7 @@ export function DashboardSkeleton({
           </div>
         </div>
 
-        <div className="shrink-0 p-2">
+        <div className="flex shrink-0 flex-col gap-dimension-1 p-2">
           {published ? <SideNavigationItemSkeleton labelClassName="max-w-24" /> : null}
           <SideNavigationItemSkeleton labelClassName="max-w-28" />
         </div>
@@ -123,7 +125,9 @@ export function DashboardPanelSkeleton({
   return match(activeSection)
     .with("settings", () => <SettingsSkeleton />)
     .with("profile", () => <ProfileSkeleton linkCount={linkCount} />)
-    .with("positions", "projects", () => <ListSkeleton itemCount={listItemCount} />)
+    .with("positions", "projects", (section) => (
+      <ListSkeleton itemCount={listItemCount} section={section} />
+    ))
     .exhaustive();
 }
 
@@ -155,7 +159,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
 
         <PanelSection>
           <VStack gap="x3">
-            <SectionHeadingRowSkeleton />
+            <SectionHeadingRowSkeleton actionLabel={m.profile_form_add_link()} />
             {linkCount > 0 ? (
               <div>
                 {Array.from({ length: Math.min(linkCount, 3) }, (_, item) => (
@@ -178,10 +182,12 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                     <HStack className="shrink-0" gap="x1">
                       <Skeleton
                         className="aspect-square h-control-height-small w-control-height-small"
+                        data-dashboard-button-skeleton=""
                         radius="8"
                       />
                       <Skeleton
                         className="aspect-square h-control-height-small w-control-height-small"
+                        data-dashboard-button-skeleton=""
                         radius="8"
                       />
                     </HStack>
@@ -193,7 +199,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
         </PanelSection>
       </VStack>
 
-      <PanelFooterSkeleton />
+      <PanelFooterSkeleton buttonLabel={m.profile_form_save_profile()} />
     </>
   );
 }
@@ -203,13 +209,20 @@ function SettingsSkeleton() {
     <VStack className="p-dimension-5" gap="x5">
       <PublicationRowSkeleton />
       <PanelSection>
-        <UsernameFieldSkeleton />
+        <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
       </PanelSection>
     </VStack>
   );
 }
 
-function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
+function ListSkeleton({
+  itemCount,
+  section,
+}: {
+  readonly itemCount: number;
+  readonly section: "positions" | "projects";
+}) {
+  const addLabel = section === "positions" ? m.dashboard_add_position() : m.dashboard_add_project();
   const rowWidths = [
     { primaryClassName: "max-w-32", secondaryClassName: "max-w-28" },
     { primaryClassName: "max-w-40", secondaryClassName: "max-w-28" },
@@ -220,7 +233,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
     <VStack className="p-dimension-5" gap="x3">
       {itemCount > 0 ? (
         <HStack justify="end">
-          <Skeleton className="h-control-height-small w-28" radius="8" />
+          <ButtonSkeleton label={addLabel} prefix size="small" />
         </HStack>
       ) : null}
 
@@ -235,7 +248,7 @@ function ListSkeleton({ itemCount }: { readonly itemCount: number }) {
           ))}
         </div>
       ) : (
-        <EmptyListSkeleton />
+        <EmptyListSkeleton actionLabel={addLabel} />
       )}
     </VStack>
   );

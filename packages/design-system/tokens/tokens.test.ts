@@ -148,6 +148,7 @@ describe("design token contract", () => {
 
     for (const alias of [
       "--spacing-dimension-2: var(--dimension-2)",
+      "--spacing-dimension-13: var(--dimension-13)",
       "--spacing-control-height-medium: var(--control-height-medium)",
       "--spacing-side-navigation-width-expanded: var(--side-navigation-width-expanded)",
       "--ease-easing-standard: var(--easing-standard)",

@@ -1,4 +1,5 @@
-import { Box, Field, HStack, Skeleton } from "@working-cv/design-system";
+import { PlusIcon } from "@working-cv/icon";
+import { Box, Button, Field, HStack, Skeleton } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
 /** Body-small / caption line boxes: font-size × normal line-height (unitless token is not a valid CSS length alone). */
@@ -6,6 +7,36 @@ const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-heigh
 const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
 /** Matches `text-sm leading-5` used by loaded section headings (not Field.Label's 1.5 line-height). */
 const tightBodyLineClassName = "h-5";
+
+export function ButtonSkeleton({
+  label,
+  prefix = false,
+  size = "medium",
+}: {
+  readonly label: string;
+  readonly prefix?: boolean;
+  readonly size?: "medium" | "small";
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex shrink-0 self-start"
+      data-dashboard-button-skeleton=""
+    >
+      <Button
+        aria-hidden="true"
+        className="invisible"
+        disabled
+        prefix={prefix ? <PlusIcon /> : undefined}
+        size={size}
+        tabIndex={-1}
+      >
+        {label}
+      </Button>
+      <Skeleton className="absolute inset-0" radius={size === "small" ? "8" : "10"} />
+    </span>
+  );
+}
 
 export function FieldControlSkeleton({
   controlClassName = "h-control-height-large w-full",
@@ -50,6 +81,7 @@ export function TagPickerFieldSkeleton({
           <Skeleton className="h-control-height-large min-w-0 flex-1" radius="10" />
           <Skeleton
             className="aspect-square h-control-height-small w-control-height-small shrink-0"
+            data-dashboard-button-skeleton=""
             radius="8"
           />
         </div>
@@ -58,13 +90,13 @@ export function TagPickerFieldSkeleton({
   );
 }
 
-export function UsernameFieldSkeleton() {
+export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: string }) {
   return (
     <Field.Root>
       <Skeleton className={`${labelLineClassName} w-[4.5rem]`} radius="8" />
       <div className="flex gap-2">
         <Skeleton className="h-control-height-large min-w-0 flex-1" radius="10" />
-        <Skeleton className="h-control-height-medium w-28 shrink-0" radius="10" />
+        <ButtonSkeleton label={saveLabel} />
       </div>
       <Field.Footer>
         <Skeleton className={`${captionLineClassName} w-56 max-w-full`} radius="8" />
@@ -73,18 +105,14 @@ export function UsernameFieldSkeleton() {
   );
 }
 
-export function PanelFooterSkeleton({
-  buttonClassName = "w-28",
-}: {
-  readonly buttonClassName?: string;
-}) {
+export function PanelFooterSkeleton({ buttonLabel }: { readonly buttonLabel: string }) {
   return (
     <HStack
       className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
       data-dialog-footer=""
       justify="end"
     >
-      <Skeleton className={`h-control-height-medium ${buttonClassName}`} radius="10" />
+      <ButtonSkeleton label={buttonLabel} />
     </HStack>
   );
 }
@@ -95,7 +123,10 @@ export function SideNavigationItemSkeleton({
   readonly labelClassName: string;
 }) {
   return (
-    <div className="relative flex h-control-height-medium w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2">
+    <div
+      className="relative flex h-control-height-medium w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2"
+      data-dashboard-skeleton-navigation-item=""
+    >
       <Skeleton
         className="absolute top-1/2 left-2 aspect-square size-5 -translate-y-1/2"
         radius="8"
@@ -127,10 +158,12 @@ export function ListItemRowSkeleton({
       <HStack className="shrink-0" gap="x1">
         <Skeleton
           className="aspect-square h-control-height-small w-control-height-small"
+          data-dashboard-button-skeleton=""
           radius="8"
         />
         <Skeleton
           className="aspect-square h-control-height-small w-control-height-small"
+          data-dashboard-button-skeleton=""
           radius="8"
         />
       </HStack>
@@ -138,12 +171,12 @@ export function ListItemRowSkeleton({
   );
 }
 
-export function EmptyListSkeleton() {
+export function EmptyListSkeleton({ actionLabel }: { readonly actionLabel: string }) {
   return (
     <div className="flex flex-col items-start py-dimension-4">
       <Skeleton className={`block ${labelLineClassName} w-48 max-w-full`} radius="8" />
       <div className="mt-3">
-        <Skeleton className="h-control-height-small w-28" radius="8" />
+        <ButtonSkeleton label={actionLabel} prefix size="small" />
       </div>
     </div>
   );
@@ -165,16 +198,16 @@ export function PublicationRowSkeleton() {
 }
 
 export function SectionHeadingRowSkeleton({
-  actionClassName = "w-[5.5rem]",
+  actionLabel,
   titleClassName = "w-12",
 }: {
-  readonly actionClassName?: string;
+  readonly actionLabel: string;
   readonly titleClassName?: string;
 }) {
   return (
     <HStack align="center" justify="between">
       <Skeleton className={`${tightBodyLineClassName} ${titleClassName}`} radius="8" />
-      <Skeleton className={`h-control-height-small ${actionClassName}`} radius="8" />
+      <ButtonSkeleton label={actionLabel} prefix size="small" />
     </HStack>
   );
 }

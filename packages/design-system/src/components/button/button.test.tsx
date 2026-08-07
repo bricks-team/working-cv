@@ -148,7 +148,12 @@ describe("IconButton", () => {
 
     const button = screen.getByRole("button", { name: "Add item" });
     expect(button).toBeInTheDocument();
-    expect(button).toHaveClass("h-control-height-medium", "aspect-square", "px-0");
+    expect(button).toHaveClass(
+      "h-control-height-medium",
+      "w-control-height-medium",
+      "aspect-square",
+      "px-0",
+    );
     expect(button).not.toHaveClass("min-h-dimension-11", "min-w-dimension-11");
     expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
