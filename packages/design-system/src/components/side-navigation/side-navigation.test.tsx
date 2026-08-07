@@ -146,6 +146,14 @@ describe("SideNavigation", () => {
       "group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2",
       "group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2",
     );
+    expect(screen.getByText("Workspace")).toHaveClass(
+      "h-dimension-8",
+      "group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8",
+    );
+    expect(screen.getByRole("button", { name: "Profile" })).toHaveAttribute(
+      "data-side-navigation-item",
+      "",
+    );
   });
 
   it("settles canceled root transitions and forwards the native event", () => {

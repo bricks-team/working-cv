@@ -5,6 +5,7 @@ import {
   controlIconSizeClassNames,
   controlIconSizeValues,
   controlTextClassNames,
+  controlWidthClassNames,
   type ControlSize,
 } from "./control-size";
 
@@ -81,7 +82,7 @@ export function buttonRecipe({
     shape === "rounded" && "rounded-pill",
     pressedScaleClassNames[size],
     variants[variant],
-    iconOnly && "aspect-square px-0",
+    iconOnly && ["aspect-square px-0", controlWidthClassNames[size]],
     className,
   );
 }

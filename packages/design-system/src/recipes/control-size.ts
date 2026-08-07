@@ -9,6 +9,15 @@ export const controlHeightClassNames: Record<ControlSize, string> = {
   xxlarge: "h-control-height-xxlarge",
 };
 
+export const controlWidthClassNames: Record<ControlSize, string> = {
+  xsmall: "w-control-height-xsmall",
+  small: "w-control-height-small",
+  medium: "w-control-height-medium",
+  large: "w-control-height-large",
+  xlarge: "w-control-height-xlarge",
+  xxlarge: "w-control-height-xxlarge",
+};
+
 export const controlPaddingClassNames: Record<ControlSize, string> = {
   xsmall: "px-dimension-2",
   small: "px-dimension-2-5",

@@ -17,6 +17,8 @@ vi.mock("~/paraglide/messages", () => ({
   m: {
     dashboard_loading: () => "Loading dashboard",
     dashboard_sections: () => "CV sections",
+    profile_form_add_link: () => "Add link",
+    profile_form_save_profile: () => "Save profile",
   },
 }));
 
