@@ -29,9 +29,11 @@ export interface PositionData {
 
 export interface ProjectData {
   description?: string | null;
+  endDate?: string | null;
   id: string;
   kind?: string | null;
   period?: string | null;
+  startDate?: string | null;
   tags?: string[];
   title: string;
   url?: string | null;

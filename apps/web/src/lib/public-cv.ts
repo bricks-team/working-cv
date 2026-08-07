@@ -60,6 +60,8 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     projects: document.projects.map((project) => ({
       id: project.id,
       title: project.title,
+      startDate: project.startDate,
+      endDate: project.endDate,
       period: project.period,
       kind: project.kind,
       description: project.description,

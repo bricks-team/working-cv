@@ -2,6 +2,7 @@ import { Box } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import { formatCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -96,7 +97,10 @@ export function DashboardEditPanel({
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_experience()}
-                getDescription={(position) => position.company}
+                getDescription={(position) =>
+                  [position.company, position.location].filter(Boolean).join(" · ")
+                }
+                getMetadata={(position) => formatCvDateRange(position, m.cv_present())}
                 getTitle={(position) => position.role}
                 items={positions}
                 onReorder={actions.reorderPositions}
@@ -131,8 +135,9 @@ export function DashboardEditPanel({
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_projects()}
-                getDescription={(project) =>
-                  [project.period, project.kind].filter(Boolean).join(" · ") || project.url || null
+                getDescription={(project) => project.kind || project.url || null}
+                getMetadata={(project) =>
+                  formatCvDateRange(project, m.cv_present(), project.period)
                 }
                 getTitle={(project) => project.title}
                 items={projects}

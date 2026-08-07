@@ -85,6 +85,32 @@ it("exposes keyboard-accessible edit and delete actions", async () => {
   expect(onRequestDelete).toHaveBeenCalledWith("project-1");
 });
 
+it("shows supporting details and period metadata inside one cohesive row", () => {
+  const { container } = render(
+    <ListSectionEditor
+      addLabel="Add position"
+      deleteLabel="Delete"
+      editLabel="Edit"
+      emptyLabel="No positions"
+      getDescription={() => "Analytical Engines · London"}
+      getMetadata={() => "2024-01 – Present"}
+      getTitle={(item) => item.title}
+      items={[{ id: "position-1", title: "Engineer" }]}
+      onReorder={vi.fn()}
+      onRequestDelete={vi.fn()}
+      renderEditor={() => null}
+    />,
+  );
+
+  expect(screen.getByText("Analytical Engines · London")).toHaveClass("text-caption");
+  expect(screen.getByText("2024-01 – Present")).toHaveClass("tabular-nums");
+  expect(container.querySelector("[data-sortable-row]")).toHaveClass(
+    "rounded-control",
+    "[@media(hover:hover)]:hover:bg-background-transparent-hover",
+  );
+  expect(container.querySelector("[data-sortable-row] .border-b")).toBeNull();
+});
+
 it("restores focus to the exact action after canceling or dismissing an editor", async () => {
   const user = userEvent.setup();
 

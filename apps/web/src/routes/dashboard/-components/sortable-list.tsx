@@ -18,7 +18,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripHorizontalIcon } from "@working-cv/icon";
-import { Box, HStack, IconButton, VStack } from "@working-cv/design-system";
+import { Box, cn, HStack, IconButton, VStack } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -28,29 +28,41 @@ interface RowProps {
   children: ReactNode;
   dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
   dragLabel: string;
+  overlay?: boolean;
 }
 
-function Row({ children, dragHandleProps, dragLabel }: RowProps) {
+function Row({ children, dragHandleProps, dragLabel, overlay = false }: RowProps) {
   return (
-    <HStack align="center" className="group">
+    <HStack
+      align="center"
+      className={cn(
+        "group/item min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none",
+        overlay
+          ? "bg-background-layer-elevated shadow-elevation-overlay"
+          : "focus-within:bg-background-transparent-hover [@media(hover:hover)]:hover:bg-background-transparent-hover",
+      )}
+      data-sortable-row=""
+      gap="x2"
+    >
       {dragHandleProps ? (
         <IconButton
           aria-label={dragLabel}
-          className="cursor-grab active:cursor-grabbing"
+          className="touch-none cursor-grab text-foreground-muted active:cursor-grabbing"
           icon={<GripHorizontalIcon />}
           size="small"
           type="button"
+          variant="ghost"
           {...dragHandleProps}
         />
       ) : (
         <span
           aria-hidden="true"
-          className="flex cursor-grabbing items-center px-1 text-text-placeholder"
+          className="flex size-control-height-small shrink-0 cursor-grabbing items-center justify-center text-text-placeholder"
         >
           <GripHorizontalIcon size={16} />
         </span>
       )}
-      <Box className="flex-1">{children}</Box>
+      <Box className="min-w-0 flex-1">{children}</Box>
     </HStack>
   );
 }
@@ -72,8 +84,10 @@ function SortableItem({ id, children, dragLabel }: SortableItemProps) {
       style={{
         transform: CSS.Translate.toString(transform),
         transition,
-        opacity: isDragging ? 0 : 1,
+        opacity: isDragging ? 0.24 : 1,
+        willChange: isDragging ? "transform" : undefined,
       }}
+      data-dragging={isDragging || undefined}
     >
       <Row dragHandleProps={{ ...attributes, ...listeners }} dragLabel={dragLabel}>
         {children}
@@ -126,6 +140,7 @@ export function SortableList<T>({
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     setActiveId(null);
+    setDragWidth(null);
 
     if (!over || active.id === over.id) {
       return;
@@ -208,10 +223,13 @@ export function SortableList<T>({
           >
             {activeItem ? (
               <Box
-                className="rounded-container shadow-md/5 ring-1 ring-border"
+                aria-hidden="true"
+                inert
                 style={dragWidth === null ? undefined : { width: dragWidth }}
               >
-                <Row dragLabel={dragLabel}>{renderItem(activeItem)}</Row>
+                <Row dragLabel={dragLabel} overlay>
+                  {renderItem(activeItem)}
+                </Row>
               </Box>
             ) : null}
           </DragOverlay>,

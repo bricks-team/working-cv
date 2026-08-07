@@ -240,7 +240,7 @@ function ListSkeleton({
         data-dashboard-list-card=""
       >
         <VStack className="p-dimension-5" gap="x3">
-          <div>
+          <VStack gap="x1">
             {skeletonItemCount > 0 ? (
               Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton
@@ -252,7 +252,7 @@ function ListSkeleton({
             ) : (
               <EmptyListRowSkeleton />
             )}
-          </div>
+          </VStack>
         </VStack>
       </div>
     </VStack>
