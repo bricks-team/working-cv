@@ -49,6 +49,17 @@ function expectMatchingRect(actual: ElementRect, expected: ElementRect) {
   }
 }
 
+function expectMatchingRects(actual: ElementRect[], expected: ElementRect[]) {
+  expect(actual).toHaveLength(expected.length);
+  actual.forEach((rect, index) => {
+    const expectedRect = expected[index];
+    if (!expectedRect) {
+      throw new Error(`Missing loaded geometry at index ${index}`);
+    }
+    expectMatchingRect(rect, expectedRect);
+  });
+}
+
 async function expectSectionActionParity(
   page: import("@playwright/test").Page,
   section: string,
@@ -100,10 +111,8 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     ),
   );
 
-  expect(skeletonRows).toHaveLength(loadedRows.length);
-  skeletonRows.forEach((row, index) => expectMatchingRect(row, loadedRows[index]!));
-  expect(skeletonActions).toHaveLength(loadedActions.length);
-  skeletonActions.forEach((action, index) => expectMatchingRect(action, loadedActions[index]!));
+  expectMatchingRects(skeletonRows, loadedRows);
+  expectMatchingRects(skeletonActions, loadedActions);
 
   await navigation.getByRole("button", { name: "Collapse navigation" }).click();
   await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");
@@ -117,13 +126,13 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     ),
   );
 
-  expect(
-    collapsedRows[0]!.y - (collapsedTrigger.y + collapsedTrigger.height),
-  ).toBeGreaterThanOrEqual(4);
-  for (let index = 1; index < collapsedRows.length; index += 1) {
-    const previous = collapsedRows[index - 1]!;
-    expect(collapsedRows[index]!.y - (previous.y + previous.height)).toBe(4);
+  const [profile, experience, projects] = collapsedRows;
+  if (!profile || !experience || !projects) {
+    throw new Error("Expected three collapsed navigation rows");
   }
+  expect(profile.y - (collapsedTrigger.y + collapsedTrigger.height)).toBeGreaterThanOrEqual(4);
+  expect(experience.y - (profile.y + profile.height)).toBe(4);
+  expect(projects.y - (experience.y + experience.height)).toBe(4);
 });
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
