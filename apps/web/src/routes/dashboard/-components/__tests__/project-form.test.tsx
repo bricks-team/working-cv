@@ -21,15 +21,13 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("ProjectForm", () => {
-  it("keeps the tag picker candidate select labeled by the parent field without duplicate ids", () => {
+  it("uses one searchable tag control with the parent field identity", () => {
     const { container } = render(<ProjectForm onSave={vi.fn()} />);
 
-    const candidateSelect = screen.getByRole("combobox", { name: "tags" });
-    const customInput = screen.getByPlaceholderText("tagsPlaceholder");
+    const input = screen.getByRole("combobox", { name: "tags" });
 
-    expect(candidateSelect).toHaveAttribute("id", "tags");
-    expect(customInput).toHaveAttribute("id");
-    expect(customInput).not.toHaveAttribute("id", "tags");
+    expect(input).toHaveAttribute("id", "tags");
+    expect(input).toHaveAttribute("placeholder", "tagsPlaceholder");
     expectNoDuplicateIds(container);
   });
 
@@ -42,7 +40,7 @@ describe("ProjectForm", () => {
     await user.type(screen.getByRole("textbox", { name: "title" }), "Public roadmap");
     await user.click(screen.getByRole("combobox", { name: "tags" }));
     await user.click(await screen.findByRole("option", { name: "React" }));
-    await user.type(screen.getByRole("textbox", { name: "tags" }), "Stakeholder review{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "tags" }), "Stakeholder review{Enter}");
     await user.click(screen.getByRole("button", { name: "addProject" }));
 
     await waitFor(() =>

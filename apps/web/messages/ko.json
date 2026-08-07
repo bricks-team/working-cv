@@ -216,5 +216,8 @@
   "legal_privacy_policy_title": "개인정보 처리방침",
   "legal_privacy_policy_description": "working.cv 개인정보 처리방침",
   "legal_terms_title": "서비스 이용약관",
-  "legal_terms_description": "working.cv 서비스 이용약관"
+  "legal_terms_description": "working.cv 서비스 이용약관",
+  "tag_picker_open": "{label} 추천 항목 보기",
+  "tag_picker_create": "\"{value}\" 추가",
+  "tag_picker_empty": "직접 입력해 태그를 추가하세요."
 }

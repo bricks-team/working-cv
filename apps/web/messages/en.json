@@ -216,5 +216,8 @@
   "legal_privacy_policy_title": "Privacy Policy",
   "legal_privacy_policy_description": "Privacy Policy for working.cv",
   "legal_terms_title": "Terms of Service",
-  "legal_terms_description": "Terms of Service for working.cv"
+  "legal_terms_description": "Terms of Service for working.cv",
+  "tag_picker_open": "Show {label} suggestions",
+  "tag_picker_create": "Add \"{value}\"",
+  "tag_picker_empty": "Type to add a custom tag."
 }
