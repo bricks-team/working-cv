@@ -202,6 +202,55 @@ test("keeps the authenticated dashboard stable across responsive layouts", async
   expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
 });
 
+test("keeps the dark dashboard surface hierarchy on semantic neutral steps", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const colors = await page.evaluate(() => {
+    const panel = document.querySelector<HTMLElement>(
+      '[data-dashboard-layout-section="profile"] > section',
+    );
+    const footer = panel?.querySelector<HTMLElement>("[data-dialog-footer]");
+    if (!panel || !footer) throw new Error("Dashboard surface markers are missing");
+
+    const neutral1000Reference = document.createElement("span");
+    const neutral950Reference = document.createElement("span");
+    const neutral900Reference = document.createElement("span");
+    const strokeReference = document.createElement("span");
+    neutral1000Reference.style.color = "var(--color-neutral-1000)";
+    neutral950Reference.style.color = "var(--color-neutral-950)";
+    neutral900Reference.style.color = "var(--color-neutral-900)";
+    strokeReference.style.color = "var(--stroke-neutral)";
+    document.body.appendChild(neutral1000Reference);
+    document.body.appendChild(neutral950Reference);
+    document.body.appendChild(neutral900Reference);
+    document.body.appendChild(strokeReference);
+    const renderedColors = {
+      border: getComputedStyle(panel).borderTopColor,
+      canvas: getComputedStyle(document.body).backgroundColor,
+      card: getComputedStyle(panel).backgroundColor,
+      divider: getComputedStyle(footer).borderTopColor,
+      footer: getComputedStyle(footer).backgroundColor,
+      neutral1000: getComputedStyle(neutral1000Reference).color,
+      neutral900: getComputedStyle(neutral900Reference).color,
+      neutral950: getComputedStyle(neutral950Reference).color,
+      strokeNeutral: getComputedStyle(strokeReference).color,
+    };
+    neutral1000Reference.remove();
+    neutral950Reference.remove();
+    neutral900Reference.remove();
+    strokeReference.remove();
+    return renderedColors;
+  });
+
+  expect(colors.canvas).toBe(colors.neutral1000);
+  expect(colors.card).toBe(colors.neutral950);
+  expect(colors.footer).toBe(colors.neutral900);
+  expect(colors.border).toBe(colors.strokeNeutral);
+  expect(colors.divider).toBe(colors.strokeNeutral);
+});
+
 test("keeps the mobile navigation drawer interruptible and reduced-motion safe", async ({
   page,
 }) => {

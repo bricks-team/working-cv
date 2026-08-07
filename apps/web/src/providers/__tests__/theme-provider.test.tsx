@@ -22,7 +22,7 @@ describe("ThemeProvider", () => {
       configurable: true,
       value: { getItem: () => "dark" },
     });
-    document.documentElement.style.backgroundColor = "oklch(0.145 0 none)";
+    document.documentElement.style.backgroundColor = "oklch(0.1 0 none)";
 
     render(
       <ThemeProvider>

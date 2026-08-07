@@ -1,13 +1,13 @@
 [data-theme="dark"] {
-  --background-layer: var(--color-neutral-950);
-  --background-layer-elevated: var(--color-neutral-900);
-  --background-neutral: var(--color-neutral-800);
-  --background-neutral-hover: var(--color-neutral-700);
+  --background-layer: var(--color-neutral-1000);
+  --background-layer-elevated: var(--color-neutral-950);
+  --background-neutral: var(--color-neutral-900);
+  --background-neutral-hover: var(--color-neutral-800);
   --background-neutral-inverted: var(--color-neutral-100);
   --background-neutral-inverted-pressed: var(--color-neutral-200);
-  --background-neutral-weak: var(--color-neutral-800);
-  --background-neutral-weak-hover: var(--color-neutral-700);
-  --background-neutral-weak-pressed: var(--color-neutral-600);
+  --background-neutral-weak: var(--color-neutral-900);
+  --background-neutral-weak-hover: var(--color-neutral-800);
+  --background-neutral-weak-pressed: var(--color-neutral-700);
   --background-side-navigation: var(--color-neutral-950);
   --background-side-navigation-scrollbar: #ffffff17;
   --background-transparent-hover: #ffffff0d;
@@ -27,17 +27,17 @@
   --background-critical-subtle: color-mix(
     in oklch,
     var(--color-critical-500) 18%,
-    var(--color-neutral-950)
+    var(--color-neutral-1000)
   );
   --background-info-subtle: color-mix(
     in oklch,
     var(--color-info-500) 18%,
-    var(--color-neutral-950)
+    var(--color-neutral-1000)
   );
   --background-warning-subtle: color-mix(
     in oklch,
     var(--color-warning-500) 18%,
-    var(--color-neutral-950)
+    var(--color-neutral-1000)
   );
   --background-overlay: oklch(0 0 none / 0.6);
 
@@ -59,16 +59,16 @@
   --foreground-warning-contrast: var(--color-neutral-50);
   --foreground-on-critical: var(--color-neutral-950);
 
-  --stroke-neutral: color-mix(in oklch, var(--color-neutral-800) 65%, var(--color-neutral-700));
-  --stroke-neutral-weak: var(--color-neutral-800);
+  --stroke-neutral: color-mix(in oklch, var(--color-neutral-900) 65%, var(--color-neutral-800));
+  --stroke-neutral-weak: var(--color-neutral-900);
   --stroke-neutral-muted: color-mix(
     in oklch,
-    var(--color-neutral-800) 65%,
-    var(--color-neutral-700)
+    var(--color-neutral-900) 65%,
+    var(--color-neutral-800)
   );
   --stroke-neutral-contrast: var(--color-neutral-100);
-  --stroke-control: var(--color-neutral-700);
-  --stroke-strong: var(--color-neutral-600);
+  --stroke-control: var(--color-neutral-800);
+  --stroke-strong: var(--color-neutral-700);
   --stroke-focus: var(--color-brand-100);
   --stroke-brand: var(--color-brand-100);
   --stroke-critical: var(--color-critical-400);

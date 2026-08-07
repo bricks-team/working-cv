@@ -77,7 +77,10 @@ describe("design token contract", () => {
   });
 
   it("preserves the current primary source value", () => {
-    expect(read("scale.css")).toContain("--color-brand-500: oklch(0.2044 0 none)");
+    const scale = read("scale.css");
+
+    expect(scale).toContain("--color-brand-500: oklch(0.2044 0 none)");
+    expect(scale).toContain("--color-neutral-1000: oklch(0.1 0 none)");
   });
 
   it("defines the design-system side navigation widths", () => {
@@ -176,13 +179,13 @@ describe("design token contract", () => {
     const dark = read("dark.css").replace(/\s+/g, " ");
 
     expect(dark).toContain(
-      "--background-info-subtle: color-mix( in oklch, var(--color-info-500) 18%, var(--color-neutral-950) )",
+      "--background-info-subtle: color-mix( in oklch, var(--color-info-500) 18%, var(--color-neutral-1000) )",
     );
     expect(dark).toContain(
-      "--background-warning-subtle: color-mix( in oklch, var(--color-warning-500) 18%, var(--color-neutral-950) )",
+      "--background-warning-subtle: color-mix( in oklch, var(--color-warning-500) 18%, var(--color-neutral-1000) )",
     );
     expect(dark).toContain(
-      "--background-critical-subtle: color-mix( in oklch, var(--color-critical-500) 18%, var(--color-neutral-950) )",
+      "--background-critical-subtle: color-mix( in oklch, var(--color-critical-500) 18%, var(--color-neutral-1000) )",
     );
   });
 
@@ -190,19 +193,19 @@ describe("design token contract", () => {
     const dark = read("dark.css");
     const darkCompact = dark.replace(/\s+/g, "");
 
-    expect(dark).toContain("--background-layer: var(--color-neutral-950)");
-    expect(dark).toContain("--background-layer-elevated: var(--color-neutral-900)");
-    expect(dark).toContain("--background-neutral: var(--color-neutral-800)");
-    expect(dark).toContain("--background-neutral-weak: var(--color-neutral-800)");
+    expect(dark).toContain("--background-layer: var(--color-neutral-1000)");
+    expect(dark).toContain("--background-layer-elevated: var(--color-neutral-950)");
+    expect(dark).toContain("--background-neutral: var(--color-neutral-900)");
+    expect(dark).toContain("--background-neutral-weak: var(--color-neutral-900)");
     expect(dark).toContain("--background-side-navigation: var(--color-neutral-950)");
     expect(darkCompact).toContain(
-      "--stroke-neutral:color-mix(inoklch,var(--color-neutral-800)65%,var(--color-neutral-700))",
+      "--stroke-neutral:color-mix(inoklch,var(--color-neutral-900)65%,var(--color-neutral-800))",
     );
     expect(darkCompact).toContain(
-      "--stroke-neutral-muted:color-mix(inoklch,var(--color-neutral-800)65%,var(--color-neutral-700))",
+      "--stroke-neutral-muted:color-mix(inoklch,var(--color-neutral-900)65%,var(--color-neutral-800))",
     );
-    expect(dark).toContain("--stroke-neutral-weak: var(--color-neutral-800)");
-    expect(dark).toContain("--stroke-control: var(--color-neutral-700)");
-    expect(dark).toContain("--stroke-strong: var(--color-neutral-600)");
+    expect(dark).toContain("--stroke-neutral-weak: var(--color-neutral-900)");
+    expect(dark).toContain("--stroke-control: var(--color-neutral-800)");
+    expect(dark).toContain("--stroke-strong: var(--color-neutral-700)");
   });
 });
