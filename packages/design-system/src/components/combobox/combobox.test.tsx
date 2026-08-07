@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { Field } from "../field";
+import { Combobox } from "./combobox";
+
+describe("Combobox", () => {
+  it("inherits field identity and form state", () => {
+    const { container } = render(
+      <Field.Root controlId="skills" disabled form="profile-form" invalid name="skills" required>
+        <Field.Label>Skills</Field.Label>
+        <Combobox.Root items={["React"]} multiple value={["React"]}>
+          <Combobox.InputGroup>
+            <Combobox.Input />
+          </Combobox.InputGroup>
+        </Combobox.Root>
+      </Field.Root>,
+    );
+
+    const input = screen.getByRole("combobox", { name: "Skills" });
+    expect(input).toHaveAttribute("id", "skills");
+    expect(input).toBeDisabled();
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute("form", "profile-form");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(container.querySelector('input[name="skills"]')).toBeInTheDocument();
+  });
+});

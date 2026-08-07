@@ -259,6 +259,31 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
     .click();
   await page.getByLabel("Description").fill("Verifies isolated migrations.");
+  const tagsInput = projectDialog.getByRole("combobox", { name: "Tags" });
+  await tagsInput.click();
+  const tagListbox = page.getByRole("listbox");
+  await expect(tagListbox).toBeVisible();
+  const tagPopup = tagListbox.locator("xpath=parent::*");
+  await expect(tagPopup).not.toHaveAttribute("data-starting-style");
+  await expect
+    .poll(async () => {
+      const tagPickerGeometry = await Promise.all([
+        tagsInput
+          .locator("xpath=ancestor::*[@role='group']")
+          .evaluate((field) => field.getBoundingClientRect().width),
+        tagPopup.evaluate((popup) => popup.getBoundingClientRect().width),
+      ]);
+      return Math.abs(tagPickerGeometry[0] - tagPickerGeometry[1]);
+    })
+    .toBeLessThanOrEqual(1);
+  await page.getByRole("option", { name: "React" }).click();
+  await expect(projectDialog.getByRole("button", { name: "Remove React" })).toBeVisible();
+  await tagsInput.fill("Workflow tooling");
+  await expect(page.getByRole("option", { name: 'Add "Workflow tooling"' })).toBeVisible();
+  await tagsInput.press("Enter");
+  await expect(
+    projectDialog.getByRole("button", { name: "Remove Workflow tooling" }),
+  ).toBeVisible();
   const projectExitCount = await readDialogTransitionCount(page, "exit");
   await page.getByRole("button", { name: "Add project" }).click();
   await expect(projectDialog).toHaveAttribute("data-ending-style");
@@ -303,6 +328,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
   if (!publicHref) throw new Error("Published profile link is missing");
   await page.goto(publicHref);
   await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
+  await expect(page.getByText("React", { exact: true })).toBeVisible();
+  await expect(page.getByText("Workflow tooling", { exact: true })).toBeVisible();
 });
 
 test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {

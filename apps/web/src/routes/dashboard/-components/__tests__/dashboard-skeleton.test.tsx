@@ -62,17 +62,17 @@ describe("DashboardPanelSkeleton layout structure", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={0} />);
     const controls = [...container.querySelectorAll("[data-dashboard-control-skeleton]")];
 
-    expect(controls).toHaveLength(7);
+    expect(controls).toHaveLength(6);
     for (const control of controls) {
       expect(control).toHaveClass("border", "border-stroke-control", "bg-background-layer");
       expect(control).not.toHaveAttribute("data-skeleton-radius");
       expect(control.querySelector('[data-skeleton-radius="8"].h-5')).toBeTruthy();
     }
     expect(controls.filter((control) => control.classList.contains("px-dimension-3"))).toHaveLength(
-      6,
+      5,
     );
     expect(controls.find((control) => control.classList.contains("pl-dimension-3"))).toHaveClass(
-      "pr-dimension-8",
+      "pr-dimension-9",
     );
   });
 

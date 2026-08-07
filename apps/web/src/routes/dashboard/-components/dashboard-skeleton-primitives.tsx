@@ -124,23 +124,12 @@ export function TagPickerFieldSkeleton({
   return (
     <Field.Root>
       <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
-      <div className="flex flex-col gap-dimension-2">
-        <div className="flex flex-wrap gap-between-chips" />
-        <div className="flex flex-wrap items-center gap-dimension-2">
-          <ControlSkeleton
-            className="min-w-40"
-            lineClassName="w-3/5"
-            paddingClassName="pl-dimension-3 pr-dimension-8"
-            sizingLabel={placeholder}
-          />
-          <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-2/5 max-w-48" />
-          <Skeleton
-            className="aspect-square h-control-height-small w-control-height-small shrink-0"
-            data-dashboard-button-skeleton=""
-            radius="8"
-          />
-        </div>
-      </div>
+      <ControlSkeleton
+        className="w-full"
+        lineClassName="w-1/3 max-w-56"
+        paddingClassName="pr-dimension-9 pl-dimension-3"
+        sizingLabel={placeholder}
+      />
     </Field.Root>
   );
 }
