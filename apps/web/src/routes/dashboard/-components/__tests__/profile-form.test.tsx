@@ -68,11 +68,11 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   await user.click(addLink);
   const linkDialog = screen.getByRole("dialog", { name: "addLinkTitle" });
   expect(linkDialog).toBeInTheDocument();
-  expect(linkDialog.querySelector("[data-dialog-body]")).toHaveClass("p-5");
+  expect(linkDialog.querySelector("[data-dialog-body]")).toHaveClass("p-dimension-5");
   expect(linkDialog.querySelector("[data-dialog-footer]")).toHaveClass(
     "bg-surface-subtle",
-    "px-5",
-    "py-4",
+    "px-dimension-5",
+    "py-dimension-4",
   );
   await user.type(screen.getByRole("textbox", { name: "linkLabel" }), "Discarded");
   await user.click(screen.getByRole("button", { name: "cancel" }));

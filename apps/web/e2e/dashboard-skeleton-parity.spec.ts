@@ -218,6 +218,12 @@ test("keeps section transition skeletons aligned with loaded list panels", async
   await desktopSections(page).getByRole("button", { name: "Projects", exact: true }).click();
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
 
+  await page.getByRole("button", { name: "Add project", exact: true }).click();
+  const projectDialog = page.getByRole("dialog", { name: "Add project" });
+  await projectDialog.getByLabel("Title").fill("Skeleton parity project");
+  await projectDialog.getByRole("button", { name: "Add project", exact: true }).click();
+  await expect(page.getByText("Skeleton parity project", { exact: true })).toBeVisible();
+
   const loadedHeight = await readPanelHeight(
     page,
     '[data-dashboard-layout-panel][data-dashboard-layout-section="projects"]',
@@ -231,6 +237,11 @@ test("keeps section transition skeletons aligned with loaded list panels", async
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
   await expect(skeletonPanel.locator("[data-dashboard-list-item-skeleton]")).toHaveCount(1);
+  const projectTextBoneWidths = await skeletonPanel
+    .locator("[data-dashboard-list-item-skeleton] [data-skeleton-radius='8'].w-full")
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+  expect(projectTextBoneWidths).toHaveLength(2);
+  expect(projectTextBoneWidths.every((width) => width > 0)).toBe(true);
   const skeletonHeight = await readPanelHeight(page, "[data-dashboard-skeleton-panel]");
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
   const settledHeight = await readPanelHeight(
