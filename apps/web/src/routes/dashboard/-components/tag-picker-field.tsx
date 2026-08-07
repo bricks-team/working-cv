@@ -79,10 +79,11 @@ export function TagPickerField({
     >
       <Combobox.InputGroup
         className={cn(
-          "flex min-h-control-height-medium w-full cursor-text items-center rounded-control border border-stroke-control bg-background-layer py-dimension-1 pr-dimension-1 pl-dimension-2 outline-none transition-[border-color,background-color,box-shadow] duration-fast ease-easing-standard motion-reduce:transition-none",
+          "flex min-h-control-height-medium w-full cursor-text items-center rounded-control border border-stroke-control bg-background-layer py-dimension-0-5 pr-dimension-1 pl-dimension-2 outline-none transition-[border-color,background-color,box-shadow] duration-fast ease-easing-standard motion-reduce:transition-none",
           "hover:border-stroke-strong focus-within:border-stroke-focus focus-within:ring-1 focus-within:ring-focus-ring-color",
           "data-[disabled]:cursor-not-allowed data-[disabled]:bg-background-disabled data-[invalid]:border-stroke-critical data-[invalid]:focus-within:border-stroke-critical data-[invalid]:focus-within:ring-stroke-critical",
         )}
+        data-dashboard-tag-picker-control=""
       >
         <Combobox.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-dimension-1">
           <Combobox.Value>
