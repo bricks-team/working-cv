@@ -203,13 +203,19 @@ export function ListItemRowSkeleton({
   return (
     <HStack
       align="center"
-      className="border-border border-b px-dimension-4 py-dimension-3 last:border-b-0"
+      className="min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2"
       data-dashboard-list-item-skeleton=""
-      gap="x3"
+      gap="x2"
     >
-      <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
-        <Skeleton className={`${labelLineClassName} w-full ${primaryClassName}`} radius="8" />
-        <Skeleton className={`${labelLineClassName} w-full ${secondaryClassName}`} radius="8" />
+      <div className="flex size-control-height-small shrink-0 items-center justify-center">
+        <Skeleton className="h-dimension-1 w-dimension-4" radius="8" />
+      </div>
+      <div className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="flex min-w-0 flex-col gap-dimension-1 px-dimension-2 py-dimension-1">
+          <Skeleton className={`${tightBodyLineClassName} w-full ${primaryClassName}`} radius="8" />
+          <Skeleton className={`h-4 w-full ${secondaryClassName}`} radius="8" />
+        </div>
+        <Skeleton className="h-4 w-28 max-w-full" radius="8" />
       </div>
       <HStack className="shrink-0" gap="x1">
         <Skeleton

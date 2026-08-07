@@ -19,7 +19,7 @@ The collected personal information is used for the following purposes:
 
 - **Account management**: User identification, login authentication, account management
 - **Service provision**: Resume creation, editing, and publication features
-- **Publication**: A separate readable public CV snapshot is stored when the user explicitly publishes a CV. Private edits do not update that snapshot until the user publishes again.
+- **Publication**: A separate readable public CV snapshot is stored when the user explicitly publishes a CV. While publication remains enabled, saved CV edits update that snapshot.
 - **Service improvement**: Usage statistics analysis and service quality enhancement
 
 ## 3. Retention and Use Period of Personal Information

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addPositionToDocument,
+  addProjectToDocument,
   createEmptyCvDocument,
   deletePositionFromDocument,
   reorderCvDocument,
@@ -42,5 +43,49 @@ describe("CV document state", () => {
     });
 
     expect(JSON.parse(serializePublicCv(document))).toEqual(document);
+  });
+
+  it("inserts new experience and projects into their latest date position", () => {
+    const document = {
+      ...createEmptyCvDocument(),
+      positionOrder: ["current", "older"],
+      positions: [
+        { company: "Current", endDate: null, id: "current", role: "Lead", startDate: "2023-01" },
+        {
+          company: "Older",
+          endDate: "2022-12",
+          id: "older",
+          role: "Engineer",
+          startDate: "2020-01",
+        },
+      ],
+      projectOrder: ["recent", "legacy"],
+      projects: [
+        {
+          endDate: "2024-12",
+          id: "recent",
+          startDate: "2024-01",
+          title: "Recent",
+        },
+        { id: "legacy", period: "2021 – 2022", title: "Legacy" },
+      ],
+    };
+
+    const withPosition = addPositionToDocument(document, {
+      company: "Middle",
+      endDate: "2024-03",
+      id: "middle",
+      role: "Builder",
+      startDate: "2023-06",
+    });
+    const withProject = addProjectToDocument(withPosition, {
+      endDate: "2023-12",
+      id: "middle-project",
+      startDate: "2023-01",
+      title: "Middle project",
+    });
+
+    expect(withProject.positionOrder).toEqual(["current", "middle", "older"]);
+    expect(withProject.projectOrder).toEqual(["recent", "middle-project", "legacy"]);
   });
 });

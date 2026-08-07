@@ -2,6 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import {
   Box,
   Button,
+  Checkbox,
   Dialog,
   Field,
   Grid,
@@ -14,6 +15,7 @@ import type { ProjectData } from "~/lib/types";
 import { projectTagCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
+import { MonthRangeFields } from "./month-range-fields";
 
 interface ProjectFormProps {
   readonly inDialog?: boolean;
@@ -33,8 +35,11 @@ export function ProjectForm({
   const form = useForm({
     defaultValues: {
       description: initial?.description ?? "",
+      endDate: initial?.endDate ?? "",
       kind: initial?.kind ?? "",
+      ongoing: Boolean(initial?.startDate && !initial.endDate),
       period: initial?.period ?? "",
+      startDate: initial?.startDate ?? "",
       tags: initial?.tags ?? [],
       title: initial?.title ?? "",
       url: initial?.url ?? "",
@@ -42,8 +47,10 @@ export function ProjectForm({
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         description: value.description || null,
+        endDate: value.ongoing ? null : value.endDate || null,
         kind: value.kind || null,
         period: value.period || null,
+        startDate: value.startDate || null,
         tags: value.tags,
         title: value.title,
         url: value.url || null,
@@ -87,20 +94,6 @@ export function ProjectForm({
                 </Field.Root>
               )}
             </form.Field>
-            <form.Field name="period">
-              {(field) => (
-                <Field.Root controlId="period">
-                  <Field.Label>{m.project_form_period()}</Field.Label>
-                  <TextField
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={m.project_form_period_placeholder()}
-                    stretch
-                    type="text"
-                    value={field.state.value}
-                  />
-                </Field.Root>
-              )}
-            </form.Field>
             <form.Field name="kind">
               {(field) => (
                 <Field.Root controlId="kind">
@@ -130,6 +123,40 @@ export function ProjectForm({
               )}
             </form.Field>
           </Grid>
+          <form.Subscribe
+            selector={(state) => ({
+              endDate: state.values.endDate,
+              ongoing: state.values.ongoing,
+              startDate: state.values.startDate,
+            })}
+          >
+            {(values) => (
+              <MonthRangeFields
+                endDate={values.endDate}
+                endDateDisabled={values.ongoing}
+                endDateLabel={m.project_form_end_date()}
+                endDatePlaceholder={m.project_form_end_date_placeholder()}
+                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
+                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
+                startDate={values.startDate}
+                startDateLabel={m.project_form_start_date()}
+                startDatePlaceholder={m.project_form_start_date_placeholder()}
+              />
+            )}
+          </form.Subscribe>
+          <form.Field name="ongoing">
+            {(field) => (
+              <Checkbox
+                checked={field.state.value}
+                id="project-ongoing"
+                label={m.project_form_ongoing()}
+                onCheckedChange={(checked) => {
+                  field.handleChange(checked);
+                  if (checked) form.setFieldValue("endDate", "");
+                }}
+              />
+            )}
+          </form.Field>
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="description">

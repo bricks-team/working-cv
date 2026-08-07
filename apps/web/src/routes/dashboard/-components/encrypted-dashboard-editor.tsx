@@ -190,6 +190,7 @@ function UnlockedDashboardEditor({
     document,
     documentKey,
     ownerId,
+    published: isPublished,
     setDocument,
   });
 

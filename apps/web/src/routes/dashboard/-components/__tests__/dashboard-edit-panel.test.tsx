@@ -79,4 +79,68 @@ describe("DashboardEditPanel", () => {
     expect(screen.getByRole("heading", { name: "profileSettings" })).toHaveClass("sr-only");
     expect(screen.getByText("Profile settings form")).toBeInTheDocument();
   });
+
+  it("shows date and supporting metadata for experience and projects", () => {
+    const actions = {
+      addPosition: vi.fn(),
+      addProject: vi.fn(),
+      deletePosition: vi.fn(),
+      deleteProject: vi.fn(),
+      reorderPositions: vi.fn(),
+      reorderProjects: vi.fn(),
+      saveProfile: vi.fn(),
+      updatePosition: vi.fn(),
+      updateProject: vi.fn(),
+    };
+    const { rerender } = render(
+      <DashboardEditPanel
+        actions={actions}
+        activeSection="positions"
+        onPublicationChange={vi.fn()}
+        onUsernameChange={vi.fn()}
+        positions={[
+          {
+            company: "Analytical Engines",
+            endDate: null,
+            id: "position-1",
+            location: "London",
+            role: "Engineer",
+            startDate: "2024-01",
+          },
+        ]}
+        profile={null}
+        published={false}
+        projects={[]}
+        username="alex"
+      />,
+    );
+
+    expect(screen.getByText("Analytical Engines · London")).toBeVisible();
+    expect(screen.getByText("2024-01 – cvPresent")).toBeVisible();
+
+    rerender(
+      <DashboardEditPanel
+        actions={actions}
+        activeSection="projects"
+        onPublicationChange={vi.fn()}
+        onUsernameChange={vi.fn()}
+        positions={[]}
+        profile={null}
+        published={false}
+        projects={[
+          {
+            endDate: "2025-06",
+            id: "project-1",
+            kind: "Open source",
+            startDate: "2025-01",
+            title: "Compiler",
+          },
+        ]}
+        username="alex"
+      />,
+    );
+
+    expect(screen.getByText("Open source")).toBeVisible();
+    expect(screen.getByText("2025-01 – 2025-06")).toBeVisible();
+  });
 });
