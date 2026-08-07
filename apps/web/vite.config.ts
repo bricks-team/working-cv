@@ -11,7 +11,7 @@ function themeBootstrapPlugin(): Plugin {
     transformIndexHtml(html) {
       const bootstrap = [
         `<script>${getThemeBootstrapScript()}</script>`,
-        '<style>html{background-color:#fff;color-scheme:light}html[data-theme="dark"]{background-color:oklch(0.145 0 none);color-scheme:dark}</style>',
+        '<style>html{background-color:#fff;color-scheme:light}html[data-theme="dark"]{background-color:oklch(0.1 0 none);color-scheme:dark}</style>',
       ].join("");
       return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${bootstrap}`);
     },
