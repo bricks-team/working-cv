@@ -81,7 +81,11 @@ describe("DashboardPanelSkeleton layout structure", () => {
     );
 
     expect(container.querySelector(".border-dashed")).toBeNull();
-    expect(container.querySelector(".rounded-container")).toBeNull();
+    const card = container.querySelector<HTMLElement>("[data-dashboard-list-card]");
+    const addAction = container.querySelector<HTMLElement>("[data-dashboard-button-skeleton]");
+    expect(card).toBeTruthy();
+    expect(addAction).toBeTruthy();
+    expect(card).not.toContainElement(addAction);
     expect(container.querySelector(".h-control-height-small")).toBeTruthy();
   });
 

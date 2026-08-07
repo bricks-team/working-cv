@@ -61,7 +61,10 @@ export function DashboardEditPanel({
     <div {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
       {match(activeSection)
         .with("profile", () => (
-          <section aria-label={m.dashboard_edit_profile()}>
+          <section
+            aria-label={m.dashboard_edit_profile()}
+            className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+          >
             <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
             <PanelBody>
               <ProfileForm initial={profile} onSave={actions.saveProfile} />
@@ -69,7 +72,10 @@ export function DashboardEditPanel({
           </section>
         ))
         .with("settings", () => (
-          <section aria-label={m.dashboard_profile_settings()}>
+          <section
+            aria-label={m.dashboard_profile_settings()}
+            className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+          >
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm

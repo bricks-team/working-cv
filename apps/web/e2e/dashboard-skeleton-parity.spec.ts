@@ -67,6 +67,7 @@ async function expectSectionActionParity(
   section: string,
   action: string,
   loadedSection?: string,
+  listSection?: "positions" | "projects",
 ) {
   await desktopSections(page).getByRole("button", { name: section, exact: true }).click();
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
@@ -77,10 +78,23 @@ async function expectSectionActionParity(
   const skeletonControls = await readRects(
     skeletonPanel.locator("[data-dashboard-control-skeleton]"),
   );
+  const skeletonCard = listSection
+    ? await readRect(skeletonPanel.locator("[data-dashboard-list-card]"))
+    : null;
   const loadedAction = page.getByRole("button", { name: action, exact: true });
   await expect(loadedAction).toBeVisible();
 
   expectMatchingRect(skeletonAction, await readRect(loadedAction));
+  if (listSection && skeletonCard) {
+    const loadedCard = await readRect(
+      page.locator(`[data-dashboard-layout-section="${listSection}"] [data-dashboard-list-card]`),
+    );
+    const loadedActionRect = await readRect(loadedAction);
+
+    expect(skeletonAction.y + skeletonAction.height).toBeLessThan(skeletonCard.y);
+    expect(loadedActionRect.y + loadedActionRect.height).toBeLessThan(loadedCard.y);
+    expectMatchingRect(skeletonCard, loadedCard);
+  }
   if (loadedSection) {
     const loadedControls = await readRects(
       page.locator(
@@ -230,7 +244,7 @@ test("matches action skeleton geometry across dashboard sections", async ({ page
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  await expectSectionActionParity(page, "Experience", "Add experience");
-  await expectSectionActionParity(page, "Projects", "Add project");
+  await expectSectionActionParity(page, "Experience", "Add experience", undefined, "positions");
+  await expectSectionActionParity(page, "Projects", "Add project", undefined, "projects");
   await expectSectionActionParity(page, "Profile settings", "Save username", "settings");
 });

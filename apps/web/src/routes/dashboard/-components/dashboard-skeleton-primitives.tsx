@@ -218,13 +218,10 @@ export function ListItemRowSkeleton({
   );
 }
 
-export function EmptyListSkeleton({ actionLabel }: { readonly actionLabel: string }) {
+export function EmptyListSkeleton() {
   return (
     <div className="flex flex-col items-start py-dimension-4">
       <Skeleton className={`block ${labelLineClassName} w-48 max-w-full`} radius="8" />
-      <div className="mt-3">
-        <ButtonSkeleton label={actionLabel} prefix size="small" />
-      </div>
     </div>
   );
 }
