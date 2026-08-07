@@ -44,10 +44,12 @@ export interface SnackbarProps extends Omit<ComponentProps<"div">, "children"> {
   closeLabel: string;
   message: string;
   onClose: () => void;
+  open?: boolean;
   variant?: SnackbarVariant;
 }
 
 const SnackbarContext = createContext<SnackbarContextValue | null>(null);
+const SNACKBAR_EXIT_DURATION_MS = 150;
 
 export function useSnackbar() {
   const context = useContext(SnackbarContext);
@@ -62,6 +64,7 @@ export function Snackbar({
   closeLabel,
   message,
   onClose,
+  open = true,
   variant = "positive",
   ...props
 }: SnackbarProps) {
@@ -71,22 +74,25 @@ export function Snackbar({
     setMounted(true);
   }, []);
 
+  const state = mounted && open ? "open" : "closed";
+
   return (
     <div
       {...props}
-      aria-live={variant === "critical" ? "assertive" : "polite"}
+      aria-hidden={open ? undefined : true}
+      aria-live={open ? (variant === "critical" ? "assertive" : "polite") : undefined}
       data-mounted={mounted}
-      data-state="open"
+      data-state={state}
       className={cn(
-        "pointer-events-auto flex w-full max-w-[22.25rem] items-center gap-dimension-2 rounded-control bg-background-neutral-inverted px-dimension-3 py-dimension-2 text-body-small text-foreground-neutral-inverted shadow-elevation-overlay outline-none opacity-100 translate-y-0 scale-100 transition-[opacity,transform] duration-fast ease-easing-standard data-[mounted=false]:translate-y-[-0.5rem] data-[mounted=false]:scale-[0.98] data-[mounted=false]:opacity-0 motion-reduce:transition-none",
+        "pointer-events-auto relative flex w-full max-w-[22.25rem] -translate-y-dimension-2 items-center gap-dimension-2 rounded-control bg-background-neutral-inverted py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small text-foreground-neutral-inverted leading-5 opacity-0 shadow-elevation-overlay outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[state=open]:translate-y-0 data-[state=open]:opacity-100 data-[state=closed]:duration-150 motion-reduce:transition-none",
         className,
       )}
-      role={variant === "critical" ? "alert" : "status"}
+      role={open ? (variant === "critical" ? "alert" : "status") : undefined}
     >
       {variant === "positive" ? (
         <span
           aria-hidden="true"
-          className="inline-flex size-component-icon-medium shrink-0 items-center justify-center [&>svg]:size-full"
+          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full"
         >
           <CheckIcon />
         </span>
@@ -94,7 +100,7 @@ export function Snackbar({
       <span className="min-w-0 flex-1">{message}</span>
       <button
         aria-label={closeLabel}
-        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-2.5 text-current outline-none transition-colors hover:bg-background-neutral-inverted-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-4"
+        className="relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent text-current outline-none transition-colors before:absolute before:-inset-2 before:content-[''] [@media(hover:hover)]:hover:bg-background-neutral-inverted-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-component-icon-small"
         onClick={onClose}
         type="button"
       >
@@ -110,8 +116,11 @@ export function SnackbarProvider({
   timeout: defaultTimeout = 4000,
 }: SnackbarProviderProps) {
   const [current, setCurrent] = useState<SnackbarMessage | null>(null);
+  const [open, setOpen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const currentRef = useRef<SnackbarMessage | null>(null);
   const nextId = useRef(0);
+  const removalTimeout = useRef<number | null>(null);
   const timer = useRef({
     id: "",
     remaining: 0,
@@ -119,20 +128,39 @@ export function SnackbarProvider({
   });
 
   const close = useCallback((id?: string) => {
-    setCurrent((previous) => (id == null || previous?.id === id ? null : previous));
+    const active = currentRef.current;
+    if (!active || (id != null && active.id !== id)) return;
+
+    setOpen(false);
+    if (removalTimeout.current !== null) window.clearTimeout(removalTimeout.current);
+    removalTimeout.current = window.setTimeout(() => {
+      setCurrent((previous) => {
+        if (previous?.id !== active.id) return previous;
+        currentRef.current = null;
+        return null;
+      });
+      removalTimeout.current = null;
+    }, SNACKBAR_EXIT_DURATION_MS);
   }, []);
 
   const create = useCallback(
     ({ message, timeout = defaultTimeout, variant = "positive" }: CreateSnackbarOptions) => {
       const id = "snackbar-" + nextId.current++;
-      setCurrent({ id, message, timeout, variant });
+      const next = { id, message, timeout, variant };
+      if (removalTimeout.current !== null) {
+        window.clearTimeout(removalTimeout.current);
+        removalTimeout.current = null;
+      }
+      currentRef.current = next;
+      setCurrent(next);
+      setOpen(true);
       return id;
     },
     [defaultTimeout],
   );
 
   useEffect(() => {
-    if (!current || paused) {
+    if (!current || !open || paused) {
       return;
     }
     if (timer.current.id !== current.id) {
@@ -152,7 +180,13 @@ export function SnackbarProvider({
         timer.current.startedAt = 0;
       }
     };
-  }, [close, current, paused]);
+  }, [close, current, open, paused]);
+  useEffect(
+    () => () => {
+      if (removalTimeout.current !== null) window.clearTimeout(removalTimeout.current);
+    },
+    [],
+  );
   const contextValue = useMemo(() => ({ close, create }), [close, create]);
 
   return (
@@ -160,7 +194,7 @@ export function SnackbarProvider({
       {children}
       <div
         data-testid="snackbar-region"
-        className="pointer-events-none fixed inset-x-0 top-0 z-toast flex justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-toast flex justify-center px-dimension-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
         }}
@@ -174,6 +208,7 @@ export function SnackbarProvider({
             closeLabel={closeLabel}
             message={current.message}
             onClose={() => close(current.id)}
+            open={open}
             variant={current.variant}
           />
         ) : null}
