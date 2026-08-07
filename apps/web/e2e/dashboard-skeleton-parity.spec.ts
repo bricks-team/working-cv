@@ -230,6 +230,7 @@ test("keeps section transition skeletons aligned with loaded list panels", async
 
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
+  await expect(skeletonPanel.locator("[data-dashboard-list-item-skeleton]")).toHaveCount(1);
   const skeletonHeight = await readPanelHeight(page, "[data-dashboard-skeleton-panel]");
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
   const settledHeight = await readPanelHeight(
