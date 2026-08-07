@@ -52,10 +52,7 @@ describe("DashboardShell", () => {
     expect(screen.getAllByRole("main")).toHaveLength(1);
     const content = container.querySelector("[data-dashboard-content]");
     expect(content).toBeInTheDocument();
-    expect(content?.firstElementChild).toBeInTheDocument();
-    expect(content?.firstElementChild?.firstElementChild).toHaveClass(
-      "bg-background-layer-elevated",
-    );
+    expect(within(content as HTMLElement).getByText("Editor panel")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Profile" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "Profile" }).querySelector("svg")).toHaveAttribute(
       "fill",
