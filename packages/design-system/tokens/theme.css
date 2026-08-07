@@ -7,6 +7,7 @@
   --spacing-dimension-3: var(--dimension-3);
   --spacing-dimension-3-5: var(--dimension-3-5);
   --spacing-dimension-4: var(--dimension-4);
+  --spacing-dimension-4-5: var(--dimension-4-5);
   --spacing-dimension-5: var(--dimension-5);
   --spacing-dimension-6: var(--dimension-6);
   --spacing-dimension-7: var(--dimension-7);
@@ -15,6 +16,9 @@
   --spacing-dimension-10: var(--dimension-10);
   --spacing-dimension-11: var(--dimension-11);
   --spacing-dimension-12: var(--dimension-12);
+  --spacing-dimension-13: var(--dimension-13);
+  --spacing-dimension-14: var(--dimension-14);
+  --spacing-dimension-16: var(--dimension-16);
   --spacing-control-height-xsmall: var(--control-height-xsmall);
   --spacing-control-height-small: var(--control-height-small);
   --spacing-control-height-medium: var(--control-height-medium);

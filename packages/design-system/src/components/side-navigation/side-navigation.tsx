@@ -220,7 +220,7 @@ Content.displayName = "SideNavigation.Content";
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
   <div
     className={cn(
-      "shrink-0 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+      "flex shrink-0 flex-col gap-dimension-1 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
       className,
     )}
     ref={ref}
@@ -230,7 +230,7 @@ const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
 Footer.displayName = "SideNavigation.Footer";
 
 const Group = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div className={cn("flex flex-col", className)} ref={ref} {...props} />
+  <div className={cn("flex flex-col gap-dimension-1", className)} ref={ref} {...props} />
 ));
 Group.displayName = "SideNavigation.Group";
 
@@ -238,7 +238,7 @@ const GroupLabel = forwardRef<HTMLDivElement, ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
     <div
       className={cn(
-        "pointer-events-none truncate p-1.5 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
+        "pointer-events-none flex h-dimension-8 shrink-0 items-center truncate px-1.5 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
         className,
       )}
       ref={ref}
@@ -296,6 +296,7 @@ const Item = forwardRef<HTMLElement, SideNavigationItemProps>(
       "aria-current": current ? ("page" as const) : undefined,
       "data-current": current ? "" : undefined,
       "data-disabled": disabled ? "" : undefined,
+      "data-side-navigation-item": "",
       className: cn(itemClassName, className, render?.props.className),
       onClick: handleClick,
     };

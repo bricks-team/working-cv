@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX } from "../src/routes/dashboard/-components/dashboard-layout-measurement";
 
+interface ElementRect {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
 async function unlockDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();
   await expect(profileButton).toBeVisible({ timeout: 20_000 });
@@ -16,6 +23,108 @@ async function readPanelHeight(page: import("@playwright/test").Page, selector: 
 function desktopSections(page: import("@playwright/test").Page) {
   return page.locator('nav[aria-label="CV sections"]').first();
 }
+
+async function readRect(locator: import("@playwright/test").Locator): Promise<ElementRect> {
+  return locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
+  });
+}
+
+async function readRects(locator: import("@playwright/test").Locator): Promise<ElementRect[]> {
+  return locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
+    }),
+  );
+}
+
+function expectMatchingRect(actual: ElementRect, expected: ElementRect) {
+  for (const key of ["height", "width", "x", "y"] as const) {
+    expect(
+      Math.abs(actual[key] - expected[key]),
+      `${key}: skeleton=${actual[key]}px loaded=${expected[key]}px`,
+    ).toBeLessThanOrEqual(0.5);
+  }
+}
+
+async function expectSectionActionParity(
+  page: import("@playwright/test").Page,
+  section: string,
+  action: string,
+) {
+  await desktopSections(page).getByRole("button", { name: section, exact: true }).click();
+  const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
+  await expect(skeletonPanel).toBeVisible();
+  const skeletonAction = await readRect(
+    skeletonPanel.locator("[data-dashboard-button-skeleton]").filter({ hasText: action }),
+  );
+  const loadedAction = page.getByRole("button", { name: action, exact: true });
+  await expect(loadedAction).toBeVisible();
+
+  expectMatchingRect(skeletonAction, await readRect(loadedAction));
+}
+
+test("keeps sidebar rows and profile action skeletons aligned with loaded controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("**/api/graphql", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+
+  await page.goto("/dashboard");
+  const skeletonNavigation = desktopSections(page);
+  await expect(skeletonNavigation).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const skeletonRows = (
+    await readRects(skeletonNavigation.locator("[data-dashboard-skeleton-navigation-item]"))
+  ).slice(0, 3);
+  const skeletonActions = await readRects(
+    page.locator("[data-dashboard-skeleton-panel] [data-dashboard-button-skeleton]"),
+  );
+
+  await unlockDashboard(page);
+  await page.unrouteAll({ behavior: "wait" });
+  const navigation = desktopSections(page);
+  const loadedRows = await Promise.all(
+    ["Profile", "Experience", "Projects"].map((name) =>
+      readRect(navigation.getByRole("button", { name, exact: true })),
+    ),
+  );
+  const loadedActions = await Promise.all(
+    ["Add Skills", "Add link", "Save profile"].map((name) =>
+      readRect(page.getByRole("button", { name, exact: true })),
+    ),
+  );
+
+  expect(skeletonRows).toHaveLength(loadedRows.length);
+  skeletonRows.forEach((row, index) => expectMatchingRect(row, loadedRows[index]!));
+  expect(skeletonActions).toHaveLength(loadedActions.length);
+  skeletonActions.forEach((action, index) => expectMatchingRect(action, loadedActions[index]!));
+
+  await navigation.getByRole("button", { name: "Collapse navigation" }).click();
+  await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");
+  await page.waitForTimeout(250);
+  const collapsedTrigger = await readRect(
+    navigation.getByRole("button", { name: "Expand navigation" }),
+  );
+  const collapsedRows = await Promise.all(
+    ["Profile", "Experience", "Projects"].map((name) =>
+      readRect(navigation.getByRole("button", { name, exact: true })),
+    ),
+  );
+
+  expect(
+    collapsedRows[0]!.y - (collapsedTrigger.y + collapsedTrigger.height),
+  ).toBeGreaterThanOrEqual(4);
+  for (let index = 1; index < collapsedRows.length; index += 1) {
+    const previous = collapsedRows[index - 1]!;
+    expect(collapsedRows[index]!.y - (previous.y + previous.height)).toBe(4);
+  }
+});
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -82,4 +191,14 @@ test("keeps section transition skeletons aligned with loaded list panels", async
     Math.abs(loadedHeight - settledHeight),
     `loaded=${loadedHeight}px settled=${settledHeight}px`,
   ).toBeLessThanOrEqual(DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX);
+});
+
+test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  await expectSectionActionParity(page, "Experience", "Add experience");
+  await expectSectionActionParity(page, "Projects", "Add project");
+  await expectSectionActionParity(page, "Profile settings", "Save username");
 });
