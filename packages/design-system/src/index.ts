@@ -5,6 +5,7 @@ export * from "./components/button";
 export * from "./components/callout";
 export * from "./components/chip";
 export * from "./components/checkbox";
+export * from "./components/combobox";
 export * from "./components/dialog";
 export * from "./components/date-picker";
 export * from "./components/empty-state";

@@ -20,7 +20,7 @@ vi.mock("~/paraglide/messages", () => ({
   ),
 }));
 
-it("keeps the skill picker candidate select labeled by the parent field without duplicate ids", () => {
+it("uses one searchable skill control with the parent field identity", () => {
   const { container } = render(
     <ProfileForm
       initial={{
@@ -30,12 +30,10 @@ it("keeps the skill picker candidate select labeled by the parent field without 
     />,
   );
 
-  const candidateSelect = screen.getByRole("combobox", { name: "skills" });
-  const customInput = screen.getByPlaceholderText("skillsPlaceholder");
+  const input = screen.getByRole("combobox", { name: "skills" });
 
-  expect(candidateSelect).toHaveAttribute("id", "skills");
-  expect(customInput).toHaveAttribute("id");
-  expect(customInput).not.toHaveAttribute("id", "skills");
+  expect(input).toHaveAttribute("id", "skills");
+  expect(input).toHaveAttribute("placeholder", "skillsPlaceholder");
   expectNoDuplicateIds(container);
 });
 
@@ -130,7 +128,7 @@ it("saves selected candidate and custom skills without changing profile serializ
 
   await user.click(screen.getByRole("combobox", { name: "skills" }));
   await user.click(await screen.findByRole("option", { name: "JavaScript" }));
-  await user.type(screen.getByRole("textbox", { name: "skills" }), "Mentoring{Enter}");
+  await user.type(screen.getByRole("combobox", { name: "skills" }), "Mentoring{Enter}");
   await user.click(screen.getByRole("button", { name: "saveProfile" }));
 
   await waitFor(() =>

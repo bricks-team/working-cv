@@ -41,7 +41,7 @@ function ControlledTagPickerField({
 }
 
 describe("TagPickerField", () => {
-  it("uses the parent field id for the candidate select and a distinct id for the custom input", () => {
+  it("uses one searchable control with the parent field identity", () => {
     const { container } = render(
       <Field.Root controlId="skills">
         <Field.Label>Skills</Field.Label>
@@ -49,12 +49,10 @@ describe("TagPickerField", () => {
       </Field.Root>,
     );
 
-    const candidateSelect = screen.getByRole("combobox", { name: "Skills" });
-    const customInput = screen.getByPlaceholderText("Add a skill");
+    const input = screen.getByRole("combobox", { name: "Skills" });
 
-    expect(candidateSelect).toHaveAttribute("id", "skills");
-    expect(customInput).toHaveAttribute("id");
-    expect(customInput).not.toHaveAttribute("id", "skills");
+    expect(input).toHaveAttribute("id", "skills");
+    expect(input).toHaveAttribute("placeholder", "Add a skill");
     expectNoDuplicateIds(container);
   });
 
@@ -73,21 +71,12 @@ describe("TagPickerField", () => {
       </Field.Root>,
     );
 
-    const candidateSelect = screen.getByRole("combobox", { name: "Skills" });
-    const customInput = screen.getByPlaceholderText("Add a skill");
-    const selectInput = container.querySelector<HTMLInputElement>(
-      'input[name="profileSkills"]:not([type="text"])',
-    );
-
-    expect(candidateSelect).toBeDisabled();
-    expect(candidateSelect).toHaveAttribute("aria-invalid", "true");
-    expect(selectInput).toBeRequired();
-    expect(selectInput).toHaveAttribute("form", "profile-form");
-    expect(customInput).toBeDisabled();
-    expect(customInput).toBeRequired();
-    expect(customInput).toHaveAttribute("aria-invalid", "true");
-    expect(customInput).toHaveAttribute("form", "profile-form");
-    expect(customInput).toHaveAttribute("name", "profileSkills");
+    const input = screen.getByRole("combobox", { name: "Skills" });
+    expect(input).toBeDisabled();
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAttribute("form", "profile-form");
+    expect(container.querySelectorAll('[id="skills"]')).toHaveLength(1);
   });
 
   it("focuses the representative candidate select from the parent label", async () => {
@@ -101,10 +90,10 @@ describe("TagPickerField", () => {
 
     await user.click(screen.getByText("Skills"));
 
-    expect(screen.getByRole("listbox")).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: "Skills" })).toHaveFocus();
   });
 
-  it("adds a selected candidate and hides already selected candidates", async () => {
+  it("adds a candidate and removes selected values from suggestions", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<ControlledTagPickerField initialValue={["React"]} onValueChange={onValueChange} />);
@@ -123,18 +112,20 @@ describe("TagPickerField", () => {
     const onValueChange = vi.fn();
     render(<ControlledTagPickerField onValueChange={onValueChange} />);
 
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), "GraphQL{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "GraphQL{Enter}");
 
     expect(onValueChange).toHaveBeenLastCalledWith(["GraphQL"]);
     expect(screen.getByRole("button", { name: "Remove GraphQL" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Skills" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Skills" })).toHaveValue("");
   });
 
-  it("names the custom add action from the semantic field label", async () => {
+  it("offers the typed custom value in the same suggestion list", async () => {
+    const user = userEvent.setup();
     render(<ControlledTagPickerField />);
 
-    expect(screen.getByRole("button", { name: "Add Skills" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add a skill" })).not.toBeInTheDocument();
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "Mentoring");
+
+    expect(screen.getByRole("option", { name: 'Add "Mentoring"' })).toBeInTheDocument();
   });
 
   it("adds a custom value with comma", async () => {
@@ -142,7 +133,7 @@ describe("TagPickerField", () => {
     const onValueChange = vi.fn();
     render(<ControlledTagPickerField onValueChange={onValueChange} />);
 
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), "Design,");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "Design,");
 
     expect(onValueChange).toHaveBeenLastCalledWith(["Design"]);
     expect(screen.getByRole("button", { name: "Remove Design" })).toBeInTheDocument();
@@ -153,8 +144,8 @@ describe("TagPickerField", () => {
     const onValueChange = vi.fn();
     render(<ControlledTagPickerField onValueChange={onValueChange} />);
 
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), "  Accessibility  {Enter}");
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), "   {Enter}");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "  Accessibility  {Enter}");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "   {Enter}");
 
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenLastCalledWith(["Accessibility"]);
@@ -165,7 +156,7 @@ describe("TagPickerField", () => {
     const onValueChange = vi.fn();
     render(<ControlledTagPickerField initialValue={["React"]} onValueChange={onValueChange} />);
 
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), " React {Enter}");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), " React {Enter}");
 
     expect(onValueChange).not.toHaveBeenCalled();
     expect(screen.getAllByRole("button", { name: "Remove React" })).toHaveLength(1);
@@ -184,6 +175,20 @@ describe("TagPickerField", () => {
     expect(screen.queryByRole("button", { name: "Remove React" })).not.toBeInTheDocument();
   });
 
+  it("removes the last chip with Backspace from an empty input", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ControlledTagPickerField initialValue={["React", "Relay"]} onValueChange={onValueChange} />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Skills" }));
+    await user.keyboard("{Backspace}");
+
+    expect(onValueChange).toHaveBeenLastCalledWith(["React"]);
+    expect(screen.queryByRole("button", { name: "Remove Relay" })).not.toBeInTheDocument();
+  });
+
   it("preserves callback order across candidate, custom, and removal changes", async () => {
     const user = userEvent.setup();
     const calls: string[][] = [];
@@ -191,7 +196,7 @@ describe("TagPickerField", () => {
 
     await user.click(screen.getByRole("combobox", { name: "Skills" }));
     await user.click(await screen.findByRole("option", { name: "Relay" }));
-    await user.type(screen.getByRole("textbox", { name: "Skills" }), "GraphQL{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "Skills" }), "GraphQL{Enter}");
     await user.click(screen.getByRole("button", { name: "Remove Relay" }));
 
     expect(calls).toEqual([["Relay"], ["Relay", "GraphQL"], ["GraphQL"]]);
