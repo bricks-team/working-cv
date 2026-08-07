@@ -146,10 +146,18 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
       '[data-dashboard-layout-section="profile"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="checkbox"]), [data-dashboard-layout-section="profile"] textarea, [data-dashboard-layout-section="profile"] [role="combobox"]',
     ),
   );
+  const saveProfileHeight = (await readRect(page.getByRole("button", { name: "Save profile" })))
+    .height;
+  const singleLineControlHeights = loadedControls
+    .filter(({ height }) => height < 80)
+    .map(({ height }) => height);
 
   expectMatchingRects(skeletonRows, loadedRows);
   expectMatchingRects(skeletonActions, loadedActions);
   expectMatchingRects(skeletonControls, loadedControls);
+  expect([...singleLineControlHeights, saveProfileHeight]).toEqual(
+    Array.from({ length: singleLineControlHeights.length + 1 }, () => 36),
+  );
 
   await navigation.getByRole("button", { name: "Collapse navigation" }).click();
   await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");

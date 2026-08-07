@@ -12,18 +12,21 @@ function ControlSkeleton({
   className,
   lineClassName = "w-2/5 max-w-40",
   multiline = false,
+  paddingClassName = "px-dimension-3",
   sizingLabel,
 }: {
   readonly className?: string;
   readonly lineClassName?: string;
   readonly multiline?: boolean;
+  readonly paddingClassName?: string;
   readonly sizingLabel?: string;
 }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "relative box-border inline-flex h-control-height-large items-center rounded-control border border-stroke-control bg-background-layer px-dimension-3-5",
+        "relative box-border inline-flex h-control-height-medium items-center rounded-control border border-stroke-control bg-background-layer",
+        paddingClassName,
         multiline &&
           "min-h-[94px] flex-col items-start justify-start gap-dimension-2 py-dimension-3",
         className,
@@ -84,7 +87,7 @@ export function ButtonSkeleton({
 }
 
 export function FieldControlSkeleton({
-  controlClassName = "h-control-height-large w-full",
+  controlClassName = "h-control-height-medium w-full",
   labelClassName = "w-[4.5rem]",
 }: {
   readonly controlClassName?: string;
@@ -124,7 +127,12 @@ export function TagPickerFieldSkeleton({
       <div className="flex flex-col gap-dimension-2">
         <div className="flex flex-wrap gap-between-chips" />
         <div className="flex flex-wrap items-center gap-dimension-2">
-          <ControlSkeleton className="min-w-40" lineClassName="w-3/5" sizingLabel={placeholder} />
+          <ControlSkeleton
+            className="min-w-40"
+            lineClassName="w-3/5"
+            paddingClassName="pl-dimension-3 pr-dimension-8"
+            sizingLabel={placeholder}
+          />
           <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-2/5 max-w-48" />
           <Skeleton
             className="aspect-square h-control-height-small w-control-height-small shrink-0"

@@ -16,8 +16,8 @@ describe("TextField", () => {
     );
 
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveClass(
-      "h-control-height-large",
-      "px-dimension-3-5",
+      "h-control-height-medium",
+      "px-dimension-3",
       "text-body",
       "sm:text-body-small",
       "leading-5",

@@ -74,8 +74,9 @@ describe("Select", () => {
       "text-body-small",
       "leading-5",
       "font-normal",
-      "h-dimension-10",
-      "px-dimension-3-5",
+      "h-control-height-medium",
+      "pl-dimension-3",
+      "pr-dimension-8",
       "focus-visible:ring-focus-ring-color",
       "ease-easing-standard",
     );
