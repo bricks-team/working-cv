@@ -5,7 +5,7 @@ import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import {
   ButtonSkeleton,
-  EmptyListSkeleton,
+  EmptyListRowSkeleton,
   FieldControlSkeleton,
   ListItemRowSkeleton,
   PanelFooterSkeleton,
@@ -227,6 +227,7 @@ function ListSkeleton({
     { primaryClassName: "max-w-40", secondaryClassName: "max-w-28" },
     { primaryClassName: "max-w-32", secondaryClassName: "max-w-24" },
   ] as const;
+  const skeletonItemCount = Math.min(itemCount, 3);
 
   return (
     <VStack gap="x3">
@@ -239,19 +240,19 @@ function ListSkeleton({
         data-dashboard-list-card=""
       >
         <VStack className="p-dimension-5" gap="x3">
-          {itemCount > 0 ? (
-            <div>
-              {Array.from({ length: Math.min(itemCount, 3) }, (_, item) => (
+          <div>
+            {skeletonItemCount > 0 ? (
+              Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton
                   key={item}
                   primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
                   secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
                 />
-              ))}
-            </div>
-          ) : (
-            <EmptyListSkeleton />
-          )}
+              ))
+            ) : (
+              <EmptyListRowSkeleton />
+            )}
+          </div>
         </VStack>
       </div>
     </VStack>

@@ -204,6 +204,7 @@ export function ListItemRowSkeleton({
     <HStack
       align="center"
       className="border-border border-b px-dimension-4 py-dimension-3 last:border-b-0"
+      data-dashboard-list-item-skeleton=""
       gap="x3"
     >
       <div className="flex min-w-0 flex-1 items-baseline gap-dimension-1">
@@ -226,10 +227,24 @@ export function ListItemRowSkeleton({
   );
 }
 
-export function EmptyListSkeleton() {
+export function EmptyListRowSkeleton() {
   return (
-    <div className="flex flex-col items-start py-dimension-4">
-      <Skeleton className={`block ${labelLineClassName} w-48 max-w-full`} radius="8" />
+    <div
+      className="relative flex items-baseline gap-dimension-1 px-dimension-4 py-dimension-4 pr-[calc(var(--control-height-small)*2+var(--dimension-5))]"
+      data-dashboard-list-item-skeleton=""
+    >
+      <Skeleton className={`${labelLineClassName} max-w-32 flex-1`} radius="8" />
+      <Skeleton className={`${labelLineClassName} max-w-28 flex-1`} radius="8" />
+      <HStack className="absolute top-1/2 right-dimension-4 -translate-y-1/2" gap="x1">
+        <Skeleton
+          className="aspect-square h-control-height-small w-control-height-small"
+          radius="8"
+        />
+        <Skeleton
+          className="aspect-square h-control-height-small w-control-height-small"
+          radius="8"
+        />
+      </HStack>
     </div>
   );
 }

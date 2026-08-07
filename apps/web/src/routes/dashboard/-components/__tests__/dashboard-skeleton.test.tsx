@@ -76,7 +76,7 @@ describe("DashboardPanelSkeleton layout structure", () => {
     );
   });
 
-  it("renders an empty list placeholder when there are no items", () => {
+  it("renders a list row skeleton when the loaded list is empty", () => {
     const { container } = render(
       <DashboardPanelSkeleton activeSection="projects" listItemCount={0} />,
     );
@@ -87,7 +87,20 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(card).toBeTruthy();
     expect(addAction).toBeTruthy();
     expect(card).not.toContainElement(addAction);
+    expect(container.querySelectorAll("[data-dashboard-list-item-skeleton]")).toHaveLength(1);
     expect(container.querySelector(".h-control-height-small")).toBeTruthy();
+  });
+
+  it("matches the known list item count up to the skeleton row limit", () => {
+    const { container, rerender } = render(
+      <DashboardPanelSkeleton activeSection="positions" listItemCount={2} />,
+    );
+
+    expect(container.querySelectorAll("[data-dashboard-list-item-skeleton]")).toHaveLength(2);
+
+    rerender(<DashboardPanelSkeleton activeSection="projects" listItemCount={5} />);
+
+    expect(container.querySelectorAll("[data-dashboard-list-item-skeleton]")).toHaveLength(3);
   });
 
   it("stacks settings publication copy above the switch bone", () => {
