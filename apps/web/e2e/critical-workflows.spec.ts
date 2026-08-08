@@ -245,7 +245,6 @@ test("initializes an encrypted document and manages a project", async ({ page })
   });
   expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
   await expectDialogTransitionAfter(page, "enter", projectEnterCount);
-  await page.getByLabel("Title").fill("D1 Harness");
   await page.getByLabel("Type").fill("Open source");
   const projectYear = new Date().getFullYear();
   await startDateTrigger.click();
@@ -258,6 +257,9 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByRole("dialog", { name: "End date" })
     .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
     .click();
+  const projectTitle = `D1 Harness ${Date.now()}`;
+  const updatedProjectTitle = `${projectTitle} Integration`;
+  await page.getByLabel("Title").fill(projectTitle);
   await page.getByLabel("Description").fill("Verifies isolated migrations.");
   const tagsInput = projectDialog.getByRole("combobox", { name: "Tags" });
   await tagsInput.click();
@@ -287,19 +289,19 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectExitCount = await readDialogTransitionCount(page, "exit");
   await page.getByRole("button", { name: "Add project" }).click();
   await expect(projectDialog).toHaveAttribute("data-ending-style");
-  await expect(projectDialog.getByLabel("Title")).toHaveValue("D1 Harness");
+  await expect(projectDialog.getByLabel("Title")).toHaveValue(projectTitle);
   await expectDialogTransitionAfter(page, "exit", projectExitCount);
 
-  await expect(page.getByText("D1 Harness", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText(`${projectYear}-01 – ${projectYear}-07`, { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText(projectTitle, { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 800 });
   const projectRow = page
-    .getByText("D1 Harness", { exact: true })
+    .getByText(projectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
+  await expect(
+    projectRow.getByText(`${projectYear}-01 – ${projectYear}-07`, { exact: true }),
+  ).toBeVisible();
   const confirmEnterCount = await readDialogTransitionCount(page, "enter");
-  await projectRow.getByRole("button", { name: "Delete D1 Harness" }).click();
+  await projectRow.getByRole("button", { name: `Delete ${projectTitle}` }).click();
   const confirmDialog = page.getByRole("dialog", { name: "Confirm" });
   await expect(confirmDialog).toBeVisible();
   await expectDialogTransitionAfter(page, "enter", confirmEnterCount);
@@ -319,17 +321,70 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(projectRow.locator("xpath=ancestor::li")).toHaveAttribute("data-dragging", "true");
   await dragHandle.press("Escape");
   await expect(projectRow.locator("xpath=ancestor::li")).not.toHaveAttribute("data-dragging");
-  await page.getByRole("button", { name: "Edit" }).click();
-  await page.getByLabel("Title").fill("D1 Integration Harness");
+  await projectRow.getByRole("button", { name: `Edit ${projectTitle}`, exact: true }).click();
+  await page.getByLabel("Title").fill(updatedProjectTitle);
   await page.getByRole("button", { name: "Update project" }).click();
-  await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
+  await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
 
   const publicHref = await page.getByRole("link", { name: "View profile" }).getAttribute("href");
   if (!publicHref) throw new Error("Published profile link is missing");
   await page.goto(publicHref);
-  await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
-  await expect(page.getByText("React", { exact: true })).toBeVisible();
-  await expect(page.getByText("Workflow tooling", { exact: true })).toBeVisible();
+  await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
+  const publicProject = page
+    .getByText(updatedProjectTitle, { exact: true })
+    .locator("xpath=ancestor::*[@data-public-cv-entry]");
+  await expect(publicProject.getByText("React", { exact: true })).toBeVisible();
+  await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
+  const publicCv = page.locator("[data-public-cv]");
+  const publicProfile = page.locator("[data-public-cv-profile]");
+  const desktopPublicLayout = await Promise.all(
+    [publicCv, publicProfile, publicProject].map((locator) =>
+      locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return { width: rect.width, x: rect.x };
+      }),
+    ),
+  );
+  const desktopRoot = desktopPublicLayout[0];
+  if (!desktopRoot) throw new Error("Public CV root geometry is missing");
+  const desktopMain = await page.locator("#main-content").evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, x: rect.x };
+  });
+  expect(desktopRoot.width).toBe(896);
+  expect(desktopPublicLayout.map(({ x }) => x)).toEqual(
+    Array.from({ length: desktopPublicLayout.length }, () => desktopRoot.x),
+  );
+  expect(
+    Math.abs(desktopRoot.x - (desktopMain.x + (desktopMain.width - desktopRoot.width) / 2)),
+  ).toBeLessThanOrEqual(0.5);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobilePublicLayout = await Promise.all(
+    [publicProfile, publicProject].map((locator) =>
+      locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const firstColumn = element.firstElementChild?.getBoundingClientRect();
+        const secondColumn = element.children[1]?.getBoundingClientRect();
+        return {
+          firstColumnX: firstColumn?.x,
+          secondColumnX: secondColumn?.x,
+          width: rect.width,
+          x: rect.x,
+        };
+      }),
+    ),
+  );
+  const mobilePublicCvWidth = await publicCv.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
+  expect(mobilePublicLayout.map(({ x }) => x)).toEqual([24, 24]);
+  expect(mobilePublicLayout.map(({ width }) => width)).toEqual([
+    mobilePublicCvWidth - 48,
+    mobilePublicCvWidth - 48,
+  ]);
+  expect(mobilePublicLayout[1]?.firstColumnX).toBe(24);
+  expect(mobilePublicLayout[1]?.secondColumnX).toBe(24);
 });
 
 test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {
