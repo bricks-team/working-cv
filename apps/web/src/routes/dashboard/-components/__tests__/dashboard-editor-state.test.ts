@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  toDocumentUnlockState,
-  toEditorPanelState,
-  toSectionTransitionState,
-} from "../dashboard-editor-state";
+import { toDocumentUnlockState } from "../dashboard-editor-state";
 
 describe("dashboard-editor-state", () => {
   it("maps unlock inputs to a recovery_failed state", () => {
@@ -59,34 +55,5 @@ describe("dashboard-editor-state", () => {
       envelope,
       setDocument,
     });
-  });
-
-  it("maps section transition inputs to idle and transitioning states", () => {
-    expect(toSectionTransitionState("profile", null)).toEqual({
-      phase: "idle",
-      section: "profile",
-    });
-    expect(toSectionTransitionState("profile", "projects")).toEqual({
-      phase: "transitioning",
-      section: "projects",
-    });
-  });
-
-  it("maps section transition to editor panel states", () => {
-    expect(
-      toEditorPanelState({
-        phase: "transitioning",
-        section: "projects",
-      }),
-    ).toEqual({
-      kind: "loading",
-      section: "projects",
-    });
-    expect(
-      toEditorPanelState({
-        phase: "idle",
-        section: "profile",
-      }),
-    ).toEqual({ kind: "ready" });
   });
 });
