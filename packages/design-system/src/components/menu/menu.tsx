@@ -71,7 +71,7 @@ function Content({
   );
 }
 
-type ItemProps = ComponentProps<typeof BaseMenu.Item> & {
+type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, "prefix"> & {
   prefix?: ReactNode;
   suffix?: ReactNode;
 };
@@ -86,7 +86,9 @@ function Item({ children, className, prefix, suffix, ...props }: ItemProps) {
       {...props}
     >
       {prefix ? (
-        <span className="inline-flex shrink-0 text-foreground-neutral">{prefix}</span>
+        <span aria-hidden="true" className="inline-flex shrink-0 text-foreground-neutral">
+          {prefix}
+        </span>
       ) : null}
       {children}
       {suffix ? (

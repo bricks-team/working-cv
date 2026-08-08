@@ -163,8 +163,11 @@ export function CvView({
                       </div>
                       <div className="min-w-0">
                         <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                          {`${pos.role} · ${pos.company}`}
+                          {pos.company}
                         </h3>
+                        <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                          {pos.role}
+                        </p>
                         {pos.summary ? (
                           <p className="mt-2 w-full break-words text-sm text-text-primary leading-relaxed">
                             {pos.summary}
