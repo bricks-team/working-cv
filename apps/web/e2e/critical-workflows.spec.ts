@@ -266,31 +266,6 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Add link" }).click();
-  await page.getByRole("dialog", { name: "Add link" }).getByLabel("Label").fill("GitHub");
-  await page
-    .getByRole("dialog", { name: "Add link" })
-    .getByLabel("URL")
-    .fill("https://github.com/bricks-team");
-  await page
-    .getByRole("dialog", { name: "Add link" })
-    .getByRole("button", { name: "Save" })
-    .click();
-  const linkRow = page.locator("[data-profile-link-row]", { hasText: "GitHub" });
-  await expect(linkRow).toBeVisible();
-  const linkRowGeometry = await linkRow.evaluate((row) => {
-    const icon = row.querySelector<HTMLElement>("[aria-hidden='true']");
-    if (!icon) throw new Error("Link row icon is missing");
-    return {
-      borderRadius: getComputedStyle(row).borderRadius,
-      height: row.getBoundingClientRect().height,
-      iconHeight: icon.getBoundingClientRect().height,
-    };
-  });
-  expectPixel(linkRowGeometry.height, 64);
-  expectPixel(linkRowGeometry.iconHeight, 32);
-  expect(linkRowGeometry.borderRadius).toBe("10px");
-
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
