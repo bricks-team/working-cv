@@ -25,7 +25,8 @@ describe("CvView", () => {
     const profileHeader = profileHeading.closest("section");
     const view = profileHeader?.parentElement;
 
-    expect(profileHeader).toHaveClass("w-full", "max-w-[42rem]", "items-start", "text-left");
+    expect(profileHeader).toHaveClass("w-full", "items-start", "text-left");
+    expect(profileHeader).not.toHaveClass("max-w-[42rem]");
     expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
     expect(view).toHaveAttribute("data-public-cv");
   });
@@ -63,12 +64,12 @@ describe("CvView", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText("A long professional headline that should wrap with balanced lines"),
-    ).toHaveClass("w-full", "max-w-[50ch]", "text-pretty");
+    ).toHaveClass("w-full", "text-pretty");
     expect(
       screen.getByText(
         "A long profile biography that should keep balanced lines while remaining centered in the public profile header",
       ),
-    ).toHaveClass("w-full", "max-w-[65ch]", "text-pretty");
+    ).toHaveClass("w-full", "text-pretty");
     expect(
       screen.getByRole("link", { name: "website: example.com/a-very-long-profile-path" }),
     ).toHaveClass("min-w-0", "max-w-full", "break-words", "[overflow-wrap:anywhere]");
@@ -89,7 +90,7 @@ describe("CvView", () => {
     ).toHaveClass("justify-start", "leading-relaxed");
     expect(
       screen.getByText("A very long skill label that must wrap inside the profile column"),
-    ).toHaveClass("min-w-0", "max-w-full", "break-words", "[overflow-wrap:anywhere]");
+    ).toHaveClass("truncate");
   });
 
   it("keeps resume metadata in a stable column and makes project titles the link", () => {

@@ -146,6 +146,28 @@ describe("design token contract", () => {
     }
   });
 
+  it("defines and exports semantic badge tones in light and dark themes", () => {
+    const semantic = read("semantic.css");
+    const dark = read("dark.css");
+    const theme = read("theme.css");
+
+    for (const token of [
+      "--background-brand-subtle",
+      "--background-info",
+      "--background-success",
+      "--background-success-subtle",
+      "--background-warning",
+      "--foreground-on-info",
+      "--foreground-on-success",
+      "--foreground-on-warning",
+      "--stroke-success",
+    ]) {
+      expect(semantic).toContain(token);
+      expect(dark).toContain(token);
+      expect(theme).toContain(`--color-${token.slice(2)}: var(${token})`);
+    }
+  });
+
   it("exports non-color semantic tokens to native Tailwind utilities", () => {
     const theme = read("theme.css");
 

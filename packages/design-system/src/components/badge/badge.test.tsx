@@ -29,12 +29,43 @@ describe("Badge", () => {
     expect(screen.getByLabelText("Status: new")).toHaveStyle({ opacity: "0.5" });
   });
 
-  it("supports a compact size for dense metadata", () => {
-    render(<Badge size="small">TypeScript</Badge>);
+  it("uses medium geometry and a truncating label", () => {
+    render(<Badge>TypeScript</Badge>);
 
-    expect(screen.getByText("TypeScript")).toHaveClass(
+    expect(screen.getByText("TypeScript").parentElement).toHaveClass(
       "min-h-dimension-5",
-      "rounded-control-small",
+      "max-w-[6.75rem]",
+    );
+    expect(screen.getByText("TypeScript")).toHaveClass("truncate");
+  });
+
+  it("combines semantic tones with weak, solid, and outline emphasis", () => {
+    const { rerender } = render(<Badge tone="positive">Ready</Badge>);
+    expect(screen.getByText("Ready").parentElement).toHaveClass(
+      "bg-background-success-subtle",
+      "text-foreground-success",
+      "font-medium",
+    );
+
+    rerender(
+      <Badge tone="informative" variant="solid">
+        Syncing
+      </Badge>,
+    );
+    expect(screen.getByText("Syncing").parentElement).toHaveClass(
+      "bg-background-info",
+      "text-foreground-on-info",
+      "font-semibold",
+    );
+
+    rerender(
+      <Badge tone="critical" variant="outline">
+        Failed
+      </Badge>,
+    );
+    expect(screen.getByText("Failed").parentElement).toHaveClass(
+      "text-foreground-critical",
+      "shadow-[inset_0_0_0_1px_var(--stroke-critical)]",
     );
   });
 
@@ -54,7 +85,9 @@ describe("Badge", () => {
     const interactiveProps: ComponentProps<"span"> = { onClick, role: "button", tabIndex: 0 };
     render(<Badge {...interactiveProps}>New</Badge>);
 
-    const badge = screen.getByText("New");
+    const badge = screen.getByText("New").parentElement;
+    expect(badge).not.toBeNull();
+    if (!badge) return;
     badge.click();
     expect(badge).not.toHaveAttribute("role");
     expect(badge).not.toHaveAttribute("tabindex");
