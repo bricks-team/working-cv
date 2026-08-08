@@ -19,7 +19,7 @@ const usernameSchema = optional(
   ),
 );
 
-export const GOOGLE_OAUTH_SCOPES = ["openid", "email", "profile"] as const;
+const GOOGLE_OAUTH_SCOPES = ["openid", "email", "profile"] as const;
 
 export function createGoogleOAuthOptions(clientId: string, clientSecret: string) {
   return {

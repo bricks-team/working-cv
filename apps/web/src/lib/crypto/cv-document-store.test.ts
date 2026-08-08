@@ -59,7 +59,7 @@ describe("CV document state", () => {
           startDate: "2020-01",
         },
       ],
-      projectOrder: ["recent", "legacy"],
+      projectOrder: ["recent", "older-project"],
       projects: [
         {
           endDate: "2024-12",
@@ -67,7 +67,12 @@ describe("CV document state", () => {
           startDate: "2024-01",
           title: "Recent",
         },
-        { id: "legacy", period: "2021 – 2022", title: "Legacy" },
+        {
+          endDate: "2022-12",
+          id: "older-project",
+          startDate: "2021-01",
+          title: "Older project",
+        },
       ],
     };
 
@@ -86,6 +91,6 @@ describe("CV document state", () => {
     });
 
     expect(withProject.positionOrder).toEqual(["current", "middle", "older"]);
-    expect(withProject.projectOrder).toEqual(["recent", "middle-project", "legacy"]);
+    expect(withProject.projectOrder).toEqual(["recent", "middle-project", "older-project"]);
   });
 });

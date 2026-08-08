@@ -137,7 +137,7 @@ describe("CvView", () => {
         projects={[
           {
             id: "project-1",
-            period: "2025",
+            startDate: "2025-01",
             title: "Public roadmap",
             url: "https://example.com/roadmap",
           },

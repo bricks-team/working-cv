@@ -1,5 +1,3 @@
-"use client";
-
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { forwardRef, useId, type ComponentProps, type ReactNode } from "react";

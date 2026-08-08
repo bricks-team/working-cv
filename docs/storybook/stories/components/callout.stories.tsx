@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 function CalloutCatalog() {
   return (
     <Stack gap="x2">
-      {(["neutral", "informative", "info", "warning", "critical"] as const).map((tone) => (
+      {(["neutral", "informative", "warning", "critical"] as const).map((tone) => (
         <Callout
           key={tone}
           tone={tone}

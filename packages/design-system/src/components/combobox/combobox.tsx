@@ -1,5 +1,3 @@
-"use client";
-
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import type { ComboboxRootProps } from "@base-ui/react/combobox";
 import { type ComponentProps } from "react";

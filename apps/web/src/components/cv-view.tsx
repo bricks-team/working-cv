@@ -257,10 +257,8 @@ export function CvView({
                       key={proj.id}
                     >
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
-                        {formatCvDateRange(proj, m.cv_present(), proj.period) ? (
-                          <p className="tabular-nums">
-                            {formatCvDateRange(proj, m.cv_present(), proj.period)}
-                          </p>
+                        {formatCvDateRange(proj, m.cv_present()) ? (
+                          <p className="tabular-nums">{formatCvDateRange(proj, m.cv_present())}</p>
                         ) : null}
                         {proj.kind ? <p>{proj.kind}</p> : null}
                       </div>

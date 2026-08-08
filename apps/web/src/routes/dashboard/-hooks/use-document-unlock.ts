@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction 
 import {
   toDocumentUnlockState,
   type AccountRecoveryFailureReason,
-  type DocumentUnlockState,
 } from "../-components/dashboard-editor-state";
 import { useMutation } from "react-relay";
 import type { RecordSourceSelectorProxy } from "relay-runtime";
@@ -340,5 +339,3 @@ export function useDocumentUnlock({
 
   return { state };
 }
-
-export type { DocumentUnlockState };

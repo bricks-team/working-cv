@@ -1,5 +1,3 @@
-"use client";
-
 import { Field as BaseField } from "@base-ui/react/field";
 import { forwardRef, useId, type ComponentProps } from "react";
 import { cn } from "../../cn";

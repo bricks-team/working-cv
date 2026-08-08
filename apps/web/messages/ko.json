@@ -168,8 +168,6 @@
   "position_form_delete": "삭제",
   "project_form_title": "제목",
   "project_form_title_placeholder": "프로젝트 이름",
-  "project_form_period": "기간",
-  "project_form_period_placeholder": "2024 - 현재",
   "project_form_start_date": "시작일",
   "project_form_start_date_placeholder": "2024-01",
   "project_form_end_date": "종료일",

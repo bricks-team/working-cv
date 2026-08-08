@@ -12,7 +12,7 @@ import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 import { ProjectForm } from "./project-form";
 
-type ProfilePayload = Omit<ProfileData, "positionOrder" | "projectOrder">;
+type ProfilePayload = ProfileData;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 type SaveResult = Promise<boolean | void>;
@@ -136,9 +136,7 @@ export function DashboardEditPanel({
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_projects()}
                 getDescription={(project) => project.kind || project.url || null}
-                getMetadata={(project) =>
-                  formatCvDateRange(project, m.cv_present(), project.period)
-                }
+                getMetadata={(project) => formatCvDateRange(project, m.cv_present())}
                 getTitle={(project) => project.title}
                 items={projects}
                 onReorder={actions.reorderProjects}
