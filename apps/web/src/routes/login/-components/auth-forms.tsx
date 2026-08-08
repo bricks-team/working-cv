@@ -1,8 +1,6 @@
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
-import { Button, Callout, Text, VStack } from "@working-cv/design-system";
+import { Button, Callout, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
-import { ParaglideMessage } from "~/components/paraglide-message";
-import { routes } from "~/constants/routes";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -94,38 +92,6 @@ export function AuthForms() {
           {label()}
         </Button>
       ))}
-      <Text
-        as="p"
-        className="text-balance text-center text-text-tertiary"
-        lineHeight="relaxed"
-        size="caption"
-      >
-        <ParaglideMessage
-          markup={{
-            privacy_link: ({ children }) => (
-              <a
-                className="whitespace-nowrap text-text-secondary underline underline-offset-2 transition-colors duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary motion-reduce:transition-none"
-                href={routes.legals.privacy}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {children}
-              </a>
-            ),
-            terms_link: ({ children }) => (
-              <a
-                className="whitespace-nowrap text-text-secondary underline underline-offset-2 transition-colors duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary motion-reduce:transition-none"
-                href={routes.legals.terms}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {children}
-              </a>
-            ),
-          }}
-          message={m.auth_agreement}
-        />
-      </Text>
     </VStack>
   );
 }
