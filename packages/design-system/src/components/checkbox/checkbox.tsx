@@ -1,5 +1,3 @@
-"use client";
-
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckIcon, MinusIcon } from "@working-cv/icon";
 import { forwardRef, useId, type ComponentProps, type ReactNode } from "react";

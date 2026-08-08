@@ -104,7 +104,7 @@ export function DashboardNavigationFooter({
   );
 }
 
-export function DashboardUserMenu({
+function DashboardUserMenu({
   active,
   avatarUrl,
   handle,

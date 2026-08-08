@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useContext, useId, useMemo, type ReactNode } from "react";
 
 interface FieldContextValue {

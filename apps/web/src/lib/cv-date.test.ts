@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { compareCvDateRanges, formatCvDateRange } from "./cv-date";
 
 describe("CV date ranges", () => {
-  it("formats structured ranges and preserves legacy project periods", () => {
+  it("formats structured ranges", () => {
     expect(formatCvDateRange({ endDate: "2025-06", startDate: "2024-01" }, "Present")).toBe(
       "2024-01 – 2025-06",
     );
     expect(formatCvDateRange({ startDate: "2024-01" }, "Present")).toBe("2024-01 – Present");
-    expect(formatCvDateRange({}, "Present", "2022 – 2023")).toBe("2022 – 2023");
+    expect(formatCvDateRange({}, "Present")).toBeNull();
   });
 
   it("sorts current ranges first and completed ranges by latest end and start dates", () => {

@@ -25,7 +25,7 @@ import {
 } from "~/lib/crypto/cv-document";
 import { m } from "~/paraglide/messages";
 
-type ProfilePayload = Omit<ProfileData, "positionOrder" | "projectOrder">;
+type ProfilePayload = ProfileData;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 
@@ -203,7 +203,6 @@ export function useEncryptedCvMutations({
           endDate: data.endDate ?? null,
           id: crypto.randomUUID(),
           kind: data.kind ?? null,
-          period: data.period ?? null,
           startDate: data.startDate ?? null,
           tags: data.tags ?? [],
           title: data.title,
@@ -221,7 +220,6 @@ export function useEncryptedCvMutations({
           description: data.description ?? null,
           endDate: data.endDate ?? null,
           kind: data.kind ?? null,
-          period: data.period ?? null,
           startDate: data.startDate ?? null,
           tags: data.tags ?? [],
           title: data.title,

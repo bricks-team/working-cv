@@ -1,4 +1,4 @@
-export interface CvLink {
+interface CvLink {
   label: string;
   url: string;
 }
@@ -9,8 +9,6 @@ export interface CvProfile {
   headline?: string | null;
   links?: CvLink[];
   location?: string | null;
-  positionOrder?: string[];
-  projectOrder?: string[];
   skills?: string[];
   website?: string | null;
 }
@@ -31,7 +29,6 @@ export interface CvProject {
   endDate?: string | null;
   id: string;
   kind?: string | null;
-  period?: string | null;
   startDate?: string | null;
   tags?: string[];
   title: string;
@@ -113,14 +110,6 @@ function fromBase64(value: string): Uint8Array {
     bytes[index] = binary.charCodeAt(index);
   }
   return bytes;
-}
-
-export function decodeBase64(value: string): Uint8Array {
-  return fromBase64(value);
-}
-
-export function encodeBase64(bytes: Uint8Array): string {
-  return toBase64(bytes);
 }
 
 function toOwnedArrayBuffer(bytes: Uint8Array): ArrayBuffer {

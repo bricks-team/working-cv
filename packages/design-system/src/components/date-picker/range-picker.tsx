@@ -1,5 +1,3 @@
-"use client";
-
 import { ko } from "date-fns/locale";
 import type { ReactElement } from "react";
 import ReactDatePicker from "react-datepicker";

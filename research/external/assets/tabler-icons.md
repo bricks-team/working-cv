@@ -1,37 +1,31 @@
-# Tabler Control Icons
+# Tabler control icon
 
 - Reviewed: 2026-08-02
 
 ### Sources
 
-- [Official Tabler icon catalog](https://tabler.io/icons)
-- [Versioned outline SVG source at `v3.45.0`](https://github.com/tabler/tabler-icons/tree/v3.45.0/icons/outline)
-- [MIT license at `v3.45.0`](https://github.com/tabler/tabler-icons/blob/v3.45.0/LICENSE)
-
-The immutable official source still confirms the audited 24 by 24 view box, two-pixel current-color stroke, rounded caps and joins, and path geometry used by the local check, minus, close, selector, and chevron control icons.
+- [Tabler icon catalog](https://tabler.io/icons)
+- [`v3.45.0` outline SVG](https://github.com/tabler/tabler-icons/tree/v3.45.0/icons/outline)
+- [`v3.45.0` MIT license](https://github.com/tabler/tabler-icons/blob/v3.45.0/LICENSE)
 
 ### Adopt
 
-- Retain the audited small SVG path geometry from Tabler `v3.45.0` for shared control icons.
-- Render every adopted path through the repository-owned `Icon` wrapper so size, accessibility, and composition remain consistent.
-- Keep the immutable versioned source as the provenance boundary for the copied path data.
+- 검토한 `v3.45.0`의 작은 SVG path geometry를 공용 control icon에 사용해요.
+- 모든 path는 저장소의 `Icon` wrapper로 렌더링해 크기와 접근성 계약을 유지해요.
+- 복사한 path data의 출처는 고정된 version URL로 보존해요.
 
 ### Do Not Adopt
 
-- Do not add the Tabler runtime package, generated styles, external wrapper, branding, or brand-logo assets.
-- Do not replace the working.cv wordmark or repository-owned icon contract.
-- Do not silently update copied geometry from an unpinned catalog revision.
+- Tabler runtime package, generated style, wrapper, branding과 brand logo를 가져오지 않아요.
+- 고정되지 않은 catalog revision에서 geometry를 자동 갱신하지 않아요.
 
 ### Provenance
 
-Tabler Icons `v3.45.0` is MIT licensed. The local icon components reproduce only the small audited SVG path data and retain the license and version source here; component structure and the shared wrapper remain repository-owned.
+- Tabler Icons `v3.45.0`은 MIT license예요. 작은 SVG path data만 사용하고 component 구조와 wrapper는 저장소가 소유해요.
 
 ### Local Evidence
 
 - `packages/icon/src/__tests__/icons.test.tsx`
 - `packages/icon/src/components/check-icon.tsx`
-- `packages/icon/src/components/minus-icon.tsx`
 - `packages/icon/src/components/close-icon.tsx`
-- `packages/icon/src/components/selector-icon.tsx`
-- `packages/icon/src/components/chevron-left-icon.tsx`
-- `packages/icon/src/components/chevron-right-icon.tsx`
+- `packages/icon/src/components/chevron-down-icon.tsx`

@@ -16,7 +16,7 @@ describe("Callout", () => {
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 
-  it.each(["neutral", "info", "warning"] as const)(
+  it.each(["neutral", "informative", "warning"] as const)(
     "preserves a caller role without over-announcing %s content",
     (tone) => {
       render(
@@ -80,12 +80,12 @@ describe("Callout", () => {
         suffixIcon={null}
         title="Profile saved"
       >
-        Legacy copy
+        Fallback copy
       </Callout>,
     );
 
     expect(screen.getByText("Profile saved")).toHaveAttribute("data-callout-title");
-    expect(screen.queryByText("Legacy copy")).not.toBeInTheDocument();
+    expect(screen.queryByText("Fallback copy")).not.toBeInTheDocument();
     expect(document.querySelector("[data-callout-description]")).not.toBeInTheDocument();
   });
 });

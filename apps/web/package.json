@@ -40,7 +40,6 @@
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",
     "react-relay": "^21.0.1",
-    "react-simplikit": "^0.0.51",
     "relay-runtime": "^21.0.1",
     "remark-gfm": "^4.0.1",
     "ts-pattern": "^5.9.0",

@@ -1,50 +1,37 @@
-# SEED Design System
+# SEED 디자인 시스템
 
 - Reviewed: 2026-08-08
 
 ### Sources
 
-- [SEED Design repository at reviewed revision `b1c26fe`](https://github.com/daangn/seed-design/tree/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8)
-- [SEED Badge documentation](https://seed-design.io/docs/components/badge)
-- [SEED Badge source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Badge/Badge.tsx)
-- [SEED Badge recipe](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/qvism-preset/src/recipes/badge.ts)
+- [SEED Design `b1c26fe`](https://github.com/daangn/seed-design/tree/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8)
+- [SEED Badge 문서](https://seed-design.io/docs/components/badge)
 - [SEED Side Navigation source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/SideNavigation/SideNavigation.tsx)
 - [SEED Callout source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Callout/Callout.tsx)
 - [SEED Snackbar source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Snackbar/Snackbar.tsx)
 
-The reviewed official revision exposes compound component anatomy, explicit state propagation, responsive side-navigation behavior, structured callout content, a snackbar region with actions and overlap avoidance, and a presentational Badge with size, tone, and emphasis axes.
-
 ### Adopt
 
-- Model reusable components with semantic slots and explicit interaction states rather than isolated visual values.
-- Preserve current, disabled, collapsed, focus, and responsive state in side navigation while product composition remains application-owned.
-- Separate persistent feedback into title, description, link, icon, and dismissal anatomy where the local component contract needs those roles.
-- Use transient snackbar feedback for completed actions, keep blocking errors colocated with their workflow, and preserve pause and dismissal behavior.
-- Keep accessible primitives and semantic working.cv tokens as the implementation boundary.
-- Keep Badge non-interactive, separate its label slot from its container, truncate long labels, and model appearance as size, semantic tone, and weak/solid/outline emphasis.
-- Prefer weak badges in repeated metadata such as resume skills and project tags; reserve stronger emphasis for status communication.
+- 재사용 컴포넌트는 의미 slot과 명시적인 interaction state로 구성해요.
+- side navigation은 current, disabled, collapsed, focus와 responsive 상태를 보존해요.
+- 지속되는 feedback은 title, description, link, icon과 dismiss anatomy로 나눠요.
+- 완료 feedback은 snackbar, 해결할 오류는 workflow 가까이에 두고 pause와 dismiss를 제공해요.
+- Badge는 비상호작용 컴포넌트로 유지하고 size, semantic tone과 emphasis를 분리해요.
 
 ### Do Not Adopt
 
-- Do not copy SEED source code, CSS recipes, token names, icons, branding, package APIs, or runtime dependencies.
-- Do not force SEED geometry or component coverage onto working.cv when the local control scale or product workflow differs.
-- Do not add generic responsive, overlap, or illustration abstractions without a demonstrated local use case.
-- Do not treat an upstream implementation as authoritative over `DESIGN.md`, specs, or local accessibility tests.
-- Do not copy SEED's generated class names, geometry tokens, tone token names, or framework recipe API.
+- SEED source, recipe, token 이름, icon, branding, package API와 runtime dependency를 복사하지 않아요.
+- 로컬 control scale과 workflow에 근거가 없는 abstraction을 추가하지 않아요.
+- 외부 구현을 `DESIGN.md`, 로컬 접근성 테스트와 source보다 우선하지 않아요.
 
 ### Provenance
 
-SEED Design is distributed under Apache-2.0 at the reviewed revision. working.cv uses the official source as behavioral evidence only; local implementations retain repository-owned APIs, primitives, semantic tokens, icons, and assets.
+- 검토한 SEED revision은 Apache-2.0이에요. 동작 근거만 사용하고 API, token, icon과 asset은 저장소가 독립적으로 소유해요.
 
 ### Local Evidence
 
 - `DESIGN.md`
-- `specs/packages/design-system.md`
 - `packages/design-system/src/components/side-navigation/side-navigation.tsx`
 - `packages/design-system/src/components/callout/callout.tsx`
 - `packages/design-system/src/components/snackbar/snackbar.tsx`
 - `packages/design-system/src/components/badge/badge.tsx`
-- `packages/design-system/src/components/side-navigation/side-navigation.test.tsx`
-- `packages/design-system/src/components/callout/callout.test.tsx`
-- `packages/design-system/src/components/snackbar/snackbar.test.tsx`
-- `packages/design-system/src/components/badge/badge.test.tsx`

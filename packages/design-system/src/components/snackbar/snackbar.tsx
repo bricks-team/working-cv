@@ -1,5 +1,3 @@
-"use client";
-
 import { CheckIcon, CloseIcon } from "@working-cv/icon";
 import {
   createContext,

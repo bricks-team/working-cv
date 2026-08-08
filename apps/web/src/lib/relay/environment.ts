@@ -12,7 +12,7 @@ import { requestBrowser } from "~/lib/browser-api/client";
 
 const CACHE_TTL = 5 * 1000;
 
-export const responseCache = new QueryResponseCache({
+const responseCache = new QueryResponseCache({
   size: 100,
   ttl: CACHE_TTL,
 });

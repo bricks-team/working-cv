@@ -5290,7 +5290,6 @@ __metadata:
     react-dom: "npm:^19.2.8"
     react-markdown: "npm:^10.1.0"
     react-relay: "npm:^21.0.1"
-    react-simplikit: "npm:^0.0.51"
     relay-compiler: "npm:^21.0.1"
     relay-runtime: "npm:^21.0.1"
     remark-gfm: "npm:^4.0.1"
@@ -11032,15 +11031,6 @@ __metadata:
   peerDependencies:
     react: ^16.9.0 || ^17 || ^18 || ^19
   checksum: 10c0/906e7f108b02800d9749c5cfdae2404aa793c47c37820390eab404c6a735cd665a22eb1051271418ab55b366eeb1744a167d14c5886f773cc15fd7cb67c58202
-  languageName: node
-  linkType: hard
-
-"react-simplikit@npm:^0.0.51":
-  version: 0.0.51
-  resolution: "react-simplikit@npm:0.0.51"
-  peerDependencies:
-    react: "*"
-  checksum: 10c0/2360ca6d4b8db4edad69fb2b1a6b0c71795d245ab46b6335d4a092b95f3e4799ba2d60189fb82dc225a63941e65aa6792eb4ce9babeaa8a0d1e33cfb415f03de
   languageName: node
   linkType: hard
 

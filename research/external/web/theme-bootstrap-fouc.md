@@ -1,35 +1,27 @@
-# Theme bootstrap without FOUC (Vite CSR + TanStack Router)
+# Vite CSR theme bootstrap
 
 - Reviewed: 2026-08-04
 
 ### Sources
 
-- [TanStack Router document head management / ScriptOnce](https://tanstack.com/router/latest/docs/guide/document-head-management)
-- [shadcn dark mode: TanStack Start](https://ui.shadcn.com/docs/dark-mode/tanstack-start)
-- [Dark Mode in TanStack Start with shadcn](https://ramonclaudio.com/posts/tanstack-start-dark-mode/)
+- [TanStack Router ScriptOnce](https://tanstack.com/router/latest/docs/guide/document-head-management)
+- [shadcn TanStack Start dark mode](https://ui.shadcn.com/docs/dark-mode/tanstack-start)
 
 ### Adopt
 
-- Resolve `localStorage.theme` or `prefers-color-scheme` synchronously before first paint, set
-  `document.documentElement.dataset.theme` and `style.colorScheme`, and paint an interim canvas
-  background that matches the dark `background-layer` token.
-- For this Vite CSR app, inject that bootstrap through Vite `transformIndexHtml` from a shared
-  `getThemeBootstrapScript()` helper so the script cannot drift from `ThemeProvider`.
-- Keep `ThemeProvider` as the runtime owner for OS preference changes and clear the interim
-  background once design-system CSS owns the canvas.
+- 첫 paint 전에 `localStorage.theme` 또는 `prefers-color-scheme`을 동기적으로 확인하고 `data-theme`과 `colorScheme`을 설정해요.
+- Vite `transformIndexHtml`에서 공용 `getThemeBootstrapScript()` 결과를 주입해 `ThemeProvider`와 drift하지 않게 해요.
+- design-system CSS가 적용되면 임시 canvas background를 제거해요.
 
 ### Do Not Adopt
 
-- Do not rely on React `useLayoutEffect` alone for initial theme because it runs after the first CSSOM
-  paint in CSR and causes a light flash under OS dark mode.
-- Do not copy TanStack Start cookie/SSR theme loaders into this static Worker deployment.
-- Treat `ScriptOnce` as the preferred vehicle only when the app moves to SSR/Start; reuse the same
-  script body from `getThemeBootstrapScript()`.
+- CSR 첫 theme 처리를 React `useLayoutEffect`에 맡기지 않아요.
+- static Worker에 TanStack Start의 cookie와 SSR loader를 가져오지 않아요.
+- SSR을 실제 도입하기 전에는 `ScriptOnce` abstraction을 추가하지 않아요.
 
 ### Provenance
 
-External guides are behavioral evidence for FOUC prevention. Local theme storage key, `data-theme`
-contract, and token values remain repository-owned.
+- 외부 자료는 FOUC 방지 동작만 판단하는 근거예요. storage key, theme contract와 token은 저장소가 소유해요.
 
 ### Local Evidence
 
@@ -37,4 +29,3 @@ contract, and token values remain repository-owned.
 - `apps/web/src/providers/theme-provider.tsx`
 - `apps/web/vite.config.ts`
 - `packages/design-system/tokens/dark.css`
-- `specs/packages/design-system.md`
