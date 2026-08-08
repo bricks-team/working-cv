@@ -146,7 +146,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
         <HStack align="center" gap="x3">
-          <Skeleton className="size-dimension-10 shrink-0" radius="999" />
+          <Skeleton className="size-dimension-10 shrink-0" radius="full" />
           <VStack className="min-w-0 flex-1" gap="x1">
             <Skeleton className="h-5 max-w-24" radius="8" />
             <Skeleton className="h-4 max-w-40" radius="8" />
