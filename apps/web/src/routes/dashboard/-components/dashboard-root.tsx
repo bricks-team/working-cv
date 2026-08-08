@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { Box } from "@working-cv/design-system";
+import { Suspense, useCallback, useState } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
@@ -15,27 +16,43 @@ interface DashboardRootProps {
 }
 
 export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
+  const [loadSettled, setLoadSettled] = useState(false);
+  const handleLoadSettled = useCallback(() => setLoadSettled(true), []);
+
   return (
-    <Suspense
-      fallback={
+    <>
+      {loadSettled ? null : (
         <DashboardSkeleton
           activeSection={activeSection}
           loadingLabel={m.dashboard_loading()}
           sectionsLabel={m.dashboard_sections()}
         />
-      }
-    >
-      <DashboardContent
-        activeSection={activeSection}
-        avatarUrl={avatarUrl}
-        handle={handle}
-        userId={userId}
-      />
-    </Suspense>
+      )}
+      <Box
+        aria-hidden={loadSettled ? undefined : true}
+        className={loadSettled ? "contents" : "hidden"}
+      >
+        <Suspense fallback={null}>
+          <DashboardContent
+            activeSection={activeSection}
+            avatarUrl={avatarUrl}
+            handle={handle}
+            onLoadSettled={handleLoadSettled}
+            userId={userId}
+          />
+        </Suspense>
+      </Box>
+    </>
   );
 }
 
-function DashboardContent({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
+function DashboardContent({
+  activeSection,
+  avatarUrl,
+  handle,
+  onLoadSettled,
+  userId,
+}: DashboardRootProps & { readonly onLoadSettled: () => void }) {
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
@@ -54,7 +71,9 @@ function DashboardContent({ activeSection, avatarUrl, handle, userId }: Dashboar
       encryptedDocument={data.viewer.encryptedDocument}
       accountRecoveryAvailable={Boolean(data.viewer.accountRecovery?.available)}
       accountRecoveryEnabled={Boolean(data.viewer.accountRecovery?.enabled)}
+      onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
+      showLoadingFallback={false}
       userId={userId}
     />
   );
