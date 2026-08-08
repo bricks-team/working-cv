@@ -17,8 +17,23 @@ describe("ResumeMarkdown", () => {
       "rel",
       "noopener noreferrer",
     );
-    expect(container.querySelector("[data-resume-markdown]")).toHaveClass("whitespace-pre-line");
+    expect(screen.getByText(/Built/).closest("p")).toBeInTheDocument();
     expect(container.querySelector("script")).not.toBeInTheDocument();
     expect(screen.getByText("alert(1)")).toBeVisible();
+  });
+
+  it("keeps a lead paragraph and its list in one compact semantic flow", () => {
+    render(
+      <ResumeMarkdown>
+        {"Engineering\n- Built a web platform\n- Developed a design system\n- Created a CLI tool"}
+      </ResumeMarkdown>,
+    );
+
+    const heading = screen.getByText("Engineering");
+    const list = screen.getByRole("list");
+
+    expect(heading.tagName).toBe("P");
+    expect(heading.nextElementSibling).toBe(list);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 });

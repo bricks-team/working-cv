@@ -1,4 +1,4 @@
-import { PencilIcon } from "@working-cv/icon";
+import { ExternalLinkFilledIcon, PencilIcon } from "@working-cv/icon";
 import {
   Avatar,
   Badge,
@@ -75,7 +75,10 @@ export function CvView({
 
   const links = profile?.links ?? [];
   const skills = profile?.skills ?? [];
-  const websiteLabel = profile?.website?.replace(PROTOCOL_RE, "");
+  const profileLinks = [
+    ...(profile?.website ? [{ label: m.cv_website(), url: profile.website }] : []),
+    ...links,
+  ];
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
@@ -129,85 +132,66 @@ export function CvView({
           </p>
         ) : null}
         {profile?.bio ? (
-          <p className="mt-dimension-4 w-full text-pretty break-words text-sm text-text-primary leading-relaxed sm:mt-dimension-5 sm:text-base">
+          <ResumeMarkdown className="mt-dimension-4 text-pretty sm:mt-dimension-5 sm:text-base">
             {profile.bio}
-          </p>
+          </ResumeMarkdown>
         ) : null}
 
-        {profile?.location || profile?.website ? (
+        {profile?.location ? (
           <Flex
-            align="baseline"
-            className="mt-dimension-4 w-full gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
+            className="mt-dimension-4 w-full text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
             data-public-cv-profile-metadata=""
             justify="start"
-            wrap="wrap"
           >
-            {profile.location ? (
-              <span className="min-w-0 max-w-full break-words">{profile.location}</span>
-            ) : null}
-            {profile.website ? (
-              <span className="inline-flex min-w-0 max-w-full items-baseline gap-dimension-2">
-                {profile.location ? (
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 text-text-tertiary"
-                    data-public-cv-metadata-separator=""
-                  >
-                    ·
-                  </span>
-                ) : null}
-                <a
-                  aria-label={`${m.cv_website()}: ${websiteLabel}`}
-                  className="min-w-0 max-w-full break-words text-text-secondary underline decoration-text-secondary underline-offset-3 [overflow-wrap:anywhere] transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                  href={sanitizeUrl(profile.website)}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {websiteLabel}
-                </a>
-              </span>
-            ) : null}
-          </Flex>
-        ) : null}
-
-        {links.length > 0 ? (
-          <Flex
-            className="mt-dimension-3 w-full gap-x-dimension-4 gap-y-dimension-1"
-            justify="start"
-            wrap="wrap"
-          >
-            {links.map((link) => (
-              <a
-                aria-label={link.label}
-                className="inline-flex min-h-11 max-w-[min(18rem,calc(100vw-3rem))] items-center text-sm text-text-secondary underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                href={sanitizeUrl(link.url)}
-                key={link.url}
-                rel="noopener noreferrer"
-                target="_blank"
-                title={link.label}
-              >
-                <span className="truncate">{link.label}</span>
-              </a>
-            ))}
-          </Flex>
-        ) : null}
-
-        {skills.length > 0 ? (
-          <Flex className="mt-dimension-4 w-full" gap="x1.5" justify="start" wrap="wrap">
-            {skills.map((skill) => {
-              const label = getSkillLabel(skill, locale);
-              return (
-                <Badge key={skill} title={label}>
-                  {label}
-                </Badge>
-              );
-            })}
+            <span className="min-w-0 max-w-full break-words">{profile.location}</span>
           </Flex>
         ) : null}
       </Flex>
 
       <Box className="min-w-0">
         <VStack className="gap-12 sm:gap-20">
+          {profileLinks.length > 0 ? (
+            <CvContentSection title={m.cv_links()}>
+              <VStack gap="x1">
+                {withUniqueKey(profileLinks, (link) => `${link.label}:${link.url}`).map(
+                  ({ key, value: link }) => (
+                    <a
+                      className="group/link -mx-dimension-2 flex min-h-11 min-w-0 items-center gap-dimension-3 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                      href={sanitizeUrl(link.url)}
+                      key={key}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <span className="min-w-0 flex-1 truncate font-medium">{link.label}</span>
+                      <span className="min-w-0 max-w-1/2 truncate text-text-tertiary">
+                        {formatLinkLabel(link.url)}
+                      </span>
+                      <ExternalLinkFilledIcon
+                        aria-hidden="true"
+                        className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
+                      />
+                    </a>
+                  ),
+                )}
+              </VStack>
+            </CvContentSection>
+          ) : null}
+
+          {skills.length > 0 ? (
+            <CvContentSection title={m.cv_skills()}>
+              <Flex gap="x1.5" justify="start" wrap="wrap">
+                {skills.map((skill) => {
+                  const label = getSkillLabel(skill, locale);
+                  return (
+                    <Badge key={skill} title={label}>
+                      {label}
+                    </Badge>
+                  );
+                })}
+              </Flex>
+            </CvContentSection>
+          ) : null}
+
           {showPositions ? (
             <CvEntriesSection
               editLabel={m.cv_manage_experience()}
@@ -390,15 +374,10 @@ function CvEntriesSection({
 }) {
   return (
     <section>
-      <HStack
-        align="center"
-        className="mb-dimension-5 border-border border-b pb-dimension-3 sm:mb-dimension-7"
-        gap="x3"
-        justify="between"
-      >
-        <h2 className="font-semibold text-sm text-text-primary tracking-tight">{title}</h2>
-        {editable ? <EditButton label={editLabel} onClick={onEdit} /> : null}
-      </HStack>
+      <CvSectionHeader
+        action={editable ? <EditButton label={editLabel} onClick={onEdit} /> : null}
+        title={title}
+      />
       {hasItems ? (
         <VStack className="gap-7 sm:gap-9">{children}</VStack>
       ) : (
@@ -406,6 +385,45 @@ function CvEntriesSection({
       )}
     </section>
   );
+}
+
+function CvContentSection({
+  children,
+  title,
+}: {
+  readonly children: ReactNode;
+  readonly title: string;
+}) {
+  return (
+    <section>
+      <CvSectionHeader title={title} />
+      {children}
+    </section>
+  );
+}
+
+function CvSectionHeader({
+  action,
+  title,
+}: {
+  readonly action?: ReactNode;
+  readonly title: string;
+}) {
+  return (
+    <HStack
+      align="center"
+      className="mb-dimension-5 border-border border-b pb-dimension-3 sm:mb-dimension-7"
+      gap="x3"
+      justify="between"
+    >
+      <h2 className="font-semibold text-sm text-text-primary tracking-tight">{title}</h2>
+      {action}
+    </HStack>
+  );
+}
+
+function formatLinkLabel(url: string) {
+  return url.replace(PROTOCOL_RE, "").replace(/\/$/, "");
 }
 
 function CvEntry({
