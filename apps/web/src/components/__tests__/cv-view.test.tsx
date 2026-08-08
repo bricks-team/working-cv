@@ -125,6 +125,10 @@ describe("CvView", () => {
       expect(entry).toHaveClass("sm:grid-cols-[9rem_minmax(0,1fr)]", "sm:gap-x-dimension-10");
     }
     expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
+      "text-text-primary",
+    );
+    expect(screen.getByText("Engineer")).toHaveClass("text-text-secondary");
     expect(screen.getByRole("link", { name: "Public roadmap" })).toHaveAttribute(
       "href",
       "https://example.com/roadmap",
