@@ -2,26 +2,6 @@ import type { CvDocument } from "~/lib/crypto/cv-document";
 import { orderItems } from "~/lib/order-items";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 
-export const CV_BY_USERNAME_QUERY = `
-  query CvByUsername($username: String!) {
-    cvByUsername(username: $username) {
-      canonicalUsername
-      publicSnapshot {
-        payload
-      }
-      redirected
-    }
-  }
-`;
-
-export interface CvByUsernameResult {
-  cvByUsername: {
-    canonicalUsername: string | null;
-    publicSnapshot: { payload: string } | null;
-    redirected: boolean;
-  } | null;
-}
-
 export interface PublicCvData {
   positions: PositionData[];
   profile: ProfileData | null;

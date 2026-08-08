@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f93cf4c8c8dc770d111a9f2d669d2b3b>>
+ * @generated SignedSource<<a8916e9577be9e840f16784317cb226a>>
  * @lightSyntaxTransform
  */
 
@@ -16,7 +16,7 @@ export type EncryptedDashboardEditorChangeUsernameMutation$variables = {
 };
 export type EncryptedDashboardEditorChangeUsernameMutation$data = {
   readonly changeUsername: {
-    readonly username: string | null | undefined;
+    readonly username: string;
   } | null | undefined;
 };
 export type EncryptedDashboardEditorChangeUsernameMutation = {

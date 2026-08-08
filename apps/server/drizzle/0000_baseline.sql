@@ -79,14 +79,6 @@ CREATE TABLE `user` (
 --> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
 CREATE UNIQUE INDEX `user_username_unique` ON `user` (`username`);--> statement-breakpoint
-CREATE TABLE `username_redirect` (
-	`previous_username` text PRIMARY KEY NOT NULL,
-	`user_id` text NOT NULL,
-	`expires_at` integer NOT NULL,
-	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE INDEX `username_redirect_user_id_idx` ON `username_redirect` (`user_id`);--> statement-breakpoint
 CREATE TABLE `verification` (
 	`id` text PRIMARY KEY NOT NULL,
 	`identifier` text NOT NULL,
@@ -97,16 +89,3 @@ CREATE TABLE `verification` (
 );
 --> statement-breakpoint
 CREATE INDEX `verification_expires_at_idx` ON `verification` (`expires_at`);
---> statement-breakpoint
-CREATE TRIGGER `prevent_reserved_username_update`
-BEFORE UPDATE OF `username` ON `user`
-WHEN EXISTS (
-	SELECT 1
-	FROM `username_redirect`
-	WHERE `previous_username` = NEW.`username`
-		AND `user_id` != NEW.`id`
-		AND `expires_at` > unixepoch()
-)
-BEGIN
-	SELECT RAISE(ABORT, 'username temporarily unavailable');
-END;

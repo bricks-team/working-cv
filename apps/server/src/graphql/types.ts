@@ -24,8 +24,8 @@ EncryptedDocumentRef.implement({
 const PublicCvRef = builder.objectRef<PublicCvSource>("PublicCv");
 PublicCvRef.implement({
   fields: (t) => ({
-    payload: t.exposeString("payload"),
-    version: t.exposeInt("version"),
+    payload: t.exposeString("payload", { nullable: false }),
+    version: t.exposeInt("version", { nullable: false }),
   }),
 });
 
@@ -64,10 +64,8 @@ builder.node(CvRef, {
     publicSnapshot: t.field({
       type: PublicCvRef,
       nullable: true,
-      resolve: (parent, _args, ctx) => loadPublicCv(ctx, parent.userId),
+      resolve: (parent, _args, ctx) => parent.publicSnapshot ?? loadPublicCv(ctx, parent.userId),
     }),
-    canonicalUsername: t.exposeString("canonicalUsername", { nullable: true }),
-    redirected: t.boolean({ nullable: false, resolve: (parent) => parent.redirected ?? false }),
   }),
 });
 
