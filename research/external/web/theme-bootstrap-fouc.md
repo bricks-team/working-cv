@@ -5,7 +5,7 @@
 ### Sources
 
 - [TanStack Router document head management / ScriptOnce](https://tanstack.com/router/latest/docs/guide/document-head-management)
-- [shadcn dark mode — TanStack Start](https://ui.shadcn.com/docs/dark-mode/tanstack-start)
+- [shadcn dark mode: TanStack Start](https://ui.shadcn.com/docs/dark-mode/tanstack-start)
 - [Dark Mode in TanStack Start with shadcn](https://ramonclaudio.com/posts/tanstack-start-dark-mode/)
 
 ### Adopt
@@ -20,7 +20,7 @@
 
 ### Do Not Adopt
 
-- Do not rely on React `useLayoutEffect` alone for initial theme — it runs after the first CSSOM
+- Do not rely on React `useLayoutEffect` alone for initial theme because it runs after the first CSSOM
   paint in CSR and causes a light flash under OS dark mode.
 - Do not copy TanStack Start cookie/SSR theme loaders into this static Worker deployment.
 - Treat `ScriptOnce` as the preferred vehicle only when the app moves to SSR/Start; reuse the same

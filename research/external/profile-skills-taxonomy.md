@@ -4,7 +4,7 @@
 
 ### Sources
 
-- [LinkedIn Help — LinkedIn 프로필](https://www.linkedin.com/help/linkedin/answer/a564067?lang=ko-KR)
+- [LinkedIn Help: LinkedIn 프로필](https://www.linkedin.com/help/linkedin/answer/a564067?lang=ko-KR)
 
 ### Adopt
 
