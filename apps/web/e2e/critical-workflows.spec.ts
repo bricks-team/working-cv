@@ -266,7 +266,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
 
-  const sections = page.locator('nav[aria-label="CV sections"]:visible');
+  const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
@@ -557,7 +557,7 @@ test("keeps the authenticated dashboard stable across responsive layouts", async
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  const desktopNavigation = page.locator('nav[aria-label="CV sections"]').first();
+  const desktopNavigation = page.locator('nav[aria-label="CV content"]').first();
   const responsiveHeader = page
     .getByRole("button", { name: "Open navigation" })
     .locator("xpath=ancestor::header");
@@ -577,7 +577,7 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  const navigation = page.locator('nav[aria-label="CV sections"]').first();
+  const navigation = page.locator('nav[aria-label="CV content"]').first();
   const accountTrigger = navigation.getByTitle("Profile settings");
   await expect(accountTrigger).toBeVisible();
   const accountChevron = accountTrigger.locator("[data-account-menu-chevron]");
@@ -669,7 +669,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
 
   const openButton = page.getByRole("button", { name: "Open navigation" });
   await openButton.click();
-  const dialog = page.getByRole("dialog", { name: "CV sections" });
+  const dialog = page.getByRole("dialog", { name: "CV content" });
   await expect(dialog).toBeVisible();
   await expect
     .poll(() => dialog.evaluate((element) => element.classList.contains("ease-easing-drawer")))
@@ -678,7 +678,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
   await page.waitForTimeout(250);
   const dialogWidth = await dialog.evaluate((element) => element.getBoundingClientRect().width);
   const navigationWidth = await dialog
-    .getByRole("navigation", { name: "CV sections" })
+    .getByRole("navigation", { name: "CV content" })
     .evaluate((element) => element.getBoundingClientRect().width);
   expect(dialogWidth).toBe(navigationWidth);
   await page.mouse.click(300, 422);

@@ -39,7 +39,7 @@ async function readPanelHeight(page: import("@playwright/test").Page, selector: 
 }
 
 function desktopSections(page: import("@playwright/test").Page) {
-  return page.locator('nav[aria-label="CV sections"]').filter({ visible: true }).first();
+  return page.locator('nav[aria-label="CV content"]').filter({ visible: true }).first();
 }
 
 function visibleSkeletonPanel(page: import("@playwright/test").Page) {
@@ -84,6 +84,63 @@ function expectMatchingRects(actual: ElementRect[], expected: ElementRect[]) {
     }
     expectMatchingRect(rect, expectedRect);
   });
+}
+
+function relativeRect(rect: ElementRect, parent: ElementRect): ElementRect {
+  return { ...rect, x: rect.x - parent.x, y: rect.y - parent.y };
+}
+
+async function expectListRowSkeletonParity(
+  page: import("@playwright/test").Page,
+  section: "certifications" | "educations",
+) {
+  await page.goto("about:blank");
+  const graphQL = await holdGraphQL(page);
+  await page.goto(`/dashboard?section=${section}`);
+  await graphQL.waitUntilBlocked();
+
+  const skeletonRow = visibleSkeletonPanel(page)
+    .locator("[data-dashboard-list-item-skeleton]")
+    .first();
+  const expectedRow = await readRect(skeletonRow);
+  const expectedHandle = await readRect(
+    skeletonRow.locator("[data-dashboard-drag-handle-skeleton]"),
+  );
+  const expectedActions = await readRects(skeletonRow.locator("[data-dashboard-button-skeleton]"));
+
+  await graphQL.release();
+  await unlockDashboard(page);
+
+  if (section === "educations") {
+    await page.getByRole("button", { name: "Add education", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add education" });
+    await dialog.getByLabel("School or institution").fill("Design University");
+    await dialog.getByRole("button", { name: "Add education", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  } else {
+    await page.getByRole("button", { name: "Add certification", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add certification" });
+    await dialog.getByLabel("Certification or course").fill("Service Design");
+    await dialog.getByLabel("Issuing organization").fill("Learning Guild");
+    await dialog.getByRole("button", { name: "Add certification", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  }
+
+  const loadedRow = page.locator("[data-sortable-row]").first();
+  const loadedButtons = loadedRow.getByRole("button");
+  const actualRow = await readRect(loadedRow);
+  expectMatchingRect(expectedRow, actualRow);
+  expectMatchingRect(
+    relativeRect(expectedHandle, expectedRow),
+    relativeRect(await readRect(loadedButtons.nth(0)), actualRow),
+  );
+  expectMatchingRects(
+    expectedActions.map((rect) => relativeRect(rect, expectedRow)),
+    [
+      relativeRect(await readRect(loadedButtons.nth(2)), actualRow),
+      relativeRect(await readRect(loadedButtons.nth(3)), actualRow),
+    ],
+  );
 }
 
 async function expectSectionActionParity(
@@ -271,6 +328,14 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
   expect(Math.abs(geometry.handleWidth - 32)).toBeLessThanOrEqual(0.1);
   expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
   await graphQL.release();
+});
+
+test("matches education and certification skeleton row geometry after loading", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expectListRowSkeletonParity(page, "educations");
+  await expectListRowSkeletonParity(page, "certifications");
 });
 
 test("matches action skeleton geometry across dashboard sections", async ({ page }) => {

@@ -253,10 +253,11 @@ function ListSkeleton({
     .with("projects", () => m.dashboard_add_project())
     .exhaustive();
   const rowWidths = [
+    { primaryClassName: "max-w-40", secondaryClassName: "max-w-32" },
     { primaryClassName: "max-w-32", secondaryClassName: "max-w-28" },
-    { primaryClassName: "max-w-40", secondaryClassName: "max-w-28" },
-    { primaryClassName: "max-w-32", secondaryClassName: "max-w-24" },
+    { primaryClassName: "max-w-36", secondaryClassName: "max-w-24" },
   ] as const;
+  const metadataClassName = section === "certifications" ? "max-w-24" : "max-w-28 sm:text-right";
   const skeletonItemCount = Math.min(itemCount, 3);
 
   return (
@@ -275,6 +276,7 @@ function ListSkeleton({
               Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton
                   key={item}
+                  metadataClassName={metadataClassName}
                   primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
                   secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
                 />

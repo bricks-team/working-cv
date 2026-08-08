@@ -199,9 +199,11 @@ export function SideNavigationItemSkeleton({
 }
 
 export function ListItemRowSkeleton({
+  metadataClassName,
   primaryClassName,
   secondaryClassName,
 }: {
+  readonly metadataClassName: string;
   readonly primaryClassName: string;
   readonly secondaryClassName: string;
 }) {
@@ -220,24 +222,34 @@ export function ListItemRowSkeleton({
       >
         <Skeleton className="size-dimension-4" radius="8" />
       </Flex>
-      <Grid className="min-w-0 flex-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" gap="x2">
-        <VStack className="min-w-0 px-dimension-2 py-dimension-1" gap="x1">
-          <Skeleton className={`${tightBodyLineClassName} w-full ${primaryClassName}`} radius="8" />
-          <Skeleton className={`h-4 w-full ${secondaryClassName}`} radius="8" />
-        </VStack>
-        <Skeleton className="h-4 w-28 max-w-full" radius="8" />
-      </Grid>
-      <HStack className="shrink-0" gap="x1">
-        <Skeleton
-          className="aspect-square h-control-height-small w-control-height-small"
-          data-dashboard-button-skeleton=""
-          radius="8"
-        />
-        <Skeleton
-          className="aspect-square h-control-height-small w-control-height-small"
-          data-dashboard-button-skeleton=""
-          radius="8"
-        />
+      <HStack align="center" className="min-w-0 flex-1" gap="x2">
+        <Box className="h-auto min-w-0 flex-1 px-dimension-2 py-dimension-1">
+          <Grid
+            className="min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+            data-dashboard-list-copy-skeleton=""
+          >
+            <VStack className="min-w-0" gap="x1">
+              <Skeleton
+                className={`${tightBodyLineClassName} w-full ${primaryClassName}`}
+                radius="8"
+              />
+              <Skeleton className={`h-4 w-full ${secondaryClassName}`} radius="8" />
+            </VStack>
+            <Skeleton className={`h-4 w-full ${metadataClassName}`} radius="8" />
+          </Grid>
+        </Box>
+        <HStack className="shrink-0" gap="x1">
+          <Skeleton
+            className="aspect-square h-control-height-small w-control-height-small"
+            data-dashboard-button-skeleton=""
+            radius="8"
+          />
+          <Skeleton
+            className="aspect-square h-control-height-small w-control-height-small"
+            data-dashboard-button-skeleton=""
+            radius="8"
+          />
+        </HStack>
       </HStack>
     </HStack>
   );

@@ -21,7 +21,7 @@
   "auth_agreement": "By continuing, you confirm that you are at least 14 and are considered to have agreed to the {#terms_link}Terms of Service{/terms_link} and acknowledged the {#privacy_link}Privacy Policy{/privacy_link}.",
   "resume_markdown_help": "Supports line breaks, **bold**, lists, and links.",
   "dashboard_title": "CV editor",
-  "dashboard_sections": "CV sections",
+  "dashboard_sections": "CV content",
   "dashboard_editor": "Editor",
   "dashboard_loading": "Loading dashboard",
   "dashboard_view_public_cv": "View public CV",
