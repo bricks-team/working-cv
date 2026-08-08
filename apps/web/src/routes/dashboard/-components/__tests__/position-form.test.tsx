@@ -39,6 +39,7 @@ it("gives month triggers distinct names containing their value", () => {
     "border-stroke-control",
     "bg-background-layer",
     "font-normal",
+    "active:scale-100",
   );
   expect(screen.getByRole("button", { name: "endDate 2026-08" })).toBeInTheDocument();
   const triggerContent = startDateTrigger.firstElementChild;

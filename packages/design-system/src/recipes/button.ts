@@ -8,9 +8,10 @@ import {
   controlWidthClassNames,
   type ControlSize,
 } from "./control-size";
+import { formControlSurfaceClassName, formControlTriggerClassName } from "./form-control";
 
 export type { ControlSize } from "./control-size";
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "critical";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "critical" | "control";
 export type ButtonShape = "square" | "circle" | "rounded";
 
 const base =
@@ -27,6 +28,7 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-foreground-neutral hover:bg-background-transparent-hover active:bg-background-transparent-pressed data-[pressed]:bg-background-transparent-pressed data-[loading]:bg-background-transparent-pressed disabled:bg-transparent",
   critical:
     "bg-background-critical text-foreground-on-critical hover:bg-background-critical-hover active:bg-background-critical-pressed data-[pressed]:bg-background-critical-pressed data-[loading]:bg-background-critical-pressed",
+  control: `${formControlSurfaceClassName} ${formControlTriggerClassName}`,
 };
 
 const radiusClassNames: Record<ControlSize, string> = {
