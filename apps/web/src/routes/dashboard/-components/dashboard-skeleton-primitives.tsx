@@ -196,8 +196,15 @@ export function ListItemRowSkeleton({
       data-dashboard-list-item-skeleton=""
       gap="x2"
     >
-      <div className="flex size-control-height-small shrink-0 items-center justify-center">
-        <Skeleton className="h-dimension-1 w-dimension-4" radius="8" />
+      <div
+        className="flex size-control-height-small shrink-0 items-center justify-center"
+        data-dashboard-drag-handle-skeleton=""
+      >
+        <div className="grid grid-cols-3 gap-x-dimension-1 gap-y-dimension-0-5">
+          {Array.from({ length: 6 }, (_, dot) => (
+            <Skeleton className="size-dimension-0-5" key={dot} radius="full" />
+          ))}
+        </div>
       </div>
       <div className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex min-w-0 flex-col gap-dimension-1 px-dimension-2 py-dimension-1">

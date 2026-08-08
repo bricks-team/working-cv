@@ -117,6 +117,19 @@ describe("DashboardPanelSkeleton layout structure", () => {
     }
   });
 
+  it.each(["positions", "projects"] as const)(
+    "matches the %s drag handle footprint and grip shape",
+    (activeSection) => {
+      const { container } = render(
+        <DashboardPanelSkeleton activeSection={activeSection} listItemCount={1} />,
+      );
+      const handle = container.querySelector("[data-dashboard-drag-handle-skeleton]");
+
+      expect(handle).toHaveClass("size-control-height-small");
+      expect(handle?.querySelectorAll('[data-skeleton-radius="full"]')).toHaveLength(6);
+    },
+  );
+
   it("stacks settings publication copy above the switch bone", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="settings" />);
     const publicationCopy = container.querySelector(".min-w-0.flex-1");
