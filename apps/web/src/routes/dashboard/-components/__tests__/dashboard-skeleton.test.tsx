@@ -120,7 +120,7 @@ describe("DashboardPanelSkeleton layout structure", () => {
   });
 
   it.each(["positions", "projects"] as const)(
-    "matches the %s drag handle footprint and grip shape",
+    "matches the %s drag handle footprint and icon bone",
     (activeSection) => {
       const { container } = render(
         <DashboardPanelSkeleton activeSection={activeSection} listItemCount={1} />,
@@ -128,7 +128,7 @@ describe("DashboardPanelSkeleton layout structure", () => {
       const handle = container.querySelector("[data-dashboard-drag-handle-skeleton]");
 
       expect(handle).toHaveClass("size-control-height-small");
-      expect(handle?.querySelectorAll('[data-skeleton-radius="full"]')).toHaveLength(6);
+      expect(handle?.querySelector('[data-skeleton-radius="8"]')).toHaveClass("size-dimension-4");
     },
   );
 
