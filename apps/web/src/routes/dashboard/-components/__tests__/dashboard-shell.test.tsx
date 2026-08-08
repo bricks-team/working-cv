@@ -48,6 +48,10 @@ describe("DashboardShell", () => {
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
     expect(navigation).toBeVisible();
+    expect(navigation.querySelector('svg[viewBox="0 0 86 9"]')).toHaveClass("relative", "top-px");
+    expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveClass(
+      "top-dimension-1-5",
+    );
     expect(screen.getByRole("heading", { level: 1, name: "CV editor" })).toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
     const content = container.querySelector("[data-dashboard-content]");
@@ -79,21 +83,21 @@ describe("DashboardShell", () => {
     );
   });
 
-  it("places profile settings at the bottom of the side navigation", async () => {
+  it("opens profile settings from the account row at the bottom", async () => {
     const user = userEvent.setup();
     const { onAction } = renderShell();
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
-    const settings = within(navigation).getByRole("button", { name: "Profile settings" });
+    const account = within(navigation).getByRole("button", { name: "haklee" });
 
-    expect(settings).toBeVisible();
-    expect(settings.parentElement?.parentElement).toHaveClass("shrink-0");
-    await user.click(settings);
+    expect(account).toBeVisible();
+    expect(account.parentElement?.parentElement).toHaveClass("shrink-0");
+    await user.click(account);
 
     expect(onAction).toHaveBeenCalledWith("settings");
   });
 
-  it("hides the desktop profile menu from the collapsed rail without a layout jump", async () => {
+  it("keeps the account avatar reachable in the collapsed rail", async () => {
     const user = userEvent.setup();
     renderShell();
 
@@ -104,11 +108,14 @@ describe("DashboardShell", () => {
       "data-side-navigation-state",
       "collapsed",
     );
-    const hiddenProfileMenu = screen.getByLabelText("haklee", { selector: "button" });
-    expect(hiddenProfileMenu).toHaveAttribute("aria-hidden", "true");
-    expect(hiddenProfileMenu).toHaveAttribute("inert");
-    expect(hiddenProfileMenu).toHaveClass("scale-95", "opacity-0");
-    expect(hiddenProfileMenu.parentElement).toHaveClass("max-h-0");
+    const account = screen.getByLabelText("haklee", { selector: "button" });
+    expect(account).toBeVisible();
+    expect(account).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:justify-center",
+    );
+    expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:hidden",
+    );
     expect(screen.getByRole("button", { name: "Expand navigation" })).toBeVisible();
   });
 
@@ -150,7 +157,7 @@ describe("DashboardShell", () => {
     expect(footer).toHaveClass("p-2");
   });
 
-  it("keeps the mobile account menu above the navigation sheet", async () => {
+  it("opens profile settings directly from the mobile account row", async () => {
     const user = userEvent.setup();
     const { onAction } = renderShell();
 
@@ -158,28 +165,19 @@ describe("DashboardShell", () => {
     const dialog = screen.getByRole("dialog", { name: "CV sections" });
     await user.click(within(dialog).getByRole("button", { name: "haklee" }));
 
-    const menu = await screen.findByRole("menu", { name: "haklee" });
-    expect(menu.parentElement).toHaveClass("z-dropdown");
-    await user.click(within(menu).getByRole("menuitem", { name: "Profile settings" }));
-
     expect(onAction).toHaveBeenCalledWith("settings");
     expect(screen.queryByRole("dialog", { name: "CV sections" })).not.toBeInTheDocument();
   });
 
-  it("keeps profile settings and sign-out in the account menu", async () => {
+  it("keeps sign-out in the account row secondary menu", async () => {
     const user = userEvent.setup();
-    const { onAction, onSignOut } = renderShell();
+    const { onSignOut } = renderShell();
 
     expect(screen.getByRole("img", { name: "haklee" })).toHaveAttribute(
       "src",
       "https://example.com/avatar.png",
     );
-    await user.click(screen.getByRole("button", { name: "haklee" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
-
-    expect(onAction).toHaveBeenCalledWith("settings");
-
-    await user.click(screen.getByRole("button", { name: "haklee" }));
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
     expect(onSignOut).toHaveBeenCalledOnce();
