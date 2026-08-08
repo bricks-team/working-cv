@@ -5,7 +5,7 @@ import { format, parse } from "date-fns";
 const DATE_FORMAT = "yyyy-MM";
 const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const monthTriggerClassName =
-  "w-full justify-start border-stroke-control bg-background-layer font-normal hover:border-stroke-strong hover:bg-background-layer active:bg-background-layer data-[pressed]:bg-background-layer focus-visible:border-stroke-focus focus-visible:ring-1 focus-visible:ring-focus-ring-color focus-visible:outline-none disabled:border-stroke-control disabled:bg-background-disabled [&>span]:w-full [&>span>span:first-child]:flex-1 [&>span>span:first-child]:text-left";
+  "w-full justify-start [&>span]:w-full [&>span>span:first-child]:flex-1 [&>span>span:first-child]:text-left";
 
 function parseMonth(value: string) {
   if (!(value && DATE_PATTERN.test(value))) return undefined;
@@ -47,7 +47,8 @@ export function MonthRangeFields({
             className={monthTriggerClassName}
             suffix={<SelectorIcon />}
             type="button"
-            variant="outline"
+            variant="control"
+            weight="regular"
           >
             {startDate || startDatePlaceholder}
           </Button>
@@ -65,7 +66,8 @@ export function MonthRangeFields({
             disabled={endDateDisabled}
             suffix={<SelectorIcon />}
             type="button"
-            variant="outline"
+            variant="control"
+            weight="regular"
           >
             {endDateDisabled ? endDatePlaceholder : endDate || endDatePlaceholder}
           </Button>

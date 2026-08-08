@@ -11,6 +11,10 @@ import {
   controlSelectTextClassNames,
   type ControlSize,
 } from "../../recipes/control-size";
+import {
+  formControlSurfaceClassName,
+  formControlTriggerClassName,
+} from "../../recipes/form-control";
 
 function Root(props: ComponentProps<typeof BaseSelect.Root>) {
   const field = useFieldContext();
@@ -36,7 +40,9 @@ function Trigger({ className, id, prefix, size = "medium", ...props }: TriggerPr
   return (
     <BaseSelect.Trigger
       className={cn(
-        "relative inline-flex items-center justify-between rounded-control border border-stroke-control bg-background-layer text-foreground-neutral font-normal outline-none transition-[border-color,background-color] duration-fast ease-easing-standard motion-reduce:transition-none hover:border-stroke-strong hover:bg-background-transparent-hover active:bg-background-transparent-pressed data-[pressed]:bg-background-transparent-pressed focus-visible:border-stroke-focus focus-visible:ring-1 focus-visible:ring-focus-ring-color disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled disabled:hover:bg-background-disabled data-[invalid]:border-stroke-critical data-[invalid]:focus-visible:border-stroke-critical data-[invalid]:focus-visible:ring-stroke-critical",
+        formControlSurfaceClassName,
+        formControlTriggerClassName,
+        "relative inline-flex items-center justify-between",
         controlHeightClassNames[size],
         controlSelectPaddingClassNames[size],
         controlSelectTextClassNames[size],
