@@ -15,7 +15,7 @@ function createHandler({ authenticated = true } = {}) {
   const bucket = createBucket();
   const updateAvatarUrl = vi.fn().mockResolvedValue(undefined);
   const handler = createAvatarHandler({
-    bucket: bucket as unknown as R2Bucket,
+    bucket,
     getSession: vi.fn().mockResolvedValue(authenticated ? { user: { id: "user-1" } } : null),
     updateAvatarUrl,
   });

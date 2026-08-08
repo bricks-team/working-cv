@@ -13,7 +13,7 @@ interface AvatarSession {
 }
 
 interface AvatarHandlerDependencies {
-  bucket: R2Bucket;
+  bucket: Pick<R2Bucket, "delete" | "get" | "put">;
   getSession: (headers: Headers) => Promise<AvatarSession | null>;
   updateAvatarUrl: (userId: string, avatarUrl: string | null) => Promise<void>;
 }
