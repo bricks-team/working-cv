@@ -9,7 +9,7 @@ export const ThemeDecorator: Decorator = (Story, ctx) => {
   }, [ctx.parameters.theme]);
 
   return (
-    <div
+    <Box
       style={{
         minHeight: "100vh",
         padding: "var(--dimension-6)",
@@ -18,7 +18,7 @@ export const ThemeDecorator: Decorator = (Story, ctx) => {
       }}
     >
       <Story />
-    </div>
+    </Box>
   );
 };
 
@@ -34,3 +34,4 @@ export function withParameters<T extends { parameters?: StorybookParameters }>(
     },
   };
 }
+import { Box } from "@working-cv/design-system";

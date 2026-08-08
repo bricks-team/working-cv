@@ -3,6 +3,7 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
+import { Flex, HStack } from "../../layout";
 import { FieldContextProvider, useFieldContext } from "../../primitives/field-context";
 
 export interface FieldRootProps extends ComponentProps<typeof BaseField.Root> {
@@ -46,11 +47,11 @@ function Root({
 
 function Header({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-dimension-2-5 px-dimension-0-5",
-        className,
-      )}
+    <HStack
+      align="center"
+      className={cn("px-dimension-0-5", className)}
+      gap="x2.5"
+      justify="between"
       {...props}
     />
   );
@@ -66,12 +67,7 @@ function Label({ className, ...props }: ComponentProps<typeof BaseField.Label>) 
 }
 
 function Footer({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("flex items-start gap-dimension-2 px-dimension-0-5", className)}
-      {...props}
-    />
-  );
+  return <Flex align="start" className={cn("px-dimension-0-5", className)} gap="x2" {...props} />;
 }
 
 function Description({ className, ...props }: ComponentProps<typeof BaseField.Description>) {

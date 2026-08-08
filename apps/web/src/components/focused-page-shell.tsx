@@ -1,4 +1,4 @@
-import { cn } from "@working-cv/design-system";
+import { Box, cn, Flex } from "@working-cv/design-system";
 import type { ComponentProps, PropsWithChildren } from "react";
 
 type FocusedPageShellProps = PropsWithChildren<
@@ -14,13 +14,16 @@ export function FocusedPageShell({
   ...props
 }: FocusedPageShellProps) {
   return (
-    <section
-      className={cn("flex min-h-dvh w-full items-center justify-center py-12 sm:py-16", className)}
+    <Flex
+      align="center"
+      as="section"
+      className={cn("min-h-dvh w-full py-12 sm:py-16", className)}
+      justify="center"
       {...props}
     >
-      <div className={cn("w-full", contentSize === "narrow" ? "max-w-90" : "max-w-xl")}>
+      <Box className={cn("w-full", contentSize === "narrow" ? "max-w-90" : "max-w-xl")}>
         {children}
-      </div>
-    </section>
+      </Box>
+    </Flex>
   );
 }

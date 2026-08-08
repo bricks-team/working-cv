@@ -1,5 +1,13 @@
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
-import { Button, Dialog, EmptyState, HStack, IconButton, VStack } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Dialog,
+  EmptyState,
+  HStack,
+  IconButton,
+  VStack,
+} from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { SortableList } from "./sortable-list";
@@ -99,7 +107,7 @@ export function ListSectionEditor<TItem extends ListItem>({
     <VStack gap="x3">
       <HStack justify="end">{addButton}</HStack>
 
-      <div
+      <Box
         className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
         data-dashboard-list-card=""
       >
@@ -124,7 +132,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                       variant="ghost"
                     >
                       <Button.Label className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                        <span className="flex min-w-0 flex-col gap-dimension-1">
+                        <VStack as="span" className="min-w-0" gap="x1">
                           <span className="truncate text-body-small font-medium text-text-primary leading-5">
                             {title}
                           </span>
@@ -133,7 +141,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                               {description}
                             </span>
                           ) : null}
-                        </span>
+                        </VStack>
                         {metadata ? (
                           <span className="shrink-0 tabular-nums text-caption text-text-secondary leading-4 sm:text-right">
                             {metadata}
@@ -170,7 +178,7 @@ export function ListSectionEditor<TItem extends ListItem>({
             <EmptyState className="rounded-none border-0 bg-transparent px-0" title={emptyLabel} />
           )}
         </VStack>
-      </div>
+      </Box>
 
       <Dialog.Root
         onOpenChange={setEditorOpen}

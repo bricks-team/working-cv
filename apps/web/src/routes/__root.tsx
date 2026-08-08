@@ -1,4 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { Flex } from "@working-cv/design-system";
 import { useEffect } from "react";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
@@ -22,9 +23,9 @@ function RootRoute() {
     <ThemeProvider>
       <RelayProvider>
         <SkipLink />
-        <main className="flex w-full min-w-0 flex-1 flex-col" id="main-content">
+        <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
           <Outlet />
-        </main>
+        </Flex>
       </RelayProvider>
     </ThemeProvider>
   );

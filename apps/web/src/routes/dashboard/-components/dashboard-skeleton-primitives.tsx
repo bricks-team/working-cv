@@ -1,5 +1,15 @@
 import { PlusIcon } from "@working-cv/icon";
-import { Box, Button, cn, Field, HStack, Skeleton } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  cn,
+  Field,
+  Flex,
+  Grid,
+  HStack,
+  Skeleton,
+  VStack,
+} from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
 /** Body-small / caption line boxes: font-size × normal line-height (unitless token is not a valid CSS length alone). */
@@ -22,16 +32,20 @@ function ControlSkeleton({
   readonly sizingLabel?: string;
 }) {
   return (
-    <div
+    <Flex
+      align={multiline ? "start" : "center"}
       aria-hidden="true"
       className={cn(
-        "relative box-border inline-flex h-control-height-medium items-center rounded-control border border-stroke-control bg-background-layer",
+        "relative box-border h-control-height-medium rounded-control border border-stroke-control bg-background-layer",
         paddingClassName,
-        multiline &&
-          "min-h-[94px] flex-col items-start justify-start gap-dimension-2 py-dimension-3",
+        multiline && "min-h-[94px] py-dimension-3",
         className,
       )}
       data-dashboard-control-skeleton=""
+      direction={multiline ? "column" : undefined}
+      gap={multiline ? "x2" : undefined}
+      inline
+      justify={multiline ? "start" : undefined}
     >
       {sizingLabel ? (
         <>
@@ -52,7 +66,7 @@ function ControlSkeleton({
         <Skeleton className={cn(tightBodyLineClassName, lineClassName)} radius="8" />
       )}
       {multiline ? <Skeleton className={`${tightBodyLineClassName} w-1/4`} radius="8" /> : null}
-    </div>
+    </Flex>
   );
 }
 
@@ -138,10 +152,10 @@ export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: strin
   return (
     <Field.Root>
       <Skeleton className={`${labelLineClassName} w-[4.5rem]`} radius="8" />
-      <div className="flex gap-2">
+      <HStack gap="x2">
         <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" />
         <ButtonSkeleton label={saveLabel} />
-      </div>
+      </HStack>
       <Field.Footer>
         <Skeleton className={`${captionLineClassName} w-56 max-w-full`} radius="8" />
       </Field.Footer>
@@ -167,18 +181,20 @@ export function SideNavigationItemSkeleton({
   readonly labelClassName: string;
 }) {
   return (
-    <div
-      className="relative flex h-control-height-medium w-full items-center gap-3 overflow-hidden rounded-navigation-item px-2"
+    <HStack
+      align="center"
+      className="relative h-control-height-medium w-full overflow-hidden rounded-navigation-item px-2"
       data-dashboard-skeleton-navigation-item=""
+      gap="x3"
     >
       <Skeleton
         className="absolute top-1/2 left-2 aspect-square size-5 -translate-y-1/2"
         radius="8"
       />
-      <div className="relative flex min-h-0 min-w-0 flex-1 items-center p-1.5 pl-9">
+      <Flex align="center" className="relative min-h-0 min-w-0 flex-1 p-1.5 pl-9">
         <Skeleton className={`${labelLineClassName} w-full ${labelClassName}`} radius="8" />
-      </div>
-    </div>
+      </Flex>
+    </HStack>
   );
 }
 
@@ -196,19 +212,21 @@ export function ListItemRowSkeleton({
       data-dashboard-list-item-skeleton=""
       gap="x2"
     >
-      <div
-        className="flex size-control-height-small shrink-0 items-center justify-center"
+      <Flex
+        align="center"
+        className="size-control-height-small shrink-0"
         data-dashboard-drag-handle-skeleton=""
+        justify="center"
       >
         <Skeleton className="size-dimension-4" radius="8" />
-      </div>
-      <div className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-        <div className="flex min-w-0 flex-col gap-dimension-1 px-dimension-2 py-dimension-1">
+      </Flex>
+      <Grid className="min-w-0 flex-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" gap="x2">
+        <VStack className="min-w-0 px-dimension-2 py-dimension-1" gap="x1">
           <Skeleton className={`${tightBodyLineClassName} w-full ${primaryClassName}`} radius="8" />
           <Skeleton className={`h-4 w-full ${secondaryClassName}`} radius="8" />
-        </div>
+        </VStack>
         <Skeleton className="h-4 w-28 max-w-full" radius="8" />
-      </div>
+      </Grid>
       <HStack className="shrink-0" gap="x1">
         <Skeleton
           className="aspect-square h-control-height-small w-control-height-small"
@@ -227,9 +245,11 @@ export function ListItemRowSkeleton({
 
 export function EmptyListRowSkeleton() {
   return (
-    <div
-      className="relative flex items-baseline gap-dimension-1 px-dimension-4 py-dimension-4 pr-[calc(var(--control-height-small)*2+var(--dimension-5))]"
+    <Flex
+      align="baseline"
+      className="relative px-dimension-4 py-dimension-4 pr-[calc(var(--control-height-small)*2+var(--dimension-5))]"
       data-dashboard-list-item-skeleton=""
+      gap="x1"
     >
       <Skeleton className={`${labelLineClassName} max-w-32 flex-1`} radius="8" />
       <Skeleton className={`${labelLineClassName} max-w-28 flex-1`} radius="8" />
@@ -243,22 +263,22 @@ export function EmptyListRowSkeleton() {
           radius="8"
         />
       </HStack>
-    </div>
+    </Flex>
   );
 }
 
 export function PublicationRowSkeleton() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0 flex-1">
+    <Flex align="center" gap="x3" justify="between" wrap="wrap">
+      <Box className="min-w-0 flex-1">
         <Skeleton className={`block ${labelLineClassName} w-24`} radius="8" />
         <Skeleton
           className={`mt-dimension-1 block ${labelLineClassName} w-64 max-w-full`}
           radius="8"
         />
-      </div>
+      </Box>
       <Skeleton className="h-6 w-[38px] shrink-0" radius="full" />
-    </div>
+    </Flex>
   );
 }
 

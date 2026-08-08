@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { Box, Flex, Grid } from "@working-cv/design-system";
 
 const colors = [
   ["Layer", "--background-layer"],
@@ -29,13 +30,13 @@ const radii = [
 
 function TokenOverview() {
   return (
-    <div style={{ display: "grid", gap: "var(--dimension-6)" }}>
+    <Grid gap="x6">
       <section>
         <h2 style={{ fontSize: "var(--font-size-heading)", fontWeight: 600 }}>Semantic colors</h2>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dimension-3)" }}>
+        <Flex gap="x3" wrap="wrap">
           {colors.map(([label, token]) => (
-            <div key={token} style={{ width: 144 }}>
-              <div
+            <Box key={token} style={{ width: 144 }}>
+              <Box
                 style={{
                   height: 72,
                   border: "1px solid var(--stroke-neutral)",
@@ -45,15 +46,15 @@ function TokenOverview() {
               />
               <p>{label}</p>
               <code>{token}</code>
-            </div>
+            </Box>
           ))}
-        </div>
+        </Flex>
       </section>
       <section>
         <h2 style={{ fontSize: "var(--font-size-heading)", fontWeight: 600 }}>Scale</h2>
-        <div style={{ display: "flex", alignItems: "end", gap: "var(--dimension-2)" }}>
+        <Flex align="end" gap="x2">
           {[1, 2, 3, 4, 6, 8, 12, 16].map((step) => (
-            <div
+            <Box
               key={step}
               title={`dimension-${step}`}
               style={{
@@ -65,14 +66,14 @@ function TokenOverview() {
               }}
             />
           ))}
-        </div>
+        </Flex>
       </section>
       <section>
         <h2 style={{ fontSize: "var(--font-size-heading)", fontWeight: 600 }}>Typography</h2>
-        <div style={{ display: "grid", gap: "var(--dimension-3)" }}>
+        <Grid gap="x3">
           {typography.map(([label, size, weight, lineHeight]) => (
-            <div key={size}>
-              <div
+            <Box key={size}>
+              <Box
                 style={{
                   fontFamily: "var(--font-family-sans)",
                   fontSize: `var(--font-size-${size})`,
@@ -81,18 +82,18 @@ function TokenOverview() {
                 }}
               >
                 {label} — Design systems make product language consistent.
-              </div>
+              </Box>
               <code>{`--font-size-${size}`}</code>
-            </div>
+            </Box>
           ))}
-        </div>
+        </Grid>
       </section>
       <section>
         <h2 style={{ fontSize: "var(--font-size-heading)", fontWeight: 600 }}>Radius</h2>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dimension-3)" }}>
+        <Flex gap="x3" wrap="wrap">
           {radii.map(([label, radius]) => (
-            <div key={radius} style={{ textAlign: "center" }}>
-              <div
+            <Box key={radius} style={{ textAlign: "center" }}>
+              <Box
                 style={{
                   width: 72,
                   height: 72,
@@ -102,11 +103,11 @@ function TokenOverview() {
                 }}
               />
               <code>{label}</code>
-            </div>
+            </Box>
           ))}
-        </div>
+        </Flex>
       </section>
-    </div>
+    </Grid>
   );
 }
 

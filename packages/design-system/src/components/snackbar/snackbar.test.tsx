@@ -42,9 +42,11 @@ describe("SnackbarProvider", () => {
       "fixed",
       "inset-x-0",
       "top-0",
-      "justify-center",
       "pt-[max(0.75rem,env(safe-area-inset-top))]",
     );
+    expect(screen.getByTestId("snackbar-region")).toHaveStyle({
+      justifyContent: "center",
+    });
     expect(screen.getByRole("status")).toHaveClass(
       "w-full",
       "max-w-[22.25rem]",

@@ -1,4 +1,13 @@
-import { Button, Box, Field, Switch, TextField, VStack } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Field,
+  Flex,
+  HStack,
+  Switch,
+  TextField,
+  VStack,
+} from "@working-cv/design-system";
 import { useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
 
@@ -46,24 +55,24 @@ export function ProfileSettingsForm({
   return (
     <Box>
       <VStack className="p-dimension-5" gap="x5">
-        <div className="flex flex-wrap items-center justify-between gap-dimension-3">
-          <div>
+        <Flex align="center" gap="x3" justify="between" wrap="wrap">
+          <Box>
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
             <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
               {m.profile_form_public_visibility_description()}
             </p>
-          </div>
+          </Box>
           <Switch
             aria-label={m.profile_form_public_visibility()}
             checked={isPublished}
             disabled={!onPublicationChange}
             onCheckedChange={(checked) => void updatePublication(checked)}
           />
-        </div>
+        </Flex>
         <Box className="border-border border-t pt-dimension-5">
           <Field.Root controlId="username">
             <Field.Label>{m.profile_form_username()}</Field.Label>
-            <div className="flex gap-dimension-2">
+            <HStack gap="x2">
               <TextField
                 onChange={(event) => setUsername(event.target.value)}
                 stretch
@@ -78,7 +87,7 @@ export function ProfileSettingsForm({
               >
                 {m.profile_form_save_username()}
               </Button>
-            </div>
+            </HStack>
             <Field.Footer>
               <Field.Description>
                 {m.profile_form_public_url({ username: username || "username" })}

@@ -68,11 +68,14 @@ describe("Dialog", () => {
       "pr-dimension-16",
     );
     expect(screen.getByTestId("dialog-footer")).toHaveClass(
-      "gap-dimension-3",
       "border-stroke-neutral",
       "px-dimension-5",
       "py-dimension-4",
     );
+    expect(screen.getByTestId("dialog-footer")).toHaveStyle({
+      gap: "var(--dimension-3)",
+      justifyContent: "flex-end",
+    });
   });
 
   it("allows edge-to-edge bodies to remove the body padding completely", () => {

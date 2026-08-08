@@ -1,5 +1,13 @@
 import { PanelLeftIcon, WorkingCvLogo } from "@working-cv/icon";
-import { Box, cn, Dialog, HStack, IconButton, SideNavigation } from "@working-cv/design-system";
+import {
+  Box,
+  cn,
+  Dialog,
+  Flex,
+  HStack,
+  IconButton,
+  SideNavigation,
+} from "@working-cv/design-system";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   DashboardNavigationContent,
@@ -84,17 +92,18 @@ export function DashboardShell({
   };
 
   return (
-    <Box className="flex h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral">
+    <Flex className="h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral">
       <SideNavigation.Provider
         collapsed={navigationCollapsed}
         onCollapsedChange={setNavigationCollapsed}
       >
         <SideNavigation.Root aria-label={sectionsLabel} className="sticky top-0 hidden md:flex">
           <SideNavigation.Header>
-            <div
+            <Flex
               aria-hidden={navigationCollapsed || undefined}
+              align="center"
               className={cn(
-                "flex h-control-height-medium min-w-0 items-center overflow-hidden pr-12 pl-2 transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
+                "h-control-height-medium min-w-0 overflow-hidden pr-12 pl-2 transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
                 navigationCollapsed && "-translate-y-1 opacity-0",
               )}
               inert={navigationCollapsed || undefined}
@@ -102,7 +111,7 @@ export function DashboardShell({
               <HStack align="center" as="a" href="/">
                 <WorkingCvLogo className="size-6 shrink-0" />
               </HStack>
-            </div>
+            </Flex>
             <SideNavigation.Trigger
               aria-expanded={!navigationCollapsed}
               aria-label={navigationCollapsed ? expandNavigationLabel : collapseNavigationLabel}
@@ -138,9 +147,9 @@ export function DashboardShell({
                     className="h-full w-full shadow-none"
                   >
                     <SideNavigation.Header className="border-border border-b">
-                      <div className="flex h-control-height-medium items-center pr-12 pl-1">
+                      <Flex align="center" className="h-control-height-medium pr-12 pl-1">
                         <WorkingCvLogo className="size-6" />
-                      </div>
+                      </Flex>
                       <Dialog.Close
                         aria-label={closeNavigationLabel}
                         className="absolute top-2 right-2"
@@ -166,19 +175,19 @@ export function DashboardShell({
             </Dialog.Root>
           </header>
 
-          <div
+          <Box
             className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
             data-dashboard-content=""
           >
-            <div className="mx-auto w-full max-w-4xl">
+            <Box className="mx-auto w-full max-w-4xl">
               <section>
                 <h2 className="sr-only">{editorLabel}</h2>
                 {editorPanel}
               </section>
-            </div>
-          </div>
+            </Box>
+          </Box>
         </SideNavigation.Inset>
       </SideNavigation.Provider>
-    </Box>
+    </Flex>
   );
 }
