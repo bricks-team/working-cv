@@ -321,7 +321,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(projectRow.locator("xpath=ancestor::li")).toHaveAttribute("data-dragging", "true");
   await dragHandle.press("Escape");
   await expect(projectRow.locator("xpath=ancestor::li")).not.toHaveAttribute("data-dragging");
-  await page.getByRole("button", { name: "Edit" }).click();
+  await projectRow.getByRole("button", { name: `Edit ${projectTitle}`, exact: true }).click();
   await page.getByLabel("Title").fill(updatedProjectTitle);
   await page.getByRole("button", { name: "Update project" }).click();
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
@@ -375,9 +375,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
       }),
     ),
   );
-  expect(mobilePublicLayout.map(({ width, x }) => ({ width, x }))).toEqual([
-    { width: 342, x: 24 },
-    { width: 342, x: 24 },
+  const mobileLayoutWidth = await page.evaluate(() => window.innerWidth);
+  expect(mobilePublicLayout.map(({ x }) => x)).toEqual([24, 24]);
+  expect(mobilePublicLayout.map(({ width }) => width)).toEqual([
+    mobileLayoutWidth - 48,
+    mobileLayoutWidth - 48,
   ]);
   expect(mobilePublicLayout[1]?.firstColumnX).toBe(24);
   expect(mobilePublicLayout[1]?.secondColumnX).toBe(24);
