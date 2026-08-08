@@ -209,14 +209,15 @@ function SnackbarItem({ closeLabel, message, onClose, paused }: SnackbarItemProp
   useEffect(() => {
     if (!message.open || paused) return;
 
+    const activeTimer = timer.current;
     const startedAt = Date.now();
-    timer.current.startedAt = startedAt;
-    const timeoutId = window.setTimeout(onClose, timer.current.remaining);
+    activeTimer.startedAt = startedAt;
+    const timeoutId = window.setTimeout(onClose, activeTimer.remaining);
     return () => {
       window.clearTimeout(timeoutId);
-      if (timer.current.startedAt === startedAt) {
-        timer.current.remaining = Math.max(0, timer.current.remaining - (Date.now() - startedAt));
-        timer.current.startedAt = 0;
+      if (activeTimer.startedAt === startedAt) {
+        activeTimer.remaining = Math.max(0, activeTimer.remaining - (Date.now() - startedAt));
+        activeTimer.startedAt = 0;
       }
     };
   }, [message.open, onClose, paused]);
