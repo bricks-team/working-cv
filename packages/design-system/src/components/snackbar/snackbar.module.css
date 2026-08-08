@@ -14,15 +14,23 @@
       0
     );
     transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 150ms ease-out;
-    will-change: transform;
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top center;
+    will-change: transform, opacity;
   }
 
-  .root[data-starting-style],
+  .root[data-starting-style] {
+    opacity: 0;
+    transform: translate3d(-50%, calc(var(--snackbar-offset-y) - var(--dimension-2)), 0)
+      scale(0.985);
+  }
+
   .root[data-ending-style] {
     opacity: 0;
-    transform: translate3d(-50%, calc(var(--snackbar-offset-y) - var(--dimension-2)), 0);
+    transform: translate3d(-50%, calc(var(--snackbar-offset-y) - var(--dimension-1)), 0)
+      scale(0.985);
+    transition-duration: 180ms;
   }
 
   .root[data-limited] {

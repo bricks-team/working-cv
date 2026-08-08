@@ -38,7 +38,7 @@ export function LoginContent() {
         {m.login_create_account()}
       </motion.p>
 
-      <motion.div className="mt-10" {...fadeIn(0.4, reducedMotion)}>
+      <motion.div className="mt-8" {...fadeIn(0.4, reducedMotion)}>
         <Text
           as="p"
           className="text-balance text-center text-text-tertiary"

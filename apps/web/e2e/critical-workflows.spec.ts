@@ -224,34 +224,42 @@ test("initializes an encrypted document and manages a project", async ({ page })
     )
     .toBeGreaterThan(0);
   const snackbarGeometry = await profileSnackbar.evaluate((element) => {
+    if (!(element instanceof HTMLElement)) throw new Error("Snackbar content is not HTML");
     const closeButton = element.querySelector<HTMLButtonElement>("button");
     const root = element.closest<HTMLElement>("[data-snackbar]");
     if (!closeButton) throw new Error("Snackbar close button is missing");
     if (!root) throw new Error("Snackbar motion root is missing");
-    const snackbarRect = element.getBoundingClientRect();
-    const closeRect = closeButton.getBoundingClientRect();
     const styles = getComputedStyle(root);
     const closeHitArea = getComputedStyle(closeButton, "::before");
     return {
-      closeHeight: closeRect.height,
+      closeHeight: closeButton.offsetHeight,
       closeHitAreaInset: closeHitArea.inset,
-      height: snackbarRect.height,
+      height: element.offsetHeight,
       transitionDuration: styles.transitionDuration,
       transitionProperty: styles.transitionProperty,
+      transitionTimingFunction: styles.transitionTimingFunction,
+      transformOrigin: styles.transformOrigin,
+      willChange: styles.willChange,
     };
   });
   expectPixel(snackbarGeometry.height, 44);
   expectPixel(snackbarGeometry.closeHeight, 28);
   expect(snackbarGeometry.closeHitAreaInset).toBe("-8px");
-  expect(snackbarGeometry.transitionDuration).toContain("0.2s");
-  expect(snackbarGeometry.transitionDuration).toContain("0.15s");
+  expect(snackbarGeometry.transitionDuration).toContain("0.22s");
   expect(snackbarGeometry.transitionProperty).toContain("opacity");
   expect(snackbarGeometry.transitionProperty).toContain("transform");
+  expect(snackbarGeometry.transitionTimingFunction).toContain("cubic-bezier(0.16, 1, 0.3, 1)");
+  expect(snackbarGeometry.transformOrigin.split(" ")[1]).toBe("0px");
+  expect(snackbarGeometry.willChange).toContain("opacity");
+  expect(snackbarGeometry.willChange).toContain("transform");
   await page.getByRole("button", { name: "Close notification" }).click();
   const exitingSnackbar = page
     .getByText("Profile saved.")
     .locator("xpath=ancestor::*[@data-snackbar]");
   await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
+  expect(
+    await exitingSnackbar.evaluate((element) => getComputedStyle(element).transitionDuration),
+  ).toContain("0.18s");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
   await installDialogTransitionObserver(page);
