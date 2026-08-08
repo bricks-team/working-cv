@@ -9,7 +9,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
@@ -46,7 +46,9 @@ interface EncryptedDashboardEditorProps {
   readonly accountRecoveryEnabled: boolean;
   readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
   readonly handle: string;
+  readonly onLoadSettled?: () => void;
   readonly published: boolean;
+  readonly showLoadingFallback?: boolean;
   readonly userId: string;
 }
 
@@ -65,7 +67,9 @@ function EncryptedDashboardEditorContent({
   accountRecoveryEnabled,
   encryptedDocument,
   handle,
+  onLoadSettled,
   published,
+  showLoadingFallback = true,
   userId,
 }: EncryptedDashboardEditorProps) {
   const { state } = useDocumentUnlock({
@@ -85,6 +89,10 @@ function EncryptedDashboardEditorContent({
     });
   }, []);
 
+  useEffect(() => {
+    if (state.status !== "loading") onLoadSettled?.();
+  }, [onLoadSettled, state.status]);
+
   return match(state)
     .with({ status: "recovery_failed" }, (failed) => (
       <DashboardRecoveryFailedView
@@ -93,13 +101,15 @@ function EncryptedDashboardEditorContent({
         reason={failed.reason}
       />
     ))
-    .with({ status: "loading" }, () => (
-      <DashboardSkeleton
-        activeSection={activeSection}
-        loadingLabel={m.dashboard_loading()}
-        sectionsLabel={m.dashboard_sections()}
-      />
-    ))
+    .with({ status: "loading" }, () =>
+      showLoadingFallback ? (
+        <DashboardSkeleton
+          activeSection={activeSection}
+          loadingLabel={m.dashboard_loading()}
+          sectionsLabel={m.dashboard_sections()}
+        />
+      ) : null,
+    )
     .with({ status: "unlocked" }, (unlocked) => (
       <UnlockedDashboardEditor
         activeSection={activeSection}

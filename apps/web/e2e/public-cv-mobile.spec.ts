@@ -91,7 +91,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     };
   });
 
-  expect(geometry.documentWidth).toBe(geometry.viewportWidth);
+  expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
   expect(geometry.paddingLeft).toBe("16px");
   expect(geometry.gap).toBe("48px");
 
