@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { createRootHead } from "~/routes/__root";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const indexHtml = readFileSync(resolve(webRoot, "index.html"), "utf8");
 const publicDir = resolve(webRoot, "public");
 
 function readPngSize(name: string) {
@@ -26,20 +26,20 @@ describe("web brand metadata", () => {
     }
   });
 
-  it("declares favicon and social preview tags in index.html", () => {
+  it("declares favicon and social preview tags in the server-rendered head", () => {
+    const head = JSON.stringify(createRootHead());
     for (const snippet of [
-      'href="/favicon.svg"',
-      'href="/favicon.ico"',
-      'rel="apple-touch-icon"',
-      'property="og:image"',
+      "/favicon.svg",
+      "/favicon.ico",
+      "apple-touch-icon",
+      "og:image",
       "https://www.working.cv/og-image.png",
-      'name="twitter:card"',
-      'content="summary_large_image"',
-      'content="WORKING.CV"',
+      "twitter:card",
+      "summary_large_image",
+      "WORKING.CV",
     ]) {
-      expect(indexHtml).toContain(snippet);
+      expect(head).toContain(snippet);
     }
-    expect(indexHtml).not.toContain("<title>");
   });
 
   it("keeps generated brand assets aligned with their declared dimensions", () => {

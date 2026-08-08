@@ -1,13 +1,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "main": "src/worker.ts",
+  "main": "src/server.ts",
   "name": "working-cv",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "dist",
-    "binding": "ASSETS",
-  },
   "observability": {
     "logs": {
       "enabled": true,

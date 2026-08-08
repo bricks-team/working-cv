@@ -1,6 +1,6 @@
-import { createRootRoute, HeadContent, Outlet } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Flex } from "@working-cv/design-system";
-import { useEffect } from "react";
+import type { ReactNode } from "react";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { ErrorContent } from "~/components/error-content";
@@ -8,29 +8,83 @@ import { NotFoundContent } from "~/components/not-found-content";
 import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 import { createPageHead } from "~/lib/page-metadata";
+import { getThemeBootstrapScript } from "~/lib/theme";
+import appCss from "~/styles/globals.css?url";
+
+export function createRootHead() {
+  const pageHead = createPageHead("working.cv", { description: m.metadata_description() });
+  return {
+    links: [
+      ...pageHead.links,
+      { href: appCss, rel: "stylesheet" },
+      { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
+      { href: "/favicon.ico", rel: "icon", sizes: "any" },
+      { href: "/favicon-32x32.png", rel: "icon", sizes: "32x32", type: "image/png" },
+      { href: "/favicon-16x16.png", rel: "icon", sizes: "16x16", type: "image/png" },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon", sizes: "180x180" },
+      { crossOrigin: "anonymous" as const, href: "https://cdn.jsdelivr.net", rel: "preconnect" },
+      {
+        crossOrigin: "anonymous" as const,
+        href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css",
+        rel: "stylesheet",
+      },
+    ],
+    meta: [
+      { charSet: "utf-8" },
+      { content: "width=device-width, initial-scale=1.0", name: "viewport" },
+      { content: "#ffffff", media: "(prefers-color-scheme: light)", name: "theme-color" },
+      { content: "#030303", media: "(prefers-color-scheme: dark)", name: "theme-color" },
+      { content: "website", property: "og:type" },
+      { content: "working.cv", property: "og:site_name" },
+      { content: "https://www.working.cv/og-image.png", property: "og:image" },
+      { content: "image/png", property: "og:image:type" },
+      { content: "1200", property: "og:image:width" },
+      { content: "630", property: "og:image:height" },
+      { content: "WORKING.CV", property: "og:image:alt" },
+      { content: "summary_large_image", name: "twitter:card" },
+      { content: "https://www.working.cv/og-image.png", name: "twitter:image" },
+      { content: "WORKING.CV", name: "twitter:image:alt" },
+      ...pageHead.meta,
+    ],
+    scripts: [{ children: getThemeBootstrapScript() }],
+  };
+}
 
 export const Route = createRootRoute({
   component: RootRoute,
   errorComponent: RootError,
-  head: () => createPageHead("working.cv", { description: m.metadata_description() }),
+  head: createRootHead,
   notFoundComponent: RootNotFound,
+  shellComponent: RootDocument,
 });
 
 function RootRoute() {
-  useEffect(() => {
-    document.documentElement.lang = getLocale();
-  }, []);
-
   return (
     <ThemeProvider>
       <RelayProvider>
-        <HeadContent />
         <SkipLink />
         <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
           <Outlet />
         </Flex>
       </RelayProvider>
     </ThemeProvider>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang={getLocale()} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+        <style>{`html{background-color:#fff;color-scheme:light}html[data-theme="dark"]{background-color:oklch(0.1 0 none);color-scheme:dark}`}</style>
+      </head>
+      <body>
+        <div className="flex w-full min-w-0 flex-1 flex-col" id="root">
+          {children}
+        </div>
+        <Scripts />
+      </body>
+    </html>
   );
 }
 

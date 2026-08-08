@@ -1,12 +1,11 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const worker = resolve(webRoot, "src/worker.ts");
-const assets = resolve(webRoot, "dist");
+const client = resolve(webRoot, "dist/client");
+const server = resolve(webRoot, "dist/server/index.js");
 const requiredAssets = [
-  "index.html",
   "favicon.ico",
   "favicon.svg",
   "favicon-16x16.png",
@@ -15,28 +14,83 @@ const requiredAssets = [
   "og-image.png",
 ];
 
-if (!(existsSync(worker) && existsSync(assets) && readdirSync(assets).length)) {
-  throw new Error("Cloudflare web build did not produce worker source and dist assets");
+if (!(existsSync(server) && existsSync(client))) {
+  throw new Error("Cloudflare web build did not produce client and server bundles");
 }
 
-const missing = requiredAssets.filter((name) => !existsSync(resolve(assets, name)));
+const missing = requiredAssets.filter((name) => !existsSync(resolve(client, name)));
 if (missing.length > 0) {
   throw new Error(`Cloudflare web build is missing brand assets: ${missing.join(", ")}`);
 }
 
-const html = readFileSync(resolve(assets, "index.html"), "utf8");
-const requiredHtmlSnippets = [
-  'rel="icon"',
-  'href="/favicon.svg"',
-  'rel="apple-touch-icon"',
-  'property="og:image"',
-  "https://www.working.cv/og-image.png",
-  'name="twitter:card"',
-];
+const { default: handler } = await import(server);
+const privacyResponse = await handler.fetch(new Request("https://www.working.cv/legals/privacy"));
+const privacyHtml = await privacyResponse.text();
+if (
+  privacyResponse.status !== 200 ||
+  !privacyHtml.includes("<title>Privacy Policy | working.cv</title>") ||
+  !privacyHtml.includes("Privacy Policy")
+) {
+  throw new Error("Cloudflare server bundle did not SSR the privacy route");
+}
 
-const absentSnippets = requiredHtmlSnippets.filter((snippet) => !html.includes(snippet));
-if (absentSnippets.length > 0) {
-  throw new Error(
-    `Cloudflare web build index.html is missing metadata: ${absentSnippets.join(", ")}`,
+const originalFetch = globalThis.fetch;
+let forwardedCookie;
+globalThis.fetch = async (input, init) => {
+  const request = new Request(input, init);
+  if (new URL(request.url).pathname === "/api/auth/get-session") {
+    forwardedCookie = request.headers.get("cookie");
+    return Response.json({
+      session: { id: "test-session" },
+      user: { id: "test-user", username: "ssr-check" },
+    });
+  }
+  if (new URL(request.url).pathname === "/api/graphql") {
+    return Response.json({
+      data: {
+        cvByUsername: {
+          avatarUrl: null,
+          id: "test-cv",
+          publicSnapshot: {
+            payload: JSON.stringify({
+              positionOrder: [],
+              positions: [],
+              profile: { displayName: "Server Rendered Person", links: [], skills: [] },
+              projectOrder: [],
+              projects: [],
+            }),
+          },
+        },
+      },
+    });
+  }
+  return originalFetch(input, init);
+};
+
+try {
+  const cvResponse = await handler.fetch(new Request("https://www.working.cv/ssr-check"));
+  const cvHtml = await cvResponse.text();
+  if (
+    cvResponse.status !== 200 ||
+    !cvHtml.includes("<title>Server Rendered Person | working.cv</title>") ||
+    !cvHtml.includes("Server Rendered Person")
+  ) {
+    throw new Error("Cloudflare server bundle did not SSR the public CV route");
+  }
+
+  const dashboardResponse = await handler.fetch(
+    new Request("https://www.working.cv/dashboard", {
+      headers: { cookie: "session=test-session" },
+    }),
   );
+  const dashboardHtml = await dashboardResponse.text();
+  if (
+    dashboardResponse.status !== 200 ||
+    forwardedCookie !== "session=test-session" ||
+    !dashboardHtml.includes("<title>CV editor | working.cv</title>")
+  ) {
+    throw new Error("Cloudflare server bundle did not preserve the authenticated SSR boundary");
+  }
+} finally {
+  globalThis.fetch = originalFetch;
 }

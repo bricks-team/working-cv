@@ -21,12 +21,15 @@ function getPostAuthCallbackURL() {
 export function AuthForms() {
   const [agreementAccepted, setAgreementAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isInteractive, setIsInteractive] = useState(false);
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<
     (typeof authenticationProviders)[number]["id"] | null
   >(null);
 
   useEffect(() => {
+    setIsInteractive(true);
+
     function restoreActions() {
       setIsDevLoginPending(false);
       setPendingProvider(null);
@@ -69,7 +72,7 @@ export function AuthForms() {
       {import.meta.env.DEV ? (
         <Button
           className="justify-center"
-          disabled={pendingProvider !== null}
+          disabled={!isInteractive || pendingProvider !== null}
           loading={isDevLoginPending}
           onClick={handleDevLogin}
           size="medium"
