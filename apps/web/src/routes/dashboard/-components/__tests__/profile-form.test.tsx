@@ -4,6 +4,34 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { ProfileForm } from "../profile-form";
 import { setLocale } from "~/paraglide/runtime";
 
+vi.mock("../avatar-crop-dialog", () => ({
+  AvatarCropDialog: ({
+    file,
+    onCancel,
+    onSave,
+    open,
+  }: {
+    file: File | null;
+    onCancel: () => void;
+    onSave: (file: File) => Promise<boolean>;
+    open: boolean;
+  }) =>
+    open && file ? (
+      <button
+        onClick={() => {
+          void onSave(new File([file], "processed-avatar.webp", { type: "image/webp" })).then(
+            (succeeded) => {
+              if (succeeded) onCancel();
+            },
+          );
+        }}
+        type="button"
+      >
+        finishCrop
+      </button>
+    ) : null,
+}));
+
 function expectNoDuplicateIds(container: HTMLElement) {
   const ids = Array.from(container.querySelectorAll<HTMLElement>("[id]"), (element) => element.id);
   expect(ids).toHaveLength(new Set(ids).size);
@@ -21,7 +49,17 @@ vi.mock("~/paraglide/messages", () => ({
   ),
 }));
 
-beforeEach(() => setLocale("en", { reload: false }));
+beforeEach(() => {
+  setLocale("en", { reload: false });
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn(() => "blob:avatar"),
+  });
+  Object.defineProperty(URL, "revokeObjectURL", {
+    configurable: true,
+    value: vi.fn(),
+  });
+});
 
 it("uses one searchable skill control with the parent field identity", () => {
   const { container } = render(
@@ -68,7 +106,12 @@ it("uploads a supported avatar and lets the user remove it", async () => {
   const fileInput = container.querySelector<HTMLInputElement>("[data-avatar-file-input]");
   expect(fileInput).not.toBeNull();
   await user.upload(fileInput as HTMLInputElement, file);
-  await waitFor(() => expect(onAvatarChange).toHaveBeenCalledWith(file));
+  await user.click(screen.getByRole("button", { name: "finishCrop" }));
+  await waitFor(() => expect(onAvatarChange).toHaveBeenCalledOnce());
+  expect(onAvatarChange.mock.calls[0]?.[0]).toMatchObject({
+    name: "processed-avatar.webp",
+    type: "image/webp",
+  });
 
   await user.click(screen.getByRole("button", { name: "avatarRemove" }));
   await waitFor(() => expect(onAvatarRemove).toHaveBeenCalledOnce());
