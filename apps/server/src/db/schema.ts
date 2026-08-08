@@ -115,18 +115,6 @@ export const publicCv = sqliteTable("public_cv", {
     .default(sql`(unixepoch())`),
 });
 
-export const usernameRedirect = sqliteTable(
-  "username_redirect",
-  {
-    previousUsername: text("previous_username").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [index("username_redirect_user_id_idx").on(table.userId)],
-);
-
 export const accountRecoveryKey = sqliteTable("account_recovery_key", {
   id: text("id")
     .primaryKey()

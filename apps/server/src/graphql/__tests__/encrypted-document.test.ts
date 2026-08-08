@@ -8,12 +8,11 @@ const {
   mockDeleteWhere,
   mockEncryptedFindFirst,
   mockAccountRecoveryFindFirst,
-  mockBatch,
   mockPublicFindFirst,
+  mockSelect,
+  mockSelectLimit,
   mockUpdate,
-  mockUsernameRedirectFindFirst,
   mockInsert,
-  mockUserFindFirst,
   mockValues,
 } = vi.hoisted(() => {
   const mockConflict = vi.fn().mockResolvedValue(undefined);
@@ -21,18 +20,21 @@ const {
   const mockDeleteWhere = vi.fn().mockResolvedValue(undefined);
   const mockUpdateWhere = vi.fn().mockResolvedValue(undefined);
   const mockUpdateSet = vi.fn().mockReturnValue({ where: mockUpdateWhere });
+  const mockSelectLimit = vi.fn();
+  const mockSelectWhere = vi.fn().mockReturnValue({ limit: mockSelectLimit });
+  const mockInnerJoin = vi.fn().mockReturnValue({ where: mockSelectWhere });
+  const mockSelectFrom = vi.fn().mockReturnValue({ innerJoin: mockInnerJoin });
   return {
     mockConflict,
     mockDelete: vi.fn().mockReturnValue({ where: mockDeleteWhere }),
     mockDeleteWhere,
     mockEncryptedFindFirst: vi.fn(),
     mockAccountRecoveryFindFirst: vi.fn(),
-    mockBatch: vi.fn().mockResolvedValue([]),
     mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
     mockPublicFindFirst: vi.fn(),
+    mockSelect: vi.fn().mockReturnValue({ from: mockSelectFrom }),
+    mockSelectLimit,
     mockUpdate: vi.fn().mockReturnValue({ set: mockUpdateSet }),
-    mockUsernameRedirectFindFirst: vi.fn(),
-    mockUserFindFirst: vi.fn(),
     mockValues,
   };
 });
@@ -65,7 +67,7 @@ const SAVE_MUTATION = `
 const input = {
   algorithm: "AES-256-GCM",
   ciphertext: "ciphertext",
-  nonce: "nonce",
+  nonce: "AAAAAAAAAAAAAAAA",
   schemaVersion: 1,
   version: 1,
 };
@@ -73,16 +75,14 @@ const input = {
 function makeContext(userId: string | null) {
   return {
     db: {
-      batch: mockBatch,
       delete: mockDelete,
       update: mockUpdate,
       insert: mockInsert,
+      select: mockSelect,
       query: {
         encryptedCvDocument: { findFirst: mockEncryptedFindFirst },
         accountRecoveryKey: { findFirst: mockAccountRecoveryFindFirst },
         publicCv: { findFirst: mockPublicFindFirst },
-        user: { findFirst: mockUserFindFirst },
-        usernameRedirect: { findFirst: mockUsernameRedirectFindFirst },
       },
     },
     profileCache: new Map(),
@@ -199,13 +199,26 @@ describe("encrypted document GraphQL contract", () => {
     );
   });
 
-  it("returns the explicitly published public snapshot", async () => {
-    mockUserFindFirst.mockResolvedValue({ id: "user-1", username: "ada" });
-    mockPublicFindFirst.mockResolvedValue({
-      payload: '{"profile":{"displayName":"Public name"}}',
-      userId: "user-1",
-      version: 1,
+  it("rejects an encrypted envelope larger than the storage boundary", async () => {
+    const result = await execute({
+      contextValue: makeContext("user-1"),
+      document: parse(SAVE_MUTATION),
+      schema,
+      variableValues: { input: { ...input, ciphertext: "A".repeat(1_400_001) } },
     });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("returns the explicitly published public snapshot", async () => {
+    mockSelectLimit.mockResolvedValue([
+      {
+        payload: '{"profile":{"displayName":"Public name"}}',
+        userId: "user-1",
+        version: 1,
+      },
+    ]);
 
     const result = await execute({
       contextValue: makeContext(null),
@@ -229,12 +242,13 @@ describe("encrypted document GraphQL contract", () => {
   it("does not expose owner-only CV data through a public username lookup", async () => {
     mockEncryptedFindFirst.mockResolvedValue({ userId: "user-1", ...input });
     mockAccountRecoveryFindFirst.mockResolvedValue({ userId: "user-1" });
-    mockUserFindFirst.mockResolvedValue({ id: "user-1", username: "ada" });
-    mockPublicFindFirst.mockResolvedValue({
-      payload: '{"profile":{"displayName":"Public name"}}',
-      userId: "user-1",
-      version: 1,
-    });
+    mockSelectLimit.mockResolvedValue([
+      {
+        payload: '{"profile":{"displayName":"Public name"}}',
+        userId: "user-1",
+        version: 1,
+      },
+    ]);
 
     const result = await execute({
       contextValue: makeContext(null),
@@ -292,9 +306,7 @@ describe("encrypted document GraphQL contract", () => {
     expect(mockDeleteWhere).toHaveBeenCalled();
   });
 
-  it("changes the authenticated username while reserving the previous username", async () => {
-    mockUserFindFirst.mockResolvedValue({ id: "user-1", username: "ada" });
-
+  it("changes the authenticated username", async () => {
     const result = await execute({
       contextValue: makeContext("user-1"),
       document: parse(`mutation ChangeUsername($username: String!) {
@@ -308,30 +320,6 @@ describe("encrypted document GraphQL contract", () => {
 
     expect(result.errors).toBeUndefined();
     expect(result.data).toEqual({ changeUsername: { username: "grace" } });
-    expect(mockBatch).toHaveBeenCalledOnce();
-  });
-
-  it("returns the canonical username for an active previous public URL", async () => {
-    mockUserFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({
-      id: "user-1",
-      username: "grace",
-    });
-    mockUsernameRedirectFindFirst.mockResolvedValue({ userId: "user-1" });
-
-    const result = await execute({
-      contextValue: makeContext(null),
-      document: parse(`query PublicPrevious {
-        cvByUsername(username: "ada") {
-          canonicalUsername
-          redirected
-        }
-      }`),
-      schema,
-    });
-
-    expect(result.errors).toBeUndefined();
-    expect(result.data).toEqual({
-      cvByUsername: { canonicalUsername: "grace", redirected: true },
-    });
+    expect(mockUpdate).toHaveBeenCalledOnce();
   });
 });

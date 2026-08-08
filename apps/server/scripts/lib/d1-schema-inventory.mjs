@@ -18,7 +18,6 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "index", name: "session_user_id_idx", table: "session" },
   { type: "index", name: "user_email_unique", table: "user" },
   { type: "index", name: "user_username_unique", table: "user" },
-  { type: "index", name: "username_redirect_user_id_idx", table: "username_redirect" },
   { type: "index", name: "verification_expires_at_idx", table: "verification" },
   { type: "table", name: "account", table: "account" },
   { type: "table", name: "account_recovery_key", table: "account_recovery_key" },
@@ -26,9 +25,7 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "table", name: "public_cv", table: "public_cv" },
   { type: "table", name: "session", table: "session" },
   { type: "table", name: "user", table: "user" },
-  { type: "table", name: "username_redirect", table: "username_redirect" },
   { type: "table", name: "verification", table: "verification" },
-  { type: "trigger", name: "prevent_reserved_username_update", table: "user" },
 ];
 
 function normalizeObject({ name, table, tbl_name: tableName, type }) {

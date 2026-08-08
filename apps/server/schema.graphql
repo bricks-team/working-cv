@@ -5,11 +5,9 @@ type AccountRecovery {
 
 type Cv implements Node {
   accountRecovery: AccountRecovery!
-  canonicalUsername: String
   encryptedDocument: EncryptedDocument
   id: ID!
   publicSnapshot: PublicCv
-  redirected: Boolean!
 }
 
 type EncryptedDocument {
@@ -42,8 +40,8 @@ interface Node {
 }
 
 type PublicCv {
-  payload: String
-  version: Int
+  payload: String!
+  version: Int!
 }
 
 input PublicCvInput {
@@ -59,7 +57,7 @@ type Query {
 }
 
 type Username {
-  username: String
+  username: String!
 }
 
 input UsernameInput {

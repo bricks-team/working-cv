@@ -17,8 +17,9 @@ export async function createContext(
 ): Promise<GraphQLContext> {
   const db = getDb(bindings.DB);
   const env = parseServerEnv(bindings);
-  const auth = await getAuth(bindings);
-  const session = await auth.api.getSession({ headers });
+  const session = headers.has("cookie")
+    ? await (await getAuth(bindings)).api.getSession({ headers })
+    : null;
   return {
     db,
     session,
