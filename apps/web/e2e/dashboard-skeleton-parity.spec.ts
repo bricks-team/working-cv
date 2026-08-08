@@ -310,6 +310,10 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
     .locator("[data-dashboard-drag-handle-skeleton]")
     .first();
   await expect(handle).toBeVisible();
+  await expect.poll(async () => (await handle.boundingBox())?.height ?? 0).toBe(32);
+  await expect
+    .poll(async () => (await handle.locator(":scope > *").first().boundingBox())?.height ?? 0)
+    .toBe(16);
 
   const geometry = await handle.evaluate((element) => {
     const bone = element.firstElementChild;
