@@ -130,7 +130,7 @@ export function DashboardShell({
               <Dialog.Trigger
                 render={<IconButton aria-label={openNavigationLabel} icon={<PanelLeftIcon />} />}
               />
-              <Dialog.Content className="top-0 left-0 h-dvh max-h-none w-side-navigation-width-expanded max-w-full translate-x-0 translate-y-0 overscroll-contain rounded-none bg-transparent !p-0 shadow-none data-starting-style:-translate-x-full data-ending-style:-translate-x-full data-starting-style:scale-100 data-ending-style:scale-100 data-starting-style:opacity-100 data-ending-style:opacity-100 data-starting-style:will-change-transform data-ending-style:will-change-transform transition-transform duration-normal ease-easing-drawer motion-reduce:transition-none motion-reduce:duration-0">
+              <Dialog.Content className="top-0 left-0 h-dvh max-h-none w-side-navigation-width-expanded max-w-full translate-x-0 translate-y-0 overscroll-contain rounded-none border-0 bg-transparent !p-0 shadow-none data-starting-style:-translate-x-full data-ending-style:-translate-x-full data-starting-style:scale-100 data-ending-style:scale-100 data-starting-style:opacity-100 data-ending-style:opacity-100 data-starting-style:will-change-transform data-ending-style:will-change-transform transition-transform duration-normal ease-easing-drawer motion-reduce:transition-none motion-reduce:duration-0">
                 <Dialog.Title className="sr-only">{sectionsLabel}</Dialog.Title>
                 <SideNavigation.Provider collapsed={false}>
                   <SideNavigation.Root

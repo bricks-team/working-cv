@@ -1,8 +1,8 @@
 import {
   BriefcaseFilledIcon,
+  ChevronDownIcon,
   ExternalLinkFilledIcon,
   FolderFilledIcon,
-  SelectorIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, cn, Menu, SideNavigation } from "@working-cv/design-system";
@@ -159,8 +159,9 @@ export function DashboardUserMenu({
               "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-transform duration-fast ease-easing-standard motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:hidden",
               menuOpen && "rotate-180",
             )}
+            data-account-menu-chevron=""
           >
-            <SelectorIcon size={14} />
+            <ChevronDownIcon size={14} />
           </span>
         </Menu.Trigger>
         <Menu.Content

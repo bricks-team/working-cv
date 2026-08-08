@@ -201,7 +201,7 @@ describe("EncryptedDashboardEditor", () => {
     expect(shell).toBeEmptyDOMElement();
   });
 
-  it("shows only the editor skeleton while changing sections", async () => {
+  it("does not show an artificial skeleton while changing sections", async () => {
     const user = (await import("@testing-library/user-event")).default.setup();
     state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
 
@@ -224,9 +224,16 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     await screen.findByTestId("dashboard-shell");
+    expect(screen.getByTestId("dashboard-shell").parentElement).toHaveAttribute(
+      "data-dashboard-ready",
+    );
     await user.click(screen.getByRole("button", { name: "Switch section" }));
 
-    expect(screen.getByRole("status", { name: "dashboard_loading" })).toBeInTheDocument();
+    expect(state.navigate).toHaveBeenCalledWith({
+      search: { section: "projects" },
+      to: "/dashboard",
+    });
+    expect(screen.queryByRole("status", { name: "dashboard_loading" })).not.toBeInTheDocument();
     expect(screen.getByTestId("dashboard-shell")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Switch section" })).toBeInTheDocument();
   });

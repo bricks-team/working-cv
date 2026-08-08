@@ -180,8 +180,10 @@ export function ListSectionEditor<TItem extends ListItem>({
         open={editorOpen && isEditing}
       >
         <Dialog.Content size="large">
-          <Dialog.Title className="sr-only">{editorTitle}</Dialog.Title>
           <Dialog.Close className="z-10" />
+          <Dialog.Header>
+            <Dialog.Title>{editorTitle}</Dialog.Title>
+          </Dialog.Header>
           {editor}
         </Dialog.Content>
       </Dialog.Root>

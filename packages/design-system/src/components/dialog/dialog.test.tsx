@@ -22,7 +22,13 @@ describe("Dialog", () => {
     );
 
     const content = screen.getByRole("dialog", { name: "Long content" });
-    expect(content).toHaveClass("flex", "max-h-[85dvh]", "overflow-hidden");
+    expect(content).toHaveClass(
+      "flex",
+      "max-h-[85dvh]",
+      "overflow-hidden",
+      "border",
+      "border-stroke-neutral",
+    );
     expect(content).toHaveClass(
       "transition-[scale,opacity]",
       "duration-normal",
@@ -40,6 +46,32 @@ describe("Dialog", () => {
       "overflow-y-auto",
       "overscroll-contain",
       "p-dimension-5",
+    );
+  });
+
+  it("provides shared header and footer spacing", () => {
+    render(
+      <Dialog.Root open>
+        <Dialog.Content>
+          <Dialog.Header data-testid="dialog-header">
+            <Dialog.Title>Structured dialog</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>Content</Dialog.Body>
+          <Dialog.Footer data-testid="dialog-footer">Actions</Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+
+    expect(screen.getByTestId("dialog-header")).toHaveClass(
+      "px-dimension-5",
+      "pt-dimension-5",
+      "pr-dimension-16",
+    );
+    expect(screen.getByTestId("dialog-footer")).toHaveClass(
+      "gap-dimension-3",
+      "border-stroke-neutral",
+      "px-dimension-5",
+      "py-dimension-4",
     );
   });
 

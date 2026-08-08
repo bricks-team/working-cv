@@ -72,6 +72,15 @@ describe("DashboardShell", () => {
     });
     expect(screen.getByText("@haklee")).toHaveClass("font-medium");
     expect(screen.getByText("Profile settings")).toHaveClass("text-caption");
+    const accountChevron = accountTrigger.querySelector("[data-account-menu-chevron]");
+    expect(accountChevron?.querySelector("path")).toHaveAttribute("d", "M6 9l6 6l6 -6");
+    expect(accountChevron).not.toHaveClass("rotate-180");
+    await user.click(accountTrigger);
+    await screen.findByRole("menuitem", { name: "Profile settings" });
+    expect(
+      screen.getByRole("button", { name: "haklee" }).querySelector("[data-account-menu-chevron]"),
+    ).toHaveClass("rotate-180");
+    await user.keyboard("{Escape}");
     expect(screen.getByRole("banner")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Experience" }));
 

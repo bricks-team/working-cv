@@ -1,0 +1,19 @@
+@keyframes dashboard-content-reveal {
+  from {
+    opacity: 0.64;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.ready {
+  animation: dashboard-content-reveal var(--motion-duration-normal) var(--easing-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready {
+    animation: none;
+  }
+}
