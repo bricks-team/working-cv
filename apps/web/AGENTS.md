@@ -1,6 +1,6 @@
 # 웹 작업 안내
 
-이 워크스페이스는 Vite와 TanStack Router/Form을 사용하는 CSR 앱이며 정적 자산을 Cloudflare Worker로 배포해요.
+이 워크스페이스는 Vite와 TanStack Start/Router/Form을 사용하는 SSR 앱이며 Cloudflare Worker로 배포해요.
 
 ## 구조
 

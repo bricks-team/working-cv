@@ -26,7 +26,7 @@
 
 ### Local Evidence
 
-- `apps/web/index.html`
+- `apps/web/src/routes/__root.tsx`
 - `apps/web/e2e/critical-workflows.spec.ts`
 - `packages/design-system/tokens/scale.css`
 - `DESIGN.md`
