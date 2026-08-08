@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { ProfileForm } from "../profile-form";
+import { setLocale } from "~/paraglide/runtime";
 
 function expectNoDuplicateIds(container: HTMLElement) {
   const ids = Array.from(container.querySelectorAll<HTMLElement>("[id]"), (element) => element.id);
@@ -19,6 +20,8 @@ vi.mock("~/paraglide/messages", () => ({
     },
   ),
 }));
+
+beforeEach(() => setLocale("en", { reload: false }));
 
 it("uses one searchable skill control with the parent field identity", () => {
   const { container } = render(
@@ -147,6 +150,18 @@ it("saves selected candidate and custom skills without changing profile serializ
       website: null,
     }),
   );
+});
+
+it("offers broad localized skill presets", async () => {
+  setLocale("ko", { reload: false });
+  const user = userEvent.setup();
+
+  render(<ProfileForm initial={{ displayName: "Alex" }} onSave={vi.fn()} />);
+  await user.click(screen.getByRole("combobox", { name: "skills" }));
+
+  expect(await screen.findByRole("option", { name: "프로젝트 관리" })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "고객 응대" })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "시각 디자인" })).toBeInTheDocument();
 });
 
 it("marks the form busy and freezes draft actions while saving", async () => {
