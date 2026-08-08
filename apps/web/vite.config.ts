@@ -3,7 +3,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
-import { getThemeBootstrapScript } from "./src/lib/theme.ts";
+import { getThemeBootstrapScript } from "./src/lib/theme";
 
 function themeBootstrapPlugin(): Plugin {
   return {
