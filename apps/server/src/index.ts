@@ -1,6 +1,7 @@
 type RequestHandler = (request: Request) => Response | Promise<Response>;
 
 import { getAuth } from "./auth";
+import { createRuntimeAvatarHandler } from "./avatar";
 import { createCorsPolicy, handleCors, withCors } from "./cors";
 import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
 import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
@@ -8,6 +9,7 @@ import { createGraphQLHandler } from "./graphql/handler";
 
 interface ServerDependencies {
   allowedOrigins?: string;
+  handleAvatar: RequestHandler;
   handleAuth: RequestHandler;
   handleDevAuth: DevAuthHandler;
   handleGraphQL: RequestHandler;
@@ -22,6 +24,7 @@ function resolvePrimaryWebOrigin(allowedOrigins: string) {
 
 export function createServer({
   allowedOrigins = "",
+  handleAvatar,
   handleAuth,
   handleDevAuth,
   handleGraphQL,
@@ -37,6 +40,8 @@ export function createServer({
       let response: Response | Promise<Response>;
       if (pathname === "/health" && request.method === "GET") {
         response = Response.json({ status: "ok" });
+      } else if (pathname === "/api/avatar" || pathname.startsWith("/api/avatars/")) {
+        response = handleAvatar(request);
       } else if (pathname === "/api/graphql") {
         response = handleGraphQL(request);
       } else if (pathname === "/api/dev/login") {
@@ -66,6 +71,7 @@ function getRuntime(bindings: ServerBindings) {
   }
   const server = createServer({
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
+    handleAvatar: createRuntimeAvatarHandler(bindings),
     handleAuth: async (request) => (await getAuth(bindings)).handler(request),
     handleDevAuth: createDevAuthHandler(bindings),
     handleGraphQL: createGraphQLHandler(bindings),

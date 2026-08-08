@@ -91,7 +91,7 @@ describe("SideNavigation", () => {
     expect(screen.getByRole("button", { name: "Profile" })).toBeVisible();
   });
 
-  it("uses matching 200ms collapse transition properties", () => {
+  it("uses coordinated collapse and press transition properties", () => {
     render(<NavigationFixture collapsed={false} />);
 
     const navigation = screen.getByRole("navigation", { name: "Navigation" });
@@ -111,8 +111,9 @@ describe("SideNavigation", () => {
       "duration-normal",
     );
     expect(screen.getByRole("button", { name: "Profile" })).toHaveClass(
-      "transition-[background-color]",
-      "duration-normal",
+      "transition-[background-color,transform]",
+      "duration-fast",
+      "active:not-disabled:scale-[0.99]",
       "h-control-height-medium",
     );
     expect(prefix).toHaveClass("left-2", "transition-colors", "motion-reduce:transition-none");

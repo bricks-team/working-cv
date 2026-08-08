@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BrowserApiError, getSession, requestBrowser, resolveBrowserApi } from "../client";
+import {
+  BrowserApiError,
+  getSession,
+  removeAvatar,
+  requestBrowser,
+  resolveBrowserApi,
+  uploadAvatar,
+} from "../client";
 
 describe("browser API client", () => {
   afterEach(() => {
@@ -37,6 +44,33 @@ describe("browser API client", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:8787/api/auth/get-session",
       expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
+  it("uploads and removes avatars through authenticated browser requests", async () => {
+    const file = new File(["image"], "avatar.png", { type: "image/png" });
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(Response.json({ url: "https://api.test/avatar.png" }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await expect(uploadAvatar(file)).resolves.toBe("https://api.test/avatar.png");
+    await removeAvatar();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "http://localhost:8787/api/avatar",
+      expect.objectContaining({
+        body: file,
+        credentials: "include",
+        headers: { "content-type": "image/png" },
+        method: "PUT",
+      }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "http://localhost:8787/api/avatar",
+      expect.objectContaining({ credentials: "include", method: "DELETE" }),
     );
   });
 

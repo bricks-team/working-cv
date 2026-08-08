@@ -56,6 +56,7 @@ export interface ServerEnv {
 }
 
 export interface ServerBindings {
+  AVATARS?: R2Bucket;
   DB?: D1Database;
   DEV_AUTH_ENABLED?: string;
   [key: string]: unknown;
@@ -101,6 +102,13 @@ export function parseServerEnv(input: Record<string, unknown>): ServerEnv {
 export function requireDbBinding(binding: D1Database | undefined): D1Database {
   if (!binding || typeof binding.prepare !== "function") {
     throw invalidFields(["DB"]);
+  }
+  return binding;
+}
+
+export function requireAvatarBucket(binding: R2Bucket | undefined): R2Bucket {
+  if (!binding || typeof binding.get !== "function" || typeof binding.put !== "function") {
+    throw invalidFields(["AVATARS"]);
   }
   return binding;
 }

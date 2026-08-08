@@ -36,7 +36,7 @@ describe("web brand metadata", () => {
       'name="twitter:card"',
       'content="summary_large_image"',
       'content="Create and share a clear, professional CV with working.cv."',
-      'content="W.CV — A clear home for your work."',
+      'content="WORKING.CV"',
       'rel="canonical"',
     ]) {
       expect(indexHtml).toContain(snippet);
@@ -52,6 +52,9 @@ describe("web brand metadata", () => {
     const faviconSvg = readFileSync(resolve(publicDir, "favicon.svg"), "utf8");
     expect(faviconSvg).toContain('viewBox="0 0 975 975"');
     expect(faviconSvg).toContain('aria-label="W.CV"');
+    expect(faviconSvg).toContain("prefers-color-scheme: dark");
+    expect(faviconSvg).toContain("fill: #ffffff");
+    expect(faviconSvg).not.toContain("<rect");
     expect(faviconSvg).not.toContain("<text");
 
     const faviconIco = readFileSync(resolve(publicDir, "favicon.ico"));

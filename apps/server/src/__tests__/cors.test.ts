@@ -3,6 +3,7 @@ import { createServer } from "../index";
 
 function createTestServer() {
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
+  const handleAvatar = vi.fn(() => new Response("avatar"));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   return {
@@ -12,6 +13,7 @@ function createTestServer() {
     server: createServer({
       allowedOrigins: "https://www.working.cv, http://localhost:3000",
       handleAuth,
+      handleAvatar,
       handleDevAuth,
       handleGraphQL,
     }),

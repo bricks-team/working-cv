@@ -69,10 +69,12 @@ function ControlSkeleton({
 }
 
 export function ButtonSkeleton({
+  className,
   label,
   prefix = false,
   size = "medium",
 }: {
+  readonly className?: string;
   readonly label: string;
   readonly prefix?: boolean;
   readonly size?: "medium" | "small";
@@ -80,7 +82,7 @@ export function ButtonSkeleton({
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex shrink-0 self-start"
+      className={cn("relative inline-flex shrink-0 self-start", className)}
       data-dashboard-button-skeleton=""
     >
       <Button
