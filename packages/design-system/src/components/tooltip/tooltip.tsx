@@ -1,6 +1,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { createContext, type ComponentProps, useContext, useId } from "react";
 import { cn } from "../../cn";
+import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 import { shouldValidate } from "../../primitives/validation";
 
 const DescriptionContext = createContext<string | null>(null);
@@ -61,7 +62,8 @@ function Content({
           id={descriptionId ?? undefined}
           role="tooltip"
           className={cn(
-            "z-overlay rounded-control-small bg-background-brand px-dimension-2 py-dimension-1 text-caption text-foreground-on-brand shadow-elevation-raised transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "z-overlay rounded-control-small bg-background-brand px-dimension-2 py-dimension-1 text-caption text-foreground-on-brand shadow-elevation-raised",
+            anchoredFloatingSurfaceMotionClassName,
             className,
           )}
         />
