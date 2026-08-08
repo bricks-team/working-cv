@@ -1,4 +1,4 @@
-import { PanelLeftIcon, WorkingCvWordmark } from "@working-cv/icon";
+import { PanelLeftIcon, WorkingCvLogo } from "@working-cv/icon";
 import { Box, cn, Dialog, HStack, IconButton, SideNavigation } from "@working-cv/design-system";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -100,7 +100,7 @@ export function DashboardShell({
               inert={navigationCollapsed || undefined}
             >
               <HStack align="center" as="a" href="/">
-                <WorkingCvWordmark className="relative top-px h-3 w-auto shrink-0" />
+                <WorkingCvLogo className="size-6 shrink-0" />
               </HStack>
             </div>
             <SideNavigation.Trigger
@@ -123,7 +123,7 @@ export function DashboardShell({
           <h1 className="sr-only">{title}</h1>
           <header className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur max-md:flex">
             <HStack align="center" as="a" href="/">
-              <WorkingCvWordmark className="h-3 w-auto" />
+              <WorkingCvLogo className="size-6" />
             </HStack>
 
             <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -139,7 +139,7 @@ export function DashboardShell({
                   >
                     <SideNavigation.Header className="border-border border-b">
                       <div className="flex h-control-height-medium items-center pr-12 pl-1">
-                        <WorkingCvWordmark className="relative top-px h-3 w-auto" />
+                        <WorkingCvLogo className="size-6" />
                       </div>
                       <Dialog.Close
                         aria-label={closeNavigationLabel}

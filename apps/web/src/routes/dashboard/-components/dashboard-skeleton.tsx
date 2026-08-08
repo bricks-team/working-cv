@@ -1,4 +1,4 @@
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { WorkingCvLogo } from "@working-cv/icon";
 import { Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
@@ -50,7 +50,7 @@ export function DashboardSkeleton({
       >
         <div className="box-border min-h-dimension-13 shrink-0 p-2">
           <div className="flex h-control-height-medium items-center overflow-hidden pr-12 pl-2">
-            <WorkingCvWordmark className="relative top-px h-3 w-auto shrink-0" />
+            <WorkingCvLogo className="size-6 shrink-0" />
           </div>
           <Skeleton
             className="absolute top-dimension-1-5 right-2 size-control-height-medium"
@@ -92,7 +92,7 @@ export function DashboardSkeleton({
 
       <div className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
-          <WorkingCvWordmark className="h-3 w-auto" />
+          <WorkingCvLogo className="size-6" />
           <Skeleton className="aspect-square size-control-height-medium" radius="10" />
         </header>
         <div className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
