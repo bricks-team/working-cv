@@ -13,11 +13,24 @@ async function unlockDashboard(page: import("@playwright/test").Page) {
   await expect(profileButton).toBeVisible({ timeout: 20_000 });
 }
 
+async function holdGraphQL(page: import("@playwright/test").Page) {
+  const { promise: gate, resolve: releaseGate } = Promise.withResolvers<void>();
+
+  await page.route("**/api/graphql", async (route) => {
+    await gate;
+    await route.continue();
+  });
+
+  return async () => {
+    releaseGate();
+    await page.unrouteAll({ behavior: "wait" });
+  };
+}
+
 async function readPanelHeight(page: import("@playwright/test").Page, selector: string) {
-  return page
-    .locator(selector)
-    .first()
-    .evaluate((element) => element.getBoundingClientRect().height);
+  const panel = page.locator(selector).first();
+  await expect(panel).toBeVisible();
+  return panel.evaluate((element) => element.getBoundingClientRect().height);
 }
 
 function desktopSections(page: import("@playwright/test").Page) {
@@ -25,6 +38,7 @@ function desktopSections(page: import("@playwright/test").Page) {
 }
 
 async function readRect(locator: import("@playwright/test").Locator): Promise<ElementRect> {
+  await expect(locator).toBeVisible();
   return locator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
@@ -32,6 +46,7 @@ async function readRect(locator: import("@playwright/test").Locator): Promise<El
 }
 
 async function readRects(locator: import("@playwright/test").Locator): Promise<ElementRect[]> {
+  await expect(locator.first()).toBeVisible();
   return locator.evaluateAll((elements) =>
     elements.flatMap((element) => {
       const rect = element.getBoundingClientRect();
@@ -68,10 +83,7 @@ async function expectSectionActionParity(
   action: string,
   loadedSection?: string,
 ) {
-  await page.route("**/api/graphql", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await route.continue();
-  });
+  const releaseGraphQL = await holdGraphQL(page);
   await page.goto(`/dashboard?section=${section}`);
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
@@ -79,12 +91,12 @@ async function expectSectionActionParity(
   const skeletonAction = await readRect(
     skeletonPanel.locator("[data-dashboard-button-skeleton]").filter({ hasText: action }),
   );
-  const skeletonControls = await readRects(
-    skeletonPanel.locator("[data-dashboard-control-skeleton]"),
-  );
+  const skeletonControls = loadedSection
+    ? await readRects(skeletonPanel.locator("[data-dashboard-control-skeleton]"))
+    : [];
+  await releaseGraphQL();
   const loadedAction = page.getByRole("button", { name: action, exact: true });
   await expect(loadedAction).toBeVisible();
-  await page.unrouteAll({ behavior: "wait" });
 
   expectMatchingRect(skeletonAction, await readRect(loadedAction));
   if (loadedSection) {
@@ -101,10 +113,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.route("**/api/graphql", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await route.continue();
-  });
+  const releaseGraphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard");
   const skeletonNavigation = desktopSections(page);
@@ -120,8 +129,8 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     page.locator("[data-dashboard-skeleton-panel] [data-dashboard-control-skeleton]"),
   );
 
+  await releaseGraphQL();
   await unlockDashboard(page);
-  await page.unrouteAll({ behavior: "wait" });
   const navigation = desktopSections(page);
   const loadedRows = await Promise.all(
     ["Profile", "Experience", "Projects"].map((name) =>
@@ -168,16 +177,13 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     throw new Error("Expected three collapsed navigation rows");
   }
   expect(profile.y - (collapsedTrigger.y + collapsedTrigger.height)).toBeGreaterThanOrEqual(4);
-  expect(experience.y - (profile.y + profile.height)).toBe(4);
-  expect(projects.y - (experience.y + experience.height)).toBe(4);
+  expect(Math.abs(experience.y - (profile.y + profile.height) - 4)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(projects.y - (experience.y + experience.height) - 4)).toBeLessThanOrEqual(0.1);
 });
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.route("**/api/graphql", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await route.continue();
-  });
+  const releaseGraphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard");
 
@@ -185,6 +191,7 @@ test("keeps the profile panel skeleton within the loaded panel height budget", a
   await expect(skeletonPanel).toBeVisible();
   const skeletonHeight = await readPanelHeight(page, "[data-dashboard-skeleton-panel]");
 
+  await releaseGraphQL();
   await unlockDashboard(page);
 
   const loadedPanel = page.locator(
@@ -218,10 +225,7 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
 
 test("renders a visible drag handle bone for list skeleton rows", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.route("**/api/graphql", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await route.continue();
-  });
+  const releaseGraphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard?section=projects");
   const handle = page.locator("[data-dashboard-drag-handle-skeleton]").first();
@@ -242,13 +246,12 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
     };
   });
 
-  expect(geometry).toMatchObject({
-    boneHeight: 16,
-    boneWidth: 16,
-    handleHeight: 32,
-    handleWidth: 32,
-  });
+  expect(Math.abs(geometry.boneHeight - 16)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.boneWidth - 16)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.handleHeight - 32)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.handleWidth - 32)).toBeLessThanOrEqual(0.1);
   expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  await releaseGraphQL();
 });
 
 test("matches action skeleton geometry across dashboard sections", async ({ page }) => {

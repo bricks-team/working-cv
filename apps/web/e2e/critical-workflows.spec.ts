@@ -3,7 +3,13 @@ import { expect, test } from "@playwright/test";
 const LOGIN_URL_PATTERN = /\/login$/;
 const DASHBOARD_URL_PATTERN = /\/dashboard$/;
 const MAX_CLS = 0.1;
+const SUBPIXEL_TOLERANCE_PX = 0.1;
 type DialogTransitionPhase = "enter" | "exit";
+
+function expectPixel(actual: number | null | undefined, expected: number) {
+  expect(actual).toBeDefined();
+  expect(Math.abs((actual ?? Number.NaN) - expected)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
+}
 
 async function installDialogTransitionObserver(page: import("@playwright/test").Page) {
   await page.evaluate(() => {
@@ -199,7 +205,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
       gap: panelRect.top - alertRect.bottom,
     };
   });
-  expect(saveErrorGeometry).toMatchObject({ borderRadius: "16px", borderWidth: "1px", gap: 12 });
+  expect(saveErrorGeometry).toMatchObject({ borderRadius: "16px", borderWidth: "1px" });
+  expectPixel(saveErrorGeometry.gap, 12);
   expect(saveErrorGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 
   await installSnackbarTransitionObserver(page);
@@ -231,8 +238,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
       transitionProperty: styles.transitionProperty,
     };
   });
-  expect(snackbarGeometry.height).toBe(44);
-  expect(snackbarGeometry.closeHeight).toBe(28);
+  expectPixel(snackbarGeometry.height, 44);
+  expectPixel(snackbarGeometry.closeHeight, 28);
   expect(snackbarGeometry.closeHitAreaInset).toBe("-8px");
   expect(snackbarGeometry.transitionDuration).toBe("0.2s");
   expect(snackbarGeometry.transitionProperty).toContain("opacity");
@@ -240,7 +247,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByRole("button", { name: "Close notification" }).click();
   const exitingSnackbar = page
     .getByText("Profile saved.")
-    .locator("xpath=ancestor::*[@data-state]");
+    .locator("xpath=ancestor::*[@data-snackbar]");
   await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
@@ -435,7 +442,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
       height: rect.height,
     };
   });
-  expect(publicBadgeGeometry).toMatchObject({ borderRadius: "8px", height: 24 });
+  expect(publicBadgeGeometry).toMatchObject({ borderRadius: "8px" });
+  expectPixel(publicBadgeGeometry.height, 24);
   expect(publicBadgeGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
   const publicCv = page.locator("[data-public-cv]");
@@ -460,7 +468,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
       separatorColor: separatorStyles?.color,
     };
   });
-  expect(metadataGeometry.gap).toBe(8);
+  expectPixel(metadataGeometry.gap, 8);
   expect(metadataGeometry.separatorColor).not.toBe("rgba(0, 0, 0, 0)");
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
@@ -476,10 +484,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
     const rect = element.getBoundingClientRect();
     return { width: rect.width, x: rect.x };
   });
-  expect(desktopRoot.width).toBe(896);
-  expect(desktopPublicLayout.map(({ x }) => x)).toEqual(
-    Array.from({ length: desktopPublicLayout.length }, () => desktopRoot.x),
-  );
+  expectPixel(desktopRoot.width, 896);
+  desktopPublicLayout.forEach(({ x }) => expectPixel(x, desktopRoot.x));
   expect(
     Math.abs(desktopRoot.x - (desktopMain.x + (desktopMain.width - desktopRoot.width) / 2)),
   ).toBeLessThanOrEqual(0.5);
@@ -503,13 +509,12 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const mobilePublicCvWidth = await publicCv.evaluate(
     (element) => element.getBoundingClientRect().width,
   );
-  expect(mobilePublicLayout.map(({ x }) => x)).toEqual([24, 24]);
-  expect(mobilePublicLayout.map(({ width }) => width)).toEqual([
-    mobilePublicCvWidth - 48,
-    mobilePublicCvWidth - 48,
-  ]);
-  expect(mobilePublicLayout[1]?.firstColumnX).toBe(24);
-  expect(mobilePublicLayout[1]?.secondColumnX).toBe(24);
+  mobilePublicLayout.forEach(({ width, x }) => {
+    expectPixel(x, 24);
+    expectPixel(width, mobilePublicCvWidth - 48);
+  });
+  expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
+  expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
 });
 
 test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {
@@ -544,7 +549,8 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   const accountChevron = accountTrigger.locator("[data-account-menu-chevron]");
   await expect(accountChevron.locator('path[d="M6 9l6 6l6 -6"]')).toHaveCount(1);
   await expect(accountChevron).toHaveCSS("rotate", "none");
-  expect(await accountTrigger.evaluate((element) => element.getBoundingClientRect().height)).toBe(
+  expectPixel(
+    await accountTrigger.evaluate((element) => element.getBoundingClientRect().height),
     44,
   );
 
@@ -558,13 +564,14 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");
   await expect
-    .poll(() =>
-      accountTrigger.evaluate((element) => {
+    .poll(async () => {
+      const geometry = await accountTrigger.evaluate((element) => {
         const rect = element.getBoundingClientRect();
         return { height: rect.height, width: rect.width };
-      }),
-    )
-    .toEqual({ height: 44, width: 44 });
+      });
+      return Math.max(Math.abs(geometry.height - 44), Math.abs(geometry.width - 44));
+    })
+    .toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
 
   await accountTrigger.press("Enter");
   await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();

@@ -45,7 +45,7 @@ describe("SnackbarProvider", () => {
       "pt-[max(0.75rem,env(safe-area-inset-top))]",
     );
     expect(screen.getByTestId("snackbar-region")).toHaveStyle({
-      justifyContent: "center",
+      alignItems: "center",
     });
     expect(screen.getByRole("status")).toHaveClass(
       "w-full",
@@ -77,18 +77,21 @@ describe("SnackbarProvider", () => {
     );
   });
 
-  it("replaces the current message when a new message is created", async () => {
+  it("stacks a new message without replacing the current message", async () => {
     const user = userEvent.setup();
     renderSnackbar();
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     await user.click(screen.getByRole("button", { name: "Save project" }));
 
-    expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Project saved");
+    const messages = screen.getAllByRole("status");
+    expect(messages).toHaveLength(2);
+    expect(messages[0]).toHaveTextContent("Profile saved");
+    expect(messages[1]).toHaveTextContent("Project saved");
+    expect(screen.getByTestId("snackbar-region")).toHaveStyle({ gap: "var(--dimension-2)" });
   });
 
-  it("starts a fresh timeout for a replacement message", () => {
+  it("keeps an independent timeout for each stacked message", () => {
     vi.useFakeTimers();
     try {
       renderSnackbar();
@@ -98,6 +101,10 @@ describe("SnackbarProvider", () => {
 
       act(() => vi.advanceTimersByTime(1000));
       expect(screen.getByRole("status")).toHaveTextContent("Project saved");
+      expect(screen.getByText("Profile saved").closest("[data-state]")).toHaveAttribute(
+        "data-state",
+        "closed",
+      );
       act(() => vi.advanceTimersByTime(3000));
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     } finally {
@@ -117,7 +124,7 @@ describe("SnackbarProvider", () => {
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
       const exitingSnackbar = screen.getByText("Profile saved").closest("[data-state]");
       expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
-      act(() => vi.advanceTimersByTime(150));
+      act(() => vi.advanceTimersByTime(200));
       expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
@@ -138,7 +145,7 @@ describe("SnackbarProvider", () => {
         "data-state",
         "closed",
       );
-      act(() => vi.advanceTimersByTime(150));
+      act(() => vi.advanceTimersByTime(200));
       expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
