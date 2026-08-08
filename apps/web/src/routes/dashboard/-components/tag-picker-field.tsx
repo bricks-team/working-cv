@@ -144,7 +144,7 @@ export function TagPickerField({
 
       <Combobox.Portal>
         <Combobox.Positioner className="z-dropdown" sideOffset={8}>
-          <Combobox.Popup className="z-dropdown box-border w-[var(--anchor-width)] max-h-[min(var(--available-height),20rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-elevation-overlay outline-none transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none">
+          <Combobox.Popup className="box-border w-[var(--anchor-width)] max-h-[min(var(--available-height),20rem)] overflow-y-auto overscroll-contain">
             <Combobox.Empty className="px-dimension-3 py-dimension-2 text-caption text-foreground-muted">
               {m.tag_picker_empty()}
             </Combobox.Empty>

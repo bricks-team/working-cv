@@ -1,6 +1,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
+import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 
 type PositioningProps = Pick<
   ComponentProps<typeof BasePopover.Positioner>,
@@ -30,7 +31,8 @@ function Content({
       >
         <BasePopover.Popup
           className={cn(
-            "z-dropdown rounded-overlay border border-stroke-neutral bg-background-layer-elevated p-dimension-3 text-body-small text-foreground-neutral shadow-elevation-overlay outline-none transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "z-dropdown rounded-overlay border border-stroke-neutral bg-background-layer-elevated p-dimension-3 text-body-small text-foreground-neutral shadow-elevation-overlay outline-none",
+            anchoredFloatingSurfaceMotionClassName,
             className,
           )}
           {...props}
