@@ -13,7 +13,7 @@
 
 - 검토한 `v3.46.0`의 작은 SVG path geometry를 공용 control icon에 사용해요.
 - 대시보드 학력에는 `school` filled, 자격·수료에는 `award` filled geometry를 사용해 내비게이션의 시각적 무게를 통일해요.
-- 공개 이력서의 학력과 자격·수료에는 기존 outline geometry를 유지해 본문 아이콘의 밀도를 낮게 유지해요.
+- 공개 이력서의 학력과 자격·수료에는 outline geometry를 사용해 본문 아이콘의 밀도를 낮게 유지해요.
 - 모든 path는 저장소의 `Icon` wrapper로 렌더링해 크기와 접근성 계약을 유지해요.
 - 복사한 path data의 출처는 고정된 version URL로 보존해요.
 
