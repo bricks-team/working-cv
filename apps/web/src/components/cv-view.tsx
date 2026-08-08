@@ -88,7 +88,7 @@ export function CvView({
   return (
     <Flex
       className={cn(
-        "mx-auto w-full max-w-4xl min-w-0 gap-16 px-dimension-6 py-dimension-14 sm:gap-20 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "mx-auto w-full max-w-4xl min-w-0 gap-12 px-dimension-4 py-dimension-10 sm:gap-20 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
       data-public-cv=""
       direction="column"
@@ -108,7 +108,7 @@ export function CvView({
         ) : null}
         {avatarUrl ? (
           <Avatar
-            className="mb-dimension-5 size-dimension-16 ring-1 ring-stroke-neutral-muted"
+            className="mb-dimension-4 size-dimension-14 ring-1 ring-stroke-neutral-muted sm:mb-dimension-5 sm:size-dimension-16"
             size="40"
           >
             <Avatar.Image alt="" src={avatarUrl} />
@@ -118,18 +118,18 @@ export function CvView({
           </Avatar>
         ) : null}
         <h1
-          className="w-full max-w-full break-words text-balance font-semibold text-3xl text-text-primary leading-[1.2] tracking-tight sm:text-4xl"
+          className="w-full max-w-full break-words text-balance font-semibold text-2xl text-text-primary leading-[1.2] tracking-tight sm:text-4xl"
           id={profileHeadingId}
         >
           {profile?.displayName ?? username}
         </h1>
         {profile?.headline ? (
-          <p className="mt-dimension-3 w-full text-pretty break-words text-base text-text-secondary leading-relaxed">
+          <p className="mt-dimension-2 w-full text-pretty break-words text-sm text-text-secondary leading-relaxed sm:mt-dimension-3 sm:text-base">
             {profile.headline}
           </p>
         ) : null}
         {profile?.bio ? (
-          <p className="mt-dimension-5 w-full text-pretty break-words text-sm text-text-primary leading-relaxed sm:text-base">
+          <p className="mt-dimension-4 w-full text-pretty break-words text-sm text-text-primary leading-relaxed sm:mt-dimension-5 sm:text-base">
             {profile.bio}
           </p>
         ) : null}
@@ -137,7 +137,7 @@ export function CvView({
         {profile?.location || profile?.website ? (
           <Flex
             align="baseline"
-            className="mt-dimension-5 w-full gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed"
+            className="mt-dimension-4 w-full gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
             data-public-cv-profile-metadata=""
             justify="start"
             wrap="wrap"
@@ -207,7 +207,7 @@ export function CvView({
       </Flex>
 
       <Box className="min-w-0">
-        <VStack className="gap-16 sm:gap-20">
+        <VStack className="gap-12 sm:gap-20">
           {showPositions ? (
             <CvEntriesSection
               editLabel={m.cv_manage_experience()}
@@ -390,12 +390,17 @@ function CvEntriesSection({
 }) {
   return (
     <section>
-      <HStack align="center" className="mb-dimension-7" gap="x3" justify="between">
-        <h2 className="font-medium text-sm text-text-secondary tracking-tight">{title}</h2>
+      <HStack
+        align="center"
+        className="mb-dimension-5 border-border border-b pb-dimension-3 sm:mb-dimension-7"
+        gap="x3"
+        justify="between"
+      >
+        <h2 className="font-semibold text-sm text-text-primary tracking-tight">{title}</h2>
         {editable ? <EditButton label={editLabel} onClick={onEdit} /> : null}
       </HStack>
       {hasItems ? (
-        <VStack gap="x9">{children}</VStack>
+        <VStack className="gap-7 sm:gap-9">{children}</VStack>
       ) : (
         <EmptyState className="items-center text-center" title={emptyLabel} />
       )}
@@ -417,11 +422,18 @@ function CvEntry({
       as="article"
       className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
       data-public-cv-entry=""
-      gap="x2"
+      gap="x1.5"
     >
-      <Box className="text-text-secondary text-xs leading-5">
-        {metadata ? <p className="tabular-nums">{metadata}</p> : null}
-        {secondaryMetadata ? <p>{secondaryMetadata}</p> : null}
+      <Box className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-2 text-text-secondary text-xs leading-5 sm:block">
+        {metadata ? <span className="tabular-nums">{metadata}</span> : null}
+        {metadata && secondaryMetadata ? (
+          <span aria-hidden="true" className="text-text-tertiary sm:hidden">
+            ·
+          </span>
+        ) : null}
+        {secondaryMetadata ? (
+          <span className="min-w-0 break-words sm:block">{secondaryMetadata}</span>
+        ) : null}
       </Box>
       <Box className="min-w-0">{children}</Box>
     </Grid>

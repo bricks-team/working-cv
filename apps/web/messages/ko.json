@@ -21,7 +21,7 @@
   "auth_agreement": "계속하면 만 14세 이상이며, {#terms_link}서비스 이용약관{/terms_link}에 동의하고 {#privacy_link}개인정보 처리방침{/privacy_link}을 확인한 것으로 간주해요.",
   "resume_markdown_help": "줄바꿈, **굵게**, 목록과 링크를 사용할 수 있어요.",
   "dashboard_title": "이력서 편집",
-  "dashboard_sections": "이력서 섹션",
+  "dashboard_sections": "이력서 구성",
   "dashboard_editor": "편집기",
   "dashboard_loading": "대시보드 불러오는 중",
   "dashboard_view_public_cv": "공개 이력서 보기",

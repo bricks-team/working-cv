@@ -6,6 +6,7 @@ import styles from "./date-picker.module.css";
 
 export interface PickerProps extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   ariaLabel?: string;
+  defaultViewDate?: Date;
   disabled?: boolean;
   locale?: Locale;
   maxDate?: Date;

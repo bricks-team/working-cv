@@ -185,6 +185,7 @@ describe("CvView", () => {
       expect(entry).toHaveClass("sm:grid-cols-[9rem_minmax(0,1fr)]", "sm:gap-x-dimension-10");
     }
     expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",
     );

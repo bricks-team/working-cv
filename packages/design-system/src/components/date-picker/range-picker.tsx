@@ -24,6 +24,7 @@ export type MonthRangePickerProps = RangePickerProps;
 function RangePicker({
   ariaLabel,
   className,
+  defaultViewDate,
   disabled,
   endDate = null,
   locale = ko,
@@ -62,6 +63,7 @@ function RangePicker({
           maxDate={maxDate}
           minDate={minDate}
           onChange={commit}
+          openToDate={startDate ?? endDate ?? defaultViewDate}
           renderCustomHeader={(header) => (
             <CalendarHeader
               {...header}

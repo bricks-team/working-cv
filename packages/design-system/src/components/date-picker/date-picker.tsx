@@ -18,6 +18,7 @@ export function DatePicker({
   ariaLabel = "날짜 선택",
   className,
   dateFormat = "yyyy년 MM월 dd일",
+  defaultViewDate,
   disabled,
   locale = ko,
   maxDate,
@@ -47,6 +48,7 @@ export function DatePicker({
           maxDate={maxDate}
           minDate={minDate}
           onChange={commit}
+          openToDate={value ?? defaultViewDate}
           renderCustomHeader={(header) => (
             <CalendarHeader
               {...header}
@@ -72,6 +74,7 @@ export interface MonthPickerProps extends PickerProps {
 export function MonthPicker({
   ariaLabel = "월 선택",
   className,
+  defaultViewDate,
   disabled,
   locale = ko,
   maxDate,
@@ -100,6 +103,7 @@ export function MonthPicker({
           maxDate={maxDate}
           minDate={minDate}
           onChange={commit}
+          openToDate={value ?? defaultViewDate}
           renderCustomHeader={(header) => (
             <CalendarHeader
               {...header}

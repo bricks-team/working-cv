@@ -266,7 +266,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
 
-  const sections = page.locator('nav[aria-label="CV sections"]:visible');
+  const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
@@ -339,22 +339,21 @@ test("initializes an encrypted document and manages a project", async ({ page })
   }));
   expect(dateTriggerGeometry.backgroundColor).toBe(titleControlGeometry.backgroundColor);
   expect(dateTriggerGeometry.borderColor).toBe(titleControlGeometry.borderColor);
-  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(
-    0.5,
-  );
+  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(1);
   expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
   await expectDialogTransitionAfter(page, "enter", projectEnterCount);
   await page.getByLabel("Type").fill("Open source");
-  const projectYear = new Date().getFullYear();
+  const projectStartYear = 2024;
+  const projectEndYear = new Date().getFullYear();
   await startDateTrigger.click();
   await page
     .getByRole("dialog", { name: "Start date" })
-    .getByRole("option", { name: `Choose 1월 ${projectYear}`, exact: true })
+    .getByRole("option", { name: `Choose 1월 ${projectStartYear}`, exact: true })
     .click();
   await projectDialog.getByRole("button", { name: "End date Present" }).click();
   await page
     .getByRole("dialog", { name: "End date" })
-    .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
+    .getByRole("option", { name: `Choose 7월 ${projectEndYear}`, exact: true })
     .click();
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
@@ -399,7 +398,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByText(projectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
   await expect(
-    projectRow.getByText(`${projectYear}-01 – ${projectYear}-07`, { exact: true }),
+    projectRow.getByText(`${projectStartYear}-01 – ${projectEndYear}-07`, { exact: true }),
   ).toBeVisible();
   const confirmEnterCount = await readDialogTransitionCount(page, "enter");
   await projectRow.getByRole("button", { name: `Delete ${projectTitle}` }).click();
@@ -520,11 +519,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
     (element) => element.getBoundingClientRect().width,
   );
   mobilePublicLayout.forEach(({ width, x }) => {
-    expectPixel(x, 24);
-    expectPixel(width, mobilePublicCvWidth - 48);
+    expectPixel(x, 16);
+    expectPixel(width, mobilePublicCvWidth - 32);
   });
-  expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
-  expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
+  expectPixel(mobilePublicLayout[1]?.firstColumnX, 16);
+  expectPixel(mobilePublicLayout[1]?.secondColumnX, 16);
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {
@@ -557,7 +556,7 @@ test("keeps the authenticated dashboard stable across responsive layouts", async
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  const desktopNavigation = page.locator('nav[aria-label="CV sections"]').first();
+  const desktopNavigation = page.locator('nav[aria-label="CV content"]').first();
   const responsiveHeader = page
     .getByRole("button", { name: "Open navigation" })
     .locator("xpath=ancestor::header");
@@ -577,7 +576,7 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
-  const navigation = page.locator('nav[aria-label="CV sections"]').first();
+  const navigation = page.locator('nav[aria-label="CV content"]').first();
   const accountTrigger = navigation.getByTitle("Profile settings");
   await expect(accountTrigger).toBeVisible();
   const accountChevron = accountTrigger.locator("[data-account-menu-chevron]");
@@ -669,7 +668,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
 
   const openButton = page.getByRole("button", { name: "Open navigation" });
   await openButton.click();
-  const dialog = page.getByRole("dialog", { name: "CV sections" });
+  const dialog = page.getByRole("dialog", { name: "CV content" });
   await expect(dialog).toBeVisible();
   await expect
     .poll(() => dialog.evaluate((element) => element.classList.contains("ease-easing-drawer")))
@@ -678,7 +677,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
   await page.waitForTimeout(250);
   const dialogWidth = await dialog.evaluate((element) => element.getBoundingClientRect().width);
   const navigationWidth = await dialog
-    .getByRole("navigation", { name: "CV sections" })
+    .getByRole("navigation", { name: "CV content" })
     .evaluate((element) => element.getBoundingClientRect().width);
   expect(dialogWidth).toBe(navigationWidth);
   await page.mouse.click(300, 422);

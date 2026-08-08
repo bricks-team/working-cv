@@ -1,6 +1,6 @@
 # SEED 디자인 시스템
 
-- Reviewed: 2026-08-08
+- Reviewed: 2026-08-09
 
 ### Sources
 
@@ -9,6 +9,9 @@
 - [SEED Side Navigation source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/SideNavigation/SideNavigation.tsx)
 - [SEED Callout source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Callout/Callout.tsx)
 - [SEED Snackbar source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Snackbar/Snackbar.tsx)
+- [SEED Date Picker headless source](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react-headless/date-picker/src/useDatePicker.ts)
+- [SEED Date Picker types](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react-headless/date-picker/src/types.ts)
+- [SEED Date Picker documentation](https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/docs/content/react/components/date-picker.mdx)
 
 ### Adopt
 
@@ -17,12 +20,14 @@
 - 지속되는 feedback은 title, description, link, icon과 dismiss anatomy로 나눠요.
 - 완료 feedback은 snackbar, 해결할 오류는 workflow 가까이에 두고 pause와 dismiss를 제공해요.
 - Badge는 비상호작용 컴포넌트로 유지하고 size, semantic tone과 emphasis를 분리해요.
+- Date Picker는 선택한 값과 현재 보이는 날짜 범위를 별도 상태로 관리해요. 처음 열 때는 선택 값, 명시한 기본 보기 날짜, 오늘 순서로 보이는 날짜를 정해요.
 
 ### Do Not Adopt
 
 - SEED source, recipe, token 이름, icon, branding, package API와 runtime dependency를 복사하지 않아요.
 - 로컬 control scale과 workflow에 근거가 없는 abstraction을 추가하지 않아요.
 - 외부 구현을 `DESIGN.md`, 로컬 접근성 테스트와 source보다 우선하지 않아요.
+- wheel picker와 calendar headless 구현 전체를 가져오거나 로컬 picker runtime을 교체하지 않아요.
 
 ### Provenance
 
@@ -35,3 +40,6 @@
 - `packages/design-system/src/components/callout/callout.tsx`
 - `packages/design-system/src/components/snackbar/snackbar.tsx`
 - `packages/design-system/src/components/badge/badge.tsx`
+- `packages/design-system/src/components/date-picker/date-picker.tsx`
+- `packages/design-system/src/components/date-picker/range-picker.tsx`
+- `apps/web/src/routes/dashboard/-components/month-range-fields.tsx`
