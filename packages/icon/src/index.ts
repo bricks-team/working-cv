@@ -1,5 +1,6 @@
 export * from "./components/briefcase-icon";
 export * from "./components/briefcase-filled-icon";
+export * from "./components/award-filled-icon";
 export * from "./components/check-icon";
 export * from "./components/certificate-icon";
 export * from "./components/chevron-down-icon";
@@ -21,6 +22,7 @@ export * from "./components/pencil-icon";
 export * from "./components/plus-icon";
 export * from "./components/selector-icon";
 export * from "./components/school-icon";
+export * from "./components/school-filled-icon";
 export * from "./components/user-icon";
 export * from "./components/user-filled-icon";
 export * from "./components/working-cv-wordmark";
