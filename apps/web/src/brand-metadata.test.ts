@@ -35,12 +35,11 @@ describe("web brand metadata", () => {
       "https://www.working.cv/og-image.png",
       'name="twitter:card"',
       'content="summary_large_image"',
-      'content="Create and share a clear, professional CV with working.cv."',
       'content="WORKING.CV"',
-      'rel="canonical"',
     ]) {
       expect(indexHtml).toContain(snippet);
     }
+    expect(indexHtml).not.toContain("<title>");
   });
 
   it("keeps generated brand assets aligned with their declared dimensions", () => {

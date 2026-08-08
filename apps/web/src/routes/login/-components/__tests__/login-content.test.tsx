@@ -21,7 +21,7 @@ vi.mock("motion/react", () => ({
   useReducedMotion: () => true,
 }));
 
-vi.mock("~/components/auth-forms", () => ({
+vi.mock("../auth-forms", () => ({
   AuthForms: () => <div />,
 }));
 

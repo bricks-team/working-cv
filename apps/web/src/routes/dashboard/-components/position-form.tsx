@@ -204,6 +204,7 @@ export function PositionForm({
                   stretch
                   value={field.state.value}
                 />
+                <Field.Description>{m.resume_markdown_help()}</Field.Description>
               </Field.Root>
             )}
           </form.Field>

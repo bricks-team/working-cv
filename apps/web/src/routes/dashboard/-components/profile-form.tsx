@@ -20,7 +20,7 @@ import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { SortableList } from "./sortable-list";
 import { TagPickerField } from "./tag-picker-field";
-import { skillCandidates } from "~/i18n/constants";
+import { getSkillCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 
@@ -307,7 +307,7 @@ export function ProfileForm({
             <Field.Label>{m.profile_form_skills()}</Field.Label>
             <TagPickerField
               ariaLabel={m.profile_form_skills()}
-              candidates={[...skillCandidates[getLocale()]]}
+              candidates={getSkillCandidates(getLocale())}
               onValueChange={(nextSkills) => setValue("skills", nextSkills)}
               placeholder={m.profile_form_skills_placeholder()}
               value={values.skills}

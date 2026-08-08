@@ -1,6 +1,6 @@
 # Tabler control icon
 
-- Reviewed: 2026-08-02
+- Reviewed: 2026-08-08
 
 ### Sources
 
@@ -11,6 +11,7 @@
 ### Adopt
 
 - 검토한 `v3.45.0`의 작은 SVG path geometry를 공용 control icon에 사용해요.
+- 학력에는 `school`, 자격·수료에는 `certificate` outline geometry를 사용해 의미를 구분해요.
 - 모든 path는 저장소의 `Icon` wrapper로 렌더링해 크기와 접근성 계약을 유지해요.
 - 복사한 path data의 출처는 고정된 version URL로 보존해요.
 
@@ -29,3 +30,5 @@
 - `packages/icon/src/components/check-icon.tsx`
 - `packages/icon/src/components/close-icon.tsx`
 - `packages/icon/src/components/chevron-down-icon.tsx`
+- `packages/icon/src/components/school-icon.tsx`
+- `packages/icon/src/components/certificate-icon.tsx`

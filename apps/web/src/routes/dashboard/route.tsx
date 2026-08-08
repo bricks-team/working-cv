@@ -5,6 +5,7 @@ import type { DashboardSection } from "./-components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { getSession } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
+import { createPageHead } from "~/lib/page-metadata";
 
 const dashboardSections = [
   "profile",
@@ -34,6 +35,11 @@ export const Route = createFileRoute("/dashboard")({
     return { session };
   },
   component: DashboardRoute,
+  head: () =>
+    createPageHead(m.page_title_dashboard(), {
+      description: m.metadata_description(),
+      pathname: routes.dashboard,
+    }),
   pendingComponent: DashboardPending,
   validateSearch: (search: Record<string, unknown>): DashboardSearch => {
     const section = getActiveSection(search.section);

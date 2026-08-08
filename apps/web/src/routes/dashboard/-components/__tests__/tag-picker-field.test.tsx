@@ -113,6 +113,25 @@ describe("TagPickerField", () => {
     );
   });
 
+  it("displays localized candidate labels while preserving stable values", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <TagPickerField
+        ariaLabel="Skills"
+        candidates={[{ label: "리서치", value: "preset:research" }]}
+        onValueChange={onValueChange}
+        placeholder="기술 추가"
+        value={[]}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Skills" }));
+    await user.click(await screen.findByRole("option", { name: "리서치" }));
+
+    expect(onValueChange).toHaveBeenCalledWith(["preset:research"]);
+  });
+
   it("adds a custom value with Enter", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
