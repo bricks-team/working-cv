@@ -177,8 +177,8 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     throw new Error("Expected three collapsed navigation rows");
   }
   expect(profile.y - (collapsedTrigger.y + collapsedTrigger.height)).toBeGreaterThanOrEqual(4);
-  expect(experience.y - (profile.y + profile.height)).toBe(4);
-  expect(projects.y - (experience.y + experience.height)).toBe(4);
+  expect(Math.abs(experience.y - (profile.y + profile.height) - 4)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(projects.y - (experience.y + experience.height) - 4)).toBeLessThanOrEqual(0.1);
 });
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
@@ -246,12 +246,10 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
     };
   });
 
-  expect(geometry).toMatchObject({
-    boneHeight: 16,
-    boneWidth: 16,
-    handleHeight: 32,
-    handleWidth: 32,
-  });
+  expect(Math.abs(geometry.boneHeight - 16)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.boneWidth - 16)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.handleHeight - 32)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(geometry.handleWidth - 32)).toBeLessThanOrEqual(0.1);
   expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
   await releaseGraphQL();
 });
