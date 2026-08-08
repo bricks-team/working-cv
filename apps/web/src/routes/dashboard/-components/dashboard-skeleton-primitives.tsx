@@ -124,6 +124,7 @@ export function TextareaFieldSkeleton({
     <Field.Root>
       <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
       <ControlSkeleton className="w-full" lineClassName="w-1/3 max-w-56" multiline />
+      <Skeleton className={`${captionLineClassName} w-64 max-w-full`} radius="8" />
     </Field.Root>
   );
 }

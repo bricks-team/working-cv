@@ -12,7 +12,7 @@ export function ResumeMarkdown({ children, className }: ResumeMarkdownProps) {
   return (
     <div
       className={cn(
-        "w-full whitespace-pre-line break-words text-sm text-text-primary leading-relaxed [&_a]:underline [&_a]:decoration-text-secondary [&_a]:underline-offset-3 [&_em]:italic [&_li]:pl-dimension-1 [&_ol]:my-dimension-2 [&_ol]:list-outside [&_ol]:list-decimal [&_ol]:pl-dimension-5 [&_p+p]:mt-dimension-2 [&_strong]:font-semibold [&_ul]:my-dimension-2 [&_ul]:list-outside [&_ul]:list-disc [&_ul]:pl-dimension-5",
+        "w-full break-words text-sm text-text-primary leading-relaxed [&_a]:underline [&_a]:decoration-text-secondary [&_a]:underline-offset-3 [&_em]:italic [&_li]:pl-dimension-1 [&_li+li]:mt-dimension-0-5 [&_ol]:my-dimension-1 [&_ol]:list-outside [&_ol]:list-decimal [&_ol]:pl-dimension-5 [&_p]:whitespace-pre-line [&_p+p]:mt-dimension-2 [&_strong]:font-semibold [&_ul]:my-dimension-1 [&_ul]:list-outside [&_ul]:list-disc [&_ul]:pl-dimension-5",
         className,
       )}
       data-resume-markdown=""

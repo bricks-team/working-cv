@@ -461,32 +461,19 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(publicProject.getByText("isolated migrations")).toHaveCSS("font-weight", "600");
   const projectDescription = publicProject.locator("[data-resume-markdown]");
   await expect(projectDescription).toContainText("isolated migrations.\nAcross environments.");
-  await expect(projectDescription).toHaveCSS("white-space", "pre-line");
+  await expect(projectDescription.locator("p")).toHaveCSS("white-space", "pre-line");
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
   const publicCv = page.locator("[data-public-cv]");
   const publicProfile = page.locator("[data-public-cv-profile]");
   const publicProfileMetadata = page.locator("[data-public-cv-profile-metadata]");
+  const publicLinks = page
+    .getByRole("heading", { level: 2, name: "Links" })
+    .locator("xpath=ancestor::section");
   await expect(
     publicProfileMetadata.getByText("Seoul, South Korea", { exact: true }),
   ).toBeVisible();
-  await expect(
-    publicProfileMetadata.getByRole("link", { name: "Website: example.com" }),
-  ).toBeVisible();
-  const metadataSeparator = publicProfileMetadata.locator("[data-public-cv-metadata-separator]");
-  await expect(metadataSeparator).toHaveText("·");
-  await expect(metadataSeparator).toHaveAttribute("aria-hidden", "true");
-  const metadataGeometry = await publicProfileMetadata.evaluate((element) => {
-    const location = element.children[0]?.getBoundingClientRect();
-    const websiteGroup = element.children[1]?.getBoundingClientRect();
-    const separator = element.querySelector("[data-public-cv-metadata-separator]");
-    const separatorStyles = separator ? getComputedStyle(separator) : null;
-    return {
-      gap: location && websiteGroup ? websiteGroup.left - location.right : null,
-      separatorColor: separatorStyles?.color,
-    };
-  });
-  expectPixel(metadataGeometry.gap, 8);
-  expect(metadataGeometry.separatorColor).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(publicProfileMetadata.getByRole("link")).toHaveCount(0);
+  await expect(publicLinks.getByRole("link", { name: /Website.*example.com/ })).toBeVisible();
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
       locator.evaluate((element) => {

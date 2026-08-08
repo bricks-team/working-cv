@@ -276,6 +276,7 @@ export function ProfileForm({
               stretch
               value={values.bio}
             />
+            <Field.Description>{m.resume_markdown_help()}</Field.Description>
           </Field.Root>
 
           <Grid className="sm:grid-cols-2" gap="x4">
