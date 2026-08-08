@@ -18,6 +18,12 @@ const EXCESSIVE_FONT_WEIGHT_RE =
   /font-(?:extrabold|black)|font-\[(?:[7-9]00|[1-9]\d{3,})\]|font-weight\s*:\s*(?:[7-9]00|[1-9]\d{3,})|fontWeight\s*[:=]\s*(?:[7-9]00|[1-9]\d{3,})/gi;
 const IDENTIFIER_RULES = [
   {
+    id: "no-em-dash-in-docs",
+    pattern: /\u2014/g,
+    appliesTo: (file) => file.endsWith(".md"),
+    message: "Repository Markdown must not use em dashes",
+  },
+  {
     id: "no-legacy-design-system-package",
     pattern: new RegExp(`${LEGACY_PACKAGE}|${LEGACY_PATH}`, "gi"),
     appliesTo: () => true,
@@ -44,6 +50,8 @@ export function isIgnored(file) {
     parts.some((part) => IGNORED_DIRS.has(part)) ||
     parts.includes("__generated__") ||
     file === "apps/web/src/routeTree.gen.ts" ||
+    file === "apps/web/project.inlang/README.md" ||
+    file === "apps/web/src/paraglide/README.md" ||
     file === "apps/server/schema.graphql" ||
     file.startsWith("apps/server/drizzle/meta/")
   );

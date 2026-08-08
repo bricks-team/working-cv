@@ -21,6 +21,7 @@ const fixtures = new Map([
     `export const embeddedExternal = "prefix${externalIdentifier}Suffix";\n`,
   ],
   [`${fixtureDirectory}/meta/note.md`, `ordinary metadata ${externalIdentifier}\n`],
+  [`${fixtureDirectory}/style.md`, "문장 \u2014 설명\n"],
   [`${fixtureDirectory}/contracts/schema.graphql`, `type ${externalIdentifier}Query { id: ID! }\n`],
 ]);
 const researchFixture = `research/${externalIdentifier}-reference.md`;
@@ -58,6 +59,8 @@ test("reports every prohibited identifier with its exact relative path", () => {
 test("excludes only active generated repository paths", () => {
   assert.equal(isIgnored("packages/design-system/src/__generated__/query.ts"), true);
   assert.equal(isIgnored("apps/web/src/routeTree.gen.ts"), true);
+  assert.equal(isIgnored("apps/web/project.inlang/README.md"), true);
+  assert.equal(isIgnored("apps/web/src/paraglide/README.md"), true);
   assert.equal(isIgnored("apps/server/schema.graphql"), true);
   assert.equal(isIgnored("apps/server/drizzle/meta/0001_snapshot.json"), true);
   assert.equal(isIgnored(".yarn/releases/yarn-4.17.1.cjs"), true);

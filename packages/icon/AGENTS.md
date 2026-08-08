@@ -1,26 +1,11 @@
-# Icon Package Instructions
+# 아이콘 작업 안내
 
-## Scope
+이 패키지는 공용 React SVG 아이콘과 워드마크를 제공해요.
 
-This workspace is `@working-cv/icon`, the shared React icon and wordmark package. Repository-level rules in the root `AGENTS.md` also apply here.
+- 공용 `Icon` wrapper와 `IconProps`를 사용해 크기, label과 SVG props 계약을 유지해요.
+- 브랜드 자산이 아니라면 stroke와 fill은 `currentColor`를 사용해요.
+- 장식 아이콘은 기본적으로 보조 기술에서 숨기고, 단독 의미 아이콘은 호출부에서 접근 가능한 이름을 제공해요.
+- 원본 `viewBox`를 유지하고 raster data나 상호작용 wrapper를 넣지 않아요.
+- 모든 public icon에 `displayName`을 지정하고 `src/index.ts`에서 export해요.
 
-## Icon Contracts
-
-- Build icons through the shared `Icon` wrapper and accept `IconProps` so size, dimensions, labels, and SVG attributes behave consistently.
-- Use `currentColor` for themeable icon strokes or fills unless a brand asset requires fixed colors.
-- Decorative icons must remain hidden from assistive technology by default. Meaningful standalone icons receive an accessible name at the call site.
-- Keep SVG `viewBox` geometry intact, avoid embedded raster data, and do not add presentation wrappers around the SVG.
-- Give exported components a `displayName` and export every public icon from `src/index.ts`.
-- Keep product controls and interaction behavior outside this package; this package provides visual primitives only.
-
-## Verification
-
-Keep tests focused on package exports, accessibility defaults, and shared sizing or SVG prop behavior. Do not add separate smoke tests for every SVG implementation.
-
-Run commands from the repository root:
-
-- `yarn workspace @working-cv/icon test` for export, sizing, and accessibility behavior.
-- `yarn workspace @working-cv/icon typecheck` for the public TypeScript API.
-- `yarn lint` after changing icon source.
-
-Use the `icon` commit scope for changes isolated to this package.
+`yarn workspace @working-cv/icon test`, `typecheck`, `yarn lint`로 검증해요. 이 패키지만 바꾸면 `icon` commit scope를 사용해요.

@@ -1,43 +1,20 @@
-# Web Workspace Instructions
+# 웹 작업 안내
 
-## Scope
+이 워크스페이스는 Vite와 TanStack Router/Form을 사용하는 CSR 앱이며 정적 자산을 Cloudflare Worker로 배포해요.
 
-This workspace is `@working-cv/web`, a Vite CSR application using TanStack Router and TanStack Form, deployed as static assets through a Cloudflare Worker. Repository-level instructions in the root `AGENTS.md` also apply.
+## 구조
 
-## Architecture
+- 서버 상태는 Relay로 다뤄요. 페이지 또는 페이지 루트가 쿼리를 소유하고, 공유 자식이 독립적인 데이터 요구를 가지면 fragment를 선언해요.
+- GraphQL 문서는 소유 화면이나 훅 옆의 `*.graphql.ts`에 두고 런타임 코드는 생성된 artifact를 가져와요.
+- 인증과 API는 `VITE_SERVER_URL`의 서버 HTTP 경계를 통해 접근해요. DB와 서버 비밀 값을 앱에 추가하지 않아요.
+- 라우트는 `src/routes`에 두고 라우트 전용 코드는 `-components`, `-hooks`처럼 `-` 접두 폴더에 둬요.
+- 공용 UI와 아이콘은 각각 `@working-cv/design-system`, `@working-cv/icon`을 먼저 사용해요.
+- 사용자 문구는 `messages/en.json`과 `messages/ko.json`을 함께 갱신하고 Paraglide API로 읽어요.
+- 테마의 첫 페인트 처리는 `src/lib/theme.ts`, 런타임 변경은 `ThemeProvider`가 소유해요.
 
-- Keep server state in GraphQL + Relay. Route pages own queries directly or render a page root that owns the route query; child components declare fragments or receive typed data.
-- Access authentication, GraphQL, and D1 through the standalone server HTTP boundary. Do not add database access to this workspace.
-- Reuse `@working-cv/design-system` components and `@working-cv/icon` icons before creating local equivalents.
-- Update `messages/en.json` and `messages/ko.json` together for user-facing copy and use the generated Paraglide message/runtime modules.
-- Access the standalone API through `VITE_SERVER_URL`; this workspace never owns server credentials.
+## 생성과 검증
 
-## Browser and GraphQL Contracts
-
-- Keep browser routes in `src/routes/` and use TanStack Router navigation instead of framework-specific links or navigation APIs.
-- Co-locate route-only UI under ignored folders prefixed with `-` (for example `routes/dashboard/-components/`, `routes/dashboard/-hooks/`). Keep shared UI in `src/components/`.
-- Do not add `"use client"` — this is a Vite CSR app with no React Server Components boundary.
-- Keep theme resolution in `src/lib/theme.ts`. Vite injects the blocking bootstrap into `index.html`;
-  `ThemeProvider` only owns runtime preference changes. Prefer `ScriptOnce` with the same script body
-  if the app later adopts TanStack Start SSR.
-- Keep forms headless and typed with TanStack Form; compose them with the shared design-system controls.
-- Run `yarn relay` after changing GraphQL operations, fragments, or the server schema.
-- Do not manually edit `src/__generated__/**` or `../server/schema.graphql`.
-- The API remains a standalone server deployment. Browser requests must use credentials and the configured CORS boundary.
-
-## Verification
-
-Keep tests compact and risk-based. Prioritize unit tests for route authentication decisions,
-credentialed direct-API requests and CORS/session boundaries, API URL resolution, absolute
-post-authentication callbacks, URL safety, and Relay serialization. Avoid tests that only restate
-route delegation, test-runner discovery, basic rendering, unreachable internal states, or
-framework behavior.
-
-Run from the repository root:
-
-- `yarn workspace @working-cv/web test` for web unit and component tests.
-- `yarn workspace @working-cv/web typecheck` for Relay generation and TypeScript.
-- `yarn workspace @working-cv/web build` for production-build-sensitive changes.
-- `yarn workspace @working-cv/web build:cloudflare` for runtime, routing, configuration, or deployment changes.
-- `yarn test:e2e` for authentication, onboarding, dashboard, public CV, locale, or theme workflows.
-- `yarn lint` after frontend changes.
+- GraphQL 변경 후 `yarn workspace @working-cv/web relay`를 실행하고 생성 파일은 직접 편집하지 않아요.
+- 웹 검증은 `yarn workspace @working-cv/web test`, `typecheck`, `build`를 사용해요.
+- 인증, 온보딩, 대시보드, 공개 이력서, locale, 테마 흐름을 바꾸면 `yarn test:e2e`를 실행해요.
+- 프론트엔드 파일을 바꾸면 루트에서 `yarn lint`를 실행해요.

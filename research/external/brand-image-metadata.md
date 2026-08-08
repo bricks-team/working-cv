@@ -4,9 +4,9 @@
 
 ### Sources
 
-- [Open Graph protocol — structured image properties](https://ogp.me/)
-- [MDN — favicon](https://developer.mozilla.org/en-US/docs/Glossary/Favicon)
-- [MDN — link element icon sizing](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link)
+- [Open Graph protocol: structured image properties](https://ogp.me/)
+- [MDN: favicon](https://developer.mozilla.org/en-US/docs/Glossary/Favicon)
+- [MDN: link element icon sizing](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link)
 
 ### Adopt
 
