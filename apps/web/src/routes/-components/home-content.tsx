@@ -1,5 +1,5 @@
 import { Button, VStack } from "@working-cv/design-system";
-import { WorkingCvLogo } from "@working-cv/icon";
+import { WorkingCvWordmark } from "@working-cv/icon";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { routes } from "~/constants/routes";
@@ -15,7 +15,7 @@ export function HomeContent() {
     <FocusedPageShell aria-label={m.home_title()} contentSize="standard">
       <VStack align="center">
         <motion.div {...fadeIn(0, reducedMotion)}>
-          <WorkingCvLogo className="size-9" />
+          <WorkingCvWordmark className="h-5 w-auto md:h-6" />
         </motion.div>
         <motion.h1
           className="mt-12 text-balance break-keep text-center font-semibold text-2xl text-text-primary md:text-[26px]"
@@ -33,7 +33,9 @@ export function HomeContent() {
           <p className="mt-4">
             <ParaglideMessage
               markup={{
-                logo: () => <WorkingCvLogo className="inline-block size-[0.8em] align-baseline" />,
+                logo: () => (
+                  <WorkingCvWordmark className="inline-block h-[0.6em] w-auto align-baseline" />
+                ),
               }}
               message={m.home_tagline}
             />

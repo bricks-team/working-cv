@@ -39,13 +39,13 @@ describe("icon package", () => {
         <icons.ChevronDownIcon aria-label="Open menu" />
         <icons.ChevronLeftIcon aria-label="Previous month" />
         <icons.ChevronRightIcon aria-label="Next month" />
-        <icons.WorkingCvLogo aria-label="working.cv" />
+        <icons.WorkingCvWordmark aria-label="working.cv" />
       </>,
     );
 
     expect(screen.getByLabelText("Open menu")).toHaveAttribute("viewBox", "0 0 24 24");
     expect(screen.getByLabelText("Previous month")).toHaveAttribute("viewBox", "0 0 24 24");
     expect(screen.getByLabelText("Next month")).toHaveAttribute("viewBox", "0 0 24 24");
-    expect(screen.getByLabelText("working.cv")).toHaveAttribute("viewBox", "0 0 32 32");
+    expect(screen.getByLabelText("working.cv")).toHaveAttribute("viewBox", "0 0 86 9");
   });
 });
