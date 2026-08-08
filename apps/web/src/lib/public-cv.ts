@@ -1,4 +1,5 @@
 import type { CvDocument } from "~/lib/crypto/cv-document";
+import { orderItems } from "~/lib/order-items";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 
 export const CV_BY_USERNAME_QUERY = `
@@ -40,7 +41,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     throw new Error("Invalid public CV payload");
   }
   return {
-    positions: document.positions.map((position) => ({
+    positions: orderItems(document.positions, document.positionOrder).map((position) => ({
       id: position.id,
       company: position.company,
       role: position.role,
@@ -57,7 +58,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
           skills: document.profile.skills ?? [],
         }
       : null,
-    projects: document.projects.map((project) => ({
+    projects: orderItems(document.projects, document.projectOrder).map((project) => ({
       id: project.id,
       title: project.title,
       startDate: project.startDate,

@@ -1,16 +1,6 @@
 import type { CvDocument, CvPosition, CvProfile, CvProject } from "./cv-document";
 import { compareCvDateRanges } from "~/lib/cv-date";
-
-function orderedItems<T extends { id: string }>(items: T[], order: string[]) {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const ordered = order.flatMap((id) => {
-    const item = byId.get(id);
-    if (!item) return [];
-    byId.delete(id);
-    return [item];
-  });
-  return [...ordered, ...byId.values()];
-}
+import { orderItems } from "~/lib/order-items";
 
 function insertByDate<T extends { id: string }>(
   items: T[],
@@ -18,7 +8,7 @@ function insertByDate<T extends { id: string }>(
   nextItem: T,
   compare: (next: T, existing: T) => number,
 ) {
-  const ordered = orderedItems(items, order);
+  const ordered = orderItems(items, order);
   const insertionIndex = ordered.findIndex((item) => compare(nextItem, item) < 0);
   const nextOrder = ordered.map((item) => item.id);
   nextOrder.splice(insertionIndex === -1 ? nextOrder.length : insertionIndex, 0, nextItem.id);
