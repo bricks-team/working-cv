@@ -38,18 +38,9 @@ describe("SnackbarProvider", () => {
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(screen.getByTestId("snackbar-region")).toHaveClass(
-      "fixed",
-      "inset-x-0",
-      "top-0",
-      "pt-[max(0.75rem,env(safe-area-inset-top))]",
-    );
-    expect(screen.getByTestId("snackbar-region")).toHaveStyle({
-      alignItems: "center",
-    });
+    expect(screen.getByTestId("snackbar-region")).toHaveClass("fixed", "inset-x-0", "top-0");
     expect(screen.getByRole("status")).toHaveClass(
       "w-full",
-      "max-w-[22.25rem]",
       "py-dimension-2",
       "pr-dimension-2",
       "pl-dimension-3",
@@ -62,19 +53,16 @@ describe("SnackbarProvider", () => {
     );
   });
 
-  it("uses a compact open motion contract", async () => {
+  it("uses a transform-positioned managed stack", async () => {
     const user = userEvent.setup();
     renderSnackbar();
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(screen.getByRole("status")).toHaveAttribute("data-state", "open");
-    expect(screen.getByRole("status")).toHaveClass(
-      "transition-[opacity,transform]",
-      "duration-200",
-      "ease-[cubic-bezier(0.16,1,0.3,1)]",
-      "motion-reduce:transition-none",
-    );
+    const root = screen.getByRole("status").closest("[data-snackbar]");
+    expect(root).toHaveAttribute("data-state", "open");
+    expect(root).toHaveStyle({ "--toast-offset-y": "0px" });
+    expect(root).not.toHaveStyle({ gridTemplateRows: "1fr" });
   });
 
   it("stacks a new message without replacing the current message", async () => {
@@ -86,9 +74,8 @@ describe("SnackbarProvider", () => {
 
     const messages = screen.getAllByRole("status");
     expect(messages).toHaveLength(2);
-    expect(messages[0]).toHaveTextContent("Profile saved");
-    expect(messages[1]).toHaveTextContent("Project saved");
-    expect(screen.getByTestId("snackbar-region")).toHaveStyle({ gap: "var(--dimension-2)" });
+    expect(messages[0]).toHaveTextContent("Project saved");
+    expect(messages[1]).toHaveTextContent("Profile saved");
   });
 
   it("keeps an independent timeout for each stacked message", () => {
@@ -101,10 +88,7 @@ describe("SnackbarProvider", () => {
 
       act(() => vi.advanceTimersByTime(1000));
       expect(screen.getByRole("status")).toHaveTextContent("Project saved");
-      expect(screen.getByText("Profile saved").closest("[data-state]")).toHaveAttribute(
-        "data-state",
-        "closed",
-      );
+      expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
       act(() => vi.advanceTimersByTime(3000));
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     } finally {
@@ -122,9 +106,6 @@ describe("SnackbarProvider", () => {
       await user.click(screen.getByRole("button", { name: "Close notification" }));
 
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
-      const exitingSnackbar = screen.getByText("Profile saved").closest("[data-state]");
-      expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
-      act(() => vi.advanceTimersByTime(200));
       expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
@@ -141,11 +122,6 @@ describe("SnackbarProvider", () => {
       act(() => vi.advanceTimersByTime(4000));
 
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
-      expect(screen.getByText("Profile saved").closest("[data-state]")).toHaveAttribute(
-        "data-state",
-        "closed",
-      );
-      act(() => vi.advanceTimersByTime(200));
       expect(screen.queryByText("Profile saved")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();

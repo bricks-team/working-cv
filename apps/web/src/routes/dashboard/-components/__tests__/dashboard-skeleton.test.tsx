@@ -153,15 +153,16 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
     expect(withoutLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
     expect(withLinks.querySelectorAll(".bg-background-neutral-weak")).toHaveLength(0);
-    expect(withLinks.querySelectorAll(".border-b.px-dimension-3.py-dimension-2")).toHaveLength(2);
+    expect(withLinks.querySelectorAll("[data-dashboard-link-row-skeleton]")).toHaveLength(2);
   });
 
   it("matches loaded link-row line boxes without an extra vertical gap", () => {
     const { container } = render(<DashboardPanelSkeleton activeSection="profile" linkCount={1} />);
-    const linkCopy = container.querySelector(
-      ".border-b.px-dimension-3.py-dimension-2 .min-w-0.flex-1",
-    );
+    const linkRow = container.querySelector("[data-dashboard-link-row-skeleton]");
+    const linkCopy = linkRow?.querySelector(".min-w-0.flex-1");
 
+    expect(linkRow).toHaveClass("min-h-dimension-16", "rounded-control", "px-dimension-2");
+    expect(linkRow?.querySelector(".size-control-height-small .size-dimension-4")).toBeTruthy();
     expect(linkCopy?.children).toHaveLength(2);
     expect(linkCopy?.children[0]).toHaveClass("h-5");
     expect(linkCopy?.children[1]).toHaveClass("h-4");
