@@ -6,14 +6,26 @@ import UnpublishMutation from "~/__generated__/useEncryptedCvMutationsUnpublishM
 import type { useEncryptedCvMutationsPublishMutation } from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";
 import type { useEncryptedCvMutationsSaveMutation } from "~/__generated__/useEncryptedCvMutationsSaveMutation.graphql";
 import type { useEncryptedCvMutationsUnpublishMutation } from "~/__generated__/useEncryptedCvMutationsUnpublishMutation.graphql";
-import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import type {
+  CertificationData,
+  EducationData,
+  PositionData,
+  ProfileData,
+  ProjectData,
+} from "~/lib/types";
 import {
+  addCertificationToDocument,
+  addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
+  deleteCertificationFromDocument,
+  deleteEducationFromDocument,
   deletePositionFromDocument,
   deleteProjectFromDocument,
   reorderCvDocument,
   serializePublicCv,
+  updateCertificationInDocument,
+  updateEducationInDocument,
   updatePositionInDocument,
   updateProfileInDocument,
   updateProjectInDocument,
@@ -26,17 +38,25 @@ import {
 import { m } from "~/paraglide/messages";
 
 type ProfilePayload = ProfileData;
+type CertificationPayload = Omit<CertificationData, "id">;
+type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 
 type StoredEnvelope = EncryptedDocumentEnvelope;
 
 interface EncryptedCvMutationCallbacks {
+  onAddCertificationSuccess?: () => void;
+  onAddEducationSuccess?: () => void;
   onAddPositionSuccess?: () => void;
   onAddProjectSuccess?: () => void;
+  onDeleteCertificationSuccess?: () => void;
+  onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
   onSaveProfileSuccess?: () => void;
+  onUpdateCertificationSuccess?: (id: string) => void;
+  onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
   onPublishSuccess?: () => void;
@@ -75,7 +95,7 @@ export function useEncryptedCvMutations({
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
-    type: "position" | "project";
+    type: "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
@@ -178,6 +198,74 @@ export function useEncryptedCvMutations({
     [callbacks.onAddPositionSuccess, document, persist],
   );
 
+  const addEducation = useCallback(
+    (data: EducationPayload) =>
+      persist(
+        addEducationToDocument(document, {
+          degree: data.degree ?? null,
+          description: data.description ?? null,
+          endDate: data.endDate ?? null,
+          fieldOfStudy: data.fieldOfStudy ?? null,
+          id: crypto.randomUUID(),
+          institution: data.institution,
+          location: data.location ?? null,
+          startDate: data.startDate ?? null,
+        }),
+        callbacks.onAddEducationSuccess,
+      ),
+    [callbacks.onAddEducationSuccess, document, persist],
+  );
+
+  const updateEducation = useCallback(
+    ({ id, data }: { id: string; data: EducationPayload }) =>
+      persist(
+        updateEducationInDocument(document, id, {
+          degree: data.degree ?? null,
+          description: data.description ?? null,
+          endDate: data.endDate ?? null,
+          fieldOfStudy: data.fieldOfStudy ?? null,
+          institution: data.institution,
+          location: data.location ?? null,
+          startDate: data.startDate ?? null,
+        }),
+        () => callbacks.onUpdateEducationSuccess?.(id),
+      ),
+    [callbacks, document, persist],
+  );
+
+  const addCertification = useCallback(
+    (data: CertificationPayload) =>
+      persist(
+        addCertificationToDocument(document, {
+          credentialId: data.credentialId ?? null,
+          endDate: data.endDate ?? null,
+          id: crypto.randomUUID(),
+          issuer: data.issuer,
+          name: data.name,
+          startDate: data.startDate ?? null,
+          url: data.url ?? null,
+        }),
+        callbacks.onAddCertificationSuccess,
+      ),
+    [callbacks.onAddCertificationSuccess, document, persist],
+  );
+
+  const updateCertification = useCallback(
+    ({ id, data }: { id: string; data: CertificationPayload }) =>
+      persist(
+        updateCertificationInDocument(document, id, {
+          credentialId: data.credentialId ?? null,
+          endDate: data.endDate ?? null,
+          issuer: data.issuer,
+          name: data.name,
+          startDate: data.startDate ?? null,
+          url: data.url ?? null,
+        }),
+        () => callbacks.onUpdateCertificationSuccess?.(id),
+      ),
+    [callbacks, document, persist],
+  );
+
   const updatePosition = useCallback(
     ({ id, data }: { id: string; data: PositionPayload }) =>
       persist(
@@ -231,8 +319,8 @@ export function useEncryptedCvMutations({
   );
 
   const reorder = useCallback(
-    (_cvId: string, positionOrder: string[], projectOrder: string[]) =>
-      void persist(reorderCvDocument(document, positionOrder, projectOrder)),
+    (section: "certifications" | "educations" | "positions" | "projects", order: string[]) =>
+      void persist(reorderCvDocument(document, section, order)),
     [document, persist],
   );
 
@@ -273,6 +361,14 @@ export function useEncryptedCvMutations({
     setPendingDelete({ id, type: "project" });
   }, []);
 
+  const requestDeleteEducation = useCallback((id: string) => {
+    setPendingDelete({ id, type: "education" });
+  }, []);
+
+  const requestDeleteCertification = useCallback((id: string) => {
+    setPendingDelete({ id, type: "certification" });
+  }, []);
+
   const cancelDelete = useCallback(() => setPendingDelete(null), []);
 
   const confirmDelete = useCallback(() => {
@@ -281,7 +377,14 @@ export function useEncryptedCvMutations({
     }
     const { id, type } = pendingDelete;
     setPendingDelete(null);
-    if (type === "position") {
+    if (type === "certification") {
+      void persist(
+        deleteCertificationFromDocument(document, id),
+        callbacks.onDeleteCertificationSuccess,
+      );
+    } else if (type === "education") {
+      void persist(deleteEducationFromDocument(document, id), callbacks.onDeleteEducationSuccess);
+    } else if (type === "position") {
       void persist(deletePositionFromDocument(document, id), callbacks.onDeletePositionSuccess);
     } else {
       void persist(deleteProjectFromDocument(document, id), callbacks.onDeleteProjectSuccess);
@@ -289,6 +392,8 @@ export function useEncryptedCvMutations({
   }, [callbacks, document, pendingDelete, persist]);
 
   return {
+    addCertification,
+    addEducation,
     addPosition,
     addProject,
     cancelDelete,
@@ -297,10 +402,14 @@ export function useEncryptedCvMutations({
     pendingDelete,
     publish,
     reorder,
+    requestDeleteCertification,
+    requestDeleteEducation,
     requestDeletePosition,
     requestDeleteProject,
     saveProfile,
     unpublish,
+    updateCertification,
+    updateEducation,
     updatePosition,
     updateProject,
   };

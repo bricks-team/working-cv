@@ -1,4 +1,11 @@
-import type { CvDocument, CvPosition, CvProfile, CvProject } from "./cv-document";
+import type {
+  CvCertification,
+  CvDocument,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+} from "./cv-document";
 import { compareCvDateRanges } from "~/lib/cv-date";
 import { orderItems } from "~/lib/order-items";
 
@@ -17,11 +24,88 @@ function insertByDate<T extends { id: string }>(
 
 export function createEmptyCvDocument(): CvDocument {
   return {
+    certificationOrder: [],
+    certifications: [],
+    educationOrder: [],
+    educations: [],
     positionOrder: [],
     positions: [],
     profile: null,
     projectOrder: [],
     projects: [],
+  };
+}
+
+export function addEducationToDocument(document: CvDocument, education: CvEducation): CvDocument {
+  const educations = document.educations ?? [];
+  return {
+    ...document,
+    educationOrder: insertByDate(
+      educations,
+      document.educationOrder ?? [],
+      education,
+      compareCvDateRanges,
+    ),
+    educations: [...educations, education],
+  };
+}
+
+export function updateEducationInDocument(
+  document: CvDocument,
+  id: string,
+  education: Omit<CvEducation, "id">,
+): CvDocument {
+  return {
+    ...document,
+    educations: (document.educations ?? []).map((item) =>
+      item.id === id ? { ...education, id } : item,
+    ),
+  };
+}
+
+export function deleteEducationFromDocument(document: CvDocument, id: string): CvDocument {
+  return {
+    ...document,
+    educationOrder: (document.educationOrder ?? []).filter((item) => item !== id),
+    educations: (document.educations ?? []).filter((item) => item.id !== id),
+  };
+}
+
+export function addCertificationToDocument(
+  document: CvDocument,
+  certification: CvCertification,
+): CvDocument {
+  const certifications = document.certifications ?? [];
+  return {
+    ...document,
+    certificationOrder: insertByDate(
+      certifications,
+      document.certificationOrder ?? [],
+      certification,
+      compareCvDateRanges,
+    ),
+    certifications: [...certifications, certification],
+  };
+}
+
+export function updateCertificationInDocument(
+  document: CvDocument,
+  id: string,
+  certification: Omit<CvCertification, "id">,
+): CvDocument {
+  return {
+    ...document,
+    certifications: (document.certifications ?? []).map((item) =>
+      item.id === id ? { ...certification, id } : item,
+    ),
+  };
+}
+
+export function deleteCertificationFromDocument(document: CvDocument, id: string): CvDocument {
+  return {
+    ...document,
+    certificationOrder: (document.certificationOrder ?? []).filter((item) => item !== id),
+    certifications: (document.certifications ?? []).filter((item) => item.id !== id),
   };
 }
 
@@ -98,10 +182,13 @@ export function deleteProjectFromDocument(document: CvDocument, id: string): CvD
 
 export function reorderCvDocument(
   document: CvDocument,
-  positionOrder: string[],
-  projectOrder: string[],
+  section: "certifications" | "educations" | "positions" | "projects",
+  order: string[],
 ): CvDocument {
-  return { ...document, positionOrder: [...positionOrder], projectOrder: [...projectOrder] };
+  if (section === "certifications") return { ...document, certificationOrder: [...order] };
+  if (section === "educations") return { ...document, educationOrder: [...order] };
+  if (section === "positions") return { ...document, positionOrder: [...order] };
+  return { ...document, projectOrder: [...order] };
 }
 
 export function serializePublicCv(document: CvDocument): string {

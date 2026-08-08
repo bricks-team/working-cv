@@ -43,6 +43,9 @@ function PublicCvContent() {
   const data = parsePublicCvPayload(snapshot.payload);
   return (
     <CvView
+      avatarUrl={result.cvByUsername?.avatarUrl ?? undefined}
+      certifications={data.certifications}
+      educations={data.educations}
       positions={data.positions}
       profile={data.profile}
       projects={data.projects}

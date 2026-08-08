@@ -38,9 +38,19 @@ describe("public route tree", () => {
     expect(data.positions).toHaveLength(1);
   });
 
-  it("renders experience and projects in the dashboard-configured order", () => {
+  it("renders every list section in the dashboard-configured order", () => {
     const data = parsePublicCvPayload(
       JSON.stringify({
+        certificationOrder: ["certification-second", "certification-first"],
+        certifications: [
+          { id: "certification-first", issuer: "Issuer", name: "First" },
+          { id: "certification-second", issuer: "Issuer", name: "Second" },
+        ],
+        educationOrder: ["education-second", "education-first"],
+        educations: [
+          { id: "education-first", institution: "First" },
+          { id: "education-second", institution: "Second" },
+        ],
         positionOrder: ["position-current", "position-old"],
         positions: [
           { company: "Old", id: "position-old", role: "Engineer", startDate: "2020-01" },
@@ -61,7 +71,12 @@ describe("public route tree", () => {
     );
 
     expect(data.positions.map(({ id }) => id)).toEqual(["position-current", "position-old"]);
+    expect(data.educations.map(({ id }) => id)).toEqual(["education-second", "education-first"]);
     expect(data.projects.map(({ id }) => id)).toEqual(["project-second", "project-first"]);
+    expect(data.certifications.map(({ id }) => id)).toEqual([
+      "certification-second",
+      "certification-first",
+    ]);
   });
 
   it("rejects malformed public CV payloads", () => {

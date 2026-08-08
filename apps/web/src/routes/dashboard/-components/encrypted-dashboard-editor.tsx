@@ -182,15 +182,34 @@ function UnlockedDashboardEditor({
     [document],
   );
   const projects = useMemo(() => orderItems(document.projects, document.projectOrder), [document]);
+  const educations = useMemo(
+    () => orderItems(document.educations ?? [], document.educationOrder ?? []),
+    [document],
+  );
+  const certifications = useMemo(
+    () => orderItems(document.certifications ?? [], document.certificationOrder ?? []),
+    [document],
+  );
   const profile = document.profile as ProfileData | null;
   const actions = useEncryptedCvMutations({
     callbacks: useMemo(
       () => ({
+        onAddCertificationSuccess: () =>
+          create({ message: m.dashboard_snackbar_certification_added() }),
+        onAddEducationSuccess: () => create({ message: m.dashboard_snackbar_education_added() }),
         onAddPositionSuccess: () => create({ message: m.dashboard_snackbar_position_added() }),
         onAddProjectSuccess: () => create({ message: m.dashboard_snackbar_project_added() }),
+        onDeleteCertificationSuccess: () =>
+          create({ message: m.dashboard_snackbar_certification_deleted() }),
+        onDeleteEducationSuccess: () =>
+          create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
         onSaveProfileSuccess: () => create({ message: m.dashboard_snackbar_profile_saved() }),
+        onUpdateCertificationSuccess: () =>
+          create({ message: m.dashboard_snackbar_certification_updated() }),
+        onUpdateEducationSuccess: () =>
+          create({ message: m.dashboard_snackbar_education_updated() }),
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
         onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
         onPublishSuccess: () => create({ message: m.dashboard_snackbar_published() }),
@@ -209,24 +228,42 @@ function UnlockedDashboardEditor({
     (fromIndex: number, toIndex: number) => {
       const reordered = arrayMove(positions, fromIndex, toIndex);
       actions.reorder(
-        ownerId,
+        "positions",
         reordered.map((item) => item.id),
-        document.projectOrder,
       );
     },
-    [actions, document.projectOrder, ownerId, positions],
+    [actions, positions],
   );
 
   const handleReorderProjects = useCallback(
     (fromIndex: number, toIndex: number) => {
       const reordered = arrayMove(projects, fromIndex, toIndex);
       actions.reorder(
-        ownerId,
-        document.positionOrder,
+        "projects",
         reordered.map((item) => item.id),
       );
     },
-    [actions, document.positionOrder, ownerId, projects],
+    [actions, projects],
+  );
+
+  const handleReorderEducations = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      actions.reorder(
+        "educations",
+        arrayMove(educations, fromIndex, toIndex).map((item) => item.id),
+      );
+    },
+    [actions, educations],
+  );
+
+  const handleReorderCertifications = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      actions.reorder(
+        "certifications",
+        arrayMove(certifications, fromIndex, toIndex).map((item) => item.id),
+      );
+    },
+    [actions, certifications],
   );
 
   const handleSignOut = useCallback(async () => {
@@ -303,6 +340,8 @@ function UnlockedDashboardEditor({
   );
 
   const confirmDeleteMessage = match(actions.pendingDelete)
+    .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
+    .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
     .with({ type: "position" }, () => m.dashboard_confirm_delete_position())
     .with({ type: "project" }, () => m.dashboard_confirm_delete_project())
     .with(null, () => "")
@@ -317,19 +356,29 @@ function UnlockedDashboardEditor({
         editorPanel={
           <DashboardEditorPanel
             actions={{
+              addCertification: actions.addCertification,
+              addEducation: actions.addEducation,
               addPosition: actions.addPosition,
               addProject: actions.addProject,
+              deleteCertification: actions.requestDeleteCertification,
+              deleteEducation: actions.requestDeleteEducation,
               deletePosition: actions.requestDeletePosition,
               deleteProject: actions.requestDeleteProject,
+              reorderCertifications: handleReorderCertifications,
+              reorderEducations: handleReorderEducations,
               reorderPositions: handleReorderPositions,
               reorderProjects: handleReorderProjects,
               saveProfile: actions.saveProfile,
+              updateCertification: actions.updateCertification,
+              updateEducation: actions.updateEducation,
               updatePosition: actions.updatePosition,
               updateProject: actions.updateProject,
             }}
             activeSection={displayedSection}
             avatarFallback={currentHandle}
             avatarUrl={currentAvatarUrl}
+            certifications={certifications}
+            educations={educations}
             fetchError={actions.fetchError}
             onPublicationChange={handlePublicationChange}
             onAvatarChange={handleAvatarChange}

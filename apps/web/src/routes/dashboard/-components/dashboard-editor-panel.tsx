@@ -1,16 +1,36 @@
 import { Callout, VStack } from "@working-cv/design-system";
-import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import type {
+  CertificationData,
+  EducationData,
+  PositionData,
+  ProfileData,
+  ProjectData,
+} from "~/lib/types";
 import type { DashboardSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 
 interface DashboardEditorPanelActions {
+  readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;
+  readonly addEducation?: (data: Omit<EducationData, "id">) => Promise<boolean | void>;
   readonly addPosition: (data: Omit<PositionData, "id">) => Promise<boolean | void>;
   readonly addProject: (data: Omit<ProjectData, "id">) => Promise<boolean | void>;
+  readonly deleteCertification?: (id: string) => void;
+  readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
+  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
+  readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfileData) => Promise<boolean | void>;
+  readonly updateCertification?: (args: {
+    readonly data: Omit<CertificationData, "id">;
+    readonly id: string;
+  }) => Promise<boolean | void>;
+  readonly updateEducation?: (args: {
+    readonly data: Omit<EducationData, "id">;
+    readonly id: string;
+  }) => Promise<boolean | void>;
   readonly updatePosition: (args: {
     readonly data: Omit<PositionData, "id">;
     readonly id: string;
@@ -26,6 +46,8 @@ interface DashboardEditorPanelProps {
   readonly activeSection: DashboardSection;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
+  readonly certifications?: CertificationData[];
+  readonly educations?: EducationData[];
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
@@ -43,6 +65,8 @@ export function DashboardEditorPanel({
   activeSection,
   avatarFallback,
   avatarUrl,
+  certifications,
+  educations,
   fetchError,
   onAvatarChange,
   onAvatarRemove,
@@ -70,6 +94,8 @@ export function DashboardEditorPanel({
         activeSection={activeSection}
         avatarFallback={avatarFallback}
         avatarUrl={avatarUrl}
+        certifications={certifications}
+        educations={educations}
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}
         onPublicationChange={onPublicationChange}

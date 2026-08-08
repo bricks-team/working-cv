@@ -1,6 +1,8 @@
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
-import { Button, Callout, VStack } from "@working-cv/design-system";
+import { Button, Callout, Checkbox, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
+import { ParaglideMessage } from "~/components/paraglide-message";
+import { routes } from "~/constants/routes";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -17,6 +19,7 @@ function getPostAuthCallbackURL() {
 }
 
 export function AuthForms() {
+  const [agreementAccepted, setAgreementAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<(typeof providers)[number]["id"] | null>(
@@ -75,11 +78,47 @@ export function AuthForms() {
           Dev login
         </Button>
       ) : null}
+      <Checkbox
+        checked={agreementAccepted}
+        className="items-start text-left text-text-secondary text-xs leading-relaxed"
+        label={
+          <ParaglideMessage
+            markup={{
+              privacy_link: ({ children }) => (
+                <a
+                  className="underline underline-offset-2 transition-colors duration-fast ease-easing-standard hover:text-text-primary motion-reduce:transition-none"
+                  href={routes.legals.privacy}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {children}
+                </a>
+              ),
+              terms_link: ({ children }) => (
+                <a
+                  className="underline underline-offset-2 transition-colors duration-fast ease-easing-standard hover:text-text-primary motion-reduce:transition-none"
+                  href={routes.legals.terms}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {children}
+                </a>
+              ),
+            }}
+            message={m.auth_agreement}
+          />
+        }
+        onCheckedChange={setAgreementAccepted}
+        required
+      />
+      <p className="pl-dimension-7 text-caption text-text-tertiary leading-relaxed">
+        {m.auth_privacy_summary()}
+      </p>
       {providers.map(({ id, Icon, label }) => (
         <Button
           className="justify-center"
           key={id}
-          disabled={isDevLoginPending || pendingProvider !== null}
+          disabled={!agreementAccepted || isDevLoginPending || pendingProvider !== null}
           loading={pendingProvider === id}
           onClick={() => handleProvider(id)}
           prefix={<Icon />}

@@ -1,67 +1,72 @@
 export const content = `# Privacy Policy
 
-**Last updated: August 3, 2026**
+**Effective date: August 8, 2026**
 
-working.cv (hereinafter "the Site") complies with applicable laws including the Personal Information Protection Act and considers the protection of users' personal information to be of great importance. This Privacy Policy describes how personal information may be processed during the use of the Site.
+The operator of working.cv (the "Service") processes personal information in accordance with the Personal Information Protection Act of the Republic of Korea. This policy explains what we process, why we process it, and the rights available to users.
 
-## 1. Personal Information Collected and Collection Methods
+## 1. Information, purpose, legal basis, and retention
 
-The Site collects the following personal information through social login (OAuth):
+The following information is necessary to enter into and perform the service contract. It is processed under Article 15(1)(4) of the Personal Information Protection Act rather than on the basis of separate consent.
 
-- **Required items**: Name, email address, profile image (if provided)
-- **Collection method**: Automatic collection through third-party OAuth authentication via Google, Discord, LinkedIn, and X
+| Information | Purpose | Retention |
+| --- | --- | --- |
+| Name, email address, social login provider, and provider account identifier | Registration, authentication, account security, and user identification | Until account deletion is completed |
+| Session tokens and essential cookies | Maintain authentication and security | Until session expiry or sign-out |
+| Username, profile and CV content, and an optional profile image | Create, store, edit, and publish a CV | Until account deletion or deletion of the information |
+| Encrypted CV document and encrypted recovery-key wrapper | Store private CV content and support account recovery | Until account deletion is completed |
 
-Information directly entered by users during the use of the Service (CV content, username, etc.) is also collected and stored. Private CV content is encrypted in the browser before it is stored in the service database. The document key is stored on the user's device. When account recovery is available, the browser also sends that document key to the authenticated API, which encrypts it with a service-managed recovery key and stores the encrypted key wrapper. During signed-in recovery, the API decrypts the wrapper and returns the document key to the user's browser. This means the service operator can recover a document key when it has both the service-managed recovery key and the stored database records. If account recovery is unavailable and the device key is lost, the private CV cannot be opened on that device.
+An image is processed only when it is provided by a login provider or uploaded by the user. Infrastructure providers may generate minimal access logs for security and incident response and retain them for a limited period under their default settings.
 
-## 2. Purpose of Collection and Use of Personal Information
+## 2. Collection methods
 
-The collected personal information is used for the following purposes:
+- Account information is received during Google, Discord, LinkedIn, or X social login.
+- Information is received when a user enters content or uploads a file in the dashboard.
+- Essential authentication and security data is generated while the Service is used.
 
-- **Account management**: User identification, login authentication, account management
-- **Service provision**: Resume creation, editing, and publication features
-- **Publication**: A separate readable public CV snapshot is stored when the user explicitly publishes a CV. While publication remains enabled, saved CV edits update that snapshot.
-- **Service improvement**: Usage statistics analysis and service quality enhancement
+## 3. CV encryption and publication
 
-## 3. Retention and Use Period of Personal Information
+Private CV content is encrypted in the browser before database storage, and the document key is stored on the user's device. Where account recovery is available, an additional key wrapper encrypted by a service-managed recovery key is stored. The operator can recover a document key if it possesses both the service-managed recovery key and the stored records.
 
-Users' personal information is retained and used during the period of service use and is destroyed without delay upon account deletion. However, if retention is required under applicable laws, the information is stored for the period prescribed by such laws.
+When a user enables publication, a readable public snapshot and the profile image are displayed at the public URL. Saved changes update that snapshot while publication remains enabled. Publication can be disabled at any time. Users should avoid entering sensitive information or another person's personal information in a CV.
 
-## 4. Provision of Personal Information to Third Parties
+## 4. Processors and international processing
 
-The Site does not provide personal information to third parties without the user's consent. However, exceptions are made in the following cases:
+| Provider | Processing | Location and transfer | Retention |
+| --- | --- | --- | --- |
+| Cloudflare, Inc. | Web hosting, database, image storage, and network security involving account information, encrypted CVs, public snapshots, images, and access logs | Transmitted over the network when the Service is used and may be processed in infrastructure outside Korea | For the service relationship or the provider's limited log-retention period |
+| Google LLC, Discord Inc., LinkedIn Corporation, or X Corp., as selected by the user | Social authentication involving login request information and authentication results | Transmitted over the network to the selected provider's systems outside Korea when the login button is used | Under the selected provider's policy and the user's account settings |
 
-- When required by law
-- When the user has given prior consent
+The Service exchanges only the information needed for these purposes. A user may decline international processing by not registering. The Service does not currently offer registration without social login.
 
-## 5. Outsourcing of Personal Information Processing
+## 5. Disclosure to third parties
 
-The Site may outsource personal information processing for the purpose of providing the Service as follows:
+The Service does not sell personal information. When a user publishes a CV, the public snapshot and profile image are disclosed to visitors of the public URL. Other disclosure occurs only with the user's consent or where required by law.
 
-- **Hosting service**: Cloud service providers for service infrastructure operation
+## 6. Deletion
 
-## 6. Use of Cookies
+Information is deleted without undue delay when its retention period ends or its purpose is fulfilled. Electronic records are deleted in a manner intended to prevent recovery. Information remaining in backups is removed according to the backup cycle and is not used except for recovery. Until an in-product account deletion function is available, deletion may be requested at the address below.
 
-The Site uses cookies to maintain login sessions. Users may refuse or delete cookies through web browser settings, in which case some features such as login may be restricted.
+## 7. User and guardian rights
 
-## 7. User Rights
+Users may request access, correction, deletion, or restriction of processing and may disable CV publication directly. Requests are accepted at the address below and handled after identity verification within the period required by law.
 
-Users may exercise the following rights at any time:
+The Service does not accept registration by children under 14 and asks users to confirm that they are at least 14 during registration.
 
-- Request to access, correct, or delete personal information
-- Request to suspend the processing of personal information
-- Delete personal information through account deletion
+## 8. Cookies
 
-## 8. Inquiries Regarding Personal Information
+Essential cookies are used for authentication and security. Blocking or deleting them may prevent login and other core functions. The Service does not currently use personalized advertising or advertising-tracking cookies.
 
-Inquiries regarding this Privacy Policy may be submitted via the email below:
+## 9. Security measures
 
+The Service applies measures including transport encryption, access controls, browser encryption for private CV content, image type and size validation, and authentication checks for protected requests.
+
+## 10. Privacy contact
+
+- Controller: Operator of working.cv
+- Privacy function: working.cv privacy contact
 - Email: support@working.cv
 
-## 9. Changes to the Privacy Policy
+## 11. Changes
 
-This Privacy Policy may be amended in accordance with changes in applicable laws or service configuration, and any changes will be announced through the Site.
-
-## 10. Effective Date
-
-- This Privacy Policy shall take effect on August 3, 2026.
+Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible.
 `;
