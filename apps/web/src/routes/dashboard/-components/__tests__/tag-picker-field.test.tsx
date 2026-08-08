@@ -104,7 +104,13 @@ describe("TagPickerField", () => {
     await user.click(await screen.findByRole("option", { name: "Relay" }));
 
     expect(onValueChange).toHaveBeenLastCalledWith(["React", "Relay"]);
-    expect(screen.getByRole("button", { name: "Remove Relay" })).toBeInTheDocument();
+    const removeButton = screen.getByRole("button", { name: "Remove Relay" });
+    expect(removeButton).toBeInTheDocument();
+    expect(removeButton.parentElement).toHaveClass(
+      "h-dimension-7",
+      "rounded-control-small",
+      "bg-background-neutral-weak",
+    );
   });
 
   it("adds a custom value with Enter", async () => {

@@ -20,10 +20,9 @@ export interface BadgeProps extends Omit<PresentationalSpanProps, "role" | "tabI
 }
 
 const sizes: Record<BadgeSize, string> = {
-  medium:
-    "min-h-dimension-5 max-w-[6.75rem] rounded-[var(--dimension-1)] px-dimension-1-5 py-dimension-0-5 text-caption leading-4",
+  medium: "h-dimension-6 max-w-full rounded-control-small px-dimension-2 text-caption leading-4",
   large:
-    "min-h-dimension-6 max-w-[7.5rem] rounded-[var(--dimension-1-5)] px-dimension-2 py-dimension-1 text-body-small leading-5",
+    "h-dimension-7 max-w-full rounded-control-small px-dimension-2-5 text-body-small leading-5",
 };
 
 const variants: Record<BadgeVariant, Record<BadgeTone, string>> = {
@@ -53,6 +52,25 @@ const variants: Record<BadgeVariant, Record<BadgeTone, string>> = {
   },
 };
 
+export interface BadgeStyleOptions {
+  size?: BadgeSize;
+  tone?: BadgeTone;
+  variant?: BadgeVariant;
+}
+
+export function badgeClassNames({
+  size = "medium",
+  tone = "neutral",
+  variant = "weak",
+}: BadgeStyleOptions = {}) {
+  return cn(
+    "inline-flex box-border items-center text-start antialiased",
+    sizes[size],
+    variant === "weak" ? "font-medium" : "font-semibold",
+    variants[variant][tone],
+  );
+}
+
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { children, className, size = "medium", tone = "neutral", variant = "weak", ...props },
   ref,
@@ -75,13 +93,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   return (
     <span
       {...presentationalProps}
-      className={cn(
-        "inline-flex box-border items-center text-start antialiased",
-        sizes[size],
-        variant === "weak" ? "font-medium" : "font-semibold",
-        variants[variant][tone],
-        className,
-      )}
+      className={cn(badgeClassNames({ size, tone, variant }), className)}
       ref={ref}
     >
       <span className="truncate">{children}</span>

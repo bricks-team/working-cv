@@ -19,6 +19,7 @@ import { ProfileLinkDialog } from "./profile-link-dialog";
 import { TagPickerField } from "./tag-picker-field";
 import { skillCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
+import { getLocale } from "~/paraglide/runtime";
 
 interface LinkWithId extends CvLink {
   _id: number;
@@ -199,7 +200,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
             <Field.Label>{m.profile_form_skills()}</Field.Label>
             <TagPickerField
               ariaLabel={m.profile_form_skills()}
-              candidates={[...skillCandidates]}
+              candidates={[...skillCandidates[getLocale()]]}
               onValueChange={(nextSkills) => setValue("skills", nextSkills)}
               placeholder={m.profile_form_skills_placeholder()}
               value={values.skills}

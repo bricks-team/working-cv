@@ -366,7 +366,21 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const publicProject = page
     .getByText(updatedProjectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-public-cv-entry]");
-  await expect(publicProject.getByText("React", { exact: true })).toBeVisible();
+  const publicBadge = publicProject
+    .getByText("React", { exact: true })
+    .locator("xpath=parent::span");
+  await expect(publicBadge).toBeVisible();
+  const publicBadgeGeometry = await publicBadge.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const styles = getComputedStyle(element);
+    return {
+      backgroundColor: styles.backgroundColor,
+      borderRadius: styles.borderRadius,
+      height: rect.height,
+    };
+  });
+  expect(publicBadgeGeometry).toMatchObject({ borderRadius: "8px", height: 24 });
+  expect(publicBadgeGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
   const publicCv = page.locator("[data-public-cv]");
   const publicProfile = page.locator("[data-public-cv-profile]");
