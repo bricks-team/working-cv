@@ -171,7 +171,7 @@ function UnlockedDashboardEditor({
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
-  const { handleSectionChange } = useDashboardSectionTransition(activeSection);
+  const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const shellLabels = getDashboardShellLabels();
@@ -285,7 +285,7 @@ function UnlockedDashboardEditor({
     <Box className={styles.ready} data-dashboard-ready="">
       <DashboardShell
         actions={getDashboardShellActions()}
-        activeSection={activeSection}
+        activeSection={displayedSection}
         avatarUrl={avatarUrl}
         editorPanel={
           <DashboardEditorPanel
@@ -300,7 +300,7 @@ function UnlockedDashboardEditor({
               updatePosition: actions.updatePosition,
               updateProject: actions.updateProject,
             }}
-            activeSection={activeSection}
+            activeSection={displayedSection}
             fetchError={actions.fetchError}
             onPublicationChange={handlePublicationChange}
             onUsernameChange={handleUsernameChange}

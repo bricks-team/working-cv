@@ -1,4 +1,4 @@
-import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
+import { CloseIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { useForm } from "@tanstack/react-form";
 import {
   Box,
@@ -226,21 +226,44 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
               </Button>
             </HStack>
             {values.links.length > 0 ? (
-              <Box>
+              <VStack as="ul" gap="x2">
                 {values.links.map((link, i) => (
                   <HStack
                     align="center"
-                    className="border-border border-b px-dimension-3 py-dimension-2 last:border-b-0"
-                    gap="x3"
+                    as="li"
+                    className="group/link min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2 transition-[background-color] duration-fast ease-easing-standard focus-within:bg-background-transparent-hover motion-reduce:transition-none [@media(hover:hover)]:hover:bg-background-transparent-hover"
+                    data-profile-link-row=""
+                    gap="x2"
                     key={link._id}
                   >
-                    <Box className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-sm text-text-primary leading-5">
-                        {link.label}
-                      </p>
-                      <p className="truncate text-text-tertiary text-xs leading-4">{link.url}</p>
-                    </Box>
-                    <HStack className="shrink-0" gap="x1">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-control-height-small shrink-0 items-center justify-center text-foreground-muted [&>svg]:size-component-icon-small"
+                    >
+                      <ExternalLinkIcon />
+                    </span>
+                    <Button
+                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full"
+                      onClick={(event) =>
+                        openLinkDialog({ id: link._id, kind: "edit" }, event.currentTarget)
+                      }
+                      size="small"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Button.Label className="min-w-0 text-left">
+                        <span className="block truncate font-medium text-body-small text-text-primary leading-5">
+                          {link.label}
+                        </span>
+                        <span className="block truncate text-caption text-text-tertiary leading-4">
+                          {link.url}
+                        </span>
+                      </Button.Label>
+                    </Button>
+                    <HStack
+                      className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-50 sm:group-hover/link:opacity-100 sm:group-focus-within/link:opacity-100"
+                      gap="x1"
+                    >
                       <IconButton
                         aria-label={`${m.profile_form_edit_link()} ${link.label}`}
                         disabled={saving}
@@ -263,7 +286,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                     </HStack>
                   </HStack>
                 ))}
-              </Box>
+              </VStack>
             ) : null}
           </VStack>
         </Box>

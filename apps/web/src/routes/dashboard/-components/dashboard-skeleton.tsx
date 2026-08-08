@@ -165,14 +165,18 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
           <VStack gap="x3">
             <SectionHeadingRowSkeleton actionLabel={m.profile_form_add_link()} />
             {linkCount > 0 ? (
-              <Box>
+              <VStack gap="x2">
                 {Array.from({ length: Math.min(linkCount, 3) }, (_, item) => (
                   <HStack
                     align="center"
-                    className="border-border border-b px-dimension-3 py-dimension-2 last:border-b-0"
-                    gap="x3"
+                    className="min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2"
+                    data-dashboard-link-row-skeleton=""
+                    gap="x2"
                     key={item}
                   >
+                    <Box className="flex size-control-height-small shrink-0 items-center justify-center">
+                      <Skeleton className="size-dimension-4" radius="8" />
+                    </Box>
                     <Box className="min-w-0 flex-1">
                       <Skeleton
                         className={`block h-5 ${linkRowWidths[item]?.primary ?? "max-w-32"}`}
@@ -197,7 +201,7 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                     </HStack>
                   </HStack>
                 ))}
-              </Box>
+              </VStack>
             ) : null}
           </VStack>
         </PanelSection>

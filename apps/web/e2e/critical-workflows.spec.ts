@@ -54,7 +54,7 @@ async function installSnackbarTransitionObserver(page: import("@playwright/test"
   await page.evaluate(() => {
     let transitions = 0;
     document.addEventListener("transitionrun", (event) => {
-      if ((event.target as HTMLElement).getAttribute("role") === "status") transitions += 1;
+      if ((event.target as HTMLElement).hasAttribute("data-snackbar")) transitions += 1;
     });
     Object.defineProperty(window, "workingCvSnackbarTransitions", {
       configurable: true,
@@ -225,10 +225,12 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .toBeGreaterThan(0);
   const snackbarGeometry = await profileSnackbar.evaluate((element) => {
     const closeButton = element.querySelector<HTMLButtonElement>("button");
+    const root = element.closest<HTMLElement>("[data-snackbar]");
     if (!closeButton) throw new Error("Snackbar close button is missing");
+    if (!root) throw new Error("Snackbar motion root is missing");
     const snackbarRect = element.getBoundingClientRect();
     const closeRect = closeButton.getBoundingClientRect();
-    const styles = getComputedStyle(element);
+    const styles = getComputedStyle(root);
     const closeHitArea = getComputedStyle(closeButton, "::before");
     return {
       closeHeight: closeRect.height,
@@ -241,7 +243,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
   expectPixel(snackbarGeometry.height, 44);
   expectPixel(snackbarGeometry.closeHeight, 28);
   expect(snackbarGeometry.closeHitAreaInset).toBe("-8px");
-  expect(snackbarGeometry.transitionDuration).toBe("0.2s");
+  expect(snackbarGeometry.transitionDuration).toContain("0.2s");
+  expect(snackbarGeometry.transitionDuration).toContain("0.15s");
   expect(snackbarGeometry.transitionProperty).toContain("opacity");
   expect(snackbarGeometry.transitionProperty).toContain("transform");
   await page.getByRole("button", { name: "Close notification" }).click();
@@ -262,6 +265,31 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(linkDialog.getByRole("heading", { name: "Add link" })).toBeAttached();
   await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Add link" }).click();
+  await page.getByRole("dialog", { name: "Add link" }).getByLabel("Label").fill("GitHub");
+  await page
+    .getByRole("dialog", { name: "Add link" })
+    .getByLabel("URL")
+    .fill("https://github.com/bricks-team");
+  await page
+    .getByRole("dialog", { name: "Add link" })
+    .getByRole("button", { name: "Save" })
+    .click();
+  const linkRow = page.locator("[data-profile-link-row]", { hasText: "GitHub" });
+  await expect(linkRow).toBeVisible();
+  const linkRowGeometry = await linkRow.evaluate((row) => {
+    const icon = row.querySelector<HTMLElement>("[aria-hidden='true']");
+    if (!icon) throw new Error("Link row icon is missing");
+    return {
+      borderRadius: getComputedStyle(row).borderRadius,
+      height: row.getBoundingClientRect().height,
+      iconHeight: icon.getBoundingClientRect().height,
+    };
+  });
+  expectPixel(linkRowGeometry.height, 64);
+  expectPixel(linkRowGeometry.iconHeight, 32);
+  expect(linkRowGeometry.borderRadius).toBe("10px");
 
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
   await sections.getByTitle("Profile settings").click();

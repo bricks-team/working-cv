@@ -1,8 +1,46 @@
 @layer components {
-  @starting-style {
-    .root[data-state="open"] {
-      opacity: 0;
-      transform: translateY(calc(var(--dimension-2) * -1));
+  .root {
+    --snackbar-offset-y: calc(var(--toast-offset-y) + var(--toast-index) * var(--dimension-2));
+
+    position: absolute;
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: 50%;
+    width: calc(100% - var(--dimension-6));
+    max-width: 22.25rem;
+    opacity: 1;
+    transform: translate3d(
+      calc(-50% + var(--toast-swipe-movement-x)),
+      calc(var(--snackbar-offset-y) + var(--toast-swipe-movement-y)),
+      0
+    );
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 150ms ease-out;
+    will-change: transform;
+  }
+
+  .root[data-starting-style],
+  .root[data-ending-style] {
+    opacity: 0;
+    transform: translate3d(-50%, calc(var(--snackbar-offset-y) - var(--dimension-2)), 0);
+  }
+
+  .root[data-limited] {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .root[data-swipe-direction="right"][data-ending-style] {
+    transform: translate3d(calc(-50% + 100vw), var(--snackbar-offset-y), 0);
+  }
+
+  .root[data-swipe-direction="up"][data-ending-style] {
+    transform: translate3d(-50%, calc(var(--snackbar-offset-y) - 100%), 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .root {
+      transition: none;
     }
   }
 }
