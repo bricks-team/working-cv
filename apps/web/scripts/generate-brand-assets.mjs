@@ -5,18 +5,31 @@ import { chromium } from "@playwright/test";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = resolve(webRoot, "public");
-const wordmark = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
-const paths = wordmark.match(/<path\b[^>]*\/>/g) ?? [];
+const faviconWordmark = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
+const introWordmarkSource = await readFile(
+  resolve(webRoot, "../../packages/icon/src/components/working-cv-wordmark.tsx"),
+  "utf8",
+);
+const faviconPaths = faviconWordmark.match(/<path\b[^>]*\/>/g) ?? [];
+const introWordmarkPaths = introWordmarkSource.match(/<path\b[^>]*\/>/g) ?? [];
 
-if (paths.length !== 4) {
-  throw new Error(`Expected four wordmark paths, received ${paths.length}`);
+if (faviconPaths.length !== 4) {
+  throw new Error(`Expected four favicon paths, received ${faviconPaths.length}`);
 }
 
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 394" role="img" aria-label="W.CV">
-  <rect width="394" height="394" rx="72" fill="#ffffff"/>
-  <g transform="translate(30 82)">${paths.at(-1)}</g>
+if (introWordmarkPaths.length !== 10) {
+  throw new Error(`Expected ten intro wordmark paths, received ${introWordmarkPaths.length}`);
+}
+
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 975" role="img" aria-label="W.CV">
+  <rect width="975" height="975" rx="180" fill="#ffffff"/>
+  <g transform="translate(50 373)" fill="#000000">${faviconPaths.join("")}</g>
 </svg>
 `;
+
+const introWordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 9" role="img" aria-label="WORKING.CV" fill="#000000">
+  ${introWordmarkPaths.join("\n  ")}
+</svg>`;
 
 await writeFile(resolve(publicDir, "favicon.svg"), favicon);
 
@@ -55,9 +68,9 @@ await render(
       place-items: center;
       background: #ffffff;
     }
-    svg { width: 560px; height: auto; }
+    svg { width: 520px; height: auto; }
   </style>
-  ${wordmark}`,
+  ${introWordmark}`,
   1200,
   630,
   resolve(publicDir, "og-image.png"),
