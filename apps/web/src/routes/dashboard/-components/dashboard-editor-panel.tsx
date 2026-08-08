@@ -49,9 +49,13 @@ export function DashboardEditorPanel({
   username,
 }: DashboardEditorPanelProps) {
   return (
-    <>
+    <div className="flex flex-col gap-dimension-3">
       {fetchError ? (
-        <Callout className="rounded-none border-x-0 border-t-0" tone="critical">
+        <Callout
+          className="border border-stroke-critical"
+          data-dashboard-fetch-error=""
+          tone="critical"
+        >
           {fetchError}
         </Callout>
       ) : null}
@@ -66,6 +70,6 @@ export function DashboardEditorPanel({
         projects={projects}
         username={username}
       />
-    </>
+    </div>
   );
 }

@@ -89,6 +89,7 @@ export function useEncryptedCvMutations({
               resolve(false);
               return;
             }
+            setFetchError(null);
             onSuccess?.();
             resolve(true);
           },
@@ -116,7 +117,12 @@ export function useEncryptedCvMutations({
                 } else {
                   setDocument(nextDocument);
                   void (published ? publishDocument(nextDocument) : Promise.resolve(true)).then(
-                    () => {
+                    (snapshotSaved) => {
+                      if (!snapshotSaved) {
+                        resolve(false);
+                        return;
+                      }
+                      setFetchError(null);
                       onSuccess?.();
                       resolve(true);
                     },
@@ -247,6 +253,7 @@ export function useEncryptedCvMutations({
               setFetchError(m.dashboard_errors_unpublish_failed());
               resolve(false);
             } else {
+              setFetchError(null);
               callbacks.onUnpublishSuccess?.();
               resolve(true);
             }
