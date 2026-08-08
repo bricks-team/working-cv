@@ -330,13 +330,13 @@ test("initializes an encrypted document and manages a project", async ({ page })
   if (!publicHref) throw new Error("Published profile link is missing");
   await page.goto(publicHref);
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
-  await expect(page.getByText("React", { exact: true })).toBeVisible();
-  await expect(page.getByText("Workflow tooling", { exact: true })).toBeVisible();
-  const publicCv = page.locator("[data-public-cv]");
-  const publicProfile = page.locator("[data-public-cv-profile]");
   const publicProject = page
     .getByText(updatedProjectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-public-cv-entry]");
+  await expect(publicProject.getByText("React", { exact: true })).toBeVisible();
+  await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
+  const publicCv = page.locator("[data-public-cv]");
+  const publicProfile = page.locator("[data-public-cv-profile]");
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
       locator.evaluate((element) => {
@@ -375,7 +375,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
       }),
     ),
   );
-  const mobileLayoutWidth = await page.evaluate(() => window.innerWidth);
+  const mobileLayoutWidth = await page.evaluate(() => document.documentElement.clientWidth);
   expect(mobilePublicLayout.map(({ x }) => x)).toEqual([24, 24]);
   expect(mobilePublicLayout.map(({ width }) => width)).toEqual([
     mobileLayoutWidth - 48,
