@@ -181,6 +181,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByLabel("Display name").fill("E2E Engineer");
   await page.getByLabel("Headline").fill("Harness Specialist");
   await page.getByLabel("Bio").fill("Builds reliable delivery systems.");
+  await page.getByLabel("Location").fill("Seoul, South Korea");
+  await page.getByLabel("Website").fill("https://example.com");
   await page.getByRole("button", { name: "Save profile" }).click();
   const saveError = page.locator("[data-dashboard-fetch-error]");
   await expect(saveError).toHaveText("Couldn't save profile. Please try again.");
@@ -438,6 +440,28 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
   const publicCv = page.locator("[data-public-cv]");
   const publicProfile = page.locator("[data-public-cv-profile]");
+  const publicProfileMetadata = page.locator("[data-public-cv-profile-metadata]");
+  await expect(
+    publicProfileMetadata.getByText("Seoul, South Korea", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    publicProfileMetadata.getByRole("link", { name: "Website: example.com" }),
+  ).toBeVisible();
+  const metadataSeparator = publicProfileMetadata.locator("[data-public-cv-metadata-separator]");
+  await expect(metadataSeparator).toHaveText("·");
+  await expect(metadataSeparator).toHaveAttribute("aria-hidden", "true");
+  const metadataGeometry = await publicProfileMetadata.evaluate((element) => {
+    const location = element.children[0]?.getBoundingClientRect();
+    const websiteGroup = element.children[1]?.getBoundingClientRect();
+    const separator = element.querySelector("[data-public-cv-metadata-separator]");
+    const separatorStyles = separator ? getComputedStyle(separator) : null;
+    return {
+      gap: location && websiteGroup ? websiteGroup.left - location.right : null,
+      separatorColor: separatorStyles?.color,
+    };
+  });
+  expect(metadataGeometry.gap).toBe(8);
+  expect(metadataGeometry.separatorColor).not.toBe("rgba(0, 0, 0, 0)");
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
       locator.evaluate((element) => {

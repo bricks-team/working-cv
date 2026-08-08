@@ -87,10 +87,32 @@ describe("CvView", () => {
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column")
         .parentElement,
-    ).toHaveClass("justify-start", "leading-relaxed");
+    ).toHaveClass("items-baseline", "justify-start", "gap-x-dimension-2", "leading-relaxed");
+    const metadataSeparator = document.querySelector("[data-public-cv-metadata-separator]");
+    expect(metadataSeparator).toHaveTextContent("·");
+    expect(metadataSeparator).toHaveAttribute("aria-hidden", "true");
+    expect(metadataSeparator).toHaveClass("text-text-tertiary");
     expect(
       screen.getByText("A very long skill label that must wrap inside the profile column"),
     ).toHaveClass("truncate");
+  });
+
+  it("omits the metadata separator unless location and website are both present", () => {
+    const { rerender } = render(
+      <CvView
+        positions={[]}
+        profile={{ website: "https://example.com" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
+    expect(document.querySelector("[data-public-cv-metadata-separator]")).toBeNull();
+
+    rerender(<CvView positions={[]} profile={{}} projects={[]} username="ada" />);
+
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeNull();
   });
 
   it("keeps resume metadata in a stable column and makes project titles the link", () => {
