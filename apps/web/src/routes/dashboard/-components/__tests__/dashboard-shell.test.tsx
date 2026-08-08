@@ -64,13 +64,14 @@ describe("DashboardShell", () => {
     );
     const accountTrigger = screen.getByRole("button", { name: "haklee" });
     expect(accountTrigger).toBeVisible();
-    expect(accountTrigger).toHaveClass("h-control-height-medium");
+    expect(accountTrigger).toHaveClass("min-h-11");
     expect(accountTrigger).toHaveClass("focus-visible:ring-focus-ring-color");
     expect(screen.getByRole("img", { name: "haklee" }).parentElement).toHaveStyle({
       height: "var(--dimension-8)",
       width: "var(--dimension-8)",
     });
-    expect(screen.getByText("haklee")).toHaveClass("font-medium");
+    expect(screen.getByText("@haklee")).toHaveClass("font-medium");
+    expect(screen.getByText("Profile settings")).toHaveClass("text-caption");
     expect(screen.getByRole("banner")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Experience" }));
 
@@ -83,7 +84,7 @@ describe("DashboardShell", () => {
     );
   });
 
-  it("opens profile settings from the account row at the bottom", async () => {
+  it("opens profile settings from the account menu at the bottom", async () => {
     const user = userEvent.setup();
     const { onAction } = renderShell();
 
@@ -93,6 +94,7 @@ describe("DashboardShell", () => {
     expect(account).toBeVisible();
     expect(account.parentElement?.parentElement).toHaveClass("shrink-0");
     await user.click(account);
+    await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
     expect(onAction).toHaveBeenCalledWith("settings");
   });
@@ -113,9 +115,12 @@ describe("DashboardShell", () => {
     expect(account).toHaveClass(
       "group-data-[side-navigation-state=collapsed]/side-navigation:justify-center",
     );
-    expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:hidden",
+    expect(account).toHaveClass(
+      "group-data-[side-navigation-state=collapsed]/side-navigation:size-11",
     );
+    await user.click(account);
+    expect(await screen.findByRole("menuitem", { name: "Profile settings" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Expand navigation" })).toBeVisible();
   });
 
@@ -157,19 +162,20 @@ describe("DashboardShell", () => {
     expect(footer).toHaveClass("p-2");
   });
 
-  it("opens profile settings directly from the mobile account row", async () => {
+  it("opens profile settings from the mobile account menu", async () => {
     const user = userEvent.setup();
     const { onAction } = renderShell();
 
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "CV sections" });
     await user.click(within(dialog).getByRole("button", { name: "haklee" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
     expect(onAction).toHaveBeenCalledWith("settings");
     expect(screen.queryByRole("dialog", { name: "CV sections" })).not.toBeInTheDocument();
   });
 
-  it("keeps sign-out in the account row secondary menu", async () => {
+  it("keeps sign-out in the unified account menu", async () => {
     const user = userEvent.setup();
     const { onSignOut } = renderShell();
 
@@ -177,7 +183,7 @@ describe("DashboardShell", () => {
       "src",
       "https://example.com/avatar.png",
     );
-    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    await user.click(screen.getByRole("button", { name: "haklee" }));
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
     expect(onSignOut).toHaveBeenCalledOnce();

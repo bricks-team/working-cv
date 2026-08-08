@@ -9,6 +9,8 @@
 - [Read.cv profile screen archive](https://www.saasui.design/pattern/profile/read-cv)
 - [Read.cv Profiles 2.0 launch](https://www.producthunt.com/products/cv?launch=read-cv)
 - [Deployed working.cv profile](https://www.working.cv/haklee)
+- [Harvard College Guide to Creating a Strong Resume](https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/)
+- [University of Michigan resume experience example](https://careercenter.umich.edu/article/cv-resume)
 
 ### Adopt
 
@@ -17,6 +19,7 @@
 - Keep section headings quiet and compact while giving roles, organizations, project names, and descriptions the strongest reading hierarchy.
 - Prefer understated text links and compact skill labels over prominent controls so the public page reads as a document rather than an application screen.
 - Collapse the metadata and content columns predictably on narrow viewports while preserving source order and readable line lengths.
+- Lead each experience with the organization name, then present the role as supporting information; keep dates and locations in their stable metadata column.
 
 ### Do Not Adopt
 

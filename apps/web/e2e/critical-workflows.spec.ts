@@ -202,6 +202,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
 
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
   await sections.getByTitle("Profile settings").click();
+  await page.getByRole("menuitem", { name: "Profile settings" }).click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
   if (!(await publicationSwitch.isChecked())) {
     await publicationSwitch.click();
@@ -419,6 +420,39 @@ test("keeps the authenticated dashboard stable across responsive layouts", async
   await expect(responsiveHeader).toBeVisible();
   await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
   expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+});
+
+test("keeps the account menu reachable in expanded and collapsed navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const navigation = page.locator('nav[aria-label="CV sections"]').first();
+  const accountTrigger = navigation.getByTitle("Profile settings");
+  await expect(accountTrigger).toBeVisible();
+  expect(await accountTrigger.evaluate((element) => element.getBoundingClientRect().height)).toBe(
+    44,
+  );
+
+  await accountTrigger.click();
+  await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(accountTrigger).toBeFocused();
+
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");
+  await expect
+    .poll(() =>
+      accountTrigger.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return { height: rect.height, width: rect.width };
+      }),
+    )
+    .toEqual({ height: 44, width: 44 });
+
+  await accountTrigger.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();
 });
 
 test("keeps the dark dashboard surface hierarchy on semantic neutral steps", async ({ page }) => {
