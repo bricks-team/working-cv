@@ -39,8 +39,8 @@ describe("icon package", () => {
         <icons.ChevronDownIcon aria-label="Open menu" />
         <icons.ChevronLeftIcon aria-label="Previous month" />
         <icons.ChevronRightIcon aria-label="Next month" />
-        <icons.SchoolIcon aria-label="Education" />
-        <icons.CertificateIcon aria-label="Certifications" />
+        <icons.SchoolFilledIcon aria-label="Education" />
+        <icons.AwardFilledIcon aria-label="Certifications" />
         <icons.WorkingCvWordmark aria-label="working.cv" />
       </>,
     );
