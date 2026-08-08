@@ -88,22 +88,38 @@ export function CvView({
           </p>
         ) : null}
 
-        <div className="mt-dimension-5 flex w-full flex-wrap justify-start gap-x-dimension-4 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed">
-          {profile?.location ? (
-            <span className="min-w-0 max-w-full break-words">{profile.location}</span>
-          ) : null}
-          {profile?.website ? (
-            <a
-              aria-label={`${m.cv_website()}: ${websiteLabel}`}
-              className="min-w-0 max-w-full break-words text-text-secondary underline decoration-text-secondary underline-offset-3 [overflow-wrap:anywhere] transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-              href={sanitizeUrl(profile.website)}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {websiteLabel}
-            </a>
-          ) : null}
-        </div>
+        {profile?.location || profile?.website ? (
+          <div
+            className="mt-dimension-5 flex w-full flex-wrap items-baseline justify-start gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed"
+            data-public-cv-profile-metadata=""
+          >
+            {profile.location ? (
+              <span className="min-w-0 max-w-full break-words">{profile.location}</span>
+            ) : null}
+            {profile.website ? (
+              <span className="inline-flex min-w-0 max-w-full items-baseline gap-dimension-2">
+                {profile.location ? (
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-text-tertiary"
+                    data-public-cv-metadata-separator=""
+                  >
+                    ·
+                  </span>
+                ) : null}
+                <a
+                  aria-label={`${m.cv_website()}: ${websiteLabel}`}
+                  className="min-w-0 max-w-full break-words text-text-secondary underline decoration-text-secondary underline-offset-3 [overflow-wrap:anywhere] transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                  href={sanitizeUrl(profile.website)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {websiteLabel}
+                </a>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         {links.length > 0 ? (
           <div className="mt-dimension-3 flex w-full flex-wrap justify-start gap-x-dimension-4 gap-y-dimension-1">
