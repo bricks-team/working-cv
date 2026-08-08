@@ -59,11 +59,16 @@
   --color-background-brand: var(--background-brand);
   --color-background-brand-hover: var(--background-brand-hover);
   --color-background-brand-pressed: var(--background-brand-pressed);
+  --color-background-brand-subtle: var(--background-brand-subtle);
   --color-background-critical: var(--background-critical);
   --color-background-critical-hover: var(--background-critical-hover);
   --color-background-critical-pressed: var(--background-critical-pressed);
   --color-background-critical-subtle: var(--background-critical-subtle);
   --color-background-info-subtle: var(--background-info-subtle);
+  --color-background-info: var(--background-info);
+  --color-background-success: var(--background-success);
+  --color-background-success-subtle: var(--background-success-subtle);
+  --color-background-warning: var(--background-warning);
   --color-background-warning-subtle: var(--background-warning-subtle);
   --color-background-overlay: var(--background-overlay);
 
@@ -81,9 +86,12 @@
   --color-foreground-danger: var(--foreground-critical);
   --color-foreground-info: var(--foreground-info);
   --color-foreground-info-contrast: var(--foreground-info-contrast);
+  --color-foreground-on-info: var(--foreground-on-info);
   --color-foreground-success: var(--foreground-success);
+  --color-foreground-on-success: var(--foreground-on-success);
   --color-foreground-warning: var(--foreground-warning);
   --color-foreground-warning-contrast: var(--foreground-warning-contrast);
+  --color-foreground-on-warning: var(--foreground-on-warning);
   --color-foreground-on-critical: var(--foreground-on-critical);
 
   --color-stroke-neutral: var(--stroke-neutral);
@@ -96,6 +104,7 @@
   --color-stroke-brand: var(--stroke-brand);
   --color-stroke-critical: var(--stroke-critical);
   --color-stroke-info: var(--stroke-info);
+  --color-stroke-success: var(--stroke-success);
   --color-stroke-warning: var(--stroke-warning);
   --color-border-neutral: var(--stroke-neutral);
   --color-border-brand: var(--stroke-brand);
