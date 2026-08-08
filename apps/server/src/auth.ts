@@ -20,6 +20,8 @@ const usernameSchema = optional(
 );
 
 const GOOGLE_OAUTH_SCOPES = ["openid", "email", "profile"] as const;
+const PRODUCTION_AUTH_ORIGIN = "https://api.working.cv";
+const SESSION_COOKIE_DOMAIN = "working.cv";
 
 export function createGoogleOAuthOptions(clientId: string, clientSecret: string) {
   return {
@@ -27,6 +29,21 @@ export function createGoogleOAuthOptions(clientId: string, clientSecret: string)
     clientSecret,
     disableDefaultScope: true,
     scope: [...GOOGLE_OAUTH_SCOPES],
+  };
+}
+
+export function createProductionCookieOptions(authUrl: string) {
+  if (new URL(authUrl).origin !== PRODUCTION_AUTH_ORIGIN) {
+    return undefined;
+  }
+
+  return {
+    cookiePrefix: "working-cv",
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: SESSION_COOKIE_DOMAIN,
+    },
+    useSecureCookies: true,
   };
 }
 
@@ -38,6 +55,7 @@ async function createAuth(bindings: ServerBindings) {
     database: drizzleAdapter(db, { provider: "sqlite" }),
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
+    advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
     socialProviders: {
       ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? {

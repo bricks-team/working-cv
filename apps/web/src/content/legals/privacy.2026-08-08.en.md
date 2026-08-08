@@ -8,12 +8,12 @@ Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (th
 
 The following information is necessary to enter into and perform the service contract. It is processed under Article 15(1)(4) of the Personal Information Protection Act rather than on the basis of separate consent.
 
-| Information                                                                 | Purpose                                                                 | Retention                                             |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
-| Name, email address, social login provider, and provider account identifier | Registration, authentication, account security, and user identification | Until account deletion is completed                   |
-| Session tokens and essential cookies                                        | Maintain authentication and security                                    | Until session expiry or sign-out                      |
-| Username, profile and CV content, and an optional profile image             | Create, store, edit, and publish a CV                                   | Until account deletion or deletion of the information |
-| Encrypted CV document and encrypted recovery-key wrapper                    | Store private CV content and support account recovery                   | Until account deletion is completed                   |
+| Information                                                                                          | Purpose                                                                 | Retention                                             |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| Email address, social login profile nickname, social login provider, and provider account identifier | Registration, authentication, account security, and user identification | Until account deletion is completed                   |
+| Session tokens and essential cookies                                                                 | Maintain authentication and security                                    | Until session expiry or sign-out                      |
+| Username, profile and CV content, and an optional profile image                                      | Create, store, edit, and publish a CV                                   | Until account deletion or deletion of the information |
+| Encrypted CV document and encrypted recovery-key wrapper                                             | Store private CV content and support account recovery                   | Until account deletion is completed                   |
 
 An image is processed only when it is provided by a login provider or uploaded by the user. Infrastructure providers may generate minimal access logs for security and incident response and retain them for a limited period under their default settings.
 

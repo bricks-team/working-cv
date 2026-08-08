@@ -23,7 +23,6 @@ describe("login authentication form", () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(signIn.social).toHaveBeenCalledWith(
@@ -38,7 +37,6 @@ describe("login authentication form", () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeDisabled();
@@ -48,12 +46,12 @@ describe("login authentication form", () => {
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeEnabled();
   });
 
-  it("requires an explicit age and terms agreement before social login", async () => {
-    const user = userEvent.setup();
+  it("keeps the legal notice visible without blocking social login", () => {
     render(<AuthForms />);
 
     const google = screen.getByRole("button", { name: "Continue with Google" });
-    expect(google).toBeDisabled();
+    expect(google).toBeEnabled();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
       "href",
       "/legals/terms",
@@ -62,9 +60,6 @@ describe("login authentication form", () => {
       "href",
       "/legals/privacy",
     );
-
-    await user.click(screen.getByRole("checkbox"));
-    expect(google).toBeEnabled();
   });
 
   it("sends development login to the configured API origin with credentials", async () => {
