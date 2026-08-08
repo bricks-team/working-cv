@@ -114,7 +114,7 @@ describe("DashboardPanelSkeleton layout structure", () => {
     expect(rows).toHaveLength(2);
     for (const row of rows) {
       const textBones = row.querySelectorAll('[data-skeleton-radius="8"].w-full');
-      expect(textBones).toHaveLength(2);
+      expect(textBones).toHaveLength(3);
       for (const bone of textBones) expect(bone).toHaveClass("w-full");
     }
   });
@@ -129,6 +129,30 @@ describe("DashboardPanelSkeleton layout structure", () => {
 
       expect(handle).toHaveClass("size-control-height-small");
       expect(handle?.querySelector('[data-skeleton-radius="8"]')).toHaveClass("size-dimension-4");
+    },
+  );
+
+  it.each(["educations", "certifications"] as const)(
+    "mirrors the loaded %s row hierarchy around copy, metadata, and actions",
+    (activeSection) => {
+      const { container } = render(
+        <DashboardPanelSkeleton activeSection={activeSection} listItemCount={1} />,
+      );
+      const row = container.querySelector("[data-dashboard-list-item-skeleton]");
+      const handle = row?.querySelector("[data-dashboard-drag-handle-skeleton]");
+      const content = row?.querySelector("[data-dashboard-list-copy-skeleton]");
+      const actions = row?.querySelectorAll("[data-dashboard-button-skeleton]");
+
+      expect(row).toHaveClass("min-h-dimension-16", "px-dimension-2", "py-dimension-2");
+      expect(handle).toHaveClass("size-control-height-small");
+      expect(content?.parentElement).toHaveClass(
+        "min-w-0",
+        "flex-1",
+        "px-dimension-2",
+        "py-dimension-1",
+      );
+      expect(content).toHaveClass("gap-dimension-2", "sm:grid-cols-[minmax(0,1fr)_auto]");
+      expect(actions).toHaveLength(2);
     },
   );
 
