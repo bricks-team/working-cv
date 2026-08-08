@@ -14,10 +14,7 @@ async function unlockDashboard(page: import("@playwright/test").Page) {
 }
 
 async function holdGraphQL(page: import("@playwright/test").Page) {
-  let releaseGate = () => {};
-  const gate = new Promise<void>((resolve) => {
-    releaseGate = resolve;
-  });
+  const { promise: gate, resolve: releaseGate } = Promise.withResolvers<void>();
 
   await page.route("**/api/graphql", async (route) => {
     await gate;
