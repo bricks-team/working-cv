@@ -18,20 +18,19 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("CvView", () => {
-  it("centers the public profile within a readable content column", () => {
+  it("aligns the public profile and resume sections to one editorial column", () => {
     render(<CvView positions={[]} profile={null} projects={[]} username="ada" />);
 
     const profileHeading = screen.getByRole("heading", { name: "ada" });
     const profileHeader = profileHeading.closest("section");
     const view = profileHeader?.parentElement;
-    const centeredView = view?.parentElement;
 
-    expect(profileHeader).toHaveClass("mx-auto", "w-full", "max-w-prose", "items-center");
-    expect(view).toHaveClass("mx-auto", "w-full", "max-w-3xl", "min-w-0");
-    expect(centeredView).toHaveClass("mx-auto", "w-full", "max-w-3xl", "min-w-0");
+    expect(profileHeader).toHaveClass("w-full", "max-w-[42rem]", "items-start", "text-left");
+    expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
+    expect(view).toHaveAttribute("data-public-cv");
   });
 
-  it("keeps long profile content inside the centered column", () => {
+  it("keeps long profile content inside the left-aligned column", () => {
     render(
       <CvView
         positions={[]}
@@ -74,10 +73,10 @@ describe("CvView", () => {
       screen.getByRole("link", { name: "website: example.com/a-very-long-profile-path" }),
     ).toHaveClass("min-w-0", "max-w-full", "break-words", "[overflow-wrap:anywhere]");
     expect(screen.getByRole("link", { name: "A very long social profile label" })).toHaveClass(
-      "max-w-[min(18rem,calc(100vw-4rem))]",
+      "max-w-[min(18rem,calc(100vw-3rem))]",
     );
     expect(screen.getByText("A very long social profile label")).toHaveClass("truncate");
-    expect(screen.getByText("A very long social profile label")).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "A very long social profile label" })).toHaveAttribute(
       "title",
       "A very long social profile label",
     );
@@ -87,10 +86,49 @@ describe("CvView", () => {
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column")
         .parentElement,
-    ).toHaveClass("max-w-prose", "leading-relaxed");
+    ).toHaveClass("justify-start", "leading-relaxed");
     expect(
       screen.getByText("A very long skill label that must wrap inside the profile column"),
     ).toHaveClass("min-w-0", "max-w-full", "break-words", "[overflow-wrap:anywhere]");
+  });
+
+  it("keeps resume metadata in a stable column and makes project titles the link", () => {
+    render(
+      <CvView
+        positions={[
+          {
+            company: "Acme",
+            endDate: "2025-06",
+            id: "position-1",
+            location: "Seoul",
+            role: "Engineer",
+            startDate: "2024-01",
+          },
+        ]}
+        profile={null}
+        projects={[
+          {
+            id: "project-1",
+            period: "2025",
+            title: "Public roadmap",
+            url: "https://example.com/roadmap",
+          },
+        ]}
+        username="ada"
+      />,
+    );
+
+    const entries = document.querySelectorAll("[data-public-cv-entry]");
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) {
+      expect(entry).toHaveClass("sm:grid-cols-[9rem_minmax(0,1fr)]", "sm:gap-x-dimension-10");
+    }
+    expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByRole("link", { name: "Public roadmap" })).toHaveAttribute(
+      "href",
+      "https://example.com/roadmap",
+    );
+    expect(screen.queryByText("link")).not.toBeInTheDocument();
   });
 
   it("keeps profile heading relationships unique across multiple views", () => {

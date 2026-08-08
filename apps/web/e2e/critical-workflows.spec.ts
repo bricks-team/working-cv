@@ -330,6 +330,44 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(page.getByText("D1 Integration Harness", { exact: true })).toBeVisible();
   await expect(page.getByText("React", { exact: true })).toBeVisible();
   await expect(page.getByText("Workflow tooling", { exact: true })).toBeVisible();
+  const publicCv = page.locator("[data-public-cv]");
+  const publicProfile = page.locator("[data-public-cv-profile]");
+  const publicProject = page
+    .getByText("D1 Integration Harness", { exact: true })
+    .locator("xpath=ancestor::*[@data-public-cv-entry]");
+  const desktopPublicLayout = await Promise.all(
+    [publicCv, publicProfile, publicProject].map((locator) =>
+      locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return { width: rect.width, x: rect.x };
+      }),
+    ),
+  );
+  expect(desktopPublicLayout[0]?.width).toBe(896);
+  expect(desktopPublicLayout.map(({ x }) => x)).toEqual([192, 192, 192]);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobilePublicLayout = await Promise.all(
+    [publicProfile, publicProject].map((locator) =>
+      locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const firstColumn = element.firstElementChild?.getBoundingClientRect();
+        const secondColumn = element.children[1]?.getBoundingClientRect();
+        return {
+          firstColumnX: firstColumn?.x,
+          secondColumnX: secondColumn?.x,
+          width: rect.width,
+          x: rect.x,
+        };
+      }),
+    ),
+  );
+  expect(mobilePublicLayout.map(({ width, x }) => ({ width, x }))).toEqual([
+    { width: 342, x: 24 },
+    { width: 342, x: 24 },
+  ]);
+  expect(mobilePublicLayout[1]?.firstColumnX).toBe(24);
+  expect(mobilePublicLayout[1]?.secondColumnX).toBe(24);
 });
 
 test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {
