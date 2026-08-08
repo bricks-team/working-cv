@@ -145,12 +145,15 @@ test("discovers nested external and internal notes while excluding repository te
       "research/template.md",
       "research/legacy.md",
       "research/external/design/current.md",
+      "research/external/design/deleted.md",
       "research/internal/architecture/decision.md",
     ];
     for (const file of files) {
       mkdirSync(join(root, file, ".."), { recursive: true });
       writeFileSync(join(root, file), "# Fixture\n");
     }
+    execFileSync("git", ["-C", root, "add", "research/external/design/deleted.md"]);
+    rmSync(join(root, "research/external/design/deleted.md"));
 
     assert.deepEqual(researchFiles(root), [
       "research/external/design/current.md",

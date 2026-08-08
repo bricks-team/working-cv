@@ -1,94 +1,76 @@
-# working.cv Design System
+# working.cv 디자인 기준
 
-This file records the current product design contract. External evidence lives in `research/`, and
-behavioral contracts live in `specs/`.
+working.cv는 문서 중심의 차분한 커리어 기록 도구예요. 장식보다 타이포그래피, 간격, 표면 대비와 얇은 구분선으로 위계를 만들어요. 실제 값과 동작의 최종 근거는 소스와 테스트예요.
 
-## Identity
+## 기준 위치
 
-working.cv is a quiet professional dossier: document-first, restrained, and comfortable for repeated editing and public reading. Hierarchy comes from typography, spacing, semantic surface contrast, and thin rules rather than decoration.
+| 관심사            | 기준                                                     |
+| ----------------- | -------------------------------------------------------- |
+| 원시 토큰         | `packages/design-system/tokens/scale.css`                |
+| 의미 토큰과 테마  | `packages/design-system/tokens/semantic.css`, `dark.css` |
+| 공용 control 크기 | `packages/design-system/src/recipes/control-size.ts`     |
+| 컴포넌트 상태     | `packages/design-system/src/components`, `src/recipes`   |
+| 사용 예시         | `docs/storybook/stories`                                 |
 
-## Source of Truth
+앱은 의미 토큰을 사용해요. 설명하기 어려운 색상, 크기, 그림자와 duration을 직접 추가하기 전에 공용 의미가 필요한지 확인해요.
 
-| Concern                               | Authoritative implementation                                                                                          |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Primitive values                      | [`packages/design-system/tokens/scale.css`](packages/design-system/tokens/scale.css)                                  |
-| Semantic roles and component geometry | [`semantic.css`](packages/design-system/tokens/semantic.css) and [`dark.css`](packages/design-system/tokens/dark.css) |
-| Shared control sizing                 | [`control-size.ts`](packages/design-system/src/recipes/control-size.ts)                                               |
-| Component variants and states         | [`packages/design-system/src/recipes`](packages/design-system/src/recipes)                                            |
-| Product behavior                      | [`specs/`](specs)                                                                                                     |
+## 색상과 표면
 
-Application code uses semantic utilities and tokens. Add or revise a semantic role before introducing an unexplained raw color, dimension, shadow, or duration.
+- `background-layer`는 문서와 폼의 기본 표면이에요.
+- `background-layer-elevated`는 menu와 dialog 같은 떠 있는 표면에만 사용해요.
+- `background-neutral`은 navigation과 보조 영역을 구분해요.
+- hover, pressed, selected, selected-pressed는 서로 다른 의미 토큰을 사용해요.
+- foreground 토큰은 본문, 보조, placeholder, disabled 위계를 표현해요.
+- stroke 토큰은 control, divider와 focus를 표현해요.
 
-## Color and Surfaces
+dark theme에서도 canvas, panel, inset surface, border와 skeleton이 서로 구분되어야 해요. 공개 이력서는 단색에 가까운 문서 표면을 유지해요.
 
-- `background-layer` is the primary document and form surface.
-- `background-layer-elevated` is reserved for floating surfaces.
-- `background-neutral` separates navigation or supporting regions.
-- `background-transparent-hover`, `background-transparent-pressed`, `background-transparent-selected`, and `background-transparent-selected-pressed` are distinct interaction roles.
-- `foreground-neutral`, `foreground-muted`, `foreground-placeholder`, and `foreground-disabled` express content hierarchy.
-- `stroke-control`, `stroke-neutral`, `stroke-neutral-muted`, `stroke-neutral-contrast`, and `stroke-focus` express control boundaries and focus.
-- Brand and critical roles are used only for action hierarchy and genuine destructive or error states.
+## 타이포그래피
 
-Light and dark themes must preserve semantic contrast and state distinction. In dark mode, keep canvas (`layer` / side navigation), elevated panels, inset neutrals, and strokes on distinct steps so section borders and skeleton bones remain visible. Public CV surfaces remain predominantly monochrome.
+웹 shell은 고정된 Pretendard Variable dynamic-subset stylesheet를 불러와요. sans stack은 `Pretendard Variable`, Pretendard, 한국어와 system fallback 순서예요.
 
-## Typography
+| 토큰            | 크기 | 용도                      |
+| --------------- | ---- | ------------------------- |
+| `caption`       | 12px | metadata와 짧은 보조 문구 |
+| `body-small`    | 14px | label과 compact control   |
+| `body`          | 16px | 긴 본문과 주요 내용       |
+| `heading-small` | 18px | 하위 section 제목         |
+| `heading`       | 20px | section 제목              |
+| `title`         | 24px | page와 document 제목      |
 
-The HTML shell loads the pinned Pretendard Variable dynamic-subset stylesheet. The sans stack begins with `Pretendard Variable`, followed by Pretendard and Korean/system fallbacks.
+제품 글꼴 굵기는 400, 500, 600만 사용해요. 공개 이력서 본문은 14px 이상을 유지해요.
 
-| Token           | Size | Typical use                              |
-| --------------- | ---- | ---------------------------------------- |
-| `caption`       | 12px | Metadata and compact supporting text     |
-| `body-small`    | 14px | Labels, compact controls, secondary copy |
-| `body`          | 16px | Long-form copy and primary body content  |
-| `heading-small` | 18px | Subsection headings                      |
-| `heading`       | 20px | Section headings                         |
-| `title`         | 24px | Page and document titles                 |
+## 크기와 간격
 
-Named weights are regular 400, medium 500, semibold 600, and bold 600. No product typography may exceed weight 600. Visible headings should use balanced or intentional wrapping; public CV prose stays at 14px or larger.
+간격은 4px rhythm을 기본으로 하고 optical alignment에만 2px 단계를 사용해요. Button, IconButton, TextField와 Select trigger는 같은 높이 체계를 공유해요.
 
-## Dimensions and Control Scale
+| 크기      | 높이 |
+| --------- | ---- |
+| `xsmall`  | 28px |
+| `small`   | 32px |
+| `medium`  | 36px |
+| `large`   | 40px |
+| `xlarge`  | 44px |
+| `xxlarge` | 48px |
 
-Spacing and geometry use the dimension scale in `packages/design-system/tokens/scale.css`, with a 4px core rhythm and 2px intermediate steps where optical alignment requires them.
+기본 크기는 `medium`이에요. 크기 prop은 높이, padding, icon, gap과 typography를 함께 바꿔요.
 
-Single-line Button, IconButton, TextField, and Select trigger sizes share this height scale:
+## 컴포넌트와 상호작용
 
-| Size      | Height |
-| --------- | ------ |
-| `xsmall`  | 28px   |
-| `small`   | 32px   |
-| `medium`  | 36px   |
-| `large`   | 40px   |
-| `xlarge`  | 44px   |
-| `xxlarge` | 48px   |
+- 앱에서 같은 역할의 UI를 만들기 전에 `@working-cv/design-system`을 사용해요.
+- interactive component는 적용 가능한 default, hover, pressed, focus-visible, disabled와 selected 상태를 구분해요.
+- icon-only button은 접근 가능한 이름을 제공해요. loading button은 크기를 유지하고 중복 실행을 막아요.
+- input과 select는 layer background, semantic border, focus ring과 공용 높이 체계를 사용해요.
+- dialog는 overlay, elevated surface, focus containment, 안전한 Escape dismiss와 focus restoration을 제공해요.
+- 완료된 동작은 snackbar, 해결이 필요한 오류는 해당 작업 가까이에서 보여줘요.
+- `prefers-reduced-motion`에서는 불필요한 전환을 제거하되 내용을 숨기지 않아요.
 
-Size coordinates height, padding, icons, gaps, and typography. `medium` is the default. Buttons use 12px labels at `xsmall` and 14px labels at larger sizes. Select triggers use 12px at `xsmall` and `small`, then 14px. Text fields preserve 16px input text below the `sm` breakpoint and use 14px from that breakpoint upward. Loading buttons reuse the shared `Spinner` primitive at the nearest matching icon size.
+## 레이아웃
 
-## Components and States
+공개 이력서는 최대 768px의 한 문서 흐름과 일관된 왼쪽 기준선을 사용해요. 좁은 화면에서는 글자 크기를 줄이기 전에 열을 쌓아요.
 
-Use `@working-cv/design-system` components before creating an application-local equivalent. Every interactive component must define default, hover, pressed, focus-visible, disabled, and selected states where the concept applies. Hover and pressed may be close but must not collapse semantic state roles. Reduced motion removes non-essential transitions without hiding content.
+dashboard side navigation은 desktop에서 240px, 접힌 rail에서 56px예요. 오른쪽 content가 scroll을 소유하고 desktop header를 중복해서 만들지 않아요. 현재 navigation은 `aria-current="page"`와 구분된 interaction 상태를 사용해요.
 
-Buttons use `primary`, `secondary`, `outline`, `ghost`, and `critical` variants. Labels use the shared bold token, capped at 600. Icon-only buttons require an accessible name and are reserved for familiar actions with sufficient surrounding context. Loading buttons preserve their measured geometry, expose `aria-busy`, prevent duplicate activation, and show the shared spinner in the control's current color.
+링크, 경력과 프로젝트 편집은 기존 목록 위 dialog에서 진행해요. 저장 전 draft는 로컬에 유지하고, 닫으면 정확한 trigger로 focus를 돌려줘요. 삭제 동작은 명시적으로 구분해요.
 
-Empty content uses the `EmptyState` surface with a concise heading, optional supporting copy, and an optional action. `Callout` follows a passive content anatomy with independent prefix icon, title, description, link, and suffix icon slots; `informative` is canonical while `info` remains a compatibility alias. Critical feedback uses the critical tone and alert semantics; neutral, informative, and warning messages keep caller-provided landmark roles. Route-level error pages use calm recovery copy instead of an inline critical callout.
-
-Inputs and select triggers use layer backgrounds, semantic borders, visible focus rings, disabled roles, and the shared control scale. Dialogs use an overlay, elevated surface, focus containment, Escape dismissal when safe, and trigger focus restoration.
-
-Switches use `small`, `medium`, and `large` sizes with 16/26px, 24/38px, and 32/52px track geometry. Their thumbs are 12px, 20px, and 26px respectively. Month Picker states use semantic neutral hover, selected, range, disabled, and theme-aware brand roles.
-
-## Layouts
-
-Public home and login content centers within the available viewport without relying on a late client-side measurement. Public CV content remains a single readable document flow, up to 768px wide, and stacks before reducing text size.
-
-The authenticated dashboard uses a 240px expanded desktop side navigation and a 56px collapsed rail. The right content region owns scrolling and must not render a duplicate desktop header; the top header is mobile-only. Current navigation items use `aria-current="page"`, filled icons, centered geometry, and distinct hover, pressed, selected, and selected-pressed roles.
-
-## Editing Workflows
-
-Creating or editing a focused profile entry, including links, positions, and projects, opens a dialog over the list context. Draft values remain local until save; cancel preserves existing data. Closing returns focus to the exact action that opened the dialog. Destructive actions remain explicit and do not share primary styling.
-
-## Motion and Depth
-
-- Fast interaction feedback: 100ms.
-- Standard component transitions: 200ms using the standard easing token.
-- Select and Menu popups use fast scale/opacity entry and exit; highlighted items and Date Picker cells use fast color transitions to preserve state continuity.
-- Use borders and tonal shifts for structure; reserve raised, overlay, and modal shadows for actual elevation.
-- Respect `prefers-reduced-motion` for non-essential transitions.
+빠른 feedback은 100ms, 일반 transition은 200ms와 표준 easing을 사용해요. 구조는 border와 tonal shift로 표현하고 shadow는 실제 elevation에만 사용해요.

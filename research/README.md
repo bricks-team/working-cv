@@ -1,26 +1,11 @@
-# Research Evidence
+# 연구 근거
 
-This directory preserves evidence that still explains a current repository decision. It is not a backlog, implementation plan, review log, or archive. Git history retains superseded material.
+이 폴더는 현재 구현 결정을 이해하는 데 계속 필요한 근거만 보존해요. backlog, 작업 계획, 리뷰 기록과 완료된 조사 결과는 Git 기록에 맡겨요.
 
-## Information Architecture
+- `external/`은 검토일과 1차 출처, 채택 여부, 출처 제약과 로컬 근거를 기록해요.
+- `internal/`은 소스만으로 이해하기 어려운 저장소 내부 결정을 기록해요.
+- `template.md`는 validator가 요구하는 형식을 제공해요.
 
-- `external/` contains revalidated primary or official external evidence. Every note records the review date, sources, adoption boundary, provenance constraints, and repository files that demonstrate the local outcome.
-- `internal/` contains repository-owned decisions that are not already explained better by a current spec. These notes rely on local evidence and do not cite external URLs.
-- `template.md` provides copyable contracts for both note types.
+외부 자료는 동작을 판단하는 근거일 뿐 코드, 브랜드, API, asset과 token을 복사할 권한이 아니에요. 현재 구현의 최종 근거는 `DESIGN.md`, 소스, 테스트와 Storybook이에요.
 
-Subdirectories may group related notes. The validator discovers Markdown notes recursively under `external/` and `internal/`.
-
-## Authority
-
-External research is context, not a runtime dependency or permission to copy source, branding, APIs, assets, or token names. Current authority remains with:
-
-1. `DESIGN.md` for product-level design decisions;
-2. `specs/` for implementation contracts;
-3. source, tests, and Storybook for implemented behavior;
-4. external research for evidence and rejected alternatives.
-
-When these layers disagree, update or remove the stale research. Revalidate time-sensitive external claims against primary or official sources before relying on them.
-
-## Lifecycle
-
-Keep a note only while its evidence is current, its local evidence paths exist, and it contributes context not captured more clearly elsewhere. Remove completed plans, point-in-time review results, duplicates, and superseded decisions instead of marking them historical.
+근거가 오래되었거나 로컬 근거가 사라졌거나 구현과 같은 내용을 반복하면 노트를 갱신하지 않고 제거해요. 시간이 변할 수 있는 사실은 사용하기 전에 1차 출처에서 다시 확인해요.
