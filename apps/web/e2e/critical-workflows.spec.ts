@@ -247,7 +247,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByRole("button", { name: "Close notification" }).click();
   const exitingSnackbar = page
     .getByText("Profile saved.")
-    .locator("xpath=ancestor::*[@data-state]");
+    .locator("xpath=ancestor::*[@data-snackbar]");
   await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 

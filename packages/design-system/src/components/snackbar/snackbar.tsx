@@ -76,6 +76,7 @@ export function Snackbar({
       align="center"
       aria-hidden={open ? undefined : true}
       aria-live={open ? (variant === "critical" ? "assertive" : "polite") : undefined}
+      data-snackbar=""
       data-state={open ? "open" : "closed"}
       className={cn(
         "pointer-events-auto relative w-full max-w-[22.25rem] -translate-y-dimension-2 rounded-control bg-background-neutral-inverted py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small text-foreground-neutral-inverted leading-5 opacity-0 shadow-elevation-overlay outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[state=open]:translate-y-0 data-[state=open]:opacity-100 data-[state=closed]:duration-150 motion-reduce:transition-none",
