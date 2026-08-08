@@ -79,7 +79,7 @@ function expectMatchingRects(actual: ElementRect[], expected: ElementRect[]) {
 
 async function expectSectionActionParity(
   page: import("@playwright/test").Page,
-  section: "positions" | "projects" | "settings",
+  section: "certifications" | "educations" | "positions" | "projects" | "settings",
   action: string,
   loadedSection?: string,
 ) {
