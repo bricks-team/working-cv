@@ -2,14 +2,22 @@ import { describe, expect, it, vi } from "vitest";
 import { createServer } from "../index";
 
 function createTestServer(allowedOrigins?: string) {
+  const handleAvatar = vi.fn(() => new Response("avatar", { status: 203 }));
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   return {
+    handleAvatar,
     handleAuth,
     handleDevAuth,
     handleGraphQL,
-    server: createServer({ allowedOrigins, handleAuth, handleDevAuth, handleGraphQL }),
+    server: createServer({
+      allowedOrigins,
+      handleAuth,
+      handleAvatar,
+      handleDevAuth,
+      handleGraphQL,
+    }),
   };
 }
 
@@ -57,6 +65,17 @@ describe("server router", () => {
 
     expect(response.status).toBe(200);
     expect(handleGraphQL).toHaveBeenCalledWith(request);
+  });
+
+  it("delegates avatar upload and public image requests", async () => {
+    const { handleAvatar, server } = createTestServer();
+    const upload = new Request("https://server.test/api/avatar", { method: "PUT" });
+    const image = new Request("https://server.test/api/avatars/user-1");
+
+    expect((await server.fetch(upload)).status).toBe(203);
+    expect((await server.fetch(image)).status).toBe(203);
+    expect(handleAvatar).toHaveBeenNthCalledWith(1, upload);
+    expect(handleAvatar).toHaveBeenNthCalledWith(2, image);
   });
 
   it("redirects dashboard fallbacks to the primary web origin", async () => {
