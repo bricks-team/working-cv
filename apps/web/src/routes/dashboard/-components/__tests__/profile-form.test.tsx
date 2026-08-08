@@ -94,7 +94,8 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   const addLink = screen.getByRole("button", { name: "addLink" });
   const initialRows = document.querySelectorAll("[data-profile-link-row]");
   expect(initialRows).toHaveLength(2);
-  expect(initialRows[0]).toHaveClass(
+  expect(screen.getAllByRole("button", { name: "accessibilityDragToReorder" })).toHaveLength(2);
+  expect(initialRows[0]?.closest("[data-sortable-row]")).toHaveClass(
     "min-h-dimension-16",
     "rounded-control",
     "[@media(hover:hover)]:hover:bg-background-transparent-hover",

@@ -24,6 +24,27 @@ export interface CvPosition {
   summary?: string | null;
 }
 
+export interface CvEducation {
+  degree?: string | null;
+  description?: string | null;
+  endDate?: string | null;
+  fieldOfStudy?: string | null;
+  id: string;
+  institution: string;
+  location?: string | null;
+  startDate?: string | null;
+}
+
+export interface CvCertification {
+  credentialId?: string | null;
+  endDate?: string | null;
+  id: string;
+  issuer: string;
+  name: string;
+  startDate?: string | null;
+  url?: string | null;
+}
+
 export interface CvProject {
   description?: string | null;
   endDate?: string | null;
@@ -36,6 +57,10 @@ export interface CvProject {
 }
 
 export interface CvDocument {
+  certificationOrder?: string[];
+  certifications?: CvCertification[];
+  educationOrder?: string[];
+  educations?: CvEducation[];
   profile: CvProfile | null;
   positions: CvPosition[];
   projects: CvProject[];
@@ -152,6 +177,15 @@ function assertDocument(value: unknown): asserts value is CvDocument {
     !Array.isArray(value.projects) ||
     !Array.isArray(value.positionOrder) ||
     !Array.isArray(value.projectOrder)
+  ) {
+    throw new Error("Malformed document payload");
+  }
+
+  if (
+    (value.educations !== undefined && !Array.isArray(value.educations)) ||
+    (value.educationOrder !== undefined && !Array.isArray(value.educationOrder)) ||
+    (value.certifications !== undefined && !Array.isArray(value.certifications)) ||
+    (value.certificationOrder !== undefined && !Array.isArray(value.certificationOrder))
   ) {
     throw new Error("Malformed document payload");
   }

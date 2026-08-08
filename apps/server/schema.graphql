@@ -5,6 +5,7 @@ type AccountRecovery {
 
 type Cv implements Node {
   accountRecovery: AccountRecovery!
+  avatarUrl: String
   encryptedDocument: EncryptedDocument
   id: ID!
   publicSnapshot: PublicCv

@@ -9,7 +9,9 @@ import { m } from "~/paraglide/messages";
 const dashboardSections = [
   "profile",
   "positions",
+  "educations",
   "projects",
+  "certifications",
   "settings",
 ] as const satisfies readonly DashboardSection[];
 type DashboardSearch = { section?: DashboardSection };

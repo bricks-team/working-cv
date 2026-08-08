@@ -47,6 +47,7 @@ builder.node(CvRef, {
   id: { resolve: (parent) => parent.userId },
   loadOne: (id, ctx) => (ctx.userId === id ? { userId: id } : null),
   fields: (t) => ({
+    avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
     encryptedDocument: t.field({
       type: EncryptedDocumentRef,
       nullable: true,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  addCertificationToDocument,
+  addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
   createEmptyCvDocument,
@@ -12,6 +14,10 @@ import {
 describe("CV document state", () => {
   it("creates an empty document with stable ordering arrays", () => {
     expect(createEmptyCvDocument()).toEqual({
+      certificationOrder: [],
+      certifications: [],
+      educationOrder: [],
+      educations: [],
       positionOrder: [],
       positions: [],
       profile: null,
@@ -29,7 +35,7 @@ describe("CV document state", () => {
       role: "Engineer",
       startDate: "2024",
     });
-    const reordered = reorderCvDocument(withPosition, ["position-1"], []);
+    const reordered = reorderCvDocument(withPosition, "positions", ["position-1"]);
     const withoutPosition = deletePositionFromDocument(reordered, "position-1");
 
     expect(initial).toEqual(createEmptyCvDocument());
@@ -92,5 +98,48 @@ describe("CV document state", () => {
 
     expect(withProject.positionOrder).toEqual(["current", "middle", "older"]);
     expect(withProject.projectOrder).toEqual(["recent", "middle-project", "older-project"]);
+  });
+
+  it("inserts education and certifications by their latest date", () => {
+    const initial = {
+      ...createEmptyCvDocument(),
+      certificationOrder: ["older-certification"],
+      certifications: [
+        {
+          endDate: "2022-12",
+          id: "older-certification",
+          issuer: "Older issuer",
+          name: "Older course",
+          startDate: "2022-01",
+        },
+      ],
+      educationOrder: ["older-education"],
+      educations: [
+        {
+          endDate: "2020-02",
+          id: "older-education",
+          institution: "Older school",
+          startDate: "2016-03",
+        },
+      ],
+    };
+    const withEducation = addEducationToDocument(initial, {
+      endDate: "2024-02",
+      id: "recent-education",
+      institution: "Recent school",
+      startDate: "2020-03",
+    });
+    const withCertification = addCertificationToDocument(withEducation, {
+      id: "current-certification",
+      issuer: "Current issuer",
+      name: "Current course",
+      startDate: "2025-01",
+    });
+
+    expect(withCertification.educationOrder).toEqual(["recent-education", "older-education"]);
+    expect(withCertification.certificationOrder).toEqual([
+      "current-certification",
+      "older-certification",
+    ]);
   });
 });

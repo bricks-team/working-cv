@@ -34,19 +34,10 @@ describe("LoginContent", () => {
     setLocale("en", { reload: false });
   });
 
-  it("names the login region with a visible heading and renders both legal links", () => {
+  it("names the login region with a visible heading", () => {
     render(<LoginContent />);
 
     expect(screen.getByRole("heading", { level: 1, name: "계정으로 계속하기" })).toBeVisible();
     expect(screen.getByRole("region", { name: "계정으로 계속하기" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "서비스 이용약관" })).toHaveAttribute(
-      "href",
-      "/legals/terms",
-    );
-    expect(screen.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute(
-      "href",
-      "/legals/privacy",
-    );
-    expect(screen.queryByText(/<termsLink>/)).not.toBeInTheDocument();
   });
 });

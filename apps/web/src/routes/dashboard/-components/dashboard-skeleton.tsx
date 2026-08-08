@@ -66,7 +66,7 @@ export function DashboardSkeleton({
                 radius="8"
               />
             </Flex>
-            {[0, 1, 2].map((item) => (
+            {[0, 1, 2, 3, 4].map((item) => (
               <SideNavigationItemSkeleton
                 key={item}
                 labelClassName={item === 1 ? "max-w-[5.75rem]" : "max-w-[4.5rem]"}
@@ -129,7 +129,7 @@ export function DashboardPanelSkeleton({
   return match(activeSection)
     .with("settings", () => <SettingsSkeleton />)
     .with("profile", () => <ProfileSkeleton linkCount={linkCount} />)
-    .with("positions", "projects", (section) => (
+    .with("certifications", "educations", "positions", "projects", (section) => (
       <ListSkeleton itemCount={listItemCount} section={section} />
     ))
     .exhaustive();
@@ -244,9 +244,14 @@ function ListSkeleton({
   section,
 }: {
   readonly itemCount: number;
-  readonly section: "positions" | "projects";
+  readonly section: "certifications" | "educations" | "positions" | "projects";
 }) {
-  const addLabel = section === "positions" ? m.dashboard_add_position() : m.dashboard_add_project();
+  const addLabel = match(section)
+    .with("certifications", () => m.dashboard_add_certification())
+    .with("educations", () => m.dashboard_add_education())
+    .with("positions", () => m.dashboard_add_position())
+    .with("projects", () => m.dashboard_add_project())
+    .exhaustive();
   const rowWidths = [
     { primaryClassName: "max-w-32", secondaryClassName: "max-w-28" },
     { primaryClassName: "max-w-40", secondaryClassName: "max-w-28" },
