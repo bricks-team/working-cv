@@ -343,8 +343,16 @@ test("initializes an encrypted document and manages a project", async ({ page })
       }),
     ),
   );
-  expect(desktopPublicLayout[0]?.width).toBe(896);
-  expect(desktopPublicLayout.map(({ x }) => x)).toEqual([192, 192, 192]);
+  const desktopRoot = desktopPublicLayout[0];
+  if (!desktopRoot) throw new Error("Public CV root geometry is missing");
+  const desktopClientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(desktopRoot.width).toBe(896);
+  expect(desktopPublicLayout.map(({ x }) => x)).toEqual(
+    Array.from({ length: desktopPublicLayout.length }, () => desktopRoot.x),
+  );
+  expect(
+    Math.abs(desktopRoot.x - (desktopClientWidth - desktopRoot.width) / 2),
+  ).toBeLessThanOrEqual(0.5);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobilePublicLayout = await Promise.all(
