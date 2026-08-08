@@ -12,10 +12,12 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:integration": "node --test scripts/lib/d1-test-harness.test.mjs && node scripts/test-d1-integration.mjs",
+    "test:integration": "node --test scripts/lib/d1-test-harness.test.mjs scripts/lib/d1-schema-inventory.test.mjs && node scripts/test-d1-integration.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply working-cv-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply working-cv-db --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply working-cv-db --remote",
+    "db:inventory:local": "node scripts/check-d1-schema-inventory.mjs --local",
+    "db:inventory:remote": "node scripts/check-d1-schema-inventory.mjs --remote"
   },
   "dependencies": {
     "@pothos/core": "^4.13.1",
