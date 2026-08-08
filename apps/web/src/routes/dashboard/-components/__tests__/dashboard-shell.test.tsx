@@ -48,7 +48,7 @@ describe("DashboardShell", () => {
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
     expect(navigation).toBeVisible();
-    expect(navigation.querySelector('svg[viewBox="0 0 32 32"]')).toHaveClass("size-6");
+    expect(navigation.querySelector('svg[viewBox="0 0 86 9"]')).toHaveClass("relative", "top-px");
     expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveClass(
       "top-dimension-1-5",
     );

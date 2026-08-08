@@ -5,8 +5,18 @@ import { chromium } from "@playwright/test";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = resolve(webRoot, "public");
-const logo = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
-const favicon = logo;
+const wordmark = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
+const paths = wordmark.match(/<path\b[^>]*\/>/g) ?? [];
+
+if (paths.length !== 4) {
+  throw new Error(`Expected four wordmark paths, received ${paths.length}`);
+}
+
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 394" role="img" aria-label="W.CV">
+  <rect width="394" height="394" rx="72" fill="#ffffff"/>
+  <g transform="translate(30 82)">${paths.at(-1)}</g>
+</svg>
+`;
 
 await writeFile(resolve(publicDir, "favicon.svg"), favicon);
 
@@ -39,12 +49,15 @@ await renderFavicon(180, appleTouchIconPath);
 await render(
   `<!doctype html>
   <style>
-    * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; }
-    body { display: grid; place-items: center; background: #f5f5f2; }
-    svg { width: 176px; height: 176px; }
+    body {
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+    }
+    svg { width: 560px; height: auto; }
   </style>
-  ${logo}`,
+  ${wordmark}`,
   1200,
   630,
   resolve(publicDir, "og-image.png"),

@@ -23,6 +23,7 @@
     "typecheck": "lerna run typecheck",
     "test": "node --test scripts/*.test.mjs && lerna run test",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
+    "verify:local": "yarn verify && yarn test && yarn workspace @working-cv/server test:integration && yarn test:e2e",
     "prepare": "husky"
   },
   "devDependencies": {
