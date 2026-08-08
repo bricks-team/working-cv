@@ -15,5 +15,4 @@
 
 - GraphQL 변경 후 `yarn workspace @working-cv/web relay`를 실행해요.
 - D1 변경 후 기준 마이그레이션을 생성하고 `yarn workspace @working-cv/server test:integration`을 실행해요.
-- 서버 검증은 `yarn workspace @working-cv/server test`, `typecheck`, `build` 순서로 실행해요.
 - 로컬 변수 계약이 바뀌면 `.env.example`을 함께 갱신하고 실제 자격 증명은 커밋하지 않아요.
