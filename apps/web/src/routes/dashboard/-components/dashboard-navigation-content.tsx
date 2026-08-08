@@ -5,7 +5,7 @@ import {
   FolderFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, cn, Menu, SideNavigation } from "@working-cv/design-system";
+import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState, type ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardSection } from "./dashboard-sections";
@@ -120,7 +120,7 @@ export function DashboardUserMenu({
 
   return (
     <Menu.Root onOpenChange={setMenuOpen} open={menuOpen}>
-      <div className="min-w-0">
+      <Box className="min-w-0">
         <Menu.Trigger
           render={
             <button
@@ -189,7 +189,7 @@ export function DashboardUserMenu({
             {signOutLabel}
           </Menu.Item>
         </Menu.Content>
-      </div>
+      </Box>
     </Menu.Root>
   );
 }

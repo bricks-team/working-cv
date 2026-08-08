@@ -4,7 +4,7 @@ import {
   PanelLeftIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, Menu, SideNavigation } from "@working-cv/design-system";
+import { Avatar, Box, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
@@ -41,9 +41,9 @@ const meta: Meta<typeof SideNavigation.Root> = {
   component: SideNavigation.Root,
   decorators: [
     (Story) => (
-      <div className="h-[600px]">
+      <Box className="h-[600px]">
         <Story />
-      </div>
+      </Box>
     ),
   ],
   title: "Components/SideNavigation",

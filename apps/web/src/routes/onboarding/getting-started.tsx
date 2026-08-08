@@ -1,4 +1,5 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { Box } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import { UsernameSetup } from "./-components/username-setup";
 import type { ServerSession } from "~/lib/browser-api/client";
@@ -17,6 +18,6 @@ function GettingStartedRoute() {
       setLoaded(true);
     });
   }, []);
-  if (!loaded) return <div aria-busy="true" className="min-h-dvh" />;
+  if (!loaded) return <Box aria-busy="true" className="min-h-dvh" />;
   return session?.user.username ? <Navigate replace to="/dashboard" /> : <UsernameSetup />;
 }

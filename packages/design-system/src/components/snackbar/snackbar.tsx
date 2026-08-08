@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../cn";
+import { Flex, HStack } from "../../layout";
 import styles from "./snackbar.module.css";
 
 export type SnackbarVariant = "critical" | "positive";
@@ -70,16 +71,18 @@ export function Snackbar({
   ...props
 }: SnackbarProps) {
   return (
-    <div
+    <HStack
       {...props}
+      align="center"
       aria-hidden={open ? undefined : true}
       aria-live={open ? (variant === "critical" ? "assertive" : "polite") : undefined}
       data-state={open ? "open" : "closed"}
       className={cn(
-        "pointer-events-auto relative flex w-full max-w-[22.25rem] -translate-y-dimension-2 items-center gap-dimension-2 rounded-control bg-background-neutral-inverted py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small text-foreground-neutral-inverted leading-5 opacity-0 shadow-elevation-overlay outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[state=open]:translate-y-0 data-[state=open]:opacity-100 data-[state=closed]:duration-150 motion-reduce:transition-none",
+        "pointer-events-auto relative w-full max-w-[22.25rem] -translate-y-dimension-2 rounded-control bg-background-neutral-inverted py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small text-foreground-neutral-inverted leading-5 opacity-0 shadow-elevation-overlay outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[state=open]:translate-y-0 data-[state=open]:opacity-100 data-[state=closed]:duration-150 motion-reduce:transition-none",
         styles.root,
         className,
       )}
+      gap="x2"
       role={open ? (variant === "critical" ? "alert" : "status") : undefined}
     >
       {variant === "positive" ? (
@@ -99,7 +102,7 @@ export function Snackbar({
       >
         <CloseIcon aria-hidden="true" />
       </button>
-    </div>
+    </HStack>
   );
 }
 
@@ -185,9 +188,10 @@ export function SnackbarProvider({
   return (
     <SnackbarContext value={contextValue}>
       {children}
-      <div
+      <Flex
         data-testid="snackbar-region"
-        className="pointer-events-none fixed inset-x-0 top-0 z-toast flex justify-center px-dimension-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-toast px-dimension-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+        justify="center"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
         }}
@@ -205,7 +209,7 @@ export function SnackbarProvider({
             variant={current.variant}
           />
         ) : null}
-      </div>
+      </Flex>
     </SnackbarContext>
   );
 }

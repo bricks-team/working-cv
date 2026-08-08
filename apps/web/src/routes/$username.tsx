@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Box } from "@working-cv/design-system";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorContent } from "~/components/error-content";
 import { CvView } from "~/components/cv-view";
@@ -54,7 +55,7 @@ function PublicCvRoute() {
   }, [load]);
 
   if (state.loading) {
-    return <div aria-busy="true" className="min-h-dvh" />;
+    return <Box aria-busy="true" className="min-h-dvh" />;
   }
   if (state.error) {
     return (

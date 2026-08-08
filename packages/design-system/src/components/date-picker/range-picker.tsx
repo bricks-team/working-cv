@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import ReactDatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { cn } from "../../cn";
+import { Box } from "../../layout";
 import { CalendarHeader } from "./navigation";
 import { PickerPopover, type PickerProps, usePickerOpen } from "./picker";
 import styles from "./date-picker.module.css";
@@ -47,7 +48,7 @@ function RangePicker({
     if (dates[0] && dates[1]) setOpen(false);
   };
   return (
-    <div className={cn(styles.root, className)} {...props}>
+    <Box className={cn(styles.root, className)} {...props}>
       <PickerPopover
         ariaLabel={ariaLabel ?? (month ? "기간 선택 (월)" : "기간 선택")}
         disabled={disabled}
@@ -79,7 +80,7 @@ function RangePicker({
           startDate={startDate}
         />
       </PickerPopover>
-    </div>
+    </Box>
   );
 }
 

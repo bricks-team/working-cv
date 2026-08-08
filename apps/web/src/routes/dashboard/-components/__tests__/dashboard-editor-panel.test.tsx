@@ -25,7 +25,10 @@ describe("DashboardEditorPanel", () => {
     );
 
     const alert = screen.getByRole("alert");
-    expect(alert.parentElement).toHaveClass("flex-col", "gap-dimension-3");
+    expect(alert.parentElement).toHaveStyle({
+      flexDirection: "column",
+      gap: "var(--dimension-3)",
+    });
     expect(alert).toHaveClass(
       "rounded-container",
       "border",

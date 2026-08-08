@@ -5,7 +5,16 @@ import {
   SelectorIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, Badge, cn, Menu, SideNavigation } from "@working-cv/design-system";
+import {
+  Avatar,
+  Badge,
+  Box,
+  cn,
+  Flex,
+  Menu,
+  SideNavigation,
+  VStack,
+} from "@working-cv/design-system";
 import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
@@ -48,13 +57,16 @@ function NavigationItems({ collapsed }: { collapsed: boolean }) {
   return (
     <>
       <SideNavigation.Header>
-        <div className="flex flex-col gap-3 pr-12 pl-2">
-          <div className="flex flex-col gap-3 group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
+        <VStack className="pr-12 pl-2" gap="x3">
+          <VStack
+            className="group-data-[side-navigation-state=collapsed]/side-navigation:hidden"
+            gap="x3"
+          >
             <strong>Working CV</strong>
             <Badge variant="outline">Demo</Badge>
-          </div>
+          </VStack>
           <AccountMenu collapsed={collapsed} />
-        </div>
+        </VStack>
         <SideNavigation.Trigger aria-expanded={!collapsed} aria-label="Toggle navigation">
           <PanelLeftIcon />
         </SideNavigation.Trigger>
@@ -120,14 +132,14 @@ function DesktopNavigation({
 
   return (
     <SideNavigation.Provider collapsed={isCollapsed} onCollapsedChange={setIsCollapsed}>
-      <div style={{ display: "flex", minHeight: 520 }}>
+      <Flex style={{ minHeight: 520 }}>
         <SideNavigation.Root aria-label="Primary navigation" tone={tone}>
           <NavigationItems collapsed={isCollapsed} />
         </SideNavigation.Root>
         <SideNavigation.Inset style={{ padding: "var(--dimension-6)" }}>
           Page content
         </SideNavigation.Inset>
-      </div>
+      </Flex>
     </SideNavigation.Provider>
   );
 }
@@ -147,9 +159,9 @@ export const Dark: Story = { parameters: { theme: "dark" } };
 export const LargeText: Story = {
   decorators: [
     (Story) => (
-      <div style={{ fontSize: "150%" }}>
+      <Box style={{ fontSize: "150%" }}>
         <Story />
-      </div>
+      </Box>
     ),
   ],
 };

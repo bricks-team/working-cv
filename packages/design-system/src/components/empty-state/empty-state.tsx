@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../cn";
+import { Box, VStack } from "../../layout";
 
 export interface EmptyStateProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   action?: ReactNode;
@@ -9,10 +10,11 @@ export interface EmptyStateProps extends Omit<ComponentProps<"div">, "children" 
 
 export function EmptyState({ action, className, description, title, ...props }: EmptyStateProps) {
   return (
-    <div
+    <VStack
       {...props}
+      align="start"
       className={cn(
-        "flex flex-col items-start rounded-container border border-stroke-neutral border-dashed bg-background-layer px-4 py-4",
+        "rounded-container border border-stroke-neutral border-dashed bg-background-layer px-4 py-4",
         className,
       )}
     >
@@ -20,7 +22,7 @@ export function EmptyState({ action, className, description, title, ...props }: 
       {description ? (
         <p className="mt-1 text-pretty text-body-small text-foreground-muted">{description}</p>
       ) : null}
-      {action ? <div className="mt-3">{action}</div> : null}
-    </div>
+      {action ? <Box className="mt-3">{action}</Box> : null}
+    </VStack>
   );
 }
