@@ -10,6 +10,10 @@ import {
   controlPaddingClassNames,
   type ControlSize,
 } from "../../recipes/control-size";
+import {
+  editableFormControlClassName,
+  formControlSurfaceClassName,
+} from "../../recipes/form-control";
 
 export interface TextFieldProps extends Omit<ComponentProps<typeof BaseField.Control>, "size"> {
   size?: ControlSize;
@@ -35,7 +39,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const field = useFieldContext();
   const standaloneId = useId();
   const controlClassName = cn(
-    "rounded-control border border-stroke-control bg-background-layer text-foreground-neutral font-normal outline-none transition-[border-color] duration-fast ease-easing-standard motion-reduce:transition-none placeholder:font-normal placeholder:text-foreground-placeholder hover:border-stroke-strong focus-visible:border-stroke-focus focus-visible:ring-1 focus-visible:ring-focus-ring-color disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled read-only:bg-background-disabled data-[invalid]:border-stroke-critical data-[invalid]:focus-visible:border-stroke-critical data-[invalid]:focus-visible:ring-stroke-critical",
+    formControlSurfaceClassName,
+    editableFormControlClassName,
     controlHeightClassNames[size],
     controlPaddingClassNames[size],
     controlInputTextClassNames[size],

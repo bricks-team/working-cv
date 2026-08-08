@@ -52,6 +52,18 @@ describe("Button", () => {
     );
   });
 
+  it("uses the shared form surface without action-button movement", () => {
+    render(<Button variant="control">Choose date</Button>);
+
+    expect(screen.getByRole("button", { name: "Choose date" })).toHaveClass(
+      "border-stroke-control",
+      "bg-background-layer",
+      "focus-visible:border-stroke-focus",
+      "active:scale-100",
+      "data-[pressed]:scale-100",
+    );
+  });
+
   it("prevents duplicate activation while loading", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
