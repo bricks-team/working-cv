@@ -30,11 +30,11 @@ const publicCvPayload = JSON.stringify({
       role: "Product Designer",
       startDate: "2022-04",
       summary:
-        "Designed accessible product experiences across mobile and desktop while working closely with engineering and research.",
+        "Engineering\n- Built accessible product experiences\n- Developed a shared design system\n- Created reliable delivery workflows",
     },
   ],
   profile: {
-    bio: "I shape useful digital products through design, research, and thoughtful collaboration.",
+    bio: "I shape **useful digital products** through design, research, and thoughtful collaboration.",
     displayName: "Mobile Reader",
     headline: "Product designer focused on clear, accessible experiences",
     links: [{ label: "Portfolio", url: "https://example.com/portfolio" }],
@@ -94,6 +94,25 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
   expect(geometry.paddingLeft).toBe("16px");
   expect(geometry.gap).toBe("48px");
+
+  await expect(page.getByRole("heading", { level: 2, name: "Links" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
+  await expect(page.getByText("useful digital products")).toHaveCSS("font-weight", "600");
+
+  const experienceMarkdown = page
+    .locator("[data-resume-markdown]")
+    .filter({ hasText: "Engineering" });
+  const listSpacing = await experienceMarkdown.evaluate((element) => {
+    const list = element.querySelector("ul");
+    const secondItem = element.querySelector("li:nth-child(2)");
+    if (!list || !secondItem) throw new Error("Experience Markdown list is missing");
+    return {
+      itemGap: getComputedStyle(secondItem).marginTop,
+      listGap: getComputedStyle(list).marginTop,
+    };
+  });
+  expect(listSpacing.listGap).toBe("4px");
+  expect(listSpacing.itemGap).toBe("2px");
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
   const metadata = firstEntry.locator(".tabular-nums");

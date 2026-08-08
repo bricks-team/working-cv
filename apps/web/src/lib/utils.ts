@@ -22,17 +22,21 @@ export function sanitizeUrl(url: string): string {
   return trimmed;
 }
 
-export function withUniqueKey(items: string[]): { key: string; value: string }[] {
+export function withUniqueKey<T>(
+  items: T[],
+  getBaseKey: (item: T) => string = String,
+): { key: string; value: T }[] {
   const usedKeys = new Set<string>();
   const counts = new Map<string, number>();
   return items.map((item) => {
-    let n = (counts.get(item) ?? 0) + 1;
-    let key = n > 1 ? `${item}-${n}` : item;
+    const baseKey = getBaseKey(item);
+    let n = (counts.get(baseKey) ?? 0) + 1;
+    let key = n > 1 ? `${baseKey}-${n}` : baseKey;
     while (usedKeys.has(key)) {
       n++;
-      key = `${item}-${n}`;
+      key = `${baseKey}-${n}`;
     }
-    counts.set(item, n);
+    counts.set(baseKey, n);
     usedKeys.add(key);
     return { key, value: item };
   });
