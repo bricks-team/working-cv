@@ -214,6 +214,7 @@ describe("encrypted document GraphQL contract", () => {
   it("returns the explicitly published public snapshot", async () => {
     mockSelectLimit.mockResolvedValue([
       {
+        avatarUrl: "https://api.working.cv/api/avatars/user-1",
         payload: '{"profile":{"displayName":"Public name"}}',
         userId: "user-1",
         version: 1,
@@ -223,7 +224,7 @@ describe("encrypted document GraphQL contract", () => {
     const result = await execute({
       contextValue: makeContext(null),
       document: parse(
-        `query Public { cvByUsername(username: "ada") { publicSnapshot { payload version } } }`,
+        `query Public { cvByUsername(username: "ada") { avatarUrl publicSnapshot { payload version } } }`,
       ),
       schema,
     });
@@ -231,6 +232,7 @@ describe("encrypted document GraphQL contract", () => {
     expect(result.errors).toBeUndefined();
     expect(result.data).toMatchObject({
       cvByUsername: {
+        avatarUrl: "https://api.working.cv/api/avatars/user-1",
         publicSnapshot: {
           payload: '{"profile":{"displayName":"Public name"}}',
           version: 1,

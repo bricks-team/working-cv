@@ -14,9 +14,19 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       section: "positions",
     },
     {
+      description: m.dashboard_actions_education_description(),
+      label: m.dashboard_actions_education(),
+      section: "educations",
+    },
+    {
       description: m.dashboard_actions_projects_description(),
       label: m.dashboard_actions_projects(),
       section: "projects",
+    },
+    {
+      description: m.dashboard_actions_certifications_description(),
+      label: m.dashboard_actions_certifications(),
+      section: "certifications",
     },
   ];
 }

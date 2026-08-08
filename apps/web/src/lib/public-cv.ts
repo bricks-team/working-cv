@@ -1,8 +1,16 @@
 import type { CvDocument } from "~/lib/crypto/cv-document";
 import { orderItems } from "~/lib/order-items";
-import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import type {
+  CertificationData,
+  EducationData,
+  PositionData,
+  ProfileData,
+  ProjectData,
+} from "~/lib/types";
 
 export interface PublicCvData {
+  certifications: CertificationData[];
+  educations: EducationData[];
   positions: PositionData[];
   profile: ProfileData | null;
   projects: ProjectData[];
@@ -21,6 +29,13 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     throw new Error("Invalid public CV payload");
   }
   return {
+    certifications: orderItems(
+      document.certifications ?? [],
+      document.certificationOrder ?? [],
+    ).map((certification) => ({ ...certification })),
+    educations: orderItems(document.educations ?? [], document.educationOrder ?? []).map(
+      (education) => ({ ...education }),
+    ),
     positions: orderItems(document.positions, document.positionOrder).map((position) => ({
       id: position.id,
       company: position.company,

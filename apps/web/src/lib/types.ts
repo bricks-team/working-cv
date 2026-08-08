@@ -24,6 +24,27 @@ export interface PositionData {
   summary?: string | null;
 }
 
+export interface EducationData {
+  degree?: string | null;
+  description?: string | null;
+  endDate?: string | null;
+  fieldOfStudy?: string | null;
+  id: string;
+  institution: string;
+  location?: string | null;
+  startDate?: string | null;
+}
+
+export interface CertificationData {
+  credentialId?: string | null;
+  endDate?: string | null;
+  id: string;
+  issuer: string;
+  name: string;
+  startDate?: string | null;
+  url?: string | null;
+}
+
 export interface ProjectData {
   description?: string | null;
   endDate?: string | null;

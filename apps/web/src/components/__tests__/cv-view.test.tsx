@@ -18,6 +18,21 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("CvView", () => {
+  it("shows a public profile image without adding redundant alt text", () => {
+    const { container } = render(
+      <CvView
+        avatarUrl="https://example.com/avatar.png"
+        positions={[]}
+        profile={{ displayName: "Ada" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/avatar.png");
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+  });
+
   it("aligns the public profile and resume sections to one editorial column", () => {
     render(<CvView positions={[]} profile={null} projects={[]} username="ada" />);
 
@@ -161,6 +176,46 @@ describe("CvView", () => {
       "https://example.com/roadmap",
     );
     expect(screen.queryByText("link")).not.toBeInTheDocument();
+  });
+
+  it("renders education and certification details in the shared entry layout", () => {
+    render(
+      <CvView
+        certifications={[
+          {
+            credentialId: "CERT-42",
+            id: "certification-1",
+            issuer: "Learning Guild",
+            name: "Service Design",
+            startDate: "2025-03",
+            url: "https://example.com/credential",
+          },
+        ]}
+        educations={[
+          {
+            degree: "Bachelor's",
+            fieldOfStudy: "Industrial Design",
+            id: "education-1",
+            institution: "Design University",
+            startDate: "2020-03",
+          },
+        ]}
+        positions={[]}
+        profile={null}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "education" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "certifications" })).toBeInTheDocument();
+    expect(screen.getByText("Bachelor's · Industrial Design")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Service Design" })).toHaveAttribute(
+      "href",
+      "https://example.com/credential",
+    );
+    expect(screen.getByText("credentialId")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
   });
 
   it("keeps profile heading relationships unique across multiple views", () => {

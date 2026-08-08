@@ -1,8 +1,8 @@
 export const content = `# Terms of Service
 
-**Last updated: August 3, 2026**
+**Effective date: August 8, 2026**
 
-These Terms of Service (hereinafter "Terms") govern the rights, obligations, and responsibilities between working.cv (hereinafter "the Site") and users in relation to the use of the website services (hereinafter "Service") provided by the Site. By agreeing to these Terms, users may use the Service provided by the Site.
+These Terms govern the relationship between the operator of working.cv (the "Service") and each user. Selecting the agreement checkbox and continuing with social login constitutes acceptance of these Terms.
 
 ## 1. Definitions
 
@@ -11,15 +11,15 @@ These Terms of Service (hereinafter "Terms") govern the rights, obligations, and
 
 ## 2. Use of Service
 
-Users may use the Service provided by the Site in accordance with these Terms and applicable laws. The Site provides sign-up and login functionality through social login (Google, Discord, LinkedIn, and X), and users can create, edit, and publish their resumes.
+Only users aged 14 or older may register. The Service supports Google, Discord, LinkedIn, and X social login and allows users to create, edit, and optionally publish a CV. Core features are currently free. Any future paid feature will disclose its price and payment conditions before purchase.
 
 ## 3. Account and Authentication
 
-The Site uses third-party OAuth authentication services to process registration and login. Users are responsible for managing their accounts and are liable for all activities that occur through their accounts.
+The Service uses third-party OAuth authentication. Users must protect their login accounts and notify support@working.cv if they become aware of unauthorized use.
 
 ## 4. Modification and Suspension of Service
 
-The Site may modify all or part of the Service as necessary for operational or technical reasons. The Service may also be temporarily suspended or restricted in the following circumstances:
+The Service may change features for operational or technical reasons and will provide advance notice where a change materially affects users and notice is reasonably possible. Service may be temporarily suspended or restricted in the following circumstances:
 
 - When system maintenance, updates, or urgent measures are required
 - Equipment failure or sudden surge in service usage
@@ -29,38 +29,44 @@ The Site may modify all or part of the Service as necessary for operational or t
 
 Users must comply with applicable laws when using the Service and must not engage in the following activities:
 
-- Misusing others' personal information or registering false information
-- Infringing on the rights of others or engaging in illegal activities
-- Interfering with the normal operation of the Service
+- Using or publishing another person's personal information without authorization
+- Infringing intellectual property, privacy, or other rights
+- Disrupting the Service through malicious code, automated attacks, or similar conduct
+- Publishing unlawful or deceptive content
 
 ## 6. User Content
 
-Copyright of resumes and related information (hereinafter "User Content") registered on the Site belongs to the user. The Site may store and display User Content solely for the purpose of providing the Service.
+Users retain their rights in CVs and related information ("User Content"). A user grants the Service a non-exclusive permission to store, process, and display User Content only as needed to provide the Service and within the publication choices made by the user. This permission ends when the content or account is deleted, subject to a reasonable backup deletion period.
 
 ## 7. Disclaimer
 
-The Site shall not be liable for the following matters in connection with the provision of the Service:
+To the extent permitted by law, the Service is not responsible for loss caused by events outside its reasonable control where it has no intent or gross negligence. Nothing in these Terms limits liability that cannot legally be limited. Users remain responsible for:
 
 - The accuracy, completeness, or currency of information registered by users
-- Damages incurred by users due to the use or inability to use the Service
-- Issues arising from external links, third-party sites, or external services
+- The information they choose to publish and the consequences of publication
+- Content and availability of external links and third-party services
 
-## 8. Privacy
+## 8. Restrictions and account deletion
+
+A user may request account deletion at any time through support@working.cv. The Service may restrict an account that materially violates these Terms or applicable law. Except for urgent security matters, the Service will provide the reason and a way to raise an objection.
+
+## 9. Privacy
 
 Matters concerning the handling of personal information on the Site are governed by the separately published [Privacy Policy](/legals/privacy).
 
-## 9. Amendments to Terms
+## 10. Amendments
 
-The Site may amend these Terms within the scope of compliance with applicable laws, and the amended Terms shall take effect from the time they are posted on the Site.
+Changes will normally be announced at least 7 days before taking effect. Material changes adverse to users will be announced 30 days in advance where reasonably possible. Separate consent will be obtained where required by law.
 
-## 10. Governing Law and Jurisdiction
+## 11. Governing law and disputes
 
-Matters related to these Terms shall be interpreted in accordance with the laws of the Republic of Korea.
+These Terms are governed by the laws of the Republic of Korea. The parties should first try to resolve disputes through support@working.cv.
 
-- The court of first instance for disputes between the Site and users shall be the Seoul Central District Court.
-- However, if a different court of jurisdiction is recognized for the user under applicable laws, such jurisdiction shall apply.
+- Any lawsuit will be brought before a court with jurisdiction under applicable procedural law.
 
-## 11. Effective Date
+## 12. Operator information
 
-- These Terms shall take effect on March 6, 2026.
+- Service: working.cv
+- Operator: Operator of working.cv
+- Contact: support@working.cv
 `;

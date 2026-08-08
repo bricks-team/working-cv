@@ -1,30 +1,54 @@
 import { Box } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
-import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
+import type {
+  CertificationData,
+  EducationData,
+  PositionData,
+  ProfileData,
+  ProjectData,
+} from "~/lib/types";
 import { formatCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import { ListSectionEditor } from "./list-section-editor";
+import { CertificationForm } from "./certification-form";
+import { EducationForm } from "./education-form";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 import { ProjectForm } from "./project-form";
 
 type ProfilePayload = ProfileData;
+type CertificationPayload = Omit<CertificationData, "id">;
+type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 type SaveResult = Promise<boolean | void>;
 
 interface DashboardEditActions {
+  readonly addCertification?: (data: CertificationPayload) => SaveResult;
+  readonly addEducation?: (data: EducationPayload) => SaveResult;
   readonly addPosition: (data: PositionPayload) => SaveResult;
   readonly addProject: (data: ProjectPayload) => SaveResult;
+  readonly deleteCertification?: (id: string) => void;
+  readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
+  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
+  readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
+  readonly updateCertification?: (args: {
+    readonly data: CertificationPayload;
+    readonly id: string;
+  }) => SaveResult;
+  readonly updateEducation?: (args: {
+    readonly data: EducationPayload;
+    readonly id: string;
+  }) => SaveResult;
   readonly updatePosition: (args: {
     readonly data: PositionPayload;
     readonly id: string;
@@ -40,6 +64,8 @@ interface DashboardEditPanelProps {
   readonly activeSection: DashboardSection;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
+  readonly certifications?: CertificationData[];
+  readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly positions: PositionData[];
@@ -56,6 +82,8 @@ export function DashboardEditPanel({
   actions,
   avatarFallback,
   avatarUrl,
+  certifications = [],
+  educations = [],
   onAvatarChange,
   onAvatarRemove,
   positions,
@@ -99,6 +127,80 @@ export function DashboardEditPanel({
                 onUsernameChange={onUsernameChange}
                 published={published}
                 username={username}
+              />
+            </PanelBody>
+          </section>
+        ))
+        .with("educations", () => (
+          <section aria-label={m.dashboard_education()}>
+            <PanelTitle>{m.dashboard_education()}</PanelTitle>
+            <PanelBody>
+              <ListSectionEditor
+                addLabel={m.dashboard_add_education()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_education()}
+                getDescription={(education) =>
+                  [education.degree, education.fieldOfStudy].filter(Boolean).join(" · ") || null
+                }
+                getMetadata={(education) =>
+                  formatCvDateRange(education, m.cv_present()) || education.location || null
+                }
+                getTitle={(education) => education.institution}
+                items={educations}
+                onReorder={actions.reorderEducations ?? (() => undefined)}
+                onRequestDelete={actions.deleteEducation ?? (() => undefined)}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <EducationForm
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "education-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updateEducation?.({ data, id: item.id })
+                        : await actions.addEducation?.(data);
+                      if (saved !== false) onDone();
+                    }}
+                  />
+                )}
+              />
+            </PanelBody>
+          </section>
+        ))
+        .with("certifications", () => (
+          <section aria-label={m.dashboard_certifications()}>
+            <PanelTitle>{m.dashboard_certifications()}</PanelTitle>
+            <PanelBody>
+              <ListSectionEditor
+                addLabel={m.dashboard_add_certification()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_certifications()}
+                getDescription={(certification) => certification.issuer}
+                getMetadata={(certification) =>
+                  formatCvDateRange(certification, m.cv_no_expiration())
+                }
+                getTitle={(certification) => certification.name}
+                items={certifications}
+                onReorder={actions.reorderCertifications ?? (() => undefined)}
+                onRequestDelete={actions.deleteCertification ?? (() => undefined)}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <CertificationForm
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "certification-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updateCertification?.({ data, id: item.id })
+                        : await actions.addCertification?.(data);
+                      if (saved !== false) onDone();
+                    }}
+                  />
+                )}
               />
             </PanelBody>
           </section>

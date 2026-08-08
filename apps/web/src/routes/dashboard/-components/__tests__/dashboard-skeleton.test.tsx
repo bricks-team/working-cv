@@ -18,7 +18,7 @@ describe("DashboardSkeleton", () => {
     const nav = screen.getByRole("navigation", { name: "CV sections" });
     const itemRows = [...nav.querySelectorAll(".h-control-height-medium.rounded-navigation-item")];
 
-    expect(itemRows.length).toBeGreaterThanOrEqual(3);
+    expect(itemRows.length).toBeGreaterThanOrEqual(5);
     expect(container.querySelector(".h-control-height-small.rounded-navigation-item")).toBeNull();
     expect(nav.querySelector('[data-skeleton-radius="full"].size-dimension-8')).toBeTruthy();
     expect(
@@ -119,7 +119,7 @@ describe("DashboardPanelSkeleton layout structure", () => {
     }
   });
 
-  it.each(["positions", "projects"] as const)(
+  it.each(["positions", "educations", "projects", "certifications"] as const)(
     "matches the %s drag handle footprint and icon bone",
     (activeSection) => {
       const { container } = render(

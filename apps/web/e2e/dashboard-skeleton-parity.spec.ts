@@ -79,7 +79,7 @@ function expectMatchingRects(actual: ElementRect[], expected: ElementRect[]) {
 
 async function expectSectionActionParity(
   page: import("@playwright/test").Page,
-  section: "positions" | "projects" | "settings",
+  section: "certifications" | "educations" | "positions" | "projects" | "settings",
   action: string,
   loadedSection?: string,
 ) {
@@ -121,7 +121,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   await page.evaluate(() => document.fonts.ready);
   const skeletonRows = (
     await readRects(skeletonNavigation.locator("[data-dashboard-skeleton-navigation-item]"))
-  ).slice(0, 3);
+  ).slice(0, 5);
   const skeletonActions = await readRects(
     page.locator("[data-dashboard-skeleton-panel] [data-dashboard-button-skeleton]"),
   );
@@ -133,7 +133,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   await unlockDashboard(page);
   const navigation = desktopSections(page);
   const loadedRows = await Promise.all(
-    ["Profile", "Experience", "Projects"].map((name) =>
+    ["Profile", "Experience", "Education", "Projects", "Certifications & training"].map((name) =>
       readRect(navigation.getByRole("button", { name, exact: true })),
     ),
   );
@@ -167,18 +167,20 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     navigation.getByRole("button", { name: "Expand navigation" }),
   );
   const collapsedRows = await Promise.all(
-    ["Profile", "Experience", "Projects"].map((name) =>
+    ["Profile", "Experience", "Education", "Projects", "Certifications & training"].map((name) =>
       readRect(navigation.getByRole("button", { name, exact: true })),
     ),
   );
 
-  const [profile, experience, projects] = collapsedRows;
-  if (!profile || !experience || !projects) {
-    throw new Error("Expected three collapsed navigation rows");
+  const [profile, experience, education, projects, certifications] = collapsedRows;
+  if (!profile || !experience || !education || !projects || !certifications) {
+    throw new Error("Expected five collapsed navigation rows");
   }
   expect(profile.y - (collapsedTrigger.y + collapsedTrigger.height)).toBeGreaterThanOrEqual(4);
   expect(Math.abs(experience.y - (profile.y + profile.height) - 4)).toBeLessThanOrEqual(0.1);
-  expect(Math.abs(projects.y - (experience.y + experience.height) - 4)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(education.y - (experience.y + experience.height) - 4)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(projects.y - (education.y + education.height) - 4)).toBeLessThanOrEqual(0.1);
+  expect(Math.abs(certifications.y - (projects.y + projects.height) - 4)).toBeLessThanOrEqual(0.1);
 });
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
@@ -258,7 +260,9 @@ test("matches action skeleton geometry across dashboard sections", async ({ page
   await page.setViewportSize({ width: 1280, height: 900 });
 
   await expectSectionActionParity(page, "positions", "Add experience");
+  await expectSectionActionParity(page, "educations", "Add education");
   await expectSectionActionParity(page, "projects", "Add project");
+  await expectSectionActionParity(page, "certifications", "Add certification");
   await expectSectionActionParity(page, "settings", "Save username", "settings");
 });
 
@@ -271,15 +275,16 @@ test("keeps profile links aligned with dashboard list rows", async ({ page }) =>
   await dialog.getByLabel("URL").fill("https://github.com/bricks-team");
   await dialog.getByRole("button", { name: "Save" }).click();
 
-  const linkRow = page.locator("[data-profile-link-row]", { hasText: "GitHub" });
+  const linkContent = page.locator("[data-profile-link-row]", { hasText: "GitHub" });
+  const linkRow = linkContent.locator("xpath=ancestor::*[@data-sortable-row]");
   await expect(linkRow).toBeVisible();
   const geometry = await linkRow.evaluate((row) => {
-    const icon = row.querySelector<HTMLElement>("[aria-hidden='true']");
-    if (!icon) throw new Error("Link row icon is missing");
+    const handle = row.querySelector<HTMLElement>("[data-dashboard-drag-handle]");
+    if (!handle) throw new Error("Link row drag handle is missing");
     return {
       borderRadius: getComputedStyle(row).borderRadius,
       height: row.getBoundingClientRect().height,
-      iconHeight: icon.getBoundingClientRect().height,
+      iconHeight: handle.getBoundingClientRect().height,
     };
   });
 

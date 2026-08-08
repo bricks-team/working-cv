@@ -3,6 +3,7 @@ import { accountRecoveryKey, encryptedCvDocument, publicCv, user } from "~/db/sc
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {
+  avatarUrl?: string | null;
   publicSnapshot?: PublicCvSource;
   userId: string;
 }
@@ -62,13 +63,19 @@ export async function loadPublicCvByUsername(
   username: string,
 ): Promise<CvSource | null> {
   const [result] = await ctx.db
-    .select({ payload: publicCv.payload, userId: user.id, version: publicCv.version })
+    .select({
+      avatarUrl: user.image,
+      payload: publicCv.payload,
+      userId: user.id,
+      version: publicCv.version,
+    })
     .from(user)
     .innerJoin(publicCv, eq(publicCv.userId, user.id))
     .where(eq(user.username, username))
     .limit(1);
   return result
     ? {
+        avatarUrl: result.avatarUrl,
         publicSnapshot: { payload: result.payload, version: result.version },
         userId: result.userId,
       }
