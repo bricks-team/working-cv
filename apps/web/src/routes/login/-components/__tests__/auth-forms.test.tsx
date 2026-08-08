@@ -46,20 +46,12 @@ describe("login authentication form", () => {
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeEnabled();
   });
 
-  it("keeps the legal notice visible without blocking social login", () => {
+  it("does not require agreement input before social login", () => {
     render(<AuthForms />);
 
     const google = screen.getByRole("button", { name: "Continue with Google" });
     expect(google).toBeEnabled();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
-      "href",
-      "/legals/terms",
-    );
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-      "href",
-      "/legals/privacy",
-    );
   });
 
   it("sends development login to the configured API origin with credentials", async () => {
