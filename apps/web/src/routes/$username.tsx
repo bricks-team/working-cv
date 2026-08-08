@@ -1,36 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Box } from "@working-cv/design-system";
-import { Suspense } from "react";
-import { useLazyLoadQuery } from "react-relay";
+import { fetchQuery } from "react-relay";
 import PublicCvRouteQueryRequest from "~/__generated__/PublicCvRouteQuery.graphql";
 import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated__/PublicCvRouteQuery.graphql";
 import { CvView } from "~/components/cv-view";
 import { NotFoundContent } from "~/components/not-found-content";
+import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
+import { getCurrentEnvironment } from "~/lib/relay/environment";
 
 export const Route = createFileRoute("/$username")({
   component: PublicCvRoute,
+  loader: async ({ params }) => {
+    const result = await fetchQuery<PublicCvRouteQueryType>(
+      getCurrentEnvironment(),
+      PublicCvRouteQueryRequest,
+      { username: params.username },
+    ).toPromise();
+    const snapshot = result?.cvByUsername?.publicSnapshot;
+    const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
+    return {
+      avatarUrl: result?.cvByUsername?.avatarUrl ?? undefined,
+      data,
+      displayName: data?.profile?.displayName ?? params.username,
+    };
+  },
+  head: ({ loaderData, params }) => {
+    const title = `${loaderData?.displayName ?? params.username} | working.cv`;
+    return createPageHead(title, {
+      description: m.metadata_description(),
+      pathname: `/${params.username}`,
+    });
+  },
+  pendingComponent: PublicCvPending,
 });
 
-function PublicCvRoute() {
-  return (
-    <Suspense fallback={<Box aria-busy="true" className="min-h-dvh" />}>
-      <PublicCvContent />
-    </Suspense>
-  );
+function PublicCvPending() {
+  return <Box aria-busy="true" className="min-h-dvh" />;
 }
 
-function PublicCvContent() {
+function PublicCvRoute() {
   const { username } = Route.useParams();
-  const result = useLazyLoadQuery<PublicCvRouteQueryType>(
-    PublicCvRouteQueryRequest,
-    { username },
-    { fetchPolicy: "store-or-network" },
-  );
-  const snapshot = result.cvByUsername?.publicSnapshot;
+  const { avatarUrl, data } = Route.useLoaderData();
 
-  if (!snapshot) {
+  if (!data) {
     return (
       <NotFoundContent
         description={m.not_found_description()}
@@ -40,10 +54,9 @@ function PublicCvContent() {
     );
   }
 
-  const data = parsePublicCvPayload(snapshot.payload);
   return (
     <CvView
-      avatarUrl={result.cvByUsername?.avatarUrl ?? undefined}
+      avatarUrl={avatarUrl}
       certifications={data.certifications}
       educations={data.educations}
       positions={data.positions}

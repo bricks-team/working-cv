@@ -69,15 +69,15 @@
 
 @layer components {
   .prose-article > h1 {
-    @apply font-bold text-2xl text-text-primary;
+    @apply text-balance font-semibold text-3xl text-text-primary leading-tight tracking-tight;
   }
 
   .prose-article > h2 {
-    @apply mt-12 mb-4 font-semibold text-lg text-text-secondary tracking-tight;
+    @apply mt-12 mb-4 scroll-mt-8 text-balance font-semibold text-xl text-text-primary leading-snug tracking-tight;
   }
 
   .prose-article > h3 {
-    @apply mt-8 mb-4 font-semibold text-text-secondary;
+    @apply mt-8 mb-3 scroll-mt-8 text-balance font-semibold text-base text-text-primary leading-snug;
   }
 
   .prose-article > p {
@@ -107,6 +107,28 @@
 
   .prose-article strong {
     @apply font-semibold text-text-primary;
+  }
+
+  .prose-article table {
+    @apply mt-5 block w-full overflow-x-auto rounded-container border border-border text-left text-sm text-text-secondary;
+    border-spacing: 0;
+  }
+
+  .prose-article thead {
+    @apply bg-surface-subtle text-text-primary;
+  }
+
+  .prose-article th,
+  .prose-article td {
+    @apply min-w-36 border-border border-b px-dimension-3 py-dimension-2 align-top leading-relaxed;
+  }
+
+  .prose-article th {
+    @apply font-medium;
+  }
+
+  .prose-article tr:last-child td {
+    @apply border-b-0;
   }
 }
 

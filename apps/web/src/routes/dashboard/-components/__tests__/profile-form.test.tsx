@@ -180,7 +180,7 @@ it("saves selected candidate and custom skills without changing profile serializ
       headline: null,
       links: [],
       location: null,
-      skills: ["JavaScript", "Mentoring"],
+      skills: ["preset:javascript", "Mentoring"],
       website: null,
     }),
   );

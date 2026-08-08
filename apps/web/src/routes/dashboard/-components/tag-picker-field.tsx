@@ -5,10 +5,15 @@ import { m } from "~/paraglide/messages";
 
 export interface TagPickerFieldProps {
   ariaLabel: string;
-  candidates: string[];
+  candidates: readonly (string | TagPickerCandidate)[];
   onValueChange: (value: string[]) => void;
   placeholder: string;
   value: string[];
+}
+
+export interface TagPickerCandidate {
+  readonly label: string;
+  readonly value: string;
 }
 
 export function TagPickerField({
@@ -20,11 +25,19 @@ export function TagPickerField({
 }: TagPickerFieldProps) {
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
-  const normalizedCandidates = useMemo(() => normalizeValues(candidates), [candidates]);
-  const candidateSet = useMemo(() => new Set(normalizedCandidates), [normalizedCandidates]);
+  const normalizedCandidates = useMemo(() => normalizeCandidates(candidates), [candidates]);
+  const candidateLabels = useMemo(
+    () => new Map(normalizedCandidates.map((candidate) => [candidate.value, candidate.label])),
+    [normalizedCandidates],
+  );
+  const candidateValues = useMemo(
+    () => normalizedCandidates.map((candidate) => candidate.value),
+    [normalizedCandidates],
+  );
+  const candidateSet = useMemo(() => new Set(candidateValues), [candidateValues]);
   const availableCandidates = useMemo(
-    () => normalizedCandidates.filter((candidate) => !value.includes(candidate)),
-    [normalizedCandidates, value],
+    () => candidateValues.filter((candidate) => !value.includes(candidate)),
+    [candidateValues, value],
   );
   const normalizedDraft = draft.trim();
   const canCreate =
@@ -61,7 +74,9 @@ export function TagPickerField({
     <Combobox.Root
       autoHighlight
       filter={(item: string, query: string) =>
-        item.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
+        (candidateLabels.get(item) ?? item)
+          .toLocaleLowerCase()
+          .includes(query.trim().toLocaleLowerCase())
       }
       inputValue={draft}
       items={items}
@@ -91,16 +106,16 @@ export function TagPickerField({
               <>
                 {selectedValues.map((tag) => (
                   <Combobox.Chip
-                    aria-label={tag}
+                    aria-label={candidateLabels.get(tag) ?? tag}
                     className={cn(
                       badgeClassNames({ size: "large" }),
                       "group gap-dimension-1 pr-dimension-1 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none",
                     )}
                     key={tag}
                   >
-                    <span className="min-w-0 truncate">{tag}</span>
+                    <span className="min-w-0 truncate">{candidateLabels.get(tag) ?? tag}</span>
                     <Combobox.ChipRemove
-                      aria-label={`Remove ${tag}`}
+                      aria-label={`Remove ${candidateLabels.get(tag) ?? tag}`}
                       className="relative -mr-dimension-1 inline-flex size-dimension-5 shrink-0 cursor-pointer items-center justify-center rounded-control-small text-foreground-muted outline-none transition-[color,background-color] duration-fast ease-easing-standard before:absolute before:-inset-dimension-1 before:content-[''] hover:bg-background-transparent-hover hover:text-foreground-neutral focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
                     >
                       <CloseIcon size={12} />
@@ -152,7 +167,9 @@ export function TagPickerField({
                       </Combobox.ItemIndicator>
                     )}
                     <span className="min-w-0 truncate">
-                      {isCustom ? m.tag_picker_create({ value: item }) : item}
+                      {isCustom
+                        ? m.tag_picker_create({ value: item })
+                        : (candidateLabels.get(item) ?? item)}
                     </span>
                   </Combobox.Item>
                 );
@@ -167,4 +184,16 @@ export function TagPickerField({
 
 function normalizeValues(values: string[]) {
   return [...new Set(values.map((item) => item.trim()).filter(Boolean))];
+}
+
+function normalizeCandidates(candidates: readonly (string | TagPickerCandidate)[]) {
+  const uniqueCandidates = new Map<string, TagPickerCandidate>();
+  for (const candidate of candidates) {
+    const value = (typeof candidate === "string" ? candidate : candidate.value).trim();
+    const label = (typeof candidate === "string" ? candidate : candidate.label).trim();
+    if (value && label && !uniqueCandidates.has(value)) {
+      uniqueCandidates.set(value, { label, value });
+    }
+  }
+  return [...uniqueCandidates.values()];
 }

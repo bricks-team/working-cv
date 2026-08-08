@@ -1,4 +1,4 @@
-export const content = `# Privacy Policy
+# Privacy Policy
 
 **Effective date: August 8, 2026**
 
@@ -8,12 +8,12 @@ Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (th
 
 The following information is necessary to enter into and perform the service contract. It is processed under Article 15(1)(4) of the Personal Information Protection Act rather than on the basis of separate consent.
 
-| Information | Purpose | Retention |
-| --- | --- | --- |
-| Name, email address, social login provider, and provider account identifier | Registration, authentication, account security, and user identification | Until account deletion is completed |
-| Session tokens and essential cookies | Maintain authentication and security | Until session expiry or sign-out |
-| Username, profile and CV content, and an optional profile image | Create, store, edit, and publish a CV | Until account deletion or deletion of the information |
-| Encrypted CV document and encrypted recovery-key wrapper | Store private CV content and support account recovery | Until account deletion is completed |
+| Information                                                                 | Purpose                                                                 | Retention                                             |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| Name, email address, social login provider, and provider account identifier | Registration, authentication, account security, and user identification | Until account deletion is completed                   |
+| Session tokens and essential cookies                                        | Maintain authentication and security                                    | Until session expiry or sign-out                      |
+| Username, profile and CV content, and an optional profile image             | Create, store, edit, and publish a CV                                   | Until account deletion or deletion of the information |
+| Encrypted CV document and encrypted recovery-key wrapper                    | Store private CV content and support account recovery                   | Until account deletion is completed                   |
 
 An image is processed only when it is provided by a login provider or uploaded by the user. Infrastructure providers may generate minimal access logs for security and incident response and retain them for a limited period under their default settings.
 
@@ -31,10 +31,10 @@ When a user enables publication, a readable public snapshot and the profile imag
 
 ## 4. Processors and international processing
 
-| Provider | Processing | Location and transfer | Retention |
-| --- | --- | --- | --- |
-| Cloudflare, Inc. | Web hosting, database, image storage, and network security involving account information, encrypted CVs, public snapshots, images, and access logs | Transmitted over the network when the Service is used and may be processed in infrastructure outside Korea | For the service relationship or the provider's limited log-retention period |
-| Google LLC, Discord Inc., LinkedIn Corporation, or X Corp., as selected by the user | Social authentication involving login request information and authentication results | Transmitted over the network to the selected provider's systems outside Korea when the login button is used | Under the selected provider's policy and the user's account settings |
+| Provider                                                                            | Processing                                                                                                                                         | Location and transfer                                                                                       | Retention                                                                   |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cloudflare, Inc.                                                                    | Web hosting, database, image storage, and network security involving account information, encrypted CVs, public snapshots, images, and access logs | Transmitted over the network when the Service is used and may be processed in infrastructure outside Korea  | For the service relationship or the provider's limited log-retention period |
+| Google LLC, Discord Inc., LinkedIn Corporation, or X Corp., as selected by the user | Social authentication involving login request information and authentication results                                                               | Transmitted over the network to the selected provider's systems outside Korea when the login button is used | Under the selected provider's policy and the user's account settings        |
 
 The Service exchanges only the information needed for these purposes. A user may decline international processing by not registering. The Service does not currently offer registration without social login.
 
@@ -65,9 +65,8 @@ The Service applies measures including transport encryption, access controls, br
 - Controller: Nylon Bricks (나일론브릭스)
 - Business registration number: 866-25-01886
 - Privacy function: Nylon Bricks privacy contact
-- Email: support@nylonbricks.com
+- Email: support@working.cv
 
 ## 11. Changes
 
 Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible.
-`;

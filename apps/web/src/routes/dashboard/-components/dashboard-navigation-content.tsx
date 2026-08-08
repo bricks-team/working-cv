@@ -1,10 +1,10 @@
 import {
   BriefcaseFilledIcon,
-  CheckIcon,
+  CertificateIcon,
   ChevronDownIcon,
   ExternalLinkFilledIcon,
   FolderFilledIcon,
-  FolderIcon,
+  SchoolIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
@@ -38,8 +38,8 @@ interface DashboardUserMenuProps {
 }
 
 const sectionIcons: Record<CvSection, ReactNode> = {
-  certifications: <CheckIcon />,
-  educations: <FolderIcon />,
+  certifications: <CertificateIcon />,
+  educations: <SchoolIcon />,
   positions: <BriefcaseFilledIcon />,
   profile: <UserFilledIcon />,
   projects: <FolderFilledIcon />,

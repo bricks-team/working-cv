@@ -18,7 +18,7 @@ beforeEach(() => {
   ).jsdom.reconfigure({ url: "https://www.working.cv/login" });
 });
 
-describe("AuthForms", () => {
+describe("login authentication form", () => {
   it("sends an absolute dashboard callback URL for Google login", async () => {
     const user = userEvent.setup();
 

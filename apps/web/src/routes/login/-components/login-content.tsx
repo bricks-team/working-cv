@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { m } from "~/paraglide/messages";
 import { FocusedPageShell } from "~/components/focused-page-shell";
 import { fadeIn } from "~/lib/animations";
-import { AuthForms } from "~/components/auth-forms";
+import { AuthForms } from "./auth-forms";
 
 export function LoginContent() {
   const reducedMotion = useReducedMotion() ?? false;
@@ -15,7 +15,7 @@ export function LoginContent() {
       </motion.div>
 
       <motion.h1
-        className="mt-8 text-balance text-center text-heading font-semibold text-text-primary"
+        className="mt-7 text-balance text-center text-heading font-semibold text-text-primary"
         id="login-title"
         {...fadeIn(0.1, reducedMotion)}
       >
@@ -29,12 +29,12 @@ export function LoginContent() {
         {m.login_subtitle()}
       </motion.p>
 
-      <motion.div className="mt-8" {...fadeIn(0.3, reducedMotion)}>
+      <motion.div className="mt-7" {...fadeIn(0.3, reducedMotion)}>
         <AuthForms />
       </motion.div>
 
       <motion.p
-        className="mt-8 text-center text-text-secondary text-xs"
+        className="mt-7 text-center text-text-secondary text-xs"
         {...fadeIn(0.4, reducedMotion)}
       >
         {m.login_create_account()}

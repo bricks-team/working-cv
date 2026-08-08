@@ -1,4 +1,4 @@
-export const content = `# Terms of Service
+# Terms of Service
 
 **Effective date: August 8, 2026**
 
@@ -15,7 +15,7 @@ Only users aged 14 or older may register. The Service supports Google, Discord, 
 
 ## 3. Account and Authentication
 
-The Service uses third-party OAuth authentication. Users must protect their login accounts and notify support@nylonbricks.com if they become aware of unauthorized use.
+The Service uses third-party OAuth authentication. Users must protect their login accounts and notify support@working.cv if they become aware of unauthorized use.
 
 ## 4. Modification and Suspension of Service
 
@@ -48,7 +48,7 @@ To the extent permitted by law, the Service is not responsible for loss caused b
 
 ## 8. Restrictions and account deletion
 
-A user may request account deletion at any time through support@nylonbricks.com. The Service may restrict an account that materially violates these Terms or applicable law. Except for urgent security matters, the Service will provide the reason and a way to raise an objection.
+A user may request account deletion at any time through support@working.cv. The Service may restrict an account that materially violates these Terms or applicable law. Except for urgent security matters, the Service will provide the reason and a way to raise an objection.
 
 ## 9. Privacy
 
@@ -60,7 +60,7 @@ Changes will normally be announced at least 7 days before taking effect. Materia
 
 ## 11. Governing law and disputes
 
-These Terms are governed by the laws of the Republic of Korea. The parties should first try to resolve disputes through support@nylonbricks.com.
+These Terms are governed by the laws of the Republic of Korea. The parties should first try to resolve disputes through support@working.cv.
 
 - Any lawsuit will be brought before a court with jurisdiction under applicable procedural law.
 
@@ -69,5 +69,4 @@ These Terms are governed by the laws of the Republic of Korea. The parties shoul
 - Service: working.cv
 - Business: Nylon Bricks (나일론브릭스)
 - Business registration number: 866-25-01886
-- Contact: support@nylonbricks.com
-`;
+- Contact: support@working.cv
