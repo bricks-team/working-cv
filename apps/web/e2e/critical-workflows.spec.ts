@@ -375,11 +375,13 @@ test("initializes an encrypted document and manages a project", async ({ page })
       }),
     ),
   );
-  const mobileLayoutWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  const mobilePublicCvWidth = await publicCv.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
   expect(mobilePublicLayout.map(({ x }) => x)).toEqual([24, 24]);
   expect(mobilePublicLayout.map(({ width }) => width)).toEqual([
-    mobileLayoutWidth - 48,
-    mobileLayoutWidth - 48,
+    mobilePublicCvWidth - 48,
+    mobilePublicCvWidth - 48,
   ]);
   expect(mobilePublicLayout[1]?.firstColumnX).toBe(24);
   expect(mobilePublicLayout[1]?.secondColumnX).toBe(24);
