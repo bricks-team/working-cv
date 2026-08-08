@@ -14,10 +14,11 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { omit } from "es-toolkit";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
+import { AvatarCropDialog } from "./avatar-crop-dialog";
 import { SortableList } from "./sortable-list";
 import { TagPickerField } from "./tag-picker-field";
 import { getSkillCandidates } from "~/i18n/constants";
@@ -49,7 +50,7 @@ type ProfileFormValues = {
   website: string;
 };
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_AVATAR_SOURCE_BYTES = 20 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const rejectAvatarChange = async () => false;
 
@@ -78,7 +79,12 @@ export function ProfileForm({
   const [values, setValues] = useState(defaultValues);
   const [saving, setSaving] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarCropOpen, setAvatarCropOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarSelection, setAvatarSelection] = useState<{
+    file: File;
+    imageUrl: string;
+  } | null>(null);
   const form = useForm({
     defaultValues,
     onSubmit: async ({ value }) => {
@@ -153,6 +159,31 @@ export function ProfileForm({
     [setValue, values.links],
   );
 
+  useEffect(
+    () => () => {
+      if (avatarSelection) URL.revokeObjectURL(avatarSelection.imageUrl);
+    },
+    [avatarSelection],
+  );
+
+  const closeAvatarCrop = useCallback(() => setAvatarCropOpen(false), []);
+  const finishAvatarCropClose = useCallback(() => setAvatarSelection(null), []);
+
+  const saveAvatar = useCallback(
+    async (file: File) => {
+      setAvatarError(null);
+      setAvatarBusy(true);
+      try {
+        const succeeded = await onAvatarChange(file);
+        if (!succeeded) setAvatarError(m.profile_form_avatar_upload_error());
+        return succeeded;
+      } finally {
+        setAvatarBusy(false);
+      }
+    },
+    [onAvatarChange],
+  );
+
   return (
     <Box
       aria-busy={saving || undefined}
@@ -195,16 +226,13 @@ export function ProfileForm({
                 setAvatarError(m.profile_form_avatar_type_error());
                 return;
               }
-              if (file.size > MAX_AVATAR_BYTES) {
+              if (file.size > MAX_AVATAR_SOURCE_BYTES) {
                 setAvatarError(m.profile_form_avatar_size_error());
                 return;
               }
               setAvatarError(null);
-              setAvatarBusy(true);
-              void onAvatarChange(file).then((succeeded) => {
-                if (!succeeded) setAvatarError(m.profile_form_avatar_upload_error());
-                setAvatarBusy(false);
-              });
+              setAvatarSelection({ file, imageUrl: URL.createObjectURL(file) });
+              setAvatarCropOpen(true);
             }}
             ref={avatarInputRef}
             tabIndex={-1}
@@ -423,6 +451,14 @@ export function ProfileForm({
           }
         }}
         open={linkDialogOpen}
+      />
+      <AvatarCropDialog
+        file={avatarSelection?.file ?? null}
+        imageUrl={avatarSelection?.imageUrl ?? null}
+        onCancel={closeAvatarCrop}
+        onCloseComplete={finishAvatarCropClose}
+        onSave={saveAvatar}
+        open={avatarCropOpen}
       />
     </Box>
   );

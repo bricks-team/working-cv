@@ -5581,9 +5581,11 @@ __metadata:
     graphql: "npm:^17.0.2"
     jsdom: "npm:^30.0.1"
     motion: "npm:^12.43.0"
+    pica: "npm:^10.0.2"
     postcss: "npm:^8.5.25"
     react: "npm:^19.2.8"
     react-dom: "npm:^19.2.8"
+    react-easy-crop: "npm:^6.2.3"
     react-markdown: "npm:^10.1.0"
     react-relay: "npm:^21.0.1"
     relay-compiler: "npm:^21.0.1"
@@ -7925,6 +7927,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"glur@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "glur@npm:2.0.0"
+  checksum: 10c0/92985d6e2a5d9037661fb06cbecac13b6fc490804d41b02a3c59bf670991d3aa30835fea71aa1c93ab3979d18dd6d59e6f2bdb4ac0f4c2ec1fe8003aadd80a60
+  languageName: node
+  linkType: hard
+
 "gopd@npm:1.2.0, gopd@npm:^1.2.0":
   version: 1.2.0
   resolution: "gopd@npm:1.2.0"
@@ -10005,6 +10014,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"multimath@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "multimath@npm:3.0.0"
+  dependencies:
+    glur: "npm:^2.0.0"
+  checksum: 10c0/60e5e7b37571cfccd84dce11c1a3eaa0d1c7e3967e727ef4afa0f7cbd07139c575925711b4ab0020bf675044062849560c27bd15ac3ce0f8562b36cc03352761
+  languageName: node
+  linkType: hard
+
 "mute-stream@npm:^2.0.0":
   version: 2.0.0
   resolution: "mute-stream@npm:2.0.0"
@@ -10111,6 +10129,13 @@ __metadata:
   bin:
     nopt: bin/nopt.js
   checksum: 10c0/1822eb6f9b020ef6f7a7516d7b64a8036e09666ea55ac40416c36e4b2b343122c3cff0e2f085675f53de1d2db99a2a89a60ccea1d120bcd6a5347bf6ceb4a7fd
+  languageName: node
+  linkType: hard
+
+"normalize-wheel@npm:^1.0.1":
+  version: 1.0.1
+  resolution: "normalize-wheel@npm:1.0.1"
+  checksum: 10c0/5daf4c97e39f36658a5263a6499bbc148676ae2bd85f12c8d03c46ffe7bc3c68d44564c00413d88d0457ac0d94450559bb1c24c2ce7ae0c107031f82d093ac06
   languageName: node
   linkType: hard
 
@@ -11078,6 +11103,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pica@npm:^10.0.2":
+  version: 10.0.2
+  resolution: "pica@npm:10.0.2"
+  dependencies:
+    glur: "npm:^2.0.0"
+    multimath: "npm:^3.0.0"
+  checksum: 10c0/06e63de147a89fdd597c27d0b563eb6d4240830e5eef50812b4a67899df5ba2cad06c4b657f7b9958175f74c55c4f42063121da9f002c47079ac12e13365e584
+  languageName: node
+  linkType: hard
+
 "picocolors@npm:1.1.1, picocolors@npm:^1.1.1":
   version: 1.1.1
   resolution: "picocolors@npm:1.1.1"
@@ -11339,6 +11374,18 @@ __metadata:
   peerDependencies:
     react: ^19.2.8
   checksum: 10c0/41ba2247b76f687fcfe5bbc99f514d6b851d8c8041c2f5ded36ed05bd7fdc5208cacbac9de51e3e6633e77f96f44cec9f0d4a5a55184dba4e00738f224439134
+  languageName: node
+  linkType: hard
+
+"react-easy-crop@npm:^6.2.3":
+  version: 6.2.3
+  resolution: "react-easy-crop@npm:6.2.3"
+  dependencies:
+    normalize-wheel: "npm:^1.0.1"
+  peerDependencies:
+    react: ">=16.4.0"
+    react-dom: ">=16.4.0"
+  checksum: 10c0/ca55a03eb9396c9cf9354aceaa0da585171a94cd86eabdd1aec482c96128cffade1438cbc2d8e221dc50f50c70d84538441f928bf4c3d7bc951d4c2b60a0be7e
   languageName: node
   linkType: hard
 

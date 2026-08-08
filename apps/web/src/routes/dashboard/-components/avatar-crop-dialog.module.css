@@ -1,0 +1,26 @@
+.cropper :global(.reactEasyCrop_CropArea) {
+  border-color: color-mix(in oklch, var(--foreground-static-white) 82%, transparent);
+  box-shadow:
+    0 0 0 9999em var(--background-overlay),
+    0 0 0 1px var(--stroke-neutral);
+}
+
+.zoom {
+  width: 100%;
+  height: var(--dimension-6);
+  margin: 0;
+  accent-color: var(--background-brand);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.zoom:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-width);
+  border-radius: var(--radius-pill);
+}
+
+.zoom:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

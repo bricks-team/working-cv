@@ -522,21 +522,58 @@ test("initializes an encrypted document and manages a project", async ({ page })
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
+  const avatarDescription = page.getByText("PNG, JPG, or WebP", { exact: true });
+  const avatarDescriptionBox = await avatarDescription.boundingBox();
+  expect(avatarDescriptionBox).not.toBeNull();
+  expect(avatarDescriptionBox?.height).toBeLessThanOrEqual(18);
+
+  const avatarPng = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 800;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is unavailable");
+    context.fillStyle = "#8a63d2";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  if (!avatarPng) throw new Error("Avatar fixture could not be encoded");
+
   await page.locator("[data-avatar-file-input]").setInputFiles({
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-      "base64",
-    ),
+    buffer: Buffer.from(avatarPng, "base64"),
     mimeType: "image/png",
     name: "avatar.png",
   });
 
+  const cropDialog = page.getByRole("dialog", { name: "Adjust profile image" });
+  await expect(cropDialog).toBeVisible();
+  const cropDialogBox = await cropDialog.boundingBox();
+  expect(cropDialogBox).not.toBeNull();
+  expect(cropDialogBox?.height).toBeLessThanOrEqual(844 - 32);
+  expect(cropDialogBox?.width).toBeLessThanOrEqual(390 - 32);
+  await expect(cropDialog.getByRole("slider", { name: "Zoom" })).toHaveValue("1");
+  await cropDialog.getByRole("button", { name: "Apply image" }).click();
+
   const profileImage = page.getByRole("img", { name: "Profile image" });
   await expect(profileImage).toHaveAttribute("src", /\/api\/avatars\/e2e-user\?v=/);
   await expect(page.getByRole("status")).toHaveText("Profile image updated.");
+  const uploadedImageUrl = await profileImage.getAttribute("src");
+  if (!uploadedImageUrl) throw new Error("Uploaded avatar URL is missing");
+  const uploadedImageResponse = await page.request.get(uploadedImageUrl);
+  const uploadedImage = await profileImage.evaluate((element) => {
+    const image = element as HTMLImageElement;
+    return {
+      contentType: null as string | null,
+      height: image.naturalHeight,
+      width: image.naturalWidth,
+    };
+  });
+  uploadedImage.contentType = uploadedImageResponse.headers()["content-type"] ?? null;
+  expect(uploadedImage).toEqual({ contentType: "image/webp", height: 512, width: 512 });
 
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(profileImage).toHaveCount(0);
