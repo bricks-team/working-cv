@@ -1,6 +1,7 @@
 import { CloseIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { useForm } from "@tanstack/react-form";
 import {
+  Avatar,
   Box,
   Button,
   Field,
@@ -28,7 +29,11 @@ interface LinkWithId extends CvLink {
 type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
 
 interface ProfileFormProps {
+  avatarFallback?: string;
+  avatarUrl?: string;
   initial: ProfileData | null;
+  onAvatarChange?: (file: File) => Promise<boolean>;
+  onAvatarRemove?: () => Promise<boolean>;
   onSave: (data: ProfileData) => Promise<boolean | void>;
 }
 
@@ -42,8 +47,20 @@ type ProfileFormValues = {
   website: string;
 };
 
-export function ProfileForm({ initial, onSave }: ProfileFormProps) {
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const rejectAvatarChange = async () => false;
+
+export function ProfileForm({
+  avatarFallback = "",
+  avatarUrl,
+  initial,
+  onAvatarChange = rejectAvatarChange,
+  onAvatarRemove = rejectAvatarChange,
+  onSave,
+}: ProfileFormProps) {
   const nextLinkId = useRef(0);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const linkTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
@@ -58,6 +75,8 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   };
   const [values, setValues] = useState(defaultValues);
   const [saving, setSaving] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
   const form = useForm({
     defaultValues,
     onSubmit: async ({ value }) => {
@@ -136,6 +155,86 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
       }}
     >
       <VStack className="p-dimension-5" gap="x5">
+        <HStack align="center" gap="x3">
+          <Avatar className="ring-1 ring-stroke-neutral-muted" size="40">
+            {avatarUrl ? <Avatar.Image alt={m.profile_form_avatar()} src={avatarUrl} /> : null}
+            <Avatar.Fallback>{avatarFallback.charAt(0).toUpperCase()}</Avatar.Fallback>
+          </Avatar>
+          <VStack className="min-w-0 flex-1" gap="x1">
+            <span className="font-medium text-body-small text-text-primary leading-5">
+              {m.profile_form_avatar()}
+            </span>
+            <span className="text-caption text-text-tertiary leading-4">
+              {m.profile_form_avatar_description()}
+            </span>
+            {avatarError ? (
+              <span className="text-caption text-text-critical leading-4" role="alert">
+                {avatarError}
+              </span>
+            ) : null}
+          </VStack>
+          <input
+            accept="image/png,image/jpeg,image/webp"
+            aria-hidden="true"
+            className="sr-only"
+            data-avatar-file-input=""
+            disabled={avatarBusy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              if (!AVATAR_TYPES.has(file.type)) {
+                setAvatarError(m.profile_form_avatar_type_error());
+                return;
+              }
+              if (file.size > MAX_AVATAR_BYTES) {
+                setAvatarError(m.profile_form_avatar_size_error());
+                return;
+              }
+              setAvatarError(null);
+              setAvatarBusy(true);
+              void onAvatarChange(file).then((succeeded) => {
+                if (!succeeded) setAvatarError(m.profile_form_avatar_upload_error());
+                setAvatarBusy(false);
+              });
+            }}
+            ref={avatarInputRef}
+            tabIndex={-1}
+            type="file"
+          />
+          <HStack gap="x1">
+            {avatarUrl ? (
+              <Button
+                disabled={avatarBusy}
+                onClick={() => {
+                  setAvatarError(null);
+                  setAvatarBusy(true);
+                  void onAvatarRemove().then((succeeded) => {
+                    if (!succeeded) setAvatarError(m.profile_form_avatar_remove_error());
+                    setAvatarBusy(false);
+                  });
+                }}
+                size="small"
+                type="button"
+                variant="ghost"
+              >
+                {m.profile_form_avatar_remove()}
+              </Button>
+            ) : null}
+            <Button
+              disabled={avatarBusy}
+              loading={avatarBusy}
+              onClick={() => avatarInputRef.current?.click()}
+              size="small"
+              type="button"
+              variant="outline"
+            >
+              {avatarUrl ? m.profile_form_avatar_change() : m.profile_form_avatar_choose()}
+            </Button>
+          </HStack>
+        </HStack>
+
+        <Box className="border-border border-t" />
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="displayName">

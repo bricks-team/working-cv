@@ -20,5 +20,11 @@
       "migrations_dir": "drizzle",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "AVATARS",
+      "bucket_name": "working-cv-avatars",
+    },
+  ],
   "keep_vars": true,
 }

@@ -425,7 +425,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByRole("button", { name: "Update project" }).click();
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
 
-  const publicHref = await page.getByRole("link", { name: "View profile" }).getAttribute("href");
+  const publicHref = await page.getByRole("link", { name: "View public CV" }).getAttribute("href");
   if (!publicHref) throw new Error("Published profile link is missing");
   await page.goto(publicHref);
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
@@ -518,6 +518,30 @@ test("initializes an encrypted document and manages a project", async ({ page })
   });
   expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
   expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
+});
+
+test("uploads and removes a profile image through R2", async ({ page }) => {
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  await page.locator("[data-avatar-file-input]").setInputFiles({
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    ),
+    mimeType: "image/png",
+    name: "avatar.png",
+  });
+
+  const profileImage = page.getByRole("img", { name: "Profile image" });
+  await expect(profileImage).toHaveAttribute("src", /\/api\/avatars\/e2e-user\?v=/);
+  await expect(page.getByRole("status")).toHaveText("Profile image updated.");
+
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(profileImage).toHaveCount(0);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Profile image removed." }),
+  ).toBeVisible();
 });
 
 test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {

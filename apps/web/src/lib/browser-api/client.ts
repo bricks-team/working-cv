@@ -55,3 +55,17 @@ export async function getSession(): Promise<ServerSession | null> {
   const response = await requestBrowser("/api/auth/get-session");
   return (await response.json()) as ServerSession | null;
 }
+
+export async function uploadAvatar(file: File): Promise<string> {
+  const response = await requestBrowser("/api/avatar", {
+    body: file,
+    headers: { "content-type": file.type },
+    method: "PUT",
+  });
+  const result = (await response.json()) as { url: string };
+  return result.url;
+}
+
+export async function removeAvatar(): Promise<void> {
+  await requestBrowser("/api/avatar", { method: "DELETE" });
+}

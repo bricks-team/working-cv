@@ -20,6 +20,7 @@ import { useEncryptedCvMutations } from "~/hooks/use-encrypted-cv-mutations";
 import { type CvDocument } from "~/lib/crypto/cv-document";
 import { orderItems } from "~/lib/order-items";
 import { signOut } from "~/lib/auth-client";
+import { removeAvatar, uploadAvatar } from "~/lib/browser-api/client";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { useDocumentUnlock } from "../-hooks/use-document-unlock";
@@ -171,6 +172,7 @@ function UnlockedDashboardEditor({
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
+  const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -237,6 +239,31 @@ function UnlockedDashboardEditor({
     });
   }, []);
 
+  const handleAvatarChange = useCallback(
+    async (file: File) => {
+      try {
+        const nextAvatarUrl = await uploadAvatar(file);
+        setCurrentAvatarUrl(nextAvatarUrl);
+        create({ message: m.dashboard_snackbar_avatar_updated() });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [create],
+  );
+
+  const handleAvatarRemove = useCallback(async () => {
+    try {
+      await removeAvatar();
+      setCurrentAvatarUrl(undefined);
+      create({ message: m.dashboard_snackbar_avatar_removed() });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [create]);
+
   const handlePublicationChange = useCallback(
     async (nextPublished: boolean) => {
       const succeeded = nextPublished ? await actions.publish() : await actions.unpublish();
@@ -286,7 +313,7 @@ function UnlockedDashboardEditor({
       <DashboardShell
         actions={getDashboardShellActions()}
         activeSection={displayedSection}
-        avatarUrl={avatarUrl}
+        avatarUrl={currentAvatarUrl}
         editorPanel={
           <DashboardEditorPanel
             actions={{
@@ -301,8 +328,12 @@ function UnlockedDashboardEditor({
               updateProject: actions.updateProject,
             }}
             activeSection={displayedSection}
+            avatarFallback={currentHandle}
+            avatarUrl={currentAvatarUrl}
             fetchError={actions.fetchError}
             onPublicationChange={handlePublicationChange}
+            onAvatarChange={handleAvatarChange}
+            onAvatarRemove={handleAvatarRemove}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
