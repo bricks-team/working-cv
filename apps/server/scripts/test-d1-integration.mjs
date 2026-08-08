@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { executeD1, runWrangler } from "./lib/d1-test-harness.mjs";
+import { assertD1SchemaInventory, D1_SCHEMA_INVENTORY_QUERY } from "./lib/d1-schema-inventory.mjs";
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const persistTo = mkdtempSync(resolve(tmpdir(), "working-cv-d1-"));
@@ -11,34 +12,7 @@ const persistTo = mkdtempSync(resolve(tmpdir(), "working-cv-d1-"));
 try {
   runWrangler(serverRoot, persistTo, ["d1", "migrations", "apply", "working-cv-db"]);
 
-  const objects = executeD1(
-    serverRoot,
-    persistTo,
-    "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name;",
-  );
-  const names = new Set(objects.map(({ name }) => name));
-
-  for (const name of [
-    "account",
-    "account_recovery_key",
-    "encrypted_cv_document",
-    "public_cv",
-    "session",
-    "user",
-    "verification",
-    "account_user_id_idx",
-    "account_recovery_key_user_id_unique",
-    "encrypted_cv_document_user_id_unique",
-    "public_cv_user_id_unique",
-    "session_user_id_idx",
-    "verification_expires_at_idx",
-  ]) {
-    assert.equal(names.has(name), true, `Expected migrated D1 object: ${name}`);
-  }
-
-  for (const name of ["company", "profile", "position", "project"]) {
-    assert.equal(names.has(name), false, `Unexpected legacy D1 object: ${name}`);
-  }
+  assertD1SchemaInventory(executeD1(serverRoot, persistTo, D1_SCHEMA_INVENTORY_QUERY));
 
   executeD1(
     serverRoot,
