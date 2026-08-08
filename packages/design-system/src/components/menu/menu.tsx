@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { CheckIcon } from "@working-cv/icon";
 import { type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../cn";
+import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 import { Spinner } from "../spinner";
 
 type PositioningProps = Pick<
@@ -48,7 +49,8 @@ function Content({
       >
         <BaseMenu.Popup
           className={cn(
-            "z-dropdown w-60 max-h-[30rem] overflow-y-auto rounded-overlay border border-stroke-neutral bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-elevation-overlay outline-none transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "z-dropdown w-60 max-h-[30rem] overflow-y-auto rounded-overlay border border-stroke-neutral bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-elevation-overlay outline-none",
+            anchoredFloatingSurfaceMotionClassName,
             matchReferenceWidth && "min-w-[var(--anchor-width)]",
             className,
           )}

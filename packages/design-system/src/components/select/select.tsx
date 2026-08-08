@@ -2,6 +2,7 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { CheckIcon } from "@working-cv/icon";
 import { type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../cn";
+import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 import { useFieldContext } from "../../primitives/field-context";
 import {
   controlHeightClassNames,
@@ -64,7 +65,8 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseSelect.Popup>)
   return (
     <BaseSelect.Popup
       className={cn(
-        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-medium outline-none transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-medium outline-none",
+        anchoredFloatingSurfaceMotionClassName,
         className,
       )}
       {...props}

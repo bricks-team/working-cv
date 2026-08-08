@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { cn } from "../../cn";
+import { floatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 import { Box, HStack } from "../../layout";
 
 export type DialogSize = "large" | "medium" | "small";
@@ -50,7 +51,9 @@ function Content({
         />
         <BaseDialog.Popup
           className={cn(
-            "fixed top-1/2 left-1/2 z-modal flex max-h-[85dvh] w-[calc(100vw-var(--dimension-8))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-overlay border border-stroke-neutral bg-background-layer-elevated text-foreground-neutral shadow-elevation-modal outline-none transition-[scale,opacity] duration-normal ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "fixed top-1/2 left-1/2 z-modal flex max-h-[85dvh] w-[calc(100vw-var(--dimension-8))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-overlay border border-stroke-neutral bg-background-layer-elevated text-foreground-neutral shadow-elevation-modal outline-none",
+            floatingSurfaceMotionClassName,
+            "duration-normal",
             sizeClassNames[size],
             className,
           )}
