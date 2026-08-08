@@ -1,4 +1,4 @@
-import { cn, Combobox } from "@working-cv/design-system";
+import { badgeClassNames, cn, Combobox } from "@working-cv/design-system";
 import { CheckIcon, CloseIcon, PlusIcon, SelectorIcon } from "@working-cv/icon";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { m } from "~/paraglide/messages";
@@ -92,7 +92,10 @@ export function TagPickerField({
                 {selectedValues.map((tag) => (
                   <Combobox.Chip
                     aria-label={tag}
-                    className="group inline-flex h-dimension-7 max-w-full items-center gap-dimension-1 rounded-control-small bg-background-neutral-weak px-dimension-2 text-caption font-medium text-foreground-neutral transition-colors duration-fast ease-easing-standard motion-reduce:transition-none"
+                    className={cn(
+                      badgeClassNames({ size: "large" }),
+                      "group gap-dimension-1 pr-dimension-1 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none",
+                    )}
                     key={tag}
                   >
                     <span className="min-w-0 truncate">{tag}</span>

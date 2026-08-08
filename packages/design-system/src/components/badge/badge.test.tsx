@@ -29,13 +29,15 @@ describe("Badge", () => {
     expect(screen.getByLabelText("Status: new")).toHaveStyle({ opacity: "0.5" });
   });
 
-  it("uses medium geometry and a truncating label", () => {
+  it("uses shared compact geometry without imposing an arbitrary content width", () => {
     render(<Badge>TypeScript</Badge>);
 
     expect(screen.getByText("TypeScript").parentElement).toHaveClass(
-      "min-h-dimension-5",
-      "max-w-[6.75rem]",
+      "h-dimension-6",
+      "max-w-full",
+      "rounded-control-small",
     );
+    expect(screen.getByText("TypeScript").parentElement).not.toHaveClass("max-w-[6.75rem]");
     expect(screen.getByText("TypeScript")).toHaveClass("truncate");
   });
 
