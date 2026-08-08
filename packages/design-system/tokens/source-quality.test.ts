@@ -60,6 +60,7 @@ describe("component source quality", () => {
 
   it("references only declared design tokens", () => {
     const declared = new Set(tokenSource.match(/--[\w-]+(?=\s*:)/g) ?? []);
+    const componentLocal = new Set(componentSource.match(/--[\w-]+(?=\s*:)/g) ?? []);
     const referenced = new Set(componentSource.match(/(?<=var\()--[\w-]+(?=\))/g) ?? []);
     const externalRuntimeTokens = new Set([
       "--anchor-width",
@@ -68,10 +69,17 @@ describe("component source quality", () => {
       "--available-height",
       "--transform-origin",
       "--spinner-duration",
+      "--toast-index",
+      "--toast-offset-y",
+      "--toast-swipe-movement-x",
+      "--toast-swipe-movement-y",
     ]);
 
     expect(
-      [...referenced].filter((token) => !declared.has(token) && !externalRuntimeTokens.has(token)),
+      [...referenced].filter(
+        (token) =>
+          !declared.has(token) && !componentLocal.has(token) && !externalRuntimeTokens.has(token),
+      ),
     ).toEqual([]);
   });
 });

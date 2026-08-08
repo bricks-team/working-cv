@@ -62,9 +62,11 @@ vi.mock("../dashboard-edit-panel", () => ({
 
 vi.mock("../dashboard-shell", () => ({
   DashboardShell: ({
+    activeSection,
     editorPanel,
     onAction,
   }: {
+    activeSection: string;
     editorPanel: ReactNode;
     onAction: (section: "projects") => void;
   }) => (
@@ -72,7 +74,9 @@ vi.mock("../dashboard-shell", () => ({
       <button onClick={() => onAction("projects")} type="button">
         Switch section
       </button>
-      <div data-testid="dashboard-shell">{editorPanel}</div>
+      <div data-active-section={activeSection} data-testid="dashboard-shell">
+        {editorPanel}
+      </div>
     </>
   ),
 }));
@@ -205,6 +209,7 @@ describe("EncryptedDashboardEditor", () => {
   it("does not show an artificial skeleton while changing sections", async () => {
     const user = (await import("@testing-library/user-event")).default.setup();
     state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
+    state.navigate.mockReturnValue(new Promise(() => undefined));
 
     render(
       <EncryptedDashboardEditor
@@ -225,11 +230,16 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     await screen.findByTestId("dashboard-shell");
+    expect(screen.getByTestId("dashboard-shell")).toHaveAttribute("data-active-section", "profile");
     expect(screen.getByTestId("dashboard-shell").parentElement).toHaveAttribute(
       "data-dashboard-ready",
     );
     await user.click(screen.getByRole("button", { name: "Switch section" }));
 
+    expect(screen.getByTestId("dashboard-shell")).toHaveAttribute(
+      "data-active-section",
+      "projects",
+    );
     expect(state.navigate).toHaveBeenCalledWith({
       search: { section: "projects" },
       to: "/dashboard",

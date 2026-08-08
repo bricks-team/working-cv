@@ -261,3 +261,29 @@ test("matches action skeleton geometry across dashboard sections", async ({ page
   await expectSectionActionParity(page, "projects", "Add project");
   await expectSectionActionParity(page, "settings", "Save username", "settings");
 });
+
+test("keeps profile links aligned with dashboard list rows", async ({ page }) => {
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+  await page.getByRole("button", { name: "Add link" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add link" });
+  await dialog.getByLabel("Label").fill("GitHub");
+  await dialog.getByLabel("URL").fill("https://github.com/bricks-team");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  const linkRow = page.locator("[data-profile-link-row]", { hasText: "GitHub" });
+  await expect(linkRow).toBeVisible();
+  const geometry = await linkRow.evaluate((row) => {
+    const icon = row.querySelector<HTMLElement>("[aria-hidden='true']");
+    if (!icon) throw new Error("Link row icon is missing");
+    return {
+      borderRadius: getComputedStyle(row).borderRadius,
+      height: row.getBoundingClientRect().height,
+      iconHeight: icon.getBoundingClientRect().height,
+    };
+  });
+
+  expect(geometry.height).toBe(64);
+  expect(geometry.iconHeight).toBe(32);
+  expect(geometry.borderRadius).toBe("10px");
+});

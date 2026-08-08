@@ -50,7 +50,7 @@ describe("web brand metadata", () => {
     expect(readPngSize("og-image.png")).toEqual({ height: 630, width: 1200 });
 
     const faviconSvg = readFileSync(resolve(publicDir, "favicon.svg"), "utf8");
-    expect(faviconSvg).toContain('viewBox="0 0 394 394"');
+    expect(faviconSvg).toContain('viewBox="0 0 975 975"');
     expect(faviconSvg).toContain('aria-label="W.CV"');
     expect(faviconSvg).not.toContain("<text");
 
