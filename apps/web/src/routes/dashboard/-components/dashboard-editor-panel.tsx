@@ -24,7 +24,11 @@ interface DashboardEditorPanelActions {
 interface DashboardEditorPanelProps {
   readonly actions: DashboardEditorPanelActions;
   readonly activeSection: DashboardSection;
+  readonly avatarFallback?: string;
+  readonly avatarUrl?: string;
   readonly fetchError: string | null;
+  readonly onAvatarChange?: (file: File) => Promise<boolean>;
+  readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
@@ -37,7 +41,11 @@ interface DashboardEditorPanelProps {
 export function DashboardEditorPanel({
   actions,
   activeSection,
+  avatarFallback,
+  avatarUrl,
   fetchError,
+  onAvatarChange,
+  onAvatarRemove,
   onPublicationChange,
   onUsernameChange,
   positions,
@@ -60,6 +68,10 @@ export function DashboardEditorPanel({
       <DashboardEditPanel
         actions={actions}
         activeSection={activeSection}
+        avatarFallback={avatarFallback}
+        avatarUrl={avatarUrl}
+        onAvatarChange={onAvatarChange}
+        onAvatarRemove={onAvatarRemove}
         onPublicationChange={onPublicationChange}
         onUsernameChange={onUsernameChange}
         positions={positions}

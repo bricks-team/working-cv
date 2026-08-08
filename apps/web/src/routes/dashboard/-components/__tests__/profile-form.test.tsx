@@ -48,6 +48,32 @@ it("keeps publication and username controls out of profile editing", () => {
   expect(screen.getByRole("textbox", { name: "displayName" })).toBeInTheDocument();
 });
 
+it("uploads a supported avatar and lets the user remove it", async () => {
+  const user = userEvent.setup();
+  const onAvatarChange = vi.fn().mockResolvedValue(true);
+  const onAvatarRemove = vi.fn().mockResolvedValue(true);
+
+  const { container } = render(
+    <ProfileForm
+      avatarFallback="Alex"
+      avatarUrl="https://example.com/avatar.png"
+      initial={{ displayName: "Alex" }}
+      onAvatarChange={onAvatarChange}
+      onAvatarRemove={onAvatarRemove}
+      onSave={vi.fn()}
+    />,
+  );
+
+  const file = new File([new Uint8Array([0x89, 0x50])], "next.png", { type: "image/png" });
+  const fileInput = container.querySelector<HTMLInputElement>("[data-avatar-file-input]");
+  expect(fileInput).not.toBeNull();
+  await user.upload(fileInput as HTMLInputElement, file);
+  await waitFor(() => expect(onAvatarChange).toHaveBeenCalledWith(file));
+
+  await user.click(screen.getByRole("button", { name: "avatarRemove" }));
+  await waitFor(() => expect(onAvatarRemove).toHaveBeenCalledOnce());
+});
+
 it("uses one modal draft flow to add, cancel, edit, remove, and submit profile links", async () => {
   const user = userEvent.setup();
   const onSave = vi.fn().mockResolvedValue(undefined);

@@ -38,6 +38,10 @@ interface DashboardEditActions {
 interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
   readonly activeSection: DashboardSection;
+  readonly avatarFallback?: string;
+  readonly avatarUrl?: string;
+  readonly onAvatarChange?: (file: File) => Promise<boolean>;
+  readonly onAvatarRemove?: () => Promise<boolean>;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
@@ -50,6 +54,10 @@ interface DashboardEditPanelProps {
 export function DashboardEditPanel({
   activeSection,
   actions,
+  avatarFallback,
+  avatarUrl,
+  onAvatarChange,
+  onAvatarRemove,
   positions,
   onPublicationChange,
   onUsernameChange,
@@ -68,7 +76,14 @@ export function DashboardEditPanel({
           >
             <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
             <PanelBody>
-              <ProfileForm initial={profile} onSave={actions.saveProfile} />
+              <ProfileForm
+                avatarFallback={avatarFallback}
+                avatarUrl={avatarUrl}
+                initial={profile}
+                onAvatarChange={onAvatarChange}
+                onAvatarRemove={onAvatarRemove}
+                onSave={actions.saveProfile}
+              />
             </PanelBody>
           </section>
         ))

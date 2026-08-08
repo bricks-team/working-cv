@@ -102,7 +102,7 @@ async function expectSectionActionParity(
   if (loadedSection) {
     const loadedControls = await readRects(
       page.locator(
-        `[data-dashboard-layout-section="${loadedSection}"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="${loadedSection}"] textarea, [data-dashboard-layout-section="${loadedSection}"] [role="combobox"]:not(input), [data-dashboard-layout-section="${loadedSection}"] [data-dashboard-tag-picker-control]`,
+        `[data-dashboard-layout-section="${loadedSection}"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="${loadedSection}"] textarea, [data-dashboard-layout-section="${loadedSection}"] [role="combobox"]:not(input), [data-dashboard-layout-section="${loadedSection}"] [data-dashboard-tag-picker-control]`,
       ),
     );
     expectMatchingRects(skeletonControls, loadedControls);
@@ -138,13 +138,13 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     ),
   );
   const loadedActions = await Promise.all(
-    ["Add link", "Save profile"].map((name) =>
+    ["Choose image", "Add link", "Save profile"].map((name) =>
       readRect(page.getByRole("button", { name, exact: true })),
     ),
   );
   const loadedControls = await readRects(
     page.locator(
-      '[data-dashboard-layout-section="profile"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="profile"] textarea, [data-dashboard-layout-section="profile"] [role="combobox"]:not(input), [data-dashboard-layout-section="profile"] [data-dashboard-tag-picker-control]',
+      '[data-dashboard-layout-section="profile"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="profile"] textarea, [data-dashboard-layout-section="profile"] [role="combobox"]:not(input), [data-dashboard-layout-section="profile"] [data-dashboard-tag-picker-control]',
     ),
   );
   const saveProfileHeight = (await readRect(page.getByRole("button", { name: "Save profile" })))
