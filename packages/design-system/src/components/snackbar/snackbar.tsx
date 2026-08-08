@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../cn";
-import { Flex, HStack } from "../../layout";
+import { Box, HStack, VStack } from "../../layout";
 import styles from "./snackbar.module.css";
 
 export type SnackbarVariant = "critical" | "positive";
@@ -51,7 +51,7 @@ export interface SnackbarProps extends Omit<ComponentProps<"div">, "children"> {
 }
 
 const SnackbarContext = createContext<SnackbarContextValue | null>(null);
-const SNACKBAR_EXIT_DURATION_MS = 150;
+const SNACKBAR_EXIT_DURATION_MS = 200;
 
 export function useSnackbar() {
   const context = useContext(SnackbarContext);
@@ -111,75 +111,57 @@ export function SnackbarProvider({
   closeLabel,
   timeout: defaultTimeout = 4000,
 }: SnackbarProviderProps) {
-  const [current, setCurrent] = useState<SnackbarMessage | null>(null);
-  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Array<SnackbarMessage & { open: boolean }>>([]);
   const [paused, setPaused] = useState(false);
-  const currentRef = useRef<SnackbarMessage | null>(null);
+  const messagesRef = useRef<Array<SnackbarMessage & { open: boolean }>>([]);
   const nextId = useRef(0);
-  const removalTimeout = useRef<number | null>(null);
-  const timer = useRef({
-    id: "",
-    remaining: 0,
-    startedAt: 0,
-  });
+  const removalTimeouts = useRef(new Map<string, number>());
 
   const close = useCallback((id?: string) => {
-    const active = currentRef.current;
-    if (!active || (id != null && active.id !== id)) return;
+    const target = id
+      ? messagesRef.current.find((message) => message.id === id && message.open)
+      : messagesRef.current.findLast((message) => message.open);
+    if (!target) return;
 
-    setOpen(false);
-    if (removalTimeout.current !== null) window.clearTimeout(removalTimeout.current);
-    removalTimeout.current = window.setTimeout(() => {
-      setCurrent((previous) => {
-        if (previous?.id !== active.id) return previous;
-        currentRef.current = null;
-        return null;
-      });
-      removalTimeout.current = null;
-    }, SNACKBAR_EXIT_DURATION_MS);
+    setMessages((previous) => {
+      const next = previous.map((message) =>
+        message.id === target.id ? { ...message, open: false } : message,
+      );
+      messagesRef.current = next;
+      return next;
+    });
+    const existingTimeout = removalTimeouts.current.get(target.id);
+    if (existingTimeout !== undefined) window.clearTimeout(existingTimeout);
+    removalTimeouts.current.set(
+      target.id,
+      window.setTimeout(() => {
+        setMessages((previous) => {
+          const next = previous.filter((message) => message.id !== target.id);
+          messagesRef.current = next;
+          return next;
+        });
+        removalTimeouts.current.delete(target.id);
+      }, SNACKBAR_EXIT_DURATION_MS),
+    );
   }, []);
 
   const create = useCallback(
     ({ message, timeout = defaultTimeout, variant = "positive" }: CreateSnackbarOptions) => {
       const id = "snackbar-" + nextId.current++;
-      const next = { id, message, timeout, variant };
-      if (removalTimeout.current !== null) {
-        window.clearTimeout(removalTimeout.current);
-        removalTimeout.current = null;
-      }
-      currentRef.current = next;
-      setCurrent(next);
-      setOpen(true);
+      const nextMessage = { id, message, open: true, timeout, variant };
+      setMessages((previous) => {
+        const next = [...previous, nextMessage];
+        messagesRef.current = next;
+        return next;
+      });
       return id;
     },
     [defaultTimeout],
   );
 
-  useEffect(() => {
-    if (!current || !open || paused) {
-      return;
-    }
-    if (timer.current.id !== current.id) {
-      timer.current = { id: current.id, remaining: current.timeout, startedAt: 0 };
-    }
-    const startedAt = Date.now();
-    timer.current.startedAt = startedAt;
-    const timeoutId = window.setTimeout(() => {
-      timer.current.remaining = 0;
-      timer.current.startedAt = 0;
-      close(current.id);
-    }, timer.current.remaining);
-    return () => {
-      window.clearTimeout(timeoutId);
-      if (timer.current.id === current.id && timer.current.startedAt === startedAt) {
-        timer.current.remaining = Math.max(0, timer.current.remaining - (Date.now() - startedAt));
-        timer.current.startedAt = 0;
-      }
-    };
-  }, [close, current, open, paused]);
   useEffect(
     () => () => {
-      if (removalTimeout.current !== null) window.clearTimeout(removalTimeout.current);
+      removalTimeouts.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
     },
     [],
   );
@@ -188,10 +170,11 @@ export function SnackbarProvider({
   return (
     <SnackbarContext value={contextValue}>
       {children}
-      <Flex
+      <VStack
+        align="center"
         data-testid="snackbar-region"
         className="pointer-events-none fixed inset-x-0 top-0 z-toast px-dimension-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
-        justify="center"
+        gap="x2"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
         }}
@@ -199,17 +182,59 @@ export function SnackbarProvider({
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {current ? (
-          <Snackbar
-            key={current.id}
+        {messages.map((message) => (
+          <SnackbarItem
+            key={message.id}
             closeLabel={closeLabel}
-            message={current.message}
-            onClose={() => close(current.id)}
-            open={open}
-            variant={current.variant}
+            message={message}
+            onClose={() => close(message.id)}
+            paused={paused}
           />
-        ) : null}
-      </Flex>
+        ))}
+      </VStack>
     </SnackbarContext>
+  );
+}
+
+interface SnackbarItemProps {
+  closeLabel: string;
+  message: SnackbarMessage & { open: boolean };
+  onClose: () => void;
+  paused: boolean;
+}
+
+function SnackbarItem({ closeLabel, message, onClose, paused }: SnackbarItemProps) {
+  const timer = useRef({ remaining: message.timeout, startedAt: 0 });
+
+  useEffect(() => {
+    if (!message.open || paused) return;
+
+    const startedAt = Date.now();
+    timer.current.startedAt = startedAt;
+    const timeoutId = window.setTimeout(onClose, timer.current.remaining);
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (timer.current.startedAt === startedAt) {
+        timer.current.remaining = Math.max(0, timer.current.remaining - (Date.now() - startedAt));
+        timer.current.startedAt = 0;
+      }
+    };
+  }, [message.open, onClose, paused]);
+
+  return (
+    <Box
+      className="grid w-full max-w-[22.25rem] grid-rows-[1fr] transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:grid-rows-[0fr] motion-reduce:transition-none"
+      data-state={message.open ? "open" : "closed"}
+    >
+      <Box className="min-h-0 overflow-hidden">
+        <Snackbar
+          closeLabel={closeLabel}
+          message={message.message}
+          onClose={onClose}
+          open={message.open}
+          variant={message.variant}
+        />
+      </Box>
+    </Box>
   );
 }
