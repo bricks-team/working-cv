@@ -40,6 +40,7 @@ export function MonthRangeFields({
     <Grid className="sm:grid-cols-2" gap="x4">
       <MonthPicker
         ariaLabel={startDateLabel}
+        defaultViewDate={parseMonth(startDatePlaceholder)}
         onValueChange={(date) => onStartDateChange(date ? format(date, DATE_FORMAT) : "")}
         trigger={
           <Button
@@ -57,6 +58,7 @@ export function MonthRangeFields({
       />
       <MonthPicker
         ariaLabel={endDateLabel}
+        defaultViewDate={parseMonth(endDatePlaceholder)}
         disabled={endDateDisabled}
         onValueChange={(date) => onEndDateChange(date ? format(date, DATE_FORMAT) : "")}
         trigger={
