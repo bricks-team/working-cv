@@ -44,6 +44,19 @@ async function expectDialogTransitionAfter(
   await expect.poll(() => readDialogTransitionCount(page, phase)).toBeGreaterThan(previousCount);
 }
 
+async function installSnackbarTransitionObserver(page: import("@playwright/test").Page) {
+  await page.evaluate(() => {
+    let transitions = 0;
+    document.addEventListener("transitionrun", (event) => {
+      if ((event.target as HTMLElement).getAttribute("role") === "status") transitions += 1;
+    });
+    Object.defineProperty(window, "workingCvSnackbarTransitions", {
+      configurable: true,
+      get: () => transitions,
+    });
+  });
+}
+
 async function unlockDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();
   if (await profileButton.isVisible().catch(() => false)) return;
@@ -147,9 +160,20 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
+  let rejectNextProfileSave = true;
   await page.route("**/api/graphql", async (route) => {
-    if ((route.request().postData() ?? "").includes("saveProfile")) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
+    const payload = route.request().postData() ?? "";
+    if (payload.includes("useEncryptedCvMutationsSaveMutation") && rejectNextProfileSave) {
+      rejectNextProfileSave = false;
+      await route.fulfill({
+        contentType: "application/json",
+        json: {
+          data: { saveEncryptedDocument: null },
+          errors: [{ message: "Temporary save failure" }],
+        },
+        status: 200,
+      });
+      return;
     }
     await route.continue();
   });
@@ -158,8 +182,38 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.getByLabel("Headline").fill("Harness Specialist");
   await page.getByLabel("Bio").fill("Builds reliable delivery systems.");
   await page.getByRole("button", { name: "Save profile" }).click();
+  const saveError = page.locator("[data-dashboard-fetch-error]");
+  await expect(saveError).toHaveText("Couldn't save profile. Please try again.");
+  const saveErrorGeometry = await saveError.evaluate((element) => {
+    const panel = element.nextElementSibling;
+    if (!(panel instanceof HTMLElement)) throw new Error("Dashboard panel is missing");
+    const alertRect = element.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const styles = getComputedStyle(element);
+    return {
+      backgroundColor: styles.backgroundColor,
+      borderRadius: styles.borderRadius,
+      borderWidth: styles.borderTopWidth,
+      gap: panelRect.top - alertRect.bottom,
+    };
+  });
+  expect(saveErrorGeometry).toMatchObject({ borderRadius: "16px", borderWidth: "1px", gap: 12 });
+  expect(saveErrorGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+
+  await installSnackbarTransitionObserver(page);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(saveError).toHaveCount(0);
   const profileSnackbar = page.getByRole("status");
   await expect(profileSnackbar).toHaveText("Profile saved.");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { workingCvSnackbarTransitions?: number })
+            .workingCvSnackbarTransitions ?? 0,
+      ),
+    )
+    .toBeGreaterThan(0);
   const snackbarGeometry = await profileSnackbar.evaluate((element) => {
     const closeButton = element.querySelector<HTMLButtonElement>("button");
     if (!closeButton) throw new Error("Snackbar close button is missing");

@@ -1,0 +1,8 @@
+@layer components {
+  @starting-style {
+    .root[data-state="open"] {
+      opacity: 0;
+      transform: translateY(calc(var(--dimension-2) * -1));
+    }
+  }
+}
