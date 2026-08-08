@@ -2,7 +2,7 @@ export const content = `# Privacy Policy
 
 **Effective date: August 8, 2026**
 
-The operator of working.cv (the "Service") processes personal information in accordance with the Personal Information Protection Act of the Republic of Korea. This policy explains what we process, why we process it, and the rights available to users.
+Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), processes personal information in accordance with the Personal Information Protection Act of the Republic of Korea. This policy explains what we process, why we process it, and the rights available to users.
 
 ## 1. Information, purpose, legal basis, and retention
 
@@ -62,9 +62,10 @@ The Service applies measures including transport encryption, access controls, br
 
 ## 10. Privacy contact
 
-- Controller: Operator of working.cv
-- Privacy function: working.cv privacy contact
-- Email: support@working.cv
+- Controller: Nylon Bricks (나일론브릭스)
+- Business registration number: 866-25-01886
+- Privacy function: Nylon Bricks privacy contact
+- Email: support@nylonbricks.com
 
 ## 11. Changes
 
