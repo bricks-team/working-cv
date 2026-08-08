@@ -86,4 +86,28 @@ describe("useEncryptedCvMutations", () => {
     expect(state.save).toHaveBeenCalledOnce();
     expect(state.publish).not.toHaveBeenCalled();
   });
+
+  it("clears a failed save message after a successful retry", async () => {
+    state.save
+      .mockReset()
+      .mockImplementationOnce(({ onCompleted }) =>
+        onCompleted({}, [{ message: "Temporary failure" }]),
+      )
+      .mockImplementationOnce(({ onCompleted }) => onCompleted({}, null));
+    const { result } = renderHook(() =>
+      useEncryptedCvMutations({
+        document: createEmptyCvDocument(),
+        documentKey: {} as CryptoKey,
+        ownerId: "user-1",
+        published: false,
+        setDocument: vi.fn(),
+      }),
+    );
+
+    await act(() => result.current.saveProfile({ displayName: "First attempt" }));
+    expect(result.current.fetchError).toBe("dashboard_errors_save_failed");
+
+    await act(() => result.current.saveProfile({ displayName: "Retry" }));
+    expect(result.current.fetchError).toBeNull();
+  });
 });

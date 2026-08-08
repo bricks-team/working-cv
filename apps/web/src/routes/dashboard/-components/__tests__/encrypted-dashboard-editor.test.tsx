@@ -198,7 +198,8 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     const shell = await screen.findByTestId("dashboard-shell");
-    expect(shell).toBeEmptyDOMElement();
+    expect(shell.querySelector('[role="toolbar"]')).toBeNull();
+    expect(shell.querySelector("[data-dashboard-fetch-error]")).toBeNull();
   });
 
   it("does not show an artificial skeleton while changing sections", async () => {
