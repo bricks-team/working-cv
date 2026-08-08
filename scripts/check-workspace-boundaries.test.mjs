@@ -47,4 +47,8 @@ describe("findForbiddenWebImports", () => {
       ],
     );
   });
+
+  it("ignores tracked files removed in the working tree", () => {
+    assert.deepEqual(checkWorkspaceBoundaries(["apps/web/src/removed.ts"]), []);
+  });
 });

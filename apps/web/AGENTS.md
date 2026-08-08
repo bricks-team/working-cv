@@ -15,6 +15,4 @@
 ## 생성과 검증
 
 - GraphQL 변경 후 `yarn workspace @working-cv/web relay`를 실행하고 생성 파일은 직접 편집하지 않아요.
-- 웹 검증은 `yarn workspace @working-cv/web test`, `typecheck`, `build`를 사용해요.
 - 인증, 온보딩, 대시보드, 공개 이력서, locale, 테마 흐름을 바꾸면 `yarn test:e2e`를 실행해요.
-- 프론트엔드 파일을 바꾸면 루트에서 `yarn lint`를 실행해요.

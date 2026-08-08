@@ -8,5 +8,3 @@
 - DOM props와 ref, 접근 가능한 이름, focus-visible 상태를 보존해요.
 - 새 컴포넌트는 kebab-case 폴더에 구현과 `index.ts`를 두고 `src/index.ts`에서 export해요.
 - 테스트는 상호작용, 접근성, 복잡한 상태 전이와 공용 API 회귀만 보호해요. 의미 있는 시각 상태는 Storybook에 추가해요.
-
-`yarn workspace @working-cv/design-system test`, `typecheck`, `yarn workspace @working-cv/storybook build`, `yarn lint`로 검증해요.

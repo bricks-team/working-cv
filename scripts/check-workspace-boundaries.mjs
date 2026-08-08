@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const FORBIDDEN_WEB_IMPORTS = [
@@ -33,7 +33,9 @@ export function findForbiddenWebImports(source, file) {
 }
 
 export function checkWorkspaceBoundaries(files) {
-  return files.flatMap((file) => findForbiddenWebImports(readFileSync(file, "utf8"), file));
+  return files.flatMap((file) =>
+    existsSync(file) ? findForbiddenWebImports(readFileSync(file, "utf8"), file) : [],
+  );
 }
 
 function trackedWebFiles() {
