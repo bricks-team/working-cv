@@ -5,7 +5,7 @@ import {
   SelectorIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, cn, HStack, IconButton, Menu, SideNavigation } from "@working-cv/design-system";
+import { Avatar, cn, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState, type ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardSection } from "./dashboard-sections";
@@ -115,29 +115,27 @@ export function DashboardUserMenu({
   signOutLabel,
 }: DashboardUserMenuProps) {
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
+  const [menuOpen, setMenuOpen] = useState(false);
   const imageSrc = avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : undefined;
 
   return (
-    <div className="flex min-w-0 items-center gap-dimension-1">
-      <HStack
-        aria-current={active ? "page" : undefined}
-        aria-label={handle}
-        as="button"
-        align="center"
-        className={cn(
-          "h-control-height-medium min-w-0 flex-1 cursor-pointer justify-start overflow-hidden rounded-control-small px-0 text-left outline-none transition-[background-color,box-shadow] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=expanded]/side-navigation:px-0.5",
-          active && "bg-background-transparent-selected",
-        )}
-        gap="x2"
-        onClick={() => {
-          onNavigate?.();
-          onProfileSettings();
-        }}
-        title={profileSettingsLabel}
-        type="button"
-      >
-        <span className="shrink-0">
-          <Avatar size="32">
+    <Menu.Root onOpenChange={setMenuOpen} open={menuOpen}>
+      <div className="min-w-0">
+        <Menu.Trigger
+          render={
+            <button
+              aria-current={active ? "page" : undefined}
+              aria-label={handle}
+              className={cn(
+                "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-control-small px-dimension-1-5 text-left outline-none transition-[background-color,box-shadow] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-11 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0",
+                (active || menuOpen) && "bg-background-transparent-selected",
+              )}
+              title={profileSettingsLabel}
+              type="button"
+            />
+          }
+        >
+          <Avatar className="shrink-0" size="32">
             {imageSrc ? (
               <Avatar.Image
                 alt={handle}
@@ -147,22 +145,40 @@ export function DashboardUserMenu({
             ) : null}
             <Avatar.Fallback>{handle.charAt(0).toUpperCase()}</Avatar.Fallback>
           </Avatar>
-        </span>
-        <span className="min-w-0 flex-1 truncate font-medium text-t4 leading-t4 text-foreground-neutral group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
-          {handle}
-        </span>
-      </HStack>
-      <Menu.Root>
-        <Menu.Trigger
-          render={
-            <IconButton
-              aria-label={signOutLabel}
-              className="group-data-[side-navigation-state=collapsed]/side-navigation:hidden"
-              icon={<SelectorIcon />}
-            />
-          }
-        />
-        <Menu.Content>
+          <span className="flex min-w-0 flex-1 flex-col group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
+            <span className="truncate font-medium text-body-small text-foreground-neutral leading-5">
+              @{handle}
+            </span>
+            <span className="truncate text-caption text-foreground-muted leading-4">
+              {profileSettingsLabel}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-transform duration-fast ease-easing-standard motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:hidden",
+              menuOpen && "rotate-180",
+            )}
+          >
+            <SelectorIcon size={14} />
+          </span>
+        </Menu.Trigger>
+        <Menu.Content
+          align="start"
+          className="w-[var(--anchor-width)] min-w-44"
+          matchReferenceWidth
+          side="top"
+        >
+          <Menu.Item
+            onClick={() => {
+              onNavigate?.();
+              onProfileSettings();
+            }}
+            prefix={<UserFilledIcon />}
+          >
+            {profileSettingsLabel}
+          </Menu.Item>
+          <Menu.Separator />
           <Menu.Item
             onClick={() => {
               onNavigate?.();
@@ -172,7 +188,7 @@ export function DashboardUserMenu({
             {signOutLabel}
           </Menu.Item>
         </Menu.Content>
-      </Menu.Root>
-    </div>
+      </div>
+    </Menu.Root>
   );
 }

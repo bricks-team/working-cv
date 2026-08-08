@@ -69,11 +69,14 @@ async function expectSectionActionParity(
   loadedSection?: string,
   listSection?: "positions" | "projects",
 ) {
-  const sectionTrigger =
-    section === "Profile settings"
-      ? desktopSections(page).getByTitle(section)
-      : desktopSections(page).getByRole("button", { name: section, exact: true });
+  const isProfileSettings = section === "Profile settings";
+  const sectionTrigger = isProfileSettings
+    ? desktopSections(page).getByTitle(section)
+    : desktopSections(page).getByRole("button", { name: section, exact: true });
   await sectionTrigger.click();
+  if (isProfileSettings) {
+    await page.getByRole("menuitem", { name: section, exact: true }).click();
+  }
   const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
   await expect(skeletonPanel).toBeVisible();
   const skeletonAction = await readRect(

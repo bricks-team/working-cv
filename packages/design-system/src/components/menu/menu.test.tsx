@@ -15,7 +15,7 @@ describe("Menu", () => {
         <Menu.Content>
           <Menu.Group>
             <Menu.GroupLabel>Manage</Menu.GroupLabel>
-            <Menu.Item>Archive</Menu.Item>
+            <Menu.Item prefix={<span data-testid="archive-prefix">A</span>}>Archive</Menu.Item>
           </Menu.Group>
         </Menu.Content>
       </Menu.Root>,
@@ -33,6 +33,9 @@ describe("Menu", () => {
       "min-h-control-height-medium",
       "px-dimension-3",
       "py-dimension-2",
+    );
+    expect(screen.getByTestId("archive-prefix").parentElement).toHaveClass(
+      "text-foreground-neutral",
     );
   });
 
