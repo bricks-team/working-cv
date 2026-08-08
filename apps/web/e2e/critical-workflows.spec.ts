@@ -216,20 +216,39 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectDialog = page.getByRole("dialog", { name: "Add project" });
   const dialogBody = projectDialog.locator("[data-dialog-body]");
   const dialogFooter = projectDialog.locator("[data-dialog-footer]");
+  const dialogHeader = projectDialog.locator("[data-dialog-header]");
+  await expect(dialogHeader).toBeVisible();
   await expect(dialogBody).toBeVisible();
   await expect(dialogFooter).toBeVisible();
   const dialogLayout = await projectDialog.evaluate((dialog) => {
+    const header = dialog.querySelector<HTMLElement>("[data-dialog-header]");
     const body = dialog.querySelector<HTMLElement>("[data-dialog-body]");
     const footer = dialog.querySelector<HTMLElement>("[data-dialog-footer]");
-    if (!body || !footer) throw new Error("Dialog layout markers are missing");
+    if (!header || !body || !footer) throw new Error("Dialog layout markers are missing");
+    const dialogStyle = getComputedStyle(dialog);
+    const headerStyle = getComputedStyle(header);
+    const bodyStyle = getComputedStyle(body);
+    const footerStyle = getComputedStyle(footer);
     return {
       bodyClientHeight: body.clientHeight,
+      bodyPaddingLeft: bodyStyle.paddingLeft,
       bodyScrollHeight: body.scrollHeight,
       bodyWidth: body.getBoundingClientRect().width,
+      borderWidth: dialogStyle.borderTopWidth,
+      footerPaddingLeft: footerStyle.paddingLeft,
+      footerPaddingTop: footerStyle.paddingTop,
       footerWidth: footer.getBoundingClientRect().width,
+      headerPaddingLeft: headerStyle.paddingLeft,
+      headerPaddingTop: headerStyle.paddingTop,
       overflowY: getComputedStyle(body).overflowY,
     };
   });
+  expect(dialogLayout.borderWidth).toBe("1px");
+  expect(dialogLayout.headerPaddingLeft).toBe("20px");
+  expect(dialogLayout.headerPaddingTop).toBe("20px");
+  expect(dialogLayout.bodyPaddingLeft).toBe("20px");
+  expect(dialogLayout.footerPaddingLeft).toBe("20px");
+  expect(dialogLayout.footerPaddingTop).toBe("16px");
   expect(dialogLayout.overflowY).toBe("auto");
   expect(dialogLayout.bodyScrollHeight).toBeGreaterThan(dialogLayout.bodyClientHeight);
   expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
@@ -430,6 +449,9 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   const navigation = page.locator('nav[aria-label="CV sections"]').first();
   const accountTrigger = navigation.getByTitle("Profile settings");
   await expect(accountTrigger).toBeVisible();
+  const accountChevron = accountTrigger.locator("[data-account-menu-chevron]");
+  await expect(accountChevron.locator('path[d="M6 9l6 6l6 -6"]')).toHaveCount(1);
+  await expect(accountChevron).toHaveCSS("rotate", "none");
   expect(await accountTrigger.evaluate((element) => element.getBoundingClientRect().height)).toBe(
     44,
   );
@@ -437,6 +459,7 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   await accountTrigger.click();
   await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+  await expect(accountChevron).toHaveCSS("rotate", "180deg");
   await page.keyboard.press("Escape");
   await expect(accountTrigger).toBeFocused();
 

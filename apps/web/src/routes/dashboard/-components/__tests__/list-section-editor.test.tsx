@@ -65,6 +65,7 @@ it("exposes keyboard-accessible edit and delete actions", async () => {
   screen.getByRole("button", { name: "Edit Engineer" }).focus();
   await user.keyboard("{Enter}");
   expect(screen.getByRole("dialog", { name: "Edit Engineer" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Edit Engineer" })).toBeVisible();
   expect(screen.getByText("Editing position")).toBeInTheDocument();
 
   render(
