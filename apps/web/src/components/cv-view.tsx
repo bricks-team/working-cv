@@ -22,6 +22,9 @@ import type {
 import { formatCvDateRange } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
+import { ResumeMarkdown } from "~/components/resume-markdown";
+import { getSkillLabel } from "~/i18n/constants";
+import { getLocale } from "~/paraglide/runtime";
 
 const PROTOCOL_RE = /^https?:\/\//;
 
@@ -68,6 +71,7 @@ export function CvView({
   onEditSection,
 }: CvViewProps) {
   const profileHeadingId = useId();
+  const locale = getLocale();
 
   const links = profile?.links ?? [];
   const skills = profile?.skills ?? [];
@@ -190,11 +194,14 @@ export function CvView({
 
         {skills.length > 0 ? (
           <Flex className="mt-dimension-4 w-full" gap="x1.5" justify="start" wrap="wrap">
-            {skills.map((skill) => (
-              <Badge key={skill} title={skill}>
-                {skill}
-              </Badge>
-            ))}
+            {skills.map((skill) => {
+              const label = getSkillLabel(skill, locale);
+              return (
+                <Badge key={skill} title={label}>
+                  {label}
+                </Badge>
+              );
+            })}
           </Flex>
         ) : null}
       </Flex>
@@ -202,63 +209,43 @@ export function CvView({
       <Box className="min-w-0">
         <VStack className="gap-16 sm:gap-20">
           {showPositions ? (
-            <section>
-              <HStack align="center" className="mb-dimension-7" gap="x3" justify="between">
-                <h2 className="font-medium text-sm text-text-secondary tracking-tight">
-                  {m.cv_experience()}
-                </h2>
-                {editable ? (
-                  <EditButton
-                    label={m.cv_manage_experience()}
-                    onClick={() => onEditSection?.("positions")}
-                  />
-                ) : null}
-              </HStack>
-              {hasPositions ? (
-                <VStack gap="x9">
-                  {positions.map((pos) => (
-                    <Grid
-                      as="article"
-                      className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
-                      data-public-cv-entry=""
-                      gap="x2"
-                      key={pos.id}
+            <CvEntriesSection
+              editLabel={m.cv_manage_experience()}
+              editable={editable}
+              emptyLabel={m.cv_empty_experience()}
+              hasItems={hasPositions}
+              onEdit={() => onEditSection?.("positions")}
+              title={m.cv_experience()}
+            >
+              {positions.map((position) => (
+                <CvEntry
+                  key={position.id}
+                  metadata={formatCvDateRange(position, m.cv_present())}
+                  secondaryMetadata={position.location}
+                >
+                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                    {position.company}
+                  </h3>
+                  <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                    {position.role}
+                  </p>
+                  {position.summary ? (
+                    <ResumeMarkdown className="mt-2">{position.summary}</ResumeMarkdown>
+                  ) : null}
+                  {position.highlights && position.highlights.length > 0 ? (
+                    <VStack
+                      as="ul"
+                      className="mt-3 list-outside list-disc pl-4 text-sm text-text-secondary leading-relaxed marker:text-text-secondary"
+                      gap="x1"
                     >
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
-                        <p className="tabular-nums">{formatCvDateRange(pos, m.cv_present())}</p>
-                        {pos.location ? <p>{pos.location}</p> : null}
-                      </div>
-                      <Box className="min-w-0">
-                        <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                          {pos.company}
-                        </h3>
-                        <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                          {pos.role}
-                        </p>
-                        {pos.summary ? (
-                          <p className="mt-2 w-full break-words text-sm text-text-primary leading-relaxed">
-                            {pos.summary}
-                          </p>
-                        ) : null}
-                        {pos.highlights && pos.highlights.length > 0 ? (
-                          <VStack
-                            as="ul"
-                            className="mt-3 list-outside list-disc pl-4 text-sm text-text-secondary leading-relaxed marker:text-text-secondary"
-                            gap="x1"
-                          >
-                            {withUniqueKey(pos.highlights).map(({ key, value }) => (
-                              <li key={key}>{value}</li>
-                            ))}
-                          </VStack>
-                        ) : null}
-                      </Box>
-                    </Grid>
-                  ))}
-                </VStack>
-              ) : (
-                <EmptyState className="items-center text-center" title={m.cv_empty_experience()} />
-              )}
-            </section>
+                      {withUniqueKey(position.highlights).map(({ key, value }) => (
+                        <li key={key}>{value}</li>
+                      ))}
+                    </VStack>
+                  ) : null}
+                </CvEntry>
+              ))}
+            </CvEntriesSection>
           ) : null}
 
           {showEducations ? (
@@ -285,9 +272,7 @@ export function CvView({
                     </p>
                   ) : null}
                   {education.description ? (
-                    <p className="mt-2 break-words text-sm text-text-primary leading-relaxed">
-                      {education.description}
-                    </p>
+                    <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
                   ) : null}
                 </CvEntry>
               ))}
@@ -295,71 +280,49 @@ export function CvView({
           ) : null}
 
           {showProjects ? (
-            <section>
-              <HStack align="center" className="mb-dimension-7" gap="x3" justify="between">
-                <h2 className="font-medium text-sm text-text-secondary tracking-tight">
-                  {m.cv_projects()}
-                </h2>
-                {editable ? (
-                  <EditButton
-                    label={m.cv_manage_projects()}
-                    onClick={() => onEditSection?.("projects")}
-                  />
-                ) : null}
-              </HStack>
-              {hasProjects ? (
-                <VStack gap="x9">
-                  {projects.map((proj) => (
-                    <Grid
-                      as="article"
-                      className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
-                      data-public-cv-entry=""
-                      gap="x2"
-                      key={proj.id}
-                    >
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
-                        {formatCvDateRange(proj, m.cv_present()) ? (
-                          <p className="tabular-nums">{formatCvDateRange(proj, m.cv_present())}</p>
-                        ) : null}
-                        {proj.kind ? <p>{proj.kind}</p> : null}
-                      </div>
-                      <Box className="min-w-0">
-                        <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                          {proj.url ? (
-                            <a
-                              className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                              href={sanitizeUrl(proj.url)}
-                              rel="noopener noreferrer"
-                              target="_blank"
-                            >
-                              {proj.title}
-                            </a>
-                          ) : (
-                            proj.title
-                          )}
-                        </h3>
-                        {proj.description ? (
-                          <p className="mt-2 break-words text-sm text-text-primary leading-relaxed">
-                            {proj.description}
-                          </p>
-                        ) : null}
-                        {proj.tags && proj.tags.length > 0 ? (
-                          <Flex className="mt-3" gap="x1.5" wrap="wrap">
-                            {proj.tags.map((tag) => (
-                              <Badge key={tag} title={tag}>
-                                {tag}
-                              </Badge>
-                            ))}
-                          </Flex>
-                        ) : null}
-                      </Box>
-                    </Grid>
-                  ))}
-                </VStack>
-              ) : (
-                <EmptyState className="items-center text-center" title={m.cv_empty_projects()} />
-              )}
-            </section>
+            <CvEntriesSection
+              editLabel={m.cv_manage_projects()}
+              editable={editable}
+              emptyLabel={m.cv_empty_projects()}
+              hasItems={hasProjects}
+              onEdit={() => onEditSection?.("projects")}
+              title={m.cv_projects()}
+            >
+              {projects.map((project) => (
+                <CvEntry
+                  key={project.id}
+                  metadata={formatCvDateRange(project, m.cv_present())}
+                  secondaryMetadata={project.kind}
+                >
+                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                    {project.url ? (
+                      <a
+                        className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                        href={sanitizeUrl(project.url)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {project.title}
+                      </a>
+                    ) : (
+                      project.title
+                    )}
+                  </h3>
+                  {project.description ? (
+                    <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
+                  ) : null}
+                  {project.tags && project.tags.length > 0 ? (
+                    <Flex className="mt-3" gap="x1.5" wrap="wrap">
+                      {project.tags.map((tag) => (
+                        <Badge key={tag} title={tag}>
+                          {tag}
+                        </Badge>
+                      ))}
+                    </Flex>
+                  ) : null}
+                </CvEntry>
+              ))}
+            </CvEntriesSection>
           ) : null}
 
           {showCertifications ? (

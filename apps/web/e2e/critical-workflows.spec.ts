@@ -359,7 +359,9 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
   await page.getByLabel("Title").fill(projectTitle);
-  await page.getByLabel("Description").fill("Verifies isolated migrations.");
+  await page
+    .getByLabel("Description")
+    .fill("Verifies **isolated migrations**.\nAcross environments.");
   const tagsInput = projectDialog.getByRole("combobox", { name: "Tags" });
   await tagsInput.click();
   const tagListbox = page.getByRole("listbox");
@@ -428,6 +430,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const publicHref = await page.getByRole("link", { name: "View public CV" }).getAttribute("href");
   if (!publicHref) throw new Error("Published profile link is missing");
   await page.goto(publicHref);
+  await expect(page).toHaveTitle("E2E Engineer | working.cv");
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
   const publicProject = page
     .getByText(updatedProjectTitle, { exact: true })
@@ -448,6 +451,10 @@ test("initializes an encrypted document and manages a project", async ({ page })
   expect(publicBadgeGeometry).toMatchObject({ borderRadius: "8px" });
   expectPixel(publicBadgeGeometry.height, 24);
   expect(publicBadgeGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(publicProject.getByText("isolated migrations")).toHaveCSS("font-weight", "600");
+  const projectDescription = publicProject.locator("[data-resume-markdown]");
+  await expect(projectDescription).toContainText("isolated migrations.\nAcross environments.");
+  await expect(projectDescription).toHaveCSS("white-space", "pre-line");
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
   const publicCv = page.locator("[data-public-cv]");
   const publicProfile = page.locator("[data-public-cv-profile]");

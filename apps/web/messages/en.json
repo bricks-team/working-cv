@@ -1,5 +1,10 @@
 {
   "metadata_description": "Your professional CV, powered by working.cv",
+  "page_title_login": "Sign in | working.cv",
+  "page_title_dashboard": "CV editor | working.cv",
+  "page_title_onboarding": "Set up your profile | working.cv",
+  "page_title_privacy": "Privacy Policy | working.cv",
+  "page_title_terms": "Terms of Service | working.cv",
   "home_title": "Create a professional CV in minutes.",
   "home_subtitle": "Build your CV without the hassle, and let your work speak for itself.",
   "home_tagline": "For writers, creators, and professionals of every kind. {#logo}working.cv{/logo} helps your expertise stand out.",
@@ -15,6 +20,7 @@
   "auth_error": "Couldn't connect. Please try again.",
   "auth_agreement": "I agree to the {#terms_link}Terms of Service{/terms_link}, acknowledge the {#privacy_link}Privacy Policy{/privacy_link}, and confirm that I am at least 14 years old.",
   "auth_privacy_summary": "Required account data: name and email · Purpose: authentication and service delivery · Retained until account deletion. You cannot create an account without providing it.",
+  "resume_markdown_help": "Supports line breaks, **bold**, lists, and links.",
   "dashboard_title": "CV editor",
   "dashboard_sections": "CV sections",
   "dashboard_editor": "Editor",

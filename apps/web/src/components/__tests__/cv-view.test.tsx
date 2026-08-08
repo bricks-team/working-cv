@@ -2,8 +2,11 @@
 
 import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "../cv-view";
+import { setLocale } from "~/paraglide/runtime";
+
+afterEach(() => setLocale("en", { reload: false }));
 
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
@@ -133,6 +136,21 @@ describe("CvView", () => {
     rerender(<CvView positions={[]} profile={{}} projects={[]} username="ada" />);
 
     expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeNull();
+  });
+
+  it("localizes preset skills and preserves custom skills for the viewer", () => {
+    setLocale("ko", { reload: false });
+    render(
+      <CvView
+        positions={[]}
+        profile={{ skills: ["preset:research", "My custom craft"] }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByText("리서치")).toBeVisible();
+    expect(screen.getByText("My custom craft")).toBeVisible();
   });
 
   it("keeps resume metadata in a stable column and makes project titles the link", () => {
