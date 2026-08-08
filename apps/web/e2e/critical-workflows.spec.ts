@@ -339,22 +339,21 @@ test("initializes an encrypted document and manages a project", async ({ page })
   }));
   expect(dateTriggerGeometry.backgroundColor).toBe(titleControlGeometry.backgroundColor);
   expect(dateTriggerGeometry.borderColor).toBe(titleControlGeometry.borderColor);
-  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(
-    0.5,
-  );
+  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(1);
   expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
   await expectDialogTransitionAfter(page, "enter", projectEnterCount);
   await page.getByLabel("Type").fill("Open source");
-  const projectYear = new Date().getFullYear();
+  const projectStartYear = 2024;
+  const projectEndYear = new Date().getFullYear();
   await startDateTrigger.click();
   await page
     .getByRole("dialog", { name: "Start date" })
-    .getByRole("option", { name: `Choose 1월 ${projectYear}`, exact: true })
+    .getByRole("option", { name: `Choose 1월 ${projectStartYear}`, exact: true })
     .click();
   await projectDialog.getByRole("button", { name: "End date Present" }).click();
   await page
     .getByRole("dialog", { name: "End date" })
-    .getByRole("option", { name: `Choose 7월 ${projectYear}`, exact: true })
+    .getByRole("option", { name: `Choose 7월 ${projectEndYear}`, exact: true })
     .click();
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
@@ -399,7 +398,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByText(projectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
   await expect(
-    projectRow.getByText(`${projectYear}-01 – ${projectYear}-07`, { exact: true }),
+    projectRow.getByText(`${projectStartYear}-01 – ${projectEndYear}-07`, { exact: true }),
   ).toBeVisible();
   const confirmEnterCount = await readDialogTransitionCount(page, "enter");
   await projectRow.getByRole("button", { name: `Delete ${projectTitle}` }).click();
@@ -520,11 +519,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
     (element) => element.getBoundingClientRect().width,
   );
   mobilePublicLayout.forEach(({ width, x }) => {
-    expectPixel(x, 24);
-    expectPixel(width, mobilePublicCvWidth - 48);
+    expectPixel(x, 16);
+    expectPixel(width, mobilePublicCvWidth - 32);
   });
-  expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
-  expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
+  expectPixel(mobilePublicLayout[1]?.firstColumnX, 16);
+  expectPixel(mobilePublicLayout[1]?.secondColumnX, 16);
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {

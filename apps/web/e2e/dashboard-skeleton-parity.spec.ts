@@ -43,19 +43,23 @@ function desktopSections(page: import("@playwright/test").Page) {
 }
 
 function visibleSkeletonPanel(page: import("@playwright/test").Page) {
-  return page.locator("[data-dashboard-skeleton-panel]").filter({ visible: true });
+  return page.locator("[data-dashboard-skeleton-panel]").filter({ visible: true }).first();
 }
 
 async function readRect(locator: import("@playwright/test").Locator): Promise<ElementRect> {
-  await expect(locator).toBeVisible();
-  return locator.evaluate((element) => {
+  const visibleLocator = locator.filter({ visible: true }).first();
+  await expect(visibleLocator).toBeVisible();
+  await expect
+    .poll(async () => (await visibleLocator.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(0);
+  return visibleLocator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
   });
 }
 
 async function readRects(locator: import("@playwright/test").Locator): Promise<ElementRect[]> {
-  await expect(locator.first()).toBeVisible();
+  await expect(locator.filter({ visible: true }).first()).toBeVisible();
   return locator.evaluateAll((elements) =>
     elements.flatMap((element) => {
       const rect = element.getBoundingClientRect();
