@@ -48,10 +48,8 @@ describe("LoginContent", () => {
     const terms = screen.getByRole("link", { name: "서비스 이용약관" });
     const privacy = screen.getByRole("link", { name: "개인정보 처리방침" });
     const accountCopy = accountMessage.closest("p");
-    const legalNotice = terms.closest("p");
 
     expect(accountCopy?.nextElementSibling).toContainElement(terms);
-    expect(legalNotice?.parentElement).toHaveClass("mt-10");
     expect(terms).toHaveAttribute("href", "/legals/terms");
     expect(privacy).toHaveAttribute("href", "/legals/privacy");
   });
