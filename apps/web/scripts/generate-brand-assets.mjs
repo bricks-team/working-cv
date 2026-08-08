@@ -22,8 +22,11 @@ if (introWordmarkPaths.length !== 10) {
 }
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 975" role="img" aria-label="W.CV">
-  <rect width="975" height="975" rx="180" fill="#ffffff"/>
-  <g transform="translate(50 373)" fill="#000000">${faviconPaths.join("")}</g>
+  <style>
+    path { fill: #111111; }
+    @media (prefers-color-scheme: dark) { path { fill: #ffffff; } }
+  </style>
+  <g transform="translate(50 373)">${faviconPaths.join("")}</g>
 </svg>
 `;
 
@@ -36,10 +39,10 @@ await writeFile(resolve(publicDir, "favicon.svg"), favicon);
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-async function render(markup, width, height, outputPath) {
+async function render(markup, width, height, outputPath, omitBackground = false) {
   await page.setViewportSize({ height, width });
   await page.setContent(markup);
-  await page.screenshot({ path: outputPath });
+  await page.screenshot({ omitBackground, path: outputPath });
 }
 
 async function renderFavicon(size, outputPath) {
@@ -48,6 +51,7 @@ async function renderFavicon(size, outputPath) {
     size,
     size,
     outputPath,
+    true,
   );
 }
 
