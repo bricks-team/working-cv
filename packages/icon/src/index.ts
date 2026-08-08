@@ -21,4 +21,4 @@ export * from "./components/plus-icon";
 export * from "./components/selector-icon";
 export * from "./components/user-icon";
 export * from "./components/user-filled-icon";
-export * from "./components/working-cv-wordmark";
+export * from "./components/working-cv-logo";

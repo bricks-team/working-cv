@@ -1,4 +1,4 @@
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { WorkingCvLogo } from "@working-cv/icon";
 import { cn } from "@working-cv/design-system";
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ export function FeedbackPageContent({
   return (
     <FocusedPageShell aria-label={title} contentSize="standard">
       <motion.div className="flex justify-center" {...fadeIn(0, reducedMotion)}>
-        <WorkingCvWordmark className="h-5 w-auto" />
+        <WorkingCvLogo className="size-8" />
       </motion.div>
 
       <motion.h1

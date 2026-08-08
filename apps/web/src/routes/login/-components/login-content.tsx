@@ -1,4 +1,4 @@
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { WorkingCvLogo } from "@working-cv/icon";
 import { motion, useReducedMotion } from "motion/react";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
@@ -13,7 +13,7 @@ export function LoginContent() {
   return (
     <FocusedPageShell aria-labelledby="login-title" contentSize="narrow">
       <motion.div className="flex justify-center" {...fadeIn(0, reducedMotion)}>
-        <WorkingCvWordmark className="h-5 w-auto" />
+        <WorkingCvLogo className="size-8" />
       </motion.div>
 
       <motion.h1

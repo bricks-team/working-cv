@@ -5,18 +5,8 @@ import { chromium } from "@playwright/test";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = resolve(webRoot, "public");
-const wordmark = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
-const paths = wordmark.match(/<path\b[^>]*\/>/g) ?? [];
-
-if (paths.length !== 4) {
-  throw new Error(`Expected four wordmark paths, received ${paths.length}`);
-}
-
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 394" role="img" aria-label="W.CV">
-  <rect width="394" height="394" rx="72" fill="#ffffff"/>
-  <g transform="translate(30 82)">${paths.at(-1)}</g>
-</svg>
-`;
+const logo = await readFile(resolve(webRoot, "brand/w-cv.svg"), "utf8");
+const favicon = logo;
 
 await writeFile(resolve(publicDir, "favicon.svg"), favicon);
 
@@ -51,34 +41,10 @@ await render(
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; }
-    body {
-      display: grid;
-      place-items: center;
-      background: #f5f5f2;
-      color: #111111;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    main {
-      width: 1104px;
-      height: 534px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #deded9;
-      border-radius: 24px;
-      background: #ffffff;
-    }
-    svg { width: 560px; height: auto; }
-    p { margin: 42px 0 0; font-size: 31px; line-height: 1.3; letter-spacing: -0.025em; }
-    small { margin-top: 16px; color: #73736f; font-size: 18px; letter-spacing: -0.01em; }
+    body { display: grid; place-items: center; background: #f5f5f2; }
+    svg { width: 176px; height: 176px; }
   </style>
-  <main>
-    ${wordmark}
-    <p>A clear home for your work.</p>
-    <small>working.cv</small>
-  </main>`,
+  ${logo}`,
   1200,
   630,
   resolve(publicDir, "og-image.png"),
