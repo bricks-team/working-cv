@@ -10,7 +10,7 @@ export default defineConfig({
     include: ["src/**/__tests__/**/*.test.ts", "scripts/**/__tests__/**/*.test.ts"],
     server: {
       deps: {
-        inline: ["graphql", "@graphql-inspector/core", /@pothos\//, "graphql-yoga"],
+        inline: ["graphql", /@pothos\//, "graphql-yoga"],
       },
     },
   },

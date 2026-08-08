@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  BrowserApiError,
-  getSession,
-  requestBrowser,
-  requestGraphQL,
-  resolveBrowserApi,
-} from "../client";
+import { BrowserApiError, getSession, requestBrowser, resolveBrowserApi } from "../client";
 
 describe("browser API client", () => {
   afterEach(() => {
@@ -43,25 +37,6 @@ describe("browser API client", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:8787/api/auth/get-session",
       expect.objectContaining({ credentials: "include" }),
-    );
-  });
-
-  it("sends a JSON GraphQL request", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(Response.json({ data: { viewer: { id: "user-1" } } }));
-
-    await expect(requestGraphQL("query Viewer { viewer { id } }", {})).resolves.toEqual({
-      data: { viewer: { id: "user-1" } },
-    });
-    expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:8787/api/graphql",
-      expect.objectContaining({
-        body: JSON.stringify({ query: "query Viewer { viewer { id } }", variables: {} }),
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      }),
     );
   });
 

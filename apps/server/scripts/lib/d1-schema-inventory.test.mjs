@@ -21,16 +21,12 @@ describe("D1 schema inventory", () => {
     assert.throws(() => assertD1SchemaInventory(inventory), /Unexpected: table project on project/);
   });
 
-  it("reports missing indexes and triggers by exact name", () => {
+  it("reports missing indexes by exact name", () => {
     const inventory = EXPECTED_D1_SCHEMA_INVENTORY.filter(
-      ({ name }) => name !== "session_user_id_idx" && name !== "prevent_reserved_username_update",
+      ({ name }) => name !== "session_user_id_idx",
     );
 
     assert.throws(() => assertD1SchemaInventory(inventory), /Missing: index session_user_id_idx/);
-    assert.throws(
-      () => assertD1SchemaInventory(inventory),
-      /Missing: trigger prevent_reserved_username_update/,
-    );
   });
 
   it("ignores Cloudflare, D1, and SQLite-owned objects", () => {

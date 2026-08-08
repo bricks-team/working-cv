@@ -7,7 +7,6 @@ import {
   publicCv,
   session,
   user,
-  usernameRedirect,
   verification,
 } from "./schema";
 
@@ -18,7 +17,6 @@ const schema = {
   publicCv,
   session,
   user,
-  usernameRedirect,
   verification,
 };
 

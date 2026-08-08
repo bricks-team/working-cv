@@ -13,11 +13,6 @@ export interface ServerSession {
   };
 }
 
-export interface ServerGraphQLResponse<TData> {
-  data?: TData;
-  errors?: { message?: string }[];
-}
-
 export class BrowserApiError extends Error {
   readonly status: number;
 
@@ -59,16 +54,4 @@ export async function requestBrowser(
 export async function getSession(): Promise<ServerSession | null> {
   const response = await requestBrowser("/api/auth/get-session");
   return (await response.json()) as ServerSession | null;
-}
-
-export async function requestGraphQL<TData>(
-  query: string,
-  variables: Record<string, unknown>,
-): Promise<ServerGraphQLResponse<TData>> {
-  const response = await requestBrowser("/api/graphql", {
-    body: JSON.stringify({ query, variables }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  });
-  return (await response.json()) as ServerGraphQLResponse<TData>;
 }

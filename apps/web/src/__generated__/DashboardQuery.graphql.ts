@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4ce8b77b54c753fcbffaf2d08e0c3789>>
+ * @generated SignedSource<<917f41bac50326c0399d52dfb924e05d>>
  * @lightSyntaxTransform
  */
 
@@ -24,7 +24,7 @@ export type DashboardQuery$data = {
     } | null | undefined;
     readonly id: string;
     readonly publicSnapshot: {
-      readonly version: number | null | undefined;
+      readonly version: number;
     } | null | undefined;
   } | null | undefined;
 };
