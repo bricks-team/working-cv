@@ -3,7 +3,7 @@ import { DashboardRoot } from "./-components/dashboard-root";
 import { DashboardSkeleton } from "./-components/dashboard-skeleton";
 import type { DashboardSection } from "./-components/dashboard-sections";
 import { routes } from "~/constants/routes";
-import { getSession } from "~/lib/browser-api/client";
+import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
 import { createPageHead } from "~/lib/page-metadata";
 
@@ -24,8 +24,9 @@ function getActiveSection(value: unknown): DashboardSection | undefined {
 }
 
 export const Route = createFileRoute("/dashboard")({
+  ssr: "data-only",
   beforeLoad: async () => {
-    const session = await getSession();
+    const session = await getServerSession();
     if (!session) {
       throw redirect({ to: routes.login });
     }

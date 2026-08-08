@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { router } from "~/router";
+import { getRouter } from "~/router";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 
 vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
@@ -8,6 +8,7 @@ vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
 
 describe("public route tree", () => {
   it("builds the public and legal URLs through TanStack Router", () => {
+    const router = getRouter();
     expect(router.buildLocation({ to: "/" }).pathname).toBe("/");
     expect(router.buildLocation({ to: "/login" }).pathname).toBe("/login");
     expect(router.buildLocation({ to: "/legals/privacy" }).pathname).toBe("/legals/privacy");

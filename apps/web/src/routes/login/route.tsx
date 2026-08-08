@@ -1,13 +1,13 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { LoginContent } from "./-components/login-content";
 import { routes } from "~/constants/routes";
-import { getSession } from "~/lib/browser-api/client";
+import { getServerSession } from "~/lib/session.functions";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 
 export const Route = createFileRoute("/login")({
   beforeLoad: async () => {
-    if (await getSession()) {
+    if (await getServerSession()) {
       throw redirect({ to: routes.dashboard });
     }
   },

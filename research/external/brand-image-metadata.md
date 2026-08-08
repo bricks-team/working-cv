@@ -28,5 +28,5 @@
 
 - `apps/web/brand/w-cv.svg`
 - `apps/web/scripts/generate-brand-assets.mjs`
-- `apps/web/index.html`
+- `apps/web/src/routes/__root.tsx`
 - `apps/web/src/brand-metadata.test.ts`

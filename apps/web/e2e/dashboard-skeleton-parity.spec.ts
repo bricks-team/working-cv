@@ -15,26 +15,35 @@ async function unlockDashboard(page: import("@playwright/test").Page) {
 
 async function holdGraphQL(page: import("@playwright/test").Page) {
   const { promise: gate, resolve: releaseGate } = Promise.withResolvers<void>();
+  const { promise: requestBlocked, resolve: resolveRequestBlocked } = Promise.withResolvers<void>();
 
   await page.route("**/api/graphql", async (route) => {
+    resolveRequestBlocked();
     await gate;
     await route.continue();
   });
 
-  return async () => {
-    releaseGate();
-    await page.unrouteAll({ behavior: "wait" });
+  return {
+    release: async () => {
+      releaseGate();
+      await page.unrouteAll({ behavior: "wait" });
+    },
+    waitUntilBlocked: () => requestBlocked,
   };
 }
 
 async function readPanelHeight(page: import("@playwright/test").Page, selector: string) {
-  const panel = page.locator(selector).first();
+  const panel = page.locator(selector).filter({ visible: true }).first();
   await expect(panel).toBeVisible();
   return panel.evaluate((element) => element.getBoundingClientRect().height);
 }
 
 function desktopSections(page: import("@playwright/test").Page) {
-  return page.locator('nav[aria-label="CV sections"]').first();
+  return page.locator('nav[aria-label="CV sections"]').filter({ visible: true }).first();
+}
+
+function visibleSkeletonPanel(page: import("@playwright/test").Page) {
+  return page.locator("[data-dashboard-skeleton-panel]").filter({ visible: true });
 }
 
 async function readRect(locator: import("@playwright/test").Locator): Promise<ElementRect> {
@@ -83,10 +92,12 @@ async function expectSectionActionParity(
   action: string,
   loadedSection?: string,
 ) {
-  const releaseGraphQL = await holdGraphQL(page);
+  await page.goto("about:blank");
+  const graphQL = await holdGraphQL(page);
   await page.goto(`/dashboard?section=${section}`);
-  const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
+  const skeletonPanel = visibleSkeletonPanel(page);
   await expect(skeletonPanel).toBeVisible();
+  await graphQL.waitUntilBlocked();
   await page.evaluate(() => document.fonts.ready);
   const skeletonAction = await readRect(
     skeletonPanel.locator("[data-dashboard-button-skeleton]").filter({ hasText: action }),
@@ -94,7 +105,8 @@ async function expectSectionActionParity(
   const skeletonControls = loadedSection
     ? await readRects(skeletonPanel.locator("[data-dashboard-control-skeleton]"))
     : [];
-  await releaseGraphQL();
+  await graphQL.release();
+  await unlockDashboard(page);
   const loadedAction = page.getByRole("button", { name: action, exact: true });
   await expect(loadedAction).toBeVisible();
 
@@ -113,23 +125,24 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const releaseGraphQL = await holdGraphQL(page);
+  const graphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard");
   const skeletonNavigation = desktopSections(page);
   await expect(skeletonNavigation).toBeVisible();
+  await graphQL.waitUntilBlocked();
   await page.evaluate(() => document.fonts.ready);
   const skeletonRows = (
     await readRects(skeletonNavigation.locator("[data-dashboard-skeleton-navigation-item]"))
   ).slice(0, 5);
   const skeletonActions = await readRects(
-    page.locator("[data-dashboard-skeleton-panel] [data-dashboard-button-skeleton]"),
+    visibleSkeletonPanel(page).locator("[data-dashboard-button-skeleton]"),
   );
   const skeletonControls = await readRects(
-    page.locator("[data-dashboard-skeleton-panel] [data-dashboard-control-skeleton]"),
+    visibleSkeletonPanel(page).locator("[data-dashboard-control-skeleton]"),
   );
 
-  await releaseGraphQL();
+  await graphQL.release();
   await unlockDashboard(page);
   const navigation = desktopSections(page);
   const loadedRows = await Promise.all(
@@ -185,15 +198,16 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
 
 test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const releaseGraphQL = await holdGraphQL(page);
+  const graphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard");
 
-  const skeletonPanel = page.locator("[data-dashboard-skeleton-panel]");
+  const skeletonPanel = visibleSkeletonPanel(page);
   await expect(skeletonPanel).toBeVisible();
+  await graphQL.waitUntilBlocked();
   const skeletonHeight = await readPanelHeight(page, "[data-dashboard-skeleton-panel]");
 
-  await releaseGraphQL();
+  await graphQL.release();
   await unlockDashboard(page);
 
   const loadedPanel = page.locator(
@@ -227,10 +241,13 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
 
 test("renders a visible drag handle bone for list skeleton rows", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const releaseGraphQL = await holdGraphQL(page);
+  const graphQL = await holdGraphQL(page);
 
   await page.goto("/dashboard?section=projects");
-  const handle = page.locator("[data-dashboard-drag-handle-skeleton]").first();
+  await graphQL.waitUntilBlocked();
+  const handle = visibleSkeletonPanel(page)
+    .locator("[data-dashboard-drag-handle-skeleton]")
+    .first();
   await expect(handle).toBeVisible();
 
   const geometry = await handle.evaluate((element) => {
@@ -253,7 +270,7 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
   expect(Math.abs(geometry.handleHeight - 32)).toBeLessThanOrEqual(0.1);
   expect(Math.abs(geometry.handleWidth - 32)).toBeLessThanOrEqual(0.1);
   expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  await releaseGraphQL();
+  await graphQL.release();
 });
 
 test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
