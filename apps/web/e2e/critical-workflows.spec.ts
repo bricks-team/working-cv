@@ -201,7 +201,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(linkDialog).toHaveCount(0);
 
   const sections = page.locator('nav[aria-label="CV sections"]:visible');
-  await sections.getByRole("button", { name: "Profile settings" }).click();
+  await sections.getByTitle("Profile settings").click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
   if (!(await publicationSwitch.isChecked())) {
     await publicationSwitch.click();
@@ -239,10 +239,23 @@ test("initializes an encrypted document and manages a project", async ({ page })
     const triggerRect = trigger.getBoundingClientRect();
     const iconRect = icon.getBoundingClientRect();
     return {
+      backgroundColor: getComputedStyle(trigger).backgroundColor,
+      borderColor: getComputedStyle(trigger).borderColor,
+      height: triggerRect.height,
       iconCenter: iconRect.x + iconRect.width / 2,
       triggerCenter: triggerRect.x + triggerRect.width / 2,
     };
   });
+  const titleControlGeometry = await projectDialog.getByLabel("Title").evaluate((control) => ({
+    backgroundColor: getComputedStyle(control).backgroundColor,
+    borderColor: getComputedStyle(control).borderColor,
+    height: control.getBoundingClientRect().height,
+  }));
+  expect(dateTriggerGeometry.backgroundColor).toBe(titleControlGeometry.backgroundColor);
+  expect(dateTriggerGeometry.borderColor).toBe(titleControlGeometry.borderColor);
+  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(
+    0.5,
+  );
   expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
   await expectDialogTransitionAfter(page, "enter", projectEnterCount);
   await page.getByLabel("Type").fill("Open source");

@@ -21,7 +21,9 @@ describe("DashboardSkeleton", () => {
     expect(itemRows.length).toBeGreaterThanOrEqual(3);
     expect(container.querySelector(".h-control-height-small.rounded-navigation-item")).toBeNull();
     expect(nav.querySelector('[data-skeleton-radius="full"].size-dimension-8')).toBeTruthy();
-    expect(nav.querySelector(".absolute.top-2.right-2.size-control-height-medium")).toBeTruthy();
+    expect(
+      nav.querySelector(".absolute.top-dimension-1-5.right-2.size-control-height-medium"),
+    ).toBeTruthy();
   });
 
   it("reflects the active section while the document unlocks", () => {

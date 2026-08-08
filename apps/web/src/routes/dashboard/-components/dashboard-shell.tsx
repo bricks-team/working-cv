@@ -3,7 +3,7 @@ import { Box, cn, Dialog, HStack, IconButton, SideNavigation } from "@working-cv
 import { useEffect, useState, type ReactNode } from "react";
 import {
   DashboardNavigationContent,
-  DashboardUserMenu,
+  DashboardNavigationFooter,
   type DashboardAction,
 } from "./dashboard-navigation-content";
 import type { DashboardSection } from "./dashboard-sections";
@@ -71,12 +71,10 @@ export function DashboardShell({
     actions,
     activeSection,
     onAction,
-    profileHref,
-    profileLabel,
-    profileSettingsLabel,
     sectionsLabel,
   };
   const userMenuProps = {
+    active: activeSection === "settings",
     avatarUrl,
     handle,
     onProfileSettings: () => onAction("settings"),
@@ -96,29 +94,29 @@ export function DashboardShell({
             <div
               aria-hidden={navigationCollapsed || undefined}
               className={cn(
-                "flex max-h-[calc(var(--control-height-medium)*2+var(--dimension-3))] flex-col gap-dimension-3 overflow-hidden transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
-                navigationCollapsed && "max-h-0 -translate-y-1 opacity-0",
+                "flex h-control-height-medium min-w-0 items-center overflow-hidden pr-12 pl-2 transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
+                navigationCollapsed && "-translate-y-1 opacity-0",
               )}
               inert={navigationCollapsed || undefined}
             >
-              <HStack
-                align="center"
-                className="h-control-height-medium min-w-0 overflow-hidden pr-12 pl-2"
-                as="a"
-                href="/"
-              >
-                <WorkingCvWordmark className="h-3 w-auto shrink-0" />
+              <HStack align="center" as="a" href="/">
+                <WorkingCvWordmark className="relative top-px h-3 w-auto shrink-0" />
               </HStack>
-              <DashboardUserMenu {...userMenuProps} collapsed={navigationCollapsed} />
             </div>
             <SideNavigation.Trigger
               aria-expanded={!navigationCollapsed}
               aria-label={navigationCollapsed ? expandNavigationLabel : collapseNavigationLabel}
+              className="top-dimension-1-5"
             >
               <PanelLeftIcon />
             </SideNavigation.Trigger>
           </SideNavigation.Header>
           <DashboardNavigationContent {...navigationProps} />
+          <DashboardNavigationFooter
+            {...userMenuProps}
+            profileHref={profileHref}
+            profileLabel={profileLabel}
+          />
         </SideNavigation.Root>
 
         <SideNavigation.Inset className="flex flex-col">
@@ -140,15 +138,8 @@ export function DashboardShell({
                     className="h-full w-full shadow-none"
                   >
                     <SideNavigation.Header className="border-border border-b">
-                      <div className="flex flex-col gap-dimension-3 pr-12">
-                        <HStack align="center" className="h-control-height-medium min-w-0 px-1">
-                          <WorkingCvWordmark className="h-3 w-auto" />
-                        </HStack>
-                        <DashboardUserMenu
-                          {...userMenuProps}
-                          collapsed={false}
-                          onNavigate={() => setMobileOpen(false)}
-                        />
+                      <div className="flex h-control-height-medium items-center pr-12 pl-1">
+                        <WorkingCvWordmark className="relative top-px h-3 w-auto" />
                       </div>
                       <Dialog.Close
                         aria-label={closeNavigationLabel}
@@ -162,6 +153,12 @@ export function DashboardShell({
                     <DashboardNavigationContent
                       {...navigationProps}
                       onNavigate={() => setMobileOpen(false)}
+                    />
+                    <DashboardNavigationFooter
+                      {...userMenuProps}
+                      onNavigate={() => setMobileOpen(false)}
+                      profileHref={profileHref}
+                      profileLabel={profileLabel}
                     />
                   </SideNavigation.Root>
                 </SideNavigation.Provider>
