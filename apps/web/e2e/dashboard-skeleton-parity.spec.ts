@@ -216,6 +216,41 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
   await expect(page.locator("[data-dashboard-skeleton-panel]")).toHaveCount(0);
 });
 
+test("renders a visible drag handle bone for list skeleton rows", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("**/api/graphql", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+
+  await page.goto("/dashboard?section=projects");
+  const handle = page.locator("[data-dashboard-drag-handle-skeleton]").first();
+  await expect(handle).toBeVisible();
+
+  const geometry = await handle.evaluate((element) => {
+    const bone = element.firstElementChild;
+    if (!(bone instanceof HTMLElement)) throw new Error("Drag handle bone is missing");
+    const handleRect = element.getBoundingClientRect();
+    const boneRect = bone.getBoundingClientRect();
+
+    return {
+      boneBackgroundColor: getComputedStyle(bone).backgroundColor,
+      boneHeight: boneRect.height,
+      boneWidth: boneRect.width,
+      handleHeight: handleRect.height,
+      handleWidth: handleRect.width,
+    };
+  });
+
+  expect(geometry).toMatchObject({
+    boneHeight: 16,
+    boneWidth: 16,
+    handleHeight: 32,
+    handleWidth: 32,
+  });
+  expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+});
+
 test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 
