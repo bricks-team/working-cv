@@ -1,33 +1,19 @@
-# Server Workspace Instructions
+# 서버 작업 안내
 
-## Scope
+이 워크스페이스는 인증, GraphQL, 계정 복구와 D1 영속성을 소유하는 Cloudflare Worker예요.
 
-This workspace is `@working-cv/server`, the standalone Cloudflare Worker that owns authentication, GraphQL, and D1 persistence. Repository-level rules in the root `AGENTS.md` also apply here.
+## 구조
 
-## Architecture
+- `src/index.ts` 진입점은 얇게 유지해요. 인증은 `src/auth.ts`, 환경 계약은 `src/env.ts`, DB는 `src/db`, GraphQL은 `src/graphql`에 둬요.
+- Pothos로 스키마를 만들고 GraphQL Yoga로 `/api/graphql`에서 제공해요.
+- 요청마다 D1 바인딩과 검증된 환경을 주입하고 비밀 값은 로그에 남기지 않아요.
+- 모든 사용자 데이터 조회와 변경은 인증된 `userId`로 범위를 제한해요. 공개 조회는 `public_cv`만 읽어요.
+- 사용자 입력과 GraphQL 연산 비용을 실행 전에 제한하고 Drizzle 바인딩을 사용해요.
+- 스키마의 기준은 `src/db/schema.ts`예요. 사용하지 않는 테이블이나 호환 마이그레이션은 남기지 않아요.
 
-- Keep the Worker entrypoint thin. Put authentication in `src/auth.ts`, environment contracts in `src/env.ts`, database code in `src/db/`, and GraphQL code in `src/graphql/`.
-- Build the GraphQL schema with Pothos and serve it through graphql-yoga. Preserve Relay-compatible node IDs and the checked-in schema contract.
-- Treat the D1 binding and parsed environment as request-scoped dependencies. Validate configuration without logging secret values.
-- Keep Drizzle schema changes in `src/db/schema.ts` and generate additive migrations under `drizzle/`.
-- Do not access remote D1, apply remote migrations, deploy Workers, or mutate Cloudflare secrets unless the user explicitly requests it.
+## 생성과 검증
 
-## Generated Files And Contracts
-
-- `schema.graphql` and Drizzle metadata are generated artifacts; regenerate them with the workspace scripts rather than editing them manually.
-- After changing the GraphQL schema, run `yarn workspace @working-cv/web relay` so the schema and Relay artifacts remain synchronized.
-- Local development variables belong in `apps/server/.env`; keep real credentials out of Git and update `.env.example` when the contract changes.
-
-## Verification
-
-Prioritize tests for environment and secret safety, authentication and authorization, GraphQL and schema contracts, D1 isolation, validation boundaries, and persistence semantics. Prefer table-driven cases when multiple inputs exercise the same contract.
-
-Run commands from the repository root:
-
-- `yarn workspace @working-cv/server test` for unit tests.
-- `yarn workspace @working-cv/server test:integration` for migrations and representative local D1 operations.
-- `yarn workspace @working-cv/server typecheck` for TypeScript.
-- `yarn workspace @working-cv/server build` for the Worker production bundle.
-- `yarn workspace @working-cv/web relay:check` after GraphQL contract changes.
-
-Use the allowed `root` commit scope for server-only commits because the repository commit policy does not define a `server` scope.
+- GraphQL 변경 후 `yarn workspace @working-cv/web relay`를 실행해요.
+- D1 변경 후 기준 마이그레이션을 생성하고 `yarn workspace @working-cv/server test:integration`을 실행해요.
+- 서버 검증은 `yarn workspace @working-cv/server test`, `typecheck`, `build` 순서로 실행해요.
+- 로컬 변수 계약이 바뀌면 `.env.example`을 함께 갱신하고 실제 자격 증명은 커밋하지 않아요.

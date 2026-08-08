@@ -1,31 +1,12 @@
-# Design System Package Instructions
+# 디자인 시스템 작업 안내
 
-## Scope
+이 패키지는 공용 컴포넌트와 디자인 토큰을 제공해요. 시각 기준은 [`DESIGN.md`](../../DESIGN.md)와 `tokens/`예요.
 
-This workspace is `@working-cv/design-system`, the shared component and design-token package. Repository-level rules in the root `AGENTS.md` also apply here.
+- 포커스, 키보드, dismiss, position 동작이 필요하면 Base UI primitive를 우선 사용해요.
+- 앱 runtime, Relay, 앱 문구, 라우트와 비즈니스 로직을 가져오지 않아요.
+- 하드코딩한 제품 색상 대신 semantic token을 사용하고 `[data-theme="dark"]` 계약을 유지해요.
+- DOM props와 ref, 접근 가능한 이름, focus-visible 상태를 보존해요.
+- 새 컴포넌트는 kebab-case 폴더에 구현과 `index.ts`를 두고 `src/index.ts`에서 export해요.
+- 테스트는 상호작용, 접근성, 복잡한 상태 전이와 공용 API 회귀만 보호해요. 의미 있는 시각 상태는 Storybook에 추가해요.
 
-## Component Contracts
-
-- Treat the repository-level `DESIGN.md` and the token files under `tokens/` as the visual contract.
-- Prefer Base UI primitives for behavior that requires focus management, keyboard navigation, dismissal, or positioning.
-- Keep components application-agnostic. Do not import application runtimes, Relay, application messages, routes, or business logic.
-- Use semantic tokens instead of hard-coded product colors. Preserve the `[data-theme="dark"]` theme contract.
-- Forward relevant DOM props and refs, provide visible focus states, and preserve accessible names and keyboard behavior.
-- Reuse existing variants and composition patterns before adding new component-specific APIs.
-
-## File Pattern
-
-For a new component, add its implementation and `index.ts`, then export it from `src/index.ts`. Add a colocated test only when it protects interaction, accessibility, a complex state transition, or a public contract. Add catalog stories under `docs/storybook/stories`. Use kebab-case paths and PascalCase component names.
-
-Do not add incidental comments. Document only non-obvious public compatibility or accessibility invariants with JSDoc.
-
-## Verification
-
-Prioritize tests for user interaction, accessibility, disabled and error states, complex transitions, and intentional public contracts. Do not test basic children rendering, CSS class lists, native prop forwarding, or third-party primitive behavior unless the wrapper changes that contract.
-
-Run commands from the repository root:
-
-- `yarn workspace @working-cv/design-system test` for component and token tests.
-- `yarn workspace @working-cv/design-system typecheck` for the public TypeScript API.
-- `yarn workspace @working-cv/storybook build` when changing stories, tokens, decorators, or visual integration.
-- `yarn lint` after every frontend change.
+`yarn workspace @working-cv/design-system test`, `typecheck`, `yarn workspace @working-cv/storybook build`, `yarn lint`로 검증해요.
