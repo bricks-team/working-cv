@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { Box, Button, Dialog, Field, HStack, TextField, VStack } from "@working-cv/design-system";
+import { Box, Button, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
 import { useEffect } from "react";
 import type { CvLink } from "~/lib/types";
 import { m } from "~/paraglide/messages";
@@ -50,12 +50,14 @@ export function ProfileLinkDialog({
             void form.handleSubmit();
           }}
         >
-          <Dialog.Body className="p-dimension-5">
+          <Dialog.Header>
             <Dialog.Title>
               {mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title()}
             </Dialog.Title>
             <Dialog.Description>{m.profile_form_link_dialog_description()}</Dialog.Description>
-            <VStack className="mt-dimension-5" gap="x4">
+          </Dialog.Header>
+          <Dialog.Body>
+            <VStack gap="x4">
               <form.Field
                 name="label"
                 validators={{
@@ -112,18 +114,12 @@ export function ProfileLinkDialog({
               </form.Field>
             </VStack>
           </Dialog.Body>
-          <HStack
-            align="center"
-            className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
-            data-dialog-footer=""
-            gap="x2"
-            justify="end"
-          >
+          <Dialog.Footer>
             <Button onClick={onCancel} type="button" variant="ghost">
               {m.profile_form_cancel()}
             </Button>
             <Button type="submit">{m.profile_form_save_link()}</Button>
-          </HStack>
+          </Dialog.Footer>
         </Box>
       </Dialog.Content>
     </Dialog.Root>

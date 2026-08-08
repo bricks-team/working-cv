@@ -1,6 +1,7 @@
 export * from "./components/briefcase-icon";
 export * from "./components/briefcase-filled-icon";
 export * from "./components/check-icon";
+export * from "./components/chevron-down-icon";
 export * from "./components/chevron-left-icon";
 export * from "./components/chevron-right-icon";
 export * from "./components/close-icon";

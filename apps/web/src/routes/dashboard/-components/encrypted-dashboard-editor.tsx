@@ -18,6 +18,7 @@ import { useDocumentUnlock } from "../-hooks/use-document-unlock";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
 import { DashboardSkeleton } from "./dashboard-skeleton";
+import styles from "./encrypted-dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { m } from "~/paraglide/messages";
 
@@ -162,8 +163,7 @@ function UnlockedDashboardEditor({
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
-  const { handleSectionChange, panelState, transition } =
-    useDashboardSectionTransition(activeSection);
+  const { handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const shellLabels = getDashboardShellLabels();
@@ -274,10 +274,10 @@ function UnlockedDashboardEditor({
     .exhaustive();
 
   return (
-    <>
+    <div className={styles.ready} data-dashboard-ready="">
       <DashboardShell
         actions={getDashboardShellActions()}
-        activeSection={transition.section}
+        activeSection={activeSection}
         avatarUrl={avatarUrl}
         editorPanel={
           <DashboardEditorPanel
@@ -296,7 +296,6 @@ function UnlockedDashboardEditor({
             fetchError={actions.fetchError}
             onPublicationChange={handlePublicationChange}
             onUsernameChange={handleUsernameChange}
-            panelState={panelState}
             positions={positions}
             profile={profile}
             published={isPublished}
@@ -319,6 +318,6 @@ function UnlockedDashboardEditor({
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
       />
-    </>
+    </div>
   );
 }

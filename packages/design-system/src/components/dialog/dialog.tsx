@@ -51,7 +51,7 @@ function Content({
         />
         <BaseDialog.Popup
           className={cn(
-            "fixed top-1/2 left-1/2 z-modal flex max-h-[85dvh] w-[calc(100vw-var(--dimension-8))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-overlay bg-background-layer-elevated text-foreground-neutral shadow-elevation-modal outline-none transition-[scale,opacity] duration-normal ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "fixed top-1/2 left-1/2 z-modal flex max-h-[85dvh] w-[calc(100vw-var(--dimension-8))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-overlay border border-stroke-neutral bg-background-layer-elevated text-foreground-neutral shadow-elevation-modal outline-none transition-[scale,opacity] duration-normal ease-easing-standard data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
             sizeClassNames[size],
             className,
           )}
@@ -65,6 +65,16 @@ function Content({
   );
 }
 
+const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
+  <div
+    data-dialog-header=""
+    className={cn("shrink-0 px-dimension-5 pt-dimension-5 pr-dimension-16", className)}
+    ref={ref}
+    {...props}
+  />
+));
+Header.displayName = "Dialog.Header";
+
 const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
   <div
     data-dialog-body=""
@@ -77,6 +87,19 @@ const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...
   />
 ));
 Body.displayName = "Dialog.Body";
+
+const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
+  <div
+    data-dialog-footer=""
+    className={cn(
+      "flex shrink-0 items-center justify-end gap-dimension-3 border-stroke-neutral border-t bg-surface-subtle px-dimension-5 py-dimension-4",
+      className,
+    )}
+    ref={ref}
+    {...props}
+  />
+));
+Footer.displayName = "Dialog.Footer";
 
 function Close({
   "aria-label": ariaLabel,
@@ -129,6 +152,8 @@ export const Dialog = Object.assign(BaseDialog.Root, {
   Close,
   Content,
   Description,
+  Footer,
+  Header,
   Root: BaseDialog.Root,
   Title,
   Trigger: BaseDialog.Trigger,

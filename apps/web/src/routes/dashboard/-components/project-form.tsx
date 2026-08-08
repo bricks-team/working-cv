@@ -6,7 +6,6 @@ import {
   Dialog,
   Field,
   Grid,
-  HStack,
   Textarea,
   TextField,
   VStack,
@@ -69,8 +68,8 @@ export function ProjectForm({
         void form.handleSubmit();
       }}
     >
-      <Dialog.Body className={inDialog ? "p-0" : "overflow-visible p-0"}>
-        <VStack className="p-dimension-5" gap="x5">
+      <Dialog.Body className={inDialog ? undefined : "overflow-visible p-0"}>
+        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
@@ -187,13 +186,7 @@ export function ProjectForm({
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <HStack
-        align="center"
-        className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
-        data-dialog-footer=""
-        gap="x3"
-        justify="end"
-      >
+      <Dialog.Footer>
         {mode === "edit" && onCancel ? (
           <Button
             disabled={form.state.isSubmitting}
@@ -207,7 +200,7 @@ export function ProjectForm({
         <Button loading={form.state.isSubmitting} type="submit">
           {mode === "edit" ? m.project_form_update_project() : m.project_form_add_project()}
         </Button>
-      </HStack>
+      </Dialog.Footer>
     </Box>
   );
 }
