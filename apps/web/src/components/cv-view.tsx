@@ -63,7 +63,7 @@ export function CvView({
     >
       <section
         aria-labelledby={profileHeadingId}
-        className="relative flex w-full max-w-[42rem] min-w-0 flex-col items-start text-left"
+        className="relative flex w-full min-w-0 flex-col items-start text-left"
         data-public-cv-profile=""
       >
         {editable ? (
@@ -78,12 +78,12 @@ export function CvView({
           {profile?.displayName ?? username}
         </h1>
         {profile?.headline ? (
-          <p className="mt-dimension-3 w-full max-w-[50ch] text-pretty break-words text-base text-text-secondary leading-relaxed">
+          <p className="mt-dimension-3 w-full text-pretty break-words text-base text-text-secondary leading-relaxed">
             {profile.headline}
           </p>
         ) : null}
         {profile?.bio ? (
-          <p className="mt-dimension-5 w-full max-w-[65ch] text-pretty break-words text-sm text-text-primary leading-relaxed sm:text-base">
+          <p className="mt-dimension-5 w-full text-pretty break-words text-sm text-text-primary leading-relaxed sm:text-base">
             {profile.bio}
           </p>
         ) : null}
@@ -126,11 +126,7 @@ export function CvView({
         {skills.length > 0 ? (
           <div className="mt-dimension-4 flex w-full flex-wrap justify-start gap-dimension-1-5">
             {skills.map((skill) => (
-              <Badge
-                className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
-                key={skill}
-                size="small"
-              >
+              <Badge key={skill} title={skill}>
                 {skill}
               </Badge>
             ))}
@@ -170,7 +166,7 @@ export function CvView({
                           {`${pos.role} · ${pos.company}`}
                         </h3>
                         {pos.summary ? (
-                          <p className="mt-2 max-w-[65ch] break-words text-sm text-text-primary leading-relaxed">
+                          <p className="mt-2 w-full break-words text-sm text-text-primary leading-relaxed">
                             {pos.summary}
                           </p>
                         ) : null}
@@ -243,11 +239,7 @@ export function CvView({
                         {proj.tags && proj.tags.length > 0 ? (
                           <div className="mt-3 flex flex-wrap gap-1.5">
                             {proj.tags.map((tag) => (
-                              <Badge
-                                className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
-                                key={tag}
-                                size="small"
-                              >
+                              <Badge key={tag} title={tag}>
                                 {tag}
                               </Badge>
                             ))}

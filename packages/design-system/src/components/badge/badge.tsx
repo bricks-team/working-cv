@@ -1,9 +1,10 @@
-import type { ComponentProps } from "react";
+import { forwardRef, type ComponentProps } from "react";
 import { cn } from "../../cn";
 import { shouldValidate } from "../../primitives/validation";
 
-export type BadgeVariant = "neutral" | "brand" | "critical" | "outline";
-export type BadgeSize = "small" | "medium";
+export type BadgeSize = "medium" | "large";
+export type BadgeTone = "neutral" | "brand" | "informative" | "positive" | "warning" | "critical";
+export type BadgeVariant = "weak" | "solid" | "outline";
 
 type InteractionHandler = `on${string}`;
 type PresentationalSpanProps = {
@@ -14,22 +15,48 @@ type PresentationalSpanProps = {
 
 export interface BadgeProps extends Omit<PresentationalSpanProps, "role" | "tabIndex"> {
   size?: BadgeSize;
+  tone?: BadgeTone;
   variant?: BadgeVariant;
 }
 
-const variants: Record<BadgeVariant, string> = {
-  neutral: "bg-background-neutral text-foreground-neutral",
-  brand: "bg-background-brand text-foreground-on-brand",
-  critical: "bg-background-critical text-foreground-on-critical",
-  outline: "border border-stroke-strong bg-background-layer text-foreground-neutral",
-};
-
 const sizes: Record<BadgeSize, string> = {
-  small: "min-h-dimension-5 rounded-control-small px-dimension-1-5 py-0 text-caption",
-  medium: "min-h-dimension-6 rounded-control px-dimension-2 py-dimension-0-5 text-caption",
+  medium:
+    "min-h-dimension-5 max-w-[6.75rem] rounded-[var(--dimension-1)] px-dimension-1-5 py-dimension-0-5 text-caption leading-4",
+  large:
+    "min-h-dimension-6 max-w-[7.5rem] rounded-[var(--dimension-1-5)] px-dimension-2 py-dimension-1 text-body-small leading-5",
 };
 
-export function Badge({ className, size = "medium", variant = "neutral", ...props }: BadgeProps) {
+const variants: Record<BadgeVariant, Record<BadgeTone, string>> = {
+  weak: {
+    neutral: "bg-background-neutral-weak text-foreground-muted",
+    brand: "bg-background-brand-subtle text-foreground-brand",
+    informative: "bg-background-info-subtle text-foreground-info",
+    positive: "bg-background-success-subtle text-foreground-success",
+    warning: "bg-background-warning-subtle text-foreground-warning",
+    critical: "bg-background-critical-subtle text-foreground-critical",
+  },
+  solid: {
+    neutral: "bg-background-neutral-inverted text-foreground-neutral-inverted",
+    brand: "bg-background-brand text-foreground-on-brand",
+    informative: "bg-background-info text-foreground-on-info",
+    positive: "bg-background-success text-foreground-on-success",
+    warning: "bg-background-warning text-foreground-on-warning",
+    critical: "bg-background-critical text-foreground-on-critical",
+  },
+  outline: {
+    neutral: "text-foreground-muted shadow-[inset_0_0_0_1px_var(--stroke-neutral-muted)]",
+    brand: "text-foreground-brand shadow-[inset_0_0_0_1px_var(--stroke-brand)]",
+    informative: "text-foreground-info shadow-[inset_0_0_0_1px_var(--stroke-info)]",
+    positive: "text-foreground-success shadow-[inset_0_0_0_1px_var(--stroke-success)]",
+    warning: "text-foreground-warning shadow-[inset_0_0_0_1px_var(--stroke-warning)]",
+    critical: "text-foreground-critical shadow-[inset_0_0_0_1px_var(--stroke-critical)]",
+  },
+};
+
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
+  { children, className, size = "medium", tone = "neutral", variant = "weak", ...props },
+  ref,
+) {
   const unsafeProps = props as ComponentProps<"span">;
   const interactivePropNames = Object.keys(unsafeProps).filter(
     (name) => name === "role" || name === "tabIndex" || /^on[A-Z]/.test(name),
@@ -49,11 +76,15 @@ export function Badge({ className, size = "medium", variant = "neutral", ...prop
     <span
       {...presentationalProps}
       className={cn(
-        "inline-flex items-center font-medium",
+        "inline-flex box-border items-center text-start antialiased",
         sizes[size],
-        variants[variant],
+        variant === "weak" ? "font-medium" : "font-semibold",
+        variants[variant][tone],
         className,
       )}
-    />
+      ref={ref}
+    >
+      <span className="truncate">{children}</span>
+    </span>
   );
-}
+});

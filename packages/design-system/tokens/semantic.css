@@ -21,11 +21,16 @@
   --background-brand: var(--color-brand-500);
   --background-brand-hover: var(--color-brand-600);
   --background-brand-pressed: var(--color-brand-700);
+  --background-brand-subtle: var(--color-brand-100);
   --background-critical: var(--color-critical-500);
   --background-critical-hover: var(--color-critical-600);
   --background-critical-pressed: var(--color-critical-700);
   --background-critical-subtle: var(--color-critical-100);
   --background-info-subtle: var(--color-info-100);
+  --background-info: var(--color-info-500);
+  --background-success: var(--color-success-500);
+  --background-success-subtle: var(--color-success-100);
+  --background-warning: var(--color-warning-500);
   --background-warning-subtle: var(--color-warning-100);
   --background-overlay: oklch(0 0 none / 0.4);
 
@@ -42,9 +47,12 @@
   --foreground-critical-contrast: var(--color-neutral-900);
   --foreground-info: var(--color-info-700);
   --foreground-info-contrast: var(--color-neutral-900);
+  --foreground-on-info: var(--color-neutral-0);
   --foreground-success: var(--color-success-700);
+  --foreground-on-success: var(--color-neutral-0);
   --foreground-warning: var(--color-warning-800);
   --foreground-warning-contrast: var(--color-neutral-900);
+  --foreground-on-warning: var(--color-neutral-900);
   --foreground-on-critical: var(--color-neutral-0);
 
   --stroke-neutral: var(--color-neutral-200);
@@ -57,6 +65,7 @@
   --stroke-brand: var(--color-brand-500);
   --stroke-critical: var(--color-critical-500);
   --stroke-info: var(--color-info-500);
+  --stroke-success: var(--color-success-500);
   --stroke-warning: var(--color-warning-500);
 
   --spacing-global-gutter: var(--dimension-4);

@@ -38,6 +38,32 @@ describe("public route tree", () => {
     expect(data.positions).toHaveLength(1);
   });
 
+  it("renders experience and projects in the dashboard-configured order", () => {
+    const data = parsePublicCvPayload(
+      JSON.stringify({
+        positionOrder: ["position-current", "position-old"],
+        positions: [
+          { company: "Old", id: "position-old", role: "Engineer", startDate: "2020-01" },
+          {
+            company: "Current",
+            id: "position-current",
+            role: "Engineer",
+            startDate: "2025-01",
+          },
+        ],
+        profile: null,
+        projectOrder: ["project-second", "project-first"],
+        projects: [
+          { id: "project-first", title: "First" },
+          { id: "project-second", title: "Second" },
+        ],
+      }),
+    );
+
+    expect(data.positions.map(({ id }) => id)).toEqual(["position-current", "position-old"]);
+    expect(data.projects.map(({ id }) => id)).toEqual(["project-second", "project-first"]);
+  });
+
   it("rejects malformed public CV payloads", () => {
     expect(() => parsePublicCvPayload(JSON.stringify({ profile: null }))).toThrow(
       "Invalid public CV payload",
