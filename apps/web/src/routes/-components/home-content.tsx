@@ -1,4 +1,4 @@
-import { Button } from "@working-cv/design-system";
+import { Button, VStack } from "@working-cv/design-system";
 import { WorkingCvLogo } from "@working-cv/icon";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
@@ -13,7 +13,7 @@ export function HomeContent() {
 
   return (
     <FocusedPageShell aria-label={m.home_title()} contentSize="standard">
-      <div className="flex flex-col items-center">
+      <VStack align="center">
         <motion.div {...fadeIn(0, reducedMotion)}>
           <WorkingCvLogo className="size-9" />
         </motion.div>
@@ -59,7 +59,7 @@ export function HomeContent() {
             {m.home_explore()}
           </Button.Link>
         </motion.div>
-      </div>
+      </VStack>
     </FocusedPageShell>
   );
 }

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../cn";
+import { Box, Flex } from "../../layout";
 
 export type CalloutTone = "critical" | "info" | "informative" | "neutral" | "warning";
 
@@ -43,14 +44,16 @@ export function Callout({
   const message = hasDescription || !hasStructuredContent ? (description ?? children) : undefined;
 
   return (
-    <div
+    <Flex
       {...props}
+      align="start"
       className={cn(
-        "flex min-h-dimension-12 items-start gap-dimension-3 rounded-container border-0 px-dimension-3-5 py-dimension-3-5 text-body-small",
+        "min-h-dimension-12 rounded-container border-0 px-dimension-3-5 py-dimension-3-5 text-body-small",
         toneClassNames[tone],
         className,
       )}
       data-tone={tone}
+      gap="x3"
       role={tone === "critical" ? "alert" : role}
     >
       {hasPrefixIcon ? (
@@ -63,7 +66,7 @@ export function Callout({
         </span>
       ) : null}
       {hasStructuredContent ? (
-        <div className="min-w-0 flex-1" data-callout-content="">
+        <Box className="min-w-0 flex-1" data-callout-content="">
           {hasTitle ? (
             <p className="font-semibold" data-callout-title="">
               {title}
@@ -75,7 +78,7 @@ export function Callout({
             </p>
           ) : null}
           {hasLink ? (
-            <div
+            <Box
               className={
                 hasTitle || message != null
                   ? "mt-dimension-2 font-medium underline underline-offset-2"
@@ -84,9 +87,9 @@ export function Callout({
               data-callout-link=""
             >
               {link}
-            </div>
+            </Box>
           ) : null}
-        </div>
+        </Box>
       ) : (
         children
       )}
@@ -99,6 +102,6 @@ export function Callout({
           {suffixIcon}
         </span>
       ) : null}
-    </div>
+    </Flex>
   );
 }

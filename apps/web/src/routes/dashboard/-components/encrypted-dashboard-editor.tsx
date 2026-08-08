@@ -1,5 +1,13 @@
 import { arrayMove } from "@dnd-kit/sortable";
-import { Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Callout,
+  Flex,
+  SnackbarProvider,
+  useSnackbar,
+  VStack,
+} from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
@@ -122,19 +130,19 @@ function DashboardRecoveryFailedView({
     .exhaustive();
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background-layer p-4">
-      <div className="flex max-w-md flex-col items-center gap-4">
+    <Flex align="center" className="min-h-dvh bg-background-layer p-4" justify="center">
+      <VStack align="center" className="max-w-md" gap="x4">
         <Callout tone="critical">{message}</Callout>
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <Flex align="center" gap="x2" justify="center" wrap="wrap">
           <Button onClick={onRetry} type="button" variant="outline">
             {m.dashboard_encryption_account_recovery_retry()}
           </Button>
           <Button onClick={() => void onSignOut()} type="button">
             {m.dashboard_sign_out()}
           </Button>
-        </div>
-      </div>
-    </div>
+        </Flex>
+      </VStack>
+    </Flex>
   );
 }
 
@@ -274,7 +282,7 @@ function UnlockedDashboardEditor({
     .exhaustive();
 
   return (
-    <div className={styles.ready} data-dashboard-ready="">
+    <Box className={styles.ready} data-dashboard-ready="">
       <DashboardShell
         actions={getDashboardShellActions()}
         activeSection={activeSection}
@@ -318,6 +326,6 @@ function UnlockedDashboardEditor({
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
       />
-    </div>
+    </Box>
   );
 }

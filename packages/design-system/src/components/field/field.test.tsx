@@ -73,9 +73,9 @@ describe("Field", () => {
     expect(screen.getByText("Visible in your public address.").parentElement).toHaveClass(
       "px-dimension-0-5",
     );
-    expect(screen.getByText("Choose a different username.").parentElement).toHaveClass(
-      "gap-dimension-2",
-    );
+    expect(screen.getByText("Choose a different username.").parentElement).toHaveStyle({
+      gap: "var(--dimension-2)",
+    });
   });
 
   it("connects a textarea through the same field contract", () => {

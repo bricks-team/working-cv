@@ -1,5 +1,15 @@
 import { PencilIcon } from "@working-cv/icon";
-import { Badge, cn, EmptyState, IconButton } from "@working-cv/design-system";
+import {
+  Badge,
+  Box,
+  cn,
+  EmptyState,
+  Flex,
+  Grid,
+  HStack,
+  IconButton,
+  VStack,
+} from "@working-cv/design-system";
 import { useId } from "react";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 import { formatCvDateRange } from "~/lib/cv-date";
@@ -55,21 +65,25 @@ export function CvView({
   const showProjects = hasProjects || editable;
 
   return (
-    <div
+    <Flex
       className={cn(
-        "mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-16 px-dimension-6 py-dimension-14 sm:gap-20 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "mx-auto w-full max-w-4xl min-w-0 gap-16 px-dimension-6 py-dimension-14 sm:gap-20 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
       data-public-cv=""
+      direction="column"
     >
-      <section
+      <Flex
         aria-labelledby={profileHeadingId}
-        className="relative flex w-full min-w-0 flex-col items-start text-left"
+        align="start"
+        as="section"
+        className="relative w-full min-w-0 text-left"
         data-public-cv-profile=""
+        direction="column"
       >
         {editable ? (
-          <div className="absolute -top-2 -right-2">
+          <Box className="absolute -top-2 -right-2">
             <EditButton label={m.cv_edit_profile()} onClick={() => onEditSection?.("profile")} />
-          </div>
+          </Box>
         ) : null}
         <h1
           className="w-full max-w-full break-words text-balance font-semibold text-3xl text-text-primary leading-[1.2] tracking-tight sm:text-4xl"
@@ -89,9 +103,12 @@ export function CvView({
         ) : null}
 
         {profile?.location || profile?.website ? (
-          <div
-            className="mt-dimension-5 flex w-full flex-wrap items-baseline justify-start gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed"
+          <Flex
+            align="baseline"
+            className="mt-dimension-5 w-full gap-x-dimension-2 gap-y-dimension-1 text-sm text-text-secondary leading-relaxed"
             data-public-cv-profile-metadata=""
+            justify="start"
+            wrap="wrap"
           >
             {profile.location ? (
               <span className="min-w-0 max-w-full break-words">{profile.location}</span>
@@ -118,11 +135,15 @@ export function CvView({
                 </a>
               </span>
             ) : null}
-          </div>
+          </Flex>
         ) : null}
 
         {links.length > 0 ? (
-          <div className="mt-dimension-3 flex w-full flex-wrap justify-start gap-x-dimension-4 gap-y-dimension-1">
+          <Flex
+            className="mt-dimension-3 w-full gap-x-dimension-4 gap-y-dimension-1"
+            justify="start"
+            wrap="wrap"
+          >
             {links.map((link) => (
               <a
                 aria-label={link.label}
@@ -136,25 +157,25 @@ export function CvView({
                 <span className="truncate">{link.label}</span>
               </a>
             ))}
-          </div>
+          </Flex>
         ) : null}
 
         {skills.length > 0 ? (
-          <div className="mt-dimension-4 flex w-full flex-wrap justify-start gap-dimension-1-5">
+          <Flex className="mt-dimension-4 w-full" gap="x1.5" justify="start" wrap="wrap">
             {skills.map((skill) => (
               <Badge key={skill} title={skill}>
                 {skill}
               </Badge>
             ))}
-          </div>
+          </Flex>
         ) : null}
-      </section>
+      </Flex>
 
-      <div className="min-w-0">
-        <div className="flex flex-col gap-16 sm:gap-20">
+      <Box className="min-w-0">
+        <VStack className="gap-16 sm:gap-20">
           {showPositions ? (
             <section>
-              <div className="mb-dimension-7 flex items-center justify-between gap-dimension-3">
+              <HStack align="center" className="mb-dimension-7" gap="x3" justify="between">
                 <h2 className="font-medium text-sm text-text-secondary tracking-tight">
                   {m.cv_experience()}
                 </h2>
@@ -164,20 +185,22 @@ export function CvView({
                     onClick={() => onEditSection?.("positions")}
                   />
                 ) : null}
-              </div>
+              </HStack>
               {hasPositions ? (
-                <div className="flex flex-col gap-dimension-9">
+                <VStack gap="x9">
                   {positions.map((pos) => (
-                    <article
-                      className="grid gap-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
+                    <Grid
+                      as="article"
+                      className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
                       data-public-cv-entry=""
+                      gap="x2"
                       key={pos.id}
                     >
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
                         <p className="tabular-nums">{formatCvDateRange(pos, m.cv_present())}</p>
                         {pos.location ? <p>{pos.location}</p> : null}
                       </div>
-                      <div className="min-w-0">
+                      <Box className="min-w-0">
                         <h3 className="break-words font-medium text-base text-text-primary leading-snug">
                           {pos.company}
                         </h3>
@@ -190,16 +213,20 @@ export function CvView({
                           </p>
                         ) : null}
                         {pos.highlights && pos.highlights.length > 0 ? (
-                          <ul className="mt-3 flex list-outside list-disc flex-col gap-1 pl-4 text-sm text-text-secondary leading-relaxed marker:text-text-secondary">
+                          <VStack
+                            as="ul"
+                            className="mt-3 list-outside list-disc pl-4 text-sm text-text-secondary leading-relaxed marker:text-text-secondary"
+                            gap="x1"
+                          >
                             {withUniqueKey(pos.highlights).map(({ key, value }) => (
                               <li key={key}>{value}</li>
                             ))}
-                          </ul>
+                          </VStack>
                         ) : null}
-                      </div>
-                    </article>
+                      </Box>
+                    </Grid>
                   ))}
-                </div>
+                </VStack>
               ) : (
                 <EmptyState className="items-center text-center" title={m.cv_empty_experience()} />
               )}
@@ -208,7 +235,7 @@ export function CvView({
 
           {showProjects ? (
             <section>
-              <div className="mb-dimension-7 flex items-center justify-between gap-dimension-3">
+              <HStack align="center" className="mb-dimension-7" gap="x3" justify="between">
                 <h2 className="font-medium text-sm text-text-secondary tracking-tight">
                   {m.cv_projects()}
                 </h2>
@@ -218,13 +245,15 @@ export function CvView({
                     onClick={() => onEditSection?.("projects")}
                   />
                 ) : null}
-              </div>
+              </HStack>
               {hasProjects ? (
-                <div className="flex flex-col gap-dimension-9">
+                <VStack gap="x9">
                   {projects.map((proj) => (
-                    <article
-                      className="grid gap-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
+                    <Grid
+                      as="article"
+                      className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
                       data-public-cv-entry=""
+                      gap="x2"
                       key={proj.id}
                     >
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-text-secondary text-xs leading-5 sm:block">
@@ -235,7 +264,7 @@ export function CvView({
                         ) : null}
                         {proj.kind ? <p>{proj.kind}</p> : null}
                       </div>
-                      <div className="min-w-0">
+                      <Box className="min-w-0">
                         <h3 className="break-words font-medium text-base text-text-primary leading-snug">
                           {proj.url ? (
                             <a
@@ -256,25 +285,25 @@ export function CvView({
                           </p>
                         ) : null}
                         {proj.tags && proj.tags.length > 0 ? (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
+                          <Flex className="mt-3" gap="x1.5" wrap="wrap">
                             {proj.tags.map((tag) => (
                               <Badge key={tag} title={tag}>
                                 {tag}
                               </Badge>
                             ))}
-                          </div>
+                          </Flex>
                         ) : null}
-                      </div>
-                    </article>
+                      </Box>
+                    </Grid>
                   ))}
-                </div>
+                </VStack>
               ) : (
                 <EmptyState className="items-center text-center" title={m.cv_empty_projects()} />
               )}
             </section>
           ) : null}
-        </div>
-      </div>
-    </div>
+        </VStack>
+      </Box>
+    </Flex>
   );
 }

@@ -1,3 +1,4 @@
+import { Box } from "@working-cv/design-system";
 import type { ElementType, ReactNode } from "react";
 
 type VariantMap = Record<string, (string | boolean)[]>;
@@ -79,7 +80,7 @@ export function VariantTable<TProps extends object>({
   const keys = [...new Set([...Object.keys(variantMap), ...Object.keys(conditionMap)])];
 
   return (
-    <div>
+    <Box>
       <table
         style={{
           width: "100%",
@@ -179,6 +180,6 @@ export function VariantTable<TProps extends object>({
       >
         {combinations.length} combinations
       </p>
-    </div>
+    </Box>
   );
 }

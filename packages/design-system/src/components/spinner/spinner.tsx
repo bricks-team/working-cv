@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentProps, type CSSProperties } from "react";
 import { cn } from "../../cn";
+import { Box } from "../../layout";
 import { getSpinnerGeometry, type SpinnerSize } from "./spinner-geometry";
 import styles from "./spinner.module.css";
 
@@ -71,7 +72,7 @@ export const Spinner = forwardRef<HTMLOutputElement, SpinnerProps>(function Spin
       style={{ height: `${output}px`, width: `${output}px`, ...customStyle }}
     >
       {bladeStyles.map(({ angle, delay }) => (
-        <div
+        <Box
           aria-hidden="true"
           className={styles.blade}
           key={`blade-${angle}`}

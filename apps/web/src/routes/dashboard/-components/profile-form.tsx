@@ -226,7 +226,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
               </Button>
             </HStack>
             {values.links.length > 0 ? (
-              <div>
+              <Box>
                 {values.links.map((link, i) => (
                   <HStack
                     align="center"
@@ -234,12 +234,12 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                     gap="x3"
                     key={link._id}
                   >
-                    <div className="min-w-0 flex-1">
+                    <Box className="min-w-0 flex-1">
                       <p className="truncate font-medium text-sm text-text-primary leading-5">
                         {link.label}
                       </p>
                       <p className="truncate text-text-tertiary text-xs leading-4">{link.url}</p>
-                    </div>
+                    </Box>
                     <HStack className="shrink-0" gap="x1">
                       <IconButton
                         aria-label={`${m.profile_form_edit_link()} ${link.label}`}
@@ -263,7 +263,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                     </HStack>
                   </HStack>
                 ))}
-              </div>
+              </Box>
             ) : null}
           </VStack>
         </Box>

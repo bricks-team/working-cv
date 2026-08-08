@@ -59,7 +59,7 @@ export function DashboardEditPanel({
   username,
 }: DashboardEditPanelProps) {
   return (
-    <div {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
+    <Box {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
       {match(activeSection)
         .with("profile", () => (
           <section
@@ -165,7 +165,7 @@ export function DashboardEditPanel({
           </section>
         ))
         .exhaustive()}
-    </div>
+    </Box>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Callout } from "@working-cv/design-system";
+import { Callout, VStack } from "@working-cv/design-system";
 import type { PositionData, ProfileData, ProjectData } from "~/lib/types";
 import type { DashboardSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
@@ -49,7 +49,7 @@ export function DashboardEditorPanel({
   username,
 }: DashboardEditorPanelProps) {
   return (
-    <div className="flex flex-col gap-dimension-3">
+    <VStack gap="x3">
       {fetchError ? (
         <Callout
           className="border border-stroke-critical"
@@ -70,6 +70,6 @@ export function DashboardEditorPanel({
         projects={projects}
         username={username}
       />
-    </div>
+    </VStack>
   );
 }

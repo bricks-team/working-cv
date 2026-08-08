@@ -25,7 +25,8 @@ describe("CvView", () => {
     const profileHeader = profileHeading.closest("section");
     const view = profileHeader?.parentElement;
 
-    expect(profileHeader).toHaveClass("w-full", "items-start", "text-left");
+    expect(profileHeader).toHaveClass("w-full", "text-left");
+    expect(profileHeader).toHaveStyle({ alignItems: "flex-start", flexDirection: "column" });
     expect(profileHeader).not.toHaveClass("max-w-[42rem]");
     expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
     expect(view).toHaveAttribute("data-public-cv");
@@ -87,7 +88,11 @@ describe("CvView", () => {
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column")
         .parentElement,
-    ).toHaveClass("items-baseline", "justify-start", "gap-x-dimension-2", "leading-relaxed");
+    ).toHaveClass("gap-x-dimension-2", "leading-relaxed");
+    expect(
+      screen.getByText("A very long location name that must wrap inside the profile column")
+        .parentElement,
+    ).toHaveStyle({ alignItems: "baseline", justifyContent: "flex-start" });
     const metadataSeparator = document.querySelector("[data-public-cv-metadata-separator]");
     expect(metadataSeparator).toHaveTextContent("·");
     expect(metadataSeparator).toHaveAttribute("aria-hidden", "true");

@@ -10,6 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import { cn } from "../../cn";
+import { Box, HStack } from "../../layout";
 
 export type DialogSize = "large" | "medium" | "small";
 
@@ -66,7 +67,7 @@ function Content({
 }
 
 const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div
+  <Box
     data-dialog-header=""
     className={cn("shrink-0 px-dimension-5 pt-dimension-5 pr-dimension-16", className)}
     ref={ref}
@@ -76,7 +77,7 @@ const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
 Header.displayName = "Dialog.Header";
 
 const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div
+  <Box
     data-dialog-body=""
     className={cn(
       "min-h-0 flex-1 overflow-y-auto overscroll-contain p-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
@@ -89,12 +90,15 @@ const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...
 Body.displayName = "Dialog.Body";
 
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div
+  <HStack
+    align="center"
     data-dialog-footer=""
     className={cn(
-      "flex shrink-0 items-center justify-end gap-dimension-3 border-stroke-neutral border-t bg-surface-subtle px-dimension-5 py-dimension-4",
+      "shrink-0 border-stroke-neutral border-t bg-surface-subtle px-dimension-5 py-dimension-4",
       className,
     )}
+    gap="x3"
+    justify="end"
     ref={ref}
     {...props}
   />

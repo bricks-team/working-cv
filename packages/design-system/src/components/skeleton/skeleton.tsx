@@ -1,5 +1,6 @@
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
+import { Box } from "../../layout";
 import styles from "./skeleton.module.css";
 
 export type SkeletonRadius = "0" | "8" | "10" | "16" | "full";
@@ -12,7 +13,7 @@ export interface SkeletonProps extends ComponentProps<"div"> {
 
 export function Skeleton({ className, radius = "8", tone = "neutral", ...props }: SkeletonProps) {
   return (
-    <div
+    <Box
       {...props}
       aria-hidden="true"
       className={cn(styles.skeleton, className)}

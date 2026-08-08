@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 import type { Meta, StoryObj } from "@storybook/react";
+import { Box, VStack } from "@working-cv/design-system";
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
 
 const CANDIDATES = ["Research", "Writing", "Design", "Accessibility"];
@@ -48,7 +49,7 @@ function ControlledPicker({
   const [value, setValue] = useState(initialValue);
 
   return (
-    <Suspense fallback={<div className="text-text-tertiary text-sm">Loading TagPickerField…</div>}>
+    <Suspense fallback={<Box className="text-text-tertiary text-sm">Loading TagPickerField…</Box>}>
       <TagPickerField
         ariaLabel={label}
         candidates={candidates}
@@ -71,7 +72,7 @@ function CatalogSection({ children, title }: { children: ReactNode; title: strin
 
 function TagPickerFieldCatalog({ reducedMotion = false }: { reducedMotion?: boolean }) {
   return (
-    <div className="max-w-3xl space-y-4">
+    <VStack className="max-w-3xl" gap="x4">
       {reducedMotion ? (
         <style>
           {
@@ -95,7 +96,7 @@ function TagPickerFieldCatalog({ reducedMotion = false }: { reducedMotion?: bool
           placeholder="Type a custom tag"
         />
       </CatalogSection>
-    </div>
+    </VStack>
   );
 }
 

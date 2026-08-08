@@ -20,6 +20,7 @@ import {
   type TransitionEvent,
 } from "react";
 import { cn } from "../../cn";
+import { Box, Flex, VStack } from "../../layout";
 
 type CollapsedUpdater = boolean | ((previous: boolean) => boolean);
 
@@ -138,7 +139,7 @@ const Root = forwardRef<HTMLElement, SideNavigationRootProps>(
 Root.displayName = "SideNavigation.Root";
 
 const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div
+  <Box
     className={cn("box-border min-h-dimension-13 shrink-0 p-2", className)}
     ref={ref}
     {...props}
@@ -196,7 +197,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
     }, []);
 
     return (
-      <div
+      <Box
         className={cn(
           "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
@@ -218,7 +219,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
 Content.displayName = "SideNavigation.Content";
 
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div
+  <Box
     className={cn(
       "flex shrink-0 flex-col gap-dimension-1 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
       className,
@@ -230,15 +231,16 @@ const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
 Footer.displayName = "SideNavigation.Footer";
 
 const Group = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div className={cn("flex flex-col gap-dimension-1", className)} ref={ref} {...props} />
+  <VStack className={className} gap="x1" ref={ref} {...props} />
 ));
 Group.displayName = "SideNavigation.Group";
 
 const GroupLabel = forwardRef<HTMLDivElement, ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div
+    <Flex
+      align="center"
       className={cn(
-        "pointer-events-none flex h-dimension-8 shrink-0 items-center truncate px-1.5 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
+        "pointer-events-none h-dimension-8 shrink-0 truncate px-1.5 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
         className,
       )}
       ref={ref}
@@ -440,14 +442,14 @@ const ItemCollapsibleRoot = forwardRef<HTMLDivElement, SideNavigationItemCollaps
 
     return (
       <CollapsibleContext value={value}>
-        <div
+        <Box
           data-disabled={disabled ? "" : undefined}
           data-open={effectiveOpen ? "" : undefined}
           ref={ref}
           {...props}
         >
           {children}
-        </div>
+        </Box>
       </CollapsibleContext>
     );
   },
@@ -519,7 +521,7 @@ const ItemCollapsibleContent = forwardRef<
   }, []);
 
   return (
-    <div
+    <Box
       {...props}
       className={cn(
         "overflow-hidden opacity-0 transition-[height,opacity] duration-normal motion-reduce:transition-none data-[open]:opacity-100",
@@ -545,7 +547,7 @@ const ItemCollapsibleContent = forwardRef<
 ItemCollapsibleContent.displayName = "SideNavigation.ItemCollapsibleContent";
 
 const Inset = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <div className={cn("min-w-0 flex-1 grow overflow-y-auto", className)} ref={ref} {...props} />
+  <Box className={cn("min-w-0 flex-1 grow overflow-y-auto", className)} ref={ref} {...props} />
 ));
 Inset.displayName = "SideNavigation.Inset";
 

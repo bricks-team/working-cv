@@ -4,6 +4,7 @@ import { ko } from "date-fns/locale";
 import ReactDatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { cn } from "../../cn";
+import { Box } from "../../layout";
 import { CalendarHeader } from "./navigation";
 import { PickerPopover, type PickerProps, usePickerOpen } from "./picker";
 import styles from "./date-picker.module.css";
@@ -38,7 +39,7 @@ export function DatePicker({
     setOpen(false);
   };
   return (
-    <div className={cn(styles.root, className)} {...props}>
+    <Box className={cn(styles.root, className)} {...props}>
       <PickerPopover {...{ ariaLabel, disabled, open, setOpen, trigger }}>
         <ReactDatePicker
           dateFormat={dateFormat}
@@ -60,7 +61,7 @@ export function DatePicker({
           showPopperArrow={false}
         />
       </PickerPopover>
-    </div>
+    </Box>
   );
 }
 
@@ -92,7 +93,7 @@ export function MonthPicker({
     setOpen(false);
   };
   return (
-    <div className={cn(styles.root, className)} {...props}>
+    <Box className={cn(styles.root, className)} {...props}>
       <PickerPopover {...{ ariaLabel, disabled, open, setOpen, trigger }}>
         <ReactDatePicker
           disabled={disabled}
@@ -116,6 +117,6 @@ export function MonthPicker({
           showPopperArrow={false}
         />
       </PickerPopover>
-    </div>
+    </Box>
   );
 }
