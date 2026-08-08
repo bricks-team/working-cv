@@ -71,7 +71,7 @@ export function addProjectToDocument(document: CvDocument, project: CvProject): 
       document.projects,
       document.projectOrder,
       project,
-      (next, existing) => compareCvDateRanges(next, existing, next.period, existing.period),
+      compareCvDateRanges,
     ),
     projects: [...document.projects, project],
   };

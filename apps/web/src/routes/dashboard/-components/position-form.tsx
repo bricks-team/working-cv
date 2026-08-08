@@ -34,7 +34,6 @@ export function PositionForm({
   const form = useForm({
     defaultValues: {
       company: initial?.company ?? "",
-      companyId: initial?.companyId ?? null,
       currentlyWorking: !initial?.endDate,
       endDate: initial?.endDate ?? "",
       highlightsText: (initial?.highlights ?? []).join("\n"),
@@ -46,7 +45,6 @@ export function PositionForm({
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         company: value.company,
-        companyId: value.companyId,
         endDate: value.currentlyWorking ? null : value.endDate || null,
         highlights: value.highlightsText
           .split("\n")
@@ -97,7 +95,6 @@ export function PositionForm({
                     aria-label={m.position_form_company()}
                     onChange={(event) => {
                       field.handleChange(event.target.value);
-                      form.setFieldValue("companyId", null);
                     }}
                     placeholder={m.position_form_company_placeholder()}
                     stretch

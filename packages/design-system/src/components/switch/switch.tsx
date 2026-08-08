@@ -1,5 +1,3 @@
-"use client";
-
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { forwardRef, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../cn";

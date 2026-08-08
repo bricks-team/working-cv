@@ -1,47 +1,47 @@
-# Research Note Templates
+# 연구 노트 템플릿
 
-Copy the matching template into a descriptive kebab-case path under `research/external/` or `research/internal/`.
+외부 근거는 `research/external`, 저장소 내부 결정은 `research/internal` 아래의 설명적인 kebab-case 파일에 작성해요.
 
-## External Template
+## 외부 근거
 
 ```markdown
-# Topic
+# 주제
 
 - Reviewed: YYYY-MM-DD
 
 ### Sources
 
-- [Official or primary source](https://example.com/current-source)
+- [공식 또는 1차 출처](https://example.com/source)
 
 ### Adopt
 
-- Behavior or principle adopted locally.
+- 저장소에 채택한 원칙을 해요체로 설명해요.
 
 ### Do Not Adopt
 
-- Source code, branding, API, asset, token, or behavior intentionally excluded.
+- 복사하거나 채택하지 않은 범위를 해요체로 설명해요.
 
 ### Provenance
 
-- License and copying constraints, including the reviewed version or revision when relevant.
+- license, 검토 revision과 복사 제약을 해요체로 설명해요.
 
 ### Local Evidence
 
 - `packages/example/source.ts`
 ```
 
-## Internal Template
+## 내부 결정
 
 ```markdown
-# Repository Decision
+# 저장소 결정
 
 ### Decision
 
-- Current repository-owned decision.
+- 현재 결정을 해요체로 설명해요.
 
 ### Rationale
 
-- Why this decision remains necessary and is not explained better by a spec.
+- 별도 문서가 필요한 이유를 해요체로 설명해요.
 
 ### Local Evidence
 

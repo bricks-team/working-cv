@@ -1,4 +1,4 @@
-import type { Decorator, Parameters as StorybookParameters } from "@storybook/react";
+import type { Decorator } from "@storybook/react";
 import { useEffect } from "react";
 
 export const ThemeDecorator: Decorator = (Story, ctx) => {
@@ -21,17 +21,4 @@ export const ThemeDecorator: Decorator = (Story, ctx) => {
     </Box>
   );
 };
-
-export function withParameters<T extends { parameters?: StorybookParameters }>(
-  story: T,
-  parameters: StorybookParameters,
-): T {
-  return {
-    ...story,
-    parameters: {
-      ...story.parameters,
-      ...parameters,
-    },
-  };
-}
 import { Box } from "@working-cv/design-system";

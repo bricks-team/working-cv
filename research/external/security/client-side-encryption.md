@@ -1,39 +1,35 @@
-# Client-Side CV Encryption
+# 브라우저 CV 암호화
 
 - Reviewed: 2026-08-02
 
 ### Sources
 
 - [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
-- [NIST SP 800-38D: Galois/Counter Mode](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+- [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [MDN `SubtleCrypto`](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto)
-
-OWASP continues to recommend authenticated modes such as GCM, independent data-encryption and key-encryption keys, secure random generation, and key rotation. NIST defines GCM as authenticated encryption with associated data. The current Web Crypto API exposes AES-GCM encryption and decryption in supported browsers.
 
 ### Adopt
 
-- Encrypt the private CV document in the browser with AES-256-GCM and a randomly generated document key.
-- Generate a fresh 96-bit nonce for every encryption and authenticate owner and schema metadata as additional data.
-- Keep algorithm and schema versions in the envelope so incompatible or migrated data is rejected explicitly.
-- Store deliberate public snapshots separately from the private encrypted document.
-- Wrap recovery keys separately from document ciphertext and bind the recovery envelope to the authenticated user.
+- private CV document는 browser에서 임의로 생성한 key와 AES-256-GCM으로 암호화해요.
+- 매번 새로운 96-bit nonce를 생성하고 owner와 schema metadata를 additional data로 인증해요.
+- 지원하지 않는 envelope를 명시적으로 거절할 수 있도록 algorithm과 schema version을 저장해요.
+- 사용자가 공개한 snapshot은 private ciphertext와 분리해요.
+- recovery key wrapper는 document ciphertext와 분리하고 인증된 사용자에게 묶어요.
 
 ### Do Not Adopt
 
-- Do not design a custom cipher, reuse an AES-GCM nonce with the same key, or omit authenticated metadata.
-- Do not store private CV plaintext or plaintext document keys in the database.
-- Do not treat a public snapshot as part of the private encrypted envelope.
-- Do not claim that configured server-side recovery is zero-knowledge; the deployment recovery key can unwrap a stored recovery envelope.
+- custom cipher, 같은 key에서 nonce 재사용과 인증되지 않은 metadata를 허용하지 않아요.
+- private plaintext나 plaintext document key를 database에 저장하지 않아요.
+- server-side recovery를 zero-knowledge라고 표현하지 않아요.
 
 ### Provenance
 
-The standards and documentation inform algorithm selection and envelope boundaries only. No external cryptographic source code is copied. The implementation uses the platform Web Crypto API and repository-owned envelope formats.
+- 표준은 algorithm과 envelope 경계에만 사용해요. 외부 암호화 코드를 복사하지 않고 platform Web Crypto API를 사용해요.
 
 ### Local Evidence
 
 - `apps/web/src/lib/crypto/cv-document.ts`
 - `apps/web/src/lib/crypto/cv-document.test.ts`
 - `apps/server/src/crypto/account-recovery.ts`
-- `apps/server/src/crypto/__tests__/account-recovery.test.ts`
 - `apps/server/src/graphql/__tests__/encrypted-document.test.ts`
 - `apps/server/src/db/schema.ts`

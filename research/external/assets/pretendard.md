@@ -1,36 +1,32 @@
-# Pretendard Font Delivery
+# Pretendard 전달 방식
 
 - Reviewed: 2026-08-02
 
 ### Sources
 
-- [Official Pretendard `v1.3.9` repository snapshot](https://github.com/orioncactus/pretendard/tree/v1.3.9)
-- [Official `v1.3.9` usage instructions](https://github.com/orioncactus/pretendard/blob/v1.3.9/README.md)
+- [Pretendard `v1.3.9` 저장소](https://github.com/orioncactus/pretendard/tree/v1.3.9)
+- [`v1.3.9` 사용 안내](https://github.com/orioncactus/pretendard/blob/v1.3.9/README.md)
 - [SIL Open Font License 1.1](https://github.com/orioncactus/pretendard/blob/v1.3.9/LICENSE)
-
-The official `v1.3.9` instructions continue to publish the pinned jsDelivr URL used by the application for the variable dynamic-subset stylesheet. The tag remains the latest official release and is immutable.
 
 ### Adopt
 
-- Load the pinned `v1.3.9` variable dynamic-subset stylesheet from the official documented jsDelivr path.
-- Keep `Pretendard Variable` first in the shared sans-serif stack with Korean and system fallbacks.
-- Preconnect to the stylesheet origin while keeping content readable when the CDN is cold or unavailable.
-- Exercise the blocked-font fallback in the browser regression workflow.
+- 공식 문서의 고정된 `v1.3.9` variable dynamic-subset stylesheet를 사용해요.
+- 공용 sans stack에서 `Pretendard Variable` 뒤에 한국어와 system fallback을 둬요.
+- stylesheet origin에 preconnect하고 CDN이 실패해도 내용을 읽을 수 있게 해요.
+- 브라우저 회귀 검사에서 font 요청이 막힌 경우의 layout shift를 확인해요.
 
 ### Do Not Adopt
 
-- Do not use an unpinned latest URL, block rendering on JavaScript font loading, or remove system fallbacks.
-- Do not copy font binaries into this repository without a separate asset and license review.
-- Do not infer fallback metric overrides without measured browser evidence.
+- latest URL, JavaScript 기반 blocking font loader와 측정하지 않은 metric override를 사용하지 않아요.
+- 별도 license 검토 없이 font binary를 저장소에 복사하지 않아요.
 
 ### Provenance
 
-Pretendard `v1.3.9` is distributed under the SIL Open Font License 1.1 with the reserved font name Pretendard. The application links the official hosted stylesheet; no font files are copied into this repository.
+- Pretendard `v1.3.9`는 SIL Open Font License 1.1을 사용해요. 저장소는 공식 stylesheet에 link하며 font file을 복사하지 않아요.
 
 ### Local Evidence
 
 - `apps/web/index.html`
 - `apps/web/e2e/critical-workflows.spec.ts`
 - `packages/design-system/tokens/scale.css`
-- `packages/design-system/tokens/tokens.test.ts`
 - `DESIGN.md`

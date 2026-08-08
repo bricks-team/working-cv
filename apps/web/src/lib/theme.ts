@@ -3,7 +3,6 @@ export const THEME_STORAGE_KEY = "theme";
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-/** Approximate canvas fills used before design-system CSS loads (matches dark `background-layer`). */
 export const THEME_BOOTSTRAP_BACKGROUNDS = {
   dark: "oklch(0.1 0 none)",
   light: "oklch(1 0 none)",
@@ -32,10 +31,7 @@ export function applyResolvedTheme(
   }
 }
 
-/**
- * Synchronous head bootstrap for Vite CSR. Injected into `index.html` so `data-theme` is set
- * before first paint. TanStack Start/SSR apps should prefer `ScriptOnce` with this same body.
- */
+/** Returns the synchronous Vite head bootstrap that sets `data-theme` before first paint. */
 export function getThemeBootstrapScript(storageKey: string = THEME_STORAGE_KEY): string {
   const key = JSON.stringify(storageKey);
   const lightBg = JSON.stringify(THEME_BOOTSTRAP_BACKGROUNDS.light);

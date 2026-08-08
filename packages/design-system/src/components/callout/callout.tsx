@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../cn";
 import { Box, Flex } from "../../layout";
 
-export type CalloutTone = "critical" | "info" | "informative" | "neutral" | "warning";
+export type CalloutTone = "critical" | "informative" | "neutral" | "warning";
 
 export interface CalloutProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   children?: ReactNode;
@@ -16,7 +16,6 @@ export interface CalloutProps extends Omit<ComponentProps<"div">, "children" | "
 
 const toneClassNames: Record<CalloutTone, string> = {
   critical: "bg-background-critical-subtle text-foreground-critical-contrast",
-  info: "bg-background-info-subtle text-foreground-info-contrast",
   informative: "bg-background-info-subtle text-foreground-info-contrast",
   neutral: "bg-background-neutral-weak text-foreground-neutral",
   warning: "bg-background-warning-subtle text-foreground-warning-contrast",

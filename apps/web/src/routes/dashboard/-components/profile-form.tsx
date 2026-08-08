@@ -29,7 +29,7 @@ type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
 
 interface ProfileFormProps {
   initial: ProfileData | null;
-  onSave: (data: Omit<ProfileData, "positionOrder" | "projectOrder">) => Promise<boolean | void>;
+  onSave: (data: ProfileData) => Promise<boolean | void>;
 }
 
 type ProfileFormValues = {

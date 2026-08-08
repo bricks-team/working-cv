@@ -2,6 +2,7 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const externalSections = [
@@ -61,9 +62,8 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
 
   const evidence = sectionContent(source, "Local Evidence");
   const evidencePaths = [
-    ...(evidence?.matchAll(
-      /`((?:apps|packages|specs|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g,
-    ) ?? []),
+    ...(evidence?.matchAll(/`((?:apps|packages|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g) ??
+      []),
   ];
   if (evidence && evidencePaths.length === 0) {
     violations.push(
@@ -102,6 +102,7 @@ export function researchFiles(root = process.cwd()) {
   )
     .split("\n")
     .filter((file) => file.endsWith(".md"))
+    .filter((file) => existsSync(resolve(root, file)))
     .toSorted();
 }
 

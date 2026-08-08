@@ -3,7 +3,6 @@ import {
   controlHeightClassNames,
   controlIconClassNames,
   controlIconSizeClassNames,
-  controlIconSizeValues,
   controlTextClassNames,
   controlWidthClassNames,
   type ControlSize,
@@ -89,5 +88,4 @@ export function buttonRecipe({
   );
 }
 
-export const iconSizeByControlSize = controlIconSizeValues;
 export const iconSizeClassNameByControlSize = controlIconSizeClassNames;

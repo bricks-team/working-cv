@@ -12,10 +12,8 @@ import {
 } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 
-/** Body-small / caption line boxes: font-size × normal line-height (unitless token is not a valid CSS length alone). */
 const labelLineClassName = "h-[calc(var(--font-size-body-small)*var(--line-height-normal))]";
 const captionLineClassName = "h-[calc(var(--font-size-caption)*var(--line-height-normal))]";
-/** Matches `text-sm leading-5` used by loaded section headings (not Field.Label's 1.5 line-height). */
 const tightBodyLineClassName = "h-5";
 
 function ControlSkeleton({

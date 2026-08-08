@@ -1,5 +1,3 @@
-"use client";
-
 import type { Locale } from "date-fns";
 import { useEffect, useState, type ComponentProps, type ReactElement } from "react";
 import { Button } from "../button";

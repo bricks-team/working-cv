@@ -10,9 +10,7 @@ interface DashboardEditorPanelActions {
   readonly deleteProject: (id: string) => void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
-  readonly saveProfile: (
-    data: Omit<ProfileData, "positionOrder" | "projectOrder">,
-  ) => Promise<boolean | void>;
+  readonly saveProfile: (data: ProfileData) => Promise<boolean | void>;
   readonly updatePosition: (args: {
     readonly data: Omit<PositionData, "id">;
     readonly id: string;

@@ -9,15 +9,12 @@ export interface ProfileData {
   headline?: string | null;
   links?: CvLink[];
   location?: string | null;
-  positionOrder?: string[];
-  projectOrder?: string[];
   skills?: string[];
   website?: string | null;
 }
 
 export interface PositionData {
   company: string;
-  companyId?: string | null;
   endDate?: string | null;
   highlights?: string[];
   id: string;
@@ -32,7 +29,6 @@ export interface ProjectData {
   endDate?: string | null;
   id: string;
   kind?: string | null;
-  period?: string | null;
   startDate?: string | null;
   tags?: string[];
   title: string;

@@ -1,5 +1,3 @@
-"use client";
-
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { CheckIcon } from "@working-cv/icon";
 import { type ComponentProps, type ReactNode } from "react";

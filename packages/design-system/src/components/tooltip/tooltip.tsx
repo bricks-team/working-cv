@@ -1,5 +1,3 @@
-"use client";
-
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { createContext, type ComponentProps, useContext, useId } from "react";
 import { cn } from "../../cn";

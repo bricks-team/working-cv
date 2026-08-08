@@ -1,29 +1,28 @@
-# Brand Image Metadata
+# 브랜드 이미지 metadata
 
 - Reviewed: 2026-08-08
 
 ### Sources
 
-- [Open Graph protocol: structured image properties](https://ogp.me/)
-- [MDN: favicon](https://developer.mozilla.org/en-US/docs/Glossary/Favicon)
-- [MDN: link element icon sizing](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link)
+- [Open Graph structured image properties](https://ogp.me/)
+- [MDN favicon](https://developer.mozilla.org/en-US/docs/Glossary/Favicon)
+- [MDN icon sizing](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link)
 
 ### Adopt
 
-- Keep explicit Open Graph image type, width, height, and descriptive alternative text.
-- Provide SVG, 16px PNG, 32px PNG, ICO, and 180px Apple touch icon variants for browser and device contexts.
-- Preserve the supplied vector paths as the source of truth and generate raster derivatives deterministically.
-- Use the complete W.CV wordmark by itself at the center of a white social preview and its W glyph in square favicon contexts where the full mark would become illegible.
+- Open Graph image type, width, height와 대체 텍스트를 명시해요.
+- 브라우저와 기기에 맞게 SVG, 16px·32px PNG, ICO와 180px Apple touch icon을 생성해요.
+- 제공된 vector path를 원본으로 사용하고 raster derivative를 결정론적으로 생성해요.
+- 흰 social preview 중앙에는 W.CV wordmark만 두고 작은 정사각 favicon에는 읽을 수 있는 W glyph를 사용해요.
 
 ### Do Not Adopt
 
-- Do not copy third-party brand assets, image composition, source, APIs, or visual tokens.
-- Do not stretch or reshape the supplied vector paths to fill a square favicon.
-- Do not use font-dependent text as the favicon mark.
+- 제3자 brand asset, composition, API와 visual token을 복사하지 않아요.
+- 원본 vector path를 정사각형에 맞추기 위해 늘리거나 변형하지 않아요.
 
 ### Provenance
 
-- `apps/web/brand/w-cv.svg` is an exact repository copy of the user-provided `~/Desktop/w.cv.svg` asset. MDN and the Open Graph protocol were reviewed only for browser metadata behavior. All composition and generation code is independently implemented for Working CV.
+- `apps/web/brand/w-cv.svg`는 사용자가 제공한 원본이에요. 외부 문서는 metadata 동작만 판단하는 데 사용하고 생성 코드는 독립적으로 구현해요.
 
 ### Local Evidence
 

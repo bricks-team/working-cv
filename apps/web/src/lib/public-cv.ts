@@ -43,7 +43,6 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
       title: project.title,
       startDate: project.startDate,
       endDate: project.endDate,
-      period: project.period,
       kind: project.kind,
       description: project.description,
       url: project.url,

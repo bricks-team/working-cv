@@ -1,5 +1,3 @@
-"use client";
-
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { CheckIcon } from "@working-cv/icon";
 import { type ComponentProps, type ReactNode } from "react";
