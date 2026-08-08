@@ -48,6 +48,7 @@ function Row({ children, dragHandleProps, dragLabel, overlay = false }: RowProps
         <IconButton
           aria-label={dragLabel}
           className="touch-none cursor-grab text-foreground-muted active:cursor-grabbing"
+          data-dashboard-drag-handle=""
           icon={<GripHorizontalIcon />}
           size="small"
           type="button"

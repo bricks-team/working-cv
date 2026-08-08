@@ -249,6 +249,9 @@ test("keeps section transition skeletons aligned with loaded list panels", async
     await expect(skeletonPanel.locator("[data-dashboard-list-item-skeleton]")).toHaveCount(
       skeletonProjectCount,
     );
+    const skeletonDragHandle = await readRect(
+      skeletonPanel.locator("[data-dashboard-drag-handle-skeleton]").first(),
+    );
     const projectTextBoneWidths = await skeletonPanel
       .locator("[data-dashboard-list-item-skeleton] [data-skeleton-radius='8'].w-full")
       .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
@@ -260,7 +263,13 @@ test("keeps section transition skeletons aligned with loaded list panels", async
       page,
       '[data-dashboard-layout-panel][data-dashboard-layout-section="projects"]',
     );
+    const loadedDragHandle = await readRect(
+      page
+        .locator('[data-dashboard-layout-section="projects"] [data-dashboard-drag-handle]')
+        .first(),
+    );
 
+    expectMatchingRect(skeletonDragHandle, loadedDragHandle);
     expect(
       Math.abs(skeletonHeight - settledHeight),
       `skeleton=${skeletonHeight}px settled=${settledHeight}px`,
