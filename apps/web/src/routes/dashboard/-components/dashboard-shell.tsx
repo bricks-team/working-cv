@@ -92,12 +92,15 @@ export function DashboardShell({
   };
 
   return (
-    <Flex className="h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral">
+    <Flex className="min-h-dvh w-full bg-background-layer text-foreground-neutral">
       <SideNavigation.Provider
         collapsed={navigationCollapsed}
         onCollapsedChange={setNavigationCollapsed}
       >
-        <SideNavigation.Root aria-label={sectionsLabel} className="sticky top-0 hidden md:flex">
+        <SideNavigation.Root
+          aria-label={sectionsLabel}
+          className="sticky top-0 hidden h-dvh md:flex"
+        >
           <SideNavigation.Header>
             <Flex
               aria-hidden={navigationCollapsed || undefined}
@@ -179,7 +182,7 @@ export function DashboardShell({
           </header>
 
           <Box
-            className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
+            className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
             data-dashboard-content=""
           >
             <Box className="mx-auto w-full max-w-4xl">

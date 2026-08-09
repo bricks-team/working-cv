@@ -11,11 +11,6 @@ type PositioningProps = Pick<
 >;
 
 export interface MenuContentProps extends ComponentProps<typeof BaseMenu.Popup>, PositioningProps {
-  /**
-   * When enabled, the popup width tracks the trigger width via the positioner's
-   * `--anchor-width` CSS variable. Useful for full-width triggers such as the
-   * side-navigation account menu.
-   */
   matchReferenceWidth?: boolean;
   loading?: boolean;
   loadingLabel?: string;
