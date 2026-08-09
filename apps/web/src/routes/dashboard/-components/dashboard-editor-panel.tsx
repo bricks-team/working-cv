@@ -48,12 +48,14 @@ interface DashboardEditorPanelProps {
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
+  readonly discoverable?: boolean;
   readonly educations?: EducationData[];
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
+  readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
@@ -69,12 +71,14 @@ export function DashboardEditorPanel({
   avatarFallback,
   avatarUrl,
   certifications,
+  discoverable = false,
   educations,
   fetchError,
   onAvatarChange,
   onAvatarRemove,
   onExportPdf,
   onExportPdfIntent,
+  onDiscoverabilityChange,
   onPublicationChange,
   onUsernameChange,
   positions,
@@ -100,11 +104,13 @@ export function DashboardEditorPanel({
         avatarFallback={avatarFallback}
         avatarUrl={avatarUrl}
         certifications={certifications}
+        discoverable={discoverable}
         educations={educations}
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}
         onExportPdf={onExportPdf}
         onExportPdfIntent={onExportPdfIntent}
+        onDiscoverabilityChange={onDiscoverabilityChange}
         onPublicationChange={onPublicationChange}
         onUsernameChange={onUsernameChange}
         positions={positions}

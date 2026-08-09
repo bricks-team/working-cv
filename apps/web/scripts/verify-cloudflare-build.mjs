@@ -59,7 +59,7 @@ globalThis.fetch = async (input, init) => {
             payload: JSON.stringify({
               positionOrder: [],
               positions: [],
-              profile: { displayName: "Server Rendered Person", links: [], skills: [] },
+              profile: { displayName: "Server Rendered Person", links: [] },
               projectOrder: [],
               projects: [],
             }),

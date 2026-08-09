@@ -81,11 +81,13 @@ interface DashboardEditPanelProps {
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
+  readonly discoverable?: boolean;
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
+  readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
@@ -101,11 +103,13 @@ export function DashboardEditPanel({
   avatarFallback,
   avatarUrl,
   certifications = [],
+  discoverable = false,
   educations = [],
   onAvatarChange,
   onAvatarRemove,
   onExportPdf,
   onExportPdfIntent,
+  onDiscoverabilityChange,
   positions,
   onPublicationChange,
   onUsernameChange,
@@ -145,6 +149,8 @@ export function DashboardEditPanel({
               <ProfileSettingsForm
                 onExportPdf={onExportPdf}
                 onExportPdfIntent={onExportPdfIntent}
+                discoverable={discoverable}
+                onDiscoverabilityChange={onDiscoverabilityChange}
                 onPublicationChange={onPublicationChange}
                 onUsernameChange={onUsernameChange}
                 published={published}

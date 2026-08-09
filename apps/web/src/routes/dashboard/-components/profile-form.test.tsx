@@ -32,11 +32,6 @@ vi.mock("./avatar-crop-dialog", () => ({
     ) : null,
 }));
 
-function expectNoDuplicateIds(container: HTMLElement) {
-  const ids = Array.from(container.querySelectorAll<HTMLElement>("[id]"), (element) => element.id);
-  expect(ids).toHaveLength(new Set(ids).size);
-}
-
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
@@ -59,23 +54,6 @@ beforeEach(() => {
     configurable: true,
     value: vi.fn(),
   });
-});
-
-it("uses one searchable skill control with the parent field identity", () => {
-  const { container } = render(
-    <ProfileForm
-      initial={{
-        displayName: "Alex",
-      }}
-      onSave={vi.fn()}
-    />,
-  );
-
-  const input = screen.getByRole("combobox", { name: "skills" });
-
-  expect(input).toHaveAttribute("id", "skills");
-  expect(input).toHaveAttribute("placeholder", "skillsPlaceholder");
-  expectNoDuplicateIds(container);
 });
 
 it("keeps publication and username controls out of profile editing", () => {
@@ -194,53 +172,9 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
         { label: "Portfolio", url: "https://github.com/alex" },
       ],
       location: null,
-      skills: [],
       website: null,
     }),
   );
-});
-
-it("saves selected candidate and custom skills without changing profile serialization", async () => {
-  const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
-
-  render(
-    <ProfileForm
-      initial={{
-        displayName: "Alex",
-      }}
-      onSave={onSave}
-    />,
-  );
-
-  await user.click(screen.getByRole("combobox", { name: "skills" }));
-  await user.click(await screen.findByRole("option", { name: "JavaScript" }));
-  await user.type(screen.getByRole("combobox", { name: "skills" }), "Mentoring{Enter}");
-  await user.click(screen.getByRole("button", { name: "saveProfile" }));
-
-  await waitFor(() =>
-    expect(onSave).toHaveBeenCalledWith({
-      bio: null,
-      displayName: "Alex",
-      headline: null,
-      links: [],
-      location: null,
-      skills: ["preset:javascript", "Mentoring"],
-      website: null,
-    }),
-  );
-});
-
-it("offers broad localized skill presets", async () => {
-  setLocale("ko", { reload: false });
-  const user = userEvent.setup();
-
-  render(<ProfileForm initial={{ displayName: "Alex" }} onSave={vi.fn()} />);
-  await user.click(screen.getByRole("combobox", { name: "skills" }));
-
-  expect(await screen.findByRole("option", { name: "프로젝트 관리" })).toBeInTheDocument();
-  expect(screen.getByRole("option", { name: "고객 응대" })).toBeInTheDocument();
-  expect(screen.getByRole("option", { name: "시각 디자인" })).toBeInTheDocument();
 });
 
 it("marks the form busy and freezes draft actions while saving", async () => {

@@ -42,9 +42,9 @@ jobs:
             nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
       - run: yarn verify
 
-  tests:
+  unit-tests:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Tests
+    name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,4 +64,42 @@ jobs:
           restore-keys: |
             nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
       - run: yarn test
+
+  integration-tests:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    name: D1 integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: yarn
+          cache-dependency-path: yarn.lock
+      - run: yarn install --immutable
       - run: yarn workspace @working-cv/server test:integration
+
+  browser-smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    name: Browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: yarn
+          cache-dependency-path: yarn.lock
+      - run: yarn install --immutable
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn test:e2e:smoke
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-smoke-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7

@@ -5,7 +5,7 @@ import { unwrapAccountRecoveryKey, wrapAccountRecoveryKey } from "~/crypto/accou
 import { builder } from "./builder";
 import type { GraphQLContext } from "./context";
 import { EncryptedDocumentInput, PublicCvInput, UsernameInput, validationError } from "./inputs";
-import { isReservedUsername } from "~/validations";
+import { isValidUsername, normalizeUsername } from "~/validations";
 import { CvRef } from "./types";
 
 function requireUserId(ctx: GraphQLContext): string {
@@ -41,6 +41,7 @@ async function storeAccountRecoveryWrapper(
 }
 
 const MAX_ENCRYPTED_DOCUMENT_LENGTH = 1_400_000;
+const MAX_PUBLIC_SUMMARY_LENGTH = 160;
 
 function assertEncryptedDocumentInput(input: typeof EncryptedDocumentInput.$inferInput): void {
   if (
@@ -55,16 +56,18 @@ function assertEncryptedDocumentInput(input: typeof EncryptedDocumentInput.$infe
   }
 }
 
-const USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;
-
-function normalizeUsername(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 function assertUsername(value: string): void {
-  if (!USERNAME_PATTERN.test(value) || isReservedUsername(value)) {
+  if (!isValidUsername(value)) {
     throw validationError("Invalid username");
   }
+}
+
+function normalizePublicSummary(value: string | null | undefined): string | null {
+  const normalized = value?.trim() ?? "";
+  if (normalized.length > MAX_PUBLIC_SUMMARY_LENGTH) {
+    throw validationError("Public CV summary fields must not exceed 160 characters");
+  }
+  return normalized || null;
 }
 
 const UsernameRef = builder.objectRef<{ username: string }>("Username");
@@ -168,13 +171,36 @@ builder.mutationType({
         if (input.payload.length === 0 || input.payload.length > 1_000_000) {
           throw validationError("Public CV payload must be between 1 and 1000000 characters");
         }
+        const summary = {
+          displayName: normalizePublicSummary(input.displayName),
+          headline: normalizePublicSummary(input.headline),
+          location: normalizePublicSummary(input.location),
+          updatedAt: new Date(),
+        };
         await ctx.db
           .insert(publicCv)
-          .values({ userId, ...input })
+          .values({ userId, ...input, ...summary })
           .onConflictDoUpdate({
             target: publicCv.userId,
-            set: input,
+            set: { ...input, ...summary },
           });
+        return { userId };
+      },
+    }),
+    setCvDiscoverability: t.field({
+      type: CvRef,
+      args: { discoverable: t.arg.boolean({ required: true }) },
+      resolve: async (_root, { discoverable }, ctx) => {
+        const userId = requireUserId(ctx);
+        const result = await ctx.db
+          .update(publicCv)
+          .set({ discoverable, updatedAt: new Date() })
+          .where(eq(publicCv.userId, userId));
+        if (!result.meta.changes) {
+          throw new GraphQLError("Publish the CV before enabling discovery", {
+            extensions: { code: "BAD_USER_INPUT" },
+          });
+        }
         return { userId };
       },
     }),

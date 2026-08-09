@@ -50,7 +50,6 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
       ? {
           ...document.profile,
           links: document.profile.links ?? [],
-          skills: document.profile.skills ?? [],
         }
       : null,
     projects: orderItems(document.projects, document.projectOrder).map((project) => ({

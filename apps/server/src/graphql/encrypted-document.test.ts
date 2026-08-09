@@ -18,10 +18,13 @@ const {
   const mockConflict = vi.fn().mockResolvedValue(undefined);
   const mockValues = vi.fn().mockReturnValue({ onConflictDoUpdate: mockConflict });
   const mockDeleteWhere = vi.fn().mockResolvedValue(undefined);
-  const mockUpdateWhere = vi.fn().mockResolvedValue(undefined);
+  const mockUpdateWhere = vi.fn().mockResolvedValue({ meta: { changes: 1 } });
   const mockUpdateSet = vi.fn().mockReturnValue({ where: mockUpdateWhere });
   const mockSelectLimit = vi.fn();
-  const mockSelectWhere = vi.fn().mockReturnValue({ limit: mockSelectLimit });
+  const mockSelectOrderBy = vi.fn().mockReturnValue({ limit: mockSelectLimit });
+  const mockSelectWhere = vi
+    .fn()
+    .mockReturnValue({ limit: mockSelectLimit, orderBy: mockSelectOrderBy });
   const mockInnerJoin = vi.fn().mockReturnValue({ where: mockSelectWhere });
   const mockSelectFrom = vi.fn().mockReturnValue({ innerJoin: mockInnerJoin });
   return {
@@ -215,6 +218,7 @@ describe("encrypted document GraphQL contract", () => {
     mockSelectLimit.mockResolvedValue([
       {
         avatarUrl: "https://api.working.cv/api/avatars/user-1",
+        discoverable: false,
         payload: '{"profile":{"displayName":"Public name"}}',
         userId: "user-1",
         version: 1,
@@ -246,6 +250,7 @@ describe("encrypted document GraphQL contract", () => {
     mockAccountRecoveryFindFirst.mockResolvedValue({ userId: "user-1" });
     mockSelectLimit.mockResolvedValue([
       {
+        discoverable: false,
         payload: '{"profile":{"displayName":"Public name"}}',
         userId: "user-1",
         version: 1,
@@ -323,5 +328,54 @@ describe("encrypted document GraphQL contract", () => {
     expect(result.errors).toBeUndefined();
     expect(result.data).toEqual({ changeUsername: { username: "grace" } });
     expect(mockUpdate).toHaveBeenCalledOnce();
+  });
+
+  it.each(["apple", "аррӏе", "عربي", "ａｐｐｌｅ"])(
+    "rejects protected or non-ASCII username %s at the server boundary",
+    async (username) => {
+      const result = await execute({
+        contextValue: makeContext("user-1"),
+        document: parse(`mutation ChangeUsername($username: String!) {
+          changeUsername(input: { username: $username }) { username }
+        }`),
+        schema,
+        variableValues: { username },
+      });
+
+      expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+      expect(mockUpdate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("publishes bounded listing metadata and enables Explore separately", async () => {
+    const context = makeContext("user-1");
+    const publish = await execute({
+      contextValue: context,
+      document: parse(`mutation Publish($input: PublicCvInput!) {
+        publishCv(input: $input) { id }
+      }`),
+      schema,
+      variableValues: {
+        input: {
+          displayName: " Ada Lovelace ",
+          headline: "Engineer",
+          location: "London",
+          payload: "{}",
+          version: 1,
+        },
+      },
+    });
+    const discover = await execute({
+      contextValue: context,
+      document: parse("mutation { setCvDiscoverability(discoverable: true) { id } }"),
+      schema,
+    });
+
+    expect(publish.errors).toBeUndefined();
+    expect(mockValues).toHaveBeenCalledWith(
+      expect.objectContaining({ displayName: "Ada Lovelace", userId: "user-1" }),
+    );
+    expect(discover.errors).toBeUndefined();
+    expect(mockUpdate).toHaveBeenCalled();
   });
 });

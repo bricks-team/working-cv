@@ -28,9 +28,35 @@ describe("ProfileSettingsForm", () => {
     );
 
     expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
     expect(screen.getByText("publicUrl")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
+  });
+
+  it("allows Explore visibility only for a published CV and preserves direct publication", async () => {
+    const user = userEvent.setup();
+    const onDiscoverabilityChange = vi.fn().mockResolvedValue(true);
+
+    render(
+      <ProfileSettingsForm
+        discoverable={false}
+        onDiscoverabilityChange={onDiscoverabilityChange}
+        onPublicationChange={vi.fn()}
+        published
+        username="alex"
+      />,
+    );
+
+    const discoverability = screen.getByRole("switch", { name: "exploreVisibility" });
+    expect(discoverability).toBeEnabled();
+    await user.click(discoverability);
+    await waitFor(() => expect(onDiscoverabilityChange).toHaveBeenCalledWith(true));
+    expect(discoverability).toBeChecked();
+    expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
   });
 
   it("exports an unpublished resume", async () => {

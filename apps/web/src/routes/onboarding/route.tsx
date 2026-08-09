@@ -6,9 +6,11 @@ import { m } from "~/paraglide/messages";
 
 export const Route = createFileRoute("/onboarding")({
   beforeLoad: async () => {
-    if (!(await getServerSession())) {
+    const session = await getServerSession();
+    if (!session) {
       throw redirect({ to: routes.login });
     }
+    return { session };
   },
   component: () => <Outlet />,
   head: () =>
