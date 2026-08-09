@@ -574,6 +574,7 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   });
   uploadedImage.contentType = uploadedImageResponse.headers()["content-type"] ?? null;
   expect(uploadedImage).toEqual({ contentType: "image/webp", height: 512, width: 512 });
+  expect((await uploadedImageResponse.body()).byteLength).toBeLessThanOrEqual(1024 * 1024);
 
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(profileImage).toHaveCount(0);
