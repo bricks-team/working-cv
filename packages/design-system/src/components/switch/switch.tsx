@@ -56,7 +56,7 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
   const generatedId = useId();
   const field = useFieldContext();
   const controlId = id ?? field?.controlId ?? generatedId;
-  const text = <span>{label}</span>;
+  const text = label == null ? null : <span>{label}</span>;
   return (
     <label
       className={cn(

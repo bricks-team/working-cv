@@ -204,10 +204,12 @@ export function SideNavigationItemSkeleton({
 }
 
 export function ListItemRowSkeleton({
+  className,
   metadataClassName,
   primaryClassName,
   secondaryClassName,
 }: {
+  readonly className?: string;
   readonly metadataClassName: string;
   readonly primaryClassName: string;
   readonly secondaryClassName: string;
@@ -215,7 +217,7 @@ export function ListItemRowSkeleton({
   return (
     <HStack
       align="center"
-      className="min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2"
+      className={cn("min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2", className)}
       data-dashboard-list-item-skeleton=""
       gap="x2"
     >
@@ -230,7 +232,7 @@ export function ListItemRowSkeleton({
       <HStack align="center" className="min-w-0 flex-1" gap="x2">
         <Box className="h-auto min-w-0 flex-1 px-dimension-2 py-dimension-1">
           <Grid
-            className="min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+            className="min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-dimension-2"
             data-dashboard-list-copy-skeleton=""
           >
             <VStack className="min-w-0" gap="x1">
@@ -284,16 +286,46 @@ export function EmptyListRowSkeleton() {
   );
 }
 
-export function PublicationRowSkeleton() {
+export function CopyBlockSkeleton({
+  description,
+  descriptionClassName = "max-w-64",
+  title,
+  titleClassName = "max-w-24",
+}: {
+  readonly description: string;
+  readonly descriptionClassName?: string;
+  readonly title: string;
+  readonly titleClassName?: string;
+}) {
+  return (
+    <Box aria-hidden="true" className="relative min-w-0 flex-1 overflow-hidden">
+      <p className="invisible text-label font-medium">{title}</p>
+      <p className="invisible mt-dimension-1 text-body-small">{description}</p>
+      <Skeleton
+        className={cn("absolute top-0 left-0 w-full", labelLineClassName, titleClassName)}
+        radius="8"
+      />
+      <Skeleton
+        className={cn(
+          "absolute top-[calc(var(--font-size-body-small)*var(--line-height-normal)+var(--dimension-1))] bottom-0 left-0 w-full",
+          descriptionClassName,
+        )}
+        radius="8"
+      />
+    </Box>
+  );
+}
+
+export function PublicationRowSkeleton({
+  description,
+  title,
+}: {
+  readonly description: string;
+  readonly title: string;
+}) {
   return (
     <Flex align="center" gap="x3" justify="between" wrap="wrap">
-      <Box className="min-w-0 flex-1">
-        <Skeleton className={cn("block", labelLineClassName, "w-24")} radius="8" />
-        <Skeleton
-          className={cn("mt-dimension-1 block", labelLineClassName, "w-64 max-w-full")}
-          radius="8"
-        />
-      </Box>
+      <CopyBlockSkeleton description={description} title={title} />
       <Skeleton className="h-6 w-[38px] shrink-0" radius="full" />
     </Flex>
   );

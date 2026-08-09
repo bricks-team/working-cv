@@ -88,7 +88,7 @@ export function CvView({
   return (
     <Flex
       className={cn(
-        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-dimension-4 py-dimension-10 sm:gap-16 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-dimension-4 py-dimension-10 sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
       data-public-cv=""
       direction="column"
@@ -108,7 +108,7 @@ export function CvView({
         ) : null}
         {avatarUrl ? (
           <Avatar
-            className="mb-dimension-4 size-dimension-14 ring-1 ring-stroke-neutral-muted sm:mb-dimension-5 sm:size-dimension-16"
+            className="mb-dimension-4 size-dimension-12 ring-1 ring-stroke-neutral-muted sm:mb-dimension-5 sm:size-dimension-14"
             size="40"
           >
             <Avatar.Image alt="" src={avatarUrl} />
@@ -144,7 +144,9 @@ export function CvView({
             wrap="wrap"
           >
             {profile.location ? (
-              <span className="min-w-0 max-w-full break-words">{profile.location}</span>
+              <span className="min-w-0 max-w-full break-words text-text-tertiary opacity-80">
+                {profile.location}
+              </span>
             ) : null}
             {profile.location && profile.website ? (
               <span aria-hidden="true" className="text-text-tertiary">
@@ -170,44 +172,48 @@ export function CvView({
         <VStack className="gap-10 sm:gap-14">
           {links.length > 0 ? (
             <CvContentSection title={m.cv_links()}>
-              <VStack gap="x1">
-                {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
-                  ({ key, value: link }) => (
-                    <a
-                      className="group/link flex min-h-11 min-w-0 items-center gap-dimension-2 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
-                      data-public-cv-link=""
-                      href={sanitizeUrl(link.url)}
-                      key={key}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <span className="max-w-40 shrink-0 truncate font-medium">{link.label}</span>
-                      <span className="min-w-0 truncate text-text-tertiary">
-                        {formatLinkLabel(link.url)}
-                      </span>
-                      <ExternalLinkFilledIcon
-                        aria-hidden="true"
-                        className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
-                      />
-                    </a>
-                  ),
-                )}
-              </VStack>
+              <Box className="sm:pl-[calc(9rem+var(--dimension-10))]">
+                <VStack gap="x1">
+                  {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
+                    ({ key, value: link }) => (
+                      <a
+                        className="group/link -mx-dimension-2 flex min-h-11 min-w-0 items-center gap-dimension-2 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                        data-public-cv-link=""
+                        href={sanitizeUrl(link.url)}
+                        key={key}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        <span className="max-w-40 shrink-0 truncate font-medium">{link.label}</span>
+                        <span className="min-w-0 flex-1 truncate text-text-tertiary">
+                          {formatLinkLabel(link.url)}
+                        </span>
+                        <ExternalLinkFilledIcon
+                          aria-hidden="true"
+                          className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
+                        />
+                      </a>
+                    ),
+                  )}
+                </VStack>
+              </Box>
             </CvContentSection>
           ) : null}
 
           {skills.length > 0 ? (
             <CvContentSection title={m.cv_skills()}>
-              <Flex gap="x1.5" justify="start" wrap="wrap">
-                {skills.map((skill) => {
-                  const label = getSkillLabel(skill, locale);
-                  return (
-                    <Badge key={skill} title={label}>
-                      {label}
-                    </Badge>
-                  );
-                })}
-              </Flex>
+              <Box className="sm:pl-[calc(9rem+var(--dimension-10))]">
+                <Flex gap="x1.5" justify="start" wrap="wrap">
+                  {skills.map((skill) => {
+                    const label = getSkillLabel(skill, locale);
+                    return (
+                      <Badge key={skill} title={label}>
+                        {label}
+                      </Badge>
+                    );
+                  })}
+                </Flex>
+              </Box>
             </CvContentSection>
           ) : null}
 
@@ -231,19 +237,27 @@ export function CvView({
                   metadata={formatCvDateRange(position, m.cv_present())}
                   secondaryMetadata={position.location}
                 >
-                  <Flex align="baseline" data-public-cv-entry-heading="" gap="x2" wrap="wrap">
+                  <div
+                    className="flex min-w-0 flex-col items-start gap-dimension-0-5 sm:flex-row sm:items-baseline sm:gap-dimension-2"
+                    data-public-cv-entry-heading=""
+                  >
                     <h3 className="break-words font-medium text-base text-text-primary leading-snug">
                       {position.company}
                     </h3>
-                    <span aria-hidden="true" className="text-text-tertiary text-xs">
+                    <span
+                      aria-hidden="true"
+                      className="hidden text-text-tertiary text-xs sm:inline"
+                    >
                       ·
                     </span>
                     <p className="break-words text-sm text-text-secondary leading-relaxed">
                       {position.role}
                     </p>
-                  </Flex>
+                  </div>
                   {position.summary ? (
-                    <ResumeMarkdown className="mt-2">{position.summary}</ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2 text-text-secondary">
+                      {position.summary}
+                    </ResumeMarkdown>
                   ) : null}
                   {position.highlights && position.highlights.length > 0 ? (
                     <VStack
@@ -285,7 +299,9 @@ export function CvView({
                     </p>
                   ) : null}
                   {education.description ? (
-                    <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2 text-text-secondary">
+                      {education.description}
+                    </ResumeMarkdown>
                   ) : null}
                 </CvEntry>
               ))}
@@ -322,7 +338,9 @@ export function CvView({
                     )}
                   </h3>
                   {project.description ? (
-                    <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2 text-text-secondary">
+                      {project.description}
+                    </ResumeMarkdown>
                   ) : null}
                   {project.tags && project.tags.length > 0 ? (
                     <Flex className="mt-3" gap="x1.5" wrap="wrap">
@@ -411,7 +429,7 @@ function CvEntriesSection({
       />
       {summary ? <Box className="mb-7 sm:mb-9">{summary}</Box> : null}
       {hasItems ? (
-        <VStack className="gap-7 sm:gap-9">{children}</VStack>
+        <VStack className="gap-8 sm:gap-9">{children}</VStack>
       ) : (
         <EmptyState className="items-center text-center" title={emptyLabel} />
       )}
@@ -470,9 +488,8 @@ function CvEntry({
   return (
     <Grid
       as="article"
-      className="sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
+      className="gap-y-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
       data-public-cv-entry=""
-      gap="x1.5"
     >
       <Box className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-2 text-text-secondary text-xs leading-5 sm:block">
         {metadata ? <span className="tabular-nums">{metadata}</span> : null}
@@ -482,10 +499,14 @@ function CvEntry({
           </span>
         ) : null}
         {secondaryMetadata ? (
-          <span className="min-w-0 break-words sm:block">{secondaryMetadata}</span>
+          <span className="min-w-0 break-words text-text-tertiary sm:block">
+            {secondaryMetadata}
+          </span>
         ) : null}
       </Box>
-      <Box className="min-w-0">{children}</Box>
+      <Box className="min-w-0" data-public-cv-entry-content="">
+        {children}
+      </Box>
     </Grid>
   );
 }
