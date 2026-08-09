@@ -55,6 +55,8 @@ dark theme에서도 canvas, panel, inset surface, border와 skeleton이 서로 �
 
 기본 크기는 `medium`이에요. 크기 prop은 높이, padding, icon, gap과 typography를 함께 바꿔요.
 
+TextField, Select, Combobox input과 Textarea의 값과 placeholder는 같은 크기와 400 굵기를 사용해요. placeholder는 색상으로만 구분해요. 좁은 화면에서는 iOS 입력 확대를 막기 위해 16px을 사용하고, desktop에서는 `xsmall`은 12px, 나머지는 14px을 사용해요.
+
 ## 컴포넌트와 상호작용
 
 - 앱에서 같은 역할의 UI를 만들기 전에 `@working-cv/design-system`을 사용해요.

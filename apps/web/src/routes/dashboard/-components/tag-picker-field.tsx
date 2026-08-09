@@ -126,7 +126,7 @@ export function TagPickerField({
                 <Combobox.Input
                   aria-label={ariaLabel}
                   autoComplete="off"
-                  className="h-dimension-7 min-w-8 flex-1 bg-transparent px-dimension-1 text-body leading-5 text-foreground-neutral outline-none placeholder:text-foreground-placeholder sm:text-body-small"
+                  className="h-dimension-7 min-w-8 flex-1 bg-transparent px-dimension-1 font-normal text-foreground-neutral outline-none"
                   onKeyDownCapture={handleInputKeyDown}
                   placeholder={selectedValues.length > 0 ? "" : placeholder}
                   spellCheck={false}

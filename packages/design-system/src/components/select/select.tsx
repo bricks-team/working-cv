@@ -5,9 +5,9 @@ import { cn } from "../../cn";
 import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 import { useFieldContext } from "../../primitives/field-context";
 import {
+  controlFieldTextClassNames,
   controlHeightClassNames,
   controlSelectPaddingClassNames,
-  controlSelectTextClassNames,
   type ControlSize,
 } from "../../recipes/control-size";
 import {
@@ -44,7 +44,7 @@ function Trigger({ className, id, prefix, size = "medium", ...props }: TriggerPr
         "relative inline-flex items-center justify-between",
         controlHeightClassNames[size],
         controlSelectPaddingClassNames[size],
-        controlSelectTextClassNames[size],
+        controlFieldTextClassNames[size],
         className,
       )}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid ? "true" : undefined)}
@@ -65,7 +65,8 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseSelect.Popup>)
   return (
     <BaseSelect.Popup
       className={cn(
-        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-medium outline-none",
+        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 font-normal text-foreground-neutral shadow-medium outline-none",
+        controlFieldTextClassNames.medium,
         anchoredFloatingSurfaceMotionClassName,
         className,
       )}
@@ -99,7 +100,8 @@ function Item({ children, className, prefix, suffix, ...props }: ItemProps) {
   return (
     <BaseSelect.Item
       className={cn(
-        "flex min-h-control-height-medium cursor-default items-center gap-dimension-2 rounded-item px-dimension-3 py-dimension-2 text-body-small font-normal outline-none transition-colors duration-fast ease-easing-standard data-[highlighted]:bg-background-transparent-pressed data-[disabled]:text-foreground-disabled data-[disabled]:data-[highlighted]:bg-transparent motion-reduce:transition-none",
+        "flex min-h-control-height-medium cursor-default items-center gap-dimension-2 rounded-item px-dimension-3 py-dimension-2 font-normal outline-none transition-colors duration-fast ease-easing-standard data-[highlighted]:bg-background-transparent-pressed data-[disabled]:text-foreground-disabled data-[disabled]:data-[highlighted]:bg-transparent motion-reduce:transition-none",
+        controlFieldTextClassNames.medium,
         className,
       )}
       {...props}

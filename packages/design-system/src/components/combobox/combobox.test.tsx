@@ -25,6 +25,13 @@ describe("Combobox", () => {
     expect(input).toBeRequired();
     expect(input).toHaveAttribute("form", "profile-form");
     expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveClass(
+      "text-body",
+      "sm:text-body-small",
+      "font-normal",
+      "placeholder:font-normal",
+      "placeholder:text-foreground-placeholder",
+    );
     expect(container.querySelector('input[name="skills"]')).toBeInTheDocument();
   });
 });
