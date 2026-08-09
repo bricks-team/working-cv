@@ -1,0 +1,57 @@
+import { Popover as BasePopover } from "@base-ui/react/popover";
+import { type ComponentProps, type ReactNode } from "react";
+import { cn } from "../../cn";
+import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
+
+type PositioningProps = Pick<
+  ComponentProps<typeof BasePopover.Positioner>,
+  "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
+>;
+
+interface ContentProps
+  extends Omit<ComponentProps<typeof BasePopover.Popup>, "children" | "title">, PositioningProps {
+  children: ReactNode;
+}
+
+function Content({
+  align,
+  alignOffset,
+  anchor,
+  children,
+  className,
+  side = "top",
+  sideOffset = 4,
+  ...props
+}: ContentProps) {
+  return (
+    <BasePopover.Portal>
+      <BasePopover.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        anchor={anchor}
+        arrowPadding={14}
+        className="z-overlay"
+        side={side}
+        sideOffset={sideOffset}
+      >
+        <BasePopover.Popup
+          className={cn(
+            "z-overlay max-w-72 rounded-control-small bg-background-neutral-inverted px-dimension-3 py-dimension-2-5 text-caption text-foreground-neutral-inverted leading-normal shadow-elevation-raised outline-none",
+            anchoredFloatingSurfaceMotionClassName,
+            className,
+          )}
+          {...props}
+        >
+          <BasePopover.Title className="font-medium">{children}</BasePopover.Title>
+          <BasePopover.Arrow className="fill-background-neutral-inverted [&>svg]:h-2 [&>svg]:w-3" />
+        </BasePopover.Popup>
+      </BasePopover.Positioner>
+    </BasePopover.Portal>
+  );
+}
+
+export const HelpBubble = Object.assign(BasePopover.Root, {
+  Content,
+  Root: BasePopover.Root,
+  Trigger: BasePopover.Trigger,
+});

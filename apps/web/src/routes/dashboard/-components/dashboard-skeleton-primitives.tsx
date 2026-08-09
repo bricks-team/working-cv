@@ -122,9 +122,11 @@ export function TextareaFieldSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
+      <Field.Header className="justify-start gap-dimension-1">
+        <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
+        <Skeleton className="size-control-height-xsmall shrink-0" radius="full" />
+      </Field.Header>
       <ControlSkeleton className="w-full" lineClassName="w-1/3 max-w-56" multiline />
-      <Skeleton className={cn(captionLineClassName, "w-64 max-w-full")} radius="8" />
     </Field.Root>
   );
 }

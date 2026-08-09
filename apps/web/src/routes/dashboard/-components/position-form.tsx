@@ -14,6 +14,7 @@ import type { PositionData } from "~/lib/types";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
+import { MarkdownFieldHeader } from "./markdown-field-header";
 
 interface PositionFormProps {
   readonly inDialog?: boolean;
@@ -196,7 +197,7 @@ export function PositionForm({
           <form.Field name="summary">
             {(field) => (
               <Field.Root controlId="summary">
-                <Field.Label>{m.position_form_summary()}</Field.Label>
+                <MarkdownFieldHeader label={m.position_form_summary()} />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.position_form_summary_placeholder()}
@@ -204,7 +205,6 @@ export function PositionForm({
                   stretch
                   value={field.state.value}
                 />
-                <Field.Description>{m.resume_markdown_help()}</Field.Description>
               </Field.Root>
             )}
           </form.Field>

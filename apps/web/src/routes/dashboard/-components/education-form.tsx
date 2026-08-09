@@ -13,6 +13,7 @@ import {
 import type { EducationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
+import { MarkdownFieldHeader } from "./markdown-field-header";
 
 interface EducationFormProps {
   readonly inDialog?: boolean;
@@ -178,7 +179,7 @@ export function EducationForm({
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="education-description">
-                <Field.Label>{m.education_form_description()}</Field.Label>
+                <MarkdownFieldHeader label={m.education_form_description()} />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.education_form_description_placeholder()}
@@ -186,7 +187,6 @@ export function EducationForm({
                   stretch
                   value={field.state.value}
                 />
-                <Field.Description>{m.resume_markdown_help()}</Field.Description>
               </Field.Root>
             )}
           </form.Field>

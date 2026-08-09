@@ -10,6 +10,7 @@ export * from "./components/dialog";
 export * from "./components/date-picker";
 export * from "./components/empty-state";
 export * from "./components/field";
+export * from "./components/help-bubble";
 export * from "./components/menu";
 export * from "./components/popover";
 export * from "./components/radio-group";

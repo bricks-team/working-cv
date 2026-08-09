@@ -15,6 +15,7 @@ import { projectTagCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
 import { MonthRangeFields } from "./month-range-fields";
+import { MarkdownFieldHeader } from "./markdown-field-header";
 
 interface ProjectFormProps {
   readonly inDialog?: boolean;
@@ -157,7 +158,7 @@ export function ProjectForm({
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="description">
-                <Field.Label>{m.project_form_description()}</Field.Label>
+                <MarkdownFieldHeader label={m.project_form_description()} />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.project_form_description_placeholder()}
@@ -165,7 +166,6 @@ export function ProjectForm({
                   stretch
                   value={field.state.value}
                 />
-                <Field.Description>{m.resume_markdown_help()}</Field.Description>
               </Field.Root>
             )}
           </form.Field>

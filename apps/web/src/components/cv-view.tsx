@@ -75,10 +75,6 @@ export function CvView({
 
   const links = profile?.links ?? [];
   const skills = profile?.skills ?? [];
-  const profileLinks = [
-    ...(profile?.website ? [{ label: m.cv_website(), url: profile.website }] : []),
-    ...links,
-  ];
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
@@ -137,23 +133,44 @@ export function CvView({
           </ResumeMarkdown>
         ) : null}
 
-        {profile?.location ? (
+        {profile?.location || profile?.website ? (
           <Flex
+            align="baseline"
             className="mt-dimension-4 w-full text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
             data-public-cv-profile-metadata=""
+            gap="x2"
             justify="start"
+            wrap="wrap"
           >
-            <span className="min-w-0 max-w-full break-words">{profile.location}</span>
+            {profile.location ? (
+              <span className="min-w-0 max-w-full break-words">{profile.location}</span>
+            ) : null}
+            {profile.location && profile.website ? (
+              <span aria-hidden="true" className="text-text-tertiary">
+                ·
+              </span>
+            ) : null}
+            {profile.website ? (
+              <a
+                className="min-w-0 max-w-full break-all font-medium text-text-primary underline decoration-text-tertiary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary focus-visible:rounded-control-small focus-visible:outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                data-public-cv-website=""
+                href={sanitizeUrl(profile.website)}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {formatLinkLabel(profile.website)}
+              </a>
+            ) : null}
           </Flex>
         ) : null}
       </Flex>
 
       <Box className="min-w-0">
-        <VStack className="gap-12 sm:gap-20">
-          {profileLinks.length > 0 ? (
+        <VStack className="gap-12 sm:gap-16">
+          {links.length > 0 ? (
             <CvContentSection title={m.cv_links()}>
               <VStack gap="x1">
-                {withUniqueKey(profileLinks, (link) => `${link.label}:${link.url}`).map(
+                {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
                   ({ key, value: link }) => (
                     <a
                       className="group/link -mx-dimension-2 flex min-h-11 min-w-0 items-center gap-dimension-3 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
@@ -412,7 +429,7 @@ function CvSectionHeader({
   return (
     <HStack
       align="center"
-      className="mb-dimension-5 border-border border-b pb-dimension-3 sm:mb-dimension-7"
+      className="mb-dimension-4 border-stroke-neutral-muted border-b pb-dimension-2-5 sm:mb-dimension-6"
       gap="x3"
       justify="between"
     >
