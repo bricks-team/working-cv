@@ -12,6 +12,7 @@ import { useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
 
 interface ProfileSettingsFormProps {
+  readonly onExportPdf?: () => void;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly published?: boolean;
@@ -19,6 +20,7 @@ interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm({
+  onExportPdf,
   onPublicationChange,
   onUsernameChange,
   published = false,
@@ -55,6 +57,18 @@ export function ProfileSettingsForm({
   return (
     <Box>
       <VStack className="p-dimension-5" gap="x5">
+        <Flex align="center" gap="x3" justify="between" wrap="wrap">
+          <Box className="min-w-0 flex-1">
+            <p className="text-label font-medium">{m.profile_form_export_pdf()}</p>
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              {m.profile_form_export_pdf_description()}
+            </p>
+          </Box>
+          <Button disabled={!onExportPdf} onClick={onExportPdf} type="button" variant="outline">
+            {m.profile_form_export_pdf_action()}
+          </Button>
+        </Flex>
+        <Box className="border-border border-t" />
         <Flex align="center" gap="x3" justify="between" wrap="wrap">
           <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>

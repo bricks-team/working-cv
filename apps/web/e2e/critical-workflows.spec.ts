@@ -289,6 +289,37 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
+  if (await publicationSwitch.isChecked()) {
+    await publicationSwitch.click();
+    await expect(publicationSwitch).not.toBeChecked();
+  }
+  await page.evaluate(() => {
+    const state = window as Window & { workingCvPrintState?: Record<string, string | boolean> };
+    window.print = () => {
+      state.workingCvPrintState = {
+        filename: document.title,
+        lightTheme: document.documentElement.dataset.theme === "light",
+        printDocumentReady: document.body.hasAttribute("data-cv-pdf-export"),
+      };
+    };
+  });
+  await page.getByRole("button", { name: "Save as PDF" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { workingCvPrintState?: Record<string, string | boolean> })
+            .workingCvPrintState,
+      ),
+    )
+    .toEqual({
+      filename: "E2E Engineer - CV",
+      lightTheme: true,
+      printDocumentReady: true,
+    });
+  await expect
+    .poll(() => page.evaluate(() => document.body.hasAttribute("data-cv-pdf-export")))
+    .toBe(false);
   if (!(await publicationSwitch.isChecked())) {
     await publicationSwitch.click();
     await expect(publicationSwitch).toBeChecked();

@@ -30,6 +30,8 @@ import { DashboardSkeleton } from "./dashboard-skeleton";
 import styles from "./encrypted-dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { m } from "~/paraglide/messages";
+import { exportCvPdf } from "~/lib/export-cv-pdf";
+import { CvPdfDocument } from "./cv-pdf-document";
 
 interface ServerEncryptedDocument {
   readonly algorithm: string;
@@ -349,6 +351,11 @@ function UnlockedDashboardEditor({
     [commitChangeUsername, create, navigate],
   );
 
+  const handleExportPdf = useCallback(() => {
+    const filename = `${profile?.displayName?.trim() || currentHandle} - CV`;
+    void exportCvPdf(filename);
+  }, [currentHandle, profile?.displayName]);
+
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
     .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
@@ -394,6 +401,7 @@ function UnlockedDashboardEditor({
             onPublicationChange={handlePublicationChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
+            onExportPdf={handleExportPdf}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
@@ -408,6 +416,17 @@ function UnlockedDashboardEditor({
         profileHref={isPublished ? `/${currentHandle}` : undefined}
         {...shellLabels}
       />
+      {displayedSection === "settings" ? (
+        <CvPdfDocument
+          avatarUrl={currentAvatarUrl}
+          certifications={certifications}
+          educations={educations}
+          positions={positions}
+          profile={profile}
+          projects={projects}
+          username={currentHandle}
+        />
+      ) : null}
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}
         confirmLabel={m.dashboard_confirm_delete()}
