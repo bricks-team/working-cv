@@ -12,6 +12,8 @@ import { useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
 
 interface ProfileSettingsFormProps {
+  readonly discoverable?: boolean;
+  readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
@@ -21,6 +23,8 @@ interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm({
+  discoverable = false,
+  onDiscoverabilityChange,
   onExportPdf,
   onExportPdfIntent,
   onPublicationChange,
@@ -31,6 +35,7 @@ export function ProfileSettingsForm({
   const [changingUsername, setChangingUsername] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
+  const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [username, setUsername] = useState(initialUsername);
 
   const updateUsername = useCallback(async () => {
@@ -52,9 +57,19 @@ export function ProfileSettingsForm({
       const updated = await onPublicationChange(nextPublished);
       if (updated !== false) {
         setIsPublished(nextPublished);
+        if (!nextPublished) setIsDiscoverable(false);
       }
     },
     [onPublicationChange],
+  );
+
+  const updateDiscoverability = useCallback(
+    async (nextDiscoverable: boolean) => {
+      if (!onDiscoverabilityChange) return;
+      const updated = await onDiscoverabilityChange(nextDiscoverable);
+      if (updated !== false) setIsDiscoverable(nextDiscoverable);
+    },
+    [onDiscoverabilityChange],
   );
 
   const exportPdf = useCallback(async () => {
@@ -104,6 +119,22 @@ export function ProfileSettingsForm({
             onCheckedChange={(checked) => void updatePublication(checked)}
           />
         </Flex>
+        <Box className="border-border border-t pt-dimension-5">
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <Box className="min-w-0 flex-1">
+              <p className="text-label font-medium">{m.profile_form_explore_visibility()}</p>
+              <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.profile_form_explore_visibility_description()}
+              </p>
+            </Box>
+            <Switch
+              aria-label={m.profile_form_explore_visibility()}
+              checked={isDiscoverable}
+              disabled={!isPublished || !onDiscoverabilityChange}
+              onCheckedChange={(checked) => void updateDiscoverability(checked)}
+            />
+          </Flex>
+        </Box>
         <Box className="border-border border-t pt-dimension-5">
           <Field.Root controlId="username">
             <Field.Label>{m.profile_form_username()}</Field.Label>

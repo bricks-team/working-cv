@@ -16,6 +16,7 @@ export const dashboardQueryDocument = graphql`
         enabled
       }
       publicSnapshot {
+        discoverable
         version
       }
     }

@@ -22,7 +22,7 @@ try {
      INSERT INTO account (id, account_id, provider_id, user_id) VALUES ('account-1', 'provider-account', 'github', 'user-1');
      INSERT INTO verification (id, identifier, value, expires_at, created_at) VALUES ('verification-1', 'test@example.com', 'value', 4102444800, 1786250000);
      INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);
-     INSERT INTO public_cv (user_id, payload, version) VALUES ('user-1', '{}', 1);
+     INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('user-1', '{}', 1, 1, 'Test User', 'Engineer', 'Seoul');
      INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1);`,
   );
 
@@ -56,6 +56,19 @@ try {
   ).map(({ detail }) => detail);
   assert(publicLookupPlan.some((detail) => detail.includes("user_username_unique")));
   assert(publicLookupPlan.some((detail) => detail.includes("sqlite_autoindex_public_cv_1")));
+
+  const exploreLookupPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT public_cv.display_name, public_cv.headline, public_cv.location, user.username
+     FROM public_cv
+     INNER JOIN user ON user.id = public_cv.user_id
+     WHERE public_cv.discoverable = 1
+     ORDER BY user.username
+     LIMIT 25;`,
+  ).map(({ detail }) => detail);
+  assert(exploreLookupPlan.some((detail) => detail.includes("public_cv_discoverable_user_id_idx")));
 
   const accountLookupPlan = executeD1(
     serverRoot,

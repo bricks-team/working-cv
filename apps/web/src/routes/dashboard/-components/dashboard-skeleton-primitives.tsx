@@ -133,26 +133,6 @@ export function TextareaFieldSkeleton({
   );
 }
 
-export function TagPickerFieldSkeleton({
-  labelClassName = "w-[4.5rem]",
-  placeholder,
-}: {
-  readonly labelClassName?: string;
-  readonly placeholder: string;
-}) {
-  return (
-    <Field.Root>
-      <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
-      <ControlSkeleton
-        className="w-full"
-        lineClassName="w-1/3 max-w-56"
-        paddingClassName="pr-dimension-9 pl-dimension-3"
-        sizingLabel={placeholder}
-      />
-    </Field.Root>
-  );
-}
-
 export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: string }) {
   return (
     <Field.Root>

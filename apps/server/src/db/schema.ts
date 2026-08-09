@@ -97,14 +97,25 @@ export const encryptedCvDocument = sqliteTable("encrypted_cv_document", {
   version: integer("version").notNull(),
 });
 
-export const publicCv = sqliteTable("public_cv", {
-  userId: text("user_id")
-    .notNull()
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  payload: text("payload").notNull(),
-  version: integer("version").notNull(),
-});
+export const publicCv = sqliteTable(
+  "public_cv",
+  {
+    userId: text("user_id")
+      .notNull()
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    payload: text("payload").notNull(),
+    version: integer("version").notNull(),
+    discoverable: integer("discoverable", { mode: "boolean" }).notNull().default(false),
+    displayName: text("display_name"),
+    headline: text("headline"),
+    location: text("location"),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId)],
+);
 
 export const accountRecoveryKey = sqliteTable("account_recovery_key", {
   userId: text("user_id")

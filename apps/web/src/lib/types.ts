@@ -9,7 +9,6 @@ export interface ProfileData {
   headline?: string | null;
   links?: CvLink[];
   location?: string | null;
-  skills?: string[];
   showExperienceTimeline?: boolean;
   website?: string | null;
 }

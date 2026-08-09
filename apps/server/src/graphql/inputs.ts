@@ -17,6 +17,9 @@ export const EncryptedDocumentInput = builder.inputType("EncryptedDocumentInput"
 
 export const PublicCvInput = builder.inputType("PublicCvInput", {
   fields: (t) => ({
+    displayName: t.string(),
+    headline: t.string(),
+    location: t.string(),
     payload: t.string({ required: true }),
     version: t.int({ required: true }),
   }),

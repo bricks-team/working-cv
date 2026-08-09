@@ -4,10 +4,13 @@ import {
   type CvSource,
   type EncryptedDocumentSource,
   type PublicCvSource,
+  type PublicCvListingPageSource,
+  type PublicCvListingSource,
   loadAccountRecovery,
   loadEncryptedDocument,
   loadPublicCv,
   loadPublicCvByUsername,
+  loadDiscoverableCvs,
 } from "./data";
 
 const EncryptedDocumentRef = builder.objectRef<EncryptedDocumentSource>("EncryptedDocument");
@@ -24,8 +27,32 @@ EncryptedDocumentRef.implement({
 const PublicCvRef = builder.objectRef<PublicCvSource>("PublicCv");
 PublicCvRef.implement({
   fields: (t) => ({
+    discoverable: t.exposeBoolean("discoverable", { nullable: false }),
     payload: t.exposeString("payload", { nullable: false }),
     version: t.exposeInt("version", { nullable: false }),
+  }),
+});
+
+const PublicCvListingRef = builder.objectRef<PublicCvListingSource>("PublicCvListing");
+PublicCvListingRef.implement({
+  fields: (t) => ({
+    avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
+    displayName: t.exposeString("displayName", { nullable: true }),
+    headline: t.exposeString("headline", { nullable: true }),
+    location: t.exposeString("location", { nullable: true }),
+    username: t.exposeString("username", { nullable: false }),
+  }),
+});
+
+const PublicCvListingPageRef = builder.objectRef<PublicCvListingPageSource>("PublicCvListingPage");
+PublicCvListingPageRef.implement({
+  fields: (t) => ({
+    items: t.field({
+      type: [PublicCvListingRef],
+      nullable: false,
+      resolve: (source) => source.items,
+    }),
+    nextCursor: t.exposeString("nextCursor", { nullable: true }),
   }),
 });
 
@@ -82,6 +109,15 @@ builder.queryType({
       nullable: true,
       args: { username: t.arg.string({ required: true }) },
       resolve: (_root, args, ctx) => loadPublicCvByUsername(ctx, args.username),
+    }),
+    discoverableCvs: t.field({
+      type: PublicCvListingPageRef,
+      nullable: false,
+      args: {
+        cursor: t.arg.string(),
+        limit: t.arg.int({ defaultValue: 24 }),
+      },
+      resolve: (_root, args, ctx) => loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24),
     }),
   }),
 });

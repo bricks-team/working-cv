@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective date: August 8, 2026**
+**Effective date: August 10, 2026**
 
 Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), processes personal information in accordance with the Personal Information Protection Act of the Republic of Korea. This policy explains what we process, why we process it, and the rights available to users.
 
@@ -29,6 +29,8 @@ Private CV content is encrypted in the browser before database storage, and the 
 
 When a user enables publication, a readable public snapshot and the profile image are displayed at the public URL. Saved changes update that snapshot while publication remains enabled. Publication can be disabled at any time. Users should avoid entering sensitive information or another person's personal information in a CV.
 
+Separately from the public URL, a username, display name, headline, location, and profile image appear in Explore only when the user explicitly enables “Show in Explore.” This optional setting is off by default. It can be disabled at any time; disabling it removes the listing without changing the public URL setting.
+
 ## 4. Processors and international processing
 
 | Provider                                                                            | Processing                                                                                                                                         | Location and transfer                                                                                       | Retention                                                                   |
@@ -40,7 +42,7 @@ The Service exchanges only the information needed for these purposes. A user may
 
 ## 5. Disclosure to third parties
 
-The Service does not sell personal information. When a user publishes a CV, the public snapshot and profile image are disclosed to visitors of the public URL. Other disclosure occurs only with the user's consent or where required by law.
+The Service does not sell personal information. When a user publishes a CV, the public snapshot and profile image are disclosed to visitors of the public URL. When the user separately enables Explore, the username, display name, headline, location, and profile image are disclosed to Explore visitors. Other disclosure occurs only with the user's consent or where required by law.
 
 ## 6. Deletion
 
@@ -48,7 +50,7 @@ Information is deleted without undue delay when its retention period ends or its
 
 ## 7. User and guardian rights
 
-Users may request access, correction, deletion, or restriction of processing and may disable CV publication directly. Requests are accepted at the address below and handled after identity verification within the period required by law.
+Users may request access, correction, deletion, or restriction of processing and may separately disable CV publication and Explore visibility directly. Requests are accepted at the address below and handled after identity verification within the period required by law.
 
 The Service does not accept registration by children under 14 and asks users to confirm that they are at least 14 during registration.
 

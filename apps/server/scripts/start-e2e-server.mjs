@@ -6,7 +6,9 @@ import { executeD1, runWrangler } from "./lib/d1-test-harness.mjs";
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(serverRoot, "../..");
-const persistTo = resolve(repositoryRoot, ".e2e/d1");
+const persistTo = process.env.E2E_PERSIST_TO
+  ? resolve(repositoryRoot, process.env.E2E_PERSIST_TO)
+  : resolve(repositoryRoot, ".e2e/d1");
 const secret = "working-cv-e2e-secret-with-32-characters";
 const serverPort = process.env.E2E_SERVER_PORT ?? "8787";
 const webPort = process.env.E2E_WEB_PORT ?? "3000";
@@ -20,6 +22,18 @@ executeD1(
   persistTo,
   `INSERT INTO user (id, name, email, email_verified, username)
    VALUES ('e2e-user', 'E2E User', 'e2e@example.com', 1, 'e2e-user');
+   INSERT INTO user (id, name, email, email_verified, username)
+   VALUES ('explore-user', 'Explore User', 'explore@example.com', 1, 'explore-user');
+   INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location)
+   VALUES (
+     'explore-user',
+     '{"profile":{"displayName":"Explore User","headline":"Product designer","location":"Seoul","links":[]},"positions":[],"projects":[],"positionOrder":[],"projectOrder":[]}',
+     1,
+     1,
+     'Explore User',
+     'Product designer',
+     'Seoul'
+   );
    INSERT INTO session (id, expires_at, token, user_id)
    VALUES ('e2e-session', 4102444800, 'working-cv-e2e-session', 'e2e-user');`,
 );

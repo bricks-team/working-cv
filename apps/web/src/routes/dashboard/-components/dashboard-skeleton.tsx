@@ -14,7 +14,6 @@ import {
   PublicationRowSkeleton,
   SectionHeadingRowSkeleton,
   SideNavigationItemSkeleton,
-  TagPickerFieldSkeleton,
   TextareaFieldSkeleton,
   UsernameFieldSkeleton,
 } from "./dashboard-skeleton-primitives";
@@ -177,10 +176,6 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
             <FieldControlSkeleton />
           </Grid>
         </VStack>
-
-        <PanelSection>
-          <TagPickerFieldSkeleton placeholder={m.profile_form_skills_placeholder()} />
-        </PanelSection>
 
         <PanelSection>
           <VStack gap="x3">

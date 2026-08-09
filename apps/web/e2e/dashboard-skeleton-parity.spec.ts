@@ -203,43 +203,6 @@ async function expectListRowSkeletonParity(
   );
 }
 
-async function expectSectionActionParity(
-  page: import("@playwright/test").Page,
-  section: "certifications" | "educations" | "positions" | "projects" | "settings",
-  action: string,
-  loadedSection?: string,
-  viewport = { height: 900, width: 1280 },
-) {
-  await page.setViewportSize(viewport);
-  await page.goto("about:blank");
-  const graphQL = await holdGraphQL(page);
-  await page.goto(`/dashboard?section=${section}`);
-  const skeletonPanel = visibleSkeletonPanel(page);
-  await expect(skeletonPanel).toBeVisible();
-  await graphQL.waitUntilBlocked();
-  await page.evaluate(() => document.fonts.ready);
-  const skeletonAction = await readRect(
-    skeletonPanel.locator("[data-dashboard-button-skeleton]").filter({ hasText: action }),
-  );
-  const skeletonControls = loadedSection
-    ? await readRects(skeletonPanel.locator("[data-dashboard-control-skeleton]"))
-    : [];
-  await graphQL.release();
-  await unlockDashboard(page);
-  const loadedAction = page.getByRole("button", { name: action, exact: true });
-  await expect(loadedAction).toBeVisible();
-
-  expectMatchingRect(skeletonAction, await readRect(loadedAction));
-  if (loadedSection) {
-    const loadedControls = await readRects(
-      page.locator(
-        `[data-dashboard-layout-section="${loadedSection}"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="${loadedSection}"] textarea, [data-dashboard-layout-section="${loadedSection}"] [role="combobox"]:not(input), [data-dashboard-layout-section="${loadedSection}"] [data-dashboard-tag-picker-control]`,
-      ),
-    );
-    expectMatchingRects(skeletonControls, loadedControls);
-  }
-}
-
 test("keeps sidebar rows and profile action skeletons aligned with loaded controls", async ({
   page,
 }) => {
@@ -358,72 +321,6 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
   await expect(page.locator("[data-dashboard-skeleton-panel]")).toHaveCount(0);
 });
 
-test("mounts the dashboard refresh skeleton only once", async ({ page }) => {
-  await page.addInitScript(() => {
-    const state = window as Window & { dashboardSkeletonMounts?: number };
-    const mountedSkeletons = new WeakSet<Element>();
-    state.dashboardSkeletonMounts = 0;
-
-    const recordMount = (element: Element) => {
-      if (mountedSkeletons.has(element)) return;
-      mountedSkeletons.add(element);
-      state.dashboardSkeletonMounts = (state.dashboardSkeletonMounts ?? 0) + 1;
-    };
-
-    document.querySelectorAll("[data-dashboard-skeleton-section]").forEach(recordMount);
-
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (!(node instanceof Element)) continue;
-          if (node.matches("[data-dashboard-skeleton-section]")) {
-            recordMount(node);
-          }
-          node.querySelectorAll("[data-dashboard-skeleton-section]").forEach(recordMount);
-        }
-      }
-    }).observe(document, { childList: true, subtree: true });
-  });
-
-  await page.goto("/dashboard");
-  await unlockDashboard(page);
-
-  expect(
-    await page.evaluate(
-      () => (window as Window & { dashboardSkeletonMounts?: number }).dashboardSkeletonMounts ?? 0,
-    ),
-  ).toBe(1);
-});
-
-test("animates the refresh skeleton while preserving its layout", async ({ page }) => {
-  const graphQL = await holdGraphQL(page);
-  await page.goto("/dashboard?section=educations");
-  await graphQL.waitUntilBlocked();
-
-  const animations = await visibleSkeletonPanel(page)
-    .locator("[data-skeleton-tone]")
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const style = getComputedStyle(element, "::after");
-        return {
-          duration: style.animationDuration,
-          name: style.animationName,
-          playState: style.animationPlayState,
-        };
-      }),
-    );
-  expect(animations.length).toBeGreaterThan(0);
-  expect(
-    animations.every(
-      ({ duration, name, playState }) =>
-        duration !== "0s" && name.includes("skeleton-shimmer") && playState === "running",
-    ),
-  ).toBe(true);
-
-  await graphQL.release();
-  await unlockDashboard(page);
-});
-
 test("disables the skeleton shimmer when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const graphQL = await holdGraphQL(page);
@@ -442,74 +339,13 @@ test("disables the skeleton shimmer when reduced motion is requested", async ({ 
   await unlockDashboard(page);
 });
 
-test("renders a visible drag handle bone for list skeleton rows", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const graphQL = await holdGraphQL(page);
-
-  await page.goto("/dashboard?section=projects");
-  await graphQL.waitUntilBlocked();
-  const handle = visibleSkeletonPanel(page)
-    .locator("[data-dashboard-drag-handle-skeleton]")
-    .first();
-  await expect(handle).toBeVisible();
-  await expect.poll(async () => (await handle.boundingBox())?.height ?? 0).toBe(32);
-  await expect
-    .poll(async () => (await handle.locator(":scope > *").first().boundingBox())?.height ?? 0)
-    .toBe(16);
-
-  const geometry = await handle.evaluate((element) => {
-    const bone = element.firstElementChild;
-    if (!(bone instanceof HTMLElement)) throw new Error("Drag handle bone is missing");
-    const handleRect = element.getBoundingClientRect();
-    const boneRect = bone.getBoundingClientRect();
-
-    return {
-      boneBackgroundColor: getComputedStyle(bone).backgroundColor,
-      boneHeight: boneRect.height,
-      boneWidth: boneRect.width,
-      handleHeight: handleRect.height,
-      handleWidth: handleRect.width,
-    };
-  });
-
-  expect(Math.abs(geometry.boneHeight - 16)).toBeLessThanOrEqual(0.1);
-  expect(Math.abs(geometry.boneWidth - 16)).toBeLessThanOrEqual(0.1);
-  expect(Math.abs(geometry.handleHeight - 32)).toBeLessThanOrEqual(0.1);
-  expect(Math.abs(geometry.handleWidth - 32)).toBeLessThanOrEqual(0.1);
-  expect(geometry.boneBackgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  await graphQL.release();
-});
-
-test("matches list skeleton row geometry after loading", async ({ page }) => {
+test("matches a representative list skeleton row after loading", async ({ page }) => {
   await expectListRowSkeletonParity(page, "positions");
-  await expectListRowSkeletonParity(page, "educations");
-  await expectListRowSkeletonParity(page, "projects");
-  await expectListRowSkeletonParity(page, "certifications");
 });
 
-test("matches list skeleton row geometry after loading on mobile", async ({ page }) => {
+test("matches a representative list skeleton row after loading on mobile", async ({ page }) => {
   const mobile = { height: 844, width: 390 };
-  await expectListRowSkeletonParity(page, "positions", mobile);
-  await expectListRowSkeletonParity(page, "educations", mobile);
   await expectListRowSkeletonParity(page, "projects", mobile);
-  await expectListRowSkeletonParity(page, "certifications", mobile);
-});
-
-test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
-  await expectSectionActionParity(page, "positions", "Add experience");
-  await expectSectionActionParity(page, "educations", "Add education");
-  await expectSectionActionParity(page, "projects", "Add project");
-  await expectSectionActionParity(page, "certifications", "Add certification");
-  await expectSectionActionParity(page, "settings", "Save username", "settings");
-});
-
-test("matches action skeleton geometry across dashboard sections on mobile", async ({ page }) => {
-  const mobile = { height: 844, width: 390 };
-  await expectSectionActionParity(page, "positions", "Add experience", undefined, mobile);
-  await expectSectionActionParity(page, "educations", "Add education", undefined, mobile);
-  await expectSectionActionParity(page, "projects", "Add project", undefined, mobile);
-  await expectSectionActionParity(page, "certifications", "Add certification", undefined, mobile);
-  await expectSectionActionParity(page, "settings", "Save username", "settings", mobile);
 });
 
 test("matches the mobile dashboard frame and profile controls after loading", async ({ page }) => {

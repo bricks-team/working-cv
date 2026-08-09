@@ -5542,6 +5542,7 @@ __metadata:
     "@pothos/plugin-relay": "npm:^4.7.1"
     "@types/node": "npm:^26.2.0"
     "@working-cv/typescript-config": "workspace:^"
+    "@working-cv/username": "workspace:^"
     better-auth: "npm:^1.6.26"
     drizzle-kit: "npm:^0.31.10"
     drizzle-orm: "npm:^0.45.2"
@@ -5582,6 +5583,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@working-cv/username@workspace:^, @working-cv/username@workspace:packages/username":
+  version: 0.0.0-use.local
+  resolution: "@working-cv/username@workspace:packages/username"
+  dependencies:
+    "@working-cv/typescript-config": "workspace:^"
+    typescript: "npm:^7.0.2"
+    vitest: "npm:^4.1.10"
+  languageName: unknown
+  linkType: soft
+
 "@working-cv/web@workspace:apps/web":
   version: 0.0.0-use.local
   resolution: "@working-cv/web@workspace:apps/web"
@@ -5609,6 +5620,7 @@ __metadata:
     "@working-cv/design-system": "workspace:^"
     "@working-cv/icon": "workspace:^"
     "@working-cv/typescript-config": "workspace:^"
+    "@working-cv/username": "workspace:^"
     better-auth: "npm:^1.6.26"
     date-fns: "npm:^4.4.0"
     es-toolkit: "npm:^1.50.0"

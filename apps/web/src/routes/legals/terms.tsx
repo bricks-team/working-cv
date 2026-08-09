@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocumentPage } from "~/components/document-page";
 import { getLocale } from "~/paraglide/runtime";
-import contentEn from "~/content/legals/terms.2026-08-08.en.md?raw";
-import contentKo from "~/content/legals/terms.2026-08-08.ko.md?raw";
+import contentEn from "~/content/legals/terms.2026-08-10.en.md?raw";
+import contentKo from "~/content/legals/terms.2026-08-10.ko.md?raw";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";

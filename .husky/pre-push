@@ -1,1 +1,1 @@
-yarn test:e2e
+yarn verify:push

@@ -33,7 +33,6 @@ describe("public route tree", () => {
           displayName: "Ada",
           links: null,
           showExperienceTimeline: true,
-          skills: null,
         },
         projectOrder: [],
         projects: [],
@@ -44,7 +43,6 @@ describe("public route tree", () => {
       displayName: "Ada",
       links: [],
       showExperienceTimeline: true,
-      skills: [],
     });
     expect(data.positions).toHaveLength(1);
   });

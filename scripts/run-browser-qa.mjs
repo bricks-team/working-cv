@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { executeD1 } from "../apps/server/scripts/lib/d1-test-harness.mjs";
+
+const root = process.cwd();
+const serverPort = process.env.QA_SERVER_PORT ?? "8877";
+const webPort = process.env.QA_WEB_PORT ?? "3077";
+const serverUrl = `http://localhost:${serverPort}`;
+const webUrl = `http://localhost:${webPort}`;
+const timestamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
+const outputDirectory = resolve(root, ".artifacts/browser-qa", timestamp);
+const persistTo = resolve(outputDirectory, "d1");
+const serverRoot = resolve(root, "apps/server");
+const session = `working-cv-qa-${process.pid}`;
+const children = [];
+
+mkdirSync(outputDirectory, { recursive: true });
+
+function start(command, args, env = {}) {
+  const child = spawn(command, args, {
+    cwd: root,
+    env: { ...process.env, ...env },
+    stdio: "inherit",
+  });
+  children.push(child);
+  return child;
+}
+
+async function waitFor(url, timeout = 120_000) {
+  const deadline = Date.now() + timeout;
+  async function poll() {
+    const response = await fetch(url).catch(() => null);
+    if (response?.ok) return;
+    if (Date.now() >= deadline) throw new Error(`Timed out waiting for ${url}`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 500));
+    return poll();
+  }
+  return poll();
+}
+
+function browser(args, outputName) {
+  const result = execFileSync(
+    "yarn",
+    ["dlx", "agent-browser@0.33.2", "--session", session, ...args],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (outputName) {
+    const artifact = outputName.endsWith(".json")
+      ? (result.split("\n").findLast((line) => line.startsWith('{"success"')) ?? result)
+      : result
+          .split("\n")
+          .filter((line) => !line.startsWith("➤ "))
+          .join("\n")
+          .trimStart();
+    writeFileSync(resolve(outputDirectory, outputName), artifact);
+  }
+  return result;
+}
+
+async function run() {
+  start("yarn", ["workspace", "@working-cv/server", "dev:e2e"], {
+    E2E_PERSIST_TO: persistTo,
+    E2E_SERVER_PORT: serverPort,
+    E2E_WEB_PORT: webPort,
+  });
+  await waitFor(`${serverUrl}/health`);
+  start("yarn", ["workspace", "@working-cv/web", "dev", "--port", webPort], {
+    VITE_SERVER_URL: serverUrl,
+  });
+  await waitFor(webUrl);
+
+  browser(["open", webUrl]);
+  browser(["wait", "1000"]);
+  browser(["screenshot", resolve(outputDirectory, "01-home.png"), "--full"]);
+  browser(["snapshot", "-i"], "01-home.snapshot.txt");
+
+  browser(["open", `${webUrl}/explore`]);
+  browser(["wait", "1000"]);
+  browser(["screenshot", resolve(outputDirectory, "02-explore.png"), "--full"]);
+  browser(["snapshot", "-i"], "02-explore.snapshot.txt");
+  browser(["a11y", "--json"], "02-explore.a11y.json");
+  browser(["vitals", "--json"], "02-explore.vitals.json");
+
+  browser(["open", `${webUrl}/explore-user`]);
+  browser(["wait", "1000"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv.png"), "--full"]);
+  browser(["snapshot", "-i"], "03-public-cv.snapshot.txt");
+
+  browser(["set", "viewport", "390", "844"]);
+  browser(["open", `${webUrl}/explore`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "04-explore-mobile.png"), "--full"]);
+
+  browser(["set", "viewport", "1280", "900"]);
+  browser(["open", `${webUrl}/login`]);
+  browser(["find", "role", "button", "click", "--name", "Dev login"]);
+  browser(["wait", "1500"]);
+  browser(["screenshot", resolve(outputDirectory, "05-dashboard.png"), "--full"]);
+  browser(["snapshot", "-i"], "05-dashboard.snapshot.txt");
+  executeD1(serverRoot, persistTo, "UPDATE user SET username = NULL WHERE id = 'dev-user';");
+  browser(["open", `${webUrl}/onboarding/getting-started`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "06-onboarding.png"), "--full"]);
+  browser(["snapshot", "-i"], "06-onboarding.snapshot.txt");
+  browser(["a11y", "--json"], "06-onboarding.a11y.json");
+  browser(["errors"], "browser-errors.txt");
+
+  writeFileSync(
+    resolve(outputDirectory, "manifest.json"),
+    `${JSON.stringify({ completedAt: new Date().toISOString(), serverUrl, webUrl }, null, 2)}\n`,
+  );
+  process.stdout.write(`Browser QA evidence: ${outputDirectory}\n`);
+}
+
+try {
+  await run();
+} finally {
+  try {
+    browser(["close"]);
+  } catch (error) {
+    void error;
+  }
+  for (const child of children.toReversed()) child.kill("SIGTERM");
+}

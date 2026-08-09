@@ -12,6 +12,7 @@ coverage/
 .nx/
 .worktrees/
 .e2e/
+.artifacts/
 playwright-report/
 test-results/
 # Yarn Berry (node-modules linker)

@@ -18,10 +18,8 @@ import type {
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
-import { getSkillLabel } from "~/i18n/constants";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
-import { getLocale } from "~/paraglide/runtime";
 import pretendardRegularUrl from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?url";
 import pretendardSemiBoldUrl from "pretendard/dist/web/static/woff/Pretendard-SemiBold.woff?url";
 
@@ -62,8 +60,6 @@ const styles = StyleSheet.create({
   bio: { marginTop: 13 },
   metadata: { color: colors.subtle, flexDirection: "row", gap: 5, marginTop: 12 },
   supportingDetails: { gap: 6, marginTop: 9 },
-  supportingRow: { flexDirection: "row", gap: 10 },
-  supportingLabel: { color: colors.subtle, fontSize: 8, fontWeight: 600, width: 42 },
   supportingContent: { flexDirection: "row", flexGrow: 1, flexShrink: 1, flexWrap: "wrap", gap: 5 },
   link: { color: colors.primary, textDecoration: "underline" },
   tag: {
@@ -191,11 +187,11 @@ function CvPdfDocument({
   projects,
   username,
 }: CvPdfDocumentData) {
-  const locale = getLocale();
   const presentLabel = m.cv_present();
   const displayName = profile?.displayName?.trim() || username;
-  const links = profile?.links ?? [];
-  const skills = (profile?.skills ?? []).map((skill) => getSkillLabel(skill, locale));
+  const links = profile?.website
+    ? [{ label: m.profile_form_website(), url: profile.website }, ...(profile.links ?? [])]
+    : (profile?.links ?? []);
   const dateMetadata = (value: { startDate?: string | null; endDate?: string | null }) => {
     const parts = formatCvDateRangeParts(value, presentLabel, {
       durationLabel: formatCvDuration,
@@ -218,47 +214,24 @@ function CvPdfDocument({
             </View>
           </View>
           {profile?.bio ? <Text style={styles.bio}>{markdownToText(profile.bio)}</Text> : null}
-          {profile?.location || profile?.website ? (
+          {profile?.location ? (
             <View style={styles.metadata}>
-              {profile.location ? <Text>{profile.location}</Text> : null}
-              {profile.location && profile.website ? <Text>·</Text> : null}
-              {profile.website ? (
-                <Link src={sanitizeUrl(profile.website)} style={styles.link}>
-                  {profile.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                </Link>
-              ) : null}
+              <Text>{profile.location}</Text>
             </View>
           ) : null}
-          {links.length > 0 || skills.length > 0 ? (
+          {links.length > 0 ? (
             <View style={styles.supportingDetails}>
-              {links.length > 0 ? (
-                <View style={styles.supportingRow}>
-                  <Text style={styles.supportingLabel}>{m.cv_links()}</Text>
-                  <View style={styles.supportingContent}>
-                    {links.map((link) => (
-                      <Link
-                        key={`${link.label}:${link.url}`}
-                        src={sanitizeUrl(link.url)}
-                        style={styles.link}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-              {skills.length > 0 ? (
-                <View style={styles.supportingRow}>
-                  <Text style={styles.supportingLabel}>{m.cv_skills()}</Text>
-                  <View style={styles.supportingContent}>
-                    {skills.map((skill) => (
-                      <Text key={skill} style={styles.tag}>
-                        {skill}
-                      </Text>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
+              <View style={styles.supportingContent}>
+                {links.map((link) => (
+                  <Link
+                    key={`${link.label}:${link.url}`}
+                    src={sanitizeUrl(link.url)}
+                    style={styles.link}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </View>
             </View>
           ) : null}
         </View>

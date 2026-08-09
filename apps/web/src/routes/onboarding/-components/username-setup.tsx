@@ -1,5 +1,6 @@
 import { useForm } from "@tanstack/react-form";
-import { Button, Field, Spacer, TextField } from "@working-cv/design-system";
+import { Box, Button, Field, TextField, VStack } from "@working-cv/design-system";
+import { WorkingCvWordmark } from "@working-cv/icon";
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
 import { match } from "ts-pattern";
@@ -30,20 +31,32 @@ export function UsernameSetup() {
 
   return (
     <FocusedPageShell aria-label={m.username_title()} contentSize="narrow">
-      <motion.h1 className="text-center font-semibold text-xl" {...fadeIn(0, reducedMotion)}>
-        {m.username_title()}
-      </motion.h1>
-      <Spacer size="x3" />
-      <motion.p
-        className="text-balance break-keep text-center text-base text-text-secondary"
-        {...fadeIn(0.1, reducedMotion)}
-      >
-        {m.username_description()}
-      </motion.p>
-
-      <Spacer size="x8" />
+      <VStack align="center" gap="x3">
+        <motion.div {...fadeIn(0, reducedMotion)}>
+          <WorkingCvWordmark className="h-5 w-auto" />
+        </motion.div>
+        <motion.p
+          className="mt-8 font-medium text-caption text-text-secondary"
+          {...fadeIn(0.05, reducedMotion)}
+        >
+          {m.username_eyebrow()}
+        </motion.p>
+        <motion.h1
+          className="text-balance break-keep text-center font-semibold text-2xl text-text-primary"
+          {...fadeIn(0.1, reducedMotion)}
+        >
+          {m.username_title()}
+        </motion.h1>
+        <motion.p
+          className="max-w-80 text-balance break-keep text-center text-md text-text-secondary leading-relaxed"
+          {...fadeIn(0.15, reducedMotion)}
+        >
+          {m.username_description()}
+        </motion.p>
+      </VStack>
 
       <motion.form
+        className="mt-8 rounded-container border border-border bg-background-layer-elevated p-dimension-5 shadow-sm"
         onSubmit={(event) => {
           event.preventDefault();
           void form.handleSubmit();
@@ -92,7 +105,7 @@ export function UsernameSetup() {
             );
           }}
         </form.Field>
-        <Spacer size="x8" />
+        <Box className="h-dimension-5" />
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(loading) => (
             <Button

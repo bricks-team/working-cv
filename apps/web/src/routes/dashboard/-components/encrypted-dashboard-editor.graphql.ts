@@ -7,3 +7,11 @@ export const changeUsernameMutationDocument = graphql`
     }
   }
 `;
+
+export const setCvDiscoverabilityMutationDocument = graphql`
+  mutation EncryptedDashboardEditorSetCvDiscoverabilityMutation($discoverable: Boolean!) {
+    setCvDiscoverability(discoverable: $discoverable) {
+      id
+    }
+  }
+`;
