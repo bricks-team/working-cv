@@ -2,7 +2,10 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { CheckIcon } from "@working-cv/icon";
 import { type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../cn";
-import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
+import {
+  anchoredFloatingSurfaceMotionClassName,
+  floatingSurfaceBaseClassName,
+} from "../../recipes/floating-surface";
 import { useFieldContext } from "../../primitives/field-context";
 import {
   controlFieldTextClassNames,
@@ -65,7 +68,8 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseSelect.Popup>)
   return (
     <BaseSelect.Popup
       className={cn(
-        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 font-normal text-foreground-neutral shadow-medium outline-none",
+        floatingSurfaceBaseClassName,
+        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay p-dimension-2 font-normal shadow-elevation-overlay",
         controlFieldTextClassNames.medium,
         anchoredFloatingSurfaceMotionClassName,
         className,

@@ -4,6 +4,9 @@
 .content {
   min-width: calc(var(--dimension-16) * 4);
   overflow: hidden;
+  border-color: var(--stroke-control);
+  background: var(--background-layer-elevated);
+  color-scheme: inherit;
 }
 :global(.react-datepicker) {
   width: 100%;

@@ -148,7 +148,7 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   await user.click(addLink);
   const linkDialog = screen.getByRole("dialog", { name: "addLinkTitle" });
   expect(linkDialog).toBeInTheDocument();
-  expect(linkDialog).toHaveClass("border-stroke-neutral");
+  expect(linkDialog).toHaveClass("border-stroke-control");
   expect(linkDialog.querySelector("[data-dialog-header]")).toHaveClass(
     "px-dimension-5",
     "pt-dimension-5",

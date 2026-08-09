@@ -8,7 +8,7 @@ interface DocumentPageProps {
 
 export function DocumentPage({ markdown }: DocumentPageProps) {
   return (
-    <Box className="mx-auto w-full max-w-2xl px-dimension-5 py-14 sm:px-dimension-6 sm:py-20">
+    <Box className="mx-auto w-full max-w-2xl px-global-gutter py-14 sm:py-20">
       <article className="prose-article">
         <Markdown remarkPlugins={[remarkGfm]} skipHtml>
           {markdown}

@@ -49,7 +49,7 @@ describe("Dialog", () => {
       "max-h-[85dvh]",
       "overflow-hidden",
       "border",
-      "border-stroke-neutral",
+      "border-stroke-control",
     );
     expect(content).not.toHaveClass("p-dimension-5");
     expect(screen.getByTestId("dialog-body")).toHaveClass(
