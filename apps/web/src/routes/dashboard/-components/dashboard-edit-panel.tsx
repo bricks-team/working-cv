@@ -41,6 +41,7 @@ interface DashboardEditActions {
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
+  readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
   readonly updateCertification?: (args: {
     readonly data: CertificationPayload;
     readonly id: string;
@@ -123,6 +124,8 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
+                experienceTimelineVisible={profile?.showExperienceTimeline ?? false}
+                onExperienceTimelineChange={actions.setExperienceTimelineVisibility}
                 onPublicationChange={onPublicationChange}
                 onUsernameChange={onUsernameChange}
                 published={published}

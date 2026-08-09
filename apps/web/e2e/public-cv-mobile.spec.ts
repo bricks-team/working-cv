@@ -21,7 +21,7 @@ const publicCvPayload = JSON.stringify({
       startDate: "2020-03",
     },
   ],
-  positionOrder: ["position-1"],
+  positionOrder: ["position-1", "position-2"],
   positions: [
     {
       company: "Nylon Bricks",
@@ -32,6 +32,14 @@ const publicCvPayload = JSON.stringify({
       summary:
         "Engineering\n- Built accessible product experiences\n- Developed a shared design system\n- Created reliable delivery workflows",
     },
+    {
+      company: "Earlier Studio",
+      endDate: "2022-03",
+      id: "position-2",
+      location: "Seoul",
+      role: "Interaction Designer",
+      startDate: "2020-01",
+    },
   ],
   profile: {
     bio: "I shape **useful digital products** through design, research, and thoughtful collaboration.",
@@ -39,6 +47,7 @@ const publicCvPayload = JSON.stringify({
     headline: "Product designer focused on clear, accessible experiences",
     links: [{ label: "Portfolio", url: "https://example.com/portfolio" }],
     location: "Seoul, South Korea",
+    showExperienceTimeline: true,
     skills: ["preset:research", "Service design"],
     website: "https://example.com",
   },
@@ -121,6 +130,13 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   });
   expect(listSpacing.listGap).toBe("4px");
   expect(listSpacing.itemGap).toBe("2px");
+
+  const timeline = page.getByRole("figure", { name: "Experience timeline" });
+  await expect(timeline).toBeVisible();
+  await expect(timeline).toContainText("Nylon Bricks");
+  await expect(timeline).toContainText("Earlier Studio");
+  const timelineWidth = await timeline.evaluate((element) => element.getBoundingClientRect().width);
+  expect(timelineWidth).toBeLessThanOrEqual(358);
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
   const metadata = firstEntry.locator(".tabular-nums");

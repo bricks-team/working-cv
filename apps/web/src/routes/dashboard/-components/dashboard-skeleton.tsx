@@ -232,6 +232,9 @@ function SettingsSkeleton() {
       <VStack className="p-dimension-5" gap="x5">
         <PublicationRowSkeleton />
         <PanelSection>
+          <PublicationRowSkeleton />
+        </PanelSection>
+        <PanelSection>
           <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
         </PanelSection>
       </VStack>

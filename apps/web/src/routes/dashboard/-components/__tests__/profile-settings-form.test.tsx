@@ -27,8 +27,29 @@ describe("ProfileSettingsForm", () => {
     );
 
     expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "experienceTimeline" })).not.toBeChecked();
     expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
     expect(screen.getByText("publicUrl")).toBeInTheDocument();
+  });
+
+  it("updates the experience timeline only after persistence succeeds", async () => {
+    const user = userEvent.setup();
+    const onExperienceTimelineChange = vi.fn().mockResolvedValue(true);
+
+    render(
+      <ProfileSettingsForm
+        onExperienceTimelineChange={onExperienceTimelineChange}
+        onPublicationChange={vi.fn()}
+        onUsernameChange={vi.fn()}
+        username="alex"
+      />,
+    );
+
+    const timeline = screen.getByRole("switch", { name: "experienceTimeline" });
+    await user.click(timeline);
+
+    await waitFor(() => expect(onExperienceTimelineChange).toHaveBeenCalledWith(true));
+    expect(timeline).toBeChecked();
   });
 
   it("updates publication state only after the callback succeeds", async () => {
