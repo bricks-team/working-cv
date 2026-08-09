@@ -23,6 +23,10 @@ vi.mock("~/paraglide/messages", () => ({
           return ({ months, years }: { months: number; years: number }) =>
             `${years} yr ${months} mos`;
         }
+        if (key === "cv_external_link_accessible_label") {
+          return ({ label, url }: { label: string; url: string }) =>
+            `${label}: ${url}, opens in a new tab`;
+        }
         return () =>
           String(key)
             .replace(/^cv_/, "")
@@ -110,10 +114,14 @@ describe("CvView", () => {
       screen.getByRole("link", { name: "example.com/a-very-long-profile-path" }),
     ).toHaveAttribute("href", "https://example.com/a-very-long-profile-path");
     expect(screen.getByText("example.com/a-very-long-profile-path")).toBeVisible();
-    expect(document.querySelector("[data-public-cv-link]")).toHaveAttribute(
-      "href",
-      "https://example.com/social",
+    const publicLink = screen.getByRole("link", {
+      name: "A very long social profile label: example.com/social, opens in a new tab",
+    });
+    expect(publicLink).toHaveAttribute("href", "https://example.com/social");
+    expect(publicLink.querySelector("[data-public-cv-link-label]")).toHaveTextContent(
+      "example.com",
     );
+    expect(publicLink.querySelector("[data-public-cv-external-icon]")).toHaveClass("shrink-0");
     expect(document.querySelector("[data-public-cv-supporting-details]")).toBeInTheDocument();
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column"),
