@@ -55,6 +55,7 @@ export const Route = createRootRoute({
   errorComponent: RootError,
   head: createRootHead,
   notFoundComponent: RootNotFound,
+  onError: (error) => console.error("Unhandled route error", error),
   shellComponent: RootDocument,
 });
 
