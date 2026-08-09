@@ -11,7 +11,7 @@
     "relay:watch": "yarn relay:schema && relay-compiler --watch",
     "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale",
     "dev": "vite --host 0.0.0.0 --port 3000",
-    "build": "yarn relay && vite build",
+    "build": "yarn relay && vite build && node scripts/verify-client-bundle.mjs",
     "build:cloudflare": "yarn build && yarn verify:cloudflare",
     "brand:assets": "node scripts/generate-brand-assets.mjs",
     "deploy": "VITE_SERVER_URL=https://api.working.cv yarn build:cloudflare && wrangler deploy",

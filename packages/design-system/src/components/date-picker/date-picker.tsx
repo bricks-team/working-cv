@@ -1,4 +1,4 @@
-import { ko } from "date-fns/locale";
+import { ko } from "date-fns/locale/ko";
 import ReactDatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { cn } from "../../cn";

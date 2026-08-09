@@ -106,7 +106,7 @@ it("uploads a supported avatar and lets the user remove it", async () => {
   const fileInput = container.querySelector<HTMLInputElement>("[data-avatar-file-input]");
   expect(fileInput).not.toBeNull();
   await user.upload(fileInput as HTMLInputElement, file);
-  await user.click(screen.getByRole("button", { name: "finishCrop" }));
+  await user.click(await screen.findByRole("button", { name: "finishCrop" }));
   await waitFor(() => expect(onAvatarChange).toHaveBeenCalledOnce());
   expect(onAvatarChange.mock.calls[0]?.[0]).toMatchObject({
     name: "processed-avatar.webp",

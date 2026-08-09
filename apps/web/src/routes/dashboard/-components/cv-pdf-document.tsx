@@ -17,14 +17,20 @@ interface CvPdfDocumentProps {
   readonly profile: ProfileData | null;
   readonly projects: ProjectData[];
   readonly username: string;
+  readonly onReadyChange?: (ready: boolean) => void;
 }
 
-export function CvPdfDocument(props: CvPdfDocumentProps) {
+export function CvPdfDocument({ onReadyChange, ...props }: CvPdfDocumentProps) {
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     setPortalTarget(globalThis.document.body);
-  }, []);
+    return () => onReadyChange?.(false);
+  }, [onReadyChange]);
+
+  useEffect(() => {
+    if (portalTarget) onReadyChange?.(true);
+  }, [onReadyChange, portalTarget]);
 
   if (!portalTarget) return null;
 
