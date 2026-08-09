@@ -6,6 +6,7 @@ import type {
   CvProfile,
   CvProject,
 } from "./cv-document";
+import { match } from "ts-pattern";
 import { compareCvDateRanges } from "~/lib/cv-date";
 import { orderItems } from "~/lib/order-items";
 
@@ -185,10 +186,12 @@ export function reorderCvDocument(
   section: "certifications" | "educations" | "positions" | "projects",
   order: string[],
 ): CvDocument {
-  if (section === "certifications") return { ...document, certificationOrder: [...order] };
-  if (section === "educations") return { ...document, educationOrder: [...order] };
-  if (section === "positions") return { ...document, positionOrder: [...order] };
-  return { ...document, projectOrder: [...order] };
+  return match(section)
+    .with("certifications", () => ({ ...document, certificationOrder: [...order] }))
+    .with("educations", () => ({ ...document, educationOrder: [...order] }))
+    .with("positions", () => ({ ...document, positionOrder: [...order] }))
+    .with("projects", () => ({ ...document, projectOrder: [...order] }))
+    .exhaustive();
 }
 
 export function serializePublicCv(document: CvDocument): string {

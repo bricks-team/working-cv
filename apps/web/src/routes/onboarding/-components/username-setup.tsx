@@ -2,6 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { Button, Field, Spacer, TextField } from "@working-cv/design-system";
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
+import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
@@ -111,16 +112,11 @@ export function UsernameSetup() {
 }
 
 function usernameErrorMessage(error: ReturnType<typeof getUsernameError>) {
-  switch (error) {
-    case "invalidChars":
-      return m.username_errors_invalid_chars();
-    case "minLength":
-      return m.username_errors_min_length();
-    case "required":
-      return m.username_errors_required();
-    case "reserved":
-      return m.username_errors_reserved();
-    default:
-      return undefined;
-  }
+  return match(error)
+    .with("invalidChars", () => m.username_errors_invalid_chars())
+    .with("minLength", () => m.username_errors_min_length())
+    .with("required", () => m.username_errors_required())
+    .with("reserved", () => m.username_errors_reserved())
+    .with(undefined, () => undefined)
+    .exhaustive();
 }

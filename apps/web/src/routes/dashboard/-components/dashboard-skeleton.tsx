@@ -1,5 +1,5 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
-import { Box, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
+import { Box, cn, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -193,11 +193,11 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
                     </Box>
                     <Box className="min-w-0 flex-1">
                       <Skeleton
-                        className={`block h-5 ${linkRowWidths[item]?.primary ?? "max-w-32"}`}
+                        className={cn("block h-5", linkRowWidths[item]?.primary ?? "max-w-32")}
                         radius="8"
                       />
                       <Skeleton
-                        className={`block h-4 ${linkRowWidths[item]?.secondary ?? "max-w-28"}`}
+                        className={cn("block h-4", linkRowWidths[item]?.secondary ?? "max-w-28")}
                         radius="8"
                       />
                     </Box>
