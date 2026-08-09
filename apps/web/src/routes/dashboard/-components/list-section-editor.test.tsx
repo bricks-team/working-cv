@@ -21,7 +21,21 @@ it("keeps the add action outside the list card for every list state", () => {
   const emptyCard = container.querySelector("[data-dashboard-list-card]");
   const emptyAddAction = screen.getByRole("button", { name: "Add project" });
   expect(emptyCard).toBeTruthy();
+  expect(emptyCard).toHaveAttribute("data-dashboard-list-empty");
   expect(emptyCard).not.toContainElement(emptyAddAction);
+  expect(emptyCard).toHaveClass(
+    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
+    "px-dimension-3",
+    "py-dimension-3",
+    "sm:h-dimension-16",
+    "sm:px-dimension-2",
+    "sm:py-dimension-2",
+  );
+  expect(screen.getByText("No projects").parentElement).toHaveClass(
+    "h-full",
+    "justify-center",
+    "p-0",
+  );
 
   rerender(
     <ListSectionEditor
@@ -39,6 +53,7 @@ it("keeps the add action outside the list card for every list state", () => {
 
   const populatedCard = container.querySelector("[data-dashboard-list-card]");
   expect(populatedCard).toBeTruthy();
+  expect(populatedCard).not.toHaveAttribute("data-dashboard-list-empty");
   expect(populatedCard).not.toContainElement(screen.getByRole("button", { name: "Add project" }));
 });
 

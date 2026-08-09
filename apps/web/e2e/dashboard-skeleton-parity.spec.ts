@@ -135,6 +135,9 @@ async function expectListRowSkeletonParity(
   await graphQL.release();
   await unlockDashboard(page);
 
+  const emptyCard = page.locator("[data-dashboard-list-empty]").filter({ visible: true }).first();
+  const emptyRow = (await emptyCard.isVisible()) ? await readRect(emptyCard) : null;
+
   if (section === "positions") {
     await page.getByRole("button", { name: "Add experience", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Add experience" });
@@ -178,6 +181,10 @@ async function expectListRowSkeletonParity(
     return { paddingBottom: style.paddingBottom, paddingTop: style.paddingTop };
   });
   expectMatchingRect(expectedRow, actualRow);
+  if (emptyRow) {
+    expect(actualRow.height).toBe(emptyRow.height);
+    expect(actualRow.width).toBe(emptyRow.width);
+  }
   expect(actualRowSpacing).toEqual(expectedRowSpacing);
   if (viewport.width < 640) {
     expect(expectedRow.height).toBe(96);
