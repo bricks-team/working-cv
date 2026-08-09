@@ -69,7 +69,7 @@ dark theme에서도 canvas, panel, inset surface, border와 skeleton이 서로 �
 
 공개 이력서는 최대 768px의 한 문서 흐름과 일관된 왼쪽 기준선을 사용해요. 좁은 화면에서는 글자 크기를 줄이기 전에 열을 쌓아요.
 
-dashboard side navigation은 desktop에서 240px, 접힌 rail에서 56px예요. 오른쪽 content가 scroll을 소유하고 desktop header를 중복해서 만들지 않아요. 현재 navigation은 `aria-current="page"`와 구분된 interaction 상태를 사용해요.
+dashboard side navigation은 desktop에서 240px, 접힌 rail에서 56px예요. 문서가 dashboard의 세로 scroll을 소유하고 side navigation만 viewport에 고정해요. 현재 navigation은 `aria-current="page"`와 구분된 interaction 상태를 사용해요.
 
 링크, 경력과 프로젝트 편집은 목록 위 dialog에서 진행해요. 저장 전 draft는 로컬에 유지하고, 닫으면 정확한 trigger로 focus를 돌려줘요. 삭제 동작은 명시적으로 구분해요.
 

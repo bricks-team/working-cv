@@ -622,6 +622,54 @@ test("keeps the authenticated dashboard stable across responsive layouts", async
   expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
 });
 
+test("keeps dashboard scrolling on the document across responsive layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const dashboardContent = page.locator("[data-dashboard-content]");
+  await dashboardContent.evaluate((content) => {
+    if (!(content instanceof HTMLElement)) throw new Error("Dashboard content is not HTML");
+    const spacer = document.createElement("div");
+    spacer.style.height = "1200px";
+    content.appendChild(spacer);
+  });
+
+  const readScrollOwnership = () =>
+    page.evaluate(() => {
+      const content = document.querySelector<HTMLElement>("[data-dashboard-content]");
+      if (!content?.parentElement) throw new Error("Dashboard content container is missing");
+      return {
+        documentCanScroll: document.documentElement.scrollHeight > window.innerHeight,
+        insetOverflowY: getComputedStyle(content.parentElement).overflowY,
+        insetScrollTop: content.parentElement.scrollTop,
+        scrollingElementIsDocument: document.scrollingElement === document.documentElement,
+      };
+    });
+
+  await expect.poll(async () => (await readScrollOwnership()).documentCanScroll).toBe(true);
+  expect(await readScrollOwnership()).toMatchObject({
+    insetOverflowY: "visible",
+    insetScrollTop: 0,
+    scrollingElementIsDocument: true,
+  });
+  await page.evaluate(() => window.scrollTo({ top: 300 }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect((await readScrollOwnership()).insetScrollTop).toBe(0);
+
+  const desktopNavigation = page.locator('nav[aria-label="CV content"]').first();
+  await expect.poll(async () => (await desktopNavigation.boundingBox())?.y).toBe(0);
+
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await expect.poll(async () => (await readScrollOwnership()).documentCanScroll).toBe(true);
+  expect(await readScrollOwnership()).toMatchObject({
+    insetOverflowY: "visible",
+    insetScrollTop: 0,
+    scrollingElementIsDocument: true,
+  });
+});
+
 test("keeps the account menu reachable in expanded and collapsed navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/dashboard");

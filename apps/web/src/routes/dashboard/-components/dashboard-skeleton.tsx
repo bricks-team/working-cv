@@ -39,7 +39,7 @@ export function DashboardSkeleton({
 }: DashboardSkeletonProps) {
   return (
     <Flex
-      className="h-dvh w-screen overflow-hidden bg-background-layer text-foreground-neutral"
+      className="min-h-dvh w-full bg-background-layer text-foreground-neutral"
       data-dashboard-skeleton-section={activeSection}
     >
       <output aria-busy="true" aria-label={loadingLabel} className="sr-only">
@@ -47,7 +47,7 @@ export function DashboardSkeleton({
       </output>
       <nav
         aria-label={sectionsLabel}
-        className="relative hidden h-full w-side-navigation-width-expanded shrink-0 flex-col overflow-x-hidden bg-background-side-navigation shadow-[inset_-1px_0_0_0_var(--stroke-neutral-muted)] md:flex"
+        className="sticky top-0 hidden h-dvh w-side-navigation-width-expanded shrink-0 flex-col overflow-x-hidden bg-background-side-navigation shadow-[inset_-1px_0_0_0_var(--stroke-neutral-muted)] md:flex"
       >
         <Box className="box-border min-h-dimension-13 shrink-0 p-2">
           <Flex align="center" className="h-control-height-medium overflow-hidden pr-12 pl-2">
@@ -95,7 +95,7 @@ export function DashboardSkeleton({
         </VStack>
       </nav>
 
-      <Box className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <Box className="flex min-w-0 flex-1 flex-col">
         <header
           className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden"
           data-dashboard-mobile-header=""
@@ -103,10 +103,7 @@ export function DashboardSkeleton({
           <WorkingCvWordmark className="h-3 w-auto" />
           <Skeleton className="aspect-square size-control-height-medium" radius="10" />
         </header>
-        <Box
-          className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
-          data-dashboard-content=""
-        >
+        <Box className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6" data-dashboard-content="">
           <Box className="mx-auto w-full max-w-4xl">
             <Box {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
               <DashboardPanelSkeleton

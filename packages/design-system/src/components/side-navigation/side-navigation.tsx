@@ -197,7 +197,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
     return (
       <Box
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [mask-image:linear-gradient(to_top,transparent_0,black_24px)] [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
+          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
         )}
         data-scrolled={scrolled ? "" : undefined}
@@ -545,7 +545,7 @@ const ItemCollapsibleContent = forwardRef<
 ItemCollapsibleContent.displayName = "SideNavigation.ItemCollapsibleContent";
 
 const Inset = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <Box className={cn("min-w-0 flex-1 grow overflow-y-auto", className)} ref={ref} {...props} />
+  <Box className={cn("min-w-0 flex-1 grow", className)} ref={ref} {...props} />
 ));
 Inset.displayName = "SideNavigation.Inset";
 

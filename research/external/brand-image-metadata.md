@@ -13,7 +13,7 @@
 - Open Graph image type, width, height와 대체 텍스트를 명시해요.
 - 브라우저와 기기에 맞게 SVG, 16px·32px PNG, ICO와 180px Apple touch icon을 생성해요.
 - 제공된 vector path를 원본으로 사용하고 raster derivative를 결정론적으로 생성해요.
-- 흰 social preview 중앙에는 W.CV wordmark만 두고 작은 정사각 favicon에는 읽을 수 있는 W glyph를 사용해요.
+- 흰 social preview 중앙에는 WORKING.CV wordmark만 두고 정사각 favicon에는 W.CV mark를 사용해요.
 
 ### Do Not Adopt
 
