@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { SortableList } from "./sortable-list";
 
-type EditTarget = string | "new" | null;
+type EditTarget = { readonly id: string; readonly kind: "edit" } | { readonly kind: "new" } | null;
 
 interface ListItem {
   readonly id: string;
@@ -64,23 +64,21 @@ export function ListSectionEditor<TItem extends ListItem>({
   const dismissEditor = () => setEditorOpen(false);
 
   const selectedItem =
-    editTarget && editTarget !== "new"
-      ? (items.find((item) => item.id === editTarget) ?? null)
-      : null;
-  const isEditing = editTarget === "new" || selectedItem !== null;
+    editTarget?.kind === "edit" ? (items.find((item) => item.id === editTarget.id) ?? null) : null;
+  const isEditing = editTarget?.kind === "new" || selectedItem !== null;
 
   const editor = isEditing
     ? renderEditor({
         inDialog: true,
         item: selectedItem,
-        mode: editTarget === "new" ? "new" : "edit",
+        mode: editTarget?.kind === "new" ? "new" : "edit",
         onCancel: dismissEditor,
         onDone: dismissEditor,
       })
     : null;
 
   const editorTitle =
-    editTarget === "new"
+    editTarget?.kind === "new"
       ? addLabel
       : selectedItem
         ? `${editLabel} ${getTitle(selectedItem)}`
@@ -93,7 +91,7 @@ export function ListSectionEditor<TItem extends ListItem>({
 
   const addButton = (
     <Button
-      onClick={() => openEditor("new")}
+      onClick={() => openEditor({ kind: "new" })}
       prefix={<PlusIcon />}
       size="small"
       type="button"
@@ -126,7 +124,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                   <HStack align="center" className="min-w-0 flex-1" gap="x2">
                     <Button
                       className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full [&>span>span]:w-full"
-                      onClick={() => openEditor(item.id)}
+                      onClick={() => openEditor({ id: item.id, kind: "edit" })}
                       size="small"
                       type="button"
                       variant="ghost"
@@ -157,7 +155,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                       <IconButton
                         aria-label={`${editLabel} ${title}`}
                         icon={<PencilIcon />}
-                        onClick={() => openEditor(item.id)}
+                        onClick={() => openEditor({ id: item.id, kind: "edit" })}
                         size="small"
                         type="button"
                       />

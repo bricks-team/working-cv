@@ -30,7 +30,8 @@ export function resolveBrowserApi(env: Record<string, unknown> = import.meta.env
 
 function requestUrl(input: RequestInfo | URL): string {
   const { serverUrl } = resolveBrowserApi();
-  return new URL(input instanceof URL ? input.href : input.toString(), serverUrl).toString();
+  const path = input instanceof URL ? input.href : typeof input === "string" ? input : input.url;
+  return new URL(path, serverUrl).toString();
 }
 
 export async function requestBrowser(

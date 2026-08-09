@@ -141,6 +141,7 @@ function SnackbarManager({ children, closeLabel }: SnackbarManagerProps) {
           {toasts.map((toast) => {
             const variant = toast.data?.variant ?? "positive";
             const open = toast.transitionStatus !== "ending";
+            const message = typeof toast.description === "string" ? toast.description : "";
             return (
               <Toast.Root
                 className={styles.root}
@@ -152,7 +153,7 @@ function SnackbarManager({ children, closeLabel }: SnackbarManagerProps) {
               >
                 <Snackbar
                   closeLabel={closeLabel}
-                  message={String(toast.description ?? "")}
+                  message={message}
                   onClose={() => close(toast.id)}
                   open={open}
                   variant={variant}

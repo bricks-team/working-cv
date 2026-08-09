@@ -19,7 +19,13 @@ describe("createCheckCommands", () => {
   it("runs Oxlint on staged JavaScript files and Oxfmt on every staged file", () => {
     assert.deepEqual(createCheckCommands(["src/app.tsx", "README.md"]), [
       {
-        args: ["oxlint", "--deny-warnings", "--", "src/app.tsx"],
+        args: [
+          "oxlint",
+          "--report-unused-disable-directives",
+          "--deny-warnings",
+          "--",
+          "src/app.tsx",
+        ],
         command: "yarn",
       },
       {

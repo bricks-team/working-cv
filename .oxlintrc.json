@@ -17,6 +17,9 @@
     "suspicious": "warn",
     "perf": "warn"
   },
+  "options": {
+    "typeAware": true
+  },
   "ignorePatterns": [
     "**/.nx/**",
     "**/dist/**",
@@ -35,6 +38,11 @@
     "react/no-object-type-as-default-prop": "off",
     "react/no-unstable-nested-components": "off",
     "react/react-in-jsx-scope": "off",
+    "typescript/consistent-return": "off",
+    "typescript/no-unnecessary-type-assertion": "off",
+    "typescript/no-unnecessary-type-conversion": "off",
+    "typescript/no-unnecessary-type-parameters": "off",
+    "typescript/no-unsafe-type-assertion": "off",
     "unicorn/no-useless-fallback-in-spread": "off"
   },
   "overrides": [
@@ -46,11 +54,18 @@
         "jsx-a11y/anchor-has-content": "off",
         "jsx-a11y/control-has-associated-label": "off",
         "jsx-a11y/prefer-tag-over-role": "off",
+        "typescript/no-floating-promises": "off",
         "unicorn/consistent-function-scoping": "off",
         "unicorn/no-array-sort": "off",
         "unicorn/prefer-set-has": "off",
         "vitest/no-conditional-expect": "off",
         "vitest/require-mock-type-parameters": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.mjs", "apps/web/e2e/**/*.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
       }
     },
     {
