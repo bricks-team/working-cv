@@ -31,5 +31,5 @@
 - `apps/web/src/lib/crypto/cv-document.ts`
 - `apps/web/src/lib/crypto/cv-document.test.ts`
 - `apps/server/src/crypto/account-recovery.ts`
-- `apps/server/src/graphql/__tests__/encrypted-document.test.ts`
+- `apps/server/src/graphql/encrypted-document.test.ts`
 - `apps/server/src/db/schema.ts`

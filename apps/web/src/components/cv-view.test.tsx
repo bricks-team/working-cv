@@ -1,0 +1,296 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CvView } from "./cv-view";
+import { setLocale } from "~/paraglide/runtime";
+
+afterEach(() => setLocale("en", { reload: false }));
+
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () =>
+        String(key)
+          .replace(/^cv_/, "")
+          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+    },
+  ),
+}));
+
+describe("CvView", () => {
+  it("shows a public profile image without adding redundant alt text", () => {
+    const { container } = render(
+      <CvView
+        avatarUrl="https://example.com/avatar.png"
+        positions={[]}
+        profile={{ displayName: "Ada" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/avatar.png");
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+  });
+
+  it("aligns the public profile and resume sections to one editorial column", () => {
+    render(<CvView positions={[]} profile={null} projects={[]} username="ada" />);
+
+    const profileHeading = screen.getByRole("heading", { name: "ada" });
+    const profileHeader = profileHeading.closest("section");
+    const view = profileHeader?.parentElement;
+
+    expect(profileHeader).toHaveClass("w-full", "text-left");
+    expect(profileHeader).toHaveStyle({ alignItems: "flex-start", flexDirection: "column" });
+    expect(profileHeader).not.toHaveClass("max-w-[42rem]");
+    expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
+    expect(view).toHaveAttribute("data-public-cv");
+  });
+
+  it("keeps long profile content inside the left-aligned column", () => {
+    render(
+      <CvView
+        positions={[]}
+        profile={{
+          displayName: "A very long display name that must remain within the profile column",
+          headline: "A long professional headline that should wrap with balanced lines",
+          bio: "A long profile biography that should keep balanced lines while remaining centered in the public profile header",
+          links: [{ label: "A very long social profile label", url: "https://example.com/social" }],
+          location: "A very long location name that must wrap inside the profile column",
+          skills: ["A very long skill label that must wrap inside the profile column"],
+          website: "https://example.com/a-very-long-profile-path",
+        }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: "A very long display name that must remain within the profile column",
+    });
+    expect(heading.closest("section")).toHaveAttribute("aria-labelledby", heading.id);
+    expect(
+      screen.getByRole("region", {
+        name: "A very long display name that must remain within the profile column",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("A long professional headline that should wrap with balanced lines"),
+    ).toHaveClass("w-full", "text-pretty");
+    expect(
+      screen
+        .getByText(
+          "A long profile biography that should keep balanced lines while remaining centered in the public profile header",
+        )
+        .closest("[data-resume-markdown]"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "links" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "skills" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "example.com/a-very-long-profile-path" }),
+    ).toHaveAttribute("href", "https://example.com/a-very-long-profile-path");
+    expect(screen.getByText("example.com/a-very-long-profile-path")).toBeVisible();
+    expect(screen.getByRole("link", { name: /A very long social profile label/ })).toHaveAttribute(
+      "href",
+      "https://example.com/social",
+    );
+    expect(
+      screen.getByText("A very long location name that must wrap inside the profile column"),
+    ).toHaveClass("min-w-0", "max-w-full", "break-words");
+    expect(
+      screen.getByText("A very long skill label that must wrap inside the profile column"),
+    ).toBeVisible();
+  });
+
+  it("keeps the website beside location and custom links in their own section", () => {
+    const { rerender } = render(
+      <CvView
+        positions={[]}
+        profile={{ website: "https://example.com" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "example.com" })).toHaveAttribute(
+      "href",
+      "https://example.com",
+    );
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
+
+    rerender(
+      <CvView positions={[]} profile={{ location: "Seoul" }} projects={[]} username="ada" />,
+    );
+
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
+  });
+
+  it("localizes preset skills and preserves custom skills for the viewer", () => {
+    setLocale("ko", { reload: false });
+    render(
+      <CvView
+        positions={[]}
+        profile={{ skills: ["preset:research", "My custom craft"] }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByText("리서치")).toBeVisible();
+    expect(screen.getByText("My custom craft")).toBeVisible();
+  });
+
+  it("keeps resume metadata in a stable column and makes project titles the link", () => {
+    render(
+      <CvView
+        positions={[
+          {
+            company: "Acme",
+            endDate: "2025-06",
+            id: "position-1",
+            location: "Seoul",
+            role: "Engineer",
+            startDate: "2024-01",
+          },
+        ]}
+        profile={null}
+        projects={[
+          {
+            id: "project-1",
+            startDate: "2025-01",
+            title: "Public roadmap",
+            url: "https://example.com/roadmap",
+          },
+        ]}
+        username="ada"
+      />,
+    );
+
+    const entries = document.querySelectorAll("[data-public-cv-entry]");
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) {
+      expect(entry).toHaveClass("sm:grid-cols-[9rem_minmax(0,1fr)]", "sm:gap-x-dimension-10");
+    }
+    expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
+    expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
+      "text-text-primary",
+    );
+    expect(screen.getByText("Engineer")).toHaveClass("text-text-secondary");
+    expect(screen.getByRole("link", { name: "Public roadmap" })).toHaveAttribute(
+      "href",
+      "https://example.com/roadmap",
+    );
+    expect(screen.queryByText("link")).not.toBeInTheDocument();
+  });
+
+  it("shows the optional experience timeline without replacing detailed entries", () => {
+    render(
+      <CvView
+        positions={[
+          {
+            company: "Current studio",
+            endDate: null,
+            id: "position-current",
+            role: "Lead",
+            startDate: "2024-03",
+          },
+          {
+            company: "Earlier studio",
+            endDate: "2024-02",
+            id: "position-earlier",
+            role: "Designer",
+            startDate: "2022-06",
+          },
+        ]}
+        profile={{ showExperienceTimeline: true }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByRole("figure", { name: "experienceTimeline" })).toBeInTheDocument();
+    expect(screen.getByText("2022")).toBeVisible();
+    expect(screen.getAllByText("Current studio")).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 3, name: "Earlier studio" })).toBeVisible();
+    expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
+  });
+
+  it("keeps the experience timeline hidden by default", () => {
+    render(
+      <CvView
+        positions={[{ company: "Acme", id: "position-1", role: "Engineer", startDate: "2024-01" }]}
+        profile={null}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.queryByRole("figure", { name: "experienceTimeline" })).not.toBeInTheDocument();
+  });
+
+  it("renders education and certification details in the shared entry layout", () => {
+    render(
+      <CvView
+        certifications={[
+          {
+            credentialId: "CERT-42",
+            id: "certification-1",
+            issuer: "Learning Guild",
+            name: "Service Design",
+            startDate: "2025-03",
+            url: "https://example.com/credential",
+          },
+        ]}
+        educations={[
+          {
+            degree: "Bachelor's",
+            fieldOfStudy: "Industrial Design",
+            id: "education-1",
+            institution: "Design University",
+            startDate: "2020-03",
+          },
+        ]}
+        positions={[]}
+        profile={null}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "education" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "certifications" })).toBeInTheDocument();
+    expect(screen.getByText("Bachelor's · Industrial Design")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Service Design" })).toHaveAttribute(
+      "href",
+      "https://example.com/credential",
+    );
+    expect(screen.getByText("credentialId")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
+  });
+
+  it("keeps profile heading relationships unique across multiple views", () => {
+    render(
+      <>
+        <CvView positions={[]} profile={null} projects={[]} username="ada" />
+        <CvView positions={[]} profile={null} projects={[]} username="grace" />
+      </>,
+    );
+
+    const headings = screen.getAllByRole("heading");
+    expect(headings).toHaveLength(2);
+    const firstHeading = headings[0];
+    const secondHeading = headings[1];
+    expect(firstHeading).toBeDefined();
+    expect(secondHeading).toBeDefined();
+    expect(firstHeading?.id).not.toBe(secondHeading?.id);
+    expect(firstHeading?.closest("section")).toHaveAttribute("aria-labelledby", firstHeading?.id);
+    expect(secondHeading?.closest("section")).toHaveAttribute("aria-labelledby", secondHeading?.id);
+  });
+});

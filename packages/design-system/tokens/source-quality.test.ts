@@ -12,7 +12,7 @@ const radiusSourceRoots = [
 
 const readSourceFiles = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.name === "__tests__" || entry.name.includes(".test.")) {
+    if (entry.name.includes(".test.")) {
       return [];
     }
 
