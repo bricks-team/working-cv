@@ -28,6 +28,10 @@ type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 type SaveResult = Promise<boolean | void>;
 
+function durationLabel(months: number) {
+  return m.cv_duration_months({ months });
+}
+
 interface DashboardEditActions {
   readonly addCertification?: (data: CertificationPayload) => SaveResult;
   readonly addEducation?: (data: EducationPayload) => SaveResult;
@@ -146,7 +150,9 @@ export function DashboardEditPanel({
                   [education.degree, education.fieldOfStudy].filter(Boolean).join(" · ") || null
                 }
                 getMetadata={(education) =>
-                  formatCvDateRange(education, m.cv_present()) || education.location || null
+                  formatCvDateRange(education, m.cv_present(), { durationLabel }) ||
+                  education.location ||
+                  null
                 }
                 getTitle={(education) => education.institution}
                 items={educations}
@@ -225,7 +231,9 @@ export function DashboardEditPanel({
                   getDescription={(position) =>
                     [position.company, position.location].filter(Boolean).join(" · ")
                   }
-                  getMetadata={(position) => formatCvDateRange(position, m.cv_present())}
+                  getMetadata={(position) =>
+                    formatCvDateRange(position, m.cv_present(), { durationLabel })
+                  }
                   getTitle={(position) => position.role}
                   items={positions}
                   onReorder={actions.reorderPositions}
@@ -262,7 +270,9 @@ export function DashboardEditPanel({
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_projects()}
                 getDescription={(project) => project.kind || project.url || null}
-                getMetadata={(project) => formatCvDateRange(project, m.cv_present())}
+                getMetadata={(project) =>
+                  formatCvDateRange(project, m.cv_present(), { durationLabel })
+                }
                 getTitle={(project) => project.title}
                 items={projects}
                 onReorder={actions.reorderProjects}

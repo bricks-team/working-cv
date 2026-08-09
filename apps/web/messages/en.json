@@ -275,6 +275,7 @@
   "cv_certifications": "Certifications & training",
   "cv_projects": "Projects",
   "cv_present": "Present",
+  "cv_duration_months": "{months} mos",
   "cv_link": "Link",
   "cv_edit": "Edit",
   "cv_edit_profile": "Edit profile",

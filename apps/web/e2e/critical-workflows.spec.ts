@@ -399,8 +399,12 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectRow = page
     .getByText(projectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
+  const projectDurationMonths = (projectEndYear - projectStartYear) * 12 + 7;
   await expect(
-    projectRow.getByText(`${projectStartYear}-01 – ${projectEndYear}-07`, { exact: true }),
+    projectRow.getByText(
+      `${projectStartYear}-01 – ${projectEndYear}-07 (${projectDurationMonths} mos)`,
+      { exact: true },
+    ),
   ).toBeVisible();
   const confirmEnterCount = await readDialogTransitionCount(page, "enter");
   await projectRow.getByRole("button", { name: `Delete ${projectTitle}` }).click();

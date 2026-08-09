@@ -36,10 +36,10 @@ function Row({ children, dragHandleProps, dragLabel, overlay = false }: RowProps
     <HStack
       align="center"
       className={cn(
-        "group/item min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none",
+        "group/item h-dimension-16 w-full min-w-0 max-w-full rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
         overlay
           ? "bg-background-layer-elevated shadow-elevation-overlay"
-          : "focus-within:bg-background-transparent-hover [@media(hover:hover)]:hover:bg-background-transparent-hover",
+          : "focus-within:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
       )}
       data-sortable-row=""
       gap="x2"
@@ -81,6 +81,7 @@ function SortableItem({ id, children, dragLabel }: SortableItemProps) {
 
   return (
     <li
+      className="w-full min-w-0"
       ref={setNodeRef}
       style={{
         transform: CSS.Translate.toString(transform),
@@ -202,7 +203,7 @@ export function SortableList<T>({
       sensors={sensors}
     >
       <SortableContext items={localIds} strategy={verticalListSortingStrategy}>
-        <VStack as="ul" gap="x1">
+        <VStack as="ul" className="w-full min-w-0" gap="x2">
           {localItems.map((item) => {
             const key = keyExtractor(item);
             return (

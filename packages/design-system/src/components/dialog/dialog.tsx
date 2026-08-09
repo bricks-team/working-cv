@@ -20,6 +20,32 @@ const sizeClassNames: Record<DialogSize, string> = {
 };
 
 const DialogLayerContext = createContext(0);
+type RootProps = ComponentProps<typeof BaseDialog.Root>;
+
+function resetHorizontalViewportOffset() {
+  if (typeof document !== "undefined") {
+    document.documentElement.scrollLeft = 0;
+  }
+}
+
+function Root({ onOpenChange, onOpenChangeComplete, ...props }: RootProps) {
+  const handleOpenChange: NonNullable<RootProps["onOpenChange"]> = (open, eventDetails) => {
+    if (!open) resetHorizontalViewportOffset();
+    onOpenChange?.(open, eventDetails);
+  };
+  const handleOpenChangeComplete: NonNullable<RootProps["onOpenChangeComplete"]> = (open) => {
+    if (!open) resetHorizontalViewportOffset();
+    onOpenChangeComplete?.(open);
+  };
+
+  return (
+    <BaseDialog.Root
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
+      {...props}
+    />
+  );
+}
 
 function layerZIndex(base: "modal" | "overlay", layer: number) {
   return `calc(var(--z-${base}) + ${layer} * var(--z-index-dialog-layer-step))`;
@@ -162,14 +188,14 @@ function Description({ className, ...props }: ComponentProps<typeof BaseDialog.D
   );
 }
 
-export const Dialog = Object.assign(BaseDialog.Root, {
+export const Dialog = Object.assign(Root, {
   Body,
   Close,
   Content,
   Description,
   Footer,
   Header,
-  Root: BaseDialog.Root,
+  Root,
   Title,
   Trigger: BaseDialog.Trigger,
 });

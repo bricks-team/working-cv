@@ -12,10 +12,13 @@ vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
     {
-      get: (_, key) => () =>
-        String(key)
-          .replace(/^cv_/, "")
-          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+      get: (_, key) =>
+        key === "cv_duration_months"
+          ? ({ months }: { months: number }) => `${months} mos`
+          : () =>
+              String(key)
+                .replace(/^cv_/, "")
+                .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
     },
   ),
 }));
@@ -34,6 +37,10 @@ describe("CvView", () => {
 
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/avatar.png");
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(container.querySelector("img")?.parentElement).toHaveStyle({
+      height: "var(--dimension-14)",
+      width: "var(--dimension-14)",
+    });
   });
 
   it("aligns the public profile and resume sections to one editorial column", () => {
@@ -94,10 +101,11 @@ describe("CvView", () => {
       screen.getByRole("link", { name: "example.com/a-very-long-profile-path" }),
     ).toHaveAttribute("href", "https://example.com/a-very-long-profile-path");
     expect(screen.getByText("example.com/a-very-long-profile-path")).toBeVisible();
-    expect(screen.getByRole("link", { name: /A very long social profile label/ })).toHaveAttribute(
+    expect(document.querySelector("[data-public-cv-link]")).toHaveAttribute(
       "href",
       "https://example.com/social",
     );
+    expect(document.querySelector("[data-public-cv-supporting-details]")).toBeInTheDocument();
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column"),
     ).toHaveClass("min-w-0", "max-w-full", "break-words");
@@ -106,7 +114,7 @@ describe("CvView", () => {
     ).toBeVisible();
   });
 
-  it("keeps the website beside location and custom links in their own section", () => {
+  it("keeps the website beside location and supporting details inside the profile", () => {
     const { rerender } = render(
       <CvView
         positions={[]}
@@ -175,9 +183,9 @@ describe("CvView", () => {
     const entries = document.querySelectorAll("[data-public-cv-entry]");
     expect(entries).toHaveLength(2);
     for (const entry of entries) {
-      expect(entry).toHaveClass("sm:grid-cols-[9rem_minmax(0,1fr)]", "sm:gap-x-dimension-10");
+      expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
     }
-    expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByText("2024-01 – 2025-06 (18 mos)")).toHaveClass("tabular-nums");
     expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",

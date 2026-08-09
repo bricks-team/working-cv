@@ -275,6 +275,7 @@
   "cv_certifications": "자격·수료",
   "cv_projects": "프로젝트",
   "cv_present": "현재",
+  "cv_duration_months": "{months}개월",
   "cv_link": "링크",
   "cv_edit": "편집",
   "cv_edit_profile": "프로필 편집",

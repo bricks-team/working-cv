@@ -130,8 +130,10 @@ it("shows supporting details and period metadata inside one cohesive row", () =>
   expect(screen.getByText("Analytical Engines · London")).toHaveClass("text-caption");
   expect(screen.getByText("2024-01 – Present")).toHaveClass("tabular-nums");
   expect(container.querySelector("[data-sortable-row]")).toHaveClass(
-    "rounded-control",
-    "[@media(hover:hover)]:hover:bg-background-transparent-hover",
+    "border-border",
+    "bg-background-layer-elevated",
+    "px-dimension-3",
+    "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
   );
   expect(container.querySelector("[data-sortable-row] .border-b")).toBeNull();
 });
