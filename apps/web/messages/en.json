@@ -179,7 +179,7 @@
   "profile_form_public_visibility": "Public resume",
   "profile_form_public_visibility_description": "Allow anyone with your URL to view your published resume.",
   "profile_form_export_pdf": "Export PDF",
-  "profile_form_export_pdf_description": "Save your current resume as an A4 PDF, whether it is published or not.",
+  "profile_form_export_pdf_description": "Save your current resume locally as an A4 PDF, whether it is published or not. Profile images are excluded.",
   "profile_form_export_pdf_action": "Save as PDF",
   "profile_form_experience_timeline": "Experience timeline",
   "profile_form_experience_timeline_description": "Summarize your career dates on your public resume.",
