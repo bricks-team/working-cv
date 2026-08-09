@@ -139,7 +139,8 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   expect(initialRows).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "accessibilityDragToReorder" })).toHaveLength(2);
   expect(initialRows[0]?.closest("[data-sortable-row]")).toHaveClass(
-    "h-dimension-16",
+    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
+    "sm:h-dimension-16",
     "rounded-container",
     "border-border",
     "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",

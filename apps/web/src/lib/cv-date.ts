@@ -4,7 +4,7 @@ interface DateRange {
 }
 
 interface DateRangeFormatOptions {
-  readonly durationLabel?: (months: number) => string;
+  readonly durationLabel?: (months: number) => string | null;
   readonly now?: Date;
 }
 
@@ -18,7 +18,9 @@ export function formatCvDateRange(
   if (!durationLabel) return dateRange;
 
   const duration = dateRangeDurationInMonths(range, now);
-  return duration === null ? dateRange : `${dateRange} (${durationLabel(duration)})`;
+  if (duration === null || duration <= 0) return dateRange;
+  const label = durationLabel(duration);
+  return label ? `${dateRange} (${label})` : dateRange;
 }
 
 export function dateRangeDurationInMonths(range: DateRange, now = new Date()) {

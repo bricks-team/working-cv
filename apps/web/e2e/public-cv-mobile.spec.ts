@@ -198,7 +198,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     .getByText("Nylon Bricks", { exact: true })
     .boundingBox();
   const timelineDateRect = await timeline
-    .getByText(/^2022-04 – Present \(\d+ mos\)$/)
+    .getByText(/^2022-04 – Present \(\d+ yr(?: \d+ mos)?\)$/)
     .boundingBox();
   if (!timelineCompanyRect || !timelineDateRect) {
     throw new Error("Experience timeline caption geometry is unavailable");
@@ -223,7 +223,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   }
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(roleRect.y).toBeGreaterThan(titleRect.y);
-  await expect(metadata).toHaveText(/^2022-04 – Present \(\d+ mos\)$/);
+  await expect(metadata).toHaveText(/^2022-04 – Present \(\d+ yr(?: \d+ mos)?\)$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
   ).toBeHidden();
