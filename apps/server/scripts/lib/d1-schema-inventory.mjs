@@ -6,12 +6,18 @@ WHERE type IN ('table', 'index', 'trigger')
 ORDER BY type, name;`;
 
 export const EXPECTED_D1_SCHEMA_INVENTORY = [
+  { type: "index", name: "account_provider_id_account_id_idx", table: "account" },
   { type: "index", name: "account_user_id_idx", table: "account" },
   { type: "index", name: "session_token_unique", table: "session" },
   { type: "index", name: "session_user_id_idx", table: "session" },
   { type: "index", name: "user_email_unique", table: "user" },
   { type: "index", name: "user_username_unique", table: "user" },
   { type: "index", name: "verification_expires_at_idx", table: "verification" },
+  {
+    type: "index",
+    name: "verification_identifier_created_at_idx",
+    table: "verification",
+  },
   { type: "table", name: "account", table: "account" },
   { type: "table", name: "account_recovery_key", table: "account_recovery_key" },
   { type: "table", name: "encrypted_cv_document", table: "encrypted_cv_document" },

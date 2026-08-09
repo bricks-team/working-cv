@@ -15,6 +15,20 @@
       "when": 1786245100896,
       "tag": "0001_steady_lionheart",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786250705981,
+      "tag": "0002_auth_lookup_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1786250712439,
+      "tag": "0003_remove_legacy_schema",
+      "breakpoints": true
     }
   ]
 }

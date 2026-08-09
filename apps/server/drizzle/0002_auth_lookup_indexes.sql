@@ -1,0 +1,2 @@
+CREATE INDEX `account_provider_id_account_id_idx` ON `account` (`provider_id`,`account_id`);--> statement-breakpoint
+CREATE INDEX `verification_identifier_created_at_idx` ON `verification` (`identifier`,`created_at`);

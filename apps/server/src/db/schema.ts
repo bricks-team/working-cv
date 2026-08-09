@@ -63,7 +63,10 @@ export const account = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (table) => [index("account_user_id_idx").on(table.userId)],
+  (table) => [
+    index("account_provider_id_account_id_idx").on(table.providerId, table.accountId),
+    index("account_user_id_idx").on(table.userId),
+  ],
 );
 
 export const verification = sqliteTable(
@@ -76,7 +79,10 @@ export const verification = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }),
     updatedAt: integer("updated_at", { mode: "timestamp" }),
   },
-  (table) => [index("verification_expires_at_idx").on(table.expiresAt)],
+  (table) => [
+    index("verification_expires_at_idx").on(table.expiresAt),
+    index("verification_identifier_created_at_idx").on(table.identifier, table.createdAt),
+  ],
 );
 
 export const encryptedCvDocument = sqliteTable("encrypted_cv_document", {

@@ -20,6 +20,7 @@ try {
     `INSERT INTO user (id, name, email, email_verified, username) VALUES ('user-1', 'Test User', 'test@example.com', 1, 'test-user');
      INSERT INTO session (id, expires_at, token, user_id) VALUES ('session-1', 4102444800, 'token-1', 'user-1');
      INSERT INTO account (id, account_id, provider_id, user_id) VALUES ('account-1', 'provider-account', 'github', 'user-1');
+     INSERT INTO verification (id, identifier, value, expires_at, created_at) VALUES ('verification-1', 'test@example.com', 'value', 4102444800, 1786250000);
      INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);
      INSERT INTO public_cv (user_id, payload, version) VALUES ('user-1', '{}', 1);
      INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1);`,
@@ -55,6 +56,34 @@ try {
   ).map(({ detail }) => detail);
   assert(publicLookupPlan.some((detail) => detail.includes("user_username_unique")));
   assert(publicLookupPlan.some((detail) => detail.includes("sqlite_autoindex_public_cv_1")));
+
+  const accountLookupPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT id
+     FROM account
+     WHERE provider_id = 'github' AND account_id = 'provider-account'
+     LIMIT 1;`,
+  ).map(({ detail }) => detail);
+  assert(accountLookupPlan.some((detail) => detail.includes("account_provider_id_account_id_idx")));
+
+  const verificationLookupPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT id
+     FROM verification
+     WHERE identifier = 'test@example.com'
+     ORDER BY created_at DESC
+     LIMIT 1;`,
+  ).map(({ detail }) => detail);
+  assert(
+    verificationLookupPlan.some((detail) =>
+      detail.includes("verification_identifier_created_at_idx"),
+    ),
+  );
+  assert(!verificationLookupPlan.some((detail) => detail.includes("USE TEMP B-TREE")));
 
   assert.throws(() =>
     executeD1(
