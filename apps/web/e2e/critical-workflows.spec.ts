@@ -525,11 +525,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
     (element) => element.getBoundingClientRect().width,
   );
   mobilePublicLayout.forEach(({ width, x }) => {
-    expectPixel(x, 16);
-    expectPixel(width, mobilePublicCvWidth - 32);
+    expectPixel(x, 24);
+    expectPixel(width, mobilePublicCvWidth - 48);
   });
-  expectPixel(mobilePublicLayout[1]?.firstColumnX, 16);
-  expectPixel(mobilePublicLayout[1]?.secondColumnX, 16);
+  expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
+  expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {

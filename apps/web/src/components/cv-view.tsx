@@ -90,7 +90,7 @@ export function CvView({
   return (
     <Flex
       className={cn(
-        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-dimension-4 py-dimension-10 sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
       data-public-cv=""
       direction="column"

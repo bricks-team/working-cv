@@ -68,7 +68,7 @@
   --stroke-success: var(--color-success-500);
   --stroke-warning: var(--color-warning-500);
 
-  --spacing-global-gutter: var(--dimension-4);
+  --spacing-global-gutter: var(--dimension-6);
   --spacing-component: var(--dimension-3);
   --spacing-between-text: var(--dimension-1);
   --spacing-between-chips: var(--dimension-2);
@@ -105,4 +105,8 @@
   --motion-duration-decorative-slow: var(--duration-decorative-slow);
   --motion-easing-standard: var(--easing-standard);
   --motion-easing-drawer: var(--easing-drawer);
+}
+
+:root {
+  color-scheme: light;
 }

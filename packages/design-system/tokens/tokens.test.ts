@@ -53,6 +53,15 @@ describe("design token contract", () => {
     }
   });
 
+  it("uses a comfortable global gutter and exposes the active color scheme", () => {
+    const semantic = read("semantic.css");
+    const dark = read("dark.css");
+
+    expect(semantic).toContain("--spacing-global-gutter: var(--dimension-6)");
+    expect(semantic).toContain(":root {\n  color-scheme: light;");
+    expect(dark).toContain("color-scheme: dark;");
+  });
+
   it("defines a decorative motion duration for continuous indicators", () => {
     expect(read("scale.css")).toContain("--duration-decorative: 750ms");
     expect(read("scale.css")).toContain("--duration-decorative-slow: 1500ms");

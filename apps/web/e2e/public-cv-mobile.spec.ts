@@ -107,7 +107,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   });
 
   expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
-  expect(geometry.paddingLeft).toBe("16px");
+  expect(geometry.paddingLeft).toBe("24px");
   expect(geometry.gap).toBe("40px");
 
   const identity = page.locator("[data-public-cv-identity]");
