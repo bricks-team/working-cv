@@ -90,10 +90,9 @@ describe("CvView", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "links" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "skills" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /website/i })).toHaveAttribute(
-      "href",
-      "https://example.com/a-very-long-profile-path",
-    );
+    expect(
+      screen.getByRole("link", { name: "example.com/a-very-long-profile-path" }),
+    ).toHaveAttribute("href", "https://example.com/a-very-long-profile-path");
     expect(screen.getByText("example.com/a-very-long-profile-path")).toBeVisible();
     expect(screen.getByRole("link", { name: /A very long social profile label/ })).toHaveAttribute(
       "href",
@@ -107,7 +106,7 @@ describe("CvView", () => {
     ).toBeVisible();
   });
 
-  it("keeps the website in links and location in profile metadata", () => {
+  it("keeps the website beside location and custom links in their own section", () => {
     const { rerender } = render(
       <CvView
         positions={[]}
@@ -117,13 +116,12 @@ describe("CvView", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { level: 2, name: "links" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /website/i })).toHaveAttribute(
+    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "example.com" })).toHaveAttribute(
       "href",
       "https://example.com",
     );
-    expect(document.querySelector("[data-public-cv-profile-metadata]")).not.toBeInTheDocument();
-    expect(document.querySelector("[data-public-cv-metadata-separator]")).toBeNull();
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
 
     rerender(
       <CvView positions={[]} profile={{ location: "Seoul" }} projects={[]} username="ada" />,

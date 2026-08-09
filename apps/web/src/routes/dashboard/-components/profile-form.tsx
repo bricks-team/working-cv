@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { AvatarCropDialog } from "./avatar-crop-dialog";
+import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
 import { TagPickerField } from "./tag-picker-field";
 import { getSkillCandidates } from "~/i18n/constants";
@@ -296,7 +297,7 @@ export function ProfileForm({
           </Grid>
 
           <Field.Root controlId="bio">
-            <Field.Label>{m.profile_form_bio()}</Field.Label>
+            <MarkdownFieldHeader label={m.profile_form_bio()} />
             <Textarea
               onChange={(e) => setValue("bio", e.target.value)}
               placeholder={m.profile_form_bio_placeholder()}
@@ -304,7 +305,6 @@ export function ProfileForm({
               stretch
               value={values.bio}
             />
-            <Field.Description>{m.resume_markdown_help()}</Field.Description>
           </Field.Root>
 
           <Grid className="sm:grid-cols-2" gap="x4">

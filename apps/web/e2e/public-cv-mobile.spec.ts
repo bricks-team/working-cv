@@ -98,6 +98,14 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   await expect(page.getByRole("heading", { level: 2, name: "Links" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
   await expect(page.getByText("useful digital products")).toHaveCSS("font-weight", "600");
+  const profileMetadata = page.locator("[data-public-cv-profile-metadata]");
+  await expect(profileMetadata).toContainText("Seoul, South Korea");
+  await expect(profileMetadata).toContainText("example.com");
+  await expect(profileMetadata.locator('span[aria-hidden="true"]')).toHaveText("·");
+  await expect(profileMetadata.locator("[data-public-cv-website]")).toHaveAttribute(
+    "href",
+    "https://example.com",
+  );
 
   const experienceMarkdown = page
     .locator("[data-resume-markdown]")
