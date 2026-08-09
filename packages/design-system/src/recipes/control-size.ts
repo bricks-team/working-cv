@@ -45,17 +45,8 @@ export const controlTextClassNames: Record<ControlSize, string> = {
   xxlarge: "text-body-small leading-5",
 };
 
-export const controlSelectTextClassNames: Record<ControlSize, string> = {
-  xsmall: "text-caption leading-4",
-  small: "text-caption leading-4",
-  medium: "text-body-small leading-5",
-  large: "text-body-small leading-5",
-  xlarge: "text-body-small leading-5",
-  xxlarge: "text-body-small leading-5",
-};
-
-export const controlInputTextClassNames: Record<ControlSize, string> = {
-  xsmall: "text-body leading-5 sm:text-body-small",
+export const controlFieldTextClassNames: Record<ControlSize, string> = {
+  xsmall: "text-body leading-5 sm:text-caption sm:leading-4",
   small: "text-body leading-5 sm:text-body-small",
   medium: "text-body leading-5 sm:text-body-small",
   large: "text-body leading-5 sm:text-body-small",

@@ -71,7 +71,8 @@ describe("Select", () => {
 
     const trigger = screen.getByRole("combobox", { name: "Role" });
     expect(trigger).toHaveClass(
-      "text-body-small",
+      "text-body",
+      "sm:text-body-small",
       "leading-5",
       "font-normal",
       "h-control-height-medium",
@@ -81,13 +82,31 @@ describe("Select", () => {
       "ease-easing-standard",
     );
     await user.click(trigger);
-    expect(await screen.findByRole("listbox")).toHaveClass("text-body-small");
+    expect(await screen.findByRole("listbox")).toHaveClass("text-body", "sm:text-body-small");
     const option = await screen.findByRole("option", { name: "Designer" });
-    expect(option).toHaveClass("text-body-small", "font-normal");
+    expect(option).toHaveClass("text-body", "sm:text-body-small", "font-normal");
     await user.click(option);
 
     expect(trigger).toHaveTextContent("designer");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("uses the same weight and muted color contract for placeholder text", () => {
+    render(
+      <Select.Root>
+        <Select.Trigger aria-label="Role" size="small">
+          <Select.Value placeholder="Choose a role" />
+        </Select.Trigger>
+      </Select.Root>,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Role" })).toHaveClass(
+      "text-body",
+      "sm:text-body-small",
+      "font-normal",
+      "data-[placeholder]:font-normal",
+      "data-[placeholder]:text-foreground-placeholder",
+    );
   });
 
   it("exposes focus state while open and prevents disabled option selection", async () => {

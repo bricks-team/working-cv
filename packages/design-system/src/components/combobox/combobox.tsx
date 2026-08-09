@@ -3,6 +3,8 @@ import type { ComboboxRootProps } from "@base-ui/react/combobox";
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
 import { useFieldContext } from "../../primitives/field-context";
+import { controlFieldTextClassNames } from "../../recipes/control-size";
+import { editableFormControlClassName } from "../../recipes/form-control";
 import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
 
 function Root<Value, Multiple extends boolean | undefined = false>(
@@ -21,12 +23,13 @@ function Root<Value, Multiple extends boolean | undefined = false>(
   );
 }
 
-function Input(props: ComponentProps<typeof BaseCombobox.Input>) {
+function Input({ className, ...props }: ComponentProps<typeof BaseCombobox.Input>) {
   const field = useFieldContext();
   return (
     <BaseCombobox.Input
       {...props}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid ? "true" : undefined)}
+      className={cn(editableFormControlClassName, controlFieldTextClassNames.medium, className)}
     />
   );
 }
