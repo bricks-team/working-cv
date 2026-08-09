@@ -2,8 +2,8 @@ import pica from "pica";
 import type { Area } from "react-easy-crop";
 
 const AVATAR_EDGE_PX = 512;
-const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
-const AVATAR_QUALITIES = [0.86, 0.76, 0.66] as const;
+const AVATAR_MAX_BYTES = 1024 * 1024;
+const AVATAR_QUALITIES = [0.86, 0.76, 0.66, 0.56, 0.46] as const;
 const imageResizer = pica();
 
 export async function createCroppedAvatarFile(file: File, imageUrl: string, crop: Area) {
