@@ -51,7 +51,7 @@ export function AuthForms() {
   function handleProvider(id: (typeof authenticationProviders)[number]["id"]) {
     setError(null);
     setPendingProvider(id);
-    signIn.social({
+    void signIn.social({
       provider: id,
       callbackURL: getPostAuthCallbackURL(),
       fetchOptions: {

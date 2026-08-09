@@ -57,7 +57,11 @@ function Content({
             sizeClassNames[size],
             className,
           )}
-          style={{ ...style, zIndex: popupZIndex }}
+          style={
+            typeof style === "function"
+              ? (state) => ({ ...style(state), zIndex: popupZIndex })
+              : { ...style, zIndex: popupZIndex }
+          }
           {...props}
         >
           {children}
@@ -126,11 +130,17 @@ function Close({
       )}
       style={
         iconOnly
-          ? {
-              minHeight: "var(--control-height-large)",
-              minWidth: "var(--control-height-large)",
-              ...style,
-            }
+          ? typeof style === "function"
+            ? (state) => ({
+                minHeight: "var(--control-height-large)",
+                minWidth: "var(--control-height-large)",
+                ...style(state),
+              })
+            : {
+                minHeight: "var(--control-height-large)",
+                minWidth: "var(--control-height-large)",
+                ...style,
+              }
           : style
       }
     >

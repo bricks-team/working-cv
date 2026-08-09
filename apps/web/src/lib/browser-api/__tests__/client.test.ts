@@ -36,6 +36,17 @@ describe("browser API client", () => {
     );
   });
 
+  it("uses the URL from Request objects", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("ok"));
+
+    await requestBrowser(new Request("https://api.example.com/health"));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.com/health",
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
   it("requests a session as JSON", async () => {
     const session = { user: { id: "user-1", username: "haklee" } };
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(session));

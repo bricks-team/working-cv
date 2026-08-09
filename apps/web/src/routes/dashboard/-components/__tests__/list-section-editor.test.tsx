@@ -86,6 +86,30 @@ it("exposes keyboard-accessible edit and delete actions", async () => {
   expect(onRequestDelete).toHaveBeenCalledWith("project-1");
 });
 
+it("does not confuse an item ID with the add state", async () => {
+  const user = userEvent.setup();
+
+  render(
+    <ListSectionEditor
+      addLabel="Add position"
+      deleteLabel="Delete"
+      editLabel="Edit"
+      emptyLabel="No positions"
+      getTitle={(item) => item.title}
+      items={[{ id: "new", title: "New Company" }]}
+      onReorder={vi.fn()}
+      onRequestDelete={vi.fn()}
+      renderEditor={({ item, mode }) => (
+        <p>{mode === "edit" ? `Editing ${item?.title}` : "Adding position"}</p>
+      )}
+    />,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Edit New Company" }));
+
+  expect(screen.getByText("Editing New Company")).toBeInTheDocument();
+});
+
 it("shows supporting details and period metadata inside one cohesive row", () => {
   const { container } = render(
     <ListSectionEditor
