@@ -17,6 +17,9 @@ export function createCorsPolicy(origins: string): CorsPolicy {
 }
 
 function responseWithCors(request: Request, response: Response, policy: CorsPolicy): Response {
+  if (response.headers.has("access-control-allow-origin")) {
+    return response;
+  }
   const origin = request.headers.get("origin");
   if (!origin || !policy.origins.has(origin)) {
     return response;

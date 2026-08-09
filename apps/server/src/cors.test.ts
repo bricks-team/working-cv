@@ -9,6 +9,7 @@ function createTestServer() {
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   return {
     handleAuth,
+    handleAvatar,
     handleDevAuth,
     handleGraphQL,
     server: createServer({
@@ -47,6 +48,22 @@ describe("server CORS boundary", () => {
     );
 
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("preserves a public asset handler's origin policy", async () => {
+    const { handleAvatar, server } = createTestServer();
+    handleAvatar.mockReturnValue(
+      new Response("avatar", { headers: { "access-control-allow-origin": "*" } }),
+    );
+
+    const response = await server.fetch(
+      new Request("https://server.test/api/avatars/user-1", {
+        headers: { origin: "http://localhost:3000" },
+      }),
+    );
+
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("access-control-allow-credentials")).toBeNull();
   });
 
   it("answers configured preflight requests without invoking an application handler", async () => {
