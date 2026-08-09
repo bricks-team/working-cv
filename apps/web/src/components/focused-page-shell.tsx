@@ -17,7 +17,7 @@ export function FocusedPageShell({
     <Flex
       align="center"
       as="section"
-      className={cn("min-h-dvh w-full py-12 sm:py-16", className)}
+      className={cn("min-h-dvh w-full px-global-gutter py-12 sm:py-16", className)}
       justify="center"
       {...props}
     >

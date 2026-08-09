@@ -5,7 +5,10 @@ import { cn } from "../../cn";
 import { useFieldContext } from "../../primitives/field-context";
 import { controlFieldTextClassNames } from "../../recipes/control-size";
 import { editableFormControlClassName } from "../../recipes/form-control";
-import { anchoredFloatingSurfaceMotionClassName } from "../../recipes/floating-surface";
+import {
+  anchoredFloatingSurfaceMotionClassName,
+  floatingSurfaceBaseClassName,
+} from "../../recipes/floating-surface";
 
 function Root<Value, Multiple extends boolean | undefined = false>(
   props: ComboboxRootProps<Value, Multiple>,
@@ -38,7 +41,8 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseCombobox.Popup
   return (
     <BaseCombobox.Popup
       className={cn(
-        "z-dropdown rounded-overlay border border-stroke-neutral-weak bg-background-layer-elevated p-dimension-2 text-body-small font-normal text-foreground-neutral shadow-elevation-overlay outline-none",
+        floatingSurfaceBaseClassName,
+        "z-dropdown rounded-overlay p-dimension-2 text-body-small font-normal shadow-elevation-overlay",
         anchoredFloatingSurfaceMotionClassName,
         className,
       )}

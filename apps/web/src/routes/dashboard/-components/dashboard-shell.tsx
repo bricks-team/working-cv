@@ -134,7 +134,7 @@ export function DashboardShell({
         <SideNavigation.Inset className="flex flex-col">
           <h1 className="sr-only">{title}</h1>
           <header
-            className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur max-md:flex"
+            className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"
             data-dashboard-mobile-header=""
           >
             <HStack align="center" as="a" href="/">
@@ -182,7 +182,7 @@ export function DashboardShell({
           </header>
 
           <Box
-            className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
+            className="min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6"
             data-dashboard-content=""
           >
             <Box className="mx-auto w-full max-w-4xl">

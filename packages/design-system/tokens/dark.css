@@ -1,4 +1,5 @@
 [data-theme="dark"] {
+  color-scheme: dark;
   --background-layer: var(--color-neutral-1000);
   --background-layer-elevated: var(--color-neutral-950);
   --background-neutral: var(--color-neutral-900);
@@ -92,7 +93,7 @@
   --stroke-success: var(--color-success-400);
   --stroke-warning: var(--color-warning-400);
 
-  --spacing-global-gutter: var(--dimension-4);
+  --spacing-global-gutter: var(--dimension-6);
   --spacing-component: var(--dimension-3);
   --spacing-between-text: var(--dimension-1);
   --spacing-between-chips: var(--dimension-2);

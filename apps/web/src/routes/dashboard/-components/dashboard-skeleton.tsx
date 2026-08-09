@@ -97,13 +97,16 @@ export function DashboardSkeleton({
 
       <Box className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden"
+          className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-global-gutter backdrop-blur md:hidden"
           data-dashboard-mobile-header=""
         >
           <WorkingCvWordmark className="h-3 w-auto" />
           <Skeleton className="aspect-square size-control-height-medium" radius="10" />
         </header>
-        <Box className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6" data-dashboard-content="">
+        <Box
+          className="min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6"
+          data-dashboard-content=""
+        >
           <Box className="mx-auto w-full max-w-4xl">
             <Box {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
               <DashboardPanelSkeleton
