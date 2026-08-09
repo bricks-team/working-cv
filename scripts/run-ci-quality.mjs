@@ -2,14 +2,17 @@
 
 import { spawn } from "node:child_process";
 
-const tasks = [
-  { args: ["verify:generated"], name: "static" },
-  { args: ["test:generated"], name: "unit" },
-  {
-    args: ["workspace", "@working-cv/server", "test:integration"],
-    name: "d1",
-  },
-  { args: ["test:e2e:smoke"], name: "browser" },
+const phases = [
+  [{ args: ["test:repository"], name: "repository" }],
+  [
+    { args: ["verify:generated"], name: "static" },
+    {
+      args: ["workspace", "@working-cv/server", "test:integration"],
+      name: "d1",
+    },
+  ],
+  [{ args: ["test:workspaces"], name: "unit" }],
+  [{ args: ["test:e2e:smoke"], name: "browser" }],
 ];
 
 function run({ args, name }) {
@@ -27,9 +30,17 @@ function run({ args, name }) {
   });
 }
 
-const results = await Promise.all(tasks.map(run));
-const failures = results.filter((result) => !result.succeeded);
+async function runPhases([phase, ...remainingPhases]) {
+  if (!phase) return [];
+  const results = await Promise.all(phase.map(run));
+  const failures = results.filter((result) => !result.succeeded);
+  if (failures.length > 0) {
+    return failures;
+  }
+  return runPhases(remainingPhases);
+}
 
+const failures = await runPhases(phases);
 if (failures.length > 0) {
   process.stderr.write(
     `Quality gate failed: ${failures.map((failure) => failure.name).join(", ")}\n`,
