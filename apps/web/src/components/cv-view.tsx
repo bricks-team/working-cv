@@ -9,6 +9,7 @@ import {
   Grid,
   HStack,
   IconButton,
+  Tooltip,
   VStack,
 } from "@working-cv/design-system";
 import { useId, type ReactNode } from "react";
@@ -28,6 +29,10 @@ import { getSkillLabel } from "~/i18n/constants";
 import { getLocale } from "~/paraglide/runtime";
 
 const PROTOCOL_RE = /^https?:\/\//;
+
+function durationLabel(months: number) {
+  return m.cv_duration_months({ months });
+}
 
 export type CvSection = "certifications" | "educations" | "positions" | "profile" | "projects";
 
@@ -84,7 +89,6 @@ export function CvView({
   const showEducations = hasEducations || editable;
   const showProjects = hasProjects || editable;
   const showCertifications = hasCertifications || editable;
-
   return (
     <Flex
       className={cn(
@@ -106,28 +110,29 @@ export function CvView({
             <EditButton label={m.cv_edit_profile()} onClick={() => onEditSection?.("profile")} />
           </Box>
         ) : null}
-        {avatarUrl ? (
-          <Avatar
-            className="mb-dimension-4 size-dimension-12 ring-1 ring-stroke-neutral-muted sm:mb-dimension-5 sm:size-dimension-14"
-            size="40"
-          >
-            <Avatar.Image alt="" src={avatarUrl} />
-            <Avatar.Fallback>
-              {(profile?.displayName ?? username).charAt(0).toUpperCase()}
-            </Avatar.Fallback>
-          </Avatar>
-        ) : null}
-        <h1
-          className="w-full max-w-full break-words text-balance font-semibold text-2xl text-text-primary leading-[1.2] tracking-tight sm:text-4xl"
-          id={profileHeadingId}
-        >
-          {profile?.displayName ?? username}
-        </h1>
-        {profile?.headline ? (
-          <p className="mt-dimension-2 w-full text-pretty break-words text-sm text-text-secondary leading-relaxed sm:mt-dimension-3 sm:text-base">
-            {profile.headline}
-          </p>
-        ) : null}
+        <HStack align="end" className="min-w-0" data-public-cv-identity="" gap="x3">
+          {avatarUrl ? (
+            <Avatar className="ring-1 ring-stroke-neutral-muted" size="56">
+              <Avatar.Image alt="" src={avatarUrl} />
+              <Avatar.Fallback>
+                {(profile?.displayName ?? username).charAt(0).toUpperCase()}
+              </Avatar.Fallback>
+            </Avatar>
+          ) : null}
+          <Box className="min-w-0 flex-1">
+            <h1
+              className="w-full max-w-full break-words text-balance font-semibold text-2xl text-text-primary leading-[1.2] tracking-tight sm:text-3xl"
+              id={profileHeadingId}
+            >
+              {profile?.displayName ?? username}
+            </h1>
+            {profile?.headline ? (
+              <p className="mt-dimension-1 w-full text-pretty break-words text-sm text-text-secondary leading-relaxed sm:text-base">
+                {profile.headline}
+              </p>
+            ) : null}
+          </Box>
+        </HStack>
         {profile?.bio ? (
           <ResumeMarkdown className="mt-dimension-4 text-pretty sm:mt-dimension-5 sm:text-base">
             {profile.bio}
@@ -166,57 +171,52 @@ export function CvView({
             ) : null}
           </Flex>
         ) : null}
-      </Flex>
 
-      <Box className="min-w-0">
-        <VStack className="gap-10 sm:gap-14">
-          {links.length > 0 ? (
-            <CvContentSection title={m.cv_links()}>
-              <Box className="sm:pl-[calc(9rem+var(--dimension-10))]">
-                <VStack gap="x1">
-                  {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
-                    ({ key, value: link }) => (
-                      <a
-                        className="group/link -mx-dimension-2 flex min-h-11 min-w-0 items-center gap-dimension-2 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
-                        data-public-cv-link=""
-                        href={sanitizeUrl(link.url)}
-                        key={key}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        <span className="max-w-40 shrink-0 truncate font-medium">{link.label}</span>
-                        <span className="min-w-0 flex-1 truncate text-text-tertiary">
-                          {formatLinkLabel(link.url)}
-                        </span>
-                        <ExternalLinkFilledIcon
-                          aria-hidden="true"
-                          className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
-                        />
-                      </a>
-                    ),
-                  )}
-                </VStack>
-              </Box>
-            </CvContentSection>
-          ) : null}
-
-          {skills.length > 0 ? (
-            <CvContentSection title={m.cv_skills()}>
-              <Box className="sm:pl-[calc(9rem+var(--dimension-10))]">
-                <Flex gap="x1.5" justify="start" wrap="wrap">
+        {links.length > 0 || skills.length > 0 ? (
+          <VStack
+            className="mt-dimension-5 w-full border-stroke-neutral-muted border-t pt-dimension-4"
+            data-public-cv-supporting-details=""
+            gap="x3"
+          >
+            {links.length > 0 ? (
+              <Flex align="center" gap="x3" wrap="wrap">
+                <h2 className="w-dimension-12 shrink-0 text-caption font-medium text-text-tertiary">
+                  {m.cv_links()}
+                </h2>
+                <Tooltip.Provider delay={250}>
+                  <Flex className="min-w-0 flex-1" gap="x1.5" wrap="wrap">
+                    {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
+                      ({ key, value: link }) => (
+                        <PublicLinkMention key={key} label={link.label} url={link.url} />
+                      ),
+                    )}
+                  </Flex>
+                </Tooltip.Provider>
+              </Flex>
+            ) : null}
+            {skills.length > 0 ? (
+              <Flex align="center" gap="x3" wrap="wrap">
+                <h2 className="w-dimension-12 shrink-0 text-caption font-medium text-text-tertiary">
+                  {m.cv_skills()}
+                </h2>
+                <Flex className="min-w-0 flex-1" gap="x1.5" justify="start" wrap="wrap">
                   {skills.map((skill) => {
                     const label = getSkillLabel(skill, locale);
                     return (
-                      <Badge key={skill} title={label}>
+                      <Badge key={skill} title={label} variant="outline">
                         {label}
                       </Badge>
                     );
                   })}
                 </Flex>
-              </Box>
-            </CvContentSection>
-          ) : null}
+              </Flex>
+            ) : null}
+          </VStack>
+        ) : null}
+      </Flex>
 
+      <Box className="min-w-0">
+        <VStack className="gap-10 sm:gap-14">
           {showPositions ? (
             <CvEntriesSection
               editLabel={m.cv_manage_experience()}
@@ -234,7 +234,7 @@ export function CvView({
               {positions.map((position) => (
                 <CvEntry
                   key={position.id}
-                  metadata={formatCvDateRange(position, m.cv_present())}
+                  metadata={formatCvDateRange(position, m.cv_present(), { durationLabel })}
                   secondaryMetadata={position.location}
                 >
                   <div
@@ -287,7 +287,7 @@ export function CvView({
               {educations.map((education) => (
                 <CvEntry
                   key={education.id}
-                  metadata={formatCvDateRange(education, m.cv_present())}
+                  metadata={formatCvDateRange(education, m.cv_present(), { durationLabel })}
                   secondaryMetadata={education.location}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
@@ -320,7 +320,7 @@ export function CvView({
               {projects.map((project) => (
                 <CvEntry
                   key={project.id}
-                  metadata={formatCvDateRange(project, m.cv_present())}
+                  metadata={formatCvDateRange(project, m.cv_present(), { durationLabel })}
                   secondaryMetadata={project.kind}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
@@ -437,21 +437,6 @@ function CvEntriesSection({
   );
 }
 
-function CvContentSection({
-  children,
-  title,
-}: {
-  readonly children: ReactNode;
-  readonly title: string;
-}) {
-  return (
-    <section>
-      <CvSectionHeader title={title} />
-      {children}
-    </section>
-  );
-}
-
 function CvSectionHeader({
   action,
   title,
@@ -476,6 +461,57 @@ function formatLinkLabel(url: string) {
   return url.replace(PROTOCOL_RE, "").replace(/\/$/, "");
 }
 
+function linkHostname(url: string) {
+  try {
+    const parsed = new URL(PROTOCOL_RE.test(url) ? url : `https://${url}`);
+    return parsed.hostname.replace(/^www\./, "");
+  } catch {
+    return formatLinkLabel(url);
+  }
+}
+
+function faviconUrl(url: string) {
+  try {
+    const parsed = new URL(PROTOCOL_RE.test(url) ? url : `https://${url}`);
+    return `${parsed.origin}/favicon.ico`;
+  } catch {
+    return undefined;
+  }
+}
+
+function PublicLinkMention({ label, url }: { readonly label: string; readonly url: string }) {
+  const hostname = linkHostname(url);
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={
+          <a
+            className="group/link inline-flex h-control-height-small max-w-full items-center gap-dimension-1-5 rounded-control-small border border-stroke-neutral-muted bg-background-neutral-weak px-dimension-1-5 pr-dimension-2 text-caption text-text-secondary outline-none transition-[background-color,border-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:border-stroke-strong [@media(hover:hover)]:hover:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+            data-public-cv-link=""
+            href={sanitizeUrl(url)}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Avatar className="ring-1 ring-stroke-neutral-muted" size="24">
+              <Avatar.Image alt="" referrerPolicy="no-referrer" src={faviconUrl(url)} />
+              <Avatar.Fallback>{hostname.charAt(0).toUpperCase()}</Avatar.Fallback>
+            </Avatar>
+            <span className="min-w-0 max-w-36 truncate font-medium">{hostname}</span>
+            <ExternalLinkFilledIcon
+              aria-hidden="true"
+              className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
+            />
+          </a>
+        }
+      />
+      <Tooltip.Content className="max-w-72 break-all" side="top">
+        <Tooltip.Arrow className="fill-background-brand [&>svg]:h-2 [&>svg]:w-3" />
+        {label} · {formatLinkLabel(url)}
+      </Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
 function CvEntry({
   children,
   metadata,
@@ -488,11 +524,11 @@ function CvEntry({
   return (
     <Grid
       as="article"
-      className="gap-y-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-10"
+      className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
       <Box className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-2 text-text-secondary text-xs leading-5 sm:block">
-        {metadata ? <span className="tabular-nums">{metadata}</span> : null}
+        {metadata ? <span className="tabular-nums sm:whitespace-nowrap">{metadata}</span> : null}
         {metadata && secondaryMetadata ? (
           <span aria-hidden="true" className="text-text-tertiary sm:hidden">
             ·

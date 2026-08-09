@@ -5,10 +5,13 @@ vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
     {
-      get: (_, key) => () =>
-        String(key)
-          .replace(/^dashboard_/, "")
-          .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+      get: (_, key) =>
+        key === "cv_duration_months"
+          ? ({ months }: { months: number }) => `${months} mos`
+          : () =>
+              String(key)
+                .replace(/^dashboard_/, "")
+                .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
     },
   ),
 }));
@@ -122,7 +125,7 @@ describe("DashboardEditPanel", () => {
     );
 
     expect(screen.getByText("Analytical Engines · London")).toBeVisible();
-    expect(screen.getByText("2024-01 – cvPresent")).toBeVisible();
+    expect(screen.getByText(/^2024-01 – cvPresent \(\d+ mos\)$/)).toBeVisible();
     expect(screen.getByText("Experience timeline setting")).toBeVisible();
 
     rerender(
@@ -148,6 +151,6 @@ describe("DashboardEditPanel", () => {
     );
 
     expect(screen.getByText("Open source")).toBeVisible();
-    expect(screen.getByText("2025-01 – 2025-06")).toBeVisible();
+    expect(screen.getByText("2025-01 – 2025-06 (6 mos)")).toBeVisible();
   });
 });

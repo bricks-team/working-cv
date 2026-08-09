@@ -77,7 +77,7 @@ async function openPublicCv(
       json: {
         data: {
           cvByUsername: {
-            avatarUrl: null,
+            avatarUrl: "/favicon.svg",
             id: "mobile-reader",
             publicSnapshot: { payload: publicCvPayload },
           },
@@ -110,6 +110,29 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(geometry.paddingLeft).toBe("16px");
   expect(geometry.gap).toBe("40px");
 
+  const identity = page.locator("[data-public-cv-identity]");
+  const identityGeometry = await identity.evaluate((element) => {
+    const avatar = element.querySelector("img")?.parentElement;
+    const heading = element.querySelector("h1");
+    const headline = element.querySelector("p");
+    if (!avatar || !heading || !headline) throw new Error("Public CV identity is incomplete");
+    const avatarRect = avatar.getBoundingClientRect();
+    const headingRect = heading.getBoundingClientRect();
+    const headlineRect = headline.getBoundingClientRect();
+    return {
+      avatarBottom: avatarRect.bottom,
+      avatarSize: avatarRect.width,
+      headingX: headingRect.x,
+      headlineX: headlineRect.x,
+      identityBottom: element.getBoundingClientRect().bottom,
+    };
+  });
+  expect(identityGeometry.avatarSize).toBe(56);
+  expect(identityGeometry.headingX).toBe(identityGeometry.headlineX);
+  expect(
+    Math.abs(identityGeometry.avatarBottom - identityGeometry.identityBottom),
+  ).toBeLessThanOrEqual(0.5);
+
   await expect(page.getByRole("heading", { level: 2, name: "Links" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
   await expect(page.getByText("useful digital products")).toHaveCSS("font-weight", "600");
@@ -137,17 +160,22 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
 
   const publicLink = page.locator("[data-public-cv-link]");
   const linkGeometry = await publicLink.evaluate((element) => {
-    const [label, destination] = element.querySelectorAll("span");
-    if (!label || !destination) throw new Error("Public CV link content is incomplete");
-    const labelRect = label.getBoundingClientRect();
-    const destinationRect = destination.getBoundingClientRect();
+    const favicon = element.querySelector("img")?.parentElement;
+    const label = Array.from(element.children).find(
+      (child) => child instanceof HTMLSpanElement && !child.querySelector("img"),
+    );
+    if (!favicon || !label) throw new Error("Public CV link content is incomplete");
     return {
-      contentGap: destinationRect.left - labelRect.right,
+      faviconSize: favicon.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
+      label: label.textContent,
     };
   });
-  expect(linkGeometry.contentGap).toBeLessThanOrEqual(8);
-  expect(linkGeometry.height).toBeGreaterThanOrEqual(44);
+  expect(linkGeometry.faviconSize).toBe(24);
+  expect(linkGeometry.height).toBe(32);
+  expect(linkGeometry.label).toBe("example.com");
+  await publicLink.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Portfolio · example.com/portfolio");
 
   const experienceMarkdown = page
     .locator("[data-resume-markdown]")
@@ -172,7 +200,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     .getByText("Nylon Bricks", { exact: true })
     .boundingBox();
   const timelineDateRect = await timeline
-    .getByText("2022-04 – Present", { exact: true })
+    .getByText(/^2022-04 – Present \(\d+ mos\)$/)
     .boundingBox();
   if (!timelineCompanyRect || !timelineDateRect) {
     throw new Error("Experience timeline caption geometry is unavailable");
@@ -197,33 +225,33 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   }
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(roleRect.y).toBeGreaterThan(titleRect.y);
+  await expect(metadata).toHaveText(/^2022-04 – Present \(\d+ mos\)$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
   ).toBeHidden();
 });
 
-test("aligns public CV supporting sections with entry content on desktop", async ({ page }) => {
+test("aligns compact public CV supporting details beneath the profile on desktop", async ({
+  page,
+}) => {
   await openPublicCv(page, { height: 900, width: 1280 });
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
-  const entryContent = firstEntry.locator("[data-public-cv-entry-content]");
-  const publicLinkLabel = page.locator("[data-public-cv-link] span").first();
+  const publicLink = page.locator("[data-public-cv-link]");
   const firstSkill = page.locator('[title="Research"]');
   const company = firstEntry.getByRole("heading", { level: 3 });
   const role = firstEntry.getByText("Product Designer", { exact: true });
 
-  const [entryRect, linkRect, skillRect, companyRect, roleRect] = await Promise.all([
-    entryContent.boundingBox(),
-    publicLinkLabel.boundingBox(),
+  const [linkRect, skillRect, companyRect, roleRect] = await Promise.all([
+    publicLink.boundingBox(),
     firstSkill.boundingBox(),
     company.boundingBox(),
     role.boundingBox(),
   ]);
-  if (!entryRect || !linkRect || !skillRect || !companyRect || !roleRect) {
+  if (!linkRect || !skillRect || !companyRect || !roleRect) {
     throw new Error("Public CV desktop geometry is unavailable");
   }
 
-  expect(Math.abs(linkRect.x - entryRect.x)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(skillRect.x - entryRect.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(linkRect.x - skillRect.x)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
 });

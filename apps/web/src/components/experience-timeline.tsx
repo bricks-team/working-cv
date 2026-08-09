@@ -47,7 +47,7 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
       as="figure"
       className="min-w-0"
       data-experience-timeline=""
-      gap="x3"
+      gap="x4"
     >
       <Box className="relative h-4 text-caption text-text-tertiary tabular-nums">
         {ticks.map((year) => (
@@ -85,11 +85,11 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
           );
         })}
       </VStack>
-      <VStack as="figcaption" gap="x1.5">
+      <VStack as="figcaption" gap="x2.5">
         {timelinePositions.map((position, index) => {
           const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
           return (
-            <Flex align="baseline" gap="x2" key={position.id} wrap="wrap">
+            <Flex align="baseline" className="min-w-0" gap="x2" key={position.id} wrap="wrap">
               <span
                 aria-hidden="true"
                 className={cn("size-1.5 shrink-0 rounded-pill", toneClassName)}
@@ -102,7 +102,9 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
                 <span className="text-text-secondary">{position.role}</span>
               </span>
               <span className="ml-dimension-3-5 w-full text-caption text-text-tertiary tabular-nums sm:ml-0 sm:w-auto">
-                {formatCvDateRange(position, m.cv_present())}
+                {formatCvDateRange(position, m.cv_present(), {
+                  durationLabel: (months) => m.cv_duration_months({ months }),
+                })}
               </span>
             </Flex>
           );

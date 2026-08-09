@@ -217,7 +217,10 @@ export function ListItemRowSkeleton({
   return (
     <HStack
       align="center"
-      className={cn("min-h-dimension-16 rounded-control px-dimension-2 py-dimension-2", className)}
+      className={cn(
+        "h-dimension-16 rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
+        className,
+      )}
       data-dashboard-list-item-skeleton=""
       gap="x2"
     >
@@ -230,7 +233,7 @@ export function ListItemRowSkeleton({
         <Skeleton className="size-dimension-4" radius="8" />
       </Flex>
       <HStack align="center" className="min-w-0 flex-1" gap="x2">
-        <Box className="h-auto min-w-0 flex-1 px-dimension-2 py-dimension-1">
+        <Box className="h-auto min-w-0 flex-1 px-dimension-1 py-dimension-1 sm:px-dimension-2">
           <Grid
             className="min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-dimension-2"
             data-dashboard-list-copy-skeleton=""

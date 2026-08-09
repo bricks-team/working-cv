@@ -139,9 +139,10 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   expect(initialRows).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "accessibilityDragToReorder" })).toHaveLength(2);
   expect(initialRows[0]?.closest("[data-sortable-row]")).toHaveClass(
-    "min-h-dimension-16",
-    "rounded-control",
-    "[@media(hover:hover)]:hover:bg-background-transparent-hover",
+    "h-dimension-16",
+    "rounded-container",
+    "border-border",
+    "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
   );
   await user.click(addLink);
   const linkDialog = screen.getByRole("dialog", { name: "addLinkTitle" });
