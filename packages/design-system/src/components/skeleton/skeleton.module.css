@@ -1,4 +1,14 @@
 @layer components {
+  @keyframes skeleton-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+
   .skeleton {
     position: relative;
     display: inline-block;
@@ -11,6 +21,9 @@
     inset: 0;
     display: block;
     content: "";
+    animation: skeleton-shimmer var(--motion-duration-decorative-slow) var(--easing-standard)
+      infinite;
+    will-change: transform;
   }
 
   .skeleton[data-skeleton-radius="0"] {
@@ -57,5 +70,13 @@
       color-mix(in oklch, var(--foreground-info) 16%, transparent) 50%,
       transparent 100%
     );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      opacity: 0.5;
+      will-change: auto;
+    }
   }
 }
