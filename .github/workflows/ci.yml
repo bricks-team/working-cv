@@ -18,9 +18,9 @@ env:
   HUSKY: 0
 
 jobs:
-  static-checks:
+  quality:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Static checks
+    name: Quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,73 +32,20 @@ jobs:
           node-version-file: .node-version
           cache: yarn
           cache-dependency-path: yarn.lock
+      - uses: actions/cache@v6
+        with:
+          path: .nx
+          key: nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
+          restore-keys: |
+            nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
       - run: yarn install --immutable
       - run: yarn commitlint --from origin/main --to HEAD --verbose
-      - uses: actions/cache@v6
-        with:
-          path: .nx
-          key: nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
-          restore-keys: |
-            nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
-      - run: yarn verify
-
-  unit-tests:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: yarn
-          cache-dependency-path: yarn.lock
-      - run: yarn install --immutable
-      - uses: actions/cache@v6
-        with:
-          path: .nx
-          key: nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
-          restore-keys: |
-            nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
-      - run: yarn test
-
-  integration-tests:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: D1 integration tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: yarn
-          cache-dependency-path: yarn.lock
-      - run: yarn install --immutable
-      - run: yarn workspace @working-cv/server test:integration
-
-  browser-smoke:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Browser smoke
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: yarn
-          cache-dependency-path: yarn.lock
-      - run: yarn install --immutable
       - run: yarn playwright install --with-deps chromium
-      - run: yarn test:e2e:smoke
+      - run: yarn ci:quality
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-smoke-report
+          name: quality-gate-report
           path: |
             apps/web/playwright-report
             apps/web/test-results
