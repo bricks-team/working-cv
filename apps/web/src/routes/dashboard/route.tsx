@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardRoot } from "./-components/dashboard-root";
-import { DashboardSkeleton } from "./-components/dashboard-skeleton";
 import type { DashboardSection } from "./-components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { getServerSession } from "~/lib/session.functions";
@@ -25,7 +24,7 @@ function getActiveSection(value: unknown): DashboardSection | undefined {
 
 export const Route = createFileRoute("/dashboard")({
   ssr: "data-only",
-  beforeLoad: async () => {
+  loader: async () => {
     const session = await getServerSession();
     if (!session) {
       throw redirect({ to: routes.login });
@@ -41,27 +40,14 @@ export const Route = createFileRoute("/dashboard")({
       description: m.metadata_description(),
       pathname: routes.dashboard,
     }),
-  pendingComponent: DashboardPending,
   validateSearch: (search: Record<string, unknown>): DashboardSearch => {
     const section = getActiveSection(search.section);
     return section ? { section } : {};
   },
 });
 
-function DashboardPending() {
-  const { section = "profile" } = Route.useSearch();
-
-  return (
-    <DashboardSkeleton
-      activeSection={section}
-      loadingLabel={m.dashboard_loading()}
-      sectionsLabel={m.dashboard_sections()}
-    />
-  );
-}
-
 function DashboardRoute() {
-  const { session } = Route.useRouteContext();
+  const { session } = Route.useLoaderData();
   const { section = "profile" } = Route.useSearch();
 
   return (
