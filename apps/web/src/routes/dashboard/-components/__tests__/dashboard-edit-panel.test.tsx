@@ -32,6 +32,7 @@ describe("DashboardEditPanel", () => {
           reorderPositions: vi.fn(),
           reorderProjects: vi.fn(),
           saveProfile: vi.fn(),
+          setExperienceTimelineVisibility: vi.fn(),
           updatePosition: vi.fn(),
           updateProject: vi.fn(),
         }}
@@ -62,6 +63,7 @@ describe("DashboardEditPanel", () => {
           reorderPositions: vi.fn(),
           reorderProjects: vi.fn(),
           saveProfile: vi.fn(),
+          setExperienceTimelineVisibility: vi.fn(),
           updatePosition: vi.fn(),
           updateProject: vi.fn(),
         }}
@@ -89,6 +91,7 @@ describe("DashboardEditPanel", () => {
       reorderPositions: vi.fn(),
       reorderProjects: vi.fn(),
       saveProfile: vi.fn(),
+      setExperienceTimelineVisibility: vi.fn(),
       updatePosition: vi.fn(),
       updateProject: vi.fn(),
     };

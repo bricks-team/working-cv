@@ -190,6 +190,51 @@ describe("CvView", () => {
     expect(screen.queryByText("link")).not.toBeInTheDocument();
   });
 
+  it("shows the optional experience timeline without replacing detailed entries", () => {
+    render(
+      <CvView
+        positions={[
+          {
+            company: "Current studio",
+            endDate: null,
+            id: "position-current",
+            role: "Lead",
+            startDate: "2024-03",
+          },
+          {
+            company: "Earlier studio",
+            endDate: "2024-02",
+            id: "position-earlier",
+            role: "Designer",
+            startDate: "2022-06",
+          },
+        ]}
+        profile={{ showExperienceTimeline: true }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByRole("figure", { name: "experienceTimeline" })).toBeInTheDocument();
+    expect(screen.getByText("2022")).toBeVisible();
+    expect(screen.getAllByText("Current studio")).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 3, name: "Earlier studio" })).toBeVisible();
+    expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
+  });
+
+  it("keeps the experience timeline hidden by default", () => {
+    render(
+      <CvView
+        positions={[{ company: "Acme", id: "position-1", role: "Engineer", startDate: "2024-01" }]}
+        profile={null}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.queryByRole("figure", { name: "experienceTimeline" })).not.toBeInTheDocument();
+  });
+
   it("renders education and certification details in the shared entry layout", () => {
     render(
       <CvView

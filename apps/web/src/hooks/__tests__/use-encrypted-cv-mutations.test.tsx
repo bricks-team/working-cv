@@ -87,6 +87,28 @@ describe("useEncryptedCvMutations", () => {
     expect(state.publish).not.toHaveBeenCalled();
   });
 
+  it("persists timeline visibility and refreshes a published snapshot", async () => {
+    const setDocument = vi.fn();
+    const { result } = renderHook(() =>
+      useEncryptedCvMutations({
+        document: createEmptyCvDocument(),
+        documentKey: {} as CryptoKey,
+        ownerId: "user-1",
+        published: true,
+        setDocument,
+      }),
+    );
+
+    await act(() => result.current.setExperienceTimelineVisibility(true));
+
+    expect(setDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ profile: { showExperienceTimeline: true } }),
+    );
+    expect(JSON.parse(state.publish.mock.calls[0]?.[0].variables.input.payload)).toMatchObject({
+      profile: { showExperienceTimeline: true },
+    });
+  });
+
   it("clears a failed save message after a successful retry", async () => {
     state.save
       .mockReset()

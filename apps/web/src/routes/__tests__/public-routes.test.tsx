@@ -29,13 +29,23 @@ describe("public route tree", () => {
       JSON.stringify({
         positionOrder: ["position-1"],
         positions: [{ company: "Acme", id: "position-1", role: "Engineer" }],
-        profile: { displayName: "Ada", links: null, skills: null },
+        profile: {
+          displayName: "Ada",
+          links: null,
+          showExperienceTimeline: true,
+          skills: null,
+        },
         projectOrder: [],
         projects: [],
       }),
     );
 
-    expect(data.profile).toMatchObject({ displayName: "Ada", links: [], skills: [] });
+    expect(data.profile).toMatchObject({
+      displayName: "Ada",
+      links: [],
+      showExperienceTimeline: true,
+      skills: [],
+    });
     expect(data.positions).toHaveLength(1);
   });
 
