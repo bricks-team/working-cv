@@ -283,6 +283,7 @@
   "cv_edit_profile": "Edit profile",
   "cv_website": "Website",
   "cv_links": "Links",
+  "cv_external_link_accessible_label": "{label}: {url}, opens in a new tab",
   "cv_skills": "Skills",
   "cv_manage_experience": "Edit experience",
   "cv_manage_education": "Edit education",

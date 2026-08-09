@@ -161,14 +161,23 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   const publicLink = page.locator("[data-public-cv-link]");
   const linkGeometry = await publicLink.evaluate((element) => {
     const favicon = element.querySelector("img");
-    if (!favicon) throw new Error("Public CV link content is incomplete");
+    const externalIcon = element.querySelector("[data-public-cv-external-icon]");
+    const label = element.querySelector("[data-public-cv-link-label]");
+    if (!favicon || !externalIcon || !label) {
+      throw new Error("Public CV link content is incomplete");
+    }
     favicon.hidden = false;
     return {
+      externalIconSize: externalIcon.getBoundingClientRect().width,
       faviconSize: favicon.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
-      label: element.textContent,
+      label: label.textContent,
     };
   });
+  await expect(publicLink).toHaveAccessibleName(
+    "Portfolio: example.com/portfolio, opens in a new tab",
+  );
+  expect(linkGeometry.externalIconSize).toBe(12);
   expect(linkGeometry.faviconSize).toBe(16);
   expect(linkGeometry.height).toBe(24);
   expect(linkGeometry.label).toBe("example.com");

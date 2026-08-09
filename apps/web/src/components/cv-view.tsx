@@ -1,8 +1,9 @@
-import { PencilIcon } from "@working-cv/icon";
+import { ExternalLinkIcon, PencilIcon } from "@working-cv/icon";
 import {
   Avatar,
   Badge,
   Box,
+  badgeClassNames,
   cn,
   EmptyState,
   Flex,
@@ -486,30 +487,39 @@ function PublicLinkMention({ label, url }: { readonly label: string; readonly ur
       <Tooltip.Trigger
         render={
           <a
-            aria-label={`${label}: ${formatLinkLabel(url)}`}
-            className="group/link inline-flex max-w-full rounded-control-small outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
+            aria-label={m.cv_external_link_accessible_label({
+              label,
+              url: formatLinkLabel(url),
+            })}
+            className={cn(
+              badgeClassNames({ variant: "outline" }),
+              "group/link max-w-40 gap-dimension-1 outline-none transition-[background-color,color] duration-fast ease-easing-standard focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color [@media(hover:hover)]:hover:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:text-text-primary motion-reduce:transition-none",
+            )}
             data-public-cv-link=""
             href={sanitizeUrl(url)}
             rel="noopener noreferrer"
             target="_blank"
           >
-            <Badge
-              className="max-w-40 transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:bg-background-neutral-weak-hover [@media(hover:hover)]:group-hover/link:text-text-primary motion-reduce:transition-none"
-              variant="outline"
-            >
-              {iconUrl ? (
-                <img
-                  alt=""
-                  className="mr-dimension-1 inline-block size-dimension-4 rounded-control-small align-text-bottom"
-                  onError={(event) => {
-                    event.currentTarget.hidden = true;
-                  }}
-                  referrerPolicy="no-referrer"
-                  src={iconUrl}
-                />
-              ) : null}
+            {iconUrl ? (
+              <img
+                alt=""
+                className="size-dimension-4 shrink-0 rounded-control-small"
+                onError={(event) => {
+                  event.currentTarget.hidden = true;
+                }}
+                referrerPolicy="no-referrer"
+                src={iconUrl}
+              />
+            ) : null}
+            <span className="min-w-0 truncate" data-public-cv-link-label="">
               {hostname}
-            </Badge>
+            </span>
+            <ExternalLinkIcon
+              aria-hidden="true"
+              className="size-3 shrink-0 text-text-tertiary transition-colors duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:text-text-secondary motion-reduce:transition-none"
+              data-public-cv-external-icon=""
+              size={12}
+            />
           </a>
         }
       />
