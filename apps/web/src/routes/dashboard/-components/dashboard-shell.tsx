@@ -130,7 +130,10 @@ export function DashboardShell({
 
         <SideNavigation.Inset className="flex flex-col">
           <h1 className="sr-only">{title}</h1>
-          <header className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur max-md:flex">
+          <header
+            className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur max-md:flex"
+            data-dashboard-mobile-header=""
+          >
             <HStack align="center" as="a" href="/">
               <WorkingCvWordmark className="h-3 w-auto" />
             </HStack>

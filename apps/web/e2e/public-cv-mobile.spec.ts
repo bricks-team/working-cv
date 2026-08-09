@@ -62,8 +62,11 @@ const publicCvPayload = JSON.stringify({
   ],
 });
 
-test("keeps the public CV readable without horizontal overflow on mobile", async ({ page }) => {
-  await page.setViewportSize({ height: 844, width: 390 });
+async function openPublicCv(
+  page: import("@playwright/test").Page,
+  viewport: { height: number; width: number },
+) {
+  await page.setViewportSize(viewport);
   await page.goto("/dashboard");
   await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible({
     timeout: 20_000,
@@ -82,13 +85,16 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
       },
     });
   });
-
   await page.evaluate(() => {
     window.history.pushState({}, "", "/mobile-reader");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
+  await expect(page.locator("[data-public-cv]")).toBeVisible();
+}
+
+test("keeps the public CV readable without horizontal overflow on mobile", async ({ page }) => {
+  await openPublicCv(page, { height: 844, width: 390 });
   const cv = page.locator("[data-public-cv]");
-  await expect(cv).toBeVisible();
 
   const geometry = await cv.evaluate((element) => {
     const styles = getComputedStyle(element);
@@ -121,10 +127,13 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     if (!location || !website) throw new Error("Public CV profile metadata is incomplete");
     return {
       location: getComputedStyle(location).color,
+      locationOpacity: getComputedStyle(location).opacity,
       website: getComputedStyle(website).color,
+      websiteOpacity: getComputedStyle(website).opacity,
     };
   });
-  expect(metadataColors.website).toBe(metadataColors.location);
+  expect(metadataColors.locationOpacity).toBe("0.8");
+  expect(metadataColors.websiteOpacity).toBe("1");
 
   const publicLink = page.locator("[data-public-cv-link]");
   const linkGeometry = await publicLink.evaluate((element) => {
@@ -159,6 +168,16 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   await expect(timeline).toBeVisible();
   await expect(timeline).toContainText("Nylon Bricks");
   await expect(timeline).toContainText("Earlier Studio");
+  const timelineCompanyRect = await timeline
+    .getByText("Nylon Bricks", { exact: true })
+    .boundingBox();
+  const timelineDateRect = await timeline
+    .getByText("2022-04 – Present", { exact: true })
+    .boundingBox();
+  if (!timelineCompanyRect || !timelineDateRect) {
+    throw new Error("Experience timeline caption geometry is unavailable");
+  }
+  expect(timelineDateRect.y).toBeGreaterThan(timelineCompanyRect.y);
   const timelineWidth = await timeline.evaluate((element) => element.getBoundingClientRect().width);
   expect(timelineWidth).toBeLessThanOrEqual(358);
 
@@ -177,8 +196,34 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     throw new Error("Public CV entry geometry is unavailable");
   }
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
-  expect(Math.abs(titleRect.y - roleRect.y)).toBeLessThanOrEqual(2);
-  await expect(firstEntry.locator("[data-public-cv-entry-heading]")).toContainText(
-    "Nylon Bricks·Product Designer",
-  );
+  expect(roleRect.y).toBeGreaterThan(titleRect.y);
+  await expect(
+    firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
+  ).toBeHidden();
+});
+
+test("aligns public CV supporting sections with entry content on desktop", async ({ page }) => {
+  await openPublicCv(page, { height: 900, width: 1280 });
+
+  const firstEntry = page.locator("[data-public-cv-entry]").first();
+  const entryContent = firstEntry.locator("[data-public-cv-entry-content]");
+  const publicLinkLabel = page.locator("[data-public-cv-link] span").first();
+  const firstSkill = page.locator('[title="Research"]');
+  const company = firstEntry.getByRole("heading", { level: 3 });
+  const role = firstEntry.getByText("Product Designer", { exact: true });
+
+  const [entryRect, linkRect, skillRect, companyRect, roleRect] = await Promise.all([
+    entryContent.boundingBox(),
+    publicLinkLabel.boundingBox(),
+    firstSkill.boundingBox(),
+    company.boundingBox(),
+    role.boundingBox(),
+  ]);
+  if (!entryRect || !linkRect || !skillRect || !companyRect || !roleRect) {
+    throw new Error("Public CV desktop geometry is unavailable");
+  }
+
+  expect(Math.abs(linkRect.x - entryRect.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(skillRect.x - entryRect.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
 });

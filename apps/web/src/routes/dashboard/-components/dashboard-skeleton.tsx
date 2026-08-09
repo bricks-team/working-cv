@@ -5,6 +5,7 @@ import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import {
   ButtonSkeleton,
+  CopyBlockSkeleton,
   EmptyListRowSkeleton,
   FieldControlSkeleton,
   ListItemRowSkeleton,
@@ -94,12 +95,18 @@ export function DashboardSkeleton({
         </VStack>
       </nav>
 
-      <Box className="min-w-0 flex-1 overflow-y-auto">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden">
+      <Box className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <header
+          className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-4 backdrop-blur md:hidden"
+          data-dashboard-mobile-header=""
+        >
           <WorkingCvWordmark className="h-3 w-auto" />
           <Skeleton className="aspect-square size-control-height-medium" radius="10" />
         </header>
-        <Box className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6">
+        <Box
+          className="min-h-full min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-6"
+          data-dashboard-content=""
+        >
           <Box className="mx-auto w-full max-w-4xl">
             <Box {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
               <DashboardPanelSkeleton
@@ -230,7 +237,10 @@ function SettingsSkeleton() {
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
-        <PublicationRowSkeleton />
+        <PublicationRowSkeleton
+          description={m.profile_form_public_visibility_description()}
+          title={m.profile_form_public_visibility()}
+        />
         <PanelSection>
           <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
         </PanelSection>
@@ -270,19 +280,15 @@ function ListSkeleton({
           justify="between"
           wrap="wrap"
         >
-          <VStack className="min-w-48 flex-1" gap="x1">
-            <Skeleton
-              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28"
-              radius="8"
-            />
-            <Skeleton
-              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-72"
-              radius="8"
-            />
-          </VStack>
+          <CopyBlockSkeleton
+            description={m.profile_form_experience_timeline_description()}
+            descriptionClassName="max-w-72"
+            title={m.profile_form_experience_timeline()}
+            titleClassName="max-w-28"
+          />
           <HStack gap="x2">
             <ButtonSkeleton label={m.profile_form_experience_timeline_preview()} size="small" />
-            <Skeleton className="h-5 w-9" radius="full" />
+            <Skeleton className="h-6 w-[38px]" radius="full" />
           </HStack>
         </Flex>
       ) : null}
@@ -299,6 +305,7 @@ function ListSkeleton({
             {skeletonItemCount > 0 ? (
               Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton
+                  className={item > 0 ? "max-sm:hidden" : undefined}
                   key={item}
                   metadataClassName={metadataClassName}
                   primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
