@@ -102,7 +102,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
 
   expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
   expect(geometry.paddingLeft).toBe("16px");
-  expect(geometry.gap).toBe("48px");
+  expect(geometry.gap).toBe("40px");
 
   await expect(page.getByRole("heading", { level: 2, name: "Links" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
@@ -115,6 +115,30 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     "href",
     "https://example.com",
   );
+  const metadataColors = await profileMetadata.evaluate((element) => {
+    const location = element.querySelector("span:not([aria-hidden])");
+    const website = element.querySelector("[data-public-cv-website]");
+    if (!location || !website) throw new Error("Public CV profile metadata is incomplete");
+    return {
+      location: getComputedStyle(location).color,
+      website: getComputedStyle(website).color,
+    };
+  });
+  expect(metadataColors.website).toBe(metadataColors.location);
+
+  const publicLink = page.locator("[data-public-cv-link]");
+  const linkGeometry = await publicLink.evaluate((element) => {
+    const [label, destination] = element.querySelectorAll("span");
+    if (!label || !destination) throw new Error("Public CV link content is incomplete");
+    const labelRect = label.getBoundingClientRect();
+    const destinationRect = destination.getBoundingClientRect();
+    return {
+      contentGap: destinationRect.left - labelRect.right,
+      height: element.getBoundingClientRect().height,
+    };
+  });
+  expect(linkGeometry.contentGap).toBeLessThanOrEqual(8);
+  expect(linkGeometry.height).toBeGreaterThanOrEqual(44);
 
   const experienceMarkdown = page
     .locator("[data-resume-markdown]")
@@ -141,12 +165,20 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   const firstEntry = page.locator("[data-public-cv-entry]").first();
   const metadata = firstEntry.locator(".tabular-nums");
   const title = firstEntry.getByRole("heading", { level: 3 });
+  const role = firstEntry.getByText("Product Designer", { exact: true });
   const metadataRect = await metadata.boundingBox();
   const titleRect = await title.boundingBox();
+  const roleRect = await role.boundingBox();
 
   expect(metadataRect).not.toBeNull();
   expect(titleRect).not.toBeNull();
-  if (!metadataRect || !titleRect) throw new Error("Public CV entry geometry is unavailable");
+  expect(roleRect).not.toBeNull();
+  if (!metadataRect || !titleRect || !roleRect) {
+    throw new Error("Public CV entry geometry is unavailable");
+  }
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
-  await expect(firstEntry.locator('span[aria-hidden="true"]')).toHaveText("·");
+  expect(Math.abs(titleRect.y - roleRect.y)).toBeLessThanOrEqual(2);
+  await expect(firstEntry.locator("[data-public-cv-entry-heading]")).toContainText(
+    "Nylon Bricks·Product Designer",
+  );
 });
