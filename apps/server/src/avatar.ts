@@ -73,6 +73,7 @@ export function createAvatarHandler({
 
       const headers = new Headers();
       object.writeHttpMetadata(headers);
+      headers.set("access-control-allow-origin", "*");
       headers.set("cache-control", "public, max-age=31536000, immutable");
       headers.set("etag", object.httpEtag);
       return new Response(object.body, { headers });

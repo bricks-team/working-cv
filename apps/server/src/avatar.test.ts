@@ -64,6 +64,25 @@ describe("avatar handler", () => {
     );
   });
 
+  it("serves cached R2 avatars to cross-origin PDF clients", async () => {
+    const { bucket, handler } = createHandler();
+    bucket.get.mockResolvedValue({
+      body: new Blob([PNG_BYTES]),
+      httpEtag: '"avatar-etag"',
+      writeHttpMetadata: (headers: Headers) => headers.set("content-type", "image/png"),
+    });
+
+    const response = await handler(
+      new Request("https://api.working.cv/api/avatars/user-1?v=avatar-version"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("etag")).toBe('"avatar-etag"');
+  });
+
   it("rejects executable and mislabeled image content", async () => {
     const { bucket, handler } = createHandler();
     const response = await handler(

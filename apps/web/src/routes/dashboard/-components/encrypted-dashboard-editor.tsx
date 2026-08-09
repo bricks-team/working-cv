@@ -362,24 +362,30 @@ function UnlockedDashboardEditor({
 
   const handleExportPdf = useCallback(async () => {
     try {
-      const filename = `${profile?.displayName?.trim() || currentHandle} - CV`;
       const { exportCvPdf } = await loadCvPdfExporter();
-      await exportCvPdf(
-        {
-          certifications,
-          educations,
-          positions,
-          profile,
-          projects,
-          username: currentHandle,
-        },
-        filename,
-      );
+      await exportCvPdf({
+        avatarUrl: currentAvatarUrl,
+        certifications,
+        educations,
+        positions,
+        profile,
+        projects,
+        username: currentHandle,
+      });
       create({ message: m.dashboard_snackbar_pdf_exported() });
     } catch {
       create({ message: m.dashboard_snackbar_pdf_export_failed() });
     }
-  }, [certifications, create, currentHandle, educations, positions, profile, projects]);
+  }, [
+    certifications,
+    create,
+    currentAvatarUrl,
+    currentHandle,
+    educations,
+    positions,
+    profile,
+    projects,
+  ]);
   const handleExportPdfIntent = useCallback(() => {
     void loadCvPdfExporter();
   }, []);
