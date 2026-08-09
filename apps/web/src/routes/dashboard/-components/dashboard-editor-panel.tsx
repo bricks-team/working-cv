@@ -23,6 +23,7 @@ interface DashboardEditorPanelActions {
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfileData) => Promise<boolean | void>;
+  readonly setExperienceTimelineVisibility: (visible: boolean) => Promise<boolean | void>;
   readonly updateCertification?: (args: {
     readonly data: Omit<CertificationData, "id">;
     readonly id: string;

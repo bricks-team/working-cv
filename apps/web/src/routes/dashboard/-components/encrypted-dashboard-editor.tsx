@@ -379,6 +379,7 @@ function UnlockedDashboardEditor({
               reorderPositions: handleReorderPositions,
               reorderProjects: handleReorderProjects,
               saveProfile: actions.saveProfile,
+              setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
               updateCertification: actions.updateCertification,
               updateEducation: actions.updateEducation,
               updatePosition: actions.updatePosition,

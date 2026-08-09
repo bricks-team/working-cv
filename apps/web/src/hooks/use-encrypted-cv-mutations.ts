@@ -181,6 +181,15 @@ export function useEncryptedCvMutations({
     [callbacks.onSaveProfileSuccess, document, persist],
   );
 
+  const setExperienceTimelineVisibility = useCallback(
+    (showExperienceTimeline: boolean) =>
+      persist(
+        updateProfileInDocument(document, { showExperienceTimeline }),
+        callbacks.onSaveProfileSuccess,
+      ),
+    [callbacks.onSaveProfileSuccess, document, persist],
+  );
+
   const addPosition = useCallback(
     (data: PositionPayload) =>
       persist(
@@ -421,6 +430,7 @@ export function useEncryptedCvMutations({
     requestDeletePosition,
     requestDeleteProject,
     saveProfile,
+    setExperienceTimelineVisibility,
     unpublish,
     updateCertification,
     updateEducation,
