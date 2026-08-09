@@ -9,7 +9,8 @@ const publicDir = resolve(webRoot, "public");
 
 function readPngSize(name: string) {
   const image = readFileSync(resolve(publicDir, name));
-  return { height: image.readUInt32BE(20), width: image.readUInt32BE(16) };
+  const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
+  return { height: view.getUint32(20), width: view.getUint32(16) };
 }
 
 describe("web brand metadata", () => {
@@ -57,6 +58,11 @@ describe("web brand metadata", () => {
     expect(faviconSvg).not.toContain("<text");
 
     const faviconIco = readFileSync(resolve(publicDir, "favicon.ico"));
-    expect(faviconIco.readUInt16LE(4)).toBe(2);
+    const faviconView = new DataView(
+      faviconIco.buffer,
+      faviconIco.byteOffset,
+      faviconIco.byteLength,
+    );
+    expect(faviconView.getUint16(4, true)).toBe(2);
   });
 });
