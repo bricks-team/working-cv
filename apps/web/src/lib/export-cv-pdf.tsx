@@ -1,14 +1,4 @@
-import {
-  Document,
-  Font,
-  Image,
-  Link,
-  Page,
-  pdf,
-  StyleSheet,
-  Text,
-  View,
-} from "@react-pdf/renderer";
+import { Document, Font, Link, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type {
   CertificationData,
   EducationData,
@@ -54,8 +44,7 @@ const styles = StyleSheet.create({
     paddingRight: "16mm",
     paddingTop: "14mm",
   },
-  identity: { flexDirection: "row", gap: 10, alignItems: "flex-end" },
-  avatar: { borderRadius: 20, height: 40, objectFit: "cover", width: 40 },
+  identity: { flexDirection: "row", alignItems: "flex-end" },
   identityText: { flexGrow: 1, flexShrink: 1 },
   name: { fontSize: 20, fontWeight: 600, lineHeight: 1.2 },
   headline: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
@@ -99,7 +88,6 @@ const styles = StyleSheet.create({
 });
 
 export interface CvPdfData {
-  readonly avatarUrl?: string;
   readonly certifications: CertificationData[];
   readonly educations: EducationData[];
   readonly positions: PositionData[];
@@ -168,7 +156,6 @@ function PdfSection({
 }
 
 function CvPdfDocument({
-  avatarUrl,
   certifications,
   educations,
   positions,
@@ -189,7 +176,6 @@ function CvPdfDocument({
       <Page size="A4" style={styles.page}>
         <View>
           <View style={styles.identity}>
-            {avatarUrl ? <Image src={avatarUrl} style={styles.avatar} /> : null}
             <View style={styles.identityText}>
               <Text style={styles.name}>{displayName}</Text>
               {profile?.headline ? <Text style={styles.headline}>{profile.headline}</Text> : null}

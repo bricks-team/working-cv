@@ -357,7 +357,6 @@ function UnlockedDashboardEditor({
       const { exportCvPdf } = await loadCvPdfExporter();
       await exportCvPdf(
         {
-          avatarUrl: currentAvatarUrl,
           certifications,
           educations,
           positions,
@@ -371,16 +370,7 @@ function UnlockedDashboardEditor({
     } catch {
       create({ message: m.dashboard_snackbar_pdf_export_failed() });
     }
-  }, [
-    certifications,
-    create,
-    currentAvatarUrl,
-    currentHandle,
-    educations,
-    positions,
-    profile,
-    projects,
-  ]);
+  }, [certifications, create, currentHandle, educations, positions, profile, projects]);
   const handleExportPdfIntent = useCallback(() => {
     void loadCvPdfExporter();
   }, []);
