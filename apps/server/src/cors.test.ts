@@ -5,6 +5,7 @@ function createTestServer() {
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleAvatar = vi.fn(() => new Response("avatar"));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
+  const handleEvents = vi.fn(() => new Response(null, { status: 204 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   return {
     handleAuth,
@@ -15,6 +16,7 @@ function createTestServer() {
       handleAuth,
       handleAvatar,
       handleDevAuth,
+      handleEvents,
       handleGraphQL,
     }),
   };

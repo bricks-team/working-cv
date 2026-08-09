@@ -96,7 +96,7 @@ function relativeRect(rect: ElementRect, parent: ElementRect): ElementRect {
 
 async function expectListRowSkeletonParity(
   page: import("@playwright/test").Page,
-  section: "certifications" | "educations",
+  section: "certifications" | "educations" | "positions" | "projects",
 ) {
   await page.goto("about:blank");
   const graphQL = await holdGraphQL(page);
@@ -115,7 +115,20 @@ async function expectListRowSkeletonParity(
   await graphQL.release();
   await unlockDashboard(page);
 
-  if (section === "educations") {
+  if (section === "positions") {
+    await page.getByRole("button", { name: "Add experience", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add experience" });
+    await dialog.getByLabel("Company").fill("Analytical Engines");
+    await dialog.getByLabel("Role").fill("Engineer");
+    await dialog.getByRole("button", { name: "Add experience", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  } else if (section === "projects") {
+    await page.getByRole("button", { name: "Add project", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add project" });
+    await dialog.getByLabel("Title").fill("Compiler");
+    await dialog.getByRole("button", { name: "Add project", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  } else if (section === "educations") {
     await page.getByRole("button", { name: "Add education", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Add education" });
     await dialog.getByLabel("School or institution").fill("Design University");
@@ -300,6 +313,23 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
   await expect(page.locator("[data-dashboard-skeleton-panel]")).toHaveCount(0);
 });
 
+test("keeps the refresh skeleton visually stable across loading boundaries", async ({ page }) => {
+  const graphQL = await holdGraphQL(page);
+  await page.goto("/dashboard?section=educations");
+  await graphQL.waitUntilBlocked();
+
+  const animationNames = await visibleSkeletonPanel(page)
+    .locator("[data-skeleton-tone]")
+    .evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element, "::after").animationName),
+    );
+  expect(animationNames.length).toBeGreaterThan(0);
+  expect(new Set(animationNames)).toEqual(new Set(["none"]));
+
+  await graphQL.release();
+  await unlockDashboard(page);
+});
+
 test("renders a visible drag handle bone for list skeleton rows", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const graphQL = await holdGraphQL(page);
@@ -338,11 +368,11 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
   await graphQL.release();
 });
 
-test("matches education and certification skeleton row geometry after loading", async ({
-  page,
-}) => {
+test("matches list skeleton row geometry after loading", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
+  await expectListRowSkeletonParity(page, "positions");
   await expectListRowSkeletonParity(page, "educations");
+  await expectListRowSkeletonParity(page, "projects");
   await expectListRowSkeletonParity(page, "certifications");
 });
 

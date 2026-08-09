@@ -1,7 +1,7 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
-import { Flex, HStack } from "../../layout";
+import { Flex, HStack, type HStackProps } from "../../layout";
 import { FieldContextProvider, useFieldContext } from "../../primitives/field-context";
 
 export interface FieldRootProps extends ComponentProps<typeof BaseField.Root> {
@@ -43,7 +43,7 @@ function Root({
   );
 }
 
-function Header({ className, ...props }: ComponentProps<"div">) {
+function Header({ className, ...props }: HStackProps) {
   return (
     <HStack
       align="center"

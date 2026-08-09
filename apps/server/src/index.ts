@@ -6,12 +6,14 @@ import { createCorsPolicy, handleCors, withCors } from "./cors";
 import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
 import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
 import { createGraphQLHandler } from "./graphql/handler";
+import { createEventsHandler } from "./events";
 
 interface ServerDependencies {
   allowedOrigins?: string;
   handleAvatar: RequestHandler;
   handleAuth: RequestHandler;
   handleDevAuth: DevAuthHandler;
+  handleEvents: RequestHandler;
   handleGraphQL: RequestHandler;
 }
 
@@ -27,6 +29,7 @@ export function createServer({
   handleAvatar,
   handleAuth,
   handleDevAuth,
+  handleEvents,
   handleGraphQL,
 }: ServerDependencies) {
   const corsPolicy = createCorsPolicy(allowedOrigins);
@@ -44,6 +47,8 @@ export function createServer({
         response = handleAvatar(request);
       } else if (pathname === "/api/graphql") {
         response = handleGraphQL(request);
+      } else if (pathname === "/api/events") {
+        response = handleEvents(request);
       } else if (pathname === "/api/dev/login") {
         response = handleDevAuth(request);
       } else if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
@@ -74,6 +79,7 @@ function getRuntime(bindings: ServerBindings) {
     handleAvatar: createRuntimeAvatarHandler(bindings),
     handleAuth: async (request) => (await getAuth(bindings)).handler(request),
     handleDevAuth: createDevAuthHandler(bindings),
+    handleEvents: createEventsHandler(bindings),
     handleGraphQL: createGraphQLHandler(bindings),
   });
   runtimeByDatabase.set(database, server);

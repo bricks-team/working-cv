@@ -37,6 +37,7 @@ import {
   type EncryptedDocumentEnvelope,
 } from "~/lib/crypto/cv-document";
 import { m } from "~/paraglide/messages";
+import { trackMutation } from "~/lib/telemetry";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -124,7 +125,7 @@ export function useEncryptedCvMutations({
   );
 
   const persist = useCallback(
-    (nextDocument: CvDocument, onSuccess?: () => void) =>
+    (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string) =>
       new Promise<boolean>((resolve) => {
         void encryptDocument(nextDocument, documentKey, ownerId)
           .then((encrypted) => {
@@ -144,6 +145,7 @@ export function useEncryptedCvMutations({
                         return;
                       }
                       setFetchError(null);
+                      if (eventName) trackMutation(eventName);
                       onSuccess?.();
                       resolve(true);
                     },
@@ -177,6 +179,7 @@ export function useEncryptedCvMutations({
           website: data.website ?? null,
         }),
         callbacks.onSaveProfileSuccess,
+        "dashboard.profile.save",
       ),
     [callbacks.onSaveProfileSuccess, document, persist],
   );
@@ -186,6 +189,7 @@ export function useEncryptedCvMutations({
       persist(
         updateProfileInDocument(document, { showExperienceTimeline }),
         callbacks.onSaveProfileSuccess,
+        "dashboard.experience_timeline.visibility",
       ),
     [callbacks.onSaveProfileSuccess, document, persist],
   );
@@ -204,6 +208,7 @@ export function useEncryptedCvMutations({
           summary: data.summary ?? null,
         }),
         callbacks.onAddPositionSuccess,
+        "dashboard.experience.add",
       ),
     [callbacks.onAddPositionSuccess, document, persist],
   );
@@ -222,6 +227,7 @@ export function useEncryptedCvMutations({
           startDate: data.startDate ?? null,
         }),
         callbacks.onAddEducationSuccess,
+        "dashboard.education.add",
       ),
     [callbacks.onAddEducationSuccess, document, persist],
   );
@@ -239,6 +245,7 @@ export function useEncryptedCvMutations({
           startDate: data.startDate ?? null,
         }),
         () => callbacks.onUpdateEducationSuccess?.(id),
+        "dashboard.education.update",
       ),
     [callbacks, document, persist],
   );
@@ -256,6 +263,7 @@ export function useEncryptedCvMutations({
           url: data.url ?? null,
         }),
         callbacks.onAddCertificationSuccess,
+        "dashboard.certification.add",
       ),
     [callbacks.onAddCertificationSuccess, document, persist],
   );
@@ -272,6 +280,7 @@ export function useEncryptedCvMutations({
           url: data.url ?? null,
         }),
         () => callbacks.onUpdateCertificationSuccess?.(id),
+        "dashboard.certification.update",
       ),
     [callbacks, document, persist],
   );
@@ -289,6 +298,7 @@ export function useEncryptedCvMutations({
           summary: data.summary ?? null,
         }),
         () => callbacks.onUpdatePositionSuccess?.(id),
+        "dashboard.experience.update",
       ),
     [callbacks, document, persist],
   );
@@ -307,6 +317,7 @@ export function useEncryptedCvMutations({
           url: data.url ?? null,
         }),
         callbacks.onAddProjectSuccess,
+        "dashboard.project.add",
       ),
     [callbacks.onAddProjectSuccess, document, persist],
   );
@@ -324,19 +335,28 @@ export function useEncryptedCvMutations({
           url: data.url ?? null,
         }),
         () => callbacks.onUpdateProjectSuccess?.(id),
+        "dashboard.project.update",
       ),
     [callbacks, document, persist],
   );
 
   const reorder = useCallback(
     (section: "certifications" | "educations" | "positions" | "projects", order: string[]) =>
-      void persist(reorderCvDocument(document, section, order)),
+      void persist(
+        reorderCvDocument(document, section, order),
+        undefined,
+        `dashboard.${section}.reorder`,
+      ),
     [document, persist],
   );
 
   const publish = useCallback(
-    () => publishDocument(document, callbacks.onPublishSuccess),
-    [callbacks.onPublishSuccess, document, publishDocument],
+    () =>
+      publishDocument(document, () => {
+        trackMutation("dashboard.publication.publish");
+        callbacks.onPublishSuccess?.();
+      }),
+    [callbacks, document, publishDocument],
   );
 
   const unpublish = useCallback(
@@ -350,6 +370,7 @@ export function useEncryptedCvMutations({
               resolve(false);
             } else {
               setFetchError(null);
+              trackMutation("dashboard.publication.unpublish");
               callbacks.onUnpublishSuccess?.();
               resolve(true);
             }
@@ -394,24 +415,38 @@ export function useEncryptedCvMutations({
           [
             deleteCertificationFromDocument(document, id),
             callbacks.onDeleteCertificationSuccess,
+            "dashboard.certification.delete",
           ] as const,
       )
       .with(
         "education",
         () =>
-          [deleteEducationFromDocument(document, id), callbacks.onDeleteEducationSuccess] as const,
+          [
+            deleteEducationFromDocument(document, id),
+            callbacks.onDeleteEducationSuccess,
+            "dashboard.education.delete",
+          ] as const,
       )
       .with(
         "position",
         () =>
-          [deletePositionFromDocument(document, id), callbacks.onDeletePositionSuccess] as const,
+          [
+            deletePositionFromDocument(document, id),
+            callbacks.onDeletePositionSuccess,
+            "dashboard.experience.delete",
+          ] as const,
       )
       .with(
         "project",
-        () => [deleteProjectFromDocument(document, id), callbacks.onDeleteProjectSuccess] as const,
+        () =>
+          [
+            deleteProjectFromDocument(document, id),
+            callbacks.onDeleteProjectSuccess,
+            "dashboard.project.delete",
+          ] as const,
       )
       .exhaustive();
-    void persist(...deletion);
+    void persist(deletion[0], deletion[1], deletion[2]);
   }, [callbacks, document, pendingDelete, persist]);
 
   return {

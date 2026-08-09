@@ -11,7 +11,7 @@ import {
   IconButton,
   VStack,
 } from "@working-cv/design-system";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type {
   CertificationData,
   EducationData,
@@ -23,6 +23,7 @@ import { formatCvDateRange } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { ResumeMarkdown } from "~/components/resume-markdown";
+import { ExperienceTimeline } from "~/components/experience-timeline";
 import { getSkillLabel } from "~/i18n/constants";
 import { getLocale } from "~/paraglide/runtime";
 
@@ -416,157 +417,6 @@ function CvEntriesSection({
       )}
     </section>
   );
-}
-
-const timelineToneClassNames = [
-  "bg-foreground-neutral",
-  "bg-foreground-muted",
-  "bg-stroke-strong",
-] as const;
-
-interface TimelinePosition extends PositionData {
-  readonly endMonth: number;
-  readonly startMonth: number;
-}
-
-function ExperienceTimeline({ positions }: { readonly positions: PositionData[] }) {
-  const currentDate = new Date();
-  const currentMonth = currentDate.getUTCFullYear() * 12 + currentDate.getUTCMonth();
-  const timelinePositions = positions.flatMap((position) => {
-    const startMonth = parseTimelineMonth(position.startDate);
-    if (startMonth === null) return [];
-    return [
-      {
-        ...position,
-        endMonth: parseTimelineMonth(position.endDate) ?? currentMonth,
-        startMonth,
-      },
-    ];
-  });
-
-  if (timelinePositions.length === 0) return null;
-
-  const firstMonth = Math.min(...timelinePositions.map(({ startMonth }) => startMonth));
-  const lastMonth = Math.max(...timelinePositions.map(({ endMonth }) => endMonth));
-  const firstYear = Math.floor(firstMonth / 12);
-  const lastYear = Math.floor(lastMonth / 12);
-  const rangeStart = firstYear * 12;
-  const rangeEnd = lastYear * 12 + 11;
-  const monthCount = rangeEnd - rangeStart + 1;
-  const ticks = createTimelineTicks(firstYear, lastYear);
-
-  return (
-    <VStack
-      aria-label={m.cv_experience_timeline()}
-      as="figure"
-      className="min-w-0"
-      data-experience-timeline=""
-      gap="x3"
-    >
-      <Box className="relative h-4 text-caption text-text-tertiary tabular-nums">
-        {ticks.map((year) => (
-          <span
-            className="absolute top-0 -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
-            key={year}
-            style={{ left: `${timelineTickOffset(year, firstYear, lastYear)}%` }}
-          >
-            {year}
-          </span>
-        ))}
-      </Box>
-      <VStack
-        className="relative overflow-hidden rounded-control bg-background-neutral-weak px-dimension-2 py-dimension-2-5"
-        gap="x2"
-      >
-        {ticks.map((year) => (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 border-stroke-neutral-weak border-l"
-            key={year}
-            style={{ left: `${timelineTickOffset(year, firstYear, lastYear)}%` }}
-          />
-        ))}
-        {timelinePositions.map((position, index) => {
-          const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
-          return (
-            <Box className="relative h-1.5" key={position.id}>
-              <span
-                aria-hidden="true"
-                className={cn("absolute inset-y-0 min-w-1 rounded-pill", toneClassName)}
-                style={timelineBarStyle(position, rangeStart, monthCount)}
-              />
-            </Box>
-          );
-        })}
-      </VStack>
-      <VStack as="figcaption" gap="x1.5">
-        {timelinePositions.map((position, index) => {
-          const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
-          return (
-            <Flex align="baseline" gap="x2" key={position.id} wrap="wrap">
-              <span
-                aria-hidden="true"
-                className={cn("size-1.5 shrink-0 rounded-pill", toneClassName)}
-              />
-              <span className="min-w-0 break-words text-sm text-text-primary">
-                <span className="font-medium">{position.company}</span>
-                <span aria-hidden="true" className="mx-dimension-1-5 text-text-tertiary">
-                  ·
-                </span>
-                <span className="text-text-secondary">{position.role}</span>
-              </span>
-              <span className="text-caption text-text-tertiary tabular-nums">
-                {formatCvDateRange(position, m.cv_present())}
-              </span>
-            </Flex>
-          );
-        })}
-      </VStack>
-    </VStack>
-  );
-}
-
-function parseTimelineMonth(value?: string | null) {
-  if (!value) return null;
-  const match = /^(\d{4})(?:-(\d{2}))?$/.exec(value);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2] ?? "1");
-  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
-  return year * 12 + month - 1;
-}
-
-function createTimelineTicks(firstYear: number, lastYear: number) {
-  if (firstYear === lastYear) return [firstYear];
-  const step = Math.max(1, Math.ceil((lastYear - firstYear) / 4));
-  const ticks = Array.from(
-    { length: Math.floor((lastYear - firstYear) / step) + 1 },
-    (_, index) => firstYear + index * step,
-  );
-  if (ticks.at(-1) !== lastYear) ticks.push(lastYear);
-  return ticks;
-}
-
-function timelineTickOffset(year: number, firstYear: number, lastYear: number) {
-  if (firstYear === lastYear) return 0;
-  return ((year - firstYear) / (lastYear - firstYear)) * 100;
-}
-
-function timelineOffset(month: number, rangeStart: number, monthCount: number) {
-  return ((month - rangeStart) / monthCount) * 100;
-}
-
-function timelineBarStyle(
-  position: TimelinePosition,
-  rangeStart: number,
-  monthCount: number,
-): CSSProperties {
-  const start = Math.max(position.startMonth, rangeStart);
-  const end = Math.max(start, position.endMonth);
-  return {
-    left: `${timelineOffset(start, rangeStart, monthCount)}%`,
-    width: `${((end - start + 1) / monthCount) * 100}%`,
-  };
 }
 
 function CvContentSection({
