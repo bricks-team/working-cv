@@ -3,6 +3,7 @@ export * from "./components/briefcase-filled-icon";
 export * from "./components/award-filled-icon";
 export * from "./components/check-icon";
 export * from "./components/certificate-icon";
+export * from "./components/circle-question-mark-icon";
 export * from "./components/chevron-down-icon";
 export * from "./components/chevron-left-icon";
 export * from "./components/chevron-right-icon";

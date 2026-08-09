@@ -354,15 +354,9 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectStartYear = 2024;
   const projectEndYear = new Date().getFullYear();
   await startDateTrigger.click();
-  await page
-    .getByRole("dialog", { name: "Start date" })
-    .getByRole("option", { name: `Choose 1월 ${projectStartYear}`, exact: true })
-    .click();
+  await page.getByRole("option", { name: `Choose 1월 ${projectStartYear}`, exact: true }).click();
   await projectDialog.getByRole("button", { name: "End date Present" }).click();
-  await page
-    .getByRole("dialog", { name: "End date" })
-    .getByRole("option", { name: `Choose 7월 ${projectEndYear}`, exact: true })
-    .click();
+  await page.getByRole("option", { name: `Choose 7월 ${projectEndYear}`, exact: true }).click();
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
   await page.getByLabel("Title").fill(projectTitle);
@@ -472,8 +466,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(
     publicProfileMetadata.getByText("Seoul, South Korea", { exact: true }),
   ).toBeVisible();
-  await expect(publicProfileMetadata.getByRole("link")).toHaveCount(0);
-  await expect(publicLinks.getByRole("link", { name: /Website.*example.com/ })).toBeVisible();
+  await expect(publicProfileMetadata.getByRole("link", { name: "example.com" })).toBeVisible();
+  await expect(publicLinks.getByRole("link", { name: /Website/ })).toHaveCount(0);
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
       locator.evaluate((element) => {
@@ -530,6 +524,13 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   const avatarDescriptionBox = await avatarDescription.boundingBox();
   expect(avatarDescriptionBox).not.toBeNull();
   expect(avatarDescriptionBox?.height).toBeLessThanOrEqual(18);
+
+  const markdownHelp = page.getByRole("button", { name: "Markdown formatting help" }).first();
+  await markdownHelp.click();
+  await expect(
+    page.getByRole("dialog", { name: "Supports line breaks, **bold**, lists, and links." }),
+  ).toBeVisible();
+  await markdownHelp.click();
 
   const avatarPng = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
