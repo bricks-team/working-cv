@@ -8,6 +8,11 @@ ORDER BY type, name;`;
 export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "index", name: "account_provider_id_account_id_idx", table: "account" },
   { type: "index", name: "account_user_id_idx", table: "account" },
+  {
+    type: "index",
+    name: "public_cv_discoverable_user_id_idx",
+    table: "public_cv",
+  },
   { type: "index", name: "session_token_unique", table: "session" },
   { type: "index", name: "session_user_id_idx", table: "session" },
   { type: "index", name: "user_email_unique", table: "user" },

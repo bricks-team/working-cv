@@ -13,7 +13,6 @@ const document: CvDocument = {
     headline: "Engineer",
     links: [{ label: "Website", url: "https://example.com" }],
     location: "London",
-    skills: ["TypeScript"],
     website: "https://example.com",
   },
   positions: [

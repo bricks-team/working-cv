@@ -80,7 +80,6 @@ describe("CvView", () => {
           bio: "A long profile biography that should keep balanced lines while remaining centered in the public profile header",
           links: [{ label: "A very long social profile label", url: "https://example.com/social" }],
           location: "A very long location name that must wrap inside the profile column",
-          skills: ["A very long skill label that must wrap inside the profile column"],
           website: "https://example.com/a-very-long-profile-path",
         }}
         projects={[]}
@@ -108,12 +107,11 @@ describe("CvView", () => {
         )
         .closest("[data-resume-markdown]"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "links" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "skills" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "example.com/a-very-long-profile-path" }),
+      screen.getByRole("link", { name: /example\.com\/a-very-long-profile-path, opens/ }),
     ).toHaveAttribute("href", "https://example.com/a-very-long-profile-path");
-    expect(screen.getByText("example.com/a-very-long-profile-path")).toBeVisible();
+    expect(screen.getAllByText("example.com")[0]).toBeVisible();
     const publicLink = screen.getByRole("link", {
       name: "A very long social profile label: example.com/social, opens in a new tab",
     });
@@ -126,12 +124,9 @@ describe("CvView", () => {
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column"),
     ).toHaveClass("min-w-0", "max-w-full", "break-words");
-    expect(
-      screen.getByText("A very long skill label that must wrap inside the profile column"),
-    ).toBeVisible();
   });
 
-  it("keeps the website beside location and supporting details inside the profile", () => {
+  it("integrates the website with supporting links without a redundant heading", () => {
     const { rerender } = render(
       <CvView
         positions={[]}
@@ -142,11 +137,12 @@ describe("CvView", () => {
     );
 
     expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "example.com" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /example\.com, opens/ })).toHaveAttribute(
       "href",
       "https://example.com",
     );
-    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
+    expect(document.querySelector("[data-public-cv-profile-metadata]")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-public-cv-supporting-details]")).toBeInTheDocument();
 
     rerender(
       <CvView positions={[]} profile={{ location: "Seoul" }} projects={[]} username="ada" />,
@@ -154,21 +150,6 @@ describe("CvView", () => {
 
     expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
-  });
-
-  it("localizes preset skills and preserves custom skills for the viewer", () => {
-    setLocale("ko", { reload: false });
-    render(
-      <CvView
-        positions={[]}
-        profile={{ skills: ["preset:research", "My custom craft"] }}
-        projects={[]}
-        username="ada"
-      />,
-    );
-
-    expect(screen.getByText("리서치")).toBeVisible();
-    expect(screen.getByText("My custom craft")).toBeVisible();
   });
 
   it("keeps resume metadata in a stable column and makes project titles the link", () => {

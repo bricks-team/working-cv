@@ -7,6 +7,8 @@ describe("isReservedUsername", () => {
     ["dashboard", true],
     ["_next", true],
     ["working-cv", true],
+    ["apple", true],
+    ["Google", true],
     ["ko", true],
     ["API", true],
     ["johndoe", false],

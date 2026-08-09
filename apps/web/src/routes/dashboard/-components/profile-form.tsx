@@ -20,10 +20,7 @@ import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
-import { TagPickerField } from "./tag-picker-field";
-import { getSkillCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
-import { getLocale } from "~/paraglide/runtime";
 
 interface LinkWithId extends CvLink {
   _id: number;
@@ -46,7 +43,6 @@ type ProfileFormValues = {
   headline: string;
   links: LinkWithId[];
   location: string;
-  skills: string[];
   website: string;
 };
 
@@ -77,7 +73,6 @@ export function ProfileForm({
     headline: initial?.headline ?? "",
     links: (initial?.links ?? []).map((link) => ({ ...link, _id: nextLinkId.current++ })),
     location: initial?.location ?? "",
-    skills: initial?.skills ?? [],
     website: initial?.website ?? "",
   };
   const [values, setValues] = useState(defaultValues);
@@ -100,7 +95,6 @@ export function ProfileForm({
           headline: value.headline || null,
           links: value.links.map((link) => omit(link, ["_id"])),
           location: value.location || null,
-          skills: value.skills,
           website: value.website || null,
         });
       } finally {
@@ -335,19 +329,6 @@ export function ProfileForm({
             </Field.Root>
           </Grid>
         </VStack>
-
-        <Box className="border-border border-t pt-dimension-5">
-          <Field.Root controlId="skills">
-            <Field.Label>{m.profile_form_skills()}</Field.Label>
-            <TagPickerField
-              ariaLabel={m.profile_form_skills()}
-              candidates={getSkillCandidates(getLocale())}
-              onValueChange={(nextSkills) => setValue("skills", nextSkills)}
-              placeholder={m.profile_form_skills_placeholder()}
-              value={values.skills}
-            />
-          </Field.Root>
-        </Box>
 
         <Box className="border-border border-t pt-dimension-5">
           <VStack aria-labelledby="links-heading" className="min-w-0" as="fieldset" gap="x3">

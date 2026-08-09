@@ -104,7 +104,15 @@ export function useEncryptedCvMutations({
     (nextDocument: CvDocument, onSuccess?: () => void) =>
       new Promise<boolean>((resolve) => {
         commitPublish({
-          variables: { input: { payload: serializePublicCv(nextDocument), version: 1 } },
+          variables: {
+            input: {
+              displayName: nextDocument.profile?.displayName ?? null,
+              headline: nextDocument.profile?.headline ?? null,
+              location: nextDocument.profile?.location ?? null,
+              payload: serializePublicCv(nextDocument),
+              version: 1,
+            },
+          },
           onCompleted: (_, errors) => {
             if (errors?.length) {
               setFetchError(m.dashboard_errors_publish_failed());
@@ -175,7 +183,6 @@ export function useEncryptedCvMutations({
           headline: data.headline ?? null,
           links: data.links ?? [],
           location: data.location ?? null,
-          skills: data.skills ?? [],
           website: data.website ?? null,
         }),
         callbacks.onSaveProfileSuccess,

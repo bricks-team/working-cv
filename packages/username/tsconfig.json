@@ -1,0 +1,4 @@
+{
+  "extends": "@working-cv/typescript-config/base.json",
+  "include": ["src"]
+}

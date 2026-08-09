@@ -26,8 +26,6 @@ import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { ResumeMarkdown } from "~/components/resume-markdown";
 import { ExperienceTimeline } from "~/components/experience-timeline";
-import { getSkillLabel } from "~/i18n/constants";
-import { getLocale } from "~/paraglide/runtime";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 
 const PROTOCOL_RE = /^https?:\/\//;
@@ -75,10 +73,10 @@ export function CvView({
   onEditSection,
 }: CvViewProps) {
   const profileHeadingId = useId();
-  const locale = getLocale();
-
   const links = profile?.links ?? [];
-  const skills = profile?.skills ?? [];
+  const profileLinks = profile?.website
+    ? [{ label: m.profile_form_website(), url: profile.website }, ...links]
+    : links;
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
@@ -137,7 +135,7 @@ export function CvView({
           </ResumeMarkdown>
         ) : null}
 
-        {profile?.location || profile?.website ? (
+        {profile?.location ? (
           <Flex
             align="baseline"
             className="mt-dimension-4 w-full text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
@@ -146,66 +144,27 @@ export function CvView({
             justify="start"
             wrap="wrap"
           >
-            {profile.location ? (
-              <span className="min-w-0 max-w-full break-words text-text-tertiary opacity-80">
-                {profile.location}
-              </span>
-            ) : null}
-            {profile.location && profile.website ? (
-              <span aria-hidden="true" className="text-text-tertiary">
-                ·
-              </span>
-            ) : null}
-            {profile.website ? (
-              <a
-                className="min-w-0 max-w-full break-all text-text-secondary underline decoration-text-tertiary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary focus-visible:rounded-control-small focus-visible:outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
-                data-public-cv-website=""
-                href={sanitizeUrl(profile.website)}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {formatLinkLabel(profile.website)}
-              </a>
-            ) : null}
+            <span className="min-w-0 max-w-full break-words text-text-tertiary opacity-80">
+              {profile.location}
+            </span>
           </Flex>
         ) : null}
 
-        {links.length > 0 || skills.length > 0 ? (
-          <VStack className="mt-dimension-3 w-full" data-public-cv-supporting-details="" gap="x2">
-            {links.length > 0 ? (
-              <Flex align="center" gap="x3" wrap="wrap">
-                <h2 className="w-dimension-12 shrink-0 text-caption font-medium text-text-tertiary">
-                  {m.cv_links()}
-                </h2>
-                <Tooltip.Provider delay={250}>
-                  <Flex className="min-w-0 flex-1" gap="x1.5" wrap="wrap">
-                    {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
-                      ({ key, value: link }) => (
-                        <PublicLinkMention key={key} label={link.label} url={link.url} />
-                      ),
-                    )}
-                  </Flex>
-                </Tooltip.Provider>
-              </Flex>
-            ) : null}
-            {skills.length > 0 ? (
-              <Flex align="center" gap="x3" wrap="wrap">
-                <h2 className="w-dimension-12 shrink-0 text-caption font-medium text-text-tertiary">
-                  {m.cv_skills()}
-                </h2>
-                <Flex className="min-w-0 flex-1" gap="x1.5" justify="start" wrap="wrap">
-                  {skills.map((skill) => {
-                    const label = getSkillLabel(skill, locale);
-                    return (
-                      <Badge key={skill} title={label} variant="outline">
-                        {label}
-                      </Badge>
-                    );
-                  })}
-                </Flex>
-              </Flex>
-            ) : null}
-          </VStack>
+        {profileLinks.length > 0 ? (
+          <Tooltip.Provider delay={250}>
+            <Flex
+              className="mt-dimension-3 min-w-0"
+              data-public-cv-supporting-details=""
+              gap="x1.5"
+              wrap="wrap"
+            >
+              {withUniqueKey(profileLinks, (link) => `${link.label}:${link.url}`).map(
+                ({ key, value: link }) => (
+                  <PublicLinkMention key={key} label={link.label} url={link.url} />
+                ),
+              )}
+            </Flex>
+          </Tooltip.Provider>
         ) : null}
       </Flex>
 

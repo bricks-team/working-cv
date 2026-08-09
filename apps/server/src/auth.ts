@@ -3,19 +3,17 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { check, maxLength, minLength, optional, pipe, regex, string, transform } from "valibot";
 import { getDb } from "./db";
 import { parseServerEnv, type ServerBindings } from "./env";
-import { isReservedUsername } from "./validations";
+import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "./validations";
 
 const usernameSchema = optional(
   pipe(
     string(),
+    maxLength(64, "Username is too long"),
+    transform(normalizeUsername),
     minLength(3, "Username must be at least 3 characters"),
     maxLength(30, "Username must be at most 30 characters"),
-    regex(
-      /^[a-z0-9_-]+$/,
-      "Username can only contain lowercase letters, numbers, hyphens, and underscores",
-    ),
+    regex(USERNAME_PATTERN, "Username can only contain letters, numbers, hyphens, and underscores"),
     check((value) => !isReservedUsername(value), "This username is reserved"),
-    transform((value) => value.trim().toLowerCase()),
   ),
 );
 

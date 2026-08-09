@@ -14,6 +14,8 @@ import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
 import type { EncryptedDashboardEditorChangeUsernameMutation } from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
+import SetCvDiscoverabilityMutation from "~/__generated__/EncryptedDashboardEditorSetCvDiscoverabilityMutation.graphql";
+import type { EncryptedDashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/EncryptedDashboardEditorSetCvDiscoverabilityMutation.graphql";
 import type { DashboardSection } from "./dashboard-sections";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useEncryptedCvMutations } from "~/hooks/use-encrypted-cv-mutations";
@@ -49,6 +51,7 @@ interface EncryptedDashboardEditorProps {
   readonly accountRecoveryAvailable: boolean;
   readonly accountRecoveryEnabled: boolean;
   readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
+  readonly discoverable?: boolean;
   readonly handle: string;
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
@@ -70,6 +73,7 @@ function EncryptedDashboardEditorContent({
   accountRecoveryAvailable,
   accountRecoveryEnabled,
   encryptedDocument,
+  discoverable = false,
   handle,
   onLoadSettled,
   published,
@@ -120,6 +124,7 @@ function EncryptedDashboardEditorContent({
         avatarUrl={avatarUrl}
         document={unlocked.document}
         documentKey={unlocked.documentKey}
+        discoverable={discoverable}
         handle={handle}
         ownerId={userId}
         published={published}
@@ -166,6 +171,7 @@ interface UnlockedDashboardEditorProps {
   readonly avatarUrl?: string;
   readonly document: CvDocument;
   readonly documentKey: CryptoKey;
+  readonly discoverable: boolean;
   readonly handle: string;
   readonly ownerId: string;
   readonly published: boolean;
@@ -177,6 +183,7 @@ function UnlockedDashboardEditor({
   avatarUrl,
   document,
   documentKey,
+  discoverable,
   handle,
   ownerId,
   published,
@@ -184,6 +191,9 @@ function UnlockedDashboardEditor({
 }: UnlockedDashboardEditorProps) {
   const [commitChangeUsername] =
     useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
+  const [commitSetDiscoverability] =
+    useMutation<EncryptedDashboardEditorSetCvDiscoverabilityMutation>(SetCvDiscoverabilityMutation);
+  const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
@@ -328,9 +338,29 @@ function UnlockedDashboardEditor({
       const succeeded = nextPublished ? await actions.publish() : await actions.unpublish();
       if (succeeded) {
         setIsPublished(nextPublished);
+        if (!nextPublished) setIsDiscoverable(false);
       }
     },
     [actions],
+  );
+
+  const handleDiscoverabilityChange = useCallback(
+    (nextDiscoverable: boolean) =>
+      new Promise<boolean>((resolve) => {
+        commitSetDiscoverability({
+          variables: { discoverable: nextDiscoverable },
+          onCompleted: (_, errors) => {
+            if (errors?.length) {
+              resolve(false);
+              return;
+            }
+            setIsDiscoverable(nextDiscoverable);
+            resolve(true);
+          },
+          onError: () => resolve(false),
+        });
+      }),
+    [commitSetDiscoverability],
   );
 
   const handleUsernameChange = useCallback(
@@ -438,9 +468,11 @@ function UnlockedDashboardEditor({
             onAvatarRemove={handleAvatarRemove}
             onExportPdf={handleExportPdf}
             onExportPdfIntent={handleExportPdfIntent}
+            onDiscoverabilityChange={handleDiscoverabilityChange}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
+            discoverable={isDiscoverable}
             published={isPublished}
             projects={projects}
             username={currentHandle}

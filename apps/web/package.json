@@ -7,7 +7,9 @@
     "relay:schema": "yarn workspace @working-cv/server schema",
     "relay": "yarn relay:schema && relay-compiler",
     "relay:validate": "yarn relay:schema && relay-compiler --validate",
+    "relay:validate:generated": "relay-compiler --validate",
     "relay:check": "yarn relay:validate && git diff --exit-code -- ../server/schema.graphql src/__generated__",
+    "relay:check:generated": "yarn relay:validate:generated && git diff --exit-code -- ../server/schema.graphql src/__generated__",
     "relay:watch": "yarn relay:schema && relay-compiler --watch",
     "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale",
     "dev": "vite --host 0.0.0.0 --port 3000",
@@ -16,8 +18,8 @@
     "brand:assets": "node scripts/generate-brand-assets.mjs",
     "deploy": "VITE_SERVER_URL=https://api.working.cv yarn build:cloudflare && wrangler deploy",
     "start": "vite preview",
-    "typecheck": "yarn paraglide && yarn relay && tsc --noEmit",
-    "test": "yarn paraglide && yarn relay && vitest run",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "verify:cloudflare": "node scripts/verify-cloudflare-build.mjs"
   },
   "dependencies": {
@@ -32,6 +34,7 @@
     "@tanstack/react-start": "^1.168.40",
     "@working-cv/design-system": "workspace:^",
     "@working-cv/icon": "workspace:^",
+    "@working-cv/username": "workspace:^",
     "better-auth": "^1.6.26",
     "date-fns": "^4.4.0",
     "es-toolkit": "^1.50.0",

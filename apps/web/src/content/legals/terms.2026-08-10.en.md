@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Effective date: August 8, 2026**
+**Effective date: August 10, 2026**
 
 These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. Continuing with social login constitutes acceptance of these Terms.
 
@@ -11,7 +11,7 @@ These Terms govern the relationship between Nylon Bricks (business name: 나일�
 
 ## 2. Use of Service
 
-Only users aged 14 or older may register. The Service supports Google, Discord, LinkedIn, and X social login and allows users to create, edit, and optionally publish a CV. Core features are currently free. Any future paid feature will disclose its price and payment conditions before purchase.
+Only users aged 14 or older may register. The Service supports Google, Discord, LinkedIn, and X social login and allows users to create, edit, optionally publish a CV, and separately choose whether it appears in Explore. Core features are currently free. Any future paid feature will disclose its price and payment conditions before purchase.
 
 ## 3. Account and Authentication
 
@@ -36,7 +36,7 @@ Users must comply with applicable laws when using the Service and must not engag
 
 ## 6. User Content
 
-Users retain their rights in CVs and related information ("User Content"). A user grants the Service a non-exclusive permission to store, process, and display User Content only as needed to provide the Service and within the publication choices made by the user. This permission ends when the content or account is deleted, subject to a reasonable backup deletion period.
+Users retain their rights in CVs and related information ("User Content"). A user grants the Service a non-exclusive permission to store, process, and display User Content only as needed to provide the Service and within the public-URL and separately selected Explore choices made by the user. This permission ends when the content or account is deleted, subject to a reasonable backup deletion period.
 
 ## 7. Disclaimer
 

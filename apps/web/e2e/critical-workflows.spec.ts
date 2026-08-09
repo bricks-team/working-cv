@@ -134,18 +134,22 @@ test("keeps public font delivery within the layout-shift budget", async ({ brows
   await context.close();
 });
 
-test("opens the sample public resume from the home page", async ({ browser }) => {
+test("@smoke opens Explore from the home page", async ({ browser }) => {
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
 
   await page.goto("/");
   await page.getByRole("link", { name: "Explore" }).click();
 
-  await expect(page).toHaveURL(/\/lee$/);
+  await expect(page).toHaveURL(/\/explore$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: /Explore User/ }).click();
+  await expect(page).toHaveURL(/\/explore-user$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Explore User" })).toBeVisible();
   await context.close();
 });
 
-test("redirects unauthenticated users to login", async ({ browser }) => {
+test("@smoke redirects unauthenticated users to login", async ({ browser }) => {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
   });
@@ -157,7 +161,7 @@ test("redirects unauthenticated users to login", async ({ browser }) => {
   await context.close();
 });
 
-test("establishes and consumes a development session across localhost origins", async ({
+test("@smoke establishes and consumes a development session across localhost origins", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -181,11 +185,14 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
+  const discoverabilitySwitch = page.getByRole("switch", { name: "Show in Explore" });
   if (await publicationSwitch.isChecked()) {
     await publicationSwitch.click();
     await expect(publicationSwitch).not.toBeChecked();
     await page.getByRole("button", { name: "Close notification" }).click();
   }
+  await expect(discoverabilitySwitch).not.toBeChecked();
+  await expect(discoverabilitySwitch).toHaveAttribute("aria-disabled", "true");
   await page.evaluate(() => {
     for (let index = localStorage.length - 1; index >= 0; index -= 1) {
       const key = localStorage.key(index);
@@ -336,6 +343,9 @@ test("initializes an encrypted document and manages a project", async ({ page })
     await publicationSwitch.click();
     await expect(publicationSwitch).toBeChecked();
   }
+  await expect(discoverabilitySwitch).not.toHaveAttribute("aria-disabled", "true");
+  await discoverabilitySwitch.click();
+  await expect(discoverabilitySwitch).toBeChecked();
 
   await sections.getByRole("button", { name: "Projects" }).click();
   await page.setViewportSize({ width: 390, height: 600 });
@@ -490,6 +500,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
 
   const publicHref = await page.getByRole("link", { name: "View public CV" }).getAttribute("href");
   if (!publicHref) throw new Error("Published profile link is missing");
+  await page.goto("/explore");
+  await expect(page.getByRole("link", { name: /E2E Engineer/ })).toHaveAttribute(
+    "href",
+    publicHref,
+  );
   await page.goto(publicHref);
   await expect(page).toHaveTitle("E2E Engineer | working.cv");
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
@@ -520,14 +535,12 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const publicCv = page.locator("[data-public-cv]");
   const publicProfile = page.locator("[data-public-cv-profile]");
   const publicProfileMetadata = page.locator("[data-public-cv-profile-metadata]");
-  const publicLinks = page
-    .getByRole("heading", { level: 2, name: "Links" })
-    .locator("xpath=ancestor::section");
+  const publicLinks = page.locator("[data-public-cv-supporting-details]");
   await expect(
     publicProfileMetadata.getByText("Seoul, South Korea", { exact: true }),
   ).toBeVisible();
-  await expect(publicProfileMetadata.getByRole("link", { name: "example.com" })).toBeVisible();
-  await expect(publicLinks.getByRole("link", { name: /Website/ })).toHaveCount(0);
+  await expect(publicLinks.getByRole("link", { name: /Website: example\.com/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Links" })).toHaveCount(0);
   const desktopPublicLayout = await Promise.all(
     [publicCv, publicProfile, publicProject].map((locator) =>
       locator.evaluate((element) => {
@@ -662,7 +675,9 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("keeps the authenticated dashboard stable across responsive layouts", async ({ page }) => {
+test("@smoke keeps the authenticated dashboard stable across responsive layouts", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await installLayoutShiftObserver(page);
   await page.goto("/dashboard");

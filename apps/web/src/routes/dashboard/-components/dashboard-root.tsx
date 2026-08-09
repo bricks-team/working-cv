@@ -71,6 +71,7 @@ function DashboardContent({
       encryptedDocument={data.viewer.encryptedDocument}
       accountRecoveryAvailable={Boolean(data.viewer.accountRecovery?.available)}
       accountRecoveryEnabled={Boolean(data.viewer.accountRecovery?.enabled)}
+      discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
       onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
       showLoadingFallback={false}

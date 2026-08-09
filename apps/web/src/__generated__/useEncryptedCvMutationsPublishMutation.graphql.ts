@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cedb832a32f0b5ba5566509c93b09d2d>>
+ * @generated SignedSource<<34743b3f7b96bd8ed3d78051736b3585>>
  * @lightSyntaxTransform
  */
 
@@ -9,6 +9,9 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PublicCvInput = {
+  displayName?: string | null | undefined;
+  headline?: string | null | undefined;
+  location?: string | null | undefined;
   payload: string;
   version: number;
 };

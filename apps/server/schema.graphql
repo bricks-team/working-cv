@@ -33,6 +33,7 @@ type Mutation {
   publishCv(input: PublicCvInput!): Cv
   recoverAccountKey: String
   saveEncryptedDocument(documentKey: String, input: EncryptedDocumentInput!): Cv
+  setCvDiscoverability(discoverable: Boolean!): Cv
   unpublishCv: Cv
 }
 
@@ -41,17 +42,35 @@ interface Node {
 }
 
 type PublicCv {
+  discoverable: Boolean!
   payload: String!
   version: Int!
 }
 
 input PublicCvInput {
+  displayName: String
+  headline: String
+  location: String
   payload: String!
   version: Int!
 }
 
+type PublicCvListing {
+  avatarUrl: String
+  displayName: String
+  headline: String
+  location: String
+  username: String!
+}
+
+type PublicCvListingPage {
+  items: [PublicCvListing!]!
+  nextCursor: String
+}
+
 type Query {
   cvByUsername(username: String!): Cv
+  discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
   node(id: ID!): Node
   nodes(ids: [ID!]!): [Node]!
   viewer: Cv

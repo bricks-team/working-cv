@@ -48,7 +48,6 @@ const publicCvPayload = JSON.stringify({
     links: [{ label: "Portfolio", url: "https://example.com/portfolio" }],
     location: "Seoul, South Korea",
     showExperienceTimeline: true,
-    skills: ["preset:research", "Service design"],
     website: "https://example.com",
   },
   projectOrder: ["project-1"],
@@ -133,32 +132,23 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     Math.abs(identityGeometry.avatarBottom - identityGeometry.identityBottom),
   ).toBeLessThanOrEqual(0.5);
 
-  await expect(page.getByRole("heading", { level: 2, name: "Links" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Links" })).toHaveCount(0);
   await expect(page.getByText("useful digital products")).toHaveCSS("font-weight", "600");
   const profileMetadata = page.locator("[data-public-cv-profile-metadata]");
   await expect(profileMetadata).toContainText("Seoul, South Korea");
-  await expect(profileMetadata).toContainText("example.com");
-  await expect(profileMetadata.locator('span[aria-hidden="true"]')).toHaveText("·");
-  await expect(profileMetadata.locator("[data-public-cv-website]")).toHaveAttribute(
-    "href",
-    "https://example.com",
-  );
   const metadataColors = await profileMetadata.evaluate((element) => {
     const location = element.querySelector("span:not([aria-hidden])");
-    const website = element.querySelector("[data-public-cv-website]");
-    if (!location || !website) throw new Error("Public CV profile metadata is incomplete");
+    if (!location) throw new Error("Public CV profile metadata is incomplete");
     return {
       location: getComputedStyle(location).color,
       locationOpacity: getComputedStyle(location).opacity,
-      website: getComputedStyle(website).color,
-      websiteOpacity: getComputedStyle(website).opacity,
     };
   });
   expect(metadataColors.locationOpacity).toBe("0.8");
-  expect(metadataColors.websiteOpacity).toBe("1");
 
-  const publicLink = page.locator("[data-public-cv-link]");
+  const publicLink = page.getByRole("link", {
+    name: "Portfolio: example.com/portfolio, opens in a new tab",
+  });
   const linkGeometry = await publicLink.evaluate((element) => {
     const favicon = element.querySelector("img");
     const externalIcon = element.querySelector("[data-public-cv-external-icon]");
@@ -249,23 +239,24 @@ test("aligns compact public CV supporting details beneath the profile on desktop
   await openPublicCv(page, { height: 900, width: 1280 });
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
-  const publicLink = page.locator("[data-public-cv-link]");
-  const firstSkill = page.locator('[title="Research"]');
+  const publicLinks = page.locator("[data-public-cv-link]");
+  const publicLink = publicLinks.first();
+  const secondPublicLink = publicLinks.nth(1);
   const company = firstEntry.getByRole("heading", { level: 3 });
   const role = firstEntry.getByText("Product Designer", { exact: true });
 
-  const [linkRect, skillRect, companyRect, roleRect] = await Promise.all([
+  const [linkRect, secondLinkRect, companyRect, roleRect] = await Promise.all([
     publicLink.boundingBox(),
-    firstSkill.boundingBox(),
+    secondPublicLink.boundingBox(),
     company.boundingBox(),
     role.boundingBox(),
   ]);
-  if (!linkRect || !skillRect || !companyRect || !roleRect) {
+  if (!linkRect || !secondLinkRect || !companyRect || !roleRect) {
     throw new Error("Public CV desktop geometry is unavailable");
   }
 
-  expect(Math.abs(linkRect.x - skillRect.x)).toBeLessThanOrEqual(0.5);
-  expect(linkRect.height).toBe(skillRect.height);
+  expect(secondLinkRect.y).toBe(linkRect.y);
+  expect(linkRect.height).toBe(secondLinkRect.height);
   expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
 
   const supportingDetailsStyle = await page
