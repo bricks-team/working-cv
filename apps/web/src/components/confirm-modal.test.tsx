@@ -21,7 +21,7 @@ it("requires an explicit destructive confirmation", async () => {
   );
 
   const dialog = screen.getByRole("dialog", { name: "Delete position?" });
-  expect(dialog).toHaveClass("border-stroke-neutral");
+  expect(dialog).toHaveClass("border-stroke-control");
   expect(dialog.querySelector("[data-dialog-header]")).toHaveClass("px-dimension-5");
   expect(dialog.querySelector("[data-dialog-body]")).toHaveClass("p-dimension-5");
   expect(dialog.querySelector("[data-dialog-footer]")).toHaveClass(
