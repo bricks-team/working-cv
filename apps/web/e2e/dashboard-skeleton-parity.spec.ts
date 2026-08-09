@@ -9,8 +9,9 @@ interface ElementRect {
 }
 
 async function unlockDashboard(page: import("@playwright/test").Page) {
-  const profileButton = page.getByRole("button", { name: "Profile" }).first();
-  await expect(profileButton).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.locator("[data-dashboard-layout-panel]").filter({ visible: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
 }
 
 async function holdGraphQL(page: import("@playwright/test").Page) {
@@ -70,6 +71,19 @@ async function readRects(locator: import("@playwright/test").Locator): Promise<E
   );
 }
 
+async function chooseStartDate(
+  page: import("@playwright/test").Page,
+  dialog: import("@playwright/test").Locator,
+  label: string,
+  year: number,
+) {
+  await dialog.getByRole("button", { name: new RegExp(`^${label} `) }).click();
+  await page
+    .getByRole("option", { name: new RegExp(`^Choose .+ ${year}$`) })
+    .first()
+    .click();
+}
+
 function expectMatchingRect(actual: ElementRect, expected: ElementRect) {
   for (const key of ["height", "width", "x", "y"] as const) {
     expect(
@@ -97,7 +111,9 @@ function relativeRect(rect: ElementRect, parent: ElementRect): ElementRect {
 async function expectListRowSkeletonParity(
   page: import("@playwright/test").Page,
   section: "certifications" | "educations" | "positions" | "projects",
+  viewport = { height: 900, width: 1280 },
 ) {
+  await page.setViewportSize(viewport);
   await page.goto("about:blank");
   const graphQL = await holdGraphQL(page);
   await page.goto(`/dashboard?section=${section}`);
@@ -120,18 +136,21 @@ async function expectListRowSkeletonParity(
     const dialog = page.getByRole("dialog", { name: "Add experience" });
     await dialog.getByLabel("Company").fill("Analytical Engines");
     await dialog.getByLabel("Role").fill("Engineer");
+    await chooseStartDate(page, dialog, "Start date", 2023);
     await dialog.getByRole("button", { name: "Add experience", exact: true }).click();
     await expect(dialog).not.toBeVisible();
   } else if (section === "projects") {
     await page.getByRole("button", { name: "Add project", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Add project" });
     await dialog.getByLabel("Title").fill("Compiler");
+    await chooseStartDate(page, dialog, "Start date", 2024);
     await dialog.getByRole("button", { name: "Add project", exact: true }).click();
     await expect(dialog).not.toBeVisible();
   } else if (section === "educations") {
     await page.getByRole("button", { name: "Add education", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Add education" });
     await dialog.getByLabel("School or institution").fill("Design University");
+    await chooseStartDate(page, dialog, "Start date", 2020);
     await dialog.getByRole("button", { name: "Add education", exact: true }).click();
     await expect(dialog).not.toBeVisible();
   } else {
@@ -139,11 +158,15 @@ async function expectListRowSkeletonParity(
     const dialog = page.getByRole("dialog", { name: "Add certification" });
     await dialog.getByLabel("Certification or course").fill("Service Design");
     await dialog.getByLabel("Issuing organization").fill("Learning Guild");
+    await chooseStartDate(page, dialog, "Issue date", 2024);
     await dialog.getByRole("button", { name: "Add certification", exact: true }).click();
     await expect(dialog).not.toBeVisible();
   }
 
-  const loadedRow = page.locator("[data-sortable-row]").first();
+  const loadedRow = page
+    .locator("[data-sortable-row]")
+    .filter({ has: page.locator(".tabular-nums") })
+    .first();
   const loadedButtons = loadedRow.getByRole("button");
   const actualRow = await readRect(loadedRow);
   expectMatchingRect(expectedRow, actualRow);
@@ -165,7 +188,9 @@ async function expectSectionActionParity(
   section: "certifications" | "educations" | "positions" | "projects" | "settings",
   action: string,
   loadedSection?: string,
+  viewport = { height: 900, width: 1280 },
 ) {
+  await page.setViewportSize(viewport);
   await page.goto("about:blank");
   const graphQL = await holdGraphQL(page);
   await page.goto(`/dashboard?section=${section}`);
@@ -369,21 +394,83 @@ test("renders a visible drag handle bone for list skeleton rows", async ({ page 
 });
 
 test("matches list skeleton row geometry after loading", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   await expectListRowSkeletonParity(page, "positions");
   await expectListRowSkeletonParity(page, "educations");
   await expectListRowSkeletonParity(page, "projects");
   await expectListRowSkeletonParity(page, "certifications");
 });
 
-test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("matches list skeleton row geometry after loading on mobile", async ({ page }) => {
+  const mobile = { height: 844, width: 390 };
+  await expectListRowSkeletonParity(page, "positions", mobile);
+  await expectListRowSkeletonParity(page, "educations", mobile);
+  await expectListRowSkeletonParity(page, "projects", mobile);
+  await expectListRowSkeletonParity(page, "certifications", mobile);
+});
 
+test("matches action skeleton geometry across dashboard sections", async ({ page }) => {
   await expectSectionActionParity(page, "positions", "Add experience");
   await expectSectionActionParity(page, "educations", "Add education");
   await expectSectionActionParity(page, "projects", "Add project");
   await expectSectionActionParity(page, "certifications", "Add certification");
   await expectSectionActionParity(page, "settings", "Save username", "settings");
+});
+
+test("matches action skeleton geometry across dashboard sections on mobile", async ({ page }) => {
+  const mobile = { height: 844, width: 390 };
+  await expectSectionActionParity(page, "positions", "Add experience", undefined, mobile);
+  await expectSectionActionParity(page, "educations", "Add education", undefined, mobile);
+  await expectSectionActionParity(page, "projects", "Add project", undefined, mobile);
+  await expectSectionActionParity(page, "certifications", "Add certification", undefined, mobile);
+  await expectSectionActionParity(page, "settings", "Save username", "settings", mobile);
+});
+
+test("matches the mobile dashboard frame and profile controls after loading", async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  const graphQL = await holdGraphQL(page);
+  await page.goto("/dashboard");
+  await graphQL.waitUntilBlocked();
+
+  const skeletonFrame = await readRect(page.locator("[data-dashboard-content]"));
+  const skeletonHeader = await readRect(page.locator("[data-dashboard-mobile-header]"));
+  const skeletonMenu = await readRect(
+    page.locator("[data-dashboard-mobile-header] [data-skeleton-tone]"),
+  );
+  const skeletonActions = await readRects(
+    visibleSkeletonPanel(page).locator("[data-dashboard-button-skeleton]"),
+  );
+  const skeletonControls = await readRects(
+    visibleSkeletonPanel(page).locator("[data-dashboard-control-skeleton]"),
+  );
+
+  await graphQL.release();
+  await unlockDashboard(page);
+
+  expectMatchingRect(skeletonFrame, await readRect(page.locator("[data-dashboard-content]")));
+  expectMatchingRect(
+    skeletonHeader,
+    await readRect(page.locator("[data-dashboard-mobile-header]")),
+  );
+  expectMatchingRect(
+    skeletonMenu,
+    await readRect(page.getByRole("button", { name: "Open navigation" })),
+  );
+  expectMatchingRects(
+    skeletonActions,
+    await Promise.all(
+      ["Choose image", "Add link", "Save profile"].map((name) =>
+        readRect(page.getByRole("button", { exact: true, name })),
+      ),
+    ),
+  );
+  expectMatchingRects(
+    skeletonControls,
+    await readRects(
+      page.locator(
+        '[data-dashboard-layout-section="profile"] input:not([aria-hidden="true"]):not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([role="combobox"]), [data-dashboard-layout-section="profile"] textarea, [data-dashboard-layout-section="profile"] [role="combobox"]:not(input), [data-dashboard-layout-section="profile"] [data-dashboard-tag-picker-control]',
+      ),
+    ),
+  );
 });
 
 test("keeps profile links aligned with dashboard list rows", async ({ page }) => {

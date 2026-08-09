@@ -94,14 +94,14 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
                 aria-hidden="true"
                 className={cn("size-1.5 shrink-0 rounded-pill", toneClassName)}
               />
-              <span className="min-w-0 break-words text-sm text-text-primary">
+              <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
                 <span className="font-medium">{position.company}</span>
                 <span aria-hidden="true" className="mx-dimension-1-5 text-text-tertiary">
                   ·
                 </span>
                 <span className="text-text-secondary">{position.role}</span>
               </span>
-              <span className="text-caption text-text-tertiary tabular-nums">
+              <span className="ml-dimension-3-5 w-full text-caption text-text-tertiary tabular-nums sm:ml-0 sm:w-auto">
                 {formatCvDateRange(position, m.cv_present())}
               </span>
             </Flex>

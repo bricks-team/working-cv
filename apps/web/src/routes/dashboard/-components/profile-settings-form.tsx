@@ -56,7 +56,7 @@ export function ProfileSettingsForm({
     <Box>
       <VStack className="p-dimension-5" gap="x5">
         <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <Box>
+          <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
             <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
               {m.profile_form_public_visibility_description()}
