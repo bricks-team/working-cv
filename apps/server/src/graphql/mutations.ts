@@ -175,7 +175,6 @@ builder.mutationType({
           displayName: normalizePublicSummary(input.displayName),
           headline: normalizePublicSummary(input.headline),
           location: normalizePublicSummary(input.location),
-          updatedAt: new Date(),
         };
         await ctx.db
           .insert(publicCv)
@@ -194,7 +193,7 @@ builder.mutationType({
         const userId = requireUserId(ctx);
         const result = await ctx.db
           .update(publicCv)
-          .set({ discoverable, updatedAt: new Date() })
+          .set({ discoverable })
           .where(eq(publicCv.userId, userId));
         if (!result.meta.changes) {
           throw new GraphQLError("Publish the CV before enabling discovery", {

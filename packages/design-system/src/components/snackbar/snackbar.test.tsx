@@ -19,6 +19,12 @@ function Trigger() {
       >
         Save project
       </button>
+      <button
+        onClick={() => snackbar.create({ message: "Publishing failed", variant: "danger" })}
+        type="button"
+      >
+        Fail publishing
+      </button>
     </>
   );
 }
@@ -63,6 +69,18 @@ describe("SnackbarProvider", () => {
     expect(root).toHaveAttribute("data-state", "open");
     expect(root).toHaveStyle({ "--toast-offset-y": "0px" });
     expect(root).not.toHaveStyle({ gridTemplateRows: "1fr" });
+  });
+
+  it("announces a danger message with alert semantics", async () => {
+    const user = userEvent.setup();
+    renderSnackbar();
+
+    await user.click(screen.getByRole("button", { name: "Fail publishing" }));
+
+    const content = document.querySelector("[data-snackbar-content]");
+    expect(content).toHaveAttribute("role", "alert");
+    expect(content).toHaveAttribute("aria-live", "assertive");
+    expect(content).toHaveClass("bg-background-critical", "text-foreground-on-critical");
   });
 
   it("stacks a new message without replacing the current message", async () => {

@@ -132,4 +132,26 @@ describe("useEncryptedCvMutations", () => {
     await act(() => result.current.saveProfile({ displayName: "Retry" }));
     expect(result.current.fetchError).toBeNull();
   });
+
+  it("routes publication failures to transient feedback without creating a callout", async () => {
+    state.publish
+      .mockReset()
+      .mockImplementation(({ onCompleted }) => onCompleted({}, [{ message: "Temporary failure" }]));
+    const onPublicationError = vi.fn();
+    const { result } = renderHook(() =>
+      useEncryptedCvMutations({
+        callbacks: { onPublicationError },
+        document: createEmptyCvDocument(),
+        documentKey: {} as CryptoKey,
+        ownerId: "user-1",
+        published: false,
+        setDocument: vi.fn(),
+      }),
+    );
+
+    await act(() => result.current.publish());
+
+    expect(onPublicationError).toHaveBeenCalledWith("dashboard_errors_publish_failed");
+    expect(result.current.fetchError).toBeNull();
+  });
 });

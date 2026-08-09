@@ -110,9 +110,6 @@ export const publicCv = sqliteTable(
     displayName: text("display_name"),
     headline: text("headline"),
     location: text("location"),
-    updatedAt: integer("updated_at", { mode: "timestamp" })
-      .notNull()
-      .default(sql`(unixepoch())`),
   },
   (table) => [index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId)],
 );

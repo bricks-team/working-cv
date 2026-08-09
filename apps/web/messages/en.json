@@ -1,5 +1,7 @@
 {
   "metadata_description": "Your professional CV, powered by working.cv",
+  "public_cv_create_cta_create": "Create",
+  "public_cv_create_cta_your": "your",
   "page_title_login": "Sign in | working.cv",
   "page_title_dashboard": "CV editor | working.cv",
   "page_title_onboarding": "Set up your profile | working.cv",
@@ -317,9 +319,8 @@
   "explore_home": "working.cv home",
   "explore_create_cv": "Create your CV",
   "explore_eyebrow": "EXPLORE",
-  "explore_title": "See how people tell their working stories.",
   "explore_description": "Browse CVs that their owners have chosen to share in Explore.",
   "explore_empty_title": "No public CVs to explore yet",
-  "explore_empty_description": "CVs will appear here only when their owners explicitly opt in.",
+  "explore_empty_description": "More CVs will be added here soon.",
   "explore_next": "Next"
 }

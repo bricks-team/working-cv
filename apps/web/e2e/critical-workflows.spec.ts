@@ -146,6 +146,20 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await page.getByRole("link", { name: /Explore User/ }).click();
   await expect(page).toHaveURL(/\/explore-user$/);
   await expect(page.getByRole("heading", { level: 1, name: "Explore User" })).toBeVisible();
+  const conversionCta = page.getByRole("link", { name: "Create your w.cv" });
+  await expect(conversionCta).toHaveAttribute("href", "/login");
+  await expect(conversionCta.locator("img")).toHaveAttribute("src", /^data:image\/svg\+xml,/);
+  const ctaGaps = await conversionCta.evaluate((element) => {
+    const [create, your, logo] = Array.from(element.children).map((child) =>
+      child.getBoundingClientRect(),
+    );
+    if (!create || !your || !logo) throw new Error("Public CV CTA is incomplete");
+    return {
+      createToYour: your.left - create.right,
+      yourToLogo: logo.left - your.right,
+    };
+  });
+  expect(Math.abs(ctaGaps.createToYour - ctaGaps.yourToLogo)).toBeLessThanOrEqual(0.5);
   await context.close();
 });
 
@@ -178,6 +192,7 @@ test("@smoke establishes and consumes a development session across localhost ori
 });
 
 test("initializes an encrypted document and manages a project", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
@@ -340,6 +355,32 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByText("PDF downloaded.")).toBeVisible();
   if (!(await publicationSwitch.isChecked())) {
+    let rejectNextPublication = true;
+    await page.route("**/api/graphql", async (route) => {
+      const payload = route.request().postData() ?? "";
+      if (rejectNextPublication && payload.includes("useEncryptedCvMutationsPublishMutation")) {
+        rejectNextPublication = false;
+        await route.fulfill({
+          contentType: "application/json",
+          json: {
+            data: { publishCv: null },
+            errors: [{ message: "Temporary publication failure" }],
+          },
+          status: 200,
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await publicationSwitch.click();
+    const publicationError = page
+      .locator('[data-snackbar-content][role="alert"]')
+      .filter({ hasText: "Couldn't publish the CV. Please try again." });
+    await expect(publicationError).toBeVisible();
+    await expect(publicationSwitch).not.toBeChecked();
+    await expect(page.locator("[data-dashboard-fetch-error]")).toHaveCount(0);
+
     await publicationSwitch.click();
     await expect(publicationSwitch).toBeChecked();
   }
