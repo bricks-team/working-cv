@@ -52,6 +52,7 @@ describe("DashboardEditPanel", () => {
           updateProject: vi.fn(),
         }}
         activeSection="profile"
+        onExportPdf={vi.fn()}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         positions={[]}
@@ -83,6 +84,7 @@ describe("DashboardEditPanel", () => {
           updateProject: vi.fn(),
         }}
         activeSection="settings"
+        onExportPdf={vi.fn()}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         positions={[]}
@@ -114,6 +116,7 @@ describe("DashboardEditPanel", () => {
       <DashboardEditPanel
         actions={actions}
         activeSection="positions"
+        onExportPdf={vi.fn()}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         positions={[
@@ -141,6 +144,7 @@ describe("DashboardEditPanel", () => {
       <DashboardEditPanel
         actions={actions}
         activeSection="projects"
+        onExportPdf={vi.fn()}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         positions={[]}

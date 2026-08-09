@@ -71,6 +71,7 @@ interface DashboardEditPanelProps {
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
+  readonly onExportPdf: () => void;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
@@ -89,6 +90,7 @@ export function DashboardEditPanel({
   educations = [],
   onAvatarChange,
   onAvatarRemove,
+  onExportPdf,
   positions,
   onPublicationChange,
   onUsernameChange,
@@ -126,6 +128,7 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
+                onExportPdf={onExportPdf}
                 onPublicationChange={onPublicationChange}
                 onUsernameChange={onUsernameChange}
                 published={published}
