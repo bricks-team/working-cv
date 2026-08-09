@@ -109,11 +109,12 @@ export function ListSectionEditor<TItem extends ListItem>({
         className={
           items.length > 0
             ? "min-w-0"
-            : "overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+            : "h-[calc(var(--dimension-16)+var(--dimension-8))] overflow-hidden rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2"
         }
+        data-dashboard-list-empty={items.length === 0 ? "" : undefined}
         data-dashboard-list-card=""
       >
-        <VStack className={items.length > 0 ? undefined : "p-dimension-5"} gap="x3">
+        <VStack className={items.length > 0 ? undefined : "h-full"} gap="x3">
           {items.length > 0 ? (
             <SortableList
               items={items}
@@ -177,7 +178,10 @@ export function ListSectionEditor<TItem extends ListItem>({
               }}
             />
           ) : (
-            <EmptyState className="rounded-none border-0 bg-transparent px-0" title={emptyLabel} />
+            <EmptyState
+              className="h-full justify-center rounded-none border-0 bg-transparent p-0"
+              title={emptyLabel}
+            />
           )}
         </VStack>
       </Box>
