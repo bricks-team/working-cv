@@ -14,11 +14,10 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { omit } from "es-toolkit";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
-import { AvatarCropDialog } from "./avatar-crop-dialog";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
 import { TagPickerField } from "./tag-picker-field";
@@ -54,6 +53,10 @@ type ProfileFormValues = {
 const MAX_AVATAR_SOURCE_BYTES = 20 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const rejectAvatarChange = async () => false;
+const loadAvatarCropDialog = () => import("./avatar-crop-dialog");
+const AvatarCropDialog = lazy(async () => ({
+  default: (await loadAvatarCropDialog()).AvatarCropDialog,
+}));
 
 export function ProfileForm({
   avatarFallback = "",
@@ -262,6 +265,8 @@ export function ProfileForm({
               disabled={avatarBusy}
               loading={avatarBusy}
               onClick={() => avatarInputRef.current?.click()}
+              onFocus={() => void loadAvatarCropDialog()}
+              onPointerEnter={() => void loadAvatarCropDialog()}
               size="small"
               type="button"
               variant="outline"
@@ -452,14 +457,18 @@ export function ProfileForm({
         }}
         open={linkDialogOpen}
       />
-      <AvatarCropDialog
-        file={avatarSelection?.file ?? null}
-        imageUrl={avatarSelection?.imageUrl ?? null}
-        onCancel={closeAvatarCrop}
-        onCloseComplete={finishAvatarCropClose}
-        onSave={saveAvatar}
-        open={avatarCropOpen}
-      />
+      {avatarSelection ? (
+        <Suspense fallback={null}>
+          <AvatarCropDialog
+            file={avatarSelection.file}
+            imageUrl={avatarSelection.imageUrl}
+            onCancel={closeAvatarCrop}
+            onCloseComplete={finishAvatarCropClose}
+            onSave={saveAvatar}
+            open={avatarCropOpen}
+          />
+        </Suspense>
+      ) : null}
     </Box>
   );
 }

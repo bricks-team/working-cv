@@ -52,7 +52,7 @@ interface DashboardEditorPanelProps {
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
-  readonly onExportPdf: () => void;
+  readonly onExportPdf?: () => void;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
