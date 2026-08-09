@@ -9,28 +9,39 @@ import { Select } from "./select";
 import { TextField } from "./text-field";
 
 const sizeCases = [
-  ["xsmall", "h-control-height-xsmall"],
-  ["small", "h-control-height-small"],
-  ["medium", "h-control-height-medium"],
-  ["large", "h-control-height-large"],
-  ["xlarge", "h-control-height-xlarge"],
-  ["xxlarge", "h-control-height-xxlarge"],
-] as const satisfies ReadonlyArray<readonly [ControlSize, string]>;
+  ["xsmall", "h-control-height-xsmall", ["text-body", "sm:text-caption", "sm:leading-4"]],
+  ["small", "h-control-height-small", ["text-body", "sm:text-body-small", "leading-5"]],
+  ["medium", "h-control-height-medium", ["text-body", "sm:text-body-small", "leading-5"]],
+  ["large", "h-control-height-large", ["text-body", "sm:text-body-small", "leading-5"]],
+  ["xlarge", "h-control-height-xlarge", ["text-body", "sm:text-body-small", "leading-5"]],
+  ["xxlarge", "h-control-height-xxlarge", ["text-body", "sm:text-body-small", "leading-5"]],
+] as const satisfies ReadonlyArray<readonly [ControlSize, string, readonly string[]]>;
 
-it.each(sizeCases)("uses the shared %s height across controls", (size, heightClassName) => {
-  render(
-    <>
-      <TextField aria-label="Name" size={size} />
-      <Button size={size}>Save</Button>
-      <Select.Root>
-        <Select.Trigger aria-label="Role" size={size}>
-          <Select.Value placeholder="Choose a role" />
-        </Select.Trigger>
-      </Select.Root>
-    </>,
-  );
+it.each(sizeCases)(
+  "uses the shared %s height and field typography across controls",
+  (size, heightClassName, typographyClassNames) => {
+    render(
+      <>
+        <TextField aria-label="Name" placeholder="Enter a name" size={size} />
+        <Button size={size}>Save</Button>
+        <Select.Root>
+          <Select.Trigger aria-label="Role" size={size}>
+            <Select.Value placeholder="Choose a role" />
+          </Select.Trigger>
+        </Select.Root>
+      </>,
+    );
 
-  expect(screen.getByRole("textbox", { name: "Name" })).toHaveClass(heightClassName);
-  expect(screen.getByRole("button", { name: "Save" })).toHaveClass(heightClassName);
-  expect(screen.getByRole("combobox", { name: "Role" })).toHaveClass(heightClassName);
-});
+    const textField = screen.getByRole("textbox", { name: "Name" });
+    const select = screen.getByRole("combobox", { name: "Role" });
+    expect(textField).toHaveClass(heightClassName, "font-normal", ...typographyClassNames);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(heightClassName);
+    expect(select).toHaveClass(
+      heightClassName,
+      "font-normal",
+      "data-[placeholder]:font-normal",
+      "data-[placeholder]:text-foreground-placeholder",
+      ...typographyClassNames,
+    );
+  },
+);

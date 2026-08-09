@@ -4,7 +4,7 @@ import { cn } from "../../cn";
 import { useFieldContext } from "../../primitives/field-context";
 import {
   controlHeightClassNames,
-  controlInputTextClassNames,
+  controlFieldTextClassNames,
   controlPaddingClassNames,
   type ControlSize,
 } from "../../recipes/control-size";
@@ -41,7 +41,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     editableFormControlClassName,
     controlHeightClassNames[size],
     controlPaddingClassNames[size],
-    controlInputTextClassNames[size],
+    controlFieldTextClassNames[size],
     stretch && "w-full",
     className,
   );
