@@ -53,7 +53,7 @@ export async function loadAccountRecovery(
   const available = Boolean(ctx.accountRecoveryKek);
   const row = await ctx.db.query.accountRecoveryKey.findFirst({
     where: eq(accountRecoveryKey.userId, userId),
-    columns: { id: true },
+    columns: { userId: true },
   });
   return { available, enabled: Boolean(row) };
 }

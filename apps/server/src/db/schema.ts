@@ -80,57 +80,33 @@ export const verification = sqliteTable(
 );
 
 export const encryptedCvDocument = sqliteTable("encrypted_cv_document", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id")
     .notNull()
-    .unique()
+    .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   algorithm: text("algorithm").notNull(),
   ciphertext: text("ciphertext").notNull(),
   nonce: text("nonce").notNull(),
   schemaVersion: integer("schema_version").notNull(),
   version: integer("version").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
 });
 
 export const publicCv = sqliteTable("public_cv", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id")
     .notNull()
-    .unique()
+    .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   payload: text("payload").notNull(),
   version: integer("version").notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
 });
 
 export const accountRecoveryKey = sqliteTable("account_recovery_key", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id")
     .notNull()
-    .unique()
+    .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   algorithm: text("algorithm").notNull(),
   ciphertext: text("ciphertext").notNull(),
   nonce: text("nonce").notNull(),
   version: integer("version").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
 });
