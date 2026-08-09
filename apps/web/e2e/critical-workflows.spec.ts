@@ -242,12 +242,16 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await installSnackbarTransitionObserver(page);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(saveError).toHaveCount(0);
-  const publicationNudge = page.getByRole("status");
-  await expect(publicationNudge).toHaveText(
-    "Profile saved. Your CV is still private. Publish it from Profile settings when you're ready.",
+  const publicationNudge = page.getByRole("dialog", { name: "Your CV is still private" });
+  await expect(publicationNudge).toContainText(
+    "Open Profile settings from the account menu at the bottom of the dashboard sidebar.",
   );
-  await page.getByRole("button", { name: "Close notification" }).click();
+  await publicationNudge.getByRole("button", { name: "Go to Profile settings" }).click();
   await expect(publicationNudge).toHaveCount(0);
+  await expect(page).toHaveURL(/section=settings/);
+  await expect(publicationSwitch).toBeVisible();
+
+  await sections.getByRole("button", { name: "Profile" }).click();
 
   await page.getByRole("button", { name: "Save profile" }).click();
   const profileSnackbar = page.getByRole("status");

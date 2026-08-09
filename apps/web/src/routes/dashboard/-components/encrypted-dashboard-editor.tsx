@@ -30,6 +30,7 @@ import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-s
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import styles from "./encrypted-dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
+import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal";
 import { m } from "~/paraglide/messages";
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
@@ -186,6 +187,7 @@ function UnlockedDashboardEditor({
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
+  const [publicationNudgeOpen, setPublicationNudgeOpen] = useState(false);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -220,12 +222,11 @@ function UnlockedDashboardEditor({
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
         onSaveProfileSuccess: () => {
           const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(ownerId);
-          create({
-            message: showPublicationNudge
-              ? m.dashboard_snackbar_profile_saved_publication_nudge()
-              : m.dashboard_snackbar_profile_saved(),
-            timeout: showPublicationNudge ? 7000 : undefined,
-          });
+          if (showPublicationNudge) {
+            setPublicationNudgeOpen(true);
+            return;
+          }
+          create({ message: m.dashboard_snackbar_profile_saved() });
         },
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
@@ -459,6 +460,14 @@ function UnlockedDashboardEditor({
         onConfirm={actions.confirmDelete}
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
+      />
+      <ProfilePublicationNudgeModal
+        onGoToSettings={() => {
+          setPublicationNudgeOpen(false);
+          handleSectionChange("settings");
+        }}
+        onOpenChange={setPublicationNudgeOpen}
+        open={publicationNudgeOpen}
       />
     </Box>
   );
