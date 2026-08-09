@@ -15,6 +15,7 @@ concurrency:
 
 env:
   CI: true
+  HUSKY: 0
 
 jobs:
   static-checks:
@@ -32,6 +33,7 @@ jobs:
           cache: yarn
           cache-dependency-path: yarn.lock
       - run: yarn install --immutable
+      - run: yarn commitlint --from origin/main --to HEAD --verbose
       - uses: actions/cache@v6
         with:
           path: .nx

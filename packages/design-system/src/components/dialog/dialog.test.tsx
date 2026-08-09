@@ -108,6 +108,26 @@ describe("Dialog", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
   });
 
+  it("composes functional styles with dialog layering", () => {
+    render(
+      <Dialog.Root open>
+        <Dialog.Content style={() => ({ opacity: 0.5 })}>
+          <Dialog.Title>Styled dialog</Dialog.Title>
+          <Dialog.Close style={() => ({ color: "red" })} />
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Styled dialog" })).toHaveStyle({
+      opacity: "0.5",
+      zIndex: "calc(var(--z-modal) + 0 * var(--z-index-dialog-layer-step))",
+    });
+    const closeButton = screen.getByRole("button", { name: "Close" });
+    expect(closeButton).toHaveStyle({ color: "rgb(255, 0, 0)" });
+    expect(closeButton.style.minHeight).toBe("var(--control-height-large)");
+    expect(closeButton.style.minWidth).toBe("var(--control-height-large)");
+  });
+
   it("raises each nested dialog and its floating content", () => {
     render(
       <Dialog.Root open>

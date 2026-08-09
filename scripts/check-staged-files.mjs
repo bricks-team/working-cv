@@ -15,7 +15,13 @@ export function createCheckCommands(files) {
 
   if (oxlintFiles.length > 0) {
     commands.push({
-      args: ["oxlint", "--deny-warnings", "--", ...oxlintFiles],
+      args: [
+        "oxlint",
+        "--report-unused-disable-directives",
+        "--deny-warnings",
+        "--",
+        ...oxlintFiles,
+      ],
       command: "yarn",
     });
   }
