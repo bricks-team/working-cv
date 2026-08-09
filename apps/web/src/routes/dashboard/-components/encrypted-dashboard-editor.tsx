@@ -9,7 +9,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
@@ -30,11 +30,8 @@ import { DashboardSkeleton } from "./dashboard-skeleton";
 import styles from "./encrypted-dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { m } from "~/paraglide/messages";
-import { exportCvPdf } from "~/lib/export-cv-pdf";
 
-const CvPdfDocument = lazy(async () => ({
-  default: (await import("./cv-pdf-document")).CvPdfDocument,
-}));
+const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
 
 interface ServerEncryptedDocument {
   readonly algorithm: string;
@@ -188,7 +185,6 @@ function UnlockedDashboardEditor({
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
-  const [pdfExportReady, setPdfExportReady] = useState(false);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -355,10 +351,39 @@ function UnlockedDashboardEditor({
     [commitChangeUsername, create, navigate],
   );
 
-  const handleExportPdf = useCallback(() => {
-    const filename = `${profile?.displayName?.trim() || currentHandle} - CV`;
-    void exportCvPdf(filename);
-  }, [currentHandle, profile?.displayName]);
+  const handleExportPdf = useCallback(async () => {
+    try {
+      const filename = `${profile?.displayName?.trim() || currentHandle} - CV`;
+      const { exportCvPdf } = await loadCvPdfExporter();
+      await exportCvPdf(
+        {
+          avatarUrl: currentAvatarUrl,
+          certifications,
+          educations,
+          positions,
+          profile,
+          projects,
+          username: currentHandle,
+        },
+        filename,
+      );
+      create({ message: m.dashboard_snackbar_pdf_exported() });
+    } catch {
+      create({ message: m.dashboard_snackbar_pdf_export_failed() });
+    }
+  }, [
+    certifications,
+    create,
+    currentAvatarUrl,
+    currentHandle,
+    educations,
+    positions,
+    profile,
+    projects,
+  ]);
+  const handleExportPdfIntent = useCallback(() => {
+    void loadCvPdfExporter();
+  }, []);
 
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
@@ -405,7 +430,8 @@ function UnlockedDashboardEditor({
             onPublicationChange={handlePublicationChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
-            onExportPdf={pdfExportReady ? handleExportPdf : undefined}
+            onExportPdf={handleExportPdf}
+            onExportPdfIntent={handleExportPdfIntent}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
@@ -420,20 +446,6 @@ function UnlockedDashboardEditor({
         profileHref={isPublished ? `/${currentHandle}` : undefined}
         {...shellLabels}
       />
-      {displayedSection === "settings" ? (
-        <Suspense fallback={null}>
-          <CvPdfDocument
-            avatarUrl={currentAvatarUrl}
-            certifications={certifications}
-            educations={educations}
-            onReadyChange={setPdfExportReady}
-            positions={positions}
-            profile={profile}
-            projects={projects}
-            username={currentHandle}
-          />
-        </Suspense>
-      ) : null}
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}
         confirmLabel={m.dashboard_confirm_delete()}

@@ -12,7 +12,8 @@ import { useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
 
 interface ProfileSettingsFormProps {
-  readonly onExportPdf?: () => void;
+  readonly onExportPdf?: () => Promise<void>;
+  readonly onExportPdfIntent?: () => void;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly published?: boolean;
@@ -21,12 +22,14 @@ interface ProfileSettingsFormProps {
 
 export function ProfileSettingsForm({
   onExportPdf,
+  onExportPdfIntent,
   onPublicationChange,
   onUsernameChange,
   published = false,
   username: initialUsername = "",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
   const [username, setUsername] = useState(initialUsername);
 
@@ -54,6 +57,16 @@ export function ProfileSettingsForm({
     [onPublicationChange],
   );
 
+  const exportPdf = useCallback(async () => {
+    if (!onExportPdf) return;
+    setExportingPdf(true);
+    try {
+      await onExportPdf();
+    } finally {
+      setExportingPdf(false);
+    }
+  }, [onExportPdf]);
+
   return (
     <Box>
       <VStack className="p-dimension-5" gap="x5">
@@ -64,7 +77,15 @@ export function ProfileSettingsForm({
               {m.profile_form_export_pdf_description()}
             </p>
           </Box>
-          <Button disabled={!onExportPdf} onClick={onExportPdf} type="button" variant="outline">
+          <Button
+            disabled={!onExportPdf || exportingPdf}
+            loading={exportingPdf}
+            onFocus={onExportPdfIntent}
+            onClick={() => void exportPdf()}
+            onPointerEnter={onExportPdfIntent}
+            type="button"
+            variant="outline"
+          >
             {m.profile_form_export_pdf_action()}
           </Button>
         </Flex>
