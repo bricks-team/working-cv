@@ -78,6 +78,23 @@ describe("avatar handler", () => {
     expect(bucket.put).not.toHaveBeenCalled();
   });
 
+  it("rejects images larger than one megabyte", async () => {
+    const oversizedPng = new Uint8Array(1024 * 1024 + 1);
+    oversizedPng.set(PNG_BYTES);
+    const { bucket, handler } = createHandler();
+    const response = await handler(
+      new Request("https://api.working.cv/api/avatar", {
+        body: oversizedPng,
+        headers: { "content-type": "image/png" },
+        method: "PUT",
+      }),
+    );
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "Avatar must be between 1 byte and 1 MB" });
+    expect(bucket.put).not.toHaveBeenCalled();
+  });
+
   it("clears the database reference before deleting the stored object", async () => {
     const { bucket, handler, updateAvatarUrl } = createHandler();
     const response = await handler(

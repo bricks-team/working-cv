@@ -4,7 +4,7 @@ import { getDb } from "./db";
 import { user } from "./db/schema";
 import { requireAvatarBucket, type ServerBindings } from "./env";
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 1024 * 1024;
 const AVATAR_ROUTE_PATTERN = /^\/api\/avatars\/([^/]+)$/;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -97,7 +97,7 @@ export function createAvatarHandler({
 
     const declaredLength = Number(request.headers.get("content-length"));
     if (Number.isFinite(declaredLength) && declaredLength > MAX_AVATAR_BYTES) {
-      return jsonError("Avatar must be 2 MB or smaller", 413);
+      return jsonError("Avatar must be 1 MB or smaller", 413);
     }
 
     const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim();
@@ -107,7 +107,7 @@ export function createAvatarHandler({
 
     const body = await request.arrayBuffer();
     if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_BYTES) {
-      return jsonError("Avatar must be between 1 byte and 2 MB", body.byteLength === 0 ? 400 : 413);
+      return jsonError("Avatar must be between 1 byte and 1 MB", body.byteLength === 0 ? 400 : 413);
     }
     if (!matchesImageSignature(new Uint8Array(body), contentType)) {
       return jsonError("Avatar content does not match its image type", 415);
