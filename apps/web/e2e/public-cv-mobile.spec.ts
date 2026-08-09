@@ -84,11 +84,15 @@ async function openPublicCv(
       },
     });
   });
+  const sessionResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/auth/get-session"),
+  );
   await page.evaluate(() => {
     window.history.pushState({}, "", "/mobile-reader");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(page.locator("[data-public-cv]")).toBeVisible();
+  await sessionResponse;
 }
 
 test("keeps the public CV readable without horizontal overflow on mobile", async ({ page }) => {
@@ -120,17 +124,24 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
     const headlineRect = headline.getBoundingClientRect();
     return {
       avatarBottom: avatarRect.bottom,
+      avatarCenter: avatarRect.y + avatarRect.height / 2,
       avatarSize: avatarRect.width,
       headingX: headingRect.x,
+      headlineGap: headlineRect.y - headingRect.bottom,
       headlineX: headlineRect.x,
       identityBottom: element.getBoundingClientRect().bottom,
+      identityCenter:
+        element.getBoundingClientRect().y + element.getBoundingClientRect().height / 2,
     };
   });
   expect(identityGeometry.avatarSize).toBe(56);
   expect(identityGeometry.headingX).toBe(identityGeometry.headlineX);
   expect(
-    Math.abs(identityGeometry.avatarBottom - identityGeometry.identityBottom),
+    Math.abs(identityGeometry.avatarCenter - identityGeometry.identityCenter),
   ).toBeLessThanOrEqual(0.5);
+  expect(identityGeometry.headlineGap).toBeLessThanOrEqual(1);
+  expect(identityGeometry.avatarBottom).toBeLessThanOrEqual(identityGeometry.identityBottom);
+  await expect(page.locator("[data-public-cv-conversion-cta]")).toHaveCount(0);
 
   await expect(page.getByRole("heading", { level: 2, name: "Links" })).toHaveCount(0);
   await expect(page.getByText("useful digital products")).toHaveCSS("font-weight", "600");
@@ -209,21 +220,25 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   const firstEntry = page.locator("[data-public-cv-entry]").first();
   const metadata = firstEntry.locator(".tabular-nums").first();
   const duration = firstEntry.locator("[data-public-cv-entry-duration]");
+  const entryLocation = firstEntry.getByText("Seoul", { exact: true });
   const title = firstEntry.getByRole("heading", { level: 3 });
   const role = firstEntry.getByText("Product Designer", { exact: true });
   const metadataRect = await metadata.boundingBox();
   const durationRect = await duration.boundingBox();
+  const locationRect = await entryLocation.boundingBox();
   const titleRect = await title.boundingBox();
   const roleRect = await role.boundingBox();
 
   expect(metadataRect).not.toBeNull();
   expect(durationRect).not.toBeNull();
   expect(titleRect).not.toBeNull();
+  expect(locationRect).not.toBeNull();
   expect(roleRect).not.toBeNull();
-  if (!metadataRect || !durationRect || !titleRect || !roleRect) {
+  if (!metadataRect || !durationRect || !locationRect || !titleRect || !roleRect) {
     throw new Error("Public CV entry geometry is unavailable");
   }
   expect(durationRect.y).toBeGreaterThan(metadataRect.y);
+  expect(locationRect.y).toBeGreaterThan(durationRect.y);
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(roleRect.y).toBeGreaterThan(titleRect.y);
   await expect(metadata).toHaveText("2022-04 – Present");

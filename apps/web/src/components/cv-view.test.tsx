@@ -68,6 +68,9 @@ describe("CvView", () => {
     expect(profileHeader).not.toHaveClass("max-w-[42rem]");
     expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
     expect(view).toHaveAttribute("data-public-cv");
+    expect(profileHeading.closest("[data-public-cv-identity]")).toHaveStyle({
+      alignItems: "center",
+    });
   });
 
   it("keeps long profile content inside the left-aligned column", () => {
@@ -184,8 +187,8 @@ describe("CvView", () => {
       expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
     }
     expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
-    expect(screen.getByText("(1 yr 6 mos)")).toHaveClass("w-full", "tabular-nums");
-    expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
+    expect(screen.getByText("(1 yr 6 mos)")).toHaveClass("tabular-nums");
+    expect(screen.getByText("(1 yr 6 mos)").nextElementSibling).toHaveTextContent("Seoul");
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",
     );

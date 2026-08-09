@@ -20,13 +20,27 @@ const children = [];
 mkdirSync(outputDirectory, { recursive: true });
 
 function start(command, args, env = {}) {
+  const detached = process.platform !== "win32";
   const child = spawn(command, args, {
     cwd: root,
+    detached,
     env: { ...process.env, ...env },
     stdio: "inherit",
   });
   children.push(child);
   return child;
+}
+
+function stop(child) {
+  if (process.platform === "win32" || child.pid === undefined) {
+    child.kill("SIGTERM");
+    return;
+  }
+  try {
+    process.kill(-child.pid, "SIGTERM");
+  } catch {
+    child.kill("SIGTERM");
+  }
 }
 
 async function waitFor(url, timeout = 120_000) {
@@ -88,8 +102,14 @@ async function run() {
   browser(["wait", "1000"]);
   browser(["screenshot", resolve(outputDirectory, "03-public-cv.png"), "--full"]);
   browser(["snapshot", "-i"], "03-public-cv.snapshot.txt");
+  browser(["eval", "document.documentElement.setAttribute('data-theme', 'light')"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv-light.png"), "--full"]);
 
   browser(["set", "viewport", "390", "844"]);
+  browser(["open", `${webUrl}/explore-user`]);
+  browser(["wait", "500"]);
+  browser(["eval", "document.documentElement.setAttribute('data-theme', 'light')"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv-mobile.png"), "--full"]);
   browser(["open", `${webUrl}/explore`]);
   browser(["wait", "500"]);
   browser(["screenshot", resolve(outputDirectory, "04-explore-mobile.png"), "--full"]);
@@ -123,5 +143,5 @@ try {
   } catch (error) {
     void error;
   }
-  for (const child of children.toReversed()) child.kill("SIGTERM");
+  for (const child of children.toReversed()) stop(child);
 }

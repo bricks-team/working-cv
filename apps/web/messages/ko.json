@@ -1,5 +1,6 @@
 {
   "metadata_description": "working.cv로 만드는 전문 이력서",
+  "public_cv_create_cta": "Create your {#brand}w.cv{/brand}",
   "page_title_login": "로그인 | working.cv",
   "page_title_dashboard": "이력서 편집 | working.cv",
   "page_title_onboarding": "프로필 설정 | working.cv",

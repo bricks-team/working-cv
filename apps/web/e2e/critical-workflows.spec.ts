@@ -146,6 +146,10 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await page.getByRole("link", { name: /Explore User/ }).click();
   await expect(page).toHaveURL(/\/explore-user$/);
   await expect(page.getByRole("heading", { level: 1, name: "Explore User" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create your w.cv" })).toHaveAttribute(
+    "href",
+    "/login",
+  );
   await context.close();
 });
 

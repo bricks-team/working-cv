@@ -1,5 +1,6 @@
 {
   "metadata_description": "Your professional CV, powered by working.cv",
+  "public_cv_create_cta": "Create your {#brand}w.cv{/brand}",
   "page_title_login": "Sign in | working.cv",
   "page_title_dashboard": "CV editor | working.cv",
   "page_title_onboarding": "Set up your profile | working.cv",

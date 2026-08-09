@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Box } from "@working-cv/design-system";
+import { useEffect, useState } from "react";
 import { fetchQuery } from "react-relay";
 import PublicCvRouteQueryRequest from "~/__generated__/PublicCvRouteQuery.graphql";
 import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated__/PublicCvRouteQuery.graphql";
@@ -9,6 +10,8 @@ import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 import { getCurrentEnvironment } from "~/lib/relay/environment";
+import { getSession } from "~/lib/browser-api/client";
+import { ParaglideMessage } from "~/components/paraglide-message";
 
 export const Route = createFileRoute("/$username")({
   component: PublicCvRoute,
@@ -55,14 +58,50 @@ function PublicCvRoute() {
   }
 
   return (
-    <CvView
-      avatarUrl={avatarUrl}
-      certifications={data.certifications}
-      educations={data.educations}
-      positions={data.positions}
-      profile={data.profile}
-      projects={data.projects}
-      username={username}
-    />
+    <>
+      <CvView
+        avatarUrl={avatarUrl}
+        certifications={data.certifications}
+        educations={data.educations}
+        positions={data.positions}
+        profile={data.profile}
+        projects={data.projects}
+        username={username}
+      />
+      <PublicCvConversionCta />
+    </>
+  );
+}
+
+function PublicCvConversionCta() {
+  const [isAnonymous, setIsAnonymous] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void getSession()
+      .then((session) => {
+        if (active) setIsAnonymous(session === null);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!isAnonymous) return null;
+
+  return (
+    <Link
+      className="z-toast mb-[max(var(--dimension-4),env(safe-area-inset-bottom))] ml-[max(var(--dimension-3),env(safe-area-inset-left))] inline-flex h-dimension-10 max-w-[calc(100vw-var(--dimension-6))] self-start items-center rounded-pill border border-stroke-neutral-muted bg-background-layer-elevated px-dimension-4 font-medium text-sm text-text-primary shadow-elevation-overlay outline-none transition-[background-color,border-color,transform] duration-fast ease-easing-standard focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-stroke-strong [@media(hover:hover)]:hover:bg-background-neutral-weak-hover motion-reduce:transition-none sm:fixed sm:bottom-[max(var(--dimension-3),env(safe-area-inset-bottom))] sm:left-[max(var(--dimension-3),env(safe-area-inset-left))] sm:mb-0 sm:ml-0"
+      data-public-cv-conversion-cta=""
+      to="/login"
+    >
+      <ParaglideMessage
+        markup={{
+          brand: ({ children }) => <strong className="font-semibold">{children}</strong>,
+        }}
+        message={m.public_cv_create_cta}
+      />
+    </Link>
   );
 }
