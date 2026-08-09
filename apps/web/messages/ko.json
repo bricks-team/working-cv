@@ -90,6 +90,8 @@
   "dashboard_snackbar_published": "이력서를 공개했어요.",
   "dashboard_snackbar_unpublished": "공개 이력서를 숨겼어요.",
   "dashboard_snackbar_project_updated": "프로젝트를 수정했어요.",
+  "dashboard_snackbar_pdf_exported": "PDF를 다운로드했어요.",
+  "dashboard_snackbar_pdf_export_failed": "PDF를 만들지 못했어요. 다시 시도해 주세요.",
   "dashboard_errors_load_failed": "이력서 데이터를 불러오지 못했어요. 다시 시도해 주세요.",
   "dashboard_errors_save_failed": "프로필을 저장하지 못했어요. 다시 시도해 주세요.",
   "dashboard_errors_add_position_failed": "경력을 추가하지 못했어요. 다시 시도해 주세요.",

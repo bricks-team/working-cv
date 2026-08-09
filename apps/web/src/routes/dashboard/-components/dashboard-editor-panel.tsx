@@ -52,7 +52,8 @@ interface DashboardEditorPanelProps {
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
-  readonly onExportPdf?: () => void;
+  readonly onExportPdf?: () => Promise<void>;
+  readonly onExportPdfIntent?: () => void;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
@@ -73,6 +74,7 @@ export function DashboardEditorPanel({
   onAvatarChange,
   onAvatarRemove,
   onExportPdf,
+  onExportPdfIntent,
   onPublicationChange,
   onUsernameChange,
   positions,
@@ -102,6 +104,7 @@ export function DashboardEditorPanel({
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}
         onExportPdf={onExportPdf}
+        onExportPdfIntent={onExportPdfIntent}
         onPublicationChange={onPublicationChange}
         onUsernameChange={onUsernameChange}
         positions={positions}

@@ -197,7 +197,9 @@ test("initializes an encrypted document and manages a project", async ({ page })
 
   await page.getByLabel("Display name").fill("E2E Engineer");
   await page.getByLabel("Headline").fill("Harness Specialist");
-  await page.getByLabel("Bio").fill("Builds reliable delivery systems.");
+  await page
+    .getByLabel("Bio")
+    .fill("Builds reliable delivery systems. 안정적인 전달 시스템을 만듭니다.");
   await page.getByLabel("Location").fill("Seoul, South Korea");
   await page.getByLabel("Website").fill("https://example.com");
   await page.getByRole("button", { name: "Save profile" }).click();
@@ -293,33 +295,16 @@ test("initializes an encrypted document and manages a project", async ({ page })
     await publicationSwitch.click();
     await expect(publicationSwitch).not.toBeChecked();
   }
-  await page.evaluate(() => {
-    const state = window as Window & { workingCvPrintState?: Record<string, string | boolean> };
-    window.print = () => {
-      state.workingCvPrintState = {
-        filename: document.title,
-        lightTheme: document.documentElement.dataset.theme === "light",
-        printDocumentReady: document.body.hasAttribute("data-cv-pdf-export"),
-      };
-    };
-  });
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const pdfDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as PDF" }).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as Window & { workingCvPrintState?: Record<string, string | boolean> })
-            .workingCvPrintState,
-      ),
-    )
-    .toEqual({
-      filename: "E2E Engineer - CV",
-      lightTheme: true,
-      printDocumentReady: true,
-    });
-  await expect
-    .poll(() => page.evaluate(() => document.body.hasAttribute("data-cv-pdf-export")))
-    .toBe(false);
+  const pdfDownload = await pdfDownloadPromise;
+  expect(pdfDownload.suggestedFilename()).toBe("E2E Engineer - CV.pdf");
+  const pdfStream = await pdfDownload.createReadStream();
+  const [pdfHeader] = await pdfStream.toArray();
+  expect(pdfHeader.subarray(0, 5).toString()).toBe("%PDF-");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByText("PDF downloaded.")).toBeVisible();
   if (!(await publicationSwitch.isChecked())) {
     await publicationSwitch.click();
     await expect(publicationSwitch).toBeChecked();
