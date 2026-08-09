@@ -9,7 +9,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
@@ -31,7 +31,10 @@ import styles from "./encrypted-dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { m } from "~/paraglide/messages";
 import { exportCvPdf } from "~/lib/export-cv-pdf";
-import { CvPdfDocument } from "./cv-pdf-document";
+
+const CvPdfDocument = lazy(async () => ({
+  default: (await import("./cv-pdf-document")).CvPdfDocument,
+}));
 
 interface ServerEncryptedDocument {
   readonly algorithm: string;
@@ -185,6 +188,7 @@ function UnlockedDashboardEditor({
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
+  const [pdfExportReady, setPdfExportReady] = useState(false);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -401,7 +405,7 @@ function UnlockedDashboardEditor({
             onPublicationChange={handlePublicationChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
-            onExportPdf={handleExportPdf}
+            onExportPdf={pdfExportReady ? handleExportPdf : undefined}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
@@ -417,15 +421,18 @@ function UnlockedDashboardEditor({
         {...shellLabels}
       />
       {displayedSection === "settings" ? (
-        <CvPdfDocument
-          avatarUrl={currentAvatarUrl}
-          certifications={certifications}
-          educations={educations}
-          positions={positions}
-          profile={profile}
-          projects={projects}
-          username={currentHandle}
-        />
+        <Suspense fallback={null}>
+          <CvPdfDocument
+            avatarUrl={currentAvatarUrl}
+            certifications={certifications}
+            educations={educations}
+            onReadyChange={setPdfExportReady}
+            positions={positions}
+            profile={profile}
+            projects={projects}
+            username={currentHandle}
+          />
+        </Suspense>
       ) : null}
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}

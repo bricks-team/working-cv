@@ -36,6 +36,7 @@ interface ListSectionEditorProps<TItem extends ListItem> {
   readonly getTitle: (item: TItem) => string;
   readonly items: TItem[];
   readonly onReorder: (fromIndex: number, toIndex: number) => void;
+  readonly onEditorIntent?: () => void;
   readonly onRequestDelete: (id: string) => void;
   readonly renderEditor: (props: EditorRenderProps<TItem>) => ReactNode;
 }
@@ -50,6 +51,7 @@ export function ListSectionEditor<TItem extends ListItem>({
   getTitle,
   items,
   onReorder,
+  onEditorIntent,
   onRequestDelete,
   renderEditor,
 }: ListSectionEditorProps<TItem>) {
@@ -92,6 +94,8 @@ export function ListSectionEditor<TItem extends ListItem>({
   const addButton = (
     <Button
       onClick={() => openEditor({ kind: "new" })}
+      onFocus={onEditorIntent}
+      onPointerEnter={onEditorIntent}
       prefix={<PlusIcon />}
       size="small"
       type="button"
@@ -130,6 +134,8 @@ export function ListSectionEditor<TItem extends ListItem>({
                     <Button
                       className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
                       onClick={() => openEditor({ id: item.id, kind: "edit" })}
+                      onFocus={onEditorIntent}
+                      onPointerEnter={onEditorIntent}
                       size="small"
                       type="button"
                       variant="ghost"
@@ -161,6 +167,8 @@ export function ListSectionEditor<TItem extends ListItem>({
                         aria-label={`${editLabel} ${title}`}
                         icon={<PencilIcon />}
                         onClick={() => openEditor({ id: item.id, kind: "edit" })}
+                        onFocus={onEditorIntent}
+                        onPointerEnter={onEditorIntent}
                         size="small"
                         type="button"
                       />

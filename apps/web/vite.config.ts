@@ -19,9 +19,12 @@ export default defineConfig({
     tanstackStart(),
     react(),
   ],
+  optimizeDeps: {
+    include: ["date-fns/locale/ko"],
+  },
   resolve: {
     alias: { "~": resolve(import.meta.dirname, "src") },
-    dedupe: ["graphql"],
+    dedupe: ["graphql", "react", "react-dom"],
   },
   server: {
     host: "0.0.0.0",

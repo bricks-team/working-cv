@@ -1,5 +1,5 @@
-import { Box } from "@working-cv/design-system";
-import type { ReactNode } from "react";
+import { Box, Dialog, Skeleton, VStack } from "@working-cv/design-system";
+import { lazy, Suspense, type ReactNode } from "react";
 import { match } from "ts-pattern";
 import type {
   CertificationData,
@@ -14,13 +14,26 @@ import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
 import { ListSectionEditor } from "./list-section-editor";
-import { CertificationForm } from "./certification-form";
-import { EducationForm } from "./education-form";
 import { ExperienceTimelineSetting } from "./experience-timeline-setting";
-import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
-import { ProjectForm } from "./project-form";
+
+const loadCertificationForm = () => import("./certification-form");
+const loadEducationForm = () => import("./education-form");
+const loadPositionForm = () => import("./position-form");
+const loadProjectForm = () => import("./project-form");
+const CertificationForm = lazy(async () => ({
+  default: (await loadCertificationForm()).CertificationForm,
+}));
+const EducationForm = lazy(async () => ({
+  default: (await loadEducationForm()).EducationForm,
+}));
+const PositionForm = lazy(async () => ({
+  default: (await loadPositionForm()).PositionForm,
+}));
+const ProjectForm = lazy(async () => ({
+  default: (await loadProjectForm()).ProjectForm,
+}));
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -71,7 +84,7 @@ interface DashboardEditPanelProps {
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
-  readonly onExportPdf: () => void;
+  readonly onExportPdf?: () => void;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
@@ -158,22 +171,25 @@ export function DashboardEditPanel({
                 }
                 getTitle={(education) => education.institution}
                 items={educations}
+                onEditorIntent={() => void loadEducationForm()}
                 onReorder={actions.reorderEducations ?? (() => undefined)}
                 onRequestDelete={actions.deleteEducation ?? (() => undefined)}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <EducationForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "education-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateEducation?.({ data, id: item.id })
-                        : await actions.addEducation?.(data);
-                      if (saved !== false) onDone();
-                    }}
-                  />
+                  <LazyEditor>
+                    <EducationForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "education-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updateEducation?.({ data, id: item.id })
+                          : await actions.addEducation?.(data);
+                        if (saved !== false) onDone();
+                      }}
+                    />
+                  </LazyEditor>
                 )}
               />
             </PanelBody>
@@ -194,22 +210,25 @@ export function DashboardEditPanel({
                 }
                 getTitle={(certification) => certification.name}
                 items={certifications}
+                onEditorIntent={() => void loadCertificationForm()}
                 onReorder={actions.reorderCertifications ?? (() => undefined)}
                 onRequestDelete={actions.deleteCertification ?? (() => undefined)}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <CertificationForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "certification-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateCertification?.({ data, id: item.id })
-                        : await actions.addCertification?.(data);
-                      if (saved !== false) onDone();
-                    }}
-                  />
+                  <LazyEditor>
+                    <CertificationForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "certification-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updateCertification?.({ data, id: item.id })
+                          : await actions.addCertification?.(data);
+                        if (saved !== false) onDone();
+                      }}
+                    />
+                  </LazyEditor>
                 )}
               />
             </PanelBody>
@@ -240,24 +259,27 @@ export function DashboardEditPanel({
                   }
                   getTitle={(position) => position.role}
                   items={positions}
+                  onEditorIntent={() => void loadPositionForm()}
                   onReorder={actions.reorderPositions}
                   onRequestDelete={actions.deletePosition}
                   renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                    <PositionForm
-                      initial={item ?? undefined}
-                      inDialog={inDialog}
-                      key={item?.id ?? "position-new"}
-                      mode={mode === "edit" ? "edit" : undefined}
-                      onCancel={onCancel}
-                      onSave={async (data) => {
-                        const saved = item
-                          ? await actions.updatePosition({ data, id: item.id })
-                          : await actions.addPosition(data);
-                        if (saved !== false) {
-                          onDone();
-                        }
-                      }}
-                    />
+                    <LazyEditor>
+                      <PositionForm
+                        initial={item ?? undefined}
+                        inDialog={inDialog}
+                        key={item?.id ?? "position-new"}
+                        mode={mode === "edit" ? "edit" : undefined}
+                        onCancel={onCancel}
+                        onSave={async (data) => {
+                          const saved = item
+                            ? await actions.updatePosition({ data, id: item.id })
+                            : await actions.addPosition(data);
+                          if (saved !== false) {
+                            onDone();
+                          }
+                        }}
+                      />
+                    </LazyEditor>
                   )}
                 />
               </Box>
@@ -281,24 +303,27 @@ export function DashboardEditPanel({
                 }
                 getTitle={(project) => project.title}
                 items={projects}
+                onEditorIntent={() => void loadProjectForm()}
                 onReorder={actions.reorderProjects}
                 onRequestDelete={actions.deleteProject}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <ProjectForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "project-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateProject({ data, id: item.id })
-                        : await actions.addProject(data);
-                      if (saved !== false) {
-                        onDone();
-                      }
-                    }}
-                  />
+                  <LazyEditor>
+                    <ProjectForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "project-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updateProject({ data, id: item.id })
+                          : await actions.addProject(data);
+                        if (saved !== false) {
+                          onDone();
+                        }
+                      }}
+                    />
+                  </LazyEditor>
                 )}
               />
             </PanelBody>
@@ -306,6 +331,22 @@ export function DashboardEditPanel({
         ))
         .exhaustive()}
     </Box>
+  );
+}
+
+function LazyEditor({ children }: { readonly children: ReactNode }) {
+  return <Suspense fallback={<EditorFormFallback />}>{children}</Suspense>;
+}
+
+function EditorFormFallback() {
+  return (
+    <Dialog.Body aria-busy="true">
+      <VStack gap="x4">
+        <Skeleton className="h-control-height-medium w-full" radius="10" />
+        <Skeleton className="h-control-height-medium w-full" radius="10" />
+        <Skeleton className="h-24 w-full" radius="10" />
+      </VStack>
+    </Dialog.Body>
   );
 }
 
