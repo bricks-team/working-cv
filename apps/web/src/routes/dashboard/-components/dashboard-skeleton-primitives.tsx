@@ -63,7 +63,7 @@ function ControlSkeleton({
       ) : (
         <Skeleton className={cn(tightBodyLineClassName, lineClassName)} radius="8" />
       )}
-      {multiline ? <Skeleton className={`${tightBodyLineClassName} w-1/4`} radius="8" /> : null}
+      {multiline ? <Skeleton className={cn(tightBodyLineClassName, "w-1/4")} radius="8" /> : null}
     </Flex>
   );
 }
@@ -109,7 +109,7 @@ export function FieldControlSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
+      <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
       <ControlSkeleton className={controlClassName} />
     </Field.Root>
   );
@@ -122,9 +122,9 @@ export function TextareaFieldSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
+      <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
       <ControlSkeleton className="w-full" lineClassName="w-1/3 max-w-56" multiline />
-      <Skeleton className={`${captionLineClassName} w-64 max-w-full`} radius="8" />
+      <Skeleton className={cn(captionLineClassName, "w-64 max-w-full")} radius="8" />
     </Field.Root>
   );
 }
@@ -138,7 +138,7 @@ export function TagPickerFieldSkeleton({
 }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} ${labelClassName}`} radius="8" />
+      <Skeleton className={cn(labelLineClassName, labelClassName)} radius="8" />
       <ControlSkeleton
         className="w-full"
         lineClassName="w-1/3 max-w-56"
@@ -152,13 +152,13 @@ export function TagPickerFieldSkeleton({
 export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: string }) {
   return (
     <Field.Root>
-      <Skeleton className={`${labelLineClassName} w-[4.5rem]`} radius="8" />
+      <Skeleton className={cn(labelLineClassName, "w-[4.5rem]")} radius="8" />
       <HStack gap="x2">
         <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" />
         <ButtonSkeleton label={saveLabel} />
       </HStack>
       <Field.Footer>
-        <Skeleton className={`${captionLineClassName} w-56 max-w-full`} radius="8" />
+        <Skeleton className={cn(captionLineClassName, "w-56 max-w-full")} radius="8" />
       </Field.Footer>
     </Field.Root>
   );
@@ -193,7 +193,7 @@ export function SideNavigationItemSkeleton({
         radius="8"
       />
       <Flex align="center" className="relative min-h-0 min-w-0 flex-1 p-1.5 pl-9">
-        <Skeleton className={`${labelLineClassName} w-full ${labelClassName}`} radius="8" />
+        <Skeleton className={cn(labelLineClassName, "w-full", labelClassName)} radius="8" />
       </Flex>
     </HStack>
   );
@@ -231,12 +231,12 @@ export function ListItemRowSkeleton({
           >
             <VStack className="min-w-0" gap="x1">
               <Skeleton
-                className={`${tightBodyLineClassName} w-full ${primaryClassName}`}
+                className={cn(tightBodyLineClassName, "w-full", primaryClassName)}
                 radius="8"
               />
-              <Skeleton className={`h-4 w-full ${secondaryClassName}`} radius="8" />
+              <Skeleton className={cn("h-4 w-full", secondaryClassName)} radius="8" />
             </VStack>
-            <Skeleton className={`h-4 w-full ${metadataClassName}`} radius="8" />
+            <Skeleton className={cn("h-4 w-full", metadataClassName)} radius="8" />
           </Grid>
         </Box>
         <HStack className="shrink-0" gap="x1">
@@ -264,8 +264,8 @@ export function EmptyListRowSkeleton() {
       data-dashboard-list-item-skeleton=""
       gap="x1"
     >
-      <Skeleton className={`${labelLineClassName} max-w-32 flex-1`} radius="8" />
-      <Skeleton className={`${labelLineClassName} max-w-28 flex-1`} radius="8" />
+      <Skeleton className={cn(labelLineClassName, "max-w-32 flex-1")} radius="8" />
+      <Skeleton className={cn(labelLineClassName, "max-w-28 flex-1")} radius="8" />
       <HStack className="absolute top-1/2 right-dimension-4 -translate-y-1/2" gap="x1">
         <Skeleton
           className="aspect-square h-control-height-small w-control-height-small"
@@ -284,9 +284,9 @@ export function PublicationRowSkeleton() {
   return (
     <Flex align="center" gap="x3" justify="between" wrap="wrap">
       <Box className="min-w-0 flex-1">
-        <Skeleton className={`block ${labelLineClassName} w-24`} radius="8" />
+        <Skeleton className={cn("block", labelLineClassName, "w-24")} radius="8" />
         <Skeleton
-          className={`mt-dimension-1 block ${labelLineClassName} w-64 max-w-full`}
+          className={cn("mt-dimension-1 block", labelLineClassName, "w-64 max-w-full")}
           radius="8"
         />
       </Box>
@@ -304,7 +304,7 @@ export function SectionHeadingRowSkeleton({
 }) {
   return (
     <HStack align="center" justify="between">
-      <Skeleton className={`${tightBodyLineClassName} ${titleClassName}`} radius="8" />
+      <Skeleton className={cn(tightBodyLineClassName, titleClassName)} radius="8" />
       <ButtonSkeleton label={actionLabel} prefix size="small" />
     </HStack>
   );
