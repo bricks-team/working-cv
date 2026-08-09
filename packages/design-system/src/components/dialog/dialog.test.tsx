@@ -3,6 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { Menu } from "../menu";
 import { Popover } from "../popover";
@@ -10,7 +11,28 @@ import { Select } from "../select";
 import { Tooltip } from "../tooltip";
 import { Dialog } from "./dialog";
 
+function ClosingDialog() {
+  const [open, setOpen] = useState(true);
+  return (
+    <Dialog.Root onOpenChange={setOpen} open={open}>
+      <Dialog.Content>
+        <Dialog.Title>Viewport guard</Dialog.Title>
+        <Dialog.Close>Close viewport guard</Dialog.Close>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
 describe("Dialog", () => {
+  it("restores the horizontal viewport offset when it closes", async () => {
+    render(<ClosingDialog />);
+    document.documentElement.scrollLeft = 15;
+
+    await userEvent.click(screen.getByRole("button", { name: "Close viewport guard" }));
+
+    expect(document.documentElement.scrollLeft).toBe(0);
+  });
+
   it("provides a compact constrained popup with a scrollable body", () => {
     render(
       <Dialog.Root open>

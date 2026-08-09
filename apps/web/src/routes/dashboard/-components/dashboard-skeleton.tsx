@@ -273,35 +273,36 @@ function ListSkeleton({
   return (
     <VStack gap="x3">
       {section === "positions" ? (
-        <Flex
-          align="center"
+        <VStack
           className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
-          gap="x4"
-          justify="between"
-          wrap="wrap"
+          gap="x3"
         >
-          <CopyBlockSkeleton
-            description={m.profile_form_experience_timeline_description()}
-            descriptionClassName="max-w-72"
-            title={m.profile_form_experience_timeline()}
-            titleClassName="max-w-28"
-          />
-          <HStack gap="x2">
-            <ButtonSkeleton label={m.profile_form_experience_timeline_preview()} size="small" />
+          <HStack align="start" gap="x4" justify="between">
+            <CopyBlockSkeleton
+              description={m.profile_form_experience_timeline_description()}
+              descriptionClassName="max-w-72"
+              title={m.profile_form_experience_timeline()}
+              titleClassName="max-w-28"
+            />
             <Skeleton className="h-6 w-[38px]" radius="full" />
           </HStack>
-        </Flex>
+          <ButtonSkeleton label={m.profile_form_experience_timeline_preview()} size="small" />
+        </VStack>
       ) : null}
       <HStack justify="end">
         <ButtonSkeleton label={addLabel} prefix size="small" />
       </HStack>
 
       <Box
-        className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+        className={
+          skeletonItemCount > 0
+            ? "min-w-0"
+            : "overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+        }
         data-dashboard-list-card=""
       >
-        <VStack className="p-dimension-5" gap="x3">
-          <VStack gap="x1">
+        <VStack className={skeletonItemCount > 0 ? undefined : "p-dimension-5"} gap="x3">
+          <VStack gap="x2">
             {skeletonItemCount > 0 ? (
               Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton

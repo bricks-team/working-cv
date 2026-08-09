@@ -106,10 +106,14 @@ export function ListSectionEditor<TItem extends ListItem>({
       <HStack justify="end">{addButton}</HStack>
 
       <Box
-        className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+        className={
+          items.length > 0
+            ? "min-w-0"
+            : "overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+        }
         data-dashboard-list-card=""
       >
-        <VStack className="p-dimension-5" gap="x3">
+        <VStack className={items.length > 0 ? undefined : "p-dimension-5"} gap="x3">
           {items.length > 0 ? (
             <SortableList
               items={items}
@@ -123,7 +127,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                 return (
                   <HStack align="center" className="min-w-0 flex-1" gap="x2">
                     <Button
-                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full [&>span>span]:w-full"
+                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
                       onClick={() => openEditor({ id: item.id, kind: "edit" })}
                       size="small"
                       type="button"
