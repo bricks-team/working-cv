@@ -1,4 +1,4 @@
-import { ExternalLinkFilledIcon, PencilIcon } from "@working-cv/icon";
+import { PencilIcon } from "@working-cv/icon";
 import {
   Avatar,
   Badge,
@@ -173,11 +173,7 @@ export function CvView({
         ) : null}
 
         {links.length > 0 || skills.length > 0 ? (
-          <VStack
-            className="mt-dimension-5 w-full border-stroke-neutral-muted border-t pt-dimension-4"
-            data-public-cv-supporting-details=""
-            gap="x3"
-          >
+          <VStack className="mt-dimension-3 w-full" data-public-cv-supporting-details="" gap="x2">
             {links.length > 0 ? (
               <Flex align="center" gap="x3" wrap="wrap">
                 <h2 className="w-dimension-12 shrink-0 text-caption font-medium text-text-tertiary">
@@ -481,26 +477,36 @@ function faviconUrl(url: string) {
 
 function PublicLinkMention({ label, url }: { readonly label: string; readonly url: string }) {
   const hostname = linkHostname(url);
+  const iconUrl = faviconUrl(url);
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
         render={
           <a
-            className="group/link inline-flex h-control-height-small max-w-full items-center gap-dimension-1-5 rounded-control-small border border-stroke-neutral-muted bg-background-neutral-weak px-dimension-1-5 pr-dimension-2 text-caption text-text-secondary outline-none transition-[background-color,border-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:border-stroke-strong [@media(hover:hover)]:hover:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+            aria-label={`${label}: ${formatLinkLabel(url)}`}
+            className="group/link inline-flex max-w-full rounded-control-small outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
             data-public-cv-link=""
             href={sanitizeUrl(url)}
             rel="noopener noreferrer"
             target="_blank"
           >
-            <Avatar className="ring-1 ring-stroke-neutral-muted" size="24">
-              <Avatar.Image alt="" referrerPolicy="no-referrer" src={faviconUrl(url)} />
-              <Avatar.Fallback>{hostname.charAt(0).toUpperCase()}</Avatar.Fallback>
-            </Avatar>
-            <span className="min-w-0 max-w-36 truncate font-medium">{hostname}</span>
-            <ExternalLinkFilledIcon
-              aria-hidden="true"
-              className="size-component-icon-small shrink-0 text-text-tertiary transition-transform duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:-translate-y-px [@media(hover:hover)]:group-hover/link:translate-x-px motion-reduce:transition-none"
-            />
+            <Badge
+              className="max-w-40 transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:group-hover/link:bg-background-neutral-weak-hover [@media(hover:hover)]:group-hover/link:text-text-primary motion-reduce:transition-none"
+              variant="outline"
+            >
+              {iconUrl ? (
+                <img
+                  alt=""
+                  className="mr-dimension-1 inline-block size-dimension-4 rounded-control-small align-text-bottom"
+                  onError={(event) => {
+                    event.currentTarget.hidden = true;
+                  }}
+                  referrerPolicy="no-referrer"
+                  src={iconUrl}
+                />
+              ) : null}
+              {hostname}
+            </Badge>
           </a>
         }
       />
