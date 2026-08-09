@@ -17,6 +17,9 @@ vi.mock("./profile-form", () => ({ ProfileForm: () => <div>Profile form</div> })
 vi.mock("./profile-settings-form", () => ({
   ProfileSettingsForm: () => <div>Profile settings form</div>,
 }));
+vi.mock("./experience-timeline-setting", () => ({
+  ExperienceTimelineSetting: () => <div>Experience timeline setting</div>,
+}));
 
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 
@@ -120,6 +123,7 @@ describe("DashboardEditPanel", () => {
 
     expect(screen.getByText("Analytical Engines · London")).toBeVisible();
     expect(screen.getByText("2024-01 – cvPresent")).toBeVisible();
+    expect(screen.getByText("Experience timeline setting")).toBeVisible();
 
     rerender(
       <DashboardEditPanel

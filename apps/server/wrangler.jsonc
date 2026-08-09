@@ -26,5 +26,11 @@
       "bucket_name": "working-cv-avatars",
     },
   ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "EVENTS",
+      "dataset": "working_cv_product_events",
+    },
+  ],
   "keep_vars": true,
 }

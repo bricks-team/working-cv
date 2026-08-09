@@ -232,9 +232,6 @@ function SettingsSkeleton() {
       <VStack className="p-dimension-5" gap="x5">
         <PublicationRowSkeleton />
         <PanelSection>
-          <PublicationRowSkeleton />
-        </PanelSection>
-        <PanelSection>
           <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
         </PanelSection>
       </VStack>
@@ -265,6 +262,30 @@ function ListSkeleton({
 
   return (
     <VStack gap="x3">
+      {section === "positions" ? (
+        <Flex
+          align="center"
+          className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
+          gap="x4"
+          justify="between"
+          wrap="wrap"
+        >
+          <VStack className="min-w-48 flex-1" gap="x1">
+            <Skeleton
+              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28"
+              radius="8"
+            />
+            <Skeleton
+              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-72"
+              radius="8"
+            />
+          </VStack>
+          <HStack gap="x2">
+            <ButtonSkeleton label={m.profile_form_experience_timeline_preview()} size="small" />
+            <Skeleton className="h-5 w-9" radius="full" />
+          </HStack>
+        </Flex>
+      ) : null}
       <HStack justify="end">
         <ButtonSkeleton label={addLabel} prefix size="small" />
       </HStack>

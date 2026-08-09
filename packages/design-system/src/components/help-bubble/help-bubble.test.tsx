@@ -26,4 +26,26 @@ describe("HelpBubble", () => {
     await user.click(trigger);
     expect(await screen.findByRole("dialog")).toBeVisible();
   });
+
+  it("shows an arrow by default and allows an arrowless surface", async () => {
+    const { rerender } = render(
+      <HelpBubble.Root defaultOpen>
+        <HelpBubble.Trigger>Help</HelpBubble.Trigger>
+        <HelpBubble.Content>Default arrow</HelpBubble.Content>
+      </HelpBubble.Root>,
+    );
+
+    expect(await screen.findByRole("dialog")).toContainElement(
+      document.querySelector("[data-help-bubble-arrow]"),
+    );
+
+    rerender(
+      <HelpBubble.Root defaultOpen>
+        <HelpBubble.Trigger>Help</HelpBubble.Trigger>
+        <HelpBubble.Content arrow={false}>No arrow</HelpBubble.Content>
+      </HelpBubble.Root>,
+    );
+
+    expect(document.querySelector("[data-help-bubble-arrow]")).not.toBeInTheDocument();
+  });
 });
