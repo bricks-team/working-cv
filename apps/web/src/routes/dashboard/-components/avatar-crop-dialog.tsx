@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, Field, VStack } from "@working-cv/design-system";
+import { Box, Button, cn, Dialog, Field, VStack } from "@working-cv/design-system";
 import { useCallback, useState } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
@@ -80,7 +80,10 @@ export function AvatarCropDialog({
         <Dialog.Body>
           <VStack gap="x4">
             <Box
-              className={`${styles.cropper} relative aspect-square w-full overflow-hidden rounded-container bg-background-neutral`}
+              className={cn(
+                styles.cropper,
+                "relative aspect-square w-full overflow-hidden rounded-container bg-background-neutral",
+              )}
             >
               {imageUrl ? (
                 <Cropper

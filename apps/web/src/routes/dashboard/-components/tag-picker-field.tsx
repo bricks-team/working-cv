@@ -1,5 +1,6 @@
 import { badgeClassNames, cn, Combobox } from "@working-cv/design-system";
 import { CheckIcon, CloseIcon, PlusIcon, SelectorIcon } from "@working-cv/icon";
+import { uniq, uniqBy } from "es-toolkit";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { m } from "~/paraglide/messages";
 
@@ -183,17 +184,17 @@ export function TagPickerField({
 }
 
 function normalizeValues(values: string[]) {
-  return [...new Set(values.map((item) => item.trim()).filter(Boolean))];
+  return uniq(values.map((item) => item.trim()).filter(Boolean));
 }
 
 function normalizeCandidates(candidates: readonly (string | TagPickerCandidate)[]) {
-  const uniqueCandidates = new Map<string, TagPickerCandidate>();
-  for (const candidate of candidates) {
-    const value = (typeof candidate === "string" ? candidate : candidate.value).trim();
-    const label = (typeof candidate === "string" ? candidate : candidate.label).trim();
-    if (value && label && !uniqueCandidates.has(value)) {
-      uniqueCandidates.set(value, { label, value });
-    }
-  }
-  return [...uniqueCandidates.values()];
+  return uniqBy(
+    candidates
+      .map((candidate) => ({
+        label: (typeof candidate === "string" ? candidate : candidate.label).trim(),
+        value: (typeof candidate === "string" ? candidate : candidate.value).trim(),
+      }))
+      .filter(({ label, value }) => Boolean(label && value)),
+    ({ value }) => value,
+  );
 }

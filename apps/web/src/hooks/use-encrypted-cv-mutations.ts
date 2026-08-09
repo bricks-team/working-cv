@@ -1,5 +1,6 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
+import { match } from "ts-pattern";
 import PublishMutation from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";
 import SaveMutation from "~/__generated__/useEncryptedCvMutationsSaveMutation.graphql";
 import UnpublishMutation from "~/__generated__/useEncryptedCvMutationsUnpublishMutation.graphql";
@@ -377,18 +378,31 @@ export function useEncryptedCvMutations({
     }
     const { id, type } = pendingDelete;
     setPendingDelete(null);
-    if (type === "certification") {
-      void persist(
-        deleteCertificationFromDocument(document, id),
-        callbacks.onDeleteCertificationSuccess,
-      );
-    } else if (type === "education") {
-      void persist(deleteEducationFromDocument(document, id), callbacks.onDeleteEducationSuccess);
-    } else if (type === "position") {
-      void persist(deletePositionFromDocument(document, id), callbacks.onDeletePositionSuccess);
-    } else {
-      void persist(deleteProjectFromDocument(document, id), callbacks.onDeleteProjectSuccess);
-    }
+    const deletion = match(type)
+      .with(
+        "certification",
+        () =>
+          [
+            deleteCertificationFromDocument(document, id),
+            callbacks.onDeleteCertificationSuccess,
+          ] as const,
+      )
+      .with(
+        "education",
+        () =>
+          [deleteEducationFromDocument(document, id), callbacks.onDeleteEducationSuccess] as const,
+      )
+      .with(
+        "position",
+        () =>
+          [deletePositionFromDocument(document, id), callbacks.onDeletePositionSuccess] as const,
+      )
+      .with(
+        "project",
+        () => [deleteProjectFromDocument(document, id), callbacks.onDeleteProjectSuccess] as const,
+      )
+      .exhaustive();
+    void persist(...deletion);
   }, [callbacks, document, pendingDelete, persist]);
 
   return {
