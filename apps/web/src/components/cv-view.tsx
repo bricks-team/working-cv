@@ -21,7 +21,7 @@ import type {
   ProfileData,
   ProjectData,
 } from "~/lib/types";
-import { formatCvDateRange } from "~/lib/cv-date";
+import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { ResumeMarkdown } from "~/components/resume-markdown";
@@ -228,9 +228,7 @@ export function CvView({
               {positions.map((position) => (
                 <CvEntry
                   key={position.id}
-                  metadata={formatCvDateRange(position, m.cv_present(), {
-                    durationLabel: formatCvDuration,
-                  })}
+                  {...formatCvEntryDateMetadata(position, m.cv_present())}
                   secondaryMetadata={position.location}
                 >
                   <div
@@ -283,9 +281,7 @@ export function CvView({
               {educations.map((education) => (
                 <CvEntry
                   key={education.id}
-                  metadata={formatCvDateRange(education, m.cv_present(), {
-                    durationLabel: formatCvDuration,
-                  })}
+                  {...formatCvEntryDateMetadata(education, m.cv_present())}
                   secondaryMetadata={education.location}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
@@ -318,9 +314,7 @@ export function CvView({
               {projects.map((project) => (
                 <CvEntry
                   key={project.id}
-                  metadata={formatCvDateRange(project, m.cv_present(), {
-                    durationLabel: formatCvDuration,
-                  })}
+                  {...formatCvEntryDateMetadata(project, m.cv_present())}
                   secondaryMetadata={project.kind}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
@@ -360,6 +354,7 @@ export function CvView({
             <CvEntriesSection
               editLabel={m.cv_manage_certifications()}
               editable={editable}
+              emptyStateClassName="px-dimension-6"
               emptyLabel={m.cv_empty_certifications()}
               hasItems={hasCertifications}
               onEdit={() => onEditSection?.("certifications")}
@@ -407,6 +402,7 @@ function CvEntriesSection({
   editable,
   editLabel,
   emptyLabel,
+  emptyStateClassName,
   hasItems,
   onEdit,
   summary,
@@ -416,6 +412,7 @@ function CvEntriesSection({
   readonly editable: boolean;
   readonly editLabel: string;
   readonly emptyLabel: string;
+  readonly emptyStateClassName?: string;
   readonly hasItems: boolean;
   readonly onEdit: () => void;
   readonly summary?: ReactNode;
@@ -431,7 +428,10 @@ function CvEntriesSection({
       {hasItems ? (
         <VStack className="gap-8 sm:gap-9">{children}</VStack>
       ) : (
-        <EmptyState className="items-center text-center" title={emptyLabel} />
+        <EmptyState
+          className={cn("items-center text-center", emptyStateClassName)}
+          title={emptyLabel}
+        />
       )}
     </section>
   );
@@ -533,10 +533,12 @@ function PublicLinkMention({ label, url }: { readonly label: string; readonly ur
 
 function CvEntry({
   children,
+  durationMetadata,
   metadata,
   secondaryMetadata,
 }: {
   readonly children: ReactNode;
+  readonly durationMetadata?: string | null;
   readonly metadata?: string | null;
   readonly secondaryMetadata?: string | null;
 }) {
@@ -558,10 +560,28 @@ function CvEntry({
             {secondaryMetadata}
           </span>
         ) : null}
+        {durationMetadata ? (
+          <span className="w-full tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
+            ({durationMetadata})
+          </span>
+        ) : null}
       </Box>
       <Box className="min-w-0" data-public-cv-entry-content="">
         {children}
       </Box>
     </Grid>
   );
+}
+
+function formatCvEntryDateMetadata(
+  range: { readonly endDate?: string | null; readonly startDate?: string | null },
+  presentLabel: string,
+) {
+  const parts = formatCvDateRangeParts(range, presentLabel, {
+    durationLabel: formatCvDuration,
+  });
+  return {
+    durationMetadata: parts?.duration,
+    metadata: parts?.dateRange,
+  };
 }

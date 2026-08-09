@@ -217,22 +217,27 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(timelineWidth).toBeLessThanOrEqual(358);
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
-  const metadata = firstEntry.locator(".tabular-nums");
+  const metadata = firstEntry.locator(".tabular-nums").first();
+  const duration = firstEntry.locator("[data-public-cv-entry-duration]");
   const title = firstEntry.getByRole("heading", { level: 3 });
   const role = firstEntry.getByText("Product Designer", { exact: true });
   const metadataRect = await metadata.boundingBox();
+  const durationRect = await duration.boundingBox();
   const titleRect = await title.boundingBox();
   const roleRect = await role.boundingBox();
 
   expect(metadataRect).not.toBeNull();
+  expect(durationRect).not.toBeNull();
   expect(titleRect).not.toBeNull();
   expect(roleRect).not.toBeNull();
-  if (!metadataRect || !titleRect || !roleRect) {
+  if (!metadataRect || !durationRect || !titleRect || !roleRect) {
     throw new Error("Public CV entry geometry is unavailable");
   }
+  expect(durationRect.y).toBeGreaterThan(metadataRect.y);
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(roleRect.y).toBeGreaterThan(titleRect.y);
-  await expect(metadata).toHaveText(/^2022-04 – Present \(\d+ yr(?: \d+ mos)?\)$/);
+  await expect(metadata).toHaveText("2022-04 – Present");
+  await expect(duration).toHaveText(/^\(\d+ yr(?: \d+ mos)?\)$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
   ).toBeHidden();

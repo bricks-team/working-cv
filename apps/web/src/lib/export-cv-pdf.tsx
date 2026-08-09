@@ -6,7 +6,7 @@ import type {
   ProfileData,
   ProjectData,
 } from "~/lib/types";
-import { formatCvDateRange } from "~/lib/cv-date";
+import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { getSkillLabel } from "~/i18n/constants";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
   entries: { gap: 18 },
   entry: { flexDirection: "row", gap: 20 },
   entryMetadata: { color: colors.muted, flexShrink: 0, fontSize: 7.5, width: 122 },
+  entryDuration: { color: colors.subtle, marginTop: 1 },
   entryLocation: { color: colors.subtle, marginTop: 2 },
   entryContent: { flexGrow: 1, flexShrink: 1 },
   entryTitle: { fontSize: 10, fontWeight: 600, lineHeight: 1.35 },
@@ -120,10 +121,12 @@ function PdfTags({ values }: { readonly values: string[] }) {
 
 function PdfEntry({
   children,
+  durationMetadata,
   metadata,
   secondaryMetadata,
 }: {
   readonly children: React.ReactNode;
+  readonly durationMetadata?: string | null;
   readonly metadata?: string | null;
   readonly secondaryMetadata?: string | null;
 }) {
@@ -131,6 +134,7 @@ function PdfEntry({
     <View style={styles.entry} wrap={false}>
       <View style={styles.entryMetadata}>
         {metadata ? <Text>{metadata}</Text> : null}
+        {durationMetadata ? <Text style={styles.entryDuration}>({durationMetadata})</Text> : null}
         {secondaryMetadata ? <Text style={styles.entryLocation}>{secondaryMetadata}</Text> : null}
       </View>
       <View style={styles.entryContent}>{children}</View>
@@ -168,8 +172,15 @@ function CvPdfDocument({
   const displayName = profile?.displayName?.trim() || username;
   const links = profile?.links ?? [];
   const skills = (profile?.skills ?? []).map((skill) => getSkillLabel(skill, locale));
-  const dateRange = (value: { startDate?: string | null; endDate?: string | null }) =>
-    formatCvDateRange(value, presentLabel, { durationLabel: formatCvDuration });
+  const dateMetadata = (value: { startDate?: string | null; endDate?: string | null }) => {
+    const parts = formatCvDateRangeParts(value, presentLabel, {
+      durationLabel: formatCvDuration,
+    });
+    return {
+      durationMetadata: parts?.duration,
+      metadata: parts?.dateRange,
+    };
+  };
 
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
@@ -233,7 +244,7 @@ function CvPdfDocument({
               {positions.map((position) => (
                 <PdfEntry
                   key={position.id}
-                  metadata={dateRange(position)}
+                  {...dateMetadata(position)}
                   secondaryMetadata={position.location}
                 >
                   <Text style={styles.entryTitle}>{position.company}</Text>
@@ -261,7 +272,7 @@ function CvPdfDocument({
               {educations.map((education) => (
                 <PdfEntry
                   key={education.id}
-                  metadata={dateRange(education)}
+                  {...dateMetadata(education)}
                   secondaryMetadata={education.location}
                 >
                   <Text style={styles.entryTitle}>{education.institution}</Text>
@@ -283,7 +294,7 @@ function CvPdfDocument({
               {projects.map((project) => (
                 <PdfEntry
                   key={project.id}
-                  metadata={dateRange(project)}
+                  {...dateMetadata(project)}
                   secondaryMetadata={project.kind}
                 >
                   {project.url ? (

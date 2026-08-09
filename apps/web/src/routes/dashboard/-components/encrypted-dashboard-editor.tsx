@@ -19,6 +19,7 @@ import { ConfirmModal } from "~/components/confirm-modal";
 import { useEncryptedCvMutations } from "~/hooks/use-encrypted-cv-mutations";
 import { type CvDocument } from "~/lib/crypto/cv-document";
 import { orderItems } from "~/lib/order-items";
+import { consumeProfilePublicationNudge } from "~/lib/profile-publication-nudge";
 import { signOut } from "~/lib/auth-client";
 import { removeAvatar, uploadAvatar } from "~/lib/browser-api/client";
 import type { ProfileData } from "~/lib/types";
@@ -217,7 +218,15 @@ function UnlockedDashboardEditor({
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
-        onSaveProfileSuccess: () => create({ message: m.dashboard_snackbar_profile_saved() }),
+        onSaveProfileSuccess: () => {
+          const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(ownerId);
+          create({
+            message: showPublicationNudge
+              ? m.dashboard_snackbar_profile_saved_publication_nudge()
+              : m.dashboard_snackbar_profile_saved(),
+            timeout: showPublicationNudge ? 7000 : undefined,
+          });
+        },
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
         onUpdateEducationSuccess: () =>
@@ -227,7 +236,7 @@ function UnlockedDashboardEditor({
         onPublishSuccess: () => create({ message: m.dashboard_snackbar_published() }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create],
+      [create, isPublished, ownerId],
     ),
     document,
     documentKey,
