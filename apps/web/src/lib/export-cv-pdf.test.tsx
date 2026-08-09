@@ -1,41 +1,62 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const renderer = vi.hoisted(() => ({
+  pdf: vi.fn(() => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
+}));
+
+vi.mock("@react-pdf/renderer", () => ({
+  Document: "Document",
+  Font: { register: vi.fn(), registerHyphenationCallback: vi.fn() },
+  Image: "Image",
+  Link: "Link",
+  Page: "Page",
+  StyleSheet: { create: <T,>(styles: T) => styles },
+  Text: "Text",
+  View: "View",
+  pdf: renderer.pdf,
+}));
+
 import { exportCvPdf } from "./export-cv-pdf";
 
 describe("exportCvPdf", () => {
   afterEach(() => {
-    document.body.innerHTML = "";
-    document.body.removeAttribute("data-cv-pdf-export");
     document.documentElement.removeAttribute("data-theme");
-    document.title = "";
     vi.restoreAllMocks();
   });
 
-  it("prints the prepared CV with a light theme and restores document state", async () => {
-    document.body.innerHTML = '<div data-cv-pdf-document><img alt="" /></div>';
+  it("downloads a generated PDF without changing the active theme", async () => {
     document.documentElement.setAttribute("data-theme", "dark");
-    document.title = "Working CV";
-    const image = document.querySelector("img");
-    if (!image) throw new Error("Print image is missing");
-    Object.defineProperty(image, "complete", { configurable: true, value: true });
-    const print = vi.spyOn(window, "print").mockImplementation(() => {
-      expect(document.body).toHaveAttribute("data-cv-pdf-export");
-      expect(document.documentElement).toHaveAttribute("data-theme", "light");
-      expect(document.title).toBe("Ada Lovelace - CV");
-    });
+    const blobUrl = "blob:working-cv";
+    const createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue(blobUrl);
+    const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    let download = "";
+    let href = "";
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        download = this.download;
+        href = this.href;
+      });
 
-    await expect(exportCvPdf("Ada Lovelace - CV")).resolves.toBe(true);
+    await exportCvPdf(
+      {
+        certifications: [],
+        educations: [],
+        positions: [],
+        profile: { displayName: "Ada Lovelace" },
+        projects: [],
+        username: "ada",
+      },
+      "Ada: Lovelace / CV",
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(print).toHaveBeenCalledOnce();
-    expect(document.body).not.toHaveAttribute("data-cv-pdf-export");
+    expect(renderer.pdf).toHaveBeenCalledOnce();
+    expect(createObjectUrl).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
+    expect(download).toBe("Ada- Lovelace - CV.pdf");
+    expect(href).toBe(blobUrl);
+    expect(revokeObjectUrl).toHaveBeenCalledWith(blobUrl);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    expect(document.title).toBe("Working CV");
-  });
-
-  it("does not open print when the printable CV is unavailable", async () => {
-    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
-
-    await expect(exportCvPdf("CV")).resolves.toBe(false);
-
-    expect(print).not.toHaveBeenCalled();
   });
 });

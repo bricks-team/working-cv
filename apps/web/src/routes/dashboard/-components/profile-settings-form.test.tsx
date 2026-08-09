@@ -36,10 +36,12 @@ describe("ProfileSettingsForm", () => {
   it("exports an unpublished resume", async () => {
     const user = userEvent.setup();
     const onExportPdf = vi.fn();
+    const onExportPdfIntent = vi.fn();
 
     render(
       <ProfileSettingsForm
         onExportPdf={onExportPdf}
+        onExportPdfIntent={onExportPdfIntent}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         published={false}
@@ -48,7 +50,10 @@ describe("ProfileSettingsForm", () => {
     );
 
     expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
-    await user.click(screen.getByRole("button", { name: "exportPdfAction" }));
+    const exportButton = screen.getByRole("button", { name: "exportPdfAction" });
+    await user.hover(exportButton);
+    expect(onExportPdfIntent).toHaveBeenCalled();
+    await user.click(exportButton);
     expect(onExportPdf).toHaveBeenCalledOnce();
   });
 
