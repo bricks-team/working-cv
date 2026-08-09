@@ -33,10 +33,10 @@ async function storeAccountRecoveryWrapper(
   }
   await ctx.db
     .insert(accountRecoveryKey)
-    .values({ userId, ...envelope, updatedAt: new Date() })
+    .values({ userId, ...envelope })
     .onConflictDoUpdate({
       target: accountRecoveryKey.userId,
-      set: { ...envelope, updatedAt: new Date() },
+      set: envelope,
     });
 }
 
@@ -105,10 +105,10 @@ builder.mutationType({
         assertEncryptedDocumentInput(input);
         await ctx.db
           .insert(encryptedCvDocument)
-          .values({ userId, ...input, updatedAt: new Date() })
+          .values({ userId, ...input })
           .onConflictDoUpdate({
             target: encryptedCvDocument.userId,
-            set: { ...input, updatedAt: new Date() },
+            set: input,
           });
         if (documentKey && ctx.accountRecoveryKek) {
           await storeAccountRecoveryWrapper(ctx, userId, documentKey);
@@ -170,10 +170,10 @@ builder.mutationType({
         }
         await ctx.db
           .insert(publicCv)
-          .values({ userId, ...input, updatedAt: new Date() })
+          .values({ userId, ...input })
           .onConflictDoUpdate({
             target: publicCv.userId,
-            set: { ...input, updatedAt: new Date() },
+            set: input,
           });
         return { userId };
       },
