@@ -36,8 +36,12 @@ if (
 
 const originalFetch = globalThis.fetch;
 let forwardedCookie;
+const apiOrigins = new Set();
 globalThis.fetch = async (input, init) => {
   const request = new Request(input, init);
+  if (request.url.includes("/api/")) {
+    apiOrigins.add(new URL(request.url).origin);
+  }
   if (new URL(request.url).pathname === "/api/auth/get-session") {
     forwardedCookie = request.headers.get("cookie");
     return Response.json({
@@ -90,6 +94,11 @@ try {
     !dashboardHtml.includes("<title>CV editor | working.cv</title>")
   ) {
     throw new Error("Cloudflare server bundle did not preserve the authenticated SSR boundary");
+  }
+  if (apiOrigins.size !== 1 || !apiOrigins.has("https://api.working.cv")) {
+    throw new Error(
+      `Cloudflare server bundle targets an invalid API origin: ${[...apiOrigins].join(", ")}`,
+    );
   }
 } finally {
   globalThis.fetch = originalFetch;
