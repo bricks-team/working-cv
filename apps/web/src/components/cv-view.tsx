@@ -27,12 +27,9 @@ import { ResumeMarkdown } from "~/components/resume-markdown";
 import { ExperienceTimeline } from "~/components/experience-timeline";
 import { getSkillLabel } from "~/i18n/constants";
 import { getLocale } from "~/paraglide/runtime";
+import { formatCvDuration } from "~/lib/i18n/cv-duration";
 
 const PROTOCOL_RE = /^https?:\/\//;
-
-function durationLabel(months: number) {
-  return m.cv_duration_months({ months });
-}
 
 export type CvSection = "certifications" | "educations" | "positions" | "profile" | "projects";
 
@@ -230,7 +227,9 @@ export function CvView({
               {positions.map((position) => (
                 <CvEntry
                   key={position.id}
-                  metadata={formatCvDateRange(position, m.cv_present(), { durationLabel })}
+                  metadata={formatCvDateRange(position, m.cv_present(), {
+                    durationLabel: formatCvDuration,
+                  })}
                   secondaryMetadata={position.location}
                 >
                   <div
@@ -283,7 +282,9 @@ export function CvView({
               {educations.map((education) => (
                 <CvEntry
                   key={education.id}
-                  metadata={formatCvDateRange(education, m.cv_present(), { durationLabel })}
+                  metadata={formatCvDateRange(education, m.cv_present(), {
+                    durationLabel: formatCvDuration,
+                  })}
                   secondaryMetadata={education.location}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
@@ -316,7 +317,9 @@ export function CvView({
               {projects.map((project) => (
                 <CvEntry
                   key={project.id}
-                  metadata={formatCvDateRange(project, m.cv_present(), { durationLabel })}
+                  metadata={formatCvDateRange(project, m.cv_present(), {
+                    durationLabel: formatCvDuration,
+                  })}
                   secondaryMetadata={project.kind}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">

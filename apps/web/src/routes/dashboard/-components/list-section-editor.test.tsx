@@ -132,7 +132,9 @@ it("shows supporting details and period metadata inside one cohesive row", () =>
   expect(container.querySelector("[data-sortable-row]")).toHaveClass(
     "border-border",
     "bg-background-layer-elevated",
+    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
     "px-dimension-3",
+    "py-dimension-3",
     "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
   );
   expect(container.querySelector("[data-sortable-row] .border-b")).toBeNull();

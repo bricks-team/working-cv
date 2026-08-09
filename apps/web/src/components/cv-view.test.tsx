@@ -12,13 +12,22 @@ vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
     {
-      get: (_, key) =>
-        key === "cv_duration_months"
-          ? ({ months }: { months: number }) => `${months} mos`
-          : () =>
-              String(key)
-                .replace(/^cv_/, "")
-                .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()),
+      get: (_, key) => {
+        if (key === "cv_duration_months") {
+          return ({ months }: { months: number }) => `${months} mos`;
+        }
+        if (key === "cv_duration_years") {
+          return ({ years }: { years: number }) => `${years} yr`;
+        }
+        if (key === "cv_duration_years_months") {
+          return ({ months, years }: { months: number; years: number }) =>
+            `${years} yr ${months} mos`;
+        }
+        return () =>
+          String(key)
+            .replace(/^cv_/, "")
+            .replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      },
     },
   ),
 }));
@@ -185,7 +194,7 @@ describe("CvView", () => {
     for (const entry of entries) {
       expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
     }
-    expect(screen.getByText("2024-01 – 2025-06 (18 mos)")).toHaveClass("tabular-nums");
+    expect(screen.getByText("2024-01 – 2025-06 (1 yr 6 mos)")).toHaveClass("tabular-nums");
     expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",

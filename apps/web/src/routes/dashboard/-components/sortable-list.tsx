@@ -36,7 +36,7 @@ function Row({ children, dragHandleProps, dragLabel, overlay = false }: RowProps
     <HStack
       align="center"
       className={cn(
-        "group/item h-dimension-16 w-full min-w-0 max-w-full rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
+        "group/item h-[calc(var(--dimension-16)+var(--dimension-8))] w-full min-w-0 max-w-full rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
         overlay
           ? "bg-background-layer-elevated shadow-elevation-overlay"
           : "focus-within:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
