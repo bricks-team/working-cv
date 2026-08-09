@@ -237,6 +237,14 @@ function SettingsSkeleton() {
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
+        <Flex align="center" gap="x3" justify="between" wrap="wrap">
+          <CopyBlockSkeleton
+            description={m.profile_form_export_pdf_description()}
+            title={m.profile_form_export_pdf()}
+          />
+          <ButtonSkeleton label={m.profile_form_export_pdf_action()} />
+        </Flex>
+        <Box className="border-border border-t" />
         <PublicationRowSkeleton
           description={m.profile_form_public_visibility_description()}
           title={m.profile_form_public_visibility()}

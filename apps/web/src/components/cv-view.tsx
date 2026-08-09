@@ -422,7 +422,7 @@ function CvEntriesSection({
   readonly title: string;
 }) {
   return (
-    <section>
+    <section data-public-cv-section="">
       <CvSectionHeader
         action={editable ? <EditButton label={editLabel} onClick={onEdit} /> : null}
         title={title}

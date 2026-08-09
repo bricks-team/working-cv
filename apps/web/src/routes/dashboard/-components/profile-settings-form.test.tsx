@@ -19,6 +19,7 @@ describe("ProfileSettingsForm", () => {
   it("renders publication and username controls", () => {
     render(
       <ProfileSettingsForm
+        onExportPdf={vi.fn()}
         onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
         published
@@ -29,6 +30,26 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
     expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
     expect(screen.getByText("publicUrl")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
+  });
+
+  it("exports an unpublished resume", async () => {
+    const user = userEvent.setup();
+    const onExportPdf = vi.fn();
+
+    render(
+      <ProfileSettingsForm
+        onExportPdf={onExportPdf}
+        onPublicationChange={vi.fn()}
+        onUsernameChange={vi.fn()}
+        published={false}
+        username="alex"
+      />,
+    );
+
+    expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "exportPdfAction" }));
+    expect(onExportPdf).toHaveBeenCalledOnce();
   });
 
   it("updates publication state only after the callback succeeds", async () => {
