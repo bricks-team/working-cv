@@ -7,7 +7,6 @@ const renderer = vi.hoisted(() => ({
 vi.mock("@react-pdf/renderer", () => ({
   Document: "Document",
   Font: { register: vi.fn(), registerHyphenationCallback: vi.fn() },
-  Image: "Image",
   Link: "Link",
   Page: "Page",
   StyleSheet: { create: <T,>(styles: T) => styles },

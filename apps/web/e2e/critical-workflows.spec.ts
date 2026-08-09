@@ -610,6 +610,24 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   expect(uploadedImage).toEqual({ contentType: "image/webp", height: 512, width: 512 });
   expect((await uploadedImageResponse.body()).byteLength).toBeLessThanOrEqual(1024 * 1024);
 
+  await page.goto("/dashboard?section=settings");
+  const exportPdfButton = page.getByRole("button", { name: "Save as PDF" });
+  await expect(exportPdfButton).toBeVisible({ timeout: 20_000 });
+  let avatarRequestsDuringExport = 0;
+  await page.route("**/api/avatars/**", async (route) => {
+    avatarRequestsDuringExport += 1;
+    await route.abort();
+  });
+  const pdfDownloadPromise = page.waitForEvent("download");
+  await exportPdfButton.click();
+  const pdfDownload = await pdfDownloadPromise;
+  expect(pdfDownload.suggestedFilename()).toBe("E2E Engineer - CV.pdf");
+  expect(avatarRequestsDuringExport).toBe(0);
+  await page.unroute("**/api/avatars/**");
+
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(profileImage).toHaveCount(0);
   await expect(
