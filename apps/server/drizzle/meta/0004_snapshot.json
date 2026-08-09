@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a1154e50-61af-483f-80b8-2b578b583c7c",
+  "id": "68cde126-8964-4205-9bfe-2ef9a643c16a",
   "prevId": "9f970e03-dbc7-4c16-9450-d065c198b990",
   "tables": {
     "account": {
@@ -307,14 +307,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch())"
         }
       },
       "indexes": {

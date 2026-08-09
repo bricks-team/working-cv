@@ -33,6 +33,7 @@ export function ProfileSettingsForm({
   username: initialUsername = "",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
+  const [changingPublication, setChangingPublication] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
@@ -54,13 +55,23 @@ export function ProfileSettingsForm({
   const updatePublication = useCallback(
     async (nextPublished: boolean) => {
       if (!onPublicationChange) return;
-      const updated = await onPublicationChange(nextPublished);
-      if (updated !== false) {
-        setIsPublished(nextPublished);
+      const previousPublished = isPublished;
+      setChangingPublication(true);
+      setIsPublished(nextPublished);
+      try {
+        const updated = await onPublicationChange(nextPublished);
+        if (updated === false) {
+          setIsPublished(previousPublished);
+          return;
+        }
         if (!nextPublished) setIsDiscoverable(false);
+      } catch {
+        setIsPublished(previousPublished);
+      } finally {
+        setChangingPublication(false);
       }
     },
-    [onPublicationChange],
+    [isPublished, onPublicationChange],
   );
 
   const updateDiscoverability = useCallback(
@@ -115,7 +126,7 @@ export function ProfileSettingsForm({
           <Switch
             aria-label={m.profile_form_public_visibility()}
             checked={isPublished}
-            disabled={!onPublicationChange}
+            disabled={!onPublicationChange || changingPublication}
             onCheckedChange={(checked) => void updatePublication(checked)}
           />
         </Flex>
@@ -130,7 +141,7 @@ export function ProfileSettingsForm({
             <Switch
               aria-label={m.profile_form_explore_visibility()}
               checked={isDiscoverable}
-              disabled={!isPublished || !onDiscoverabilityChange}
+              disabled={changingPublication || !isPublished || !onDiscoverabilityChange}
               onCheckedChange={(checked) => void updateDiscoverability(checked)}
             />
           </Flex>

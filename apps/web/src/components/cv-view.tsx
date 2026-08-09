@@ -106,7 +106,7 @@ export function CvView({
             <EditButton label={m.cv_edit_profile()} onClick={() => onEditSection?.("profile")} />
           </Box>
         ) : null}
-        <HStack align="end" className="min-w-0" data-public-cv-identity="" gap="x3">
+        <HStack align="center" className="min-w-0" data-public-cv-identity="" gap="x3">
           {avatarUrl ? (
             <Avatar className="ring-1 ring-stroke-neutral-muted" size="56">
               <Avatar.Image alt="" src={avatarUrl} />
@@ -123,7 +123,7 @@ export function CvView({
               {profile?.displayName ?? username}
             </h1>
             {profile?.headline ? (
-              <p className="mt-dimension-1 w-full text-pretty break-words text-sm text-text-secondary leading-relaxed sm:text-base">
+              <p className="w-full text-pretty break-words text-sm text-text-secondary leading-snug sm:text-base">
                 {profile.headline}
               </p>
             ) : null}
@@ -169,7 +169,7 @@ export function CvView({
       </Flex>
 
       <Box className="min-w-0">
-        <VStack className="gap-10 sm:gap-14">
+        <VStack className="gap-12 sm:gap-16">
           {showPositions ? (
             <CvEntriesSection
               editLabel={m.cv_manage_experience()}
@@ -385,7 +385,7 @@ function CvEntriesSection({
       />
       {summary ? <Box className="mb-7 sm:mb-9">{summary}</Box> : null}
       {hasItems ? (
-        <VStack className="gap-8 sm:gap-9">{children}</VStack>
+        <VStack className="gap-7 sm:gap-8">{children}</VStack>
       ) : (
         <EmptyState
           className={cn("items-center text-center", emptyStateClassName)}
@@ -406,7 +406,7 @@ function CvSectionHeader({
   return (
     <HStack
       align="center"
-      className="mb-dimension-4 border-stroke-neutral-muted border-b pb-dimension-2-5 sm:mb-dimension-6"
+      className="mb-dimension-5 border-stroke-neutral-muted border-b pb-dimension-3"
       gap="x3"
       justify="between"
     >
@@ -507,22 +507,15 @@ function CvEntry({
       className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
-      <Box className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-2 text-text-secondary text-xs leading-5 sm:block">
+      <Box className="flex min-w-0 flex-col text-text-secondary text-xs leading-5">
         {metadata ? <span className="tabular-nums sm:whitespace-nowrap">{metadata}</span> : null}
-        {metadata && secondaryMetadata ? (
-          <span aria-hidden="true" className="text-text-tertiary sm:hidden">
-            ·
+        {durationMetadata ? (
+          <span className="tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
+            ({durationMetadata})
           </span>
         ) : null}
         {secondaryMetadata ? (
-          <span className="min-w-0 break-words text-text-tertiary sm:block">
-            {secondaryMetadata}
-          </span>
-        ) : null}
-        {durationMetadata ? (
-          <span className="w-full tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
-            ({durationMetadata})
-          </span>
+          <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
         ) : null}
       </Box>
       <Box className="min-w-0" data-public-cv-entry-content="">

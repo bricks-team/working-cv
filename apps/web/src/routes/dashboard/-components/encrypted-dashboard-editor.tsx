@@ -245,6 +245,7 @@ function UnlockedDashboardEditor({
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
         onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
         onPublishSuccess: () => create({ message: m.dashboard_snackbar_published() }),
+        onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
       [create, isPublished, ownerId],
@@ -340,6 +341,7 @@ function UnlockedDashboardEditor({
         setIsPublished(nextPublished);
         if (!nextPublished) setIsDiscoverable(false);
       }
+      return succeeded;
     },
     [actions],
   );

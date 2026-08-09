@@ -20,13 +20,27 @@ const children = [];
 mkdirSync(outputDirectory, { recursive: true });
 
 function start(command, args, env = {}) {
+  const detached = process.platform !== "win32";
   const child = spawn(command, args, {
     cwd: root,
+    detached,
     env: { ...process.env, ...env },
     stdio: "inherit",
   });
   children.push(child);
   return child;
+}
+
+function stop(child) {
+  if (process.platform === "win32" || child.pid === undefined) {
+    child.kill("SIGTERM");
+    return;
+  }
+  try {
+    process.kill(-child.pid, "SIGTERM");
+  } catch {
+    child.kill("SIGTERM");
+  }
 }
 
 async function waitFor(url, timeout = 120_000) {
@@ -86,10 +100,17 @@ async function run() {
 
   browser(["open", `${webUrl}/explore-user`]);
   browser(["wait", "1000"]);
+  browser(["eval", "document.documentElement.setAttribute('data-theme', 'dark')"]);
   browser(["screenshot", resolve(outputDirectory, "03-public-cv.png"), "--full"]);
   browser(["snapshot", "-i"], "03-public-cv.snapshot.txt");
+  browser(["eval", "document.documentElement.setAttribute('data-theme', 'light')"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv-light.png"), "--full"]);
 
   browser(["set", "viewport", "390", "844"]);
+  browser(["open", `${webUrl}/explore-user`]);
+  browser(["wait", "500"]);
+  browser(["eval", "document.documentElement.setAttribute('data-theme', 'light')"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv-mobile.png"), "--full"]);
   browser(["open", `${webUrl}/explore`]);
   browser(["wait", "500"]);
   browser(["screenshot", resolve(outputDirectory, "04-explore-mobile.png"), "--full"]);
@@ -100,6 +121,55 @@ async function run() {
   browser(["wait", "1500"]);
   browser(["screenshot", resolve(outputDirectory, "05-dashboard.png"), "--full"]);
   browser(["snapshot", "-i"], "05-dashboard.snapshot.txt");
+  browser(["open", `${webUrl}/dashboard?section=settings`]);
+  browser(["wait", "500"]);
+  browser([
+    "eval",
+    `(() => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const body = String(init?.body ?? "");
+        if (body.includes("useEncryptedCvMutationsPublishMutation")) {
+          window.fetch = originalFetch;
+          return new Response(
+            JSON.stringify({
+              data: { publishCv: null },
+              errors: [{ message: "Temporary publication failure" }],
+            }),
+            { headers: { "Content-Type": "application/json" }, status: 200 },
+          );
+        }
+        return originalFetch(input, init);
+      };
+      return true;
+    })()`,
+  ]);
+  browser(["find", "role", "switch", "click", "--name", "이력서 공개"]);
+  browser(["wait", "500"]);
+  browser(
+    [
+      "eval",
+      `(() => {
+        const publicationSwitch = document.querySelector('[role="switch"][aria-label="이력서 공개"]');
+        const alert = document.querySelector('[data-snackbar-content][role="alert"]');
+        const callout = document.querySelector('[data-dashboard-fetch-error]');
+        if (publicationSwitch?.getAttribute("aria-checked") !== "false") {
+          throw new Error("The publication switch did not roll back after failure");
+        }
+        if (!alert) throw new Error("The danger snackbar was not shown");
+        if (callout) throw new Error("A publication failure rendered the dashboard callout");
+        return {
+          calloutVisible: false,
+          message: alert.textContent?.trim(),
+          publicationChecked: false,
+          role: alert.getAttribute("role"),
+        };
+      })()`,
+    ],
+    "05-publication-error.assertion.json",
+  );
+  browser(["screenshot", resolve(outputDirectory, "05-publication-error.png"), "--full"]);
+  browser(["snapshot", "-i"], "05-publication-error.snapshot.txt");
   executeD1(serverRoot, persistTo, "UPDATE user SET username = NULL WHERE id = 'dev-user';");
   browser(["open", `${webUrl}/onboarding/getting-started`]);
   browser(["wait", "500"]);
@@ -123,5 +193,5 @@ try {
   } catch (error) {
     void error;
   }
-  for (const child of children.toReversed()) child.kill("SIGTERM");
+  for (const child of children.toReversed()) stop(child);
 }

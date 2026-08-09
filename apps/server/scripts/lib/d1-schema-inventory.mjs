@@ -5,6 +5,19 @@ FROM sqlite_schema
 WHERE type IN ('table', 'index', 'trigger')
 ORDER BY type, name;`;
 
+export const D1_SCHEMA_COLUMN_INVENTORY_QUERIES = [
+  "account",
+  "account_recovery_key",
+  "encrypted_cv_document",
+  "public_cv",
+  "session",
+  "user",
+  "verification",
+].map((table) => ({
+  query: `SELECT '${table}' AS table_name, name AS column_name FROM pragma_table_info('${table}');`,
+  table,
+}));
+
 export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "index", name: "account_provider_id_account_id_idx", table: "account" },
   { type: "index", name: "account_user_id_idx", table: "account" },
@@ -31,6 +44,57 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "table", name: "user", table: "user" },
   { type: "table", name: "verification", table: "verification" },
 ];
+
+const EXPECTED_COLUMNS_BY_TABLE = {
+  account: [
+    "id",
+    "account_id",
+    "provider_id",
+    "user_id",
+    "access_token",
+    "refresh_token",
+    "id_token",
+    "access_token_expires_at",
+    "refresh_token_expires_at",
+    "scope",
+    "created_at",
+    "updated_at",
+  ],
+  account_recovery_key: ["user_id", "algorithm", "ciphertext", "nonce", "version"],
+  encrypted_cv_document: [
+    "user_id",
+    "algorithm",
+    "ciphertext",
+    "nonce",
+    "schema_version",
+    "version",
+  ],
+  public_cv: [
+    "user_id",
+    "payload",
+    "version",
+    "discoverable",
+    "display_name",
+    "headline",
+    "location",
+  ],
+  session: [
+    "id",
+    "expires_at",
+    "token",
+    "created_at",
+    "updated_at",
+    "ip_address",
+    "user_agent",
+    "user_id",
+  ],
+  user: ["id", "name", "email", "email_verified", "image", "username", "created_at", "updated_at"],
+  verification: ["id", "identifier", "value", "expires_at", "created_at", "updated_at"],
+};
+
+export const EXPECTED_D1_SCHEMA_COLUMNS = Object.entries(EXPECTED_COLUMNS_BY_TABLE).flatMap(
+  ([table, columns]) => columns.map((column) => ({ column, table })),
+);
 
 function normalizeObject({ name, table, tbl_name: tableName, type }) {
   return { name, table: table ?? tableName, type };
@@ -78,4 +142,35 @@ export function assertD1SchemaInventory(actualObjects) {
   ];
 
   assert.equal(details.length, 0, `D1 schema inventory drift detected:\n${details.join("\n")}`);
+}
+
+function columnKey({ column, column_name: columnName, table, table_name: tableName }) {
+  return `${table ?? tableName}:${column ?? columnName}`;
+}
+
+export function compareD1SchemaColumns(actualColumns) {
+  const expectedKeys = new Set(EXPECTED_D1_SCHEMA_COLUMNS.map(columnKey));
+  const applicationTables = new Set(Object.keys(EXPECTED_COLUMNS_BY_TABLE));
+  const actual = actualColumns
+    .map(({ column, column_name: columnName, table, table_name: tableName }) => ({
+      column: column ?? columnName,
+      table: table ?? tableName,
+    }))
+    .filter(({ table }) => applicationTables.has(table));
+  const actualKeys = new Set(actual.map(columnKey));
+
+  return {
+    missing: EXPECTED_D1_SCHEMA_COLUMNS.filter((column) => !actualKeys.has(columnKey(column))),
+    unexpected: actual.filter((column) => !expectedKeys.has(columnKey(column))),
+  };
+}
+
+export function assertD1SchemaColumns(actualColumns) {
+  const { missing, unexpected } = compareD1SchemaColumns(actualColumns);
+  const details = [
+    ...missing.map(({ column, table }) => `Missing: column ${table}.${column}`),
+    ...unexpected.map(({ column, table }) => `Unexpected: column ${table}.${column}`),
+  ];
+
+  assert.equal(details.length, 0, `D1 schema column drift detected:\n${details.join("\n")}`);
 }

@@ -102,6 +102,26 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
   });
 
+  it("rolls publication state back when the callback fails", async () => {
+    const user = userEvent.setup();
+    const onPublicationChange = vi.fn().mockResolvedValue(false);
+
+    render(
+      <ProfileSettingsForm
+        onPublicationChange={onPublicationChange}
+        onUsernameChange={vi.fn()}
+        published={false}
+        username="alex"
+      />,
+    );
+
+    const publication = screen.getByRole("switch", { name: "publicVisibility" });
+    await user.click(publication);
+
+    await waitFor(() => expect(onPublicationChange).toHaveBeenCalledWith(true));
+    expect(publication).not.toBeChecked();
+  });
+
   it("restores the original username when saving fails", async () => {
     const user = userEvent.setup();
     const onUsernameChange = vi.fn().mockResolvedValue(false);
