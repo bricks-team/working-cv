@@ -338,7 +338,37 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
   await expect(page.locator("[data-dashboard-skeleton-panel]")).toHaveCount(0);
 });
 
-test("keeps the refresh skeleton visually stable across loading boundaries", async ({ page }) => {
+test("animates the refresh skeleton while preserving its layout", async ({ page }) => {
+  const graphQL = await holdGraphQL(page);
+  await page.goto("/dashboard?section=educations");
+  await graphQL.waitUntilBlocked();
+
+  const animations = await visibleSkeletonPanel(page)
+    .locator("[data-skeleton-tone]")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element, "::after");
+        return {
+          duration: style.animationDuration,
+          name: style.animationName,
+          playState: style.animationPlayState,
+        };
+      }),
+    );
+  expect(animations.length).toBeGreaterThan(0);
+  expect(
+    animations.every(
+      ({ duration, name, playState }) =>
+        duration !== "0s" && name.includes("skeleton-shimmer") && playState === "running",
+    ),
+  ).toBe(true);
+
+  await graphQL.release();
+  await unlockDashboard(page);
+});
+
+test("disables the skeleton shimmer when reduced motion is requested", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const graphQL = await holdGraphQL(page);
   await page.goto("/dashboard?section=educations");
   await graphQL.waitUntilBlocked();
