@@ -14,7 +14,7 @@
     "build": "yarn relay && vite build",
     "build:cloudflare": "yarn build && yarn verify:cloudflare",
     "brand:assets": "node scripts/generate-brand-assets.mjs",
-    "deploy": "wrangler deploy",
+    "deploy": "VITE_SERVER_URL=https://api.working.cv yarn build:cloudflare && wrangler deploy",
     "start": "vite preview",
     "typecheck": "yarn paraglide && yarn relay && tsc --noEmit",
     "test": "yarn paraglide && yarn relay && vitest run",
