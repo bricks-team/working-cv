@@ -274,6 +274,24 @@ test("aligns compact public CV supporting details beneath the profile on desktop
   expect(linkRect.height).toBe(secondLinkRect.height);
   expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
 
+  const entryColumns = await page.locator("[data-public-cv-entry]").evaluateAll((entries) =>
+    entries.map((entry) => {
+      const metadata = entry.firstElementChild?.getBoundingClientRect();
+      const content = entry
+        .querySelector("[data-public-cv-entry-content]")
+        ?.getBoundingClientRect();
+      if (!metadata || !content) throw new Error("Public CV entry columns are incomplete");
+      return { contentX: content.x, metadataWidth: metadata.width };
+    }),
+  );
+  expect(entryColumns.length).toBeGreaterThanOrEqual(3);
+  const firstColumn = entryColumns[0];
+  if (!firstColumn) throw new Error("Public CV entry columns are unavailable");
+  for (const column of entryColumns.slice(1)) {
+    expect(Math.abs(column.contentX - firstColumn.contentX)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(column.metadataWidth - firstColumn.metadataWidth)).toBeLessThanOrEqual(0.5);
+  }
+
   const supportingDetailsStyle = await page
     .locator("[data-public-cv-supporting-details]")
     .evaluate((element) => {

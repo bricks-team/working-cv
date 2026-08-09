@@ -12,7 +12,7 @@ import { cn } from "../../cn";
 import { HStack } from "../../layout";
 import styles from "./snackbar.module.css";
 
-export type SnackbarVariant = "critical" | "positive";
+export type SnackbarVariant = "danger" | "positive";
 
 interface SnackbarContextValue {
   close: (id?: string) => void;
@@ -63,15 +63,18 @@ export function Snackbar({
       {...props}
       align="center"
       aria-hidden={open ? undefined : true}
-      aria-live={open ? (variant === "critical" ? "assertive" : "polite") : undefined}
+      aria-live={open ? (variant === "danger" ? "assertive" : "polite") : undefined}
       data-snackbar-content=""
       data-state={open ? "open" : "closed"}
       className={cn(
-        "pointer-events-auto relative w-full rounded-control bg-background-neutral-inverted py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small text-foreground-neutral-inverted leading-5 shadow-elevation-overlay outline-none",
+        "pointer-events-auto relative w-full rounded-control py-dimension-2 pr-dimension-2 pl-dimension-3 text-body-small leading-5 shadow-elevation-overlay outline-none",
+        variant === "danger"
+          ? "bg-background-critical text-foreground-on-critical"
+          : "bg-background-neutral-inverted text-foreground-neutral-inverted",
         className,
       )}
       gap="x2"
-      role={open ? (variant === "critical" ? "alert" : "status") : undefined}
+      role={open ? (variant === "danger" ? "alert" : "status") : undefined}
     >
       {variant === "positive" ? (
         <span
@@ -84,7 +87,12 @@ export function Snackbar({
       <span className="min-w-0 flex-1">{message}</span>
       <button
         aria-label={closeLabel}
-        className="relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent text-current outline-none transition-colors before:absolute before:-inset-2 before:content-[''] [@media(hover:hover)]:hover:bg-background-neutral-inverted-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-component-icon-small"
+        className={cn(
+          "relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent text-current outline-none transition-colors before:absolute before:-inset-2 before:content-[''] focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-component-icon-small",
+          variant === "danger"
+            ? "[@media(hover:hover)]:hover:bg-white/15"
+            : "[@media(hover:hover)]:hover:bg-background-neutral-inverted-pressed",
+        )}
         onClick={onClose}
         type="button"
       >
@@ -122,7 +130,7 @@ function SnackbarManager({ children, closeLabel }: SnackbarManagerProps) {
       add({
         data: { variant },
         description: message,
-        priority: variant === "critical" ? "high" : "low",
+        priority: variant === "danger" ? "high" : "low",
         timeout,
         type: variant,
       }),

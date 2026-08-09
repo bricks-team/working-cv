@@ -168,6 +168,16 @@ describe("CvView", () => {
             startDate: "2024-01",
           },
         ]}
+        educations={[
+          {
+            degree: "Bachelor of Design",
+            endDate: "2026-12",
+            id: "education-1",
+            institution: "Design University",
+            location: "A longer education location",
+            startDate: "2022-03",
+          },
+        ]}
         profile={null}
         projects={[
           {
@@ -182,7 +192,7 @@ describe("CvView", () => {
     );
 
     const entries = document.querySelectorAll("[data-public-cv-entry]");
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(3);
     for (const entry of entries) {
       expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
     }

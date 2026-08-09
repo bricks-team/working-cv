@@ -62,6 +62,7 @@ interface EncryptedCvMutationCallbacks {
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
   onPublishSuccess?: () => void;
+  onPublicationError?: (message: string) => void;
   onUnpublishSuccess?: () => void;
 }
 
@@ -90,6 +91,7 @@ export function useEncryptedCvMutations({
   published,
   setDocument,
 }: UseEncryptedCvMutationsOptions) {
+  const { onPublicationError } = callbacks;
   const [commitSave] = useMutation<useEncryptedCvMutationsSaveMutation>(SaveMutation);
   const [commitPublish] = useMutation<useEncryptedCvMutationsPublishMutation>(PublishMutation);
   const [commitUnpublish] =
@@ -115,7 +117,7 @@ export function useEncryptedCvMutations({
           },
           onCompleted: (_, errors) => {
             if (errors?.length) {
-              setFetchError(m.dashboard_errors_publish_failed());
+              onPublicationError?.(m.dashboard_errors_publish_failed());
               resolve(false);
               return;
             }
@@ -124,12 +126,12 @@ export function useEncryptedCvMutations({
             resolve(true);
           },
           onError: () => {
-            setFetchError(m.dashboard_errors_publish_failed());
+            onPublicationError?.(m.dashboard_errors_publish_failed());
             resolve(false);
           },
         });
       }),
-    [commitPublish],
+    [commitPublish, onPublicationError],
   );
 
   const persist = useCallback(
@@ -373,7 +375,7 @@ export function useEncryptedCvMutations({
           variables: {},
           onCompleted: (_, errors) => {
             if (errors?.length) {
-              setFetchError(m.dashboard_errors_unpublish_failed());
+              callbacks.onPublicationError?.(m.dashboard_errors_unpublish_failed());
               resolve(false);
             } else {
               setFetchError(null);
@@ -383,7 +385,7 @@ export function useEncryptedCvMutations({
             }
           },
           onError: () => {
-            setFetchError(m.dashboard_errors_unpublish_failed());
+            callbacks.onPublicationError?.(m.dashboard_errors_unpublish_failed());
             resolve(false);
           },
         });

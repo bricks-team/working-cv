@@ -11,7 +11,7 @@ import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 import { getCurrentEnvironment } from "~/lib/relay/environment";
 import { getSession } from "~/lib/browser-api/client";
-import { ParaglideMessage } from "~/components/paraglide-message";
+import wCvLogoUrl from "../../brand/w-cv.svg?url";
 
 export const Route = createFileRoute("/$username")({
   component: PublicCvRoute,
@@ -92,15 +92,18 @@ function PublicCvConversionCta() {
 
   return (
     <Link
-      className="z-toast mb-[max(var(--dimension-4),env(safe-area-inset-bottom))] ml-[max(var(--dimension-3),env(safe-area-inset-left))] inline-flex h-dimension-10 max-w-[calc(100vw-var(--dimension-6))] self-start items-center rounded-pill border border-stroke-neutral-muted bg-background-layer-elevated px-dimension-4 font-medium text-sm text-text-primary shadow-elevation-overlay outline-none transition-[background-color,border-color,transform] duration-fast ease-easing-standard focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-stroke-strong [@media(hover:hover)]:hover:bg-background-neutral-weak-hover motion-reduce:transition-none sm:fixed sm:bottom-[max(var(--dimension-3),env(safe-area-inset-bottom))] sm:left-[max(var(--dimension-3),env(safe-area-inset-left))] sm:mb-0 sm:ml-0"
+      className="z-toast mb-[max(var(--dimension-4),env(safe-area-inset-bottom))] ml-[max(var(--dimension-3),env(safe-area-inset-left))] inline-flex h-dimension-10 max-w-[calc(100vw-var(--dimension-6))] self-start items-center gap-dimension-1 rounded-pill border border-stroke-neutral-muted bg-background-layer-elevated px-dimension-4 font-medium text-sm text-text-primary shadow-elevation-overlay outline-none transition-[background-color,border-color,transform] duration-fast ease-easing-standard focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-stroke-strong [@media(hover:hover)]:hover:bg-background-neutral-weak-hover motion-reduce:transition-none sm:fixed sm:bottom-[max(var(--dimension-3),env(safe-area-inset-bottom))] sm:left-[max(var(--dimension-3),env(safe-area-inset-left))] sm:mb-0 sm:ml-0"
       data-public-cv-conversion-cta=""
       to="/login"
     >
-      <ParaglideMessage
-        markup={{
-          brand: ({ children }) => <strong className="font-semibold">{children}</strong>,
-        }}
-        message={m.public_cv_create_cta}
+      <span>{m.public_cv_create_cta_create()}</span>
+      <span>{m.public_cv_create_cta_your()}</span>
+      <img
+        alt="w.cv"
+        className="h-2.5 w-auto [[data-theme=dark]_&]:invert"
+        height="229"
+        src={wCvLogoUrl}
+        width="875"
       />
     </Link>
   );
