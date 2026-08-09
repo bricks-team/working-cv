@@ -87,7 +87,7 @@ export function CvView({
   return (
     <Flex
       className={cn(
-        "mx-auto w-full max-w-4xl min-w-0 gap-12 px-dimension-4 py-dimension-10 sm:gap-20 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-dimension-4 py-dimension-10 sm:gap-16 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
       data-public-cv=""
       direction="column"
@@ -138,7 +138,7 @@ export function CvView({
             align="baseline"
             className="mt-dimension-4 w-full text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
             data-public-cv-profile-metadata=""
-            gap="x2"
+            gap="x1.5"
             justify="start"
             wrap="wrap"
           >
@@ -152,7 +152,7 @@ export function CvView({
             ) : null}
             {profile.website ? (
               <a
-                className="min-w-0 max-w-full break-all font-medium text-text-primary underline decoration-text-tertiary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary focus-visible:rounded-control-small focus-visible:outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                className="min-w-0 max-w-full break-all text-text-secondary underline decoration-text-tertiary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-primary [@media(hover:hover)]:hover:decoration-text-primary focus-visible:rounded-control-small focus-visible:outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
                 data-public-cv-website=""
                 href={sanitizeUrl(profile.website)}
                 rel="noopener noreferrer"
@@ -166,21 +166,22 @@ export function CvView({
       </Flex>
 
       <Box className="min-w-0">
-        <VStack className="gap-12 sm:gap-16">
+        <VStack className="gap-10 sm:gap-14">
           {links.length > 0 ? (
             <CvContentSection title={m.cv_links()}>
               <VStack gap="x1">
                 {withUniqueKey(links, (link) => `${link.label}:${link.url}`).map(
                   ({ key, value: link }) => (
                     <a
-                      className="group/link -mx-dimension-2 flex min-h-11 min-w-0 items-center gap-dimension-3 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                      className="group/link flex min-h-11 min-w-0 items-center gap-dimension-2 rounded-control px-dimension-2 text-sm text-text-primary outline-none transition-[background-color,color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-neutral-weak-hover focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+                      data-public-cv-link=""
                       href={sanitizeUrl(link.url)}
                       key={key}
                       rel="noopener noreferrer"
                       target="_blank"
                     >
-                      <span className="min-w-0 flex-1 truncate font-medium">{link.label}</span>
-                      <span className="min-w-0 max-w-1/2 truncate text-text-tertiary">
+                      <span className="max-w-40 shrink-0 truncate font-medium">{link.label}</span>
+                      <span className="min-w-0 truncate text-text-tertiary">
                         {formatLinkLabel(link.url)}
                       </span>
                       <ExternalLinkFilledIcon
@@ -229,12 +230,17 @@ export function CvView({
                   metadata={formatCvDateRange(position, m.cv_present())}
                   secondaryMetadata={position.location}
                 >
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {position.company}
-                  </h3>
-                  <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                    {position.role}
-                  </p>
+                  <Flex align="baseline" data-public-cv-entry-heading="" gap="x2" wrap="wrap">
+                    <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                      {position.company}
+                    </h3>
+                    <span aria-hidden="true" className="text-text-tertiary text-xs">
+                      ·
+                    </span>
+                    <p className="break-words text-sm text-text-secondary leading-relaxed">
+                      {position.role}
+                    </p>
+                  </Flex>
                   {position.summary ? (
                     <ResumeMarkdown className="mt-2">{position.summary}</ResumeMarkdown>
                   ) : null}
