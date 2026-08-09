@@ -16,7 +16,7 @@ export default defineConfig({
       outdir: "./src/paraglide",
       strategy: ["cookie", "preferredLanguage", "baseLocale"],
     }),
-    tanstackStart({ router: { routeFileIgnorePattern: "__tests__" } }),
+    tanstackStart(),
     react(),
   ],
   resolve: {

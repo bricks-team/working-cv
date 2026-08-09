@@ -27,7 +27,7 @@ export default defineConfig({
         resolve: { tsconfigPaths: true },
         test: {
           environment: "jsdom",
-          include: ["src/**/__tests__/**/*.test.tsx"],
+          include: ["src/**/*.test.tsx"],
           name: "dom",
           setupFiles: ["./vitest.setup.ts"],
         },
