@@ -202,7 +202,8 @@ describe("CvView", () => {
     for (const entry of entries) {
       expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
     }
-    expect(screen.getByText("2024-01 – 2025-06 (1 yr 6 mos)")).toHaveClass("tabular-nums");
+    expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
+    expect(screen.getByText("(1 yr 6 mos)")).toHaveClass("w-full", "tabular-nums");
     expect(screen.getByText("Seoul").previousElementSibling).toHaveTextContent("·");
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",
@@ -213,6 +214,12 @@ describe("CvView", () => {
       "https://example.com/roadmap",
     );
     expect(screen.queryByText("link")).not.toBeInTheDocument();
+  });
+
+  it("uses wider inline padding for the empty certification state", () => {
+    render(<CvView editable positions={[]} profile={null} projects={[]} username="ada" />);
+
+    expect(screen.getByText("emptyCertifications").closest("div")).toHaveClass("px-dimension-6");
   });
 
   it("shows the optional experience timeline without replacing detailed entries", () => {

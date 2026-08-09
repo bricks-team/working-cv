@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { compareCvDateRanges, dateRangeDurationInMonths, formatCvDateRange } from "./cv-date";
+import {
+  compareCvDateRanges,
+  dateRangeDurationInMonths,
+  formatCvDateRange,
+  formatCvDateRangeParts,
+} from "./cv-date";
 
 describe("CV date ranges", () => {
   it("formats structured ranges", () => {
@@ -31,6 +36,18 @@ describe("CV date ranges", () => {
     ).toBe("2026-05 – 2026-05");
     expect(dateRangeDurationInMonths({ endDate: "2025-01", startDate: "2025-03" }, now)).toBeNull();
     expect(dateRangeDurationInMonths({ endDate: "invalid", startDate: "2025-03" }, now)).toBeNull();
+  });
+
+  it("exposes date and duration as separate presentation parts", () => {
+    const now = new Date("2026-08-09T00:00:00.000Z");
+
+    expect(
+      formatCvDateRangeParts({ endDate: "2026-06", startDate: "2025-05" }, "Present", {
+        durationLabel: (months) => `${months} months`,
+        now,
+      }),
+    ).toEqual({ dateRange: "2025-05 – 2026-06", duration: "14 months" });
+    expect(formatCvDateRangeParts({}, "Present")).toBeNull();
   });
 
   it("sorts current ranges first and completed ranges by latest end and start dates", () => {

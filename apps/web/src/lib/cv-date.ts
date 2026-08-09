@@ -11,16 +11,26 @@ interface DateRangeFormatOptions {
 export function formatCvDateRange(
   range: DateRange,
   presentLabel: string,
+  options: DateRangeFormatOptions = {},
+) {
+  const parts = formatCvDateRangeParts(range, presentLabel, options);
+  if (!parts) return null;
+  return parts.duration ? `${parts.dateRange} (${parts.duration})` : parts.dateRange;
+}
+
+export function formatCvDateRangeParts(
+  range: DateRange,
+  presentLabel: string,
   { durationLabel, now = new Date() }: DateRangeFormatOptions = {},
 ) {
   if (!range.startDate) return null;
   const dateRange = `${range.startDate} – ${range.endDate ?? presentLabel}`;
-  if (!durationLabel) return dateRange;
+  if (!durationLabel) return { dateRange, duration: null };
 
   const duration = dateRangeDurationInMonths(range, now);
-  if (duration === null || duration <= 0) return dateRange;
+  if (duration === null || duration <= 0) return { dateRange, duration: null };
   const label = durationLabel(duration);
-  return label ? `${dateRange} (${label})` : dateRange;
+  return { dateRange, duration: label };
 }
 
 export function dateRangeDurationInMonths(range: DateRange, now = new Date()) {
