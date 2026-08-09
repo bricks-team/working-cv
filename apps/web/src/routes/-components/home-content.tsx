@@ -53,7 +53,7 @@ export function HomeContent() {
           </Button.Link>
           <Button.Link
             className="min-w-28 bg-surface-subtle"
-            render={<Link to={routes.login} />}
+            render={<Link params={{ username: "lee" }} to="/$username" />}
             shape="rounded"
             size="large"
             variant="ghost"

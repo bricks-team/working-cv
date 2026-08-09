@@ -338,6 +338,43 @@ test("does not flash a skeleton between loaded dashboard sections", async ({ pag
   await expect(page.locator("[data-dashboard-skeleton-panel]")).toHaveCount(0);
 });
 
+test("mounts the dashboard refresh skeleton only once", async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = window as Window & { dashboardSkeletonMounts?: number };
+    const mountedSkeletons = new WeakSet<Element>();
+    state.dashboardSkeletonMounts = 0;
+
+    const recordMount = (element: Element) => {
+      if (mountedSkeletons.has(element)) return;
+      mountedSkeletons.add(element);
+      state.dashboardSkeletonMounts = (state.dashboardSkeletonMounts ?? 0) + 1;
+    };
+
+    document.querySelectorAll("[data-dashboard-skeleton-section]").forEach(recordMount);
+
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches("[data-dashboard-skeleton-section]")) {
+            recordMount(node);
+          }
+          node.querySelectorAll("[data-dashboard-skeleton-section]").forEach(recordMount);
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  expect(
+    await page.evaluate(
+      () => (window as Window & { dashboardSkeletonMounts?: number }).dashboardSkeletonMounts ?? 0,
+    ),
+  ).toBe(1);
+});
+
 test("animates the refresh skeleton while preserving its layout", async ({ page }) => {
   const graphQL = await holdGraphQL(page);
   await page.goto("/dashboard?section=educations");

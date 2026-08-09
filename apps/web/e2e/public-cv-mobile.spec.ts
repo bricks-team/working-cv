@@ -160,19 +160,17 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
 
   const publicLink = page.locator("[data-public-cv-link]");
   const linkGeometry = await publicLink.evaluate((element) => {
-    const favicon = element.querySelector("img")?.parentElement;
-    const label = Array.from(element.children).find(
-      (child) => child instanceof HTMLSpanElement && !child.querySelector("img"),
-    );
-    if (!favicon || !label) throw new Error("Public CV link content is incomplete");
+    const favicon = element.querySelector("img");
+    if (!favicon) throw new Error("Public CV link content is incomplete");
+    favicon.hidden = false;
     return {
       faviconSize: favicon.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
-      label: label.textContent,
+      label: element.textContent,
     };
   });
-  expect(linkGeometry.faviconSize).toBe(24);
-  expect(linkGeometry.height).toBe(32);
+  expect(linkGeometry.faviconSize).toBe(16);
+  expect(linkGeometry.height).toBe(24);
   expect(linkGeometry.label).toBe("example.com");
   await publicLink.hover();
   await expect(page.getByRole("tooltip")).toContainText("Portfolio · example.com/portfolio");
@@ -253,5 +251,14 @@ test("aligns compact public CV supporting details beneath the profile on desktop
   }
 
   expect(Math.abs(linkRect.x - skillRect.x)).toBeLessThanOrEqual(0.5);
+  expect(linkRect.height).toBe(skillRect.height);
   expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
+
+  const supportingDetailsStyle = await page
+    .locator("[data-public-cv-supporting-details]")
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { borderTopWidth: style.borderTopWidth, marginTop: style.marginTop };
+    });
+  expect(supportingDetailsStyle).toEqual({ borderTopWidth: "0px", marginTop: "12px" });
 });

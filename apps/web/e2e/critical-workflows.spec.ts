@@ -134,6 +134,17 @@ test("keeps public font delivery within the layout-shift budget", async ({ brows
   await context.close();
 });
 
+test("opens the sample public resume from the home page", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore" }).click();
+
+  await expect(page).toHaveURL(/\/lee$/);
+  await context.close();
+});
+
 test("redirects unauthenticated users to login", async ({ browser }) => {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
