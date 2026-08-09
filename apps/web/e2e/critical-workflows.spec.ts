@@ -177,6 +177,23 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await page.goto("/dashboard");
   await unlockDashboard(page);
 
+  const sections = page.locator('nav[aria-label="CV content"]:visible');
+  await sections.getByTitle("Profile settings").click();
+  await page.getByRole("menuitem", { name: "Profile settings" }).click();
+  const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
+  if (await publicationSwitch.isChecked()) {
+    await publicationSwitch.click();
+    await expect(publicationSwitch).not.toBeChecked();
+    await page.getByRole("button", { name: "Close notification" }).click();
+  }
+  await page.evaluate(() => {
+    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith("working-cv:profile-publication-nudge:")) localStorage.removeItem(key);
+    }
+  });
+  await sections.getByRole("button", { name: "Profile" }).click();
+
   let rejectNextProfileSave = true;
   await page.route("**/api/graphql", async (route) => {
     const payload = route.request().postData() ?? "";
@@ -225,6 +242,14 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await installSnackbarTransitionObserver(page);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(saveError).toHaveCount(0);
+  const publicationNudge = page.getByRole("status");
+  await expect(publicationNudge).toHaveText(
+    "Profile saved. Your CV is still private. Publish it from Profile settings when you're ready.",
+  );
+  await page.getByRole("button", { name: "Close notification" }).click();
+  await expect(publicationNudge).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Save profile" }).click();
   const profileSnackbar = page.getByRole("status");
   await expect(profileSnackbar).toHaveText("Profile saved.");
   await expect
@@ -287,10 +312,8 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
 
-  const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
-  const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
   if (await publicationSwitch.isChecked()) {
     await publicationSwitch.click();
     await expect(publicationSwitch).not.toBeChecked();

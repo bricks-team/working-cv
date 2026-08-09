@@ -85,6 +85,7 @@
   "dashboard_snackbar_certification_deleted": "Certification deleted.",
   "dashboard_snackbar_certification_updated": "Certification updated.",
   "dashboard_snackbar_profile_saved": "Profile saved.",
+  "dashboard_snackbar_profile_saved_publication_nudge": "Profile saved. Your CV is still private. Publish it from Profile settings when you're ready.",
   "dashboard_snackbar_project_added": "Project added.",
   "dashboard_snackbar_project_deleted": "Project deleted.",
   "dashboard_snackbar_published": "CV published.",

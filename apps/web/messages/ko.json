@@ -85,6 +85,7 @@
   "dashboard_snackbar_certification_deleted": "자격·수료를 삭제했어요.",
   "dashboard_snackbar_certification_updated": "자격·수료를 수정했어요.",
   "dashboard_snackbar_profile_saved": "프로필을 저장했어요.",
+  "dashboard_snackbar_profile_saved_publication_nudge": "프로필을 저장했어요. 이력서는 아직 비공개예요. 준비되면 프로필 설정에서 공개해 보세요.",
   "dashboard_snackbar_project_added": "프로젝트를 추가했어요.",
   "dashboard_snackbar_project_deleted": "프로젝트를 삭제했어요.",
   "dashboard_snackbar_published": "이력서를 공개했어요.",
