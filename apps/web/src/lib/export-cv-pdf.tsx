@@ -1,4 +1,14 @@
-import { Document, Font, Link, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Font,
+  Image,
+  Link,
+  Page,
+  pdf,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import type {
   CertificationData,
   EducationData,
@@ -44,8 +54,9 @@ const styles = StyleSheet.create({
     paddingRight: "16mm",
     paddingTop: "14mm",
   },
-  identity: { flexDirection: "row", alignItems: "flex-end" },
-  identityText: { flexGrow: 1, flexShrink: 1 },
+  identity: { alignItems: "center", flexDirection: "row", gap: 11 },
+  identityAvatar: { borderRadius: 21, height: 42, objectFit: "cover", width: 42 },
+  identityText: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   name: { fontSize: 20, fontWeight: 600, lineHeight: 1.2 },
   headline: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
   bio: { marginTop: 13 },
@@ -74,10 +85,19 @@ const styles = StyleSheet.create({
   },
   entries: { gap: 18 },
   entry: { flexDirection: "row", gap: 20 },
-  entryMetadata: { color: colors.muted, flexShrink: 0, fontSize: 7.5, width: 122 },
+  entryMetadata: {
+    color: colors.muted,
+    flexBasis: 122,
+    flexGrow: 0,
+    flexShrink: 0,
+    fontSize: 7.5,
+    maxWidth: 122,
+    minWidth: 122,
+    width: 122,
+  },
   entryDuration: { color: colors.subtle, marginTop: 1 },
   entryLocation: { color: colors.subtle, marginTop: 2 },
-  entryContent: { flexGrow: 1, flexShrink: 1 },
+  entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
   entryTitle: { fontSize: 10, fontWeight: 600, lineHeight: 1.35 },
   entrySubtitle: { color: colors.muted, marginTop: 2 },
   body: { color: colors.muted, marginTop: 6 },
@@ -89,6 +109,7 @@ const styles = StyleSheet.create({
 });
 
 export interface CvPdfData {
+  readonly avatarUrl?: string;
   readonly certifications: CertificationData[];
   readonly educations: EducationData[];
   readonly positions: PositionData[];
@@ -96,6 +117,8 @@ export interface CvPdfData {
   readonly projects: ProjectData[];
   readonly username: string;
 }
+
+type CvPdfDocumentData = Omit<CvPdfData, "avatarUrl"> & { readonly avatar?: string };
 
 function markdownToText(value: string) {
   return value
@@ -160,13 +183,14 @@ function PdfSection({
 }
 
 function CvPdfDocument({
+  avatar,
   certifications,
   educations,
   positions,
   profile,
   projects,
   username,
-}: CvPdfData) {
+}: CvPdfDocumentData) {
   const locale = getLocale();
   const presentLabel = m.cv_present();
   const displayName = profile?.displayName?.trim() || username;
@@ -187,6 +211,7 @@ function CvPdfDocument({
       <Page size="A4" style={styles.page}>
         <View>
           <View style={styles.identity}>
+            {avatar ? <Image src={avatar} style={styles.identityAvatar} /> : null}
             <View style={styles.identityText}>
               <Text style={styles.name}>{displayName}</Text>
               {profile?.headline ? <Text style={styles.headline}>{profile.headline}</Text> : null}
@@ -355,11 +380,72 @@ function safeFilename(value: string) {
   );
 }
 
-export async function exportCvPdf(data: CvPdfData, filename: string) {
-  const blob = await pdf(<CvPdfDocument {...data} />).toBlob();
+function formatTimestamp(value: Date) {
+  return [
+    value.getFullYear(),
+    value.getMonth() + 1,
+    value.getDate(),
+    value.getHours(),
+    value.getMinutes(),
+    value.getSeconds(),
+  ]
+    .map((part, index) =>
+      index === 0 ? String(part).padStart(4, "0") : String(part).padStart(2, "0"),
+    )
+    .join("");
+}
+
+async function canvasToPng(canvas: HTMLCanvasElement) {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Avatar conversion failed"))),
+      "image/png",
+    );
+  });
+}
+
+async function blobToDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("error", () => reject(reader.error ?? new Error("Avatar read failed")));
+    reader.addEventListener("load", () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+        return;
+      }
+      reject(new Error("Avatar read failed"));
+    });
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function loadPdfAvatar(avatarUrl: string) {
+  const response = await fetch(avatarUrl, { credentials: "omit" });
+  if (!response.ok) throw new Error(`Avatar request failed with status ${response.status}`);
+  const blob = await response.blob();
+  if (blob.type === "image/png" || blob.type === "image/jpeg") return blobToDataUrl(blob);
+
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const canvas = globalThis.document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Avatar conversion context is unavailable");
+    context.drawImage(bitmap, 0, 0);
+    return await blobToDataUrl(await canvasToPng(canvas));
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function exportCvPdf(data: CvPdfData, now = new Date()) {
+  const { avatarUrl, ...documentData } = data;
+  const avatar = avatarUrl ? await loadPdfAvatar(avatarUrl) : undefined;
+  const blob = await pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
   const url = URL.createObjectURL(blob);
   const link = globalThis.document.createElement("a");
-  link.download = `${safeFilename(filename)}.pdf`;
+  link.download = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
   link.href = url;
   link.click();
   globalThis.setTimeout(() => URL.revokeObjectURL(url), 0);

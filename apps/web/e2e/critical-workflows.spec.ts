@@ -322,7 +322,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const pdfDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as PDF" }).click();
   const pdfDownload = await pdfDownloadPromise;
-  expect(pdfDownload.suggestedFilename()).toBe("E2E Engineer - CV.pdf");
+  expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   const pdfStream = await pdfDownload.createReadStream();
   const [pdfHeader] = await pdfStream.toArray();
   expect(pdfHeader.subarray(0, 5).toString()).toBe("%PDF-");
@@ -639,13 +639,13 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   let avatarRequestsDuringExport = 0;
   await page.route("**/api/avatars/**", async (route) => {
     avatarRequestsDuringExport += 1;
-    await route.abort();
+    await route.continue();
   });
   const pdfDownloadPromise = page.waitForEvent("download");
   await exportPdfButton.click();
   const pdfDownload = await pdfDownloadPromise;
-  expect(pdfDownload.suggestedFilename()).toBe("E2E Engineer - CV.pdf");
-  expect(avatarRequestsDuringExport).toBe(0);
+  expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
+  expect(avatarRequestsDuringExport).toBe(1);
   await page.unroute("**/api/avatars/**");
 
   await page.goto("/dashboard");

@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const renderer = vi.hoisted(() => ({
-  pdf: vi.fn(() => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
+  pdf: vi.fn((_document: unknown) => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
+  styleSheetCreate: vi.fn(<T,>(styles: T) => styles),
 }));
 
 vi.mock("@react-pdf/renderer", () => ({
   Document: "Document",
   Font: { register: vi.fn(), registerHyphenationCallback: vi.fn() },
+  Image: "Image",
   Link: "Link",
   Page: "Page",
-  StyleSheet: { create: <T,>(styles: T) => styles },
+  StyleSheet: { create: renderer.styleSheetCreate },
   Text: "Text",
   View: "View",
   pdf: renderer.pdf,
@@ -21,6 +23,7 @@ describe("exportCvPdf", () => {
   afterEach(() => {
     document.documentElement.removeAttribute("data-theme");
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("downloads a generated PDF without changing the active theme", async () => {
@@ -46,16 +49,70 @@ describe("exportCvPdf", () => {
         projects: [],
         username: "ada",
       },
-      "Ada: Lovelace / CV",
+      new Date(2026, 7, 10, 12, 34, 56),
     );
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(renderer.pdf).toHaveBeenCalledOnce();
     expect(createObjectUrl).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();
-    expect(download).toBe("Ada- Lovelace - CV.pdf");
+    expect(download).toBe("ada-working.cv-20260810123456.pdf");
     expect(href).toBe(blobUrl);
     expect(revokeObjectUrl).toHaveBeenCalledWith(blobUrl);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("uses one fixed metadata column across every PDF entry", () => {
+    const createdStyles = renderer.styleSheetCreate.mock.calls[0]?.[0];
+
+    expect(createdStyles).toMatchObject({
+      entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+      entryMetadata: {
+        flexBasis: 122,
+        flexGrow: 0,
+        flexShrink: 0,
+        maxWidth: 122,
+        minWidth: 122,
+        width: 122,
+      },
+    });
+  });
+
+  it("fetches a public R2 avatar before rendering it into the local PDF", async () => {
+    const avatar = new Blob(["avatar"], { type: "image/png" });
+    const fetchAvatar = vi.fn().mockResolvedValue({
+      blob: vi.fn().mockResolvedValue(avatar),
+      ok: true,
+      status: 200,
+    });
+    vi.stubGlobal("fetch", fetchAvatar);
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf(
+      {
+        avatarUrl: "https://api.working.cv/api/avatars/user-1?v=avatar-version",
+        certifications: [],
+        educations: [],
+        positions: [],
+        profile: { displayName: "Ada Lovelace" },
+        projects: [],
+        username: "ada",
+      },
+      new Date(2026, 7, 10, 12, 34, 56),
+    );
+
+    expect(fetchAvatar).toHaveBeenCalledWith(
+      "https://api.working.cv/api/avatars/user-1?v=avatar-version",
+      { credentials: "omit" },
+    );
+    expect(renderer.pdf.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        props: expect.objectContaining({
+          avatar: expect.stringMatching(/^data:image\/png;base64,/),
+        }),
+      }),
+    );
   });
 });
