@@ -10,6 +10,7 @@ type PositioningProps = Pick<
 
 interface ContentProps
   extends Omit<ComponentProps<typeof BasePopover.Popup>, "children" | "title">, PositioningProps {
+  arrow?: boolean;
   children: ReactNode;
 }
 
@@ -17,10 +18,11 @@ function Content({
   align,
   alignOffset,
   anchor,
+  arrow = true,
   children,
   className,
   side = "top",
-  sideOffset = 4,
+  sideOffset,
   ...props
 }: ContentProps) {
   return (
@@ -32,7 +34,7 @@ function Content({
         arrowPadding={14}
         className="z-overlay"
         side={side}
-        sideOffset={sideOffset}
+        sideOffset={sideOffset ?? (arrow ? 7 : 4)}
       >
         <BasePopover.Popup
           className={cn(
@@ -43,7 +45,12 @@ function Content({
           {...props}
         >
           <BasePopover.Title className="font-medium">{children}</BasePopover.Title>
-          <BasePopover.Arrow className="fill-background-neutral-inverted [&>svg]:h-2 [&>svg]:w-3" />
+          {arrow ? (
+            <BasePopover.Arrow
+              className="fill-background-neutral-inverted [&>svg]:h-2 [&>svg]:w-3"
+              data-help-bubble-arrow=""
+            />
+          ) : null}
         </BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>

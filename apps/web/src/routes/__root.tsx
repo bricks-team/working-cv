@@ -3,6 +3,7 @@ import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
+import { TelemetryProvider } from "~/lib/telemetry";
 import { ErrorContent } from "~/components/error-content";
 import { NotFoundContent } from "~/components/not-found-content";
 import { m } from "~/paraglide/messages";
@@ -62,12 +63,14 @@ export const Route = createRootRoute({
 function RootRoute() {
   return (
     <ThemeProvider>
-      <RelayProvider>
-        <SkipLink />
-        <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
-          <Outlet />
-        </Flex>
-      </RelayProvider>
+      <TelemetryProvider>
+        <RelayProvider>
+          <SkipLink />
+          <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
+            <Outlet />
+          </Flex>
+        </RelayProvider>
+      </TelemetryProvider>
     </ThemeProvider>
   );
 }

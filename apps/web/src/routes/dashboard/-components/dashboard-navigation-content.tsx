@@ -59,6 +59,7 @@ export function DashboardNavigationContent({
         {actions.map((action) => (
           <SideNavigation.Item
             current={action.section === activeSection}
+            data-telemetry-click={`dashboard.navigation.${action.section}`}
             key={action.section}
             onClick={() => {
               onAction(action.section);
@@ -93,6 +94,7 @@ export function DashboardNavigationFooter({
           render={
             <a
               aria-label={profileLabel}
+              data-telemetry-click="dashboard.public_resume"
               href={profileHref}
               rel="noopener noreferrer"
               target="_blank"

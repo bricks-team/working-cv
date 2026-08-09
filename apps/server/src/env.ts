@@ -56,6 +56,7 @@ export interface ServerEnv {
 }
 
 export interface ServerBindings {
+  EVENTS?: AnalyticsEngineDataset;
   AVATARS?: R2Bucket;
   DB?: D1Database;
   DEV_AUTH_ENABLED?: string;

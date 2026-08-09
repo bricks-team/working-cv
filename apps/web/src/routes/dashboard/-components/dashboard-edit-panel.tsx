@@ -15,6 +15,7 @@ import type { DashboardSection } from "./dashboard-sections";
 import { ListSectionEditor } from "./list-section-editor";
 import { CertificationForm } from "./certification-form";
 import { EducationForm } from "./education-form";
+import { ExperienceTimelineSetting } from "./experience-timeline-setting";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
@@ -124,8 +125,6 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
-                experienceTimelineVisible={profile?.showExperienceTimeline ?? false}
-                onExperienceTimelineChange={actions.setExperienceTimelineVisibility}
                 onPublicationChange={onPublicationChange}
                 onUsernameChange={onUsernameChange}
                 published={published}
@@ -212,37 +211,44 @@ export function DashboardEditPanel({
           <section aria-label={m.dashboard_experience()}>
             <PanelTitle>{m.dashboard_experience()}</PanelTitle>
             <PanelBody>
-              <ListSectionEditor
-                addLabel={m.dashboard_add_position()}
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_experience()}
-                getDescription={(position) =>
-                  [position.company, position.location].filter(Boolean).join(" · ")
-                }
-                getMetadata={(position) => formatCvDateRange(position, m.cv_present())}
-                getTitle={(position) => position.role}
-                items={positions}
-                onReorder={actions.reorderPositions}
-                onRequestDelete={actions.deletePosition}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <PositionForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "position-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updatePosition({ data, id: item.id })
-                        : await actions.addPosition(data);
-                      if (saved !== false) {
-                        onDone();
-                      }
-                    }}
-                  />
-                )}
-              />
+              <Box className="space-y-dimension-3">
+                <ExperienceTimelineSetting
+                  onChange={actions.setExperienceTimelineVisibility}
+                  positions={positions}
+                  visible={profile?.showExperienceTimeline ?? false}
+                />
+                <ListSectionEditor
+                  addLabel={m.dashboard_add_position()}
+                  deleteLabel={m.dashboard_delete()}
+                  editLabel={m.dashboard_edit()}
+                  emptyLabel={m.cv_empty_experience()}
+                  getDescription={(position) =>
+                    [position.company, position.location].filter(Boolean).join(" · ")
+                  }
+                  getMetadata={(position) => formatCvDateRange(position, m.cv_present())}
+                  getTitle={(position) => position.role}
+                  items={positions}
+                  onReorder={actions.reorderPositions}
+                  onRequestDelete={actions.deletePosition}
+                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    <PositionForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "position-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updatePosition({ data, id: item.id })
+                          : await actions.addPosition(data);
+                        if (saved !== false) {
+                          onDone();
+                        }
+                      }}
+                    />
+                  )}
+                />
+              </Box>
             </PanelBody>
           </section>
         ))
