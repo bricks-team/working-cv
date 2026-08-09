@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { formatCvDateRange } from "~/lib/cv-date";
 import type { PositionData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
+import { formatCvDuration } from "~/lib/i18n/cv-duration";
 
 const timelineToneClassNames = [
   "bg-foreground-neutral",
@@ -103,7 +104,7 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
               </span>
               <span className="ml-dimension-3-5 w-full text-caption text-text-tertiary tabular-nums sm:ml-0 sm:w-auto">
                 {formatCvDateRange(position, m.cv_present(), {
-                  durationLabel: (months) => m.cv_duration_months({ months }),
+                  durationLabel: formatCvDuration,
                 })}
               </span>
             </Flex>

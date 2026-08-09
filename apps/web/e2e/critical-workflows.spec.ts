@@ -411,9 +411,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
     .getByText(projectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-sortable-row]");
   const projectDurationMonths = (projectEndYear - projectStartYear) * 12 + 7;
+  const projectDurationYears = Math.floor(projectDurationMonths / 12);
+  const projectRemainingMonths = projectDurationMonths % 12;
   await expect(
     projectRow.getByText(
-      `${projectStartYear}-01 – ${projectEndYear}-07 (${projectDurationMonths} mos)`,
+      `${projectStartYear}-01 – ${projectEndYear}-07 (${projectDurationYears} yr ${projectRemainingMonths} mos)`,
       { exact: true },
     ),
   ).toBeVisible();

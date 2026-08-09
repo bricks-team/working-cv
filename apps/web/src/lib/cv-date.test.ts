@@ -23,6 +23,12 @@ describe("CV date ranges", () => {
     expect(formatCvDateRange({ startDate: "2026-05" }, "Present", { durationLabel, now })).toBe(
       "2026-05 – Present (4 months)",
     );
+    expect(
+      formatCvDateRange({ endDate: "2026-05", startDate: "2026-05" }, "Present", {
+        durationLabel: () => null,
+        now,
+      }),
+    ).toBe("2026-05 – 2026-05");
     expect(dateRangeDurationInMonths({ endDate: "2025-01", startDate: "2025-03" }, now)).toBeNull();
     expect(dateRangeDurationInMonths({ endDate: "invalid", startDate: "2025-03" }, now)).toBeNull();
   });

@@ -9,6 +9,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import { formatCvDateRange } from "~/lib/cv-date";
+import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -27,10 +28,6 @@ type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 type SaveResult = Promise<boolean | void>;
-
-function durationLabel(months: number) {
-  return m.cv_duration_months({ months });
-}
 
 interface DashboardEditActions {
   readonly addCertification?: (data: CertificationPayload) => SaveResult;
@@ -150,7 +147,9 @@ export function DashboardEditPanel({
                   [education.degree, education.fieldOfStudy].filter(Boolean).join(" · ") || null
                 }
                 getMetadata={(education) =>
-                  formatCvDateRange(education, m.cv_present(), { durationLabel }) ||
+                  formatCvDateRange(education, m.cv_present(), {
+                    durationLabel: formatCvDuration,
+                  }) ||
                   education.location ||
                   null
                 }
@@ -232,7 +231,9 @@ export function DashboardEditPanel({
                     [position.company, position.location].filter(Boolean).join(" · ")
                   }
                   getMetadata={(position) =>
-                    formatCvDateRange(position, m.cv_present(), { durationLabel })
+                    formatCvDateRange(position, m.cv_present(), {
+                      durationLabel: formatCvDuration,
+                    })
                   }
                   getTitle={(position) => position.role}
                   items={positions}
@@ -271,7 +272,9 @@ export function DashboardEditPanel({
                 emptyLabel={m.cv_empty_projects()}
                 getDescription={(project) => project.kind || project.url || null}
                 getMetadata={(project) =>
-                  formatCvDateRange(project, m.cv_present(), { durationLabel })
+                  formatCvDateRange(project, m.cv_present(), {
+                    durationLabel: formatCvDuration,
+                  })
                 }
                 getTitle={(project) => project.title}
                 items={projects}

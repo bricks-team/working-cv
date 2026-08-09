@@ -123,6 +123,10 @@ async function expectListRowSkeletonParity(
     .locator("[data-dashboard-list-item-skeleton]")
     .first();
   const expectedRow = await readRect(skeletonRow);
+  const expectedRowSpacing = await skeletonRow.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { paddingBottom: style.paddingBottom, paddingTop: style.paddingTop };
+  });
   const expectedHandle = await readRect(
     skeletonRow.locator("[data-dashboard-drag-handle-skeleton]"),
   );
@@ -169,7 +173,16 @@ async function expectListRowSkeletonParity(
     .first();
   const loadedButtons = loadedRow.getByRole("button");
   const actualRow = await readRect(loadedRow);
+  const actualRowSpacing = await loadedRow.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { paddingBottom: style.paddingBottom, paddingTop: style.paddingTop };
+  });
   expectMatchingRect(expectedRow, actualRow);
+  expect(actualRowSpacing).toEqual(expectedRowSpacing);
+  if (viewport.width < 640) {
+    expect(expectedRow.height).toBe(96);
+    expect(expectedRowSpacing).toEqual({ paddingBottom: "12px", paddingTop: "12px" });
+  }
   expectMatchingRect(
     relativeRect(expectedHandle, expectedRow),
     relativeRect(await readRect(loadedButtons.nth(0)), actualRow),
