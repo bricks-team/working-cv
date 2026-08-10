@@ -199,4 +199,37 @@ describe("exportCvPdf", () => {
       }),
     );
   });
+
+  it("still downloads a PDF when an OAuth avatar URL blocks CORS fetch", async () => {
+    const fetchAvatar = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchAvatar);
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    const result = await exportCvPdf(
+      {
+        avatarUrl: "https://lh3.googleusercontent.com/a/oauth-avatar",
+        certifications: [],
+        educations: [],
+        positions: [],
+        profile: { displayName: "Ada Lovelace" },
+        projects: [],
+        username: "ada",
+      },
+      new Date(2026, 7, 10, 12, 34, 56),
+    );
+
+    expect(result).toBe("downloaded");
+    expect(fetchAvatar).toHaveBeenCalledWith("https://lh3.googleusercontent.com/a/oauth-avatar", {
+      credentials: "omit",
+    });
+    expect(renderer.pdf.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        props: expect.objectContaining({
+          avatar: undefined,
+        }),
+      }),
+    );
+  });
 });
