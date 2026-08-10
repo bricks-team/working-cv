@@ -414,8 +414,9 @@ async function loadPdfAvatar(avatarUrl: string) {
 
 export type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
 
-function isTouchDevice() {
-  return globalThis.navigator.maxTouchPoints > 0;
+function isAppleTouchDevice() {
+  const { maxTouchPoints, platform, userAgent } = globalThis.navigator;
+  return /iPad|iPhone|iPod/.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1);
 }
 
 function downloadPdf(blob: Blob, filename: string) {
@@ -431,14 +432,13 @@ function downloadPdf(blob: Blob, filename: string) {
 }
 
 async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult | undefined> {
-  if (!isTouchDevice() || !globalThis.navigator.share || !globalThis.navigator.canShare) {
+  if (!isAppleTouchDevice() || !globalThis.navigator.share || !globalThis.navigator.canShare) {
     return undefined;
   }
 
-  const file = new File([blob], filename, { type: "application/pdf" });
-  if (!globalThis.navigator.canShare({ files: [file] })) return undefined;
-
   try {
+    const file = new File([blob], filename, { type: "application/pdf" });
+    if (!globalThis.navigator.canShare({ files: [file] })) return undefined;
     await globalThis.navigator.share({ files: [file], title: filename });
     return "shared";
   } catch (error) {
