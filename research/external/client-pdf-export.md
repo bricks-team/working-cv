@@ -18,7 +18,7 @@
 - Android Chrome은 네이티브 공유 지원 판정과 무관하게 Blob URL 다운로드를 사용해 기기의 다운로드 폴더에 저장해요.
 - 파일 공유를 지원하지 않는 환경에서는 Blob URL 다운로드 링크를 문서에 연결해 실행하고, 다운로드가 시작될 시간을 확보한 뒤 URL을 해제해요.
 - 공개 R2 프로필 이미지는 자격 증명 없이 가져와 데이터 URL로 변환한 뒤 PDF에 포함해요.
-- OAuth 제공자 아바타처럼 CORS로 `fetch()`가 거절되면 이미지 없이 PDF를 계속 만들어요.
+- OAuth 제공자 아바타는 서버가 R2로 수집한 뒤에만 PDF에 포함하고, 아직 외부 URL이거나 수집에 실패하면 이미지 없이 PDF를 계속 만들어요.
 
 ### Do Not Adopt
 
@@ -38,3 +38,5 @@
 - `apps/web/src/routes/dashboard/-components/encrypted-dashboard-editor.tsx`
 - `apps/web/e2e/critical-workflows.spec.ts`
 - `scripts/run-browser-qa.mjs`
+- `apps/server/src/avatar-ingest.ts`
+- `research/internal/oauth-avatar-r2-ingest.md`
