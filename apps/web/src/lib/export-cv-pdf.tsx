@@ -412,14 +412,49 @@ async function loadPdfAvatar(avatarUrl: string) {
   }
 }
 
+export type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
+
+function isTouchDevice() {
+  return globalThis.navigator.maxTouchPoints > 0;
+}
+
+function downloadPdf(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = globalThis.document.createElement("a");
+  link.download = filename;
+  link.href = url;
+  link.style.display = "none";
+  globalThis.document.body.appendChild(link);
+  link.click();
+  link.remove();
+  globalThis.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult | undefined> {
+  if (!isTouchDevice() || !globalThis.navigator.share || !globalThis.navigator.canShare) {
+    return undefined;
+  }
+
+  const file = new File([blob], filename, { type: "application/pdf" });
+  if (!globalThis.navigator.canShare({ files: [file] })) return undefined;
+
+  try {
+    await globalThis.navigator.share({ files: [file], title: filename });
+    return "shared";
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    return undefined;
+  }
+}
+
 export async function exportCvPdf(data: CvPdfData, now = new Date()) {
   const { avatarUrl, ...documentData } = data;
   const avatar = avatarUrl ? await loadPdfAvatar(avatarUrl) : undefined;
   const blob = await pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
-  const url = URL.createObjectURL(blob);
-  const link = globalThis.document.createElement("a");
-  link.download = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
-  link.href = url;
-  link.click();
-  globalThis.setTimeout(() => URL.revokeObjectURL(url), 0);
+  const filename = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
+  const shareResult = await sharePdf(blob, filename);
+  if (shareResult) return shareResult;
+
+  downloadPdf(blob, filename);
+  return "downloaded";
 }
