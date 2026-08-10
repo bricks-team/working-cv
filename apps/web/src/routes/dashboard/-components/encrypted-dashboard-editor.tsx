@@ -396,7 +396,7 @@ function UnlockedDashboardEditor({
   const handleExportPdf = useCallback(async () => {
     try {
       const { exportCvPdf } = await loadCvPdfExporter();
-      await exportCvPdf({
+      const result = await exportCvPdf({
         avatarUrl: currentAvatarUrl,
         certifications,
         educations,
@@ -405,7 +405,13 @@ function UnlockedDashboardEditor({
         projects,
         username: currentHandle,
       });
-      create({ message: m.dashboard_snackbar_pdf_exported() });
+      if (result === "cancelled") return;
+      create({
+        message:
+          result === "shared"
+            ? m.dashboard_snackbar_pdf_ready()
+            : m.dashboard_snackbar_pdf_exported(),
+      });
     } catch {
       create({ message: m.dashboard_snackbar_pdf_export_failed() });
     }

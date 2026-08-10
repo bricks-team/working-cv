@@ -108,6 +108,7 @@ export function ProfileSettingsForm({
             loading={exportingPdf}
             onFocus={onExportPdfIntent}
             onClick={() => void exportPdf()}
+            onPointerDown={onExportPdfIntent}
             onPointerEnter={onExportPdfIntent}
             type="button"
             variant="outline"

@@ -22,11 +22,13 @@ import { exportCvPdf } from "./export-cv-pdf";
 describe("exportCvPdf", () => {
   afterEach(() => {
     document.documentElement.removeAttribute("data-theme");
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   it("downloads a generated PDF without changing the active theme", async () => {
+    vi.useFakeTimers();
     document.documentElement.setAttribute("data-theme", "dark");
     const blobUrl = "blob:working-cv";
     const createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue(blobUrl);
@@ -36,11 +38,12 @@ describe("exportCvPdf", () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.isConnected).toBe(true);
         download = this.download;
         href = this.href;
       });
 
-    await exportCvPdf(
+    const result = await exportCvPdf(
       {
         certifications: [],
         educations: [],
@@ -51,15 +54,46 @@ describe("exportCvPdf", () => {
       },
       new Date(2026, 7, 10, 12, 34, 56),
     );
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(renderer.pdf).toHaveBeenCalledOnce();
     expect(createObjectUrl).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();
     expect(download).toBe("ada-working.cv-20260810123456.pdf");
     expect(href).toBe(blobUrl);
+    expect(result).toBe("downloaded");
+    expect(revokeObjectUrl).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(revokeObjectUrl).toHaveBeenCalledWith(blobUrl);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("hands the same generated PDF file to the native save sheet on touch devices", async () => {
+    const canShare = vi.fn().mockReturnValue(true);
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { canShare, maxTouchPoints: 1, share });
+    const createObjectUrl = vi.spyOn(URL, "createObjectURL");
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+
+    const result = await exportCvPdf(
+      {
+        certifications: [],
+        educations: [],
+        positions: [],
+        profile: { displayName: "Ada Lovelace" },
+        projects: [],
+        username: "ada",
+      },
+      new Date(2026, 7, 10, 12, 34, 56),
+    );
+
+    const file = share.mock.calls[0]?.[0].files[0] as File;
+    expect(canShare).toHaveBeenCalledWith({ files: [file] });
+    expect(file.name).toBe("ada-working.cv-20260810123456.pdf");
+    expect(file.type).toBe("application/pdf");
+    expect(file.size).toBe(3);
+    expect(result).toBe("shared");
+    expect(createObjectUrl).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
   });
 
   it("uses one fixed metadata column across every PDF entry", () => {

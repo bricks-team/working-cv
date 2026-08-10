@@ -99,6 +99,7 @@
   "dashboard_snackbar_unpublished": "Public CV hidden.",
   "dashboard_snackbar_project_updated": "Project updated.",
   "dashboard_snackbar_pdf_exported": "PDF downloaded.",
+  "dashboard_snackbar_pdf_ready": "PDF is ready to save or share.",
   "dashboard_snackbar_pdf_export_failed": "Couldn't create the PDF. Please try again.",
   "dashboard_errors_load_failed": "Couldn't load CV data. Please try again.",
   "dashboard_errors_save_failed": "Couldn't save profile. Please try again.",

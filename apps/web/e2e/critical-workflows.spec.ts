@@ -354,6 +354,41 @@ test("initializes an encrypted document and manages a project", async ({ page })
   expect(pdfHeader.subarray(0, 5).toString()).toBe("%PDF-");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByText("PDF downloaded.")).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 1 });
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: (data: ShareData) => data.files?.[0]?.type === "application/pdf",
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: ShareData) => {
+        const file = data.files?.[0];
+        if (!file) throw new Error("Shared PDF is missing");
+        Reflect.set(window, "__mobilePdfShare", {
+          header: await file.slice(0, 5).text(),
+          name: file.name,
+          type: file.type,
+        });
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Save as PDF" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          Reflect.get(window, "__mobilePdfShare") as
+            | { header: string; name: string; type: string }
+            | undefined,
+      ),
+    )
+    .toEqual({
+      header: "%PDF-",
+      name: expect.stringMatching(/^e2e-user-working\.cv-\d{14}\.pdf$/),
+      type: "application/pdf",
+    });
+  await expect(page.getByText("PDF is ready to save or share.")).toBeVisible();
   if (!(await publicationSwitch.isChecked())) {
     let rejectNextPublication = true;
     await page.route("**/api/graphql", async (route) => {
