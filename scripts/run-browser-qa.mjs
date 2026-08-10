@@ -62,8 +62,11 @@ function browser(args, outputName) {
     { cwd: root, encoding: "utf8" },
   );
   if (outputName) {
+    const jsonStart = result.search(/(?:^|\n)\{/);
     const artifact = outputName.endsWith(".json")
-      ? (result.split("\n").findLast((line) => line.startsWith('{"success"')) ?? result)
+      ? jsonStart >= 0
+        ? result.slice(jsonStart + (result[jsonStart] === "\n" ? 1 : 0)).trim()
+        : result
       : result
           .split("\n")
           .filter((line) => !line.startsWith("➤ "))
@@ -123,6 +126,49 @@ async function run() {
   browser(["snapshot", "-i"], "05-dashboard.snapshot.txt");
   browser(["open", `${webUrl}/dashboard?section=settings`]);
   browser(["wait", "500"]);
+  browser(["set", "viewport", "390", "844"]);
+  browser([
+    "eval",
+    `(() => {
+      Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 1 });
+      Object.defineProperty(navigator, "canShare", {
+        configurable: true,
+        value: (data) => data.files?.[0]?.type === "application/pdf",
+      });
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data) => {
+          const file = data.files?.[0];
+          if (!file) throw new Error("Shared PDF is missing");
+          window.__mobilePdfShare = {
+            header: await file.slice(0, 5).text(),
+            name: file.name,
+            type: file.type,
+          };
+        },
+      });
+      return true;
+    })()`,
+  ]);
+  browser(["find", "role", "button", "click", "--name", "PDF로 저장"]);
+  browser(["wait", "1000"]);
+  browser(
+    [
+      "eval",
+      `(() => {
+        const result = window.__mobilePdfShare;
+        if (result?.header !== "%PDF-") throw new Error("The shared file is not a PDF");
+        if (result?.type !== "application/pdf") throw new Error("The shared file type is invalid");
+        if (!/^dev-user-working\\.cv-\\d{14}\\.pdf$/.test(result?.name ?? "")) {
+          throw new Error("The shared PDF filename is invalid");
+        }
+        return result;
+      })()`,
+    ],
+    "05-mobile-pdf.assertion.json",
+  );
+  browser(["screenshot", resolve(outputDirectory, "05-mobile-pdf.png"), "--full"]);
+  browser(["set", "viewport", "1280", "900"]);
   browser([
     "eval",
     `(() => {
