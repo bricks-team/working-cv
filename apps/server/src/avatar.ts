@@ -1,12 +1,17 @@
 import { eq } from "drizzle-orm";
 import { getAuth } from "./auth";
+import {
+  avatarObjectKey,
+  buildManagedAvatarUrl,
+  isSupportedAvatarContentType,
+  matchesImageSignature,
+  MAX_AVATAR_BYTES,
+} from "./avatar-shared";
 import { getDb } from "./db";
 import { user } from "./db/schema";
 import { requireAvatarBucket, type ServerBindings } from "./env";
 
-const MAX_AVATAR_BYTES = 1024 * 1024;
 const AVATAR_ROUTE_PATTERN = /^\/api\/avatars\/([^/]+)$/;
-const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 interface AvatarSession {
   user: { id: string };
@@ -18,32 +23,8 @@ interface AvatarHandlerDependencies {
   updateAvatarUrl: (userId: string, avatarUrl: string | null) => Promise<void>;
 }
 
-function avatarObjectKey(userId: string) {
-  return `avatars/${userId}`;
-}
-
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
-}
-
-function matchesImageSignature(bytes: Uint8Array, contentType: string) {
-  if (contentType === "image/jpeg") {
-    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  }
-  if (contentType === "image/png") {
-    const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-    return signature.every((value, index) => bytes[index] === value);
-  }
-  return (
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
-  );
 }
 
 async function requireSession(
@@ -102,7 +83,7 @@ export function createAvatarHandler({
     }
 
     const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim();
-    if (!contentType || !SUPPORTED_IMAGE_TYPES.has(contentType)) {
+    if (!contentType || !isSupportedAvatarContentType(contentType)) {
       return jsonError("Avatar must be a PNG, JPEG, or WebP image", 415);
     }
 
@@ -122,10 +103,9 @@ export function createAvatarHandler({
       },
     });
 
-    const avatarUrl = new URL(`/api/avatars/${encodeURIComponent(session.user.id)}`, request.url);
-    avatarUrl.searchParams.set("v", crypto.randomUUID());
-    await updateAvatarUrl(session.user.id, avatarUrl.toString());
-    return Response.json({ url: avatarUrl.toString() });
+    const avatarUrl = buildManagedAvatarUrl(url.origin, session.user.id);
+    await updateAvatarUrl(session.user.id, avatarUrl);
+    return Response.json({ url: avatarUrl });
   };
 }
 
