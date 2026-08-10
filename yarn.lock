@@ -5043,7 +5043,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/mdast@npm:^4.0.0":
+"@types/mdast@npm:^4.0.0, @types/mdast@npm:^4.0.4":
   version: 4.0.4
   resolution: "@types/mdast@npm:4.0.4"
   dependencies:
@@ -5613,6 +5613,7 @@ __metadata:
     "@testing-library/jest-dom": "npm:^7.0.0"
     "@testing-library/react": "npm:^16.3.2"
     "@testing-library/user-event": "npm:^14.6.3"
+    "@types/mdast": "npm:^4.0.4"
     "@types/node": "npm:^26.2.0"
     "@types/react": "npm:^19.2.18"
     "@types/react-dom": "npm:^19.2.4"
@@ -5626,6 +5627,7 @@ __metadata:
     es-toolkit: "npm:^1.50.0"
     graphql: "npm:^16.14.2"
     jsdom: "npm:^30.0.1"
+    mdast-util-from-markdown: "npm:^2.0.3"
     motion: "npm:^13.0.0"
     pica: "npm:^10.0.2"
     postcss: "npm:^8.5.26"
@@ -9338,7 +9340,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mdast-util-from-markdown@npm:^2.0.0":
+"mdast-util-from-markdown@npm:^2.0.0, mdast-util-from-markdown@npm:^2.0.3":
   version: 2.0.3
   resolution: "mdast-util-from-markdown@npm:2.0.3"
   dependencies:

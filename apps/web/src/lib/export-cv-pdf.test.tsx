@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isValidElement, type ReactNode } from "react";
 
 const renderer = vi.hoisted(() => ({
+  fontRegister: vi.fn(),
   pdf: vi.fn((_document: unknown) => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
   styleSheetCreate: vi.fn(<T,>(styles: T) => styles),
 }));
 
 vi.mock("@react-pdf/renderer", () => ({
   Document: "Document",
-  Font: { register: vi.fn(), registerHyphenationCallback: vi.fn() },
+  Font: { register: renderer.fontRegister, registerHyphenationCallback: vi.fn() },
   Image: "Image",
   Link: "Link",
   Page: "Page",
@@ -18,6 +20,47 @@ vi.mock("@react-pdf/renderer", () => ({
 }));
 
 import { exportCvPdf } from "./export-cv-pdf";
+
+interface MaterializedNode {
+  readonly props: Record<string, unknown>;
+  readonly type: unknown;
+}
+
+function materialize(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(materialize);
+  if (!isValidElement(node)) return node;
+  const props = node.props as Record<string, unknown>;
+  if (typeof node.type === "function") {
+    return materialize((node.type as (props: unknown) => ReactNode)(props));
+  }
+  return {
+    props: { ...props, children: materialize(props.children) },
+    type: node.type,
+  };
+}
+
+function materializedText(node: unknown): string {
+  if (Array.isArray(node)) return node.map(materializedText).join("");
+  if (typeof node === "string") return node;
+  if (!node || typeof node !== "object" || !("props" in node)) return "";
+  return materializedText((node as MaterializedNode).props.children);
+}
+
+function findMaterializedNodes(node: unknown, predicate: (node: MaterializedNode) => boolean) {
+  const matches: MaterializedNode[] = [];
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== "object" || !("props" in value) || !("type" in value)) return;
+    const materialized = value as MaterializedNode;
+    if (predicate(materialized)) matches.push(materialized);
+    visit(materialized.props.children);
+  };
+  visit(node);
+  return matches;
+}
 
 describe("exportCvPdf", () => {
   afterEach(() => {
@@ -146,20 +189,75 @@ describe("exportCvPdf", () => {
     expect(share).not.toHaveBeenCalled();
   });
 
-  it("uses one fixed metadata column across every PDF entry", () => {
+  it("uses a compact fixed metadata column across every PDF entry", () => {
     const createdStyles = renderer.styleSheetCreate.mock.calls[0]?.[0];
 
     expect(createdStyles).toMatchObject({
+      entry: { gap: 16 },
       entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
       entryMetadata: {
-        flexBasis: 122,
+        flexBasis: 96,
         flexGrow: 0,
         flexShrink: 0,
-        maxWidth: 122,
-        minWidth: 122,
-        width: 122,
+        fontSize: 7,
+        maxWidth: 96,
+        minWidth: 96,
+        width: 96,
       },
     });
+  });
+
+  it("registers the Markdown emphasis font variant used by the PDF renderer", () => {
+    expect(renderer.fontRegister).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fonts: expect.arrayContaining([
+          expect.objectContaining({ fontStyle: "italic", fontWeight: 400 }),
+        ]),
+      }),
+    );
+  });
+
+  it("preserves authored Markdown emphasis, links, paragraphs, and lists in PDF descriptions", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf({
+      certifications: [],
+      educations: [],
+      positions: [
+        {
+          company: "Analytical Engines",
+          id: "position-1",
+          role: "Engineer",
+          startDate: "2020-01",
+          summary:
+            "Built **Engineering** systems with [design notes](https://example.com).\n\n- Shipped the compiler\n- Documented the runtime",
+        },
+      ],
+      profile: { displayName: "Ada Lovelace" },
+      projects: [],
+      username: "ada",
+    });
+
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    const strongText = findMaterializedNodes(
+      document,
+      (node) => node.type === "Text" && materializedText(node) === "Engineering",
+    );
+    const links = findMaterializedNodes(document, (node) => node.type === "Link");
+    const bullets = findMaterializedNodes(
+      document,
+      (node) => node.type === "Text" && materializedText(node) === "•",
+    );
+
+    expect(strongText).toEqual([
+      expect.objectContaining({ props: expect.objectContaining({ style: { fontWeight: 600 } }) }),
+    ]);
+    expect(links).toContainEqual(
+      expect.objectContaining({ props: expect.objectContaining({ src: "https://example.com" }) }),
+    );
+    expect(bullets).toHaveLength(2);
   });
 
   it("fetches a public R2 avatar before rendering it into the local PDF", async () => {

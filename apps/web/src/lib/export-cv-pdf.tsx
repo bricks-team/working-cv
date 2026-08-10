@@ -9,6 +9,8 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
+import type { Definition, PhrasingContent, RootContent } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
 import type {
   CertificationData,
   EducationData,
@@ -27,6 +29,7 @@ Font.register({
   family: "Pretendard",
   fonts: [
     { fontWeight: 400, src: pretendardRegularUrl },
+    { fontStyle: "italic", fontWeight: 400, src: pretendardRegularUrl },
     { fontWeight: 600, src: pretendardSemiBoldUrl },
   ],
 });
@@ -80,23 +83,34 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   entries: { gap: 18 },
-  entry: { flexDirection: "row", gap: 20 },
+  entry: { flexDirection: "row", gap: 16 },
   entryMetadata: {
     color: colors.muted,
-    flexBasis: 122,
+    flexBasis: 96,
     flexGrow: 0,
     flexShrink: 0,
-    fontSize: 7.5,
-    maxWidth: 122,
-    minWidth: 122,
-    width: 122,
+    fontSize: 7,
+    lineHeight: 1.45,
+    maxWidth: 96,
+    minWidth: 96,
+    width: 96,
   },
   entryDuration: { color: colors.subtle, marginTop: 1 },
   entryLocation: { color: colors.subtle, marginTop: 2 },
   entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
   entryTitle: { fontSize: 10, fontWeight: 600, lineHeight: 1.35 },
   entrySubtitle: { color: colors.muted, marginTop: 2 },
-  body: { color: colors.muted, marginTop: 6 },
+  body: { marginTop: 6 },
+  markdownBlock: { color: colors.muted },
+  markdownBlockPrimary: { color: colors.primary },
+  markdownParagraphSpacing: { marginTop: 6 },
+  markdownList: { marginTop: 3 },
+  markdownListItem: { flexDirection: "row", gap: 5 },
+  markdownListItemSpacing: { marginTop: 2.5 },
+  markdownListMarker: { width: 8 },
+  markdownListContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  markdownStrong: { fontWeight: 600 },
+  markdownEmphasis: { fontStyle: "italic" },
   highlights: { color: colors.muted, gap: 2.5, marginTop: 7, paddingLeft: 7 },
   highlight: { flexDirection: "row", gap: 5 },
   bullet: { width: 4 },
@@ -116,14 +130,154 @@ export interface CvPdfData {
 
 type CvPdfDocumentData = Omit<CvPdfData, "avatarUrl"> & { readonly avatar?: string };
 
-function markdownToText(value: string) {
-  return value
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/^\s{0,3}(?:#{1,6}|>)\s+/gm, "")
-    .replace(/(?:\*\*|__|~~|`)(.*?)(?:\*\*|__|~~|`)/g, "$1")
-    .replace(/^\s*[-*+]\s+/gm, "• ")
-    .trim();
+type PdfMarkdownDefinitions = ReadonlyMap<string, Definition>;
+
+function renderPdfInline(
+  nodes: PhrasingContent[],
+  definitions: PdfMarkdownDefinitions,
+): React.ReactNode[] {
+  return nodes.flatMap((node) => {
+    const key = `${node.type}-${node.position?.start.offset}-${node.position?.end.offset}`;
+    switch (node.type) {
+      case "text":
+      case "inlineCode":
+        return node.value;
+      case "break":
+        return "\n";
+      case "strong":
+        return (
+          <Text key={key} style={styles.markdownStrong}>
+            {renderPdfInline(node.children, definitions)}
+          </Text>
+        );
+      case "emphasis":
+        return (
+          <Text key={key} style={styles.markdownEmphasis}>
+            {renderPdfInline(node.children, definitions)}
+          </Text>
+        );
+      case "link": {
+        const url = sanitizeUrl(node.url);
+        const children = renderPdfInline(node.children, definitions);
+        return url ? (
+          <Link key={key} src={url} style={styles.link}>
+            {children}
+          </Link>
+        ) : (
+          children
+        );
+      }
+      case "linkReference": {
+        const definition = definitions.get(node.identifier);
+        const url = definition ? sanitizeUrl(definition.url) : "";
+        const children = renderPdfInline(node.children, definitions);
+        return url ? (
+          <Link key={key} src={url} style={styles.link}>
+            {children}
+          </Link>
+        ) : (
+          children
+        );
+      }
+      default:
+        return [];
+    }
+  });
+}
+
+function PdfMarkdownBlocks({
+  definitions,
+  nodes,
+  primary = false,
+}: {
+  readonly definitions: PdfMarkdownDefinitions;
+  readonly nodes: RootContent[];
+  readonly primary?: boolean;
+}) {
+  return nodes.map((node, index) => {
+    const key = `${node.type}-${node.position?.start.offset}-${node.position?.end.offset}`;
+    const blockStyle = primary ? styles.markdownBlockPrimary : styles.markdownBlock;
+    const spacing = index > 0 ? styles.markdownParagraphSpacing : undefined;
+
+    switch (node.type) {
+      case "paragraph":
+      case "heading":
+        return (
+          <Text key={key} style={spacing ? [blockStyle, spacing] : blockStyle}>
+            {renderPdfInline(node.children, definitions)}
+          </Text>
+        );
+      case "list":
+        return (
+          <View
+            key={key}
+            style={
+              index === 0
+                ? styles.markdownList
+                : [styles.markdownList, styles.markdownParagraphSpacing]
+            }
+          >
+            {node.children.map((item, itemIndex) => (
+              <View
+                key={`item-${item.position?.start.offset}-${item.position?.end.offset}`}
+                style={
+                  itemIndex > 0
+                    ? [styles.markdownListItem, styles.markdownListItemSpacing]
+                    : styles.markdownListItem
+                }
+              >
+                <Text style={[styles.markdownListMarker, blockStyle]}>
+                  {node.ordered ? `${(node.start ?? 1) + itemIndex}.` : "•"}
+                </Text>
+                <View style={styles.markdownListContent}>
+                  <PdfMarkdownBlocks
+                    definitions={definitions}
+                    nodes={item.children}
+                    primary={primary}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        );
+      case "blockquote":
+        return (
+          <View key={key} style={spacing ?? {}}>
+            <PdfMarkdownBlocks definitions={definitions} nodes={node.children} primary={primary} />
+          </View>
+        );
+      case "code":
+        return (
+          <Text key={key} style={spacing ? [blockStyle, spacing] : blockStyle}>
+            {node.value}
+          </Text>
+        );
+      default:
+        return null;
+    }
+  });
+}
+
+function PdfMarkdown({
+  children,
+  primary = false,
+  style,
+}: {
+  readonly children: string;
+  readonly primary?: boolean;
+  readonly style?: React.ComponentProps<typeof View>["style"];
+}) {
+  const root = fromMarkdown(children);
+  const definitions = new Map(
+    root.children
+      .filter((node): node is Definition => node.type === "definition")
+      .map((definition) => [definition.identifier, definition]),
+  );
+  return (
+    <View style={style}>
+      <PdfMarkdownBlocks definitions={definitions} nodes={root.children} primary={primary} />
+    </View>
+  );
 }
 
 function PdfTags({ values }: { readonly values: string[] }) {
@@ -213,7 +367,11 @@ function CvPdfDocument({
               {profile?.headline ? <Text style={styles.headline}>{profile.headline}</Text> : null}
             </View>
           </View>
-          {profile?.bio ? <Text style={styles.bio}>{markdownToText(profile.bio)}</Text> : null}
+          {profile?.bio ? (
+            <PdfMarkdown primary style={styles.bio}>
+              {profile.bio}
+            </PdfMarkdown>
+          ) : null}
           {profile?.location ? (
             <View style={styles.metadata}>
               <Text>{profile.location}</Text>
@@ -248,7 +406,7 @@ function CvPdfDocument({
                   <Text style={styles.entryTitle}>{position.company}</Text>
                   <Text style={styles.entrySubtitle}>{position.role}</Text>
                   {position.summary ? (
-                    <Text style={styles.body}>{markdownToText(position.summary)}</Text>
+                    <PdfMarkdown style={styles.body}>{position.summary}</PdfMarkdown>
                   ) : null}
                   {position.highlights?.length ? (
                     <View style={styles.highlights}>
@@ -280,7 +438,7 @@ function CvPdfDocument({
                     </Text>
                   ) : null}
                   {education.description ? (
-                    <Text style={styles.body}>{markdownToText(education.description)}</Text>
+                    <PdfMarkdown style={styles.body}>{education.description}</PdfMarkdown>
                   ) : null}
                 </PdfEntry>
               ))}
@@ -303,7 +461,7 @@ function CvPdfDocument({
                     <Text style={styles.entryTitle}>{project.title}</Text>
                   )}
                   {project.description ? (
-                    <Text style={styles.body}>{markdownToText(project.description)}</Text>
+                    <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
                   ) : null}
                   {project.tags?.length ? <PdfTags values={project.tags} /> : null}
                 </PdfEntry>
