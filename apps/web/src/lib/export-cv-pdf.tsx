@@ -412,6 +412,16 @@ async function loadPdfAvatar(avatarUrl: string) {
   }
 }
 
+async function resolvePdfAvatar(avatarUrl: string | undefined) {
+  if (!avatarUrl) return undefined;
+  try {
+    return await loadPdfAvatar(avatarUrl);
+  } catch {
+    // Provider avatars often refuse CORS fetch(); keep exporting without an image.
+    return undefined;
+  }
+}
+
 export type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
 
 function isAppleTouchDevice() {
@@ -449,7 +459,7 @@ async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult
 
 export async function exportCvPdf(data: CvPdfData, now = new Date()) {
   const { avatarUrl, ...documentData } = data;
-  const avatar = avatarUrl ? await loadPdfAvatar(avatarUrl) : undefined;
+  const avatar = await resolvePdfAvatar(avatarUrl);
   const blob = await pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
   const filename = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
   const shareResult = await sharePdf(blob, filename);
