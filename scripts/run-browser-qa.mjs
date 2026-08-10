@@ -130,23 +130,35 @@ async function run() {
   browser([
     "eval",
     `(() => {
-      Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 1 });
+      Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 5 });
+      Object.defineProperty(navigator, "platform", { configurable: true, value: "Linux armv8l" });
+      Object.defineProperty(navigator, "userAgent", {
+        configurable: true,
+        value: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36",
+      });
       Object.defineProperty(navigator, "canShare", {
         configurable: true,
-        value: (data) => data.files?.[0]?.type === "application/pdf",
+        value: () => {
+          window.__androidShareAttempted = true;
+          throw new DOMException("Unsupported file", "TypeError");
+        },
       });
       Object.defineProperty(navigator, "share", {
         configurable: true,
-        value: async (data) => {
-          const file = data.files?.[0];
-          if (!file) throw new Error("Shared PDF is missing");
-          window.__mobilePdfShare = {
-            header: await file.slice(0, 5).text(),
-            name: file.name,
-            type: file.type,
-          };
+        value: () => {
+          window.__androidShareAttempted = true;
+          throw new DOMException("Share should not run", "NotAllowedError");
         },
       });
+      const originalClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        window.__androidPdfDownload = {
+          connected: this.isConnected,
+          href: this.href,
+          name: this.download,
+        };
+        HTMLAnchorElement.prototype.click = originalClick;
+      };
       return true;
     })()`,
   ]);
@@ -155,19 +167,22 @@ async function run() {
   browser(
     [
       "eval",
-      `(() => {
-        const result = window.__mobilePdfShare;
-        if (result?.header !== "%PDF-") throw new Error("The shared file is not a PDF");
-        if (result?.type !== "application/pdf") throw new Error("The shared file type is invalid");
+      `(async () => {
+        const result = window.__androidPdfDownload;
+        if (!result?.connected) throw new Error("The Android download link was not connected");
+        if (window.__androidShareAttempted) throw new Error("Android entered the native share path");
         if (!/^dev-user-working\\.cv-\\d{14}\\.pdf$/.test(result?.name ?? "")) {
-          throw new Error("The shared PDF filename is invalid");
+          throw new Error("The Android PDF filename is invalid");
         }
-        return result;
+        const file = await fetch(result.href).then((response) => response.blob());
+        const header = await file.slice(0, 5).text();
+        if (header !== "%PDF-") throw new Error("The Android download is not a PDF");
+        return { connected: result.connected, header, name: result.name, type: file.type };
       })()`,
     ],
-    "05-mobile-pdf.assertion.json",
+    "05-android-pdf.assertion.json",
   );
-  browser(["screenshot", resolve(outputDirectory, "05-mobile-pdf.png"), "--full"]);
+  browser(["screenshot", resolve(outputDirectory, "05-android-pdf.png"), "--full"]);
   browser(["set", "viewport", "1280", "900"]);
   browser([
     "eval",

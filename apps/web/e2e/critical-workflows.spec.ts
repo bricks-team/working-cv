@@ -356,6 +356,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
   await expect(page.getByText("PDF downloaded.")).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 1 });
+    Object.defineProperty(navigator, "platform", { configurable: true, value: "iPhone" });
+    Object.defineProperty(navigator, "userAgent", {
+      configurable: true,
+      value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+    });
     Object.defineProperty(navigator, "canShare", {
       configurable: true,
       value: (data: ShareData) => data.files?.[0]?.type === "application/pdf",
@@ -389,6 +394,34 @@ test("initializes an encrypted document and manages a project", async ({ page })
       type: "application/pdf",
     });
   await expect(page.getByText("PDF is ready to save or share.")).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: 5 });
+    Object.defineProperty(navigator, "platform", { configurable: true, value: "Linux armv8l" });
+    Object.defineProperty(navigator, "userAgent", {
+      configurable: true,
+      value:
+        "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36",
+    });
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: () => {
+        Reflect.set(window, "__androidShareAttempted", true);
+        throw new DOMException("Unsupported file", "TypeError");
+      },
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: () => {
+        Reflect.set(window, "__androidShareAttempted", true);
+        throw new DOMException("Share should not run", "NotAllowedError");
+      },
+    });
+  });
+  const androidDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as PDF" }).click();
+  const androidDownload = await androidDownloadPromise;
+  expect(androidDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
+  expect(await page.evaluate(() => Reflect.get(window, "__androidShareAttempted"))).toBeUndefined();
   if (!(await publicationSwitch.isChecked())) {
     let rejectNextPublication = true;
     await page.route("**/api/graphql", async (route) => {
@@ -415,6 +448,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
     await expect(publicationError).toBeVisible();
     await expect(publicationSwitch).not.toBeChecked();
     await expect(page.locator("[data-dashboard-fetch-error]")).toHaveCount(0);
+    await expect(publicationError).toHaveCount(0, { timeout: 10_000 });
 
     await publicationSwitch.click();
     await expect(publicationSwitch).toBeChecked();

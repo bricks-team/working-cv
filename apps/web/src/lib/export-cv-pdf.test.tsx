@@ -67,10 +67,16 @@ describe("exportCvPdf", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
-  it("hands the same generated PDF file to the native save sheet on touch devices", async () => {
+  it("hands the same generated PDF file to the native save sheet on Apple touch devices", async () => {
     const canShare = vi.fn().mockReturnValue(true);
     const share = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal("navigator", { canShare, maxTouchPoints: 1, share });
+    vi.stubGlobal("navigator", {
+      canShare,
+      maxTouchPoints: 5,
+      platform: "iPhone",
+      share,
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+    });
     const createObjectUrl = vi.spyOn(URL, "createObjectURL");
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
 
@@ -94,6 +100,50 @@ describe("exportCvPdf", () => {
     expect(result).toBe("shared");
     expect(createObjectUrl).not.toHaveBeenCalled();
     expect(click).not.toHaveBeenCalled();
+  });
+
+  it("downloads directly on Android without entering the native share path", async () => {
+    vi.useFakeTimers();
+    const canShare = vi.fn(() => {
+      throw new DOMException("Unsupported file", "TypeError");
+    });
+    const share = vi.fn();
+    vi.stubGlobal("navigator", {
+      canShare,
+      maxTouchPoints: 5,
+      platform: "Linux armv8l",
+      share,
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36",
+    });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:android-pdf");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    let connected = false;
+    let download = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function (this: HTMLAnchorElement) {
+        connected = this.isConnected;
+        download = this.download;
+      },
+    );
+
+    const result = await exportCvPdf(
+      {
+        certifications: [],
+        educations: [],
+        positions: [],
+        profile: { displayName: "Ada Lovelace" },
+        projects: [],
+        username: "ada",
+      },
+      new Date(2026, 7, 10, 12, 34, 56),
+    );
+
+    expect(result).toBe("downloaded");
+    expect(connected).toBe(true);
+    expect(download).toBe("ada-working.cv-20260810123456.pdf");
+    expect(canShare).not.toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
   });
 
   it("uses one fixed metadata column across every PDF entry", () => {
