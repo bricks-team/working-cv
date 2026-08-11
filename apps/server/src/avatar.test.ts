@@ -60,7 +60,7 @@ describe("avatar handler", () => {
     );
     expect(updateAvatarUrl).toHaveBeenCalledWith(
       "user-1",
-      "https://api.working.cv/api/avatars/user-1?v=00000000-0000-4000-8000-000000000000",
+      "https://api.working.cv/avatars/user-1?v=00000000-0000-4000-8000-000000000000",
     );
   });
 
@@ -73,7 +73,7 @@ describe("avatar handler", () => {
     });
 
     const response = await handler(
-      new Request("https://api.working.cv/api/avatars/user-1?v=avatar-version"),
+      new Request("https://api.working.cv/avatars/user-1?v=avatar-version"),
     );
 
     expect(response.status).toBe(200);

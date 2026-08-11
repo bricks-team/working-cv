@@ -57,7 +57,7 @@ describe("server CORS boundary", () => {
     );
 
     const response = await server.fetch(
-      new Request("https://server.test/api/avatars/user-1", {
+      new Request("https://server.test/avatars/user-1", {
         headers: { origin: "http://localhost:3000" },
       }),
     );

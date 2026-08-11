@@ -82,12 +82,20 @@ describe("server router", () => {
   it("delegates avatar upload and public image requests", async () => {
     const { handleAvatar, server } = createTestServer();
     const upload = new Request("https://server.test/api/avatar", { method: "PUT" });
-    const image = new Request("https://server.test/api/avatars/user-1");
+    const image = new Request("https://server.test/avatars/user-1");
 
     expect((await server.fetch(upload)).status).toBe(203);
     expect((await server.fetch(image)).status).toBe(203);
     expect(handleAvatar).toHaveBeenNthCalledWith(1, upload);
     expect(handleAvatar).toHaveBeenNthCalledWith(2, image);
+  });
+
+  it("rejects the legacy public avatar route", async () => {
+    const { handleAvatar, server } = createTestServer();
+    const response = await server.fetch(new Request("https://server.test/api/avatars/user-1"));
+
+    expect(response.status).toBe(404);
+    expect(handleAvatar).not.toHaveBeenCalled();
   });
 
   it("redirects dashboard fallbacks to the primary web origin", async () => {

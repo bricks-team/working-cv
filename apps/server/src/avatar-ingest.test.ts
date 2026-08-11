@@ -27,13 +27,16 @@ describe("isAllowedRemoteAvatarUrl", () => {
 describe("isManagedAvatarUrl", () => {
   it("accepts avatars hosted by the auth origin", () => {
     expect(
-      isManagedAvatarUrl("https://api.working.cv/api/avatars/user-1?v=1", "https://api.working.cv"),
+      isManagedAvatarUrl("https://api.working.cv/avatars/user-1?v=1", "https://api.working.cv"),
     ).toBe(true);
   });
 
   it("rejects foreign or malformed avatar URLs", () => {
     expect(
       isManagedAvatarUrl("https://lh3.googleusercontent.com/a/avatar", "https://api.working.cv"),
+    ).toBe(false);
+    expect(
+      isManagedAvatarUrl("https://api.working.cv/api/avatars/user-1", "https://api.working.cv"),
     ).toBe(false);
     expect(isManagedAvatarUrl("not-a-url", "https://api.working.cv")).toBe(false);
   });
@@ -64,9 +67,7 @@ describe("ingestRemoteAvatar", () => {
         updateAvatarUrl,
         userId: "user-1",
       }),
-    ).resolves.toBe(
-      "https://api.working.cv/api/avatars/user-1?v=00000000-0000-4000-8000-000000000000",
-    );
+    ).resolves.toBe("https://api.working.cv/avatars/user-1?v=00000000-0000-4000-8000-000000000000");
 
     expect(fetchImpl).toHaveBeenCalledWith("https://lh3.googleusercontent.com/a/oauth-avatar", {
       headers: { accept: "image/jpeg,image/png,image/webp,image/*;q=0.8" },
@@ -81,7 +82,7 @@ describe("ingestRemoteAvatar", () => {
     );
     expect(updateAvatarUrl).toHaveBeenCalledWith(
       "user-1",
-      "https://api.working.cv/api/avatars/user-1?v=00000000-0000-4000-8000-000000000000",
+      "https://api.working.cv/avatars/user-1?v=00000000-0000-4000-8000-000000000000",
     );
   });
 
@@ -94,7 +95,7 @@ describe("ingestRemoteAvatar", () => {
         authOrigin: "https://api.working.cv",
         bucket,
         fetch: fetchImpl,
-        imageUrl: "https://api.working.cv/api/avatars/user-1?v=1",
+        imageUrl: "https://api.working.cv/avatars/user-1?v=1",
         userId: "user-1",
       }),
     ).resolves.toBeNull();
