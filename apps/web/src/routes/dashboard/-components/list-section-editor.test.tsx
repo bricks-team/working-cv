@@ -60,6 +60,7 @@ it("keeps the add action outside the list card for every list state", () => {
     "h-full",
     "justify-center",
     "p-0",
+    "px-dimension-6",
   );
 
   rerender(
