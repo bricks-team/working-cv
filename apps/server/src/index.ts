@@ -43,7 +43,7 @@ export function createServer({
       let response: Response | Promise<Response>;
       if (pathname === "/health" && request.method === "GET") {
         response = Response.json({ status: "ok" });
-      } else if (pathname === "/api/avatar" || pathname.startsWith("/api/avatars/")) {
+      } else if (pathname === "/api/avatar" || pathname.startsWith("/avatars/")) {
         response = handleAvatar(request);
       } else if (pathname === "/api/graphql") {
         response = handleGraphQL(request);

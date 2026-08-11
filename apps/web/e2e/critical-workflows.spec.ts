@@ -745,7 +745,7 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   await cropDialog.getByRole("button", { name: "Apply image" }).click();
 
   const profileImage = page.getByRole("img", { name: "Profile image" });
-  await expect(profileImage).toHaveAttribute("src", /\/api\/avatars\/e2e-user\?v=/);
+  await expect(profileImage).toHaveAttribute("src", /\/avatars\/e2e-user\?v=/);
   await expect(page.getByRole("status")).toHaveText("Profile image updated.");
   const uploadedImageUrl = await profileImage.getAttribute("src");
   if (!uploadedImageUrl) throw new Error("Uploaded avatar URL is missing");
@@ -766,7 +766,7 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   const exportPdfButton = page.getByRole("button", { name: "Save as PDF" });
   await expect(exportPdfButton).toBeVisible({ timeout: 20_000 });
   let avatarRequestsDuringExport = 0;
-  await page.route("**/api/avatars/**", async (route) => {
+  await page.route("**/avatars/**", async (route) => {
     avatarRequestsDuringExport += 1;
     await route.continue();
   });
@@ -775,7 +775,7 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(avatarRequestsDuringExport).toBe(1);
-  await page.unroute("**/api/avatars/**");
+  await page.unroute("**/avatars/**");
 
   await page.goto("/dashboard");
   await unlockDashboard(page);

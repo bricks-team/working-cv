@@ -33,7 +33,7 @@ export function isManagedAvatarUrl(imageUrl: string, authOrigin: string) {
   try {
     const url = new URL(imageUrl);
     const auth = new URL(authOrigin);
-    return url.origin === auth.origin && /^\/api\/avatars\/[^/]+$/.test(url.pathname);
+    return url.origin === auth.origin && /^\/avatars\/[^/]+$/.test(url.pathname);
   } catch {
     return false;
   }
@@ -44,7 +44,7 @@ export function buildManagedAvatarUrl(
   userId: string,
   version = crypto.randomUUID(),
 ) {
-  const avatarUrl = new URL(`/api/avatars/${encodeURIComponent(userId)}`, authOrigin);
+  const avatarUrl = new URL(`/avatars/${encodeURIComponent(userId)}`, authOrigin);
   avatarUrl.searchParams.set("v", version);
   return avatarUrl.toString();
 }

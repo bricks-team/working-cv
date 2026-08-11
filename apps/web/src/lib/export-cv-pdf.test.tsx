@@ -330,7 +330,7 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf(
       {
-        avatarUrl: "https://api.working.cv/api/avatars/user-1?v=avatar-version",
+        avatarUrl: "https://api.working.cv/avatars/user-1?v=avatar-version",
         certifications: [],
         educations: [],
         positions: [],
@@ -342,7 +342,7 @@ describe("exportCvPdf", () => {
     );
 
     expect(fetchAvatar).toHaveBeenCalledWith(
-      "https://api.working.cv/api/avatars/user-1?v=avatar-version",
+      "https://api.working.cv/avatars/user-1?v=avatar-version",
       { credentials: "omit" },
     );
     expect(renderer.pdf.mock.calls.at(-1)?.[0]).toEqual(
