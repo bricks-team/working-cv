@@ -24,6 +24,7 @@ import { orderItems } from "~/lib/order-items";
 import { consumeProfilePublicationNudge } from "~/lib/profile-publication-nudge";
 import { signOut } from "~/lib/auth-client";
 import { removeAvatar, uploadAvatar } from "~/lib/browser-api/client";
+import type { CvPdfData } from "~/lib/export-cv-pdf";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { useDocumentUnlock } from "../-hooks/use-document-unlock";
@@ -216,6 +217,18 @@ function UnlockedDashboardEditor({
     [document],
   );
   const profile = document.profile as ProfileData | null;
+  const cvPdfData = useMemo<CvPdfData>(
+    () => ({
+      avatarUrl: currentAvatarUrl,
+      certifications,
+      educations,
+      positions,
+      profile,
+      projects,
+      username: currentHandle,
+    }),
+    [certifications, currentAvatarUrl, currentHandle, educations, positions, profile, projects],
+  );
   const actions = useEncryptedCvMutations({
     callbacks: useMemo(
       () => ({
@@ -396,15 +409,7 @@ function UnlockedDashboardEditor({
   const handleExportPdf = useCallback(async () => {
     try {
       const { exportCvPdf } = await loadCvPdfExporter();
-      const result = await exportCvPdf({
-        avatarUrl: currentAvatarUrl,
-        certifications,
-        educations,
-        positions,
-        profile,
-        projects,
-        username: currentHandle,
-      });
+      const result = await exportCvPdf(cvPdfData);
       if (result === "cancelled") return;
       create({
         message:
@@ -415,19 +420,12 @@ function UnlockedDashboardEditor({
     } catch {
       create({ message: m.dashboard_snackbar_pdf_export_failed() });
     }
-  }, [
-    certifications,
-    create,
-    currentAvatarUrl,
-    currentHandle,
-    educations,
-    positions,
-    profile,
-    projects,
-  ]);
+  }, [create, cvPdfData]);
   const handleExportPdfIntent = useCallback(() => {
-    void loadCvPdfExporter();
-  }, []);
+    void loadCvPdfExporter()
+      .then(({ prepareCvPdfExport }) => prepareCvPdfExport(cvPdfData))
+      .catch(() => undefined);
+  }, [cvPdfData]);
 
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
