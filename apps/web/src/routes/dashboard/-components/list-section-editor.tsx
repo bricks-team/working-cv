@@ -187,7 +187,7 @@ export function ListSectionEditor<TItem extends ListItem>({
             />
           ) : (
             <EmptyState
-              className="h-full justify-center rounded-none border-0 bg-transparent p-0"
+              className="h-full justify-center rounded-none border-0 bg-transparent p-0 px-dimension-6"
               title={emptyLabel}
             />
           )}
