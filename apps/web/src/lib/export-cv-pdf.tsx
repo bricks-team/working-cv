@@ -20,19 +20,32 @@ import type {
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
+import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
-import pretendardRegularUrl from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?url";
-import pretendardSemiBoldUrl from "pretendard/dist/web/static/woff/Pretendard-SemiBold.woff?url";
+import pretendardFullRegularUrl from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?url";
+import pretendardFullSemiBoldUrl from "pretendard/dist/web/static/woff/Pretendard-SemiBold.woff?url";
+import pretendardSubsetRegularUrl from "pretendard/dist/web/static/woff-subset/Pretendard-Regular.subset.woff?url";
+import pretendardSubsetSemiBoldUrl from "pretendard/dist/web/static/woff-subset/Pretendard-SemiBold.subset.woff?url";
 
-Font.register({
-  family: "Pretendard",
-  fonts: [
-    { fontWeight: 400, src: pretendardRegularUrl },
-    { fontStyle: "italic", fontWeight: 400, src: pretendardRegularUrl },
-    { fontWeight: 600, src: pretendardSemiBoldUrl },
-  ],
-});
+const pdfFontFamilies = {
+  full: "Pretendard PDF Full",
+  subset: "Pretendard PDF Subset",
+} as const;
+
+function registerPdfFont(family: string, regular: string, semiBold: string) {
+  Font.register({
+    family,
+    fonts: [
+      { fontWeight: 400, src: regular },
+      { fontStyle: "italic", fontWeight: 400, src: regular },
+      { fontWeight: 600, src: semiBold },
+    ],
+  });
+}
+
+registerPdfFont(pdfFontFamilies.subset, pretendardSubsetRegularUrl, pretendardSubsetSemiBoldUrl);
+registerPdfFont(pdfFontFamilies.full, pretendardFullRegularUrl, pretendardFullSemiBoldUrl);
 Font.registerHyphenationCallback((word) => [word]);
 
 const colors = {
@@ -47,7 +60,6 @@ const styles = StyleSheet.create({
   page: {
     backgroundColor: "#FFFFFF",
     color: colors.primary,
-    fontFamily: "Pretendard",
     fontSize: 9,
     lineHeight: 1.55,
     paddingBottom: "14mm",
@@ -355,10 +367,32 @@ function CvPdfDocument({
       metadata: parts?.dateRange,
     };
   };
+  const fontText = [
+    JSON.stringify({ certifications, educations, positions, profile, projects, username }),
+    m.profile_form_website(),
+    m.cv_experience(),
+    m.cv_education(),
+    m.cv_projects(),
+    m.cv_certifications(),
+    m.cv_no_expiration(),
+    presentLabel,
+    ...positions.flatMap((position) => Object.values(dateMetadata(position))),
+    ...educations.flatMap((education) => Object.values(dateMetadata(education))),
+    ...projects.flatMap((project) => Object.values(dateMetadata(project))),
+    ...certifications.flatMap((certification) => [
+      formatCvDateRange(certification, m.cv_no_expiration()),
+      certification.credentialId ? m.cv_credential_id({ id: certification.credentialId }) : null,
+    ]),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join("\n");
+  const fontFamily = supportsPretendardPdfSubset(fontText)
+    ? pdfFontFamilies.subset
+    : pdfFontFamilies.full;
 
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={[styles.page, { fontFamily }]}>
         <View>
           <View style={styles.identity}>
             {avatar ? <Image src={avatar} style={styles.identityAvatar} /> : null}
@@ -570,17 +604,70 @@ async function loadPdfAvatar(avatarUrl: string) {
   }
 }
 
+let cachedPdfAvatar:
+  | { readonly promise: Promise<string | undefined>; readonly url: string }
+  | undefined;
+
 async function resolvePdfAvatar(avatarUrl: string | undefined) {
   if (!avatarUrl) return undefined;
-  try {
-    return await loadPdfAvatar(avatarUrl);
-  } catch {
+  if (cachedPdfAvatar?.url === avatarUrl) return cachedPdfAvatar.promise;
+  const promise = loadPdfAvatar(avatarUrl).catch(() => {
     // Provider avatars often refuse CORS fetch(); keep exporting without an image.
+    if (cachedPdfAvatar?.promise === promise) cachedPdfAvatar = undefined;
     return undefined;
-  }
+  });
+  cachedPdfAvatar = { promise, url: avatarUrl };
+  return promise;
 }
 
 export type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
+
+interface PreparedCvPdf {
+  readonly contextKey: string;
+  readonly promise: Promise<Blob>;
+}
+
+const preparedCvPdfs = new WeakMap<CvPdfData, PreparedCvPdf>();
+
+function pdfRenderContextKey() {
+  return [
+    new Date().toISOString().slice(0, 7),
+    m.profile_form_website(),
+    m.cv_experience(),
+    m.cv_education(),
+    m.cv_projects(),
+    m.cv_certifications(),
+    m.cv_present(),
+    m.cv_no_expiration(),
+    m.cv_credential_id({ id: "id" }),
+    formatCvDuration(1),
+    formatCvDuration(12),
+    formatCvDuration(13),
+  ].join("\n");
+}
+
+async function renderCvPdfBlob(data: CvPdfData) {
+  const { avatarUrl, ...documentData } = data;
+  const avatar = await resolvePdfAvatar(avatarUrl);
+  return pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
+}
+
+function getCvPdfBlob(data: CvPdfData) {
+  const contextKey = pdfRenderContextKey();
+  const prepared = preparedCvPdfs.get(data);
+  if (prepared?.contextKey === contextKey) return prepared.promise;
+
+  const promise = renderCvPdfBlob(data).catch((error: unknown) => {
+    if (preparedCvPdfs.get(data)?.promise === promise) preparedCvPdfs.delete(data);
+    throw error;
+  });
+  preparedCvPdfs.set(data, { contextKey, promise });
+  return promise;
+}
+
+export async function prepareCvPdfExport(data: CvPdfData) {
+  await getCvPdfBlob(data);
+}
 
 function isAppleTouchDevice() {
   const { maxTouchPoints, platform, userAgent } = globalThis.navigator;
@@ -616,9 +703,7 @@ async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult
 }
 
 export async function exportCvPdf(data: CvPdfData, now = new Date()) {
-  const { avatarUrl, ...documentData } = data;
-  const avatar = await resolvePdfAvatar(avatarUrl);
-  const blob = await pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
+  const blob = await getCvPdfBlob(data);
   const filename = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
   const shareResult = await sharePdf(blob, filename);
   if (shareResult) return shareResult;
