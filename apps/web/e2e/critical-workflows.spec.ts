@@ -147,7 +147,9 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await expect(page).toHaveURL(/\/explore-user$/);
   await expect(page.getByRole("heading", { level: 1, name: "Explore User" })).toBeVisible();
   const conversionCta = page.getByRole("link", { name: "Create your w.cv" });
-  await expect(conversionCta).toHaveAttribute("href", "/login");
+  await expect(conversionCta).toHaveAttribute("href", "https://www.working.cv");
+  await expect(conversionCta).toHaveAttribute("target", "_blank");
+  await expect(conversionCta).toHaveAttribute("rel", "noopener noreferrer");
   await expect(conversionCta.locator("img")).toHaveAttribute("src", /^data:image\/svg\+xml,/);
   const ctaGaps = await conversionCta.evaluate((element) => {
     const [create, your, logo] = Array.from(element.children).map((child) =>
