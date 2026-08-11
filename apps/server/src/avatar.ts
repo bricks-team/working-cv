@@ -11,7 +11,7 @@ import { getDb } from "./db";
 import { user } from "./db/schema";
 import { requireAvatarBucket, type ServerBindings } from "./env";
 
-const AVATAR_ROUTE_PATTERN = /^\/api\/avatars\/([^/]+)$/;
+const AVATAR_ROUTE_PATTERN = /^\/avatars\/([^/]+)$/;
 
 interface AvatarSession {
   user: { id: string };

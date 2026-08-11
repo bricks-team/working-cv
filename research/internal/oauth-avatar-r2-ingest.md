@@ -4,7 +4,7 @@
 
 ### Decision
 
-OAuth 제공자가 준 외부 아바타 URL은 로그인·계정 갱신 시 서버가 허용된 CDN에서만 가져와 기존 R2 아바타 경로(`/api/avatars/:userId`)로 저장해요. 이미 관리 URL이거나 허용 목록 밖·검증 실패면 그대로 두어요.
+OAuth 제공자가 준 외부 아바타 URL은 로그인·계정 갱신 시 서버가 허용된 CDN에서만 가져와 R2 아바타 경로(`/avatars/:userId`)로 저장해요. 이미 관리 URL이거나 허용 목록 밖·검증 실패면 그대로 두어요.
 
 ### Rationale
 
