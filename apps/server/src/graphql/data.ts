@@ -1,5 +1,13 @@
-import { and, asc, eq, gt } from "drizzle-orm";
-import { accountRecoveryKey, encryptedCvDocument, publicCv, user } from "~/db/schema";
+import { and, asc, eq, gt, gte, inArray, lt, or } from "drizzle-orm";
+import {
+  accountRecoveryKey,
+  company,
+  companyLogo,
+  companyName,
+  encryptedCvDocument,
+  publicCv,
+  user,
+} from "~/db/schema";
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {
@@ -38,6 +46,103 @@ export interface PublicCvListingPageSource {
 export interface AccountRecoverySource {
   available: boolean;
   enabled: boolean;
+}
+
+export interface CompanySearchResultSource {
+  englishName: string;
+  id: string;
+  localName: string;
+  logoUrl?: string | null;
+  name: string;
+  websiteUrl: string;
+}
+
+const supportedCompanyLocales = new Set(["en", "ko", "ja", "zh-Hans", "zh-Hant"]);
+
+const homeLocaleByCountry: Readonly<Record<string, string>> = {
+  CN: "zh-Hans",
+  JP: "ja",
+  KR: "ko",
+  TW: "zh-Hant",
+};
+
+export function normalizeCompanySearch(value: string) {
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+}
+
+export async function searchCompanies(
+  ctx: GraphQLContext,
+  search: string,
+  locale: string,
+  limit: number,
+): Promise<CompanySearchResultSource[]> {
+  const query = normalizeCompanySearch(search).slice(0, 80);
+  if (query.length < 2) return [];
+
+  const safeLimit = Math.min(Math.max(limit, 1), 8);
+  const matches = await ctx.db
+    .select({ companyId: companyName.companyId })
+    .from(companyName)
+    .innerJoin(company, eq(company.id, companyName.companyId))
+    .where(
+      and(
+        eq(company.status, "active"),
+        or(
+          and(
+            gte(companyName.normalizedName, query),
+            lt(companyName.normalizedName, `${query}\uffff`),
+          ),
+          and(gte(company.normalizedDomain, query), lt(company.normalizedDomain, `${query}\uffff`)),
+        ),
+      ),
+    )
+    .orderBy(asc(companyName.normalizedName))
+    .limit(safeLimit * 4);
+  const companyIds = [...new Set(matches.map(({ companyId }) => companyId))].slice(0, safeLimit);
+  if (companyIds.length === 0) return [];
+
+  const rows = await ctx.db
+    .select({
+      assetUrl: companyLogo.assetUrl,
+      companyId: company.id,
+      homeCountryCode: company.homeCountryCode,
+      isPrimary: companyName.isPrimary,
+      locale: companyName.locale,
+      name: companyName.name,
+      websiteUrl: company.websiteUrl,
+    })
+    .from(company)
+    .innerJoin(companyName, eq(companyName.companyId, company.id))
+    .leftJoin(
+      companyLogo,
+      and(eq(companyLogo.companyId, company.id), gt(companyLogo.nextReviewAt, new Date())),
+    )
+    .where(inArray(company.id, companyIds));
+
+  const requestedLocale = supportedCompanyLocales.has(locale) ? locale : "en";
+  return companyIds.flatMap((companyId) => {
+    const companyRows = rows.filter((row) => row.companyId === companyId);
+    const first = companyRows[0];
+    if (!first) return [];
+    const primaryNames = companyRows.filter(({ isPrimary }) => isPrimary);
+    const englishName =
+      primaryNames.find((name) => name.locale === "en")?.name ?? primaryNames[0]?.name;
+    if (!englishName) return [];
+    const homeLocale = homeLocaleByCountry[first.homeCountryCode] ?? "en";
+    const localName = primaryNames.find((name) => name.locale === homeLocale)?.name ?? englishName;
+    const displayName =
+      primaryNames.find((name) => name.locale === requestedLocale)?.name ?? localName;
+    return [
+      {
+        englishName,
+        id: companyId,
+        localName,
+        logoUrl: first.assetUrl,
+        name: displayName,
+        websiteUrl: first.websiteUrl,
+      },
+    ];
+  });
 }
 
 export async function loadEncryptedDocument(ctx: GraphQLContext, userId: string) {

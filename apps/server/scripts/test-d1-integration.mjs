@@ -54,6 +54,59 @@ try {
     recovery_keys: 1,
   });
 
+  const companyDirectoryCounts = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT
+       (SELECT COUNT(*) FROM company) AS companies,
+       (SELECT COUNT(*) FROM company_name) AS company_names,
+       (SELECT COUNT(*) FROM company_logo) AS company_logos;`,
+  )[0];
+  assert.deepEqual(companyDirectoryCounts, {
+    companies: 57,
+    company_names: 100,
+    company_logos: 0,
+  });
+
+  const localizedCompany = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT company.id, company.website_url, company_name.name
+     FROM company_name
+     INNER JOIN company ON company.id = company_name.company_id
+     WHERE company.status = 'active'
+       AND company_name.normalized_name LIKE '삼성%'
+     ORDER BY company_name.normalized_name
+     LIMIT 8;`,
+  );
+  assert.deepEqual(localizedCompany, [
+    {
+      id: "samsung-sds",
+      name: "삼성SDS",
+      website_url: "https://www.samsungsds.com/",
+    },
+    {
+      id: "samsung-electronics",
+      name: "삼성전자",
+      website_url: "https://www.samsung.com/",
+    },
+  ]);
+
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO company (id, home_country_code, website_url, normalized_domain, status, source_type, source_reference) VALUES ('invalid-country', 'KOR', 'https://example.com/', 'example.com', 'active', 'official-site', 'https://example.com/');",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO company_name (company_id, locale, name, normalized_name, kind, is_primary) VALUES ('naver', 'fr', 'Naver', 'naver', 'primary', 1);",
+    ),
+  );
+
   const publicLookupPlan = executeD1(
     serverRoot,
     persistTo,
