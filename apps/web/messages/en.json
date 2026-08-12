@@ -332,5 +332,7 @@
   "explore_description": "Browse CVs that their owners have chosen to share in Explore.",
   "explore_empty_title": "No public CVs to explore yet",
   "explore_empty_description": "More CVs will be added here soon.",
-  "explore_next": "Next"
+  "explore_next": "Next",
+  "date_picker_previous": "Previous",
+  "date_picker_next": "Next"
 }
