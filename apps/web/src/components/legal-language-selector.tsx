@@ -24,8 +24,8 @@ export function LegalLanguageSelector() {
     >
       <Select.Trigger
         aria-label={m.legal_language_selector_label()}
-        className="min-w-32 max-sm:h-control-height-xlarge"
-        size="small"
+        className="min-w-28 text-body-small leading-5 max-sm:before:absolute max-sm:before:-inset-y-dimension-2 max-sm:before:inset-x-0 max-sm:before:content-['']"
+        size="xsmall"
       >
         <Select.Value>{selectedLanguage}</Select.Value>
         <Select.Icon>
@@ -34,10 +34,14 @@ export function LegalLanguageSelector() {
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner align="end">
-          <Select.Popup>
+          <Select.Popup className="text-body-small">
             <Select.List>
               {languageOptions.map(([optionLocale, label]) => (
-                <Select.Item key={optionLocale} value={optionLocale}>
+                <Select.Item
+                  className="min-h-control-height-small text-body-small"
+                  key={optionLocale}
+                  value={optionLocale}
+                >
                   {label}
                 </Select.Item>
               ))}

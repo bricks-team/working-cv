@@ -191,20 +191,17 @@ export function CvView({
                   {...formatCvEntryDateMetadata(position, m.cv_present())}
                   secondaryMetadata={position.location}
                 >
-                  <div
-                    className="flex min-w-0 flex-col items-start gap-dimension-0-5 sm:flex-row sm:items-baseline sm:gap-dimension-2"
-                    data-public-cv-entry-heading=""
-                  >
-                    <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                  <div className="min-w-0" data-public-cv-entry-heading="">
+                    <h3 className="inline break-words font-medium text-base text-text-primary leading-snug">
                       {position.company}
                     </h3>
                     <span
                       aria-hidden="true"
-                      className="hidden text-text-tertiary text-xs sm:inline"
+                      className="mx-dimension-2 inline text-text-tertiary text-xs"
                     >
                       ·
                     </span>
-                    <p className="break-words text-sm text-text-secondary leading-relaxed">
+                    <p className="inline break-words text-sm text-text-secondary leading-relaxed">
                       {[position.role, formatEmploymentType(position.employmentType)]
                         .filter(Boolean)
                         .join(" · ")}
@@ -512,35 +509,37 @@ function CvEntry({
       className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
-      <Box
-        className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-1 text-text-secondary text-xs leading-5 sm:hidden"
-        data-public-cv-entry-mobile-metadata=""
-      >
-        {mobileDateRange ? (
-          <span className="tabular-nums">
-            {mobileDateRange}
-            {durationMetadata ? ` (${durationMetadata})` : null}
-          </span>
-        ) : null}
-        {secondaryMetadata && (mobileDateRange || durationMetadata) ? (
-          <span aria-hidden="true" className="text-text-tertiary">
-            ·
-          </span>
-        ) : null}
-        {secondaryMetadata ? (
-          <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
-        ) : null}
-      </Box>
-      <Box className="hidden min-w-0 flex-col text-text-secondary text-xs leading-5 sm:flex">
-        {metadata ? <span className="tabular-nums sm:whitespace-nowrap">{metadata}</span> : null}
-        {durationMetadata ? (
-          <span className="tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
-            ({durationMetadata})
-          </span>
-        ) : null}
-        {secondaryMetadata ? (
-          <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
-        ) : null}
+      <Box className="min-w-0">
+        <Box
+          className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-1 text-text-secondary text-xs leading-5 sm:hidden"
+          data-public-cv-entry-mobile-metadata=""
+        >
+          {mobileDateRange ? (
+            <span className="tabular-nums">
+              {mobileDateRange}
+              {durationMetadata ? ` (${durationMetadata})` : null}
+            </span>
+          ) : null}
+          {secondaryMetadata && (mobileDateRange || durationMetadata) ? (
+            <span aria-hidden="true" className="text-text-tertiary">
+              ·
+            </span>
+          ) : null}
+          {secondaryMetadata ? (
+            <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
+          ) : null}
+        </Box>
+        <Box className="hidden min-w-0 flex-col text-text-secondary text-xs leading-5 sm:flex">
+          {metadata ? <span className="tabular-nums whitespace-nowrap">{metadata}</span> : null}
+          {durationMetadata ? (
+            <span className="tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
+              ({durationMetadata})
+            </span>
+          ) : null}
+          {secondaryMetadata ? (
+            <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
+          ) : null}
+        </Box>
       </Box>
       <Box className="min-w-0" data-public-cv-entry-content="">
         {children}
