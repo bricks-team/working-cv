@@ -1,5 +1,6 @@
-import { Button } from "@working-cv/design-system";
-import { getLocale, setLocale, type Locale } from "~/paraglide/runtime";
+import { Select } from "@working-cv/design-system";
+import { SelectorIcon } from "@working-cv/icon";
+import { getLocale, isLocale, setLocale, type Locale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
 const languageOptions = [
@@ -12,23 +13,38 @@ const languageOptions = [
 
 export function LegalLanguageSelector() {
   const locale = getLocale();
+  const selectedLanguage = languageOptions.find(([optionLocale]) => optionLocale === locale)?.[1];
 
   return (
-    <nav
-      aria-label={m.legal_language_selector_label()}
-      className="mb-dimension-8 flex flex-wrap gap-dimension-2"
+    <Select.Root
+      onValueChange={(value) => {
+        if (isLocale(value) && value !== locale) void setLocale(value);
+      }}
+      value={locale}
     >
-      {languageOptions.map(([optionLocale, label]) => (
-        <Button
-          aria-current={optionLocale === locale ? "page" : undefined}
-          key={optionLocale}
-          onClick={() => setLocale(optionLocale)}
-          size="small"
-          variant={optionLocale === locale ? "primary" : "outline"}
-        >
-          {label}
-        </Button>
-      ))}
-    </nav>
+      <Select.Trigger
+        aria-label={m.legal_language_selector_label()}
+        className="min-w-32 max-sm:h-control-height-xlarge"
+        size="small"
+      >
+        <Select.Value>{selectedLanguage}</Select.Value>
+        <Select.Icon>
+          <SelectorIcon size={16} />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner align="end">
+          <Select.Popup>
+            <Select.List>
+              {languageOptions.map(([optionLocale, label]) => (
+                <Select.Item key={optionLocale} value={optionLocale}>
+                  {label}
+                </Select.Item>
+              ))}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   );
 }
