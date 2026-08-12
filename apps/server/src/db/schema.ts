@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -124,3 +124,22 @@ export const accountRecoveryKey = sqliteTable("account_recovery_key", {
   nonce: text("nonce").notNull(),
   version: integer("version").notNull(),
 });
+
+export const legalAcceptance = sqliteTable(
+  "legal_acceptance",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    termsVersion: text("terms_version").notNull(),
+    privacyVersion: text("privacy_version").notNull(),
+    acceptedAt: integer("accepted_at", { mode: "timestamp" }).notNull(),
+    locale: text("locale").notNull(),
+    age14Confirmed: integer("age_14_confirmed", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("legal_acceptance_user_terms_version_idx").on(table.userId, table.termsVersion),
+    check("legal_acceptance_age_14_confirmed_check", sql`${table.age14Confirmed} = 1`),
+  ],
+);

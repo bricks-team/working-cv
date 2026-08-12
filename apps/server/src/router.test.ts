@@ -7,12 +7,14 @@ function createTestServer(allowedOrigins?: string) {
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   const handleEvents = vi.fn(() => new Response(null, { status: 204 }));
+  const handleLegalAcceptance = vi.fn(() => new Response(null, { status: 204 }));
   return {
     handleAvatar,
     handleAuth,
     handleDevAuth,
     handleGraphQL,
     handleEvents,
+    handleLegalAcceptance,
     server: createServer({
       allowedOrigins,
       handleAuth,
@@ -20,6 +22,7 @@ function createTestServer(allowedOrigins?: string) {
       handleDevAuth,
       handleGraphQL,
       handleEvents,
+      handleLegalAcceptance,
     }),
   };
 }
@@ -77,6 +80,15 @@ describe("server router", () => {
 
     expect(response.status).toBe(204);
     expect(handleEvents).toHaveBeenCalledWith(request);
+  });
+
+  it("delegates legal acceptance requests", async () => {
+    const { handleLegalAcceptance, server } = createTestServer();
+    const request = new Request("https://server.test/api/legal-acceptance", { method: "POST" });
+    const response = await server.fetch(request);
+
+    expect(response.status).toBe(204);
+    expect(handleLegalAcceptance).toHaveBeenCalledWith(request);
   });
 
   it("delegates avatar upload and public image requests", async () => {

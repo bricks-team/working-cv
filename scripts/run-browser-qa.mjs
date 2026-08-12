@@ -120,6 +120,7 @@ async function run() {
 
   browser(["set", "viewport", "1280", "900"]);
   browser(["open", `${webUrl}/login`]);
+  browser(["find", "role", "checkbox", "click"]);
   browser(["find", "role", "button", "click", "--name", "Dev login"]);
   browser(["wait", "1500"]);
   browser(["screenshot", resolve(outputDirectory, "05-dashboard.png"), "--full"]);

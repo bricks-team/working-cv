@@ -5,8 +5,9 @@ import { check, maxLength, minLength, optional, pipe, regex, string, transform }
 import { ingestRemoteAvatar } from "./avatar-ingest";
 import { isManagedAvatarUrl } from "./avatar-shared";
 import { getDb } from "./db";
-import { user } from "./db/schema";
+import { legalAcceptance, user } from "./db/schema";
 import { parseServerEnv, type ServerBindings } from "./env";
+import { parseLegalAcceptance } from "./legal-acceptance";
 import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "./validations";
 
 const usernameSchema = optional(
@@ -49,9 +50,8 @@ export function createProductionCookieOptions(authUrl: string) {
   };
 }
 
-function createAvatarIngestHooks(bindings: ServerBindings, authOrigin: string) {
+function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, authSecret: string) {
   const bucket = bindings.AVATARS;
-  if (!bucket || typeof bucket.put !== "function") return undefined;
 
   const database = getDb(bindings.DB);
   const updateAvatarUrl = async (userId: string, avatarUrl: string) => {
@@ -60,12 +60,22 @@ function createAvatarIngestHooks(bindings: ServerBindings, authOrigin: string) {
       .set({ image: avatarUrl, updatedAt: new Date() })
       .where(eq(user.id, userId));
   };
+  const getLegalAcceptance = (context: { request?: Request } | null) =>
+    context?.request ? parseLegalAcceptance(context.request.headers, authSecret) : null;
 
   const replaceExternalImage = async (record: {
     id?: string | null;
     image?: string | null;
   }): Promise<{ data: { image: string } } | void> => {
-    if (!record.id || !record.image || isManagedAvatarUrl(record.image, authOrigin)) return;
+    if (
+      !bucket ||
+      typeof bucket.put !== "function" ||
+      !record.id ||
+      !record.image ||
+      isManagedAvatarUrl(record.image, authOrigin)
+    ) {
+      return;
+    }
     const managedUrl = await ingestRemoteAvatar({
       authOrigin,
       bucket,
@@ -81,6 +91,7 @@ function createAvatarIngestHooks(bindings: ServerBindings, authOrigin: string) {
     image?: string | null;
     userId?: string;
   }) => {
+    if (!bucket || typeof bucket.put !== "function") return;
     const userId = record.id ?? record.userId;
     if (!userId) return;
 
@@ -114,15 +125,37 @@ function createAvatarIngestHooks(bindings: ServerBindings, authOrigin: string) {
   return {
     session: {
       create: {
-        after: async (session: { userId: string }) => {
+        before: async (_session: unknown, context: { request?: Request } | null) =>
+          Boolean(await getLegalAcceptance(context)),
+        after: async (session: { userId: string }, context: { request?: Request } | null) => {
+          const acceptance = await getLegalAcceptance(context);
+          if (acceptance) {
+            await database
+              .insert(legalAcceptance)
+              .values({
+                acceptedAt: acceptance.acceptedAt,
+                age14Confirmed: acceptance.age14Confirmed,
+                id: crypto.randomUUID(),
+                locale: acceptance.locale,
+                privacyVersion: acceptance.privacyVersion,
+                termsVersion: acceptance.termsVersion,
+                userId: session.userId,
+              })
+              .onConflictDoNothing();
+          }
           await backfillExternalImage(session);
         },
       },
     },
     user: {
       create: {
-        before: async (created: { id: string; image?: string | null }) =>
-          replaceExternalImage(created),
+        before: async (
+          created: { id: string; image?: string | null },
+          context: { request?: Request } | null,
+        ) => {
+          if (!(await getLegalAcceptance(context))) return false;
+          return replaceExternalImage(created);
+        },
       },
       update: {
         after: async (updated: { id: string; image?: string | null }) => {
@@ -143,7 +176,7 @@ async function createAuth(bindings: ServerBindings) {
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
     advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
-    databaseHooks: createAvatarIngestHooks(bindings, authOrigin),
+    databaseHooks: createAuthDatabaseHooks(bindings, authOrigin, env.BETTER_AUTH_SECRET),
     socialProviders: {
       ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? {

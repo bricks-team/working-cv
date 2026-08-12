@@ -6,13 +6,13 @@ import {
   isSupportedAvatarContentType,
   matchesImageSignature,
   MAX_AVATAR_BYTES,
+  PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./avatar-shared";
 import { getDb } from "./db";
 import { user } from "./db/schema";
 import { requireAvatarBucket, type ServerBindings } from "./env";
 
 const AVATAR_ROUTE_PATTERN = /^\/avatars\/([^/]+)$/;
-
 interface AvatarSession {
   user: { id: string };
 }
@@ -55,7 +55,7 @@ export function createAvatarHandler({
       const headers = new Headers();
       object.writeHttpMetadata(headers);
       headers.set("access-control-allow-origin", "*");
-      headers.set("cache-control", "public, max-age=31536000, immutable");
+      headers.set("cache-control", PUBLIC_AVATAR_CACHE_CONTROL);
       headers.set("etag", object.httpEtag);
       return new Response(object.body, { headers });
     }
@@ -98,7 +98,7 @@ export function createAvatarHandler({
     const key = avatarObjectKey(session.user.id);
     await bucket.put(key, body, {
       httpMetadata: {
-        cacheControl: "public, max-age=31536000, immutable",
+        cacheControl: PUBLIC_AVATAR_CACHE_CONTROL,
         contentType,
       },
     });

@@ -9,6 +9,7 @@ export const D1_SCHEMA_COLUMN_INVENTORY_QUERIES = [
   "account",
   "account_recovery_key",
   "encrypted_cv_document",
+  "legal_acceptance",
   "public_cv",
   "session",
   "user",
@@ -21,6 +22,11 @@ export const D1_SCHEMA_COLUMN_INVENTORY_QUERIES = [
 export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "index", name: "account_provider_id_account_id_idx", table: "account" },
   { type: "index", name: "account_user_id_idx", table: "account" },
+  {
+    type: "index",
+    name: "legal_acceptance_user_terms_version_idx",
+    table: "legal_acceptance",
+  },
   {
     type: "index",
     name: "public_cv_discoverable_user_id_idx",
@@ -39,6 +45,7 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "table", name: "account", table: "account" },
   { type: "table", name: "account_recovery_key", table: "account_recovery_key" },
   { type: "table", name: "encrypted_cv_document", table: "encrypted_cv_document" },
+  { type: "table", name: "legal_acceptance", table: "legal_acceptance" },
   { type: "table", name: "public_cv", table: "public_cv" },
   { type: "table", name: "session", table: "session" },
   { type: "table", name: "user", table: "user" },
@@ -68,6 +75,15 @@ const EXPECTED_COLUMNS_BY_TABLE = {
     "nonce",
     "schema_version",
     "version",
+  ],
+  legal_acceptance: [
+    "id",
+    "user_id",
+    "terms_version",
+    "privacy_version",
+    "accepted_at",
+    "locale",
+    "age_14_confirmed",
   ],
   public_cv: [
     "user_id",

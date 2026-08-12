@@ -5,6 +5,7 @@ import {
   isSupportedAvatarContentType,
   matchesImageSignature,
   MAX_AVATAR_BYTES,
+  PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./avatar-shared";
 
 const ALLOWED_REMOTE_AVATAR_HOST_SUFFIXES = [
@@ -66,7 +67,7 @@ export async function ingestRemoteAvatar({
   const managedUrl = buildManagedAvatarUrl(authOrigin, userId);
   await bucket.put(avatarObjectKey(userId), body, {
     httpMetadata: {
-      cacheControl: "public, max-age=31536000, immutable",
+      cacheControl: PUBLIC_AVATAR_CACHE_CONTROL,
       contentType,
     },
   });

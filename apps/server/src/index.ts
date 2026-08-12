@@ -7,6 +7,7 @@ import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
 import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
 import { createGraphQLHandler } from "./graphql/handler";
 import { createEventsHandler } from "./events";
+import { createLegalAcceptanceHandler } from "./legal-acceptance";
 
 interface ServerDependencies {
   allowedOrigins?: string;
@@ -15,6 +16,7 @@ interface ServerDependencies {
   handleDevAuth: DevAuthHandler;
   handleEvents: RequestHandler;
   handleGraphQL: RequestHandler;
+  handleLegalAcceptance: RequestHandler;
 }
 
 function resolvePrimaryWebOrigin(allowedOrigins: string) {
@@ -31,6 +33,7 @@ export function createServer({
   handleDevAuth,
   handleEvents,
   handleGraphQL,
+  handleLegalAcceptance,
 }: ServerDependencies) {
   const corsPolicy = createCorsPolicy(allowedOrigins);
   return {
@@ -49,6 +52,8 @@ export function createServer({
         response = handleGraphQL(request);
       } else if (pathname === "/api/events") {
         response = handleEvents(request);
+      } else if (pathname === "/api/legal-acceptance") {
+        response = handleLegalAcceptance(request);
       } else if (pathname === "/api/dev/login") {
         response = handleDevAuth(request);
       } else if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
@@ -81,6 +86,7 @@ function getRuntime(bindings: ServerBindings) {
     handleDevAuth: createDevAuthHandler(bindings),
     handleEvents: createEventsHandler(bindings),
     handleGraphQL: createGraphQLHandler(bindings),
+    handleLegalAcceptance: createLegalAcceptanceHandler(bindings),
   });
   runtimeByDatabase.set(database, server);
   return server;
