@@ -6,11 +6,14 @@ import {
   Dialog,
   Field,
   Grid,
+  Select,
   Textarea,
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import type { PositionData } from "~/lib/types";
+import { SelectorIcon } from "@working-cv/icon";
+import { formatEmploymentType } from "~/lib/employment-type";
+import { employmentTypes, type EmploymentType, type PositionData } from "~/lib/types";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
@@ -37,6 +40,7 @@ export function PositionForm({
       company: initial?.company ?? "",
       currentlyWorking: !initial?.endDate,
       endDate: initial?.endDate ?? "",
+      employmentType: initial?.employmentType ?? null,
       highlightsText: (initial?.highlights ?? []).join("\n"),
       location: initial?.location ?? "",
       role: initial?.role ?? "",
@@ -47,6 +51,7 @@ export function PositionForm({
       const saved = await onSave({
         company: value.company,
         endDate: value.currentlyWorking ? null : value.endDate || null,
+        employmentType: value.employmentType,
         highlights: value.highlightsText
           .split("\n")
           .map((item) => item.trim())
@@ -143,6 +148,38 @@ export function PositionForm({
               )}
             </form.Field>
           </Grid>
+
+          <form.Field name="employmentType">
+            {(field) => (
+              <Field.Root controlId="employment-type">
+                <Field.Label>{m.position_form_employment_type()}</Field.Label>
+                <Select.Root
+                  onValueChange={(value) => field.handleChange(value as EmploymentType | null)}
+                  value={field.state.value}
+                >
+                  <Select.Trigger className="w-full">
+                    <Select.Value placeholder={m.position_form_employment_type_placeholder()} />
+                    <Select.Icon>
+                      <SelectorIcon size={16} />
+                    </Select.Icon>
+                  </Select.Trigger>
+                  <Select.Portal>
+                    <Select.Positioner>
+                      <Select.Popup>
+                        <Select.List>
+                          {employmentTypes.map((employmentType) => (
+                            <Select.Item key={employmentType} value={employmentType}>
+                              {formatEmploymentType(employmentType)}
+                            </Select.Item>
+                          ))}
+                        </Select.List>
+                      </Select.Popup>
+                    </Select.Positioner>
+                  </Select.Portal>
+                </Select.Root>
+              </Field.Root>
+            )}
+          </form.Field>
 
           <form.Subscribe
             selector={(state) => ({
