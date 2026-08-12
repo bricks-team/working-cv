@@ -10,6 +10,7 @@ import {
   serializePublicCv,
   updateProfileInDocument,
 } from "./cv-document-store";
+import type { CvDocument } from "./cv-document";
 
 describe("CV document state", () => {
   it("creates an empty document with stable ordering arrays", () => {
@@ -31,6 +32,7 @@ describe("CV document state", () => {
     const withProfile = updateProfileInDocument(initial, { displayName: "Ada" });
     const withPosition = addPositionToDocument(withProfile, {
       company: "Engine Co",
+      employmentType: "full-time",
       id: "position-1",
       role: "Engineer",
       startDate: "2024",
@@ -52,14 +54,22 @@ describe("CV document state", () => {
   });
 
   it("inserts new experience and projects into their latest date position", () => {
-    const document = {
+    const document: CvDocument = {
       ...createEmptyCvDocument(),
       positionOrder: ["current", "older"],
       positions: [
-        { company: "Current", endDate: null, id: "current", role: "Lead", startDate: "2023-01" },
+        {
+          company: "Current",
+          endDate: null,
+          employmentType: "full-time",
+          id: "current",
+          role: "Lead",
+          startDate: "2023-01",
+        },
         {
           company: "Older",
           endDate: "2022-12",
+          employmentType: "full-time",
           id: "older",
           role: "Engineer",
           startDate: "2020-01",
@@ -85,6 +95,7 @@ describe("CV document state", () => {
     const withPosition = addPositionToDocument(document, {
       company: "Middle",
       endDate: "2024-03",
+      employmentType: "full-time",
       id: "middle",
       role: "Builder",
       startDate: "2023-06",

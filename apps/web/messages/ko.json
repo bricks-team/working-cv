@@ -200,7 +200,6 @@
   "position_form_role_required": "직무를 입력해 주세요.",
   "position_form_role_placeholder": "소프트웨어 엔지니어",
   "position_form_employment_type": "고용 형태",
-  "position_form_employment_type_placeholder": "고용 형태 선택",
   "employment_type_full_time": "정규직",
   "employment_type_part_time": "파트타임",
   "employment_type_self_employed": "자영업",

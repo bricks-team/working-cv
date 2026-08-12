@@ -88,6 +88,10 @@ describe("public route tree", () => {
     );
 
     expect(data.positions.map(({ id }) => id)).toEqual(["position-current", "position-old"]);
+    expect(data.positions.map(({ employmentType }) => employmentType)).toEqual([
+      "full-time",
+      "full-time",
+    ]);
     expect(data.educations.map(({ id }) => id)).toEqual(["education-second", "education-first"]);
     expect(data.projects.map(({ id }) => id)).toEqual(["project-second", "project-first"]);
     expect(data.certifications.map(({ id }) => id)).toEqual([
@@ -100,5 +104,24 @@ describe("public route tree", () => {
     expect(() => parsePublicCvPayload(JSON.stringify({ profile: null }))).toThrow(
       "Invalid public CV payload",
     );
+    expect(() =>
+      parsePublicCvPayload(
+        JSON.stringify({
+          positionOrder: ["position-1"],
+          positions: [
+            {
+              company: "Acme",
+              employmentType: "volunteer",
+              id: "position-1",
+              role: "Engineer",
+              startDate: "2024-01",
+            },
+          ],
+          profile: null,
+          projectOrder: [],
+          projects: [],
+        }),
+      ),
+    ).toThrow("Invalid public CV payload");
   });
 });

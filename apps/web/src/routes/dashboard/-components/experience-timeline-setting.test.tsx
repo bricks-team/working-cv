@@ -23,6 +23,7 @@ describe("ExperienceTimelineSetting", () => {
           {
             company: "Analytical Engines",
             endDate: "2025-06",
+            employmentType: "full-time",
             id: "position-1",
             role: "Engineer",
             startDate: "2024-01",

@@ -205,10 +205,7 @@ export function CvView({
                       ·
                     </span>
                     <p className="break-words text-sm text-text-secondary leading-relaxed">
-                      {[
-                        position.role,
-                        position.employmentType && formatEmploymentType(position.employmentType),
-                      ]
+                      {[position.role, formatEmploymentType(position.employmentType)]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>

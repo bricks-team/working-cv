@@ -209,6 +209,26 @@ describe("Select", () => {
     expect(trigger.querySelector("[data-button-icon]")).toBeNull();
   });
 
+  it("keeps the suffix icon fixed outside the selected value flow", () => {
+    render(
+      <Select.Root defaultValue="engineer">
+        <Select.Trigger aria-label="Role">
+          <Select.Value />
+          <Select.Icon data-testid="select-icon">
+            <CheckIcon />
+          </Select.Icon>
+        </Select.Trigger>
+      </Select.Root>,
+    );
+
+    expect(screen.getByTestId("select-icon")).toHaveClass(
+      "pointer-events-none",
+      "absolute",
+      "right-dimension-3",
+      "shrink-0",
+    );
+  });
+
   it("renders item prefix and suffix icons when provided", async () => {
     const user = userEvent.setup();
     render(

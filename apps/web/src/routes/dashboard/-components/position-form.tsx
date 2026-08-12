@@ -13,7 +13,12 @@ import {
 } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { formatEmploymentType } from "~/lib/employment-type";
-import { employmentTypes, type EmploymentType, type PositionData } from "~/lib/types";
+import {
+  defaultEmploymentType,
+  employmentTypes,
+  type EmploymentType,
+  type PositionData,
+} from "~/lib/types";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
@@ -40,7 +45,7 @@ export function PositionForm({
       company: initial?.company ?? "",
       currentlyWorking: !initial?.endDate,
       endDate: initial?.endDate ?? "",
-      employmentType: initial?.employmentType ?? null,
+      employmentType: initial?.employmentType ?? defaultEmploymentType,
       highlightsText: (initial?.highlights ?? []).join("\n"),
       location: initial?.location ?? "",
       role: initial?.role ?? "",
@@ -154,11 +159,11 @@ export function PositionForm({
               <Field.Root controlId="employment-type">
                 <Field.Label>{m.position_form_employment_type()}</Field.Label>
                 <Select.Root
-                  onValueChange={(value) => field.handleChange(value as EmploymentType | null)}
+                  onValueChange={(value) => field.handleChange(value as EmploymentType)}
                   value={field.state.value}
                 >
                   <Select.Trigger className="w-full">
-                    <Select.Value placeholder={m.position_form_employment_type_placeholder()} />
+                    <Select.Value />
                     <Select.Icon>
                       <SelectorIcon size={16} />
                     </Select.Icon>
