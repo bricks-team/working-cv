@@ -23,6 +23,12 @@ function parseEmploymentType(value: unknown) {
   throw new Error("Invalid public CV payload");
 }
 
+function parseCompanyId(value: unknown) {
+  if (value === undefined) return undefined;
+  if (typeof value === "string" && value.length > 0) return value;
+  throw new Error("Invalid public CV payload");
+}
+
 export function parsePublicCvPayload(payload: string): PublicCvData {
   const value: unknown = JSON.parse(payload);
   if (!value || typeof value !== "object") {
@@ -46,6 +52,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     positions: orderItems(document.positions, document.positionOrder).map((position) => ({
       id: position.id,
       company: position.company,
+      companyId: parseCompanyId(position.companyId),
       role: position.role,
       employmentType: parseEmploymentType(position.employmentType),
       startDate: position.startDate,

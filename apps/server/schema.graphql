@@ -3,6 +3,15 @@ type AccountRecovery {
   enabled: Boolean!
 }
 
+type CompanySearchResult {
+  englishName: String!
+  id: String!
+  localName: String!
+  logoUrl: String
+  name: String!
+  websiteUrl: String!
+}
+
 type Cv implements Node {
   accountRecovery: AccountRecovery!
   avatarUrl: String
@@ -69,6 +78,7 @@ type PublicCvListingPage {
 }
 
 type Query {
+  companies(limit: Int = 8, locale: String = "en", search: String!): [CompanySearchResult!]!
   cvByUsername(username: String!): Cv
   discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
   node(id: ID!): Node

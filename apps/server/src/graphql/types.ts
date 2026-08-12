@@ -2,6 +2,7 @@ import { builder } from "./builder";
 import {
   type AccountRecoverySource,
   type CvSource,
+  type CompanySearchResultSource,
   type EncryptedDocumentSource,
   type PublicCvSource,
   type PublicCvListingPageSource,
@@ -11,6 +12,7 @@ import {
   loadPublicCv,
   loadPublicCvByUsername,
   loadDiscoverableCvs,
+  searchCompanies,
 } from "./data";
 
 const EncryptedDocumentRef = builder.objectRef<EncryptedDocumentSource>("EncryptedDocument");
@@ -69,6 +71,18 @@ const unavailableAccountRecovery: AccountRecoverySource = {
   enabled: false,
 };
 
+const CompanySearchResultRef = builder.objectRef<CompanySearchResultSource>("CompanySearchResult");
+CompanySearchResultRef.implement({
+  fields: (t) => ({
+    englishName: t.exposeString("englishName", { nullable: false }),
+    id: t.exposeString("id", { nullable: false }),
+    localName: t.exposeString("localName", { nullable: false }),
+    logoUrl: t.exposeString("logoUrl", { nullable: true }),
+    name: t.exposeString("name", { nullable: false }),
+    websiteUrl: t.exposeString("websiteUrl", { nullable: false }),
+  }),
+});
+
 export const CvRef = builder.objectRef<CvSource>("Cv");
 builder.node(CvRef, {
   id: { resolve: (parent) => parent.userId },
@@ -118,6 +132,17 @@ builder.queryType({
         limit: t.arg.int({ defaultValue: 24 }),
       },
       resolve: (_root, args, ctx) => loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24),
+    }),
+    companies: t.field({
+      type: [CompanySearchResultRef],
+      nullable: false,
+      args: {
+        locale: t.arg.string({ defaultValue: "en" }),
+        limit: t.arg.int({ defaultValue: 8 }),
+        search: t.arg.string({ required: true }),
+      },
+      resolve: (_root, args, ctx) =>
+        searchCompanies(ctx, args.search, args.locale ?? "en", args.limit ?? 8),
     }),
   }),
 });

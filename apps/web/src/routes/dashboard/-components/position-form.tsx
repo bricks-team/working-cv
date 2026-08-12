@@ -23,6 +23,7 @@ import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CompanyCombobox } from "./company-combobox";
 
 interface PositionFormProps {
   readonly inDialog?: boolean;
@@ -43,6 +44,7 @@ export function PositionForm({
   const form = useForm({
     defaultValues: {
       company: initial?.company ?? "",
+      companyId: initial?.companyId,
       currentlyWorking: !initial?.endDate,
       endDate: initial?.endDate ?? "",
       employmentType: initial?.employmentType ?? defaultEmploymentType,
@@ -55,6 +57,7 @@ export function PositionForm({
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         company: value.company,
+        companyId: value.companyId,
         endDate: value.currentlyWorking ? null : value.endDate || null,
         employmentType: value.employmentType,
         highlights: value.highlightsText
@@ -101,16 +104,16 @@ export function PositionForm({
                   required
                 >
                   <Field.Label>{m.position_form_company()}</Field.Label>
-                  <TextField
-                    aria-describedby="company-error"
-                    aria-label={m.position_form_company()}
-                    onChange={(event) => {
-                      field.handleChange(event.target.value);
+                  <CompanyCombobox
+                    ariaDescribedBy="company-error"
+                    ariaLabel={m.position_form_company()}
+                    companyId={form.state.values.companyId}
+                    invalid={field.state.meta.errors.length > 0}
+                    onChange={(name, companyId) => {
+                      field.handleChange(name);
+                      form.setFieldValue("companyId", companyId);
                     }}
                     placeholder={m.position_form_company_placeholder()}
-                    stretch
-                    standalone
-                    type="text"
                     value={field.state.value}
                   />
                   <Field.Description className="sr-only" id="company-error">
