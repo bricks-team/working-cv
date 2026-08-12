@@ -220,9 +220,10 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(timelineWidth).toBeLessThanOrEqual(358);
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
-  const metadata = firstEntry.locator(".tabular-nums").first();
+  const mobileMetadata = firstEntry.locator("[data-public-cv-entry-mobile-metadata]");
+  const metadata = mobileMetadata.locator(".tabular-nums");
   const duration = firstEntry.locator("[data-public-cv-entry-duration]");
-  const entryLocation = firstEntry.getByText("Seoul", { exact: true });
+  const entryLocation = mobileMetadata.getByText("Seoul", { exact: true });
   const title = firstEntry.getByRole("heading", { level: 3 });
   const role = firstEntry.getByText("Product Designer · Full-time", { exact: true });
   const metadataRect = await metadata.boundingBox();
@@ -232,19 +233,17 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   const roleRect = await role.boundingBox();
 
   expect(metadataRect).not.toBeNull();
-  expect(durationRect).not.toBeNull();
+  expect(durationRect).toBeNull();
   expect(titleRect).not.toBeNull();
   expect(locationRect).not.toBeNull();
   expect(roleRect).not.toBeNull();
-  if (!metadataRect || !durationRect || !locationRect || !titleRect || !roleRect) {
+  if (!metadataRect || !locationRect || !titleRect || !roleRect) {
     throw new Error("Public CV entry geometry is unavailable");
   }
-  expect(durationRect.y).toBeGreaterThan(metadataRect.y);
-  expect(locationRect.y).toBeGreaterThan(durationRect.y);
+  expect(locationRect.y).toBe(metadataRect.y);
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(roleRect.y).toBeGreaterThan(titleRect.y);
-  await expect(metadata).toHaveText("2022-04 – Present");
-  await expect(duration).toHaveText(/^\(\d+ yr(?: \d+ mos)?\)$/);
+  await expect(mobileMetadata).toHaveText(/^2022-04 - Present \(\d+ yr(?: \d+ mos)?\)·Seoul$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
   ).toBeHidden();
