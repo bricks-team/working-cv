@@ -14,4 +14,10 @@ describe("formatCvDuration", () => {
     expect(formatCvDuration(12, "en")).toBe("1 yr");
     expect(formatCvDuration(65, "en")).toBe("5 yr 5 mos");
   });
+
+  it("formats East Asian duration labels without English abbreviations", () => {
+    expect(formatCvDuration(13, "ja")).toBe("1年1か月");
+    expect(formatCvDuration(13, "zh-Hans")).toBe("1年1个月");
+    expect(formatCvDuration(13, "zh-Hant")).toBe("1年1個月");
+  });
 });

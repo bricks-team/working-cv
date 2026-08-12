@@ -14,13 +14,19 @@ export default defineConfig({
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",
-      strategy: ["cookie", "preferredLanguage", "baseLocale"],
+      strategy: ["cookie", "custom-browser-language", "preferredLanguage", "baseLocale"],
     }),
     tanstackStart(),
     react(),
   ],
   optimizeDeps: {
-    include: ["date-fns/locale/ko"],
+    include: [
+      "date-fns/locale/en-US",
+      "date-fns/locale/ja",
+      "date-fns/locale/ko",
+      "date-fns/locale/zh-CN",
+      "date-fns/locale/zh-TW",
+    ],
   },
   resolve: {
     alias: { "~": resolve(import.meta.dirname, "src") },

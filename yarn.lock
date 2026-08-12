@@ -1580,6 +1580,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/noto-sans-jp@npm:4.5.12":
+  version: 4.5.12
+  resolution: "@fontsource/noto-sans-jp@npm:4.5.12"
+  checksum: 10c0/0c7b64b584aab60388632eab51d9fbcf91a8af09078a3f83eb1d1a4649a8bb96490611c95ec3b953678ed5ea246b0a662ff6183e506501645d865e3ed3f0fa43
+  languageName: node
+  linkType: hard
+
+"@fontsource/noto-sans-sc@npm:4.5.12":
+  version: 4.5.12
+  resolution: "@fontsource/noto-sans-sc@npm:4.5.12"
+  checksum: 10c0/d129c5fa785f71321c1d7a3839ff90e2fd94ef6bf33252a75e7750c54580e8b1247891cef4e8a22832c3bd5fdce008ff0a33791d661bf31af2ecb4d2b2318e14
+  languageName: node
+  linkType: hard
+
+"@fontsource/noto-sans-tc@npm:4.5.12":
+  version: 4.5.12
+  resolution: "@fontsource/noto-sans-tc@npm:4.5.12"
+  checksum: 10c0/4cc6e2dfd32dfc85984bd0659f5e0fc9322dffb233d3b7ad21866b3feb34a0c2b78c1d82944afcbe7f1a4341d374ea475ee14fec741ac026333761c584a00481
+  languageName: node
+  linkType: hard
+
 "@gar/promise-retry@npm:^1.0.0, @gar/promise-retry@npm:^1.0.2":
   version: 1.0.3
   resolution: "@gar/promise-retry@npm:1.0.3"
@@ -5603,6 +5624,9 @@ __metadata:
     "@dnd-kit/modifiers": "npm:^9.0.0"
     "@dnd-kit/sortable": "npm:^10.0.0"
     "@dnd-kit/utilities": "npm:^3.2.2"
+    "@fontsource/noto-sans-jp": "npm:4.5.12"
+    "@fontsource/noto-sans-sc": "npm:4.5.12"
+    "@fontsource/noto-sans-tc": "npm:4.5.12"
     "@inlang/paraglide-js": "npm:^2.23.2"
     "@react-pdf/renderer": "npm:4.5.1"
     "@tailwindcss/postcss": "npm:^4.3.3"

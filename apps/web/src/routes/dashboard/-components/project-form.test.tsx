@@ -117,7 +117,7 @@ describe("ProjectForm", () => {
     expect(screen.getByRole("button", { name: "startDate 2024-01" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "endDate 2024-06" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "startDate 2024-01" }));
-    await user.click(await screen.findByRole("option", { name: /7월 2024/i }));
+    await user.click(await screen.findByRole("option", { name: /July 2024/i }));
     await user.click(screen.getByRole("button", { name: "updateProject" }));
 
     expect(onSave).toHaveBeenCalledWith(

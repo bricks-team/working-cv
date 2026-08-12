@@ -9,6 +9,12 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
+import notoSansJpRegularUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-all-400-normal.woff?url";
+import notoSansJpSemiBoldUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-all-700-normal.woff?url";
+import notoSansScRegularUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-all-400-normal.woff?url";
+import notoSansScSemiBoldUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-all-700-normal.woff?url";
+import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-400-normal.woff?url";
+import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-700-normal.woff?url";
 import type { Definition, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type {
@@ -24,6 +30,7 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
+import { getLocale, type Locale } from "~/paraglide/runtime";
 import pretendardFullRegularUrl from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?url";
 import pretendardFullSemiBoldUrl from "pretendard/dist/web/static/woff/Pretendard-SemiBold.woff?url";
 import pretendardSubsetRegularUrl from "pretendard/dist/web/static/woff-subset/Pretendard-Regular.subset.woff?url";
@@ -31,8 +38,17 @@ import pretendardSubsetSemiBoldUrl from "pretendard/dist/web/static/woff-subset/
 
 const pdfFontFamilies = {
   full: "Pretendard PDF Full",
+  ja: "Noto Sans JP PDF",
   subset: "Pretendard PDF Subset",
+  "zh-Hans": "Noto Sans SC PDF",
+  "zh-Hant": "Noto Sans TC PDF",
 } as const;
+
+const localizedPdfFontFamilies: Partial<Record<Locale, string>> = {
+  ja: pdfFontFamilies.ja,
+  "zh-Hans": pdfFontFamilies["zh-Hans"],
+  "zh-Hant": pdfFontFamilies["zh-Hant"],
+};
 
 function registerPdfFont(family: string, regular: string, semiBold: string) {
   Font.register({
@@ -47,6 +63,9 @@ function registerPdfFont(family: string, regular: string, semiBold: string) {
 
 registerPdfFont(pdfFontFamilies.subset, pretendardSubsetRegularUrl, pretendardSubsetSemiBoldUrl);
 registerPdfFont(pdfFontFamilies.full, pretendardFullRegularUrl, pretendardFullSemiBoldUrl);
+registerPdfFont(pdfFontFamilies.ja, notoSansJpRegularUrl, notoSansJpSemiBoldUrl);
+registerPdfFont(pdfFontFamilies["zh-Hans"], notoSansScRegularUrl, notoSansScSemiBoldUrl);
+registerPdfFont(pdfFontFamilies["zh-Hant"], notoSansTcRegularUrl, notoSansTcSemiBoldUrl);
 Font.registerHyphenationCallback((word) => [word]);
 
 const colors = {
@@ -388,9 +407,10 @@ function CvPdfDocument({
   ]
     .filter((value): value is string => Boolean(value))
     .join("\n");
-  const fontFamily = supportsPretendardPdfSubset(fontText)
-    ? pdfFontFamilies.subset
-    : pdfFontFamilies.full;
+  const locale = getLocale();
+  const fontFamily =
+    localizedPdfFontFamilies[locale] ??
+    (supportsPretendardPdfSubset(fontText) ? pdfFontFamilies.subset : pdfFontFamilies.full);
 
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
