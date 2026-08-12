@@ -1,4 +1,5 @@
 import type { CvDocument } from "~/lib/crypto/cv-document";
+import { defaultEmploymentType, isEmploymentType } from "~/lib/types";
 import { orderItems } from "~/lib/order-items";
 import type {
   CertificationData,
@@ -14,6 +15,12 @@ export interface PublicCvData {
   positions: PositionData[];
   profile: ProfileData | null;
   projects: ProjectData[];
+}
+
+function parseEmploymentType(value: unknown) {
+  if (value === undefined || value === null) return defaultEmploymentType;
+  if (isEmploymentType(value)) return value;
+  throw new Error("Invalid public CV payload");
 }
 
 export function parsePublicCvPayload(payload: string): PublicCvData {
@@ -40,7 +47,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
       id: position.id,
       company: position.company,
       role: position.role,
-      employmentType: position.employmentType,
+      employmentType: parseEmploymentType(position.employmentType),
       startDate: position.startDate,
       endDate: position.endDate,
       location: position.location,

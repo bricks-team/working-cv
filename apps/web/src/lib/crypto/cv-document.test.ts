@@ -3,6 +3,7 @@ import {
   createDocumentKey,
   decryptDocument,
   encryptDocument,
+  parseCvDocument,
   type CvDocument,
 } from "./cv-document";
 
@@ -39,6 +40,22 @@ describe("encrypted CV documents", () => {
     const envelope = await encryptDocument(document, key, "user-1");
 
     await expect(decryptDocument(envelope, key, "user-1")).resolves.toEqual(document);
+  });
+
+  it("fills the required employment type when parsing a legacy position", () => {
+    const legacyDocument: CvDocument = structuredClone(document);
+    Reflect.deleteProperty(legacyDocument.positions[0] ?? {}, "employmentType");
+
+    expect(parseCvDocument(legacyDocument)).toMatchObject({
+      positions: [{ employmentType: "full-time" }],
+    });
+  });
+
+  it("rejects an unsupported employment type", () => {
+    const invalidDocument = structuredClone(document);
+    Reflect.set(invalidDocument.positions[0] ?? {}, "employmentType", "volunteer");
+
+    expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
   it("rejects a document encrypted for another owner", async () => {

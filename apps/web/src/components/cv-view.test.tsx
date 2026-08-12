@@ -226,6 +226,7 @@ describe("CvView", () => {
           {
             company: "Current studio",
             endDate: null,
+            employmentType: "full-time",
             id: "position-current",
             role: "Lead",
             startDate: "2024-03",
@@ -233,6 +234,7 @@ describe("CvView", () => {
           {
             company: "Earlier studio",
             endDate: "2024-02",
+            employmentType: "full-time",
             id: "position-earlier",
             role: "Designer",
             startDate: "2022-06",
@@ -254,7 +256,15 @@ describe("CvView", () => {
   it("keeps the experience timeline hidden by default", () => {
     render(
       <CvView
-        positions={[{ company: "Acme", id: "position-1", role: "Engineer", startDate: "2024-01" }]}
+        positions={[
+          {
+            company: "Acme",
+            employmentType: "full-time",
+            id: "position-1",
+            role: "Engineer",
+            startDate: "2024-01",
+          },
+        ]}
         profile={null}
         projects={[]}
         username="ada"

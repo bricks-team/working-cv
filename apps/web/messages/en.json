@@ -200,7 +200,6 @@
   "position_form_role_required": "Role is required.",
   "position_form_role_placeholder": "Software Engineer",
   "position_form_employment_type": "Employment type",
-  "position_form_employment_type_placeholder": "Select employment type",
   "employment_type_full_time": "Full-time",
   "employment_type_part_time": "Part-time",
   "employment_type_self_employed": "Self-employed",

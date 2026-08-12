@@ -1,4 +1,4 @@
-import type { EmploymentType } from "~/lib/types";
+import { defaultEmploymentType, isEmploymentType, type EmploymentType } from "~/lib/types";
 
 interface CvLink {
   label: string;
@@ -18,7 +18,7 @@ export interface CvProfile {
 export interface CvPosition {
   company: string;
   endDate?: string | null;
-  employmentType?: EmploymentType | null;
+  employmentType: EmploymentType;
   highlights?: string[];
   id: string;
   location?: string | null;
@@ -166,6 +166,20 @@ function normalizeDocument(document: CvDocument): CvDocument {
   return JSON.parse(JSON.stringify(document)) as CvDocument;
 }
 
+function normalizeStoredDocument(value: unknown): unknown {
+  if (!isPlainObject(value) || !Array.isArray(value.positions)) return value;
+
+  return {
+    ...value,
+    positions: value.positions.map((position) =>
+      isPlainObject(position) &&
+      (position.employmentType === undefined || position.employmentType === null)
+        ? { ...position, employmentType: defaultEmploymentType }
+        : position,
+    ),
+  };
+}
+
 function assertDocument(value: unknown): asserts value is CvDocument {
   if (!isPlainObject(value)) {
     throw new Error("Malformed document payload");
@@ -185,6 +199,14 @@ function assertDocument(value: unknown): asserts value is CvDocument {
   }
 
   if (
+    value.positions.some(
+      (position) => !isPlainObject(position) || !isEmploymentType(position.employmentType),
+    )
+  ) {
+    throw new Error("Malformed document payload");
+  }
+
+  if (
     (value.educations !== undefined && !Array.isArray(value.educations)) ||
     (value.educationOrder !== undefined && !Array.isArray(value.educationOrder)) ||
     (value.certifications !== undefined && !Array.isArray(value.certifications)) ||
@@ -192,6 +214,12 @@ function assertDocument(value: unknown): asserts value is CvDocument {
   ) {
     throw new Error("Malformed document payload");
   }
+}
+
+export function parseCvDocument(value: unknown): CvDocument {
+  const document = normalizeStoredDocument(value);
+  assertDocument(document);
+  return document;
 }
 
 function assertEnvelope(value: unknown): asserts value is EncryptedDocumentEnvelope {
@@ -242,7 +270,7 @@ export async function encryptDocument(
   ownerId: string,
 ): Promise<EncryptedDocumentEnvelope> {
   const nonce = crypto.getRandomValues(new Uint8Array(DOCUMENT_NONCE_LENGTH));
-  const plaintext = encodeJson(normalizeDocument(document));
+  const plaintext = encodeJson(parseCvDocument(normalizeDocument(document)));
   const additionalData = createAuthenticatedMetadata(ownerId);
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -288,7 +316,5 @@ export async function decryptDocument(
     toOwnedArrayBuffer(fromBase64(envelope.ciphertext)),
   );
 
-  const document = decodeJson<unknown>(plaintext);
-  assertDocument(document);
-  return document;
+  return parseCvDocument(decodeJson<unknown>(plaintext));
 }

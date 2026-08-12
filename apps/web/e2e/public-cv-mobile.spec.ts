@@ -25,6 +25,7 @@ const publicCvPayload = JSON.stringify({
   positions: [
     {
       company: "Nylon Bricks",
+      employmentType: "full-time",
       id: "position-1",
       location: "Seoul",
       role: "Product Designer",
@@ -35,6 +36,7 @@ const publicCvPayload = JSON.stringify({
     {
       company: "Earlier Studio",
       endDate: "2022-03",
+      employmentType: "full-time",
       id: "position-2",
       location: "Seoul",
       role: "Interaction Designer",
@@ -222,7 +224,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   const duration = firstEntry.locator("[data-public-cv-entry-duration]");
   const entryLocation = firstEntry.getByText("Seoul", { exact: true });
   const title = firstEntry.getByRole("heading", { level: 3 });
-  const role = firstEntry.getByText("Product Designer", { exact: true });
+  const role = firstEntry.getByText("Product Designer · Full-time", { exact: true });
   const metadataRect = await metadata.boundingBox();
   const durationRect = await duration.boundingBox();
   const locationRect = await entryLocation.boundingBox();
@@ -258,7 +260,7 @@ test("aligns compact public CV supporting details beneath the profile on desktop
   const publicLink = publicLinks.first();
   const secondPublicLink = publicLinks.nth(1);
   const company = firstEntry.getByRole("heading", { level: 3 });
-  const role = firstEntry.getByText("Product Designer", { exact: true });
+  const role = firstEntry.getByText("Product Designer · Full-time", { exact: true });
 
   const [linkRect, secondLinkRect, companyRect, roleRect] = await Promise.all([
     publicLink.boundingBox(),

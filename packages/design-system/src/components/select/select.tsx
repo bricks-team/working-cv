@@ -148,10 +148,19 @@ function GroupLabel({ className, ...props }: ComponentProps<typeof BaseSelect.Gr
   );
 }
 
+function Icon({ className, ...props }: ComponentProps<typeof BaseSelect.Icon>) {
+  return (
+    <BaseSelect.Icon
+      className={cn("pointer-events-none absolute right-dimension-3 shrink-0", className)}
+      {...props}
+    />
+  );
+}
+
 export const Select = {
   Group,
   GroupLabel,
-  Icon: BaseSelect.Icon,
+  Icon,
   Item,
   List: BaseSelect.List,
   Portal: BaseSelect.Portal,
