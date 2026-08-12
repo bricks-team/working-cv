@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -141,5 +149,93 @@ export const legalAcceptance = sqliteTable(
   (table) => [
     uniqueIndex("legal_acceptance_user_terms_version_idx").on(table.userId, table.termsVersion),
     check("legal_acceptance_age_14_confirmed_check", sql`${table.age14Confirmed} = 1`),
+  ],
+);
+
+export const company = sqliteTable(
+  "company",
+  {
+    id: text("id").primaryKey(),
+    homeCountryCode: text("home_country_code").notNull(),
+    websiteUrl: text("website_url").notNull(),
+    normalizedDomain: text("normalized_domain").notNull(),
+    status: text("status").notNull(),
+    sourceType: text("source_type").notNull(),
+    sourceReference: text("source_reference").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    uniqueIndex("company_normalized_domain_idx").on(table.normalizedDomain),
+    check("company_home_country_code_check", sql`length(${table.homeCountryCode}) = 2`),
+    check("company_website_url_check", sql`length(${table.websiteUrl}) > 0`),
+    check("company_normalized_domain_check", sql`length(${table.normalizedDomain}) > 0`),
+    check("company_status_check", sql`${table.status} IN ('active', 'merged', 'hidden')`),
+    check("company_source_type_check", sql`${table.sourceType} IN ('official-site', 'open-dart')`),
+  ],
+);
+
+export const companyName = sqliteTable(
+  "company_name",
+  {
+    companyId: text("company_id")
+      .notNull()
+      .references(() => company.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    kind: text("kind").notNull(),
+    isPrimary: integer("is_primary", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.companyId, table.locale, table.normalizedName] }),
+    index("company_name_normalized_name_idx").on(table.normalizedName),
+    index("company_name_company_id_locale_idx").on(table.companyId, table.locale),
+    uniqueIndex("company_name_primary_locale_idx")
+      .on(table.companyId, table.locale)
+      .where(sql`${table.isPrimary} = 1`),
+    check(
+      "company_name_locale_check",
+      sql`${table.locale} IN ('en', 'ko', 'ja', 'zh-Hans', 'zh-Hant')`,
+    ),
+    check("company_name_kind_check", sql`${table.kind} IN ('primary', 'alias', 'former', 'legal')`),
+    check(
+      "company_name_value_check",
+      sql`length(${table.name}) > 0 AND length(${table.normalizedName}) > 0`,
+    ),
+    check("company_name_primary_check", sql`${table.isPrimary} IN (0, 1)`),
+  ],
+);
+
+export const companyLogo = sqliteTable(
+  "company_logo",
+  {
+    companyId: text("company_id")
+      .notNull()
+      .primaryKey()
+      .references(() => company.id, { onDelete: "cascade" }),
+    assetUrl: text("asset_url").notNull(),
+    mimeType: text("mime_type").notNull(),
+    checksum: text("checksum").notNull(),
+    sourceUrl: text("source_url").notNull(),
+    sourceRepository: text("source_repository").notNull(),
+    sourceVersion: text("source_version").notNull(),
+    licenseType: text("license_type").notNull(),
+    licenseUrl: text("license_url").notNull(),
+    guidelinesUrl: text("guidelines_url").notNull(),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp" }).notNull(),
+    nextReviewAt: integer("next_review_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    check("company_logo_mime_type_check", sql`${table.mimeType} = 'image/svg+xml'`),
+    check(
+      "company_logo_required_metadata_check",
+      sql`length(${table.assetUrl}) > 0 AND length(${table.checksum}) > 0 AND length(${table.sourceUrl}) > 0 AND length(${table.sourceRepository}) > 0 AND length(${table.sourceVersion}) > 0 AND length(${table.licenseType}) > 0 AND length(${table.licenseUrl}) > 0 AND length(${table.guidelinesUrl}) > 0`,
+    ),
+    check("company_logo_review_window_check", sql`${table.nextReviewAt} > ${table.reviewedAt}`),
   ],
 );

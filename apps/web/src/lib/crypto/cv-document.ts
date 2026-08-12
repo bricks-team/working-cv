@@ -17,6 +17,7 @@ export interface CvProfile {
 
 export interface CvPosition {
   company: string;
+  companyId?: string;
   endDate?: string | null;
   employmentType: EmploymentType;
   highlights?: string[];
@@ -200,7 +201,11 @@ function assertDocument(value: unknown): asserts value is CvDocument {
 
   if (
     value.positions.some(
-      (position) => !isPlainObject(position) || !isEmploymentType(position.employmentType),
+      (position) =>
+        !isPlainObject(position) ||
+        !isEmploymentType(position.employmentType) ||
+        (position.companyId !== undefined &&
+          (typeof position.companyId !== "string" || position.companyId.length === 0)),
     )
   ) {
     throw new Error("Malformed document payload");

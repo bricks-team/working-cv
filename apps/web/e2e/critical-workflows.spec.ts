@@ -217,6 +217,37 @@ test("@smoke establishes and consumes a development session across localhost ori
   await context.close();
 });
 
+test("selects a directory company without a logo placeholder", async ({ page }) => {
+  await page.goto("/dashboard");
+  await unlockDashboard(page);
+
+  const sections = page.locator('nav[aria-label="CV content"]:visible');
+  await sections.getByRole("button", { name: "Experience" }).click();
+  await page.getByRole("button", { name: "Add experience" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Add experience" });
+  const companyInput = dialog.getByRole("combobox", { name: "Company" });
+  await companyInput.fill("nav");
+  const companyOption = page.getByRole("option", { name: "NAVER" });
+  await expect(companyOption).toBeVisible();
+  await expect(companyOption.locator("img")).toHaveCount(0);
+  await companyOption.click();
+  await expect(companyInput).toHaveValue("NAVER");
+
+  await dialog.getByRole("textbox", { name: "Role" }).fill("Directory Engineer");
+  await dialog.getByRole("button", { name: "Add experience" }).click();
+  await expect(
+    page.getByRole("button", { name: "Directory Engineer NAVER · Full-time" }),
+  ).toBeVisible();
+
+  await page.reload();
+  await unlockDashboard(page);
+  await sections.getByRole("button", { name: "Experience" }).click();
+  await expect(
+    page.getByRole("button", { name: "Directory Engineer NAVER · Full-time" }),
+  ).toBeVisible();
+});
+
 test("initializes an encrypted document and manages a project", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/dashboard");

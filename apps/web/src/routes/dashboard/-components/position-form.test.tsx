@@ -4,7 +4,21 @@ import { expect, it, vi } from "vitest";
 import { PositionForm } from "./position-form";
 
 vi.mock("~/hooks/use-company-search", () => ({
-  useCompanySearch: () => ({ companies: [], isSearching: false }),
+  useCompanySearch: (search: string) => ({
+    companies: search.toLowerCase().startsWith("nav")
+      ? [
+          {
+            englishName: "NAVER",
+            id: "naver",
+            localName: "네이버",
+            logoUrl: null,
+            name: "NAVER",
+            websiteUrl: "https://www.navercorp.com/",
+          },
+        ]
+      : [],
+    isSearching: false,
+  }),
 }));
 
 vi.mock("~/paraglide/messages", () => ({
@@ -66,7 +80,7 @@ it("associates required errors and submits the edited field payload", async () =
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(<PositionForm onSave={onSave} />);
 
-  const company = screen.getByRole("textbox", { name: "company" });
+  const company = screen.getByRole("combobox", { name: "company" });
   await user.click(screen.getByRole("button", { name: "addPosition" }));
   expect(company).toHaveAccessibleDescription("companyRequired");
 
@@ -88,7 +102,7 @@ it("submits the selected employment type", async () => {
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(<PositionForm onSave={onSave} />);
 
-  await user.type(screen.getByRole("textbox", { name: "company" }), "Babbage Labs");
+  await user.type(screen.getByRole("combobox", { name: "company" }), "Babbage Labs");
   await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
   screen.getByRole("combobox", { name: "employmentType" }).focus();
   await user.keyboard("{ArrowDown}");
@@ -96,4 +110,24 @@ it("submits the selected employment type", async () => {
   await user.click(screen.getByRole("button", { name: "addPosition" }));
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ employmentType: "internship" }));
+});
+
+it("links a selected directory company without rendering a missing logo", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<PositionForm onSave={onSave} />);
+
+  await user.type(screen.getByRole("combobox", { name: "company" }), "nav");
+  const companyOption = await screen.findByRole("option", { name: "NAVER" });
+  expect(companyOption.querySelector("img")).toBeNull();
+  await user.click(companyOption);
+  const companyInput = screen.getByRole("combobox", { name: "company" });
+  expect(companyInput).toHaveValue("NAVER");
+  await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
+  expect(companyInput.closest("form")).toBeValid();
+  await user.click(screen.getByRole("button", { name: "addPosition" }));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ company: "NAVER", companyId: "naver" }),
+  );
 });

@@ -3,6 +3,9 @@ import { requireDbBinding } from "../env";
 import {
   account,
   accountRecoveryKey,
+  company,
+  companyLogo,
+  companyName,
   encryptedCvDocument,
   publicCv,
   session,
@@ -13,6 +16,9 @@ import {
 const schema = {
   account,
   accountRecoveryKey,
+  company,
+  companyLogo,
+  companyName,
   encryptedCvDocument,
   publicCv,
   session,

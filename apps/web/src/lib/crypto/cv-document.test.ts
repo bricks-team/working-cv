@@ -58,6 +58,13 @@ describe("encrypted CV documents", () => {
     expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
+  it("rejects an empty directory company identifier", () => {
+    const invalidDocument = structuredClone(document);
+    Reflect.set(invalidDocument.positions[0] ?? {}, "companyId", "");
+
+    expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
+  });
+
   it("rejects a document encrypted for another owner", async () => {
     const key = await createDocumentKey();
     const envelope = await encryptDocument(document, key, "user-1");
