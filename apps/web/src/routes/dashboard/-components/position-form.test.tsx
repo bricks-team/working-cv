@@ -77,3 +77,17 @@ it("associates required errors and submits the edited field payload", async () =
     expect.objectContaining({ company: "Babbage Labs", role: "Engineer" }),
   );
 });
+
+it("submits the selected employment type", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<PositionForm onSave={onSave} />);
+
+  await user.type(screen.getByRole("textbox", { name: "company" }), "Babbage Labs");
+  await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
+  await user.click(screen.getByRole("combobox", { name: "employmentType" }));
+  await user.click(screen.getByRole("option", { name: "employmentTypeInternship" }));
+  await user.click(screen.getByRole("button", { name: "addPosition" }));
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ employmentType: "internship" }));
+});

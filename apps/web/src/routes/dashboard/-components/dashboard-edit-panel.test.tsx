@@ -123,6 +123,7 @@ describe("DashboardEditPanel", () => {
           {
             company: "Analytical Engines",
             endDate: null,
+            employmentType: "internship",
             id: "position-1",
             location: "London",
             role: "Engineer",
@@ -136,7 +137,9 @@ describe("DashboardEditPanel", () => {
       />,
     );
 
-    expect(screen.getByText("Analytical Engines · London")).toBeVisible();
+    expect(
+      screen.getByText("Analytical Engines · employmentTypeInternship · London"),
+    ).toBeVisible();
     expect(screen.getByText(/^2024-01 – cvPresent \(\d+ yr(?: \d+ mos)?\)$/)).toBeVisible();
     expect(screen.getByText("Experience timeline setting")).toBeVisible();
 

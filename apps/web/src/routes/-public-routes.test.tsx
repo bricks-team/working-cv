@@ -28,7 +28,14 @@ describe("public route tree", () => {
     const data = parsePublicCvPayload(
       JSON.stringify({
         positionOrder: ["position-1"],
-        positions: [{ company: "Acme", id: "position-1", role: "Engineer" }],
+        positions: [
+          {
+            company: "Acme",
+            employmentType: "full-time",
+            id: "position-1",
+            role: "Engineer",
+          },
+        ],
         profile: {
           displayName: "Ada",
           links: null,
@@ -45,6 +52,7 @@ describe("public route tree", () => {
       showExperienceTimeline: true,
     });
     expect(data.positions).toHaveLength(1);
+    expect(data.positions[0]?.employmentType).toBe("full-time");
   });
 
   it("renders every list section in the dashboard-configured order", () => {

@@ -19,6 +19,7 @@ const document: CvDocument = {
     {
       company: "Analytical Engines",
       endDate: null,
+      employmentType: "full-time",
       highlights: ["Designed a program"],
       id: "position-1",
       location: "London",

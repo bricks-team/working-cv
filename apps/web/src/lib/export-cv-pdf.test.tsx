@@ -284,6 +284,7 @@ describe("exportCvPdf", () => {
       positions: [
         {
           company: "Analytical Engines",
+          employmentType: "internship",
           id: "position-1",
           role: "Engineer",
           startDate: "2020-01",
@@ -306,6 +307,10 @@ describe("exportCvPdf", () => {
       document,
       (node) => node.type === "Text" && materializedText(node) === "•",
     );
+    const employmentType = findMaterializedNodes(
+      document,
+      (node) => node.type === "Text" && materializedText(node) === "Engineer · Internship",
+    );
 
     expect(strongText).toEqual([
       expect.objectContaining({ props: expect.objectContaining({ style: { fontWeight: 600 } }) }),
@@ -314,6 +319,7 @@ describe("exportCvPdf", () => {
       expect.objectContaining({ props: expect.objectContaining({ src: "https://example.com" }) }),
     );
     expect(bullets).toHaveLength(2);
+    expect(employmentType).toHaveLength(1);
   });
 
   it("fetches a public R2 avatar before rendering it into the local PDF", async () => {

@@ -19,6 +19,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
@@ -377,6 +378,9 @@ function CvPdfDocument({
     m.cv_no_expiration(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
+    ...positions.flatMap((position) =>
+      position.employmentType ? [formatEmploymentType(position.employmentType)] : [],
+    ),
     ...educations.flatMap((education) => Object.values(dateMetadata(education))),
     ...projects.flatMap((project) => Object.values(dateMetadata(project))),
     ...certifications.flatMap((certification) => [
@@ -438,7 +442,14 @@ function CvPdfDocument({
                   secondaryMetadata={position.location}
                 >
                   <Text style={styles.entryTitle}>{position.company}</Text>
-                  <Text style={styles.entrySubtitle}>{position.role}</Text>
+                  <Text style={styles.entrySubtitle}>
+                    {[
+                      position.role,
+                      position.employmentType && formatEmploymentType(position.employmentType),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
                   {position.summary ? (
                     <PdfMarkdown style={styles.body}>{position.summary}</PdfMarkdown>
                   ) : null}

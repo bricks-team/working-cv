@@ -13,9 +13,23 @@ export interface ProfileData {
   website?: string | null;
 }
 
+export const employmentTypes = [
+  "full-time",
+  "part-time",
+  "self-employed",
+  "freelance",
+  "contract",
+  "internship",
+  "apprenticeship",
+  "seasonal",
+] as const;
+
+export type EmploymentType = (typeof employmentTypes)[number];
+
 export interface PositionData {
   company: string;
   endDate?: string | null;
+  employmentType?: EmploymentType | null;
   highlights?: string[];
   id: string;
   location?: string | null;
