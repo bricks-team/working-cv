@@ -26,6 +26,7 @@ import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { ResumeMarkdown } from "~/components/resume-markdown";
 import { ExperienceTimeline } from "~/components/experience-timeline";
+import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 
 const PROTOCOL_RE = /^https?:\/\//;
@@ -204,7 +205,12 @@ export function CvView({
                       ·
                     </span>
                     <p className="break-words text-sm text-text-secondary leading-relaxed">
-                      {position.role}
+                      {[
+                        position.role,
+                        position.employmentType && formatEmploymentType(position.employmentType),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                   {position.summary ? (

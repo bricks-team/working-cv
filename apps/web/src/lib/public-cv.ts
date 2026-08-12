@@ -40,6 +40,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
       id: position.id,
       company: position.company,
       role: position.role,
+      employmentType: position.employmentType,
       startDate: position.startDate,
       endDate: position.endDate,
       location: position.location,

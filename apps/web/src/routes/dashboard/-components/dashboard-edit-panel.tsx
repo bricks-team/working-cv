@@ -9,6 +9,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import { formatCvDateRange } from "~/lib/cv-date";
+import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
@@ -259,7 +260,13 @@ export function DashboardEditPanel({
                   editLabel={m.dashboard_edit()}
                   emptyLabel={m.cv_empty_experience()}
                   getDescription={(position) =>
-                    [position.company, position.location].filter(Boolean).join(" · ")
+                    [
+                      position.company,
+                      position.employmentType && formatEmploymentType(position.employmentType),
+                      position.location,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
                   }
                   getMetadata={(position) =>
                     formatCvDateRange(position, m.cv_present(), {

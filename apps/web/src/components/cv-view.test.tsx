@@ -162,6 +162,7 @@ describe("CvView", () => {
           {
             company: "Acme",
             endDate: "2025-06",
+            employmentType: "full-time",
             id: "position-1",
             location: "Seoul",
             role: "Engineer",
@@ -202,7 +203,9 @@ describe("CvView", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",
     );
-    expect(screen.getByText("Engineer")).toHaveClass("text-text-secondary");
+    expect(screen.getByText("Engineer · employmentTypeFullTime")).toHaveClass(
+      "text-text-secondary",
+    );
     expect(screen.getByRole("link", { name: "Public roadmap" })).toHaveAttribute(
       "href",
       "https://example.com/roadmap",

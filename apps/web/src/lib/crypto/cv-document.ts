@@ -1,3 +1,5 @@
+import type { EmploymentType } from "~/lib/types";
+
 interface CvLink {
   label: string;
   url: string;
@@ -16,6 +18,7 @@ export interface CvProfile {
 export interface CvPosition {
   company: string;
   endDate?: string | null;
+  employmentType?: EmploymentType | null;
   highlights?: string[];
   id: string;
   location?: string | null;
