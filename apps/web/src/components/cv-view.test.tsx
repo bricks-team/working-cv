@@ -200,6 +200,9 @@ describe("CvView", () => {
     expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
     expect(screen.getByText("(1 yr 6 mos)")).toHaveClass("tabular-nums");
     expect(screen.getByText("(1 yr 6 mos)").nextElementSibling).toHaveTextContent("Seoul");
+    expect(document.querySelector("[data-public-cv-entry-mobile-metadata]")).toHaveTextContent(
+      "2024-01 - 2025-06 (1 yr 6 mos)·Seoul",
+    );
     expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
       "text-text-primary",
     );
