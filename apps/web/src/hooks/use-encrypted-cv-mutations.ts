@@ -209,6 +209,7 @@ export function useEncryptedCvMutations({
         addPositionToDocument(document, {
           company: data.company,
           endDate: data.endDate ?? null,
+          employmentType: data.employmentType,
           highlights: data.highlights ?? [],
           id: crypto.randomUUID(),
           location: data.location ?? null,
@@ -300,6 +301,7 @@ export function useEncryptedCvMutations({
         updatePositionInDocument(document, id, {
           company: data.company,
           endDate: data.endDate ?? null,
+          employmentType: data.employmentType,
           highlights: data.highlights ?? [],
           location: data.location ?? null,
           role: data.role,

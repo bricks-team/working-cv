@@ -25,6 +25,7 @@ const initial = {
   role: "Programmer",
   startDate: "2026-06",
   endDate: "2026-08",
+  employmentType: "full-time" as const,
   location: null,
   summary: null,
   highlights: [],
@@ -74,7 +75,11 @@ it("associates required errors and submits the edited field payload", async () =
   await user.click(screen.getByRole("button", { name: "addPosition" }));
 
   expect(onSave).toHaveBeenCalledWith(
-    expect.objectContaining({ company: "Babbage Labs", role: "Engineer" }),
+    expect.objectContaining({
+      company: "Babbage Labs",
+      employmentType: "full-time",
+      role: "Engineer",
+    }),
   );
 });
 
@@ -85,8 +90,9 @@ it("submits the selected employment type", async () => {
 
   await user.type(screen.getByRole("textbox", { name: "company" }), "Babbage Labs");
   await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
-  await user.click(screen.getByRole("combobox", { name: "employmentType" }));
-  await user.click(screen.getByRole("option", { name: "employmentTypeInternship" }));
+  screen.getByRole("combobox", { name: "employmentType" }).focus();
+  await user.keyboard("{ArrowDown}");
+  await user.click(await screen.findByRole("option", { name: "employmentTypeInternship" }));
   await user.click(screen.getByRole("button", { name: "addPosition" }));
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ employmentType: "internship" }));

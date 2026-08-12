@@ -262,7 +262,7 @@ export function DashboardEditPanel({
                   getDescription={(position) =>
                     [
                       position.company,
-                      position.employmentType && formatEmploymentType(position.employmentType),
+                      formatEmploymentType(position.employmentType),
                       position.location,
                     ]
                       .filter(Boolean)

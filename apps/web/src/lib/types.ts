@@ -26,10 +26,16 @@ export const employmentTypes = [
 
 export type EmploymentType = (typeof employmentTypes)[number];
 
+export const defaultEmploymentType: EmploymentType = "full-time";
+
+export function isEmploymentType(value: unknown): value is EmploymentType {
+  return employmentTypes.some((employmentType) => employmentType === value);
+}
+
 export interface PositionData {
   company: string;
   endDate?: string | null;
-  employmentType?: EmploymentType | null;
+  employmentType: EmploymentType;
   highlights?: string[];
   id: string;
   location?: string | null;

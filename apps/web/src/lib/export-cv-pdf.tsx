@@ -378,9 +378,7 @@ function CvPdfDocument({
     m.cv_no_expiration(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
-    ...positions.flatMap((position) =>
-      position.employmentType ? [formatEmploymentType(position.employmentType)] : [],
-    ),
+    ...positions.map((position) => formatEmploymentType(position.employmentType)),
     ...educations.flatMap((education) => Object.values(dateMetadata(education))),
     ...projects.flatMap((project) => Object.values(dateMetadata(project))),
     ...certifications.flatMap((certification) => [
@@ -443,10 +441,7 @@ function CvPdfDocument({
                 >
                   <Text style={styles.entryTitle}>{position.company}</Text>
                   <Text style={styles.entrySubtitle}>
-                    {[
-                      position.role,
-                      position.employmentType && formatEmploymentType(position.employmentType),
-                    ]
+                    {[position.role, formatEmploymentType(position.employmentType)]
                       .filter(Boolean)
                       .join(" · ")}
                   </Text>
