@@ -1,9 +1,12 @@
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
-import { Button, Callout, VStack } from "@working-cv/design-system";
+import { Button, Callout, Checkbox, Text, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
+import { getLocale } from "~/paraglide/runtime";
+import { ParaglideMessage } from "~/components/paraglide-message";
+import { routes } from "~/constants/routes";
 
 const authenticationProviders = [
   { id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google },
@@ -18,6 +21,7 @@ function getPostAuthCallbackURL() {
 
 export function AuthForms() {
   const [error, setError] = useState<string | null>(null);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<
@@ -48,28 +52,77 @@ export function AuthForms() {
     }
   }
 
-  function handleProvider(id: (typeof authenticationProviders)[number]["id"]) {
+  async function handleProvider(id: (typeof authenticationProviders)[number]["id"]) {
     setError(null);
     setPendingProvider(id);
-    void signIn.social({
-      provider: id,
-      callbackURL: getPostAuthCallbackURL(),
-      fetchOptions: {
-        onError: () => {
-          setError(m.auth_error());
-          setPendingProvider(null);
+    try {
+      await requestBrowser("/api/legal-acceptance", {
+        body: JSON.stringify({
+          age14Confirmed: true,
+          locale: getLocale(),
+          privacyAcknowledged: true,
+          termsAccepted: true,
+        }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      });
+      await signIn.social({
+        provider: id,
+        callbackURL: getPostAuthCallbackURL(),
+        fetchOptions: {
+          onError: () => {
+            setError(m.auth_error());
+            setPendingProvider(null);
+          },
         },
-      },
-    });
+      });
+    } catch {
+      setError(m.auth_error());
+      setPendingProvider(null);
+    }
   }
 
   return (
     <VStack gap="x4">
       {error ? <Callout tone="critical">{error}</Callout> : null}
+      <Checkbox
+        checked={hasAcceptedTerms}
+        label={
+          <Text as="span" lineHeight="relaxed" size="caption">
+            <ParaglideMessage
+              markup={{
+                privacy_link: ({ children }) => (
+                  <a
+                    className="underline underline-offset-2"
+                    href={routes.legals.privacy}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {children}
+                  </a>
+                ),
+                terms_link: ({ children }) => (
+                  <a
+                    className="underline underline-offset-2"
+                    href={routes.legals.terms}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {children}
+                  </a>
+                ),
+              }}
+              message={m.auth_agreement}
+            />
+          </Text>
+        }
+        onCheckedChange={setHasAcceptedTerms}
+        required
+      />
       {import.meta.env.DEV ? (
         <Button
           className="justify-center"
-          disabled={!isInteractive || pendingProvider !== null}
+          disabled={!hasAcceptedTerms || !isInteractive || pendingProvider !== null}
           loading={isDevLoginPending}
           onClick={handleDevLogin}
           size="medium"
@@ -82,9 +135,9 @@ export function AuthForms() {
         <Button
           className="justify-center"
           key={id}
-          disabled={isDevLoginPending || pendingProvider !== null}
+          disabled={!hasAcceptedTerms || isDevLoginPending || pendingProvider !== null}
           loading={pendingProvider === id}
-          onClick={() => handleProvider(id)}
+          onClick={() => void handleProvider(id)}
           prefix={<Icon />}
           size="medium"
           variant="outline"

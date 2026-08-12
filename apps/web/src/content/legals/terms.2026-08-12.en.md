@@ -1,8 +1,12 @@
 # Terms of Service
 
-**Effective date: August 10, 2026**
+**Effective date: August 12, 2026**
 
-These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. Continuing with social login constitutes acceptance of these Terms.
+These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. A user must explicitly confirm acceptance of these Terms before continuing with social login.
+
+The Korean version is the original. This translation is provided for convenience. If versions differ, the Korean version prevails to the extent permitted by mandatory applicable law. Nothing in this paragraph limits rights protected by mandatory law.
+
+The Service is operated from the Republic of Korea and is primarily intended for users in Korea. It does not provide separate local marketing, local-currency payments, or local customer support outside Korea, but it does not block access solely based on location. Providing a translation or allowing access from abroad does not represent a launch targeted at a particular country. This does not exclude rights that apply under mandatory law.
 
 ## 1. Definitions
 
@@ -68,5 +72,9 @@ These Terms are governed by the laws of the Republic of Korea. The parties shoul
 
 - Service: working.cv
 - Business: Nylon Bricks (나일론브릭스)
+- Business type: Sole proprietorship
+- Representative: 이학
 - Business registration number: 866-25-01886
+- Business address: 대한민국 서울특별시 송파구 석촌동 175-12
 - Contact: support@working.cv
+- Phone: +82-10-6454-9806

@@ -36,6 +36,13 @@
       "when": 1786297915557,
       "tag": "0004_groovy_white_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1786522991034,
+      "tag": "0005_clean_spirit",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,7 @@ beforeEach(() => {
   (
     globalThis as typeof globalThis & { jsdom: { reconfigure: (options: { url: string }) => void } }
   ).jsdom.reconfigure({ url: "https://www.working.cv/login" });
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
 });
 
 describe("login authentication form", () => {
@@ -23,6 +24,7 @@ describe("login authentication form", () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(signIn.social).toHaveBeenCalledWith(
@@ -31,12 +33,17 @@ describe("login authentication form", () => {
         callbackURL: "https://www.working.cv/dashboard",
       }),
     );
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "http://localhost:8787/api/legal-acceptance",
+      expect.objectContaining({ credentials: "include", method: "POST" }),
+    );
   });
 
   it("restores provider actions after returning through browser history", async () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeDisabled();
@@ -46,12 +53,29 @@ describe("login authentication form", () => {
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeEnabled();
   });
 
-  it("does not require agreement input before social login", () => {
+  it("requires explicit terms and age confirmation before social login", async () => {
+    const user = userEvent.setup();
     render(<AuthForms />);
 
     const google = screen.getByRole("button", { name: "Continue with Google" });
+    expect(google).toBeDisabled();
+
+    await user.click(screen.getByRole("checkbox"));
+
     expect(google).toBeEnabled();
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("links the required confirmation to both legal documents", () => {
+    render(<AuthForms />);
+
+    expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
+      "href",
+      "/legals/terms",
+    );
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/legals/privacy",
+    );
   });
 
   it("sends development login to the configured API origin with credentials", async () => {
@@ -61,6 +85,7 @@ describe("login authentication form", () => {
       .mockImplementation(() => new Promise<Response>(() => undefined));
 
     render(<AuthForms />);
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Dev login" }));
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -76,6 +101,7 @@ describe("login authentication form", () => {
     );
 
     render(<AuthForms />);
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Dev login" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

@@ -206,6 +206,10 @@ test("@smoke establishes and consumes a development session across localhost ori
   const page = await context.newPage();
 
   await page.goto("/login");
+  const agreementCheckbox = page.getByRole("checkbox");
+  await expect(agreementCheckbox).toHaveAttribute("aria-labelledby", /.+/);
+  await agreementCheckbox.click();
+  await expect(agreementCheckbox).toBeChecked();
   await page.getByRole("button", { name: "Dev login" }).click();
 
   await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
