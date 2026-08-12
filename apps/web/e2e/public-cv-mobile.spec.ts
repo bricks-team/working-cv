@@ -242,11 +242,11 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   }
   expect(locationRect.y).toBe(metadataRect.y);
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
-  expect(roleRect.y).toBeGreaterThan(titleRect.y);
+  expect(Math.abs(roleRect.y - titleRect.y)).toBeLessThanOrEqual(1);
   await expect(mobileMetadata).toHaveText(/^2022-04 - Present \(\d+ yr(?: \d+ mos)?\)·Seoul$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
-  ).toBeHidden();
+  ).toBeVisible();
 });
 
 test("aligns compact public CV supporting details beneath the profile on desktop", async ({
