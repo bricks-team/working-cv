@@ -504,13 +504,34 @@ function CvEntry({
   readonly metadata?: string | null;
   readonly secondaryMetadata?: string | null;
 }) {
+  const mobileDateRange = metadata?.replace(" – ", " - ");
+
   return (
     <Grid
       as="article"
       className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
-      <Box className="flex min-w-0 flex-col text-text-secondary text-xs leading-5">
+      <Box
+        className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-1 text-text-secondary text-xs leading-5 sm:hidden"
+        data-public-cv-entry-mobile-metadata=""
+      >
+        {mobileDateRange ? (
+          <span className="tabular-nums">
+            {mobileDateRange}
+            {durationMetadata ? ` (${durationMetadata})` : null}
+          </span>
+        ) : null}
+        {secondaryMetadata && (mobileDateRange || durationMetadata) ? (
+          <span aria-hidden="true" className="text-text-tertiary">
+            ·
+          </span>
+        ) : null}
+        {secondaryMetadata ? (
+          <span className="min-w-0 break-words text-text-tertiary">{secondaryMetadata}</span>
+        ) : null}
+      </Box>
+      <Box className="hidden min-w-0 flex-col text-text-secondary text-xs leading-5 sm:flex">
         {metadata ? <span className="tabular-nums sm:whitespace-nowrap">{metadata}</span> : null}
         {durationMetadata ? (
           <span className="tabular-nums text-text-tertiary" data-public-cv-entry-duration="">
