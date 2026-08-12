@@ -165,6 +165,26 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await context.close();
 });
 
+for (const [browserLocale, documentLocale, heading] of [
+  ["ja-JP", "ja", "数分でプロフェッショナルな履歴書を作成。"],
+  ["zh-CN", "zh-Hans", "几分钟内创建专业简历。"],
+  ["zh-TW", "zh-Hant", "幾分鐘內建立專業履歷。"],
+] as const) {
+  test(`negotiates the ${documentLocale} browser locale`, async ({ browser }) => {
+    const context = await browser.newContext({
+      locale: browserLocale,
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await context.newPage();
+
+    await page.goto("/");
+
+    await expect(page.locator("html")).toHaveAttribute("lang", documentLocale);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await context.close();
+  });
+}
+
 test("@smoke redirects unauthenticated users to login", async ({ browser }) => {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
@@ -530,9 +550,11 @@ test("initializes an encrypted document and manages a project", async ({ page })
   const projectStartYear = 2024;
   const projectEndYear = new Date().getFullYear();
   await startDateTrigger.click();
-  await page.getByRole("option", { name: `Choose 1월 ${projectStartYear}`, exact: true }).click();
+  await page
+    .getByRole("option", { name: `Choose January ${projectStartYear}`, exact: true })
+    .click();
   await projectDialog.getByRole("button", { name: "End date Present" }).click();
-  await page.getByRole("option", { name: `Choose 7월 ${projectEndYear}`, exact: true }).click();
+  await page.getByRole("option", { name: `Choose July ${projectEndYear}`, exact: true }).click();
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
   await page.getByLabel("Title").fill(projectTitle);

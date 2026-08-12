@@ -1,6 +1,9 @@
 import { SelectorIcon } from "@working-cv/icon";
 import { Button, Grid, MonthPicker } from "@working-cv/design-system";
-import { format, parse } from "date-fns";
+import { format, parse, type Locale as DateFnsLocale } from "date-fns";
+import { enUS, ja, ko, zhCN, zhTW } from "date-fns/locale";
+import { getLocale, type Locale } from "~/paraglide/runtime";
+import { m } from "~/paraglide/messages";
 
 const DATE_FORMAT = "yyyy-MM";
 const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -12,6 +15,14 @@ function parseMonth(value: string) {
   const date = parse(value, DATE_FORMAT, new Date());
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
+
+const dateLocales = {
+  en: enUS,
+  ja,
+  ko,
+  "zh-Hans": zhCN,
+  "zh-Hant": zhTW,
+} satisfies Record<Locale, DateFnsLocale>;
 
 interface MonthRangeFieldsProps {
   readonly endDate: string;
@@ -36,12 +47,16 @@ export function MonthRangeFields({
   startDateLabel,
   startDatePlaceholder,
 }: MonthRangeFieldsProps) {
+  const dateLocale = dateLocales[getLocale()];
   return (
     <Grid className="sm:grid-cols-2" gap="x4">
       <MonthPicker
         ariaLabel={startDateLabel}
         defaultViewDate={parseMonth(startDatePlaceholder)}
+        locale={dateLocale}
+        nextLabel={m.date_picker_next()}
         onValueChange={(date) => onStartDateChange(date ? format(date, DATE_FORMAT) : "")}
+        previousLabel={m.date_picker_previous()}
         trigger={
           <Button
             aria-label={`${startDateLabel} ${startDate || startDatePlaceholder}`}
@@ -60,7 +75,10 @@ export function MonthRangeFields({
         ariaLabel={endDateLabel}
         defaultViewDate={parseMonth(endDatePlaceholder)}
         disabled={endDateDisabled}
+        locale={dateLocale}
+        nextLabel={m.date_picker_next()}
         onValueChange={(date) => onEndDateChange(date ? format(date, DATE_FORMAT) : "")}
+        previousLabel={m.date_picker_previous()}
         trigger={
           <Button
             aria-label={`${endDateLabel} ${endDateDisabled ? endDatePlaceholder : endDate || endDatePlaceholder}`}

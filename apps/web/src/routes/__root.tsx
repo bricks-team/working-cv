@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import "~/lib/i18n/locale-strategy";
 import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { RelayProvider } from "~/providers/relay-provider";

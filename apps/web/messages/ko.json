@@ -332,5 +332,7 @@
   "explore_description": "작성자가 둘러보기 공개를 직접 선택한 이력서만 모아 보여드려요.",
   "explore_empty_title": "아직 둘러볼 공개 이력서가 없어요",
   "explore_empty_description": "곧 사용자들의 이력서가 추가될 거예요.",
-  "explore_next": "다음"
+  "explore_next": "다음",
+  "date_picker_previous": "이전",
+  "date_picker_next": "다음"
 }

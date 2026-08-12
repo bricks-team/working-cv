@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, type ReactNode } from "react";
+import { setLocale } from "~/paraglide/runtime";
 
 const renderer = vi.hoisted(() => ({
   fontRegister: vi.fn(),
@@ -64,6 +65,7 @@ function findMaterializedNodes(node: unknown, predicate: (node: MaterializedNode
 
 describe("exportCvPdf", () => {
   afterEach(() => {
+    setLocale("en", { reload: false });
     document.documentElement.removeAttribute("data-theme");
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -208,7 +210,7 @@ describe("exportCvPdf", () => {
   });
 
   it("registers the Markdown emphasis font variant used by the PDF renderer", () => {
-    expect(renderer.fontRegister).toHaveBeenCalledTimes(2);
+    expect(renderer.fontRegister).toHaveBeenCalledTimes(5);
     expect(renderer.fontRegister).toHaveBeenCalledWith(
       expect.objectContaining({
         family: "Pretendard PDF Subset",
@@ -220,6 +222,39 @@ describe("exportCvPdf", () => {
     expect(renderer.fontRegister).toHaveBeenCalledWith(
       expect.objectContaining({ family: "Pretendard PDF Full" }),
     );
+    expect(renderer.fontRegister).toHaveBeenCalledWith(
+      expect.objectContaining({ family: "Noto Sans JP PDF" }),
+    );
+    expect(renderer.fontRegister).toHaveBeenCalledWith(
+      expect.objectContaining({ family: "Noto Sans SC PDF" }),
+    );
+    expect(renderer.fontRegister).toHaveBeenCalledWith(
+      expect.objectContaining({ family: "Noto Sans TC PDF" }),
+    );
+  });
+
+  it.each([
+    ["ja", "Noto Sans JP PDF"],
+    ["zh-Hans", "Noto Sans SC PDF"],
+    ["zh-Hant", "Noto Sans TC PDF"],
+  ] as const)("uses the %s font for localized PDF text", async (locale, expectedFontFamily) => {
+    setLocale(locale, { reload: false });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf({
+      certifications: [],
+      educations: [],
+      positions: [],
+      profile: { displayName: "Localized CV" },
+      projects: [],
+      username: "localized-cv",
+    });
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    const page = findMaterializedNodes(document, (node) => node.type === "Page")[0];
+
+    expect(page?.props.style).toContainEqual({ fontFamily: expectedFontFamily });
   });
 
   it("uses the compact font only when it contains every rendered glyph", async () => {
