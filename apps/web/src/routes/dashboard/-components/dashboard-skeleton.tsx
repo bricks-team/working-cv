@@ -245,6 +245,12 @@ function SettingsSkeleton() {
           title={m.profile_form_public_visibility()}
         />
         <PanelSection>
+          <PublicationRowSkeleton
+            description={m.profile_form_explore_visibility_description()}
+            title={m.profile_form_explore_visibility()}
+          />
+        </PanelSection>
+        <PanelSection>
           <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
         </PanelSection>
       </VStack>
