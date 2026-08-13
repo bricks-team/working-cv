@@ -70,9 +70,16 @@ describe("public route tree", () => {
         ],
         positionOrder: ["position-current", "position-old"],
         positions: [
-          { company: "Old", id: "position-old", role: "Engineer", startDate: "2020-01" },
+          {
+            company: "Old",
+            employmentType: "full-time",
+            id: "position-old",
+            role: "Engineer",
+            startDate: "2020-01",
+          },
           {
             company: "Current",
+            employmentType: "full-time",
             id: "position-current",
             role: "Engineer",
             startDate: "2025-01",
@@ -98,34 +105,6 @@ describe("public route tree", () => {
       "certification-second",
       "certification-first",
     ]);
-  });
-
-  it("preserves legacy experience content as one Markdown description", () => {
-    const data = parsePublicCvPayload(
-      JSON.stringify({
-        positionOrder: ["position-1"],
-        positions: [
-          {
-            company: "Acme",
-            highlights: ["Reduced latency", "Improved reliability"],
-            id: "position-1",
-            role: "Engineer",
-            startDate: "2024-01",
-            summary: "Owned the platform.",
-          },
-        ],
-        profile: null,
-        projectOrder: [],
-        projects: [],
-      }),
-    );
-
-    expect(data.positions[0]).toMatchObject({
-      description: "Owned the platform.\n\n- Reduced latency\n- Improved reliability",
-      employmentType: "full-time",
-    });
-    expect(data.positions[0]).not.toHaveProperty("summary");
-    expect(data.positions[0]).not.toHaveProperty("highlights");
   });
 
   it("rejects malformed public CV payloads", () => {

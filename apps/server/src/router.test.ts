@@ -4,6 +4,7 @@ import { createServer } from "./index";
 function createTestServer(allowedOrigins?: string) {
   const handleAvatar = vi.fn(() => new Response("avatar", { status: 203 }));
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
+  const handleCompanyLogo = vi.fn(() => new Response("company-logo", { status: 203 }));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   const handleEvents = vi.fn(() => new Response(null, { status: 204 }));
@@ -11,6 +12,7 @@ function createTestServer(allowedOrigins?: string) {
   return {
     handleAvatar,
     handleAuth,
+    handleCompanyLogo,
     handleDevAuth,
     handleGraphQL,
     handleEvents,
@@ -19,6 +21,7 @@ function createTestServer(allowedOrigins?: string) {
       allowedOrigins,
       handleAuth,
       handleAvatar,
+      handleCompanyLogo,
       handleDevAuth,
       handleGraphQL,
       handleEvents,
@@ -100,6 +103,14 @@ describe("server router", () => {
     expect((await server.fetch(image)).status).toBe(203);
     expect(handleAvatar).toHaveBeenNthCalledWith(1, upload);
     expect(handleAvatar).toHaveBeenNthCalledWith(2, image);
+  });
+
+  it("delegates public company logo requests", async () => {
+    const { handleCompanyLogo, server } = createTestServer();
+    const request = new Request("https://server.test/company-logos/figma.svg");
+
+    expect((await server.fetch(request)).status).toBe(203);
+    expect(handleCompanyLogo).toHaveBeenCalledWith(request);
   });
 
   it("rejects the legacy public avatar route", async () => {
