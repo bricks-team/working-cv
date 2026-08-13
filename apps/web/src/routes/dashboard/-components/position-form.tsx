@@ -166,7 +166,7 @@ export function PositionForm({
                   value={field.state.value}
                 >
                   <Select.Trigger className="w-full">
-                    <Select.Value />
+                    <Select.Value>{formatEmploymentType(field.state.value)}</Select.Value>
                     <Select.Icon>
                       <SelectorIcon size={16} />
                     </Select.Icon>

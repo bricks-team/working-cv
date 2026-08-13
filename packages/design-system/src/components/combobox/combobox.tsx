@@ -3,8 +3,16 @@ import type { ComboboxRootProps } from "@base-ui/react/combobox";
 import { type ComponentProps } from "react";
 import { cn } from "../../cn";
 import { useFieldContext } from "../../primitives/field-context";
-import { controlFieldTextClassNames } from "../../recipes/control-size";
-import { editableFormControlClassName } from "../../recipes/form-control";
+import {
+  controlFieldTextClassNames,
+  controlHeightClassNames,
+  controlPaddingClassNames,
+  type ControlSize,
+} from "../../recipes/control-size";
+import {
+  editableFormControlClassName,
+  formControlSurfaceClassName,
+} from "../../recipes/form-control";
 import {
   anchoredFloatingSurfaceMotionClassName,
   floatingSurfaceBaseClassName,
@@ -26,13 +34,33 @@ function Root<Value, Multiple extends boolean | undefined = false>(
   );
 }
 
-function Input({ className, ...props }: ComponentProps<typeof BaseCombobox.Input>) {
+type InputProps = Omit<ComponentProps<typeof BaseCombobox.Input>, "size"> & {
+  size?: ControlSize;
+  standalone?: boolean;
+  stretch?: boolean;
+};
+
+function Input({
+  className,
+  size = "medium",
+  standalone = false,
+  stretch = false,
+  ...props
+}: InputProps) {
   const field = useFieldContext();
   return (
     <BaseCombobox.Input
       {...props}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid ? "true" : undefined)}
-      className={cn(editableFormControlClassName, controlFieldTextClassNames.medium, className)}
+      className={cn(
+        standalone && formControlSurfaceClassName,
+        editableFormControlClassName,
+        standalone && controlHeightClassNames[size],
+        standalone && controlPaddingClassNames[size],
+        controlFieldTextClassNames[size],
+        stretch && "w-full",
+        className,
+      )}
     />
   );
 }
