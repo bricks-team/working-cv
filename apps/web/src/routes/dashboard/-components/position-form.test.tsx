@@ -104,9 +104,12 @@ it("submits the selected employment type", async () => {
 
   await user.type(screen.getByRole("combobox", { name: "company" }), "Babbage Labs");
   await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
-  screen.getByRole("combobox", { name: "employmentType" }).focus();
+  const employmentType = screen.getByRole("combobox", { name: "employmentType" });
+  expect(employmentType).toHaveTextContent("employmentTypeFullTime");
+  employmentType.focus();
   await user.keyboard("{ArrowDown}");
   await user.click(await screen.findByRole("option", { name: "employmentTypeInternship" }));
+  expect(employmentType).toHaveTextContent("employmentTypeInternship");
   await user.click(screen.getByRole("button", { name: "addPosition" }));
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ employmentType: "internship" }));
