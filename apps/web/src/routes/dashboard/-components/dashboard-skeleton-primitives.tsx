@@ -21,12 +21,14 @@ function ControlSkeleton({
   lineClassName = "w-2/5 max-w-40",
   multiline = false,
   paddingClassName = "px-dimension-3",
+  showValue = false,
   sizingLabel,
 }: {
   readonly className?: string;
   readonly lineClassName?: string;
   readonly multiline?: boolean;
   readonly paddingClassName?: string;
+  readonly showValue?: boolean;
   readonly sizingLabel?: string;
 }) {
   return (
@@ -60,10 +62,9 @@ function ControlSkeleton({
           </span>
           <span className="invisible size-4 shrink-0" />
         </>
-      ) : (
+      ) : showValue ? (
         <Skeleton className={cn(tightBodyLineClassName, lineClassName)} radius="8" />
-      )}
-      {multiline ? <Skeleton className={cn(tightBodyLineClassName, "w-1/4")} radius="8" /> : null}
+      ) : null}
     </Flex>
   );
 }
@@ -138,7 +139,7 @@ export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: strin
     <Field.Root>
       <Skeleton className={cn(labelLineClassName, "w-[4.5rem]")} radius="8" />
       <HStack gap="x2">
-        <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" />
+        <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" showValue />
         <ButtonSkeleton label={saveLabel} />
       </HStack>
       <Field.Footer>

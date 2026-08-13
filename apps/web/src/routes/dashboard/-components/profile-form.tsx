@@ -277,7 +277,6 @@ export function ProfileForm({
               <Field.Label>{m.profile_form_display_name()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("displayName", e.target.value)}
-                placeholder={m.profile_form_display_name_placeholder()}
                 stretch
                 type="text"
                 value={values.displayName}
@@ -299,7 +298,6 @@ export function ProfileForm({
             <MarkdownFieldHeader label={m.profile_form_bio()} />
             <Textarea
               onChange={(e) => setValue("bio", e.target.value)}
-              placeholder={m.profile_form_bio_placeholder()}
               rows={3}
               stretch
               value={values.bio}
