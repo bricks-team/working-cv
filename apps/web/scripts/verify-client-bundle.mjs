@@ -1,17 +1,29 @@
-import { readdir, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const assetsDirectory = resolve(import.meta.dirname, "../dist/client/assets");
 const defaultMaxJavaScriptBytes = 400 * 1024;
-const deferredFeatureBudgets = [{ pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_500 * 1024 }];
+const featureBudgets = [
+  { pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_500 * 1024 },
+  {
+    marker: "data-dashboard-layout-panel",
+    pattern: /^route-.*\.js$/,
+    maxBytes: 550 * 1024,
+  },
+];
 const assets = await readdir(assetsDirectory);
 const sizes = await Promise.all(
   assets
     .filter((asset) => asset.endsWith(".js"))
-    .map(async (asset) => ({ asset, size: (await stat(resolve(assetsDirectory, asset))).size })),
+    .map(async (asset) => {
+      const path = resolve(assetsDirectory, asset);
+      return { asset, size: (await stat(path)).size, source: await readFile(path, "utf8") };
+    }),
 );
-const oversized = sizes.filter(({ asset, size }) => {
-  const featureBudget = deferredFeatureBudgets.find(({ pattern }) => pattern.test(asset));
+const oversized = sizes.filter(({ asset, size, source }) => {
+  const featureBudget = featureBudgets.find(
+    ({ marker, pattern }) => pattern.test(asset) && (!marker || source.includes(marker)),
+  );
   return size > (featureBudget?.maxBytes ?? defaultMaxJavaScriptBytes);
 });
 

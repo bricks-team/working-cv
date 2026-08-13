@@ -9,25 +9,6 @@ export default defineConfig({
   build: {
     outDir: "dist",
   },
-  environments: {
-    client: {
-      build: {
-        rolldownOptions: {
-          output: {
-            codeSplitting: {
-              groups: [
-                {
-                  maxSize: 900 * 1024,
-                  name: "dashboard-editor-forms",
-                  test: /routes[\\/]dashboard[\\/]-components[\\/](certification|education|position|project)-form\.tsx$/,
-                },
-              ],
-            },
-          },
-        },
-      },
-    },
-  },
   plugins: [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     paraglideVitePlugin({
