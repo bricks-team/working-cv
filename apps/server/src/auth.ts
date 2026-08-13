@@ -31,7 +31,26 @@ export function createGoogleOAuthOptions(clientId: string, clientSecret: string)
     clientId,
     clientSecret,
     disableDefaultScope: true,
+    disableIdTokenSignIn: true,
     scope: [...GOOGLE_OAUTH_SCOPES],
+  };
+}
+
+export function removeStoredOAuthTokens<T extends Record<string, unknown>>(account: T): T {
+  return {
+    ...account,
+    accessToken: null,
+    idToken: null,
+    refreshToken: null,
+  };
+}
+
+export function createSessionStorage(namespace: Pick<KVNamespace, "delete" | "get" | "put">) {
+  return {
+    delete: (key: string) => namespace.delete(key),
+    get: (key: string) => namespace.get(key),
+    set: (key: string, value: string, ttl?: number) =>
+      namespace.put(key, value, ttl ? { expirationTtl: ttl } : undefined),
   };
 }
 
@@ -123,6 +142,18 @@ function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, a
   };
 
   return {
+    account: {
+      create: {
+        before: async (account: Record<string, unknown>) => ({
+          data: removeStoredOAuthTokens(account),
+        }),
+      },
+      update: {
+        before: async (account: Record<string, unknown>) => ({
+          data: removeStoredOAuthTokens(account),
+        }),
+      },
+    },
     session: {
       create: {
         before: async (_session: unknown, context: { request?: Request } | null) =>
@@ -170,6 +201,10 @@ async function createAuth(bindings: ServerBindings) {
   const env = parseServerEnv(bindings);
   const db = getDb(bindings.DB);
   const authOrigin = new URL(env.BETTER_AUTH_URL).origin;
+  const sessionStorage =
+    bindings.AUTH_SESSIONS && bindings.DEV_AUTH_ENABLED !== "true"
+      ? createSessionStorage(bindings.AUTH_SESSIONS)
+      : undefined;
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "sqlite" }),
@@ -177,6 +212,12 @@ async function createAuth(bindings: ServerBindings) {
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
     advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
     databaseHooks: createAuthDatabaseHooks(bindings, authOrigin, env.BETTER_AUTH_SECRET),
+    secondaryStorage: sessionStorage,
+    session: {
+      freshAge: 5 * 60,
+      storeSessionInDatabase: false,
+    },
+    verification: { storeInDatabase: false, storeIdentifier: "hashed" },
     socialProviders: {
       ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? {
@@ -211,8 +252,12 @@ async function createAuth(bindings: ServerBindings) {
         : {}),
     },
     account: {
+      encryptOAuthTokens: true,
       accountLinking: {
         enabled: true,
+        allowDifferentEmails: false,
+        allowUnlinkingAll: false,
+        disableImplicitLinking: true,
         trustedProviders: ["google", "discord", "twitter", "linkedin"],
       },
     },

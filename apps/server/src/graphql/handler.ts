@@ -16,6 +16,14 @@ function methodNotAllowed(): Response {
   });
 }
 
+function secureResponse(response: Response): Response {
+  const secured = new Response(response.body, response);
+  secured.headers.set("cache-control", "private, no-store");
+  secured.headers.set("pragma", "no-cache");
+  secured.headers.set("x-content-type-options", "nosniff");
+  return secured;
+}
+
 function isJsonRequest(request: Request): boolean {
   return request.headers.get("content-type")?.toLowerCase().includes("application/json") ?? false;
 }
@@ -72,28 +80,33 @@ export function createGraphQLHandler(bindings: ServerBindings) {
 
   return async (request: Request): Promise<Response> => {
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: { Allow: ALLOWED_METHODS },
-      });
+      return secureResponse(
+        new Response(null, {
+          status: 204,
+          headers: { Allow: ALLOWED_METHODS },
+        }),
+      );
     }
     if (request.method !== "POST") {
-      return methodNotAllowed();
+      return secureResponse(methodNotAllowed());
     }
     if (!isJsonRequest(request)) {
-      return new Response("Unsupported Media Type", {
-        status: 415,
-        headers: { Allow: ALLOWED_METHODS },
-      });
+      return secureResponse(
+        new Response("Unsupported Media Type", {
+          status: 415,
+          headers: { Allow: ALLOWED_METHODS },
+        }),
+      );
     }
     const contentLength = Number(request.headers.get("content-length"));
     if (Number.isFinite(contentLength) && contentLength > MAX_GRAPHQL_REQUEST_BYTES) {
-      return new Response("Payload Too Large", { status: 413 });
+      return secureResponse(new Response("Payload Too Large", { status: 413 }));
     }
     const body = await request.text();
     if (new TextEncoder().encode(body).byteLength > MAX_GRAPHQL_REQUEST_BYTES) {
-      return new Response("Payload Too Large", { status: 413 });
+      return secureResponse(new Response("Payload Too Large", { status: 413 }));
     }
-    return handleRequest(new Request(request, { body, method: "POST" }), {});
+    const response = await handleRequest(new Request(request, { body, method: "POST" }), {});
+    return secureResponse(response);
   };
 }

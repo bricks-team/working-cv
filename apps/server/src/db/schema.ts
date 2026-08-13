@@ -129,6 +129,7 @@ export const accountRecoveryKey = sqliteTable("account_recovery_key", {
     .references(() => user.id, { onDelete: "cascade" }),
   algorithm: text("algorithm").notNull(),
   ciphertext: text("ciphertext").notNull(),
+  keyId: text("key_id").notNull().default("legacy-v1"),
   nonce: text("nonce").notNull(),
   version: integer("version").notNull(),
 });

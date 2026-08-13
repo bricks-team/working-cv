@@ -1,0 +1,31 @@
+function contentSecurityPolicy(requestUrl?: string): string {
+  const hostname = requestUrl ? new URL(requestUrl).hostname : null;
+  const localConnections =
+    hostname === "localhost" || hostname === "127.0.0.1"
+      ? " http://localhost:* http://127.0.0.1:*"
+      : "";
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    `connect-src 'self' https://api.working.cv${localConnections}`,
+    "font-src 'self' data:",
+    "form-action 'self' https://api.working.cv",
+    "frame-ancestors 'none'",
+    `img-src 'self' data: blob: https://api.working.cv${localConnections}`,
+    "object-src 'none'",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "worker-src 'self' blob:",
+  ].join("; ");
+}
+
+export function applyWebSecurityHeaders(response: Response, requestUrl?: string): Response {
+  const secured = new Response(response.body, response);
+  secured.headers.set("content-security-policy", contentSecurityPolicy(requestUrl));
+  secured.headers.set("permissions-policy", "camera=(), geolocation=(), microphone=()");
+  secured.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  secured.headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  secured.headers.set("x-content-type-options", "nosniff");
+  secured.headers.set("x-frame-options", "DENY");
+  return secured;
+}

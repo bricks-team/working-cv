@@ -77,7 +77,7 @@ const EXPECTED_COLUMNS_BY_TABLE = {
     "created_at",
     "updated_at",
   ],
-  account_recovery_key: ["user_id", "algorithm", "ciphertext", "nonce", "version"],
+  account_recovery_key: ["user_id", "algorithm", "ciphertext", "nonce", "version", "key_id"],
   company: [
     "id",
     "home_country_code",

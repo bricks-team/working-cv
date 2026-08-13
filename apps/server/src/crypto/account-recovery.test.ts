@@ -19,4 +19,29 @@ describe("account recovery envelope", () => {
       "Document key must be a base64-encoded 256-bit key",
     );
   });
+
+  it("derives a user-scoped version 2 wrapping key", async () => {
+    const envelope = await wrapAccountRecoveryKey(documentKey, "user-1", kek, "v2");
+
+    expect(envelope).toMatchObject({ keyId: "v2", version: 2 });
+    await expect(unwrapAccountRecoveryKey(envelope, "user-1", kek)).resolves.toBe(documentKey);
+    await expect(unwrapAccountRecoveryKey(envelope, "user-2", kek)).rejects.toThrow(/.+/);
+  });
+
+  it("rejects a different KEK, key identifier, and modified ciphertext", async () => {
+    const envelope = await wrapAccountRecoveryKey(documentKey, "user-1", kek, "v2");
+    const differentKek = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+
+    await expect(unwrapAccountRecoveryKey(envelope, "user-1", differentKek)).rejects.toThrow(/.+/);
+    await expect(
+      unwrapAccountRecoveryKey({ ...envelope, keyId: "v3" }, "user-1", kek),
+    ).rejects.toThrow(/.+/);
+    await expect(
+      unwrapAccountRecoveryKey(
+        { ...envelope, ciphertext: `${envelope.ciphertext.slice(0, -2)}AA` },
+        "user-1",
+        kek,
+      ),
+    ).rejects.toThrow(/.+/);
+  });
 });

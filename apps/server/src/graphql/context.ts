@@ -9,6 +9,9 @@ export interface GraphQLContext {
   session: Session;
   userId: string | null;
   accountRecoveryKek?: string;
+  accountRecoveryKekNext?: string;
+  recoveryRateLimit?: RateLimit;
+  securityEvents?: AnalyticsEngineDataset;
 }
 
 export async function createContext(
@@ -25,5 +28,9 @@ export async function createContext(
     session,
     userId: session?.user.id ?? null,
     accountRecoveryKek: env.ACCOUNT_RECOVERY_KEK,
+    accountRecoveryKekNext: env.ACCOUNT_RECOVERY_KEK_NEXT,
+    recoveryRateLimit:
+      bindings.DEV_AUTH_ENABLED === "true" ? undefined : bindings.RECOVERY_RATE_LIMIT,
+    securityEvents: bindings.EVENTS,
   };
 }
