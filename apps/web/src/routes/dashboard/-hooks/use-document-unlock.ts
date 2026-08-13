@@ -178,6 +178,10 @@ export function useDocumentUnlock({
       const documentKeyValue = accountRecoveryAvailable
         ? await exportDocumentKey(created.key)
         : undefined;
+      const persistedKey = documentKeyValue
+        ? await importDocumentKey(documentKeyValue)
+        : created.key;
+      await saveDocumentKey(userId, persistedKey);
       await new Promise<void>((resolve, reject) => {
         commitInitialize({
           variables: { input, documentKey: documentKeyValue },
@@ -197,9 +201,8 @@ export function useDocumentUnlock({
         });
       });
       setDocumentState(created.document);
-      setDocumentKey(created.key);
+      setDocumentKey(persistedKey);
       setEnvelope(created.envelope);
-      await saveDocumentKey(userId, created.key);
       if (documentKeyValue) {
         setRecoveryEnabledLocally(true);
       } else {

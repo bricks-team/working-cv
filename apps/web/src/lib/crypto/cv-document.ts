@@ -263,12 +263,12 @@ export async function exportDocumentKey(key: CryptoKey): Promise<string> {
   return toBase64(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
 }
 
-export function importDocumentKey(value: string): Promise<CryptoKey> {
+export function importDocumentKey(value: string, extractable = false): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     "raw",
     toOwnedArrayBuffer(fromBase64(value)),
     { length: DOCUMENT_KEY_LENGTH, name: "AES-GCM" },
-    true,
+    extractable,
     ["decrypt", "encrypt"],
   );
 }

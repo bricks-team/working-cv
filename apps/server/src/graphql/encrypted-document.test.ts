@@ -4,6 +4,7 @@ import { schema } from "./schema";
 
 const {
   mockConflict,
+  mockBatch,
   mockDelete,
   mockDeleteWhere,
   mockEncryptedFindFirst,
@@ -28,6 +29,7 @@ const {
   const mockInnerJoin = vi.fn().mockReturnValue({ where: mockSelectWhere });
   const mockSelectFrom = vi.fn().mockReturnValue({ innerJoin: mockInnerJoin });
   return {
+    mockBatch: vi.fn().mockResolvedValue(undefined),
     mockConflict,
     mockDelete: vi.fn().mockReturnValue({ where: mockDeleteWhere }),
     mockDeleteWhere,
@@ -78,6 +80,7 @@ const input = {
 function makeContext(userId: string | null) {
   return {
     db: {
+      batch: mockBatch,
       delete: mockDelete,
       update: mockUpdate,
       insert: mockInsert,
@@ -89,9 +92,12 @@ function makeContext(userId: string | null) {
       },
     },
     profileCache: new Map(),
-    session: userId ? { user: { id: userId } } : null,
+    session: userId ? { session: { createdAt: new Date() }, user: { id: userId } } : null,
     userId,
     accountRecoveryKek: undefined as string | undefined,
+    accountRecoveryKekNext: undefined as string | undefined,
+    recoveryRateLimit: undefined as { limit: ReturnType<typeof vi.fn> } | undefined,
+    securityEvents: undefined,
   };
 }
 
@@ -151,6 +157,7 @@ describe("encrypted document GraphQL contract", () => {
 
     expect(result.errors).toBeUndefined();
     expect(mockInsert).toHaveBeenCalledTimes(2);
+    expect(mockBatch).toHaveBeenCalledOnce();
     mockAccountRecoveryFindFirst.mockResolvedValue(mockValues.mock.calls.at(-1)?.[0]);
     const recovery = await execute({
       contextValue: context,
@@ -158,6 +165,46 @@ describe("encrypted document GraphQL contract", () => {
       schema,
     });
     expect(recovery.data).toEqual({ recoverAccountKey: documentKey });
+  });
+
+  it("requires a recently created session before releasing a document key", async () => {
+    const context = makeContext("user-1");
+    context.accountRecoveryKek = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    if (context.session) {
+      context.session.session.createdAt = new Date(Date.now() - 5 * 60 * 1000);
+    }
+
+    const result = await execute({
+      contextValue: context,
+      document: parse("mutation { recoverAccountKey }"),
+      schema,
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("RECENT_AUTH_REQUIRED");
+    expect(mockAccountRecoveryFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("rate limits account recovery before unwrapping the key", async () => {
+    const context = makeContext("user-1");
+    context.accountRecoveryKek = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    context.recoveryRateLimit = { limit: vi.fn().mockResolvedValue({ success: false }) };
+    mockAccountRecoveryFindFirst.mockResolvedValue({
+      algorithm: "AES-256-GCM",
+      ciphertext: "invalid",
+      keyId: "legacy-v1",
+      nonce: "invalid",
+      userId: "user-1",
+      version: 1,
+    });
+
+    const result = await execute({
+      contextValue: context,
+      document: parse("mutation { recoverAccountKey }"),
+      schema,
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("RATE_LIMITED");
+    expect(context.recoveryRateLimit.limit).toHaveBeenCalledWith({ key: "user-1" });
   });
 
   it("returns only the authenticated user's encrypted envelope", async () => {

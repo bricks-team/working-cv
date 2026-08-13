@@ -15,22 +15,39 @@ function requireUserId(ctx: GraphQLContext): string {
   return ctx.userId;
 }
 
+function requireFreshUserId(ctx: GraphQLContext): string {
+  const userId = requireUserId(ctx);
+  const createdAt = ctx.session?.session.createdAt;
+  if (!createdAt || Date.now() - new Date(createdAt).getTime() >= 5 * 60 * 1000) {
+    throw new GraphQLError("Recent authentication is required", {
+      extensions: { code: "RECENT_AUTH_REQUIRED" },
+    });
+  }
+  return userId;
+}
+
+function activeRecoveryKey(ctx: GraphQLContext) {
+  if (ctx.accountRecoveryKekNext) {
+    return { keyId: "v2", key: ctx.accountRecoveryKekNext };
+  }
+  if (ctx.accountRecoveryKek) {
+    return { keyId: "legacy-v1", key: ctx.accountRecoveryKek };
+  }
+  return null;
+}
+
+function recoveryKeyForEnvelope(ctx: GraphQLContext, keyId: string) {
+  if (keyId === "v2") return ctx.accountRecoveryKekNext;
+  if (keyId === "legacy-v1") return ctx.accountRecoveryKek;
+  return undefined;
+}
+
 async function storeAccountRecoveryWrapper(
   ctx: GraphQLContext,
   userId: string,
   documentKey: string,
 ): Promise<void> {
-  if (!ctx.accountRecoveryKek) {
-    throw new GraphQLError("Account recovery is not configured", {
-      extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
-    });
-  }
-  let envelope;
-  try {
-    envelope = await wrapAccountRecoveryKey(documentKey, userId, ctx.accountRecoveryKek);
-  } catch {
-    throw validationError("Invalid document key");
-  }
+  const envelope = await createAccountRecoveryWrapper(ctx, userId, documentKey);
   await ctx.db
     .insert(accountRecoveryKey)
     .values({ userId, ...envelope })
@@ -38,6 +55,31 @@ async function storeAccountRecoveryWrapper(
       target: accountRecoveryKey.userId,
       set: envelope,
     });
+}
+
+async function createAccountRecoveryWrapper(
+  ctx: GraphQLContext,
+  userId: string,
+  documentKey: string,
+) {
+  const recoveryKey = activeRecoveryKey(ctx);
+  if (!recoveryKey) {
+    throw new GraphQLError("Account recovery is not configured", {
+      extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
+    });
+  }
+  let envelope;
+  try {
+    envelope = await wrapAccountRecoveryKey(
+      documentKey,
+      userId,
+      recoveryKey.key,
+      recoveryKey.keyId,
+    );
+  } catch {
+    throw validationError("Invalid document key");
+  }
+  return envelope;
 }
 
 const MAX_ENCRYPTED_DOCUMENT_LENGTH = 1_400_000;
@@ -106,15 +148,22 @@ builder.mutationType({
       resolve: async (_root, { documentKey, input }, ctx) => {
         const userId = requireUserId(ctx);
         assertEncryptedDocumentInput(input);
-        await ctx.db
+        const documentStatement = ctx.db
           .insert(encryptedCvDocument)
           .values({ userId, ...input })
           .onConflictDoUpdate({
             target: encryptedCvDocument.userId,
             set: input,
           });
-        if (documentKey && ctx.accountRecoveryKek) {
-          await storeAccountRecoveryWrapper(ctx, userId, documentKey);
+        if (documentKey && activeRecoveryKey(ctx)) {
+          const envelope = await createAccountRecoveryWrapper(ctx, userId, documentKey);
+          const recoveryStatement = ctx.db
+            .insert(accountRecoveryKey)
+            .values({ userId, ...envelope })
+            .onConflictDoUpdate({ target: accountRecoveryKey.userId, set: envelope });
+          await ctx.db.batch([documentStatement, recoveryStatement]);
+        } else {
+          await documentStatement;
         }
         return { userId };
       },
@@ -131,8 +180,8 @@ builder.mutationType({
     recoverAccountKey: t.field({
       type: "String",
       resolve: async (_root, _args, ctx) => {
-        const userId = requireUserId(ctx);
-        if (!ctx.accountRecoveryKek) {
+        const userId = requireFreshUserId(ctx);
+        if (!activeRecoveryKey(ctx)) {
           throw new GraphQLError("Account recovery is not configured", {
             extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
           });
@@ -145,17 +194,44 @@ builder.mutationType({
             extensions: { code: "NOT_FOUND" },
           });
         }
+        const rateLimit = await ctx.recoveryRateLimit?.limit({ key: userId });
+        if (rateLimit && !rateLimit.success) {
+          ctx.securityEvents?.writeDataPoint({
+            blobs: ["account_recovery", "rate_limited"],
+            doubles: [1],
+            indexes: [userId],
+          });
+          throw new GraphQLError("Account recovery rate limit exceeded", {
+            extensions: { code: "RATE_LIMITED" },
+          });
+        }
+        const key = recoveryKeyForEnvelope(ctx, envelope.keyId);
+        if (!key) {
+          throw new GraphQLError("Account recovery is unavailable", {
+            extensions: { code: "ACCOUNT_RECOVERY_UNAVAILABLE" },
+          });
+        }
         try {
-          return await unwrapAccountRecoveryKey(
+          const documentKey = await unwrapAccountRecoveryKey(
             {
               algorithm: envelope.algorithm as "AES-256-GCM",
               ciphertext: envelope.ciphertext,
+              keyId: envelope.keyId,
               nonce: envelope.nonce,
-              version: envelope.version as 1,
+              version: envelope.version as 1 | 2,
             },
             userId,
-            ctx.accountRecoveryKek,
+            key,
           );
+          if (envelope.keyId === "legacy-v1" && ctx.accountRecoveryKekNext) {
+            await storeAccountRecoveryWrapper(ctx, userId, documentKey);
+          }
+          ctx.securityEvents?.writeDataPoint({
+            blobs: ["account_recovery", "succeeded"],
+            doubles: [1],
+            indexes: [userId],
+          });
+          return documentKey;
         } catch {
           throw new GraphQLError("Account recovery is unavailable", {
             extensions: { code: "INTERNAL_SERVER_ERROR" },

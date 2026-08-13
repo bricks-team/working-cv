@@ -1,4 +1,4 @@
-import { exportDocumentKey, importDocumentKey } from "./cv-document";
+import { importDocumentKey } from "./cv-document";
 
 const DATABASE_NAME = "working-cv";
 const STORE_NAME = "document-keys";
@@ -38,13 +38,12 @@ export async function loadDocumentKey(userId: string): Promise<CryptoKey | null>
 
 export async function saveDocumentKey(userId: string, key: CryptoKey) {
   if (typeof indexedDB === "undefined") return;
-  const exported = await exportDocumentKey(key);
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {
     const request = database
       .transaction(STORE_NAME, "readwrite")
       .objectStore(STORE_NAME)
-      .put(exported, userId);
+      .put(key, userId);
     request.addEventListener("success", () => resolve());
     request.addEventListener("error", () => reject(request.error));
   }).finally(() => database.close());
