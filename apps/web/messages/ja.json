@@ -178,7 +178,7 @@
   "profile_form_explore_visibility_description": "この公開履歴書をExploreに掲載します。直接URLの設定を変更せず、いつでもオフにできます。",
   "profile_form_explore_visibility_disabled_description": "先に履歴書を公開するとExploreに表示できます。",
   "profile_form_export_pdf": "PDFを書き出す",
-  "profile_form_export_pdf_description": "現在の履歴書をA4 PDFで作成します。設定済みのプロフィール画像も含まれます。",
+  "profile_form_export_pdf_description": "現在の履歴書をA4 PDFで作成します。",
   "profile_form_export_pdf_action": "PDFとして保存",
   "profile_form_experience_timeline": "職歴タイムライン",
   "profile_form_experience_timeline_description": "公開履歴書で職歴の期間を要約して表示します。",
