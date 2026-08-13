@@ -95,44 +95,39 @@ export function CompanyCombobox({
                 {m.position_form_company_searching()}
               </p>
             ) : (
-              <>
-                <Combobox.Empty className="px-dimension-3 py-dimension-2 text-body-small text-text-tertiary">
-                  {m.position_form_company_search_empty()}
-                </Combobox.Empty>
-                <Combobox.List>
-                  {(company: CompanySearchResult) => (
-                    <Combobox.Item
-                      className="flex min-h-control-height-medium cursor-default items-center gap-dimension-3 rounded-item px-dimension-3 py-dimension-2 outline-none transition-colors duration-fast ease-easing-standard data-[highlighted]:bg-background-transparent-pressed motion-reduce:transition-none"
-                      key={company.id}
-                      value={company}
-                    >
-                      {company.logoUrl ? (
-                        <img
-                          alt=""
-                          className="size-dimension-6 shrink-0 object-contain"
-                          height={24}
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.hidden = true;
-                          }}
-                          src={company.logoUrl}
-                          width={24}
-                        />
-                      ) : null}
-                      <span className="min-w-0">
-                        <span className="block truncate text-body-small text-text-primary">
-                          {company.name}
-                        </span>
-                        {company.englishName !== company.name ? (
-                          <span className="block truncate text-caption text-text-tertiary">
-                            {company.englishName}
-                          </span>
-                        ) : null}
+              <Combobox.List>
+                {(company: CompanySearchResult) => (
+                  <Combobox.Item
+                    className="flex min-h-control-height-medium cursor-default items-center gap-dimension-3 rounded-item px-dimension-3 py-dimension-2 outline-none transition-colors duration-fast ease-easing-standard data-[highlighted]:bg-background-transparent-pressed motion-reduce:transition-none"
+                    key={company.id}
+                    value={company}
+                  >
+                    {company.logoUrl ? (
+                      <img
+                        alt=""
+                        className="size-dimension-6 shrink-0 object-contain"
+                        height={24}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true;
+                        }}
+                        src={company.logoUrl}
+                        width={24}
+                      />
+                    ) : null}
+                    <span className="min-w-0">
+                      <span className="block truncate text-body-small text-text-primary">
+                        {company.name}
                       </span>
-                    </Combobox.Item>
-                  )}
-                </Combobox.List>
-              </>
+                      {company.englishName !== company.name ? (
+                        <span className="block truncate text-caption text-text-tertiary">
+                          {company.englishName}
+                        </span>
+                      ) : null}
+                    </span>
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
             )}
           </Combobox.Popup>
         </Combobox.Positioner>

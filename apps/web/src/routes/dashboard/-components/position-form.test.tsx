@@ -128,6 +128,7 @@ it("links a selected directory company without rendering a missing logo", async 
   await user.type(screen.getByRole("combobox", { name: "company" }), "nav");
   const companyOption = await screen.findByRole("option", { name: "NAVER" });
   expect(companyOption.querySelector("img")).toBeNull();
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
   await user.click(companyOption);
   const companyInput = screen.getByRole("combobox", { name: "company" });
   expect(companyInput).toHaveValue("NAVER");
