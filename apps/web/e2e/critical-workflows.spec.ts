@@ -257,6 +257,18 @@ test("keeps localized experience controls aligned with the design system", async
   const companyOption = page.getByRole("option", { name: "네이버 NAVER" });
   await expect(companyOption).toBeVisible();
   await expect(companyOption.locator("img")).toHaveCount(0);
+  const popupInsets = await companyOption.evaluate((option) => {
+    const listbox = option.parentElement;
+    const popup = listbox?.parentElement;
+    if (!listbox || !popup) throw new Error("Company suggestions popup is incomplete");
+    const popupRect = popup.getBoundingClientRect();
+    const optionRect = option.getBoundingClientRect();
+    return {
+      bottom: popupRect.bottom - optionRect.bottom,
+      top: optionRect.top - popupRect.top,
+    };
+  });
+  expect(Math.abs(popupInsets.top - popupInsets.bottom)).toBeLessThanOrEqual(0.5);
   await companyOption.click();
   await expect(companyInput).toHaveValue("네이버");
 
