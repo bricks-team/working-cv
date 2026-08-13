@@ -71,6 +71,13 @@
       "when": 1786598030419,
       "tag": "0009_current-security-state",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1786603076893,
+      "tag": "0010_old_zodiak",
+      "breakpoints": true
     }
   ]
 }

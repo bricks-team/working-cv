@@ -244,6 +244,7 @@
   "education_form_institution": "학교 또는 교육 기관",
   "education_form_institution_required": "학교 또는 교육 기관을 입력해 주세요.",
   "education_form_institution_placeholder": "기관명",
+  "education_form_institution_searching": "학교 검색 중...",
   "education_form_degree": "학위 또는 과정",
   "education_form_degree_placeholder": "학사, 부트캠프, 워크숍...",
   "education_form_field_of_study": "전공·분야",
