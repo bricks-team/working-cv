@@ -54,7 +54,6 @@ export function ProfileLinkDialog({
             <Dialog.Title>
               {mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title()}
             </Dialog.Title>
-            <Dialog.Description>{m.profile_form_link_dialog_description()}</Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
             <VStack gap="x4">
@@ -75,7 +74,6 @@ export function ProfileLinkDialog({
                     <TextField
                       autoFocus
                       onChange={(event) => field.handleChange(event.target.value)}
-                      placeholder={m.profile_form_label_placeholder()}
                       stretch
                       type="text"
                       value={field.state.value}

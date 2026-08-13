@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX } from "../src/routes/dashboard/-components/dashboard-layout-measurement";
 
 interface ElementRect {
   height: number;
@@ -31,12 +30,6 @@ async function holdGraphQL(page: import("@playwright/test").Page) {
     },
     waitUntilBlocked: () => requestBlocked,
   };
-}
-
-async function readPanelHeight(page: import("@playwright/test").Page, selector: string) {
-  const panel = page.locator(selector).filter({ visible: true }).first();
-  await expect(panel).toBeVisible();
-  return panel.evaluate((element) => element.getBoundingClientRect().height);
 }
 
 function desktopSections(page: import("@playwright/test").Page) {
@@ -223,6 +216,9 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   const skeletonControls = await readRects(
     visibleSkeletonPanel(page).locator("[data-dashboard-control-skeleton]"),
   );
+  await expect(
+    visibleSkeletonPanel(page).locator("[data-dashboard-control-skeleton] [data-skeleton-tone]"),
+  ).toHaveCount(0);
 
   await graphQL.release();
   await unlockDashboard(page);
@@ -278,7 +274,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   expect(Math.abs(certifications.y - (projects.y + projects.height) - 4)).toBeLessThanOrEqual(0.1);
 });
 
-test("keeps the profile panel skeleton within the loaded panel height budget", async ({ page }) => {
+test("matches the desktop profile panel before and after loading", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const graphQL = await holdGraphQL(page);
 
@@ -287,7 +283,7 @@ test("keeps the profile panel skeleton within the loaded panel height budget", a
   const skeletonPanel = visibleSkeletonPanel(page);
   await expect(skeletonPanel).toBeVisible();
   await graphQL.waitUntilBlocked();
-  const skeletonHeight = await readPanelHeight(page, "[data-dashboard-skeleton-panel]");
+  const skeletonRect = await readRect(skeletonPanel);
 
   await graphQL.release();
   await unlockDashboard(page);
@@ -296,15 +292,7 @@ test("keeps the profile panel skeleton within the loaded panel height budget", a
     '[data-dashboard-layout-panel][data-dashboard-layout-section="profile"]',
   );
   await expect(loadedPanel).toBeVisible();
-  const loadedHeight = await readPanelHeight(
-    page,
-    '[data-dashboard-layout-panel][data-dashboard-layout-section="profile"]',
-  );
-
-  expect(
-    Math.abs(skeletonHeight - loadedHeight),
-    `skeleton=${skeletonHeight}px loaded=${loadedHeight}px`,
-  ).toBeLessThanOrEqual(DASHBOARD_LAYOUT_PARITY_TOLERANCE_PX);
+  expectMatchingRect(skeletonRect, await readRect(loadedPanel));
 });
 
 test("does not flash a skeleton between loaded dashboard sections", async ({ page }) => {
@@ -355,6 +343,7 @@ test("matches the mobile dashboard frame and profile controls after loading", as
   await graphQL.waitUntilBlocked();
 
   const skeletonFrame = await readRect(page.locator("[data-dashboard-content]"));
+  const skeletonPanel = await readRect(visibleSkeletonPanel(page));
   const skeletonHeader = await readRect(page.locator("[data-dashboard-mobile-header]"));
   const skeletonMenu = await readRect(
     page.locator("[data-dashboard-mobile-header] [data-skeleton-tone]"),
@@ -370,6 +359,12 @@ test("matches the mobile dashboard frame and profile controls after loading", as
   await unlockDashboard(page);
 
   expectMatchingRect(skeletonFrame, await readRect(page.locator("[data-dashboard-content]")));
+  expectMatchingRect(
+    skeletonPanel,
+    await readRect(
+      page.locator('[data-dashboard-layout-panel][data-dashboard-layout-section="profile"]'),
+    ),
+  );
   expectMatchingRect(
     skeletonHeader,
     await readRect(page.locator("[data-dashboard-mobile-header]")),
