@@ -178,7 +178,7 @@
   "profile_form_explore_visibility_description": "在探索中列出此公開履歷。您隨時可以關閉，且不會變更直接網址。",
   "profile_form_explore_visibility_disabled_description": "請先發布履歷，之後才能顯示於探索。",
   "profile_form_export_pdf": "匯出 PDF",
-  "profile_form_export_pdf_description": "將目前履歷建立為 A4 PDF。若已設定個人檔案圖片，也會一併包含。",
+  "profile_form_export_pdf_description": "將目前履歷建立為 A4 PDF。",
   "profile_form_export_pdf_action": "另存為 PDF",
   "profile_form_experience_timeline": "工作經歷時間軸",
   "profile_form_experience_timeline_description": "在公開履歷上彙整呈現您的職涯時間。",

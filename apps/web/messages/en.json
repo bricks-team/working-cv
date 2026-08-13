@@ -178,7 +178,7 @@
   "profile_form_explore_visibility_description": "List this public CV in Explore. You can turn this off at any time without changing the direct URL.",
   "profile_form_explore_visibility_disabled_description": "Turn on Public resume first to show it in Explore.",
   "profile_form_export_pdf": "Export PDF",
-  "profile_form_export_pdf_description": "Create an A4 PDF of your current resume. Your profile image is included when set.",
+  "profile_form_export_pdf_description": "Create an A4 PDF of your current resume.",
   "profile_form_export_pdf_action": "Save as PDF",
   "profile_form_experience_timeline": "Experience timeline",
   "profile_form_experience_timeline_description": "Summarize your career dates on your public resume.",
