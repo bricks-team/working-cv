@@ -7,11 +7,19 @@
 - [대학알리미 공시대상대학](https://m.academyinfo.go.kr/intro/intro0330/intro.do)
 - [대학알리미 통합검색](https://m.academyinfo.go.kr/search/search.do)
 - [대한민국 정부 Study in Korea 대학 검색](https://www.studyinkorea.go.kr/en/search_v1.do)
+- [미국 교육부 대학 인증 안내](https://www.ed.gov/laws-and-policy/higher-education-laws-and-policy/college-accreditation)
+- [미국 국립교육통계센터 College Navigator](https://nces.ed.gov/collegenavigator/)
+- [일본 문부과학성 전국 대학 목록](https://www.mext.go.jp/a_menu/koutou/ichiran/mext_01853.html)
+- [중국 교육부 전국 고등교육기관 목록](https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202506/t20250627_1195683.html)
 - [서울대학교 공식 홈페이지](https://www.snu.ac.kr/)
+- [Science Tokyo 공식 학교 안내](https://www.isct.ac.jp/en/001/about)
+- [The University of Osaka 공식 홈페이지](https://www.osaka-u.ac.jp/en/)
 
 ### Adopt
 
 - 학교 이름과 웹사이트는 대학알리미 또는 대한민국 정부의 대학 검색으로 학교 존재를 확인하고 각 학교 공식 홈페이지에서 현재 표기를 확인해요.
+- 미국, 일본, 중국 학교는 각각 미국 교육부·NCES, 일본 문부과학성, 중국 교육부의 현행 기관 목록과 각 학교 공식 홈페이지를 함께 확인해요.
+- 등록 범위는 우선 네 국가에서 널리 알려진 학교를 선별한 것이며, 순위 등 외부 평가를 복제하지 않아요.
 - 사용자가 디렉터리 학교를 선택한 학력만 학교 ID에 연결하고 자유 입력 학력은 이름만 보존해요.
 - 연결된 학력도 사용자가 선택한 학교 이름 스냅샷을 함께 암호화 문서에 저장해 학교명 변경이 기존 CV를 자동으로 바꾸지 않게 해요.
 - 학교 상태, 유형, 출처와 이름 종류는 제한된 값만 허용하고 필수 출처 필드는 `NOT NULL`과 `CHECK` 제약으로 관리해요.
@@ -26,13 +34,14 @@
 ### Provenance
 
 - 학교 이름, 국가 코드와 공식 도메인처럼 공개된 사실만 수동으로 큐레이션해요.
-- 대학알리미는 고등교육법 등에 따른 공시대상 대학을 안내하고, Study in Korea는 최신 정보는 학교 공식 홈페이지에서 확인하도록 명시해요. 따라서 각 행의 `source_reference`에는 해당 학교 공식 홈페이지를 저장해요.
+- 국가별 교육 당국의 기관 목록으로 학교 존재를 확인하고, 표기·도메인·신설과 통합 같은 변경 가능성이 있는 사항은 각 학교 공식 홈페이지로 추가 확인해요. 따라서 각 행의 `source_reference`에는 해당 학교 공식 홈페이지를 저장해요.
 - 외부 페이지의 문구, 데이터베이스 전체, HTML과 시각 자산은 복사하지 않아요.
 
 ### Local Evidence
 
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0010_old_zodiak.sql`
+- `apps/server/drizzle/0011_expand-school-directory.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-school-search.ts`
 - `apps/web/src/routes/dashboard/-components/school-combobox.tsx`

@@ -76,9 +76,24 @@ try {
        (SELECT COUNT(*) FROM school_name) AS school_names;`,
   )[0];
   assert.deepEqual(schoolDirectoryCounts, {
-    schools: 30,
-    school_names: 107,
+    schools: 105,
+    school_names: 432,
   });
+
+  const schoolDirectoryCountries = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT home_country_code, COUNT(*) AS schools
+     FROM school
+     GROUP BY home_country_code
+     ORDER BY home_country_code;`,
+  );
+  assert.deepEqual(schoolDirectoryCountries, [
+    { home_country_code: "CN", schools: 20 },
+    { home_country_code: "JP", schools: 20 },
+    { home_country_code: "KR", schools: 45 },
+    { home_country_code: "US", schools: 20 },
+  ]);
 
   const localizedCompany = executeD1(
     serverRoot,
@@ -130,6 +145,54 @@ try {
       id: "seoul-national-university",
       name: "서울대학교",
       website_url: "https://www.snu.ac.kr/",
+    },
+  ]);
+
+  const internationalSchools = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT school.id, school.home_country_code, school_name.locale, school_name.name
+     FROM school_name
+     INNER JOIN school ON school.id = school_name.school_id
+     WHERE school.status = 'active'
+       AND (
+         school_name.normalized_name LIKE '하버드대%'
+         OR school_name.normalized_name LIKE '清华%'
+         OR school_name.normalized_name LIKE '清華%'
+         OR school_name.normalized_name LIKE '東京大%'
+       )
+     ORDER BY school.id, school_name.locale, school_name.normalized_name;`,
+  );
+  assert.deepEqual(internationalSchools, [
+    {
+      home_country_code: "US",
+      id: "harvard-university",
+      locale: "ko",
+      name: "하버드대",
+    },
+    {
+      home_country_code: "US",
+      id: "harvard-university",
+      locale: "ko",
+      name: "하버드대학교",
+    },
+    {
+      home_country_code: "CN",
+      id: "tsinghua-university",
+      locale: "zh-Hans",
+      name: "清华大学",
+    },
+    {
+      home_country_code: "CN",
+      id: "tsinghua-university",
+      locale: "zh-Hant",
+      name: "清華大學",
+    },
+    {
+      home_country_code: "JP",
+      id: "university-of-tokyo",
+      locale: "ja",
+      name: "東京大学",
     },
   ]);
 
