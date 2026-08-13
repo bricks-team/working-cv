@@ -12,13 +12,20 @@ const phases = [
     },
   ],
   [{ args: ["test:workspaces"], name: "unit" }],
+  [
+    {
+      args: ["workspace", "@working-cv/web", "build:cloudflare"],
+      env: { VITE_SERVER_URL: "https://api.working.cv" },
+      name: "cloudflare-build",
+    },
+  ],
   [{ args: ["test:e2e:smoke"], name: "browser" }],
 ];
 
-function run({ args, name }) {
+function run({ args, env, name }) {
   process.stdout.write(`::notice title=${name}::started\n`);
   const child = spawn("yarn", args, {
-    env: process.env,
+    env: { ...process.env, ...env },
     stdio: "inherit",
   });
   return new Promise((resolve) => {
