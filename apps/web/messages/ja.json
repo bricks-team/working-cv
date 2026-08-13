@@ -195,7 +195,6 @@
   "position_form_company_required": "会社名を入力してください。",
   "position_form_company_placeholder": "会社名",
   "position_form_company_searching": "会社を検索しています...",
-  "position_form_company_search_empty": "一致する会社が見つかりません。",
   "position_form_role": "役職",
   "position_form_role_required": "役職を入力してください。",
   "position_form_role_placeholder": "ソフトウェアエンジニア",
