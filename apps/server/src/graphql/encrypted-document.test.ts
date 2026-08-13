@@ -211,10 +211,10 @@ describe("encrypted document GraphQL contract", () => {
     mockAccountRecoveryFindFirst.mockResolvedValue({
       algorithm: "AES-256-GCM",
       ciphertext: "invalid",
-      keyId: "legacy-v1",
+      keyId: "v2",
       nonce: "invalid",
       userId: "user-1",
-      version: 1,
+      version: 2,
     });
 
     const result = await execute({

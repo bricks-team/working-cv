@@ -122,17 +122,27 @@ export const publicCv = sqliteTable(
   (table) => [index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId)],
 );
 
-export const accountRecoveryKey = sqliteTable("account_recovery_key", {
-  userId: text("user_id")
-    .notNull()
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  algorithm: text("algorithm").notNull(),
-  ciphertext: text("ciphertext").notNull(),
-  keyId: text("key_id").notNull().default("legacy-v1"),
-  nonce: text("nonce").notNull(),
-  version: integer("version").notNull(),
-});
+export const accountRecoveryKey = sqliteTable(
+  "account_recovery_key",
+  {
+    userId: text("user_id")
+      .notNull()
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    algorithm: text("algorithm").notNull(),
+    ciphertext: text("ciphertext").notNull(),
+    keyId: text("key_id").notNull().default("v2"),
+    nonce: text("nonce").notNull(),
+    version: integer("version").notNull(),
+  },
+  (table) => [
+    check("account_recovery_key_algorithm_check", sql`${table.algorithm} = 'AES-256-GCM'`),
+    check("account_recovery_key_ciphertext_check", sql`length(${table.ciphertext}) > 0`),
+    check("account_recovery_key_key_id_check", sql`${table.keyId} IN ('v2', 'v3')`),
+    check("account_recovery_key_nonce_check", sql`length(${table.nonce}) = 16`),
+    check("account_recovery_key_version_check", sql`${table.version} = 2`),
+  ],
+);
 
 export const legalAcceptance = sqliteTable(
   "legal_acceptance",

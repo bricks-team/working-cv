@@ -25,4 +25,17 @@ describe("D1 migration compatibility", () => {
 
     assert.deepEqual(incompatibleStatements, [], "D1 rejects expression defaults on added columns");
   });
+
+  it("replaces recovery state instead of copying incompatible envelopes", () => {
+    const migration = readFileSync(
+      resolve(drizzleDirectory, "0009_current-security-state.sql"),
+      "utf8",
+    );
+
+    assert.match(migration, /DROP TABLE `account_recovery_key`/);
+    assert.doesNotMatch(migration, /INSERT INTO `__new_account_recovery_key`/);
+    assert.match(migration, /DELETE FROM session/);
+    assert.match(migration, /DELETE FROM verification/);
+    assert.match(migration, /SET access_token = NULL/);
+  });
 });

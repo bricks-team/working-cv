@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "98cf0026-4497-439f-a492-9749a9b1c158",
+  "id": "bf2597be-ee0a-4d4c-a259-f995a5fb4fb9",
   "prevId": "128d7792-58d1-44f7-a715-f4dc30f5ff12",
   "tables": {
     "account": {
@@ -160,7 +160,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'legacy-v1'"
+          "default": "'v2'"
         },
         "nonce": {
           "name": "nonce",
@@ -195,7 +195,28 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "account_recovery_key_algorithm_check": {
+          "name": "account_recovery_key_algorithm_check",
+          "value": "\"account_recovery_key\".\"algorithm\" = 'AES-256-GCM'"
+        },
+        "account_recovery_key_ciphertext_check": {
+          "name": "account_recovery_key_ciphertext_check",
+          "value": "length(\"account_recovery_key\".\"ciphertext\") > 0"
+        },
+        "account_recovery_key_key_id_check": {
+          "name": "account_recovery_key_key_id_check",
+          "value": "\"account_recovery_key\".\"key_id\" IN ('v2', 'v3')"
+        },
+        "account_recovery_key_nonce_check": {
+          "name": "account_recovery_key_nonce_check",
+          "value": "length(\"account_recovery_key\".\"nonce\") = 16"
+        },
+        "account_recovery_key_version_check": {
+          "name": "account_recovery_key_version_check",
+          "value": "\"account_recovery_key\".\"version\" = 2"
+        }
+      }
     },
     "company": {
       "name": "company",

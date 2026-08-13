@@ -16,7 +16,7 @@ describe("D1 schema inventory", () => {
     assert.doesNotThrow(() => assertD1SchemaInventory(EXPECTED_D1_SCHEMA_INVENTORY));
   });
 
-  it("reports unexpected legacy objects by exact name", () => {
+  it("reports unexpected objects by exact name", () => {
     const inventory = [
       ...EXPECTED_D1_SCHEMA_INVENTORY,
       { type: "table", name: "project", table: "project" },
@@ -37,10 +37,13 @@ describe("D1 schema inventory", () => {
     assert.doesNotThrow(() => assertD1SchemaColumns(EXPECTED_D1_SCHEMA_COLUMNS));
   });
 
-  it("reports unexpected legacy columns by exact name", () => {
-    const inventory = [...EXPECTED_D1_SCHEMA_COLUMNS, { column: "legacy_id", table: "public_cv" }];
+  it("reports unexpected columns by exact name", () => {
+    const inventory = [...EXPECTED_D1_SCHEMA_COLUMNS, { column: "unknown_id", table: "public_cv" }];
 
-    assert.throws(() => assertD1SchemaColumns(inventory), /Unexpected: column public_cv.legacy_id/);
+    assert.throws(
+      () => assertD1SchemaColumns(inventory),
+      /Unexpected: column public_cv.unknown_id/,
+    );
   });
 
   it("reports missing application columns by exact name", () => {
@@ -51,7 +54,7 @@ describe("D1 schema inventory", () => {
     assert.throws(() => assertD1SchemaColumns(inventory), /Missing: column public_cv.payload/);
   });
 
-  it("ignores columns on system and already-rejected legacy tables", () => {
+  it("ignores columns on system and unexpected tables", () => {
     const inventory = [
       ...EXPECTED_D1_SCHEMA_COLUMNS,
       { column_name: "value", table_name: "_cf_KV" },
