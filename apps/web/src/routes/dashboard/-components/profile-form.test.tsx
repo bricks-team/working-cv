@@ -64,6 +64,18 @@ it("keeps publication and username controls out of profile editing", () => {
   expect(screen.getByRole("textbox", { name: "displayName" })).toBeInTheDocument();
 });
 
+it("does not repeat field labels as placeholder copy", async () => {
+  const user = userEvent.setup();
+  render(<ProfileForm initial={null} onSave={vi.fn()} />);
+
+  expect(screen.getByRole("textbox", { name: "displayName" })).not.toHaveAttribute("placeholder");
+  expect(screen.getByRole("textbox", { name: "bio" })).not.toHaveAttribute("placeholder");
+
+  await user.click(screen.getByRole("button", { name: "addLink" }));
+  expect(screen.getByRole("textbox", { name: "linkLabel" })).not.toHaveAttribute("placeholder");
+  expect(screen.getByRole("dialog", { name: "addLinkTitle" })).not.toHaveAccessibleDescription();
+});
+
 it("uploads a supported avatar and lets the user remove it", async () => {
   const user = userEvent.setup();
   const onAvatarChange = vi.fn().mockResolvedValue(true);
