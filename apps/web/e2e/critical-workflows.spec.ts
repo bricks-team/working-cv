@@ -217,35 +217,65 @@ test("@smoke establishes and consumes a development session across localhost ori
   await context.close();
 });
 
-test("selects a directory company without a logo placeholder", async ({ page }) => {
+test("keeps localized experience controls aligned with the design system", async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    locale: "ko-KR",
+    storageState: testInfo.project.use.storageState,
+  });
+  const page = await context.newPage();
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
 
-  const sections = page.locator('nav[aria-label="CV content"]:visible');
-  await sections.getByRole("button", { name: "Experience" }).click();
-  await page.getByRole("button", { name: "Add experience" }).click();
+  const sections = page.locator('nav[aria-label="이력서 구성"]:visible');
+  await sections.getByRole("button", { name: "경력" }).click();
+  await page.getByRole("button", { name: "경력 추가" }).click();
 
-  const dialog = page.getByRole("dialog", { name: "Add experience" });
-  const companyInput = dialog.getByRole("combobox", { name: "Company" });
+  const dialog = page.getByRole("dialog", { name: "경력 추가" });
+  const companyInput = dialog.getByRole("combobox", { name: "회사" });
+  const roleInput = dialog.getByRole("textbox", { name: "직무" });
+  const controlGeometry = await Promise.all(
+    [companyInput, roleInput].map((control) =>
+      control.evaluate((element) => {
+        const styles = getComputedStyle(element);
+        return {
+          backgroundColor: styles.backgroundColor,
+          borderColor: styles.borderColor,
+          borderRadius: styles.borderRadius,
+          height: element.getBoundingClientRect().height,
+          paddingLeft: styles.paddingLeft,
+        };
+      }),
+    ),
+  );
+  expect(controlGeometry[0]).toEqual(controlGeometry[1]);
+
   await companyInput.fill("nav");
-  const companyOption = page.getByRole("option", { name: "NAVER" });
+  const companyOption = page.getByRole("option", { name: "네이버 NAVER" });
   await expect(companyOption).toBeVisible();
   await expect(companyOption.locator("img")).toHaveCount(0);
   await companyOption.click();
-  await expect(companyInput).toHaveValue("NAVER");
+  await expect(companyInput).toHaveValue("네이버");
 
-  await dialog.getByRole("textbox", { name: "Role" }).fill("Directory Engineer");
-  await dialog.getByRole("button", { name: "Add experience" }).click();
+  await roleInput.fill("디렉터리 엔지니어");
+  const employmentType = dialog.getByRole("combobox", { name: "고용 형태" });
+  await expect(employmentType).toHaveText("정규직");
+  await employmentType.click();
+  await page.getByRole("option", { name: "인턴십" }).click();
+  await expect(employmentType).toHaveText("인턴십");
+  await dialog.getByRole("button", { name: "경력 추가" }).click();
   await expect(
-    page.getByRole("button", { name: "Directory Engineer NAVER · Full-time" }),
+    page.getByRole("button", { name: "디렉터리 엔지니어 네이버 · 인턴십" }),
   ).toBeVisible();
 
   await page.reload();
-  await unlockDashboard(page);
-  await sections.getByRole("button", { name: "Experience" }).click();
+  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
+  await sections.getByRole("button", { name: "경력" }).click();
   await expect(
-    page.getByRole("button", { name: "Directory Engineer NAVER · Full-time" }),
+    page.getByRole("button", { name: "디렉터리 엔지니어 네이버 · 인턴십" }),
   ).toBeVisible();
+  await context.close();
 });
 
 test("initializes an encrypted document and manages a project", async ({ page }) => {

@@ -79,9 +79,10 @@ export function CompanyCombobox({
         aria-label={ariaLabel}
         aria-required="true"
         autoComplete="off"
-        className="w-full"
         placeholder={placeholder}
+        standalone
         spellCheck={false}
+        stretch
       />
       <span aria-live="polite" className="sr-only">
         {isSearching ? m.position_form_company_searching() : null}
