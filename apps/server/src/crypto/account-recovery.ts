@@ -1,5 +1,4 @@
 const ALGORITHM = "AES-256-GCM";
-const LEGACY_VERSION = 1;
 const CURRENT_VERSION = 2;
 const KEY_LENGTH = 32;
 const NONCE_LENGTH = 12;
@@ -27,23 +26,10 @@ function ownedBuffer(bytes: Uint8Array): ArrayBuffer {
   return buffer;
 }
 
-function associatedData(userId: string, keyId: string, version: 1 | 2): Uint8Array {
-  const value =
-    version === LEGACY_VERSION
-      ? { userId, version }
-      : { keyId, purpose: "account-recovery", userId, version };
-  return new TextEncoder().encode(JSON.stringify(value));
-}
-
-async function importKek(kekBase64: string): Promise<CryptoKey> {
-  const key = fromBase64(kekBase64);
-  if (key.byteLength !== KEY_LENGTH) {
-    throw new Error("ACCOUNT_RECOVERY_KEK must be a base64-encoded 256-bit key");
-  }
-  return crypto.subtle.importKey("raw", ownedBuffer(key), { name: "AES-GCM" }, false, [
-    "encrypt",
-    "decrypt",
-  ]);
+function associatedData(userId: string, keyId: string): Uint8Array {
+  return new TextEncoder().encode(
+    JSON.stringify({ keyId, purpose: "account-recovery", userId, version: CURRENT_VERSION }),
+  );
 }
 
 async function deriveWrappingKey(
@@ -77,30 +63,27 @@ export interface AccountRecoveryEnvelope {
   ciphertext: string;
   keyId: string;
   nonce: string;
-  version: 1 | 2;
+  version: typeof CURRENT_VERSION;
 }
 
 export async function wrapAccountRecoveryKey(
   documentKeyBase64: string,
   userId: string,
   kekBase64: string,
-  keyId = "legacy-v1",
+  keyId = "v2",
 ): Promise<AccountRecoveryEnvelope> {
   const documentKey = fromBase64(documentKeyBase64);
   if (documentKey.byteLength !== KEY_LENGTH) {
     throw new Error("Document key must be a base64-encoded 256-bit key");
   }
-  const version = keyId === "legacy-v1" ? LEGACY_VERSION : CURRENT_VERSION;
   const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
   const ciphertext = await crypto.subtle.encrypt(
     {
-      additionalData: ownedBuffer(associatedData(userId, keyId, version)),
+      additionalData: ownedBuffer(associatedData(userId, keyId)),
       iv: ownedBuffer(nonce),
       name: "AES-GCM",
     },
-    version === LEGACY_VERSION
-      ? await importKek(kekBase64)
-      : await deriveWrappingKey(kekBase64, userId, keyId),
+    await deriveWrappingKey(kekBase64, userId, keyId),
     ownedBuffer(documentKey),
   );
   return {
@@ -108,7 +91,7 @@ export async function wrapAccountRecoveryKey(
     ciphertext: toBase64(new Uint8Array(ciphertext)),
     keyId,
     nonce: toBase64(nonce),
-    version,
+    version: CURRENT_VERSION,
   };
 }
 
@@ -117,21 +100,16 @@ export async function unwrapAccountRecoveryKey(
   userId: string,
   kekBase64: string,
 ): Promise<string> {
-  if (
-    envelope.algorithm !== ALGORITHM ||
-    (envelope.version !== LEGACY_VERSION && envelope.version !== CURRENT_VERSION)
-  ) {
+  if (envelope.algorithm !== ALGORITHM || envelope.version !== CURRENT_VERSION) {
     throw new Error("Unsupported account recovery envelope");
   }
   const plaintext = await crypto.subtle.decrypt(
     {
-      additionalData: ownedBuffer(associatedData(userId, envelope.keyId, envelope.version)),
+      additionalData: ownedBuffer(associatedData(userId, envelope.keyId)),
       iv: ownedBuffer(fromBase64(envelope.nonce)),
       name: "AES-GCM",
     },
-    envelope.version === LEGACY_VERSION
-      ? await importKek(kekBase64)
-      : await deriveWrappingKey(kekBase64, userId, envelope.keyId),
+    await deriveWrappingKey(kekBase64, userId, envelope.keyId),
     ownedBuffer(fromBase64(envelope.ciphertext)),
   );
   const key = new Uint8Array(plaintext);
