@@ -27,13 +27,20 @@ describe("ProfileSettingsForm", () => {
       />,
     );
 
+    expect(screen.getByRole("switch", { name: "publicVisibility" })).toHaveAccessibleDescription(
+      "publicVisibilityDescription",
+    );
     expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAccessibleDescription(
+      "exploreVisibilityDescription",
+    );
     expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
     expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
     expect(screen.getByText("publicUrl")).toBeInTheDocument();
+    expect(screen.getByText("exploreVisibilityDescription")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
   });
 
@@ -76,6 +83,8 @@ describe("ProfileSettingsForm", () => {
     );
 
     expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
+    expect(screen.getByText("publicUrlUnpublished")).toBeInTheDocument();
+    expect(screen.getByText("exploreVisibilityDisabledDescription")).toBeInTheDocument();
     const exportButton = screen.getByRole("button", { name: "exportPdfAction" });
     await user.hover(exportButton);
     expect(onExportPdfIntent).toHaveBeenCalled();
