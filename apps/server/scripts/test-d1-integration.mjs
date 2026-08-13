@@ -33,7 +33,7 @@ try {
      INSERT INTO verification (id, identifier, value, expires_at, created_at) VALUES ('verification-1', 'test@example.com', 'value', 4102444800, 1786250000);
      INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);
      INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('user-1', '{}', 1, 1, 'Test User', 'Engineer', 'Seoul');
-     INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1);`,
+     INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'AAAAAAAAAAAAAAAA', 2);`,
   );
 
   const counts = executeD1(
@@ -178,6 +178,13 @@ try {
       serverRoot,
       persistTo,
       "INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, key_id, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'unknown', 'AAAAAAAAAAAAAAAA', 2);",
     ),
   );
 

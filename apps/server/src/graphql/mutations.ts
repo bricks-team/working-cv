@@ -37,7 +37,7 @@ function activeRecoveryKey(ctx: GraphQLContext) {
 }
 
 function recoveryKeyForEnvelope(ctx: GraphQLContext, keyId: string) {
-  if (keyId === "legacy-v1" || keyId === "v2") return ctx.accountRecoveryKek;
+  if (keyId === "v2") return ctx.accountRecoveryKek;
   if (keyId === "v3") return ctx.accountRecoveryKekNext;
   return undefined;
 }
@@ -218,7 +218,7 @@ builder.mutationType({
               ciphertext: envelope.ciphertext,
               keyId: envelope.keyId,
               nonce: envelope.nonce,
-              version: envelope.version as 1 | 2,
+              version: envelope.version as 2,
             },
             userId,
             key,

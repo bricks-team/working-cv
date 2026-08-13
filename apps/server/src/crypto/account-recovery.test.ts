@@ -8,6 +8,7 @@ describe("account recovery envelope", () => {
   it("wraps and unwraps a document key with authenticated account context", async () => {
     const envelope = await wrapAccountRecoveryKey(documentKey, "user-1", kek);
 
+    expect(envelope).toMatchObject({ keyId: "v2", version: 2 });
     await expect(unwrapAccountRecoveryKey(envelope, "user-1", kek)).resolves.toBe(documentKey);
     await expect(unwrapAccountRecoveryKey(envelope, "user-2", kek)).rejects.toThrow(
       "The operation failed for an operation-specific reason",
@@ -18,14 +19,6 @@ describe("account recovery envelope", () => {
     await expect(wrapAccountRecoveryKey("AQI=", "user-1", kek)).rejects.toThrow(
       "Document key must be a base64-encoded 256-bit key",
     );
-  });
-
-  it("derives a user-scoped version 2 wrapping key", async () => {
-    const envelope = await wrapAccountRecoveryKey(documentKey, "user-1", kek, "v2");
-
-    expect(envelope).toMatchObject({ keyId: "v2", version: 2 });
-    await expect(unwrapAccountRecoveryKey(envelope, "user-1", kek)).resolves.toBe(documentKey);
-    await expect(unwrapAccountRecoveryKey(envelope, "user-2", kek)).rejects.toThrow(/.+/);
   });
 
   it("rejects a different KEK, key identifier, and modified ciphertext", async () => {
@@ -43,5 +36,13 @@ describe("account recovery envelope", () => {
         kek,
       ),
     ).rejects.toThrow(/.+/);
+  });
+
+  it("rejects unsupported envelope versions", async () => {
+    const envelope = await wrapAccountRecoveryKey(documentKey, "user-1", kek);
+
+    await expect(
+      unwrapAccountRecoveryKey({ ...envelope, version: 3 as 2 }, "user-1", kek),
+    ).rejects.toThrow("Unsupported account recovery envelope");
   });
 });

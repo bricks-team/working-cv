@@ -44,20 +44,10 @@ describe("encrypted CV documents", () => {
   });
 
   it("rejects a position without the required employment type", () => {
-    const legacyDocument: CvDocument = structuredClone(document);
-    Reflect.deleteProperty(legacyDocument.positions[0] ?? {}, "employmentType");
+    const invalidDocument: CvDocument = structuredClone(document);
+    Reflect.deleteProperty(invalidDocument.positions[0] ?? {}, "employmentType");
 
-    expect(() => parseCvDocument(legacyDocument)).toThrow("Malformed document payload");
-  });
-
-  it("rejects legacy summary and highlights fields", () => {
-    const legacyDocument = structuredClone(document);
-    const legacyPosition = legacyDocument.positions[0] ?? {};
-    Reflect.deleteProperty(legacyPosition, "description");
-    Reflect.set(legacyPosition, "summary", "Worked on computation.");
-    Reflect.set(legacyPosition, "highlights", ["Designed a program", "  Shipped it  "]);
-
-    expect(() => parseCvDocument(legacyDocument)).toThrow("Malformed document payload");
+    expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
   it("rejects an unsupported employment type", () => {

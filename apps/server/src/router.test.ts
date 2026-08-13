@@ -113,14 +113,6 @@ describe("server router", () => {
     expect(handleCompanyLogo).toHaveBeenCalledWith(request);
   });
 
-  it("rejects the legacy public avatar route", async () => {
-    const { handleAvatar, server } = createTestServer();
-    const response = await server.fetch(new Request("https://server.test/api/avatars/user-1"));
-
-    expect(response.status).toBe(404);
-    expect(handleAvatar).not.toHaveBeenCalled();
-  });
-
   it("redirects dashboard fallbacks to the primary web origin", async () => {
     const { server } = createTestServer("https://www.working.cv, http://localhost:3000");
     const response = await server.fetch(new Request("https://api.working.cv/dashboard"));

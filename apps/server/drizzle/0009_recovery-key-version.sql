@@ -1,1 +1,0 @@
-ALTER TABLE `account_recovery_key` ADD `key_id` text DEFAULT 'legacy-v1' NOT NULL;
