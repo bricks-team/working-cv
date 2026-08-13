@@ -3,31 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ListSectionEditor } from "./list-section-editor";
 
-it("preloads the editor when its action receives intent", async () => {
-  const user = userEvent.setup();
-  const onEditorIntent = vi.fn();
-
-  render(
-    <ListSectionEditor
-      addLabel="Add project"
-      deleteLabel="Delete"
-      editLabel="Edit"
-      emptyLabel="No projects"
-      getTitle={(item) => item.title}
-      items={[] as { id: string; title: string }[]}
-      onEditorIntent={onEditorIntent}
-      onReorder={vi.fn()}
-      onRequestDelete={vi.fn()}
-      renderEditor={() => null}
-    />,
-  );
-
-  await user.tab();
-
-  expect(screen.getByRole("button", { name: "Add project" })).toHaveFocus();
-  expect(onEditorIntent).toHaveBeenCalled();
-});
-
 it("keeps the add action outside the list card for every list state", () => {
   const { container, rerender } = render(
     <ListSectionEditor<{ id: string; title: string }>

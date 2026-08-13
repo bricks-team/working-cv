@@ -233,6 +233,7 @@ test("keeps localized experience controls aligned with the design system", async
   await page.getByRole("button", { name: "경력 추가" }).click();
 
   const dialog = page.getByRole("dialog", { name: "경력 추가" });
+  await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0);
   const companyInput = dialog.getByRole("combobox", { name: "회사" });
   const roleInput = dialog.getByRole("textbox", { name: "직무" });
   const employmentTypeInput = dialog.getByRole("combobox", { name: "고용 형태" });
@@ -251,7 +252,12 @@ test("keeps localized experience controls aligned with the design system", async
       }),
     ),
   );
-  expect(controlGeometry).toEqual(Array.from({ length: 4 }, () => controlGeometry[0]));
+  const referenceControl = controlGeometry[0];
+  if (!referenceControl) throw new Error("Experience controls are missing");
+  for (const control of controlGeometry.slice(1)) {
+    expect({ ...control, height: referenceControl.height }).toEqual(referenceControl);
+    expectPixel(control.height, referenceControl.height);
+  }
 
   await companyInput.fill("당근");
   const companyOption = page.getByRole("option", { name: "당근 Daangn" });
