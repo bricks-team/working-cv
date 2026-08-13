@@ -250,3 +250,68 @@ export const companyLogo = sqliteTable(
     check("company_logo_review_window_check", sql`${table.nextReviewAt} > ${table.reviewedAt}`),
   ],
 );
+
+export const school = sqliteTable(
+  "school",
+  {
+    id: text("id").primaryKey(),
+    homeCountryCode: text("home_country_code").notNull(),
+    websiteUrl: text("website_url").notNull(),
+    normalizedDomain: text("normalized_domain").notNull(),
+    schoolType: text("school_type").notNull(),
+    status: text("status").notNull(),
+    sourceType: text("source_type").notNull(),
+    sourceReference: text("source_reference").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    uniqueIndex("school_normalized_domain_idx").on(table.normalizedDomain),
+    check("school_home_country_code_check", sql`length(${table.homeCountryCode}) = 2`),
+    check("school_website_url_check", sql`length(${table.websiteUrl}) > 0`),
+    check("school_normalized_domain_check", sql`length(${table.normalizedDomain}) > 0`),
+    check(
+      "school_type_check",
+      sql`${table.schoolType} IN ('university', 'college', 'high-school', 'vocational', 'other')`,
+    ),
+    check("school_status_check", sql`${table.status} IN ('active', 'merged', 'hidden')`),
+    check("school_source_type_check", sql`${table.sourceType} IN ('official-site', 'academyinfo')`),
+    check("school_source_reference_check", sql`length(${table.sourceReference}) > 0`),
+  ],
+);
+
+export const schoolName = sqliteTable(
+  "school_name",
+  {
+    schoolId: text("school_id")
+      .notNull()
+      .references(() => school.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    kind: text("kind").notNull(),
+    isPrimary: integer("is_primary", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.schoolId, table.locale, table.normalizedName] }),
+    index("school_name_normalized_name_idx").on(table.normalizedName),
+    index("school_name_school_id_locale_idx").on(table.schoolId, table.locale),
+    uniqueIndex("school_name_primary_locale_idx")
+      .on(table.schoolId, table.locale)
+      .where(sql`${table.isPrimary} = 1`),
+    check(
+      "school_name_locale_check",
+      sql`${table.locale} IN ('en', 'ko', 'ja', 'zh-Hans', 'zh-Hant')`,
+    ),
+    check("school_name_kind_check", sql`${table.kind} IN ('primary', 'alias', 'former', 'legal')`),
+    check(
+      "school_name_value_check",
+      sql`length(${table.name}) > 0 AND length(${table.normalizedName}) > 0`,
+    ),
+    check("school_name_primary_check", sql`${table.isPrimary} IN (0, 1)`),
+  ],
+);

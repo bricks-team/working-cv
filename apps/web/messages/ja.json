@@ -244,6 +244,7 @@
   "education_form_institution": "学校・教育機関",
   "education_form_institution_required": "学校・教育機関を入力してください。",
   "education_form_institution_placeholder": "機関名",
+  "education_form_institution_searching": "学校を検索しています...",
   "education_form_degree": "学位・プログラム",
   "education_form_degree_placeholder": "学士、ブートキャンプ、ワークショップ...",
   "education_form_field_of_study": "専攻・分野",

@@ -68,6 +68,18 @@ try {
     company_logos: 2,
   });
 
+  const schoolDirectoryCounts = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT
+       (SELECT COUNT(*) FROM school) AS schools,
+       (SELECT COUNT(*) FROM school_name) AS school_names;`,
+  )[0];
+  assert.deepEqual(schoolDirectoryCounts, {
+    schools: 30,
+    school_names: 107,
+  });
+
   const localizedCompany = executeD1(
     serverRoot,
     persistTo,
@@ -97,11 +109,49 @@ try {
     },
   ]);
 
+  const localizedSchool = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT school.id, school.website_url, school_name.name
+     FROM school_name
+     INNER JOIN school ON school.id = school_name.school_id
+     WHERE school.status = 'active'
+       AND school_name.normalized_name LIKE '서울대%'
+     ORDER BY school_name.normalized_name
+     LIMIT 8;`,
+  );
+  assert.deepEqual(localizedSchool, [
+    {
+      id: "seoul-national-university",
+      name: "서울대",
+      website_url: "https://www.snu.ac.kr/",
+    },
+    {
+      id: "seoul-national-university",
+      name: "서울대학교",
+      website_url: "https://www.snu.ac.kr/",
+    },
+  ]);
+
   assert.throws(() =>
     executeD1(
       serverRoot,
       persistTo,
       "INSERT INTO company (id, home_country_code, website_url, normalized_domain, status, source_type, source_reference) VALUES ('invalid-country', 'KOR', 'https://example.com/', 'example.com', 'active', 'official-site', 'https://example.com/');",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO school (id, home_country_code, website_url, normalized_domain, school_type, status, source_type, source_reference) VALUES ('invalid-school', 'KR', 'https://example.edu/', 'example.edu', 'academy', 'active', 'official-site', 'https://example.edu/');",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO school_name (school_id, locale, name, normalized_name, kind, is_primary) VALUES ('kaist', 'fr', 'KAIST', 'kaist', 'primary', 1);",
     ),
   );
   assert.throws(() =>

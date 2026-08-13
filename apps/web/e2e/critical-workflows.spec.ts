@@ -288,6 +288,32 @@ test("keeps localized experience controls aligned with the design system", async
   await context.close();
 });
 
+test("suggests a localized directory school without requiring selection", async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    locale: "ko-KR",
+    storageState: testInfo.project.use.storageState,
+  });
+  const page = await context.newPage();
+  await page.goto("/dashboard");
+  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
+
+  const sections = page.locator('nav[aria-label="이력서 구성"]:visible');
+  await sections.getByRole("button", { name: "학력·교육" }).click();
+  await page.getByRole("button", { name: "학력·교육 추가" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "학력·교육 추가" });
+  const institution = dialog.getByRole("combobox", { name: "학교 또는 교육 기관" });
+  await institution.fill("서울대");
+  await expect(
+    page.getByRole("option", { name: /서울대학교.*Seoul National University/ }),
+  ).toBeVisible();
+  await expect(institution).toHaveValue("서울대");
+
+  await context.close();
+});
+
 test("initializes an encrypted document and manages a project", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/dashboard");

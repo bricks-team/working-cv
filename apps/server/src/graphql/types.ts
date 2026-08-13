@@ -3,6 +3,7 @@ import {
   type AccountRecoverySource,
   type CvSource,
   type CompanySearchResultSource,
+  type SchoolSearchResultSource,
   type EncryptedDocumentSource,
   type PublicCvSource,
   type PublicCvListingPageSource,
@@ -13,6 +14,7 @@ import {
   loadPublicCvByUsername,
   loadDiscoverableCvs,
   searchCompanies,
+  searchSchools,
 } from "./data";
 
 const EncryptedDocumentRef = builder.objectRef<EncryptedDocumentSource>("EncryptedDocument");
@@ -83,6 +85,17 @@ CompanySearchResultRef.implement({
   }),
 });
 
+const SchoolSearchResultRef = builder.objectRef<SchoolSearchResultSource>("SchoolSearchResult");
+SchoolSearchResultRef.implement({
+  fields: (t) => ({
+    englishName: t.exposeString("englishName", { nullable: false }),
+    id: t.exposeString("id", { nullable: false }),
+    localName: t.exposeString("localName", { nullable: false }),
+    name: t.exposeString("name", { nullable: false }),
+    websiteUrl: t.exposeString("websiteUrl", { nullable: false }),
+  }),
+});
+
 export const CvRef = builder.objectRef<CvSource>("Cv");
 builder.node(CvRef, {
   id: { resolve: (parent) => parent.userId },
@@ -143,6 +156,17 @@ builder.queryType({
       },
       resolve: (_root, args, ctx) =>
         searchCompanies(ctx, args.search, args.locale ?? "en", args.limit ?? 8),
+    }),
+    schools: t.field({
+      type: [SchoolSearchResultRef],
+      nullable: false,
+      args: {
+        locale: t.arg.string({ defaultValue: "en" }),
+        limit: t.arg.int({ defaultValue: 8 }),
+        search: t.arg.string({ required: true }),
+      },
+      resolve: (_root, args, ctx) =>
+        searchSchools(ctx, args.search, args.locale ?? "en", args.limit ?? 8),
     }),
   }),
 });

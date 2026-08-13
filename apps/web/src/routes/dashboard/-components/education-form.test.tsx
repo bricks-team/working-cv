@@ -3,6 +3,23 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { EducationForm } from "./education-form";
 
+vi.mock("~/hooks/use-school-search", () => ({
+  useSchoolSearch: (search: string) => ({
+    isSearching: false,
+    schools: search.startsWith("서울")
+      ? [
+          {
+            englishName: "Seoul National University",
+            id: "seoul-national-university",
+            localName: "서울대학교",
+            name: "서울대학교",
+            websiteUrl: "https://www.snu.ac.kr/",
+          },
+        ]
+      : [],
+  }),
+}));
+
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
@@ -20,7 +37,7 @@ it("requires an institution and submits normalized education data", async () => 
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(<EducationForm onSave={onSave} />);
 
-  const institution = screen.getByRole("textbox", { name: "institution" });
+  const institution = screen.getByRole("combobox", { name: "institution" });
   await user.click(screen.getByRole("button", { name: "add" }));
   expect(onSave).not.toHaveBeenCalled();
 
@@ -34,6 +51,25 @@ it("requires an institution and submits normalized education data", async () => 
       degree: "Bachelor's",
       fieldOfStudy: "Industrial Design",
       institution: "Design University",
+    }),
+  );
+});
+
+it("links a selected directory school while preserving free text input", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<EducationForm onSave={onSave} />);
+
+  const institution = screen.getByRole("combobox", { name: "institution" });
+  await user.type(institution, "서울대");
+  await user.click(await screen.findByRole("option", { name: /서울대학교/ }));
+  expect(institution).toHaveValue("서울대학교");
+  await user.click(screen.getByRole("button", { name: "add" }));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({
+      institution: "서울대학교",
+      institutionId: "seoul-national-university",
     }),
   );
 });

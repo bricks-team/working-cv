@@ -6,6 +6,8 @@ import {
   companyName,
   encryptedCvDocument,
   publicCv,
+  school,
+  schoolName,
   user,
 } from "~/db/schema";
 import type { GraphQLContext } from "./context";
@@ -57,7 +59,15 @@ export interface CompanySearchResultSource {
   websiteUrl: string;
 }
 
-const supportedCompanyLocales = new Set(["en", "ko", "ja", "zh-Hans", "zh-Hant"]);
+export interface SchoolSearchResultSource {
+  englishName: string;
+  id: string;
+  localName: string;
+  name: string;
+  websiteUrl: string;
+}
+
+const supportedDirectoryLocales = new Set(["en", "ko", "ja", "zh-Hans", "zh-Hant"]);
 
 const homeLocaleByCountry: Readonly<Record<string, string>> = {
   CN: "zh-Hans",
@@ -69,6 +79,8 @@ const homeLocaleByCountry: Readonly<Record<string, string>> = {
 export function normalizeCompanySearch(value: string) {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
+
+export const normalizeSchoolSearch = normalizeCompanySearch;
 
 export async function searchCompanies(
   ctx: GraphQLContext,
@@ -119,7 +131,7 @@ export async function searchCompanies(
     )
     .where(inArray(company.id, companyIds));
 
-  const requestedLocale = supportedCompanyLocales.has(locale) ? locale : "en";
+  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
   return companyIds.flatMap((companyId) => {
     const companyRows = rows.filter((row) => row.companyId === companyId);
     const first = companyRows[0];
@@ -141,6 +153,69 @@ export async function searchCompanies(
         name: displayName,
         websiteUrl: first.websiteUrl,
       },
+    ];
+  });
+}
+
+export async function searchSchools(
+  ctx: GraphQLContext,
+  searchValue: string,
+  locale: string,
+  limit: number,
+): Promise<SchoolSearchResultSource[]> {
+  const query = normalizeSchoolSearch(searchValue).slice(0, 80);
+  if (query.length < 2) return [];
+
+  const safeLimit = Math.min(Math.max(limit, 1), 8);
+  const matches = await ctx.db
+    .select({ schoolId: schoolName.schoolId })
+    .from(schoolName)
+    .innerJoin(school, eq(school.id, schoolName.schoolId))
+    .where(
+      and(
+        eq(school.status, "active"),
+        or(
+          and(
+            gte(schoolName.normalizedName, query),
+            lt(schoolName.normalizedName, `${query}\uffff`),
+          ),
+          and(gte(school.normalizedDomain, query), lt(school.normalizedDomain, `${query}\uffff`)),
+        ),
+      ),
+    )
+    .orderBy(asc(schoolName.normalizedName))
+    .limit(safeLimit * 4);
+  const schoolIds = [...new Set(matches.map(({ schoolId }) => schoolId))].slice(0, safeLimit);
+  if (schoolIds.length === 0) return [];
+
+  const rows = await ctx.db
+    .select({
+      homeCountryCode: school.homeCountryCode,
+      isPrimary: schoolName.isPrimary,
+      locale: schoolName.locale,
+      name: schoolName.name,
+      schoolId: school.id,
+      websiteUrl: school.websiteUrl,
+    })
+    .from(school)
+    .innerJoin(schoolName, eq(schoolName.schoolId, school.id))
+    .where(inArray(school.id, schoolIds));
+
+  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
+  return schoolIds.flatMap((schoolId) => {
+    const schoolRows = rows.filter((row) => row.schoolId === schoolId);
+    const first = schoolRows[0];
+    if (!first) return [];
+    const primaryNames = schoolRows.filter(({ isPrimary }) => isPrimary);
+    const englishName =
+      primaryNames.find((name) => name.locale === "en")?.name ?? primaryNames[0]?.name;
+    if (!englishName) return [];
+    const homeLocale = homeLocaleByCountry[first.homeCountryCode] ?? "en";
+    const localName = primaryNames.find((name) => name.locale === homeLocale)?.name ?? englishName;
+    const displayName =
+      primaryNames.find((name) => name.locale === requestedLocale)?.name ?? localName;
+    return [
+      { englishName, id: schoolId, localName, name: displayName, websiteUrl: first.websiteUrl },
     ];
   });
 }

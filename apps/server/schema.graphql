@@ -83,7 +83,16 @@ type Query {
   discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
   node(id: ID!): Node
   nodes(ids: [ID!]!): [Node]!
+  schools(limit: Int = 8, locale: String = "en", search: String!): [SchoolSearchResult!]!
   viewer: Cv
+}
+
+type SchoolSearchResult {
+  englishName: String!
+  id: String!
+  localName: String!
+  name: String!
+  websiteUrl: String!
 }
 
 type Username {

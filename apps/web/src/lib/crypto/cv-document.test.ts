@@ -64,6 +64,23 @@ describe("encrypted CV documents", () => {
     expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
+  it("accepts a linked school and rejects an empty school identifier", () => {
+    const linkedDocument: CvDocument = {
+      ...structuredClone(document),
+      educations: [
+        {
+          id: "education-1",
+          institution: "서울대학교",
+          institutionId: "seoul-national-university",
+        },
+      ],
+    };
+    expect(parseCvDocument(linkedDocument)).toEqual(linkedDocument);
+
+    Reflect.set(linkedDocument.educations?.[0] ?? {}, "institutionId", "");
+    expect(() => parseCvDocument(linkedDocument)).toThrow("Malformed document payload");
+  });
+
   it("rejects a document encrypted for another owner", async () => {
     const key = await createDocumentKey();
     const envelope = await encryptDocument(document, key, "user-1");
