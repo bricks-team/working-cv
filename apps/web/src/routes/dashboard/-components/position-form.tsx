@@ -46,28 +46,23 @@ export function PositionForm({
       company: initial?.company ?? "",
       companyId: initial?.companyId,
       currentlyWorking: !initial?.endDate,
+      description: initial?.description ?? "",
       endDate: initial?.endDate ?? "",
       employmentType: initial?.employmentType ?? defaultEmploymentType,
-      highlightsText: (initial?.highlights ?? []).join("\n"),
       location: initial?.location ?? "",
       role: initial?.role ?? "",
       startDate: initial?.startDate ?? "",
-      summary: initial?.summary ?? "",
     },
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         company: value.company,
         companyId: value.companyId,
+        description: value.description || null,
         endDate: value.currentlyWorking ? null : value.endDate || null,
         employmentType: value.employmentType,
-        highlights: value.highlightsText
-          .split("\n")
-          .map((item) => item.trim())
-          .filter(Boolean),
         location: value.location || null,
         role: value.role,
         startDate: value.startDate,
-        summary: value.summary || null,
       });
       if (!inDialog && !mode && saved !== false) form.reset();
     },
@@ -239,28 +234,14 @@ export function PositionForm({
               </Field.Root>
             )}
           </form.Field>
-          <form.Field name="summary">
+          <form.Field name="description">
             {(field) => (
-              <Field.Root controlId="summary">
-                <MarkdownFieldHeader label={m.position_form_summary()} />
+              <Field.Root controlId="description">
+                <MarkdownFieldHeader label={m.position_form_description()} />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
-                  placeholder={m.position_form_summary_placeholder()}
+                  placeholder={m.position_form_description_placeholder()}
                   rows={2}
-                  stretch
-                  value={field.state.value}
-                />
-              </Field.Root>
-            )}
-          </form.Field>
-          <form.Field name="highlightsText">
-            {(field) => (
-              <Field.Root controlId="highlights">
-                <Field.Label>{m.position_form_highlights()}</Field.Label>
-                <Textarea
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  placeholder={m.position_form_highlights_placeholder()}
-                  rows={3}
                   stretch
                   value={field.state.value}
                 />

@@ -100,6 +100,34 @@ describe("public route tree", () => {
     ]);
   });
 
+  it("preserves legacy experience content as one Markdown description", () => {
+    const data = parsePublicCvPayload(
+      JSON.stringify({
+        positionOrder: ["position-1"],
+        positions: [
+          {
+            company: "Acme",
+            highlights: ["Reduced latency", "Improved reliability"],
+            id: "position-1",
+            role: "Engineer",
+            startDate: "2024-01",
+            summary: "Owned the platform.",
+          },
+        ],
+        profile: null,
+        projectOrder: [],
+        projects: [],
+      }),
+    );
+
+    expect(data.positions[0]).toMatchObject({
+      description: "Owned the platform.\n\n- Reduced latency\n- Improved reliability",
+      employmentType: "full-time",
+    });
+    expect(data.positions[0]).not.toHaveProperty("summary");
+    expect(data.positions[0]).not.toHaveProperty("highlights");
+  });
+
   it("rejects malformed public CV payloads", () => {
     expect(() => parsePublicCvPayload(JSON.stringify({ profile: null }))).toThrow(
       "Invalid public CV payload",
