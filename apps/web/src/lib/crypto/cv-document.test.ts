@@ -41,29 +41,21 @@ describe("encrypted CV documents", () => {
     await expect(decryptDocument(envelope, key, "user-1")).resolves.toEqual(document);
   });
 
-  it("fills the required employment type when parsing a legacy position", () => {
+  it("rejects a position without the required employment type", () => {
     const legacyDocument: CvDocument = structuredClone(document);
     Reflect.deleteProperty(legacyDocument.positions[0] ?? {}, "employmentType");
 
-    expect(parseCvDocument(legacyDocument)).toMatchObject({
-      positions: [{ employmentType: "full-time" }],
-    });
+    expect(() => parseCvDocument(legacyDocument)).toThrow("Malformed document payload");
   });
 
-  it("migrates a legacy summary and highlights into one Markdown description", () => {
+  it("rejects legacy summary and highlights fields", () => {
     const legacyDocument = structuredClone(document);
     const legacyPosition = legacyDocument.positions[0] ?? {};
     Reflect.deleteProperty(legacyPosition, "description");
     Reflect.set(legacyPosition, "summary", "Worked on computation.");
     Reflect.set(legacyPosition, "highlights", ["Designed a program", "  Shipped it  "]);
 
-    const migrated = parseCvDocument(legacyDocument);
-
-    expect(migrated.positions[0]?.description).toBe(
-      "Worked on computation.\n\n- Designed a program\n- Shipped it",
-    );
-    expect(migrated.positions[0]).not.toHaveProperty("summary");
-    expect(migrated.positions[0]).not.toHaveProperty("highlights");
+    expect(() => parseCvDocument(legacyDocument)).toThrow("Malformed document payload");
   });
 
   it("rejects an unsupported employment type", () => {

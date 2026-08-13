@@ -18,7 +18,8 @@
     "db:migrate:local": "wrangler d1 migrations apply working-cv-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply working-cv-db --remote",
     "db:inventory:local": "node scripts/check-d1-schema-inventory.mjs --local",
-    "db:inventory:remote": "node scripts/check-d1-schema-inventory.mjs --remote"
+    "db:inventory:remote": "node scripts/check-d1-schema-inventory.mjs --remote",
+    "company-logos:upload": "node scripts/upload-company-logos.mjs"
   },
   "dependencies": {
     "@pothos/core": "^4.13.1",

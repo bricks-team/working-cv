@@ -63,9 +63,9 @@ try {
        (SELECT COUNT(*) FROM company_logo) AS company_logos;`,
   )[0];
   assert.deepEqual(companyDirectoryCounts, {
-    companies: 57,
-    company_names: 100,
-    company_logos: 0,
+    companies: 82,
+    company_names: 136,
+    company_logos: 2,
   });
 
   const localizedCompany = executeD1(
@@ -84,6 +84,11 @@ try {
       id: "samsung-sds",
       name: "삼성SDS",
       website_url: "https://www.samsungsds.com/",
+    },
+    {
+      id: "samsung-biologics",
+      name: "삼성바이오로직스",
+      website_url: "https://samsungbiologics.com/",
     },
     {
       id: "samsung-electronics",

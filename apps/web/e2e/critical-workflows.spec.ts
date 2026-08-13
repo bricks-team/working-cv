@@ -253,8 +253,8 @@ test("keeps localized experience controls aligned with the design system", async
   );
   expect(controlGeometry).toEqual(Array.from({ length: 4 }, () => controlGeometry[0]));
 
-  await companyInput.fill("nav");
-  const companyOption = page.getByRole("option", { name: "네이버 NAVER" });
+  await companyInput.fill("당근");
+  const companyOption = page.getByRole("option", { name: "당근 Daangn" });
   await expect(companyOption).toBeVisible();
   await expect(companyOption.locator("img")).toHaveCount(0);
   const popupInsets = await companyOption.evaluate((option) => {
@@ -270,7 +270,7 @@ test("keeps localized experience controls aligned with the design system", async
   });
   expect(Math.abs(popupInsets.top - popupInsets.bottom)).toBeLessThanOrEqual(0.5);
   await companyOption.click();
-  await expect(companyInput).toHaveValue("네이버");
+  await expect(companyInput).toHaveValue("당근");
 
   await roleInput.fill("디렉터리 엔지니어");
   const employmentType = employmentTypeInput;
@@ -279,16 +279,12 @@ test("keeps localized experience controls aligned with the design system", async
   await page.getByRole("option", { name: "인턴십" }).click();
   await expect(employmentType).toHaveText("인턴십");
   await dialog.getByRole("button", { name: "경력 추가" }).click();
-  await expect(
-    page.getByRole("button", { name: "디렉터리 엔지니어 네이버 · 인턴십" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "디렉터리 엔지니어 당근 · 인턴십" })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
   await sections.getByRole("button", { name: "경력" }).click();
-  await expect(
-    page.getByRole("button", { name: "디렉터리 엔지니어 네이버 · 인턴십" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "디렉터리 엔지니어 당근 · 인턴십" })).toBeVisible();
   await context.close();
 });
 

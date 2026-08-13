@@ -1,4 +1,4 @@
-import { defaultEmploymentType, isEmploymentType, type EmploymentType } from "~/lib/types";
+import { isEmploymentType, type EmploymentType } from "~/lib/types";
 
 interface CvLink {
   label: string;
@@ -166,42 +166,20 @@ function normalizeDocument(document: CvDocument): CvDocument {
   return JSON.parse(JSON.stringify(document)) as CvDocument;
 }
 
-function normalizeStoredDocument(value: unknown): unknown {
-  if (!isPlainObject(value) || !Array.isArray(value.positions)) return value;
+const positionKeys = new Set([
+  "company",
+  "companyId",
+  "description",
+  "endDate",
+  "employmentType",
+  "id",
+  "location",
+  "role",
+  "startDate",
+]);
 
-  return {
-    ...value,
-    positions: value.positions.map((position) => {
-      if (!isPlainObject(position)) return position;
-
-      const { highlights, summary, ...normalizedPosition } = position;
-      const descriptionParts: string[] = [];
-      if (
-        typeof normalizedPosition.description === "string" &&
-        normalizedPosition.description.trim()
-      ) {
-        descriptionParts.push(normalizedPosition.description.trim());
-      }
-      if (typeof summary === "string" && summary.trim()) {
-        descriptionParts.push(summary.trim());
-      }
-      if (Array.isArray(highlights)) {
-        const markdownHighlights = highlights
-          .filter((highlight): highlight is string => typeof highlight === "string")
-          .map((highlight) => highlight.trim())
-          .filter(Boolean)
-          .map((highlight) => `- ${highlight}`)
-          .join("\n");
-        if (markdownHighlights) descriptionParts.push(markdownHighlights);
-      }
-
-      return {
-        ...normalizedPosition,
-        description: descriptionParts.length > 0 ? descriptionParts.join("\n\n") : null,
-        employmentType: normalizedPosition.employmentType ?? defaultEmploymentType,
-      };
-    }),
-  };
+function hasOnlyKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): boolean {
+  return Object.keys(value).every((key) => allowedKeys.has(key));
 }
 
 function assertDocument(value: unknown): asserts value is CvDocument {
@@ -226,6 +204,7 @@ function assertDocument(value: unknown): asserts value is CvDocument {
     value.positions.some(
       (position) =>
         !isPlainObject(position) ||
+        !hasOnlyKeys(position, positionKeys) ||
         !isEmploymentType(position.employmentType) ||
         (position.description !== undefined &&
           position.description !== null &&
@@ -248,9 +227,8 @@ function assertDocument(value: unknown): asserts value is CvDocument {
 }
 
 export function parseCvDocument(value: unknown): CvDocument {
-  const document = normalizeStoredDocument(value);
-  assertDocument(document);
-  return document;
+  assertDocument(value);
+  return value;
 }
 
 function assertEnvelope(value: unknown): asserts value is EncryptedDocumentEnvelope {

@@ -8,11 +8,13 @@ import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
 import { createGraphQLHandler } from "./graphql/handler";
 import { createEventsHandler } from "./events";
 import { createLegalAcceptanceHandler } from "./legal-acceptance";
+import { createRuntimeCompanyLogoHandler } from "./company-logo";
 
 interface ServerDependencies {
   allowedOrigins?: string;
   handleAvatar: RequestHandler;
   handleAuth: RequestHandler;
+  handleCompanyLogo: RequestHandler;
   handleDevAuth: DevAuthHandler;
   handleEvents: RequestHandler;
   handleGraphQL: RequestHandler;
@@ -30,6 +32,7 @@ export function createServer({
   allowedOrigins = "",
   handleAvatar,
   handleAuth,
+  handleCompanyLogo,
   handleDevAuth,
   handleEvents,
   handleGraphQL,
@@ -48,6 +51,8 @@ export function createServer({
         response = Response.json({ status: "ok" });
       } else if (pathname === "/api/avatar" || pathname.startsWith("/avatars/")) {
         response = handleAvatar(request);
+      } else if (pathname.startsWith("/company-logos/")) {
+        response = handleCompanyLogo(request);
       } else if (pathname === "/api/graphql") {
         response = handleGraphQL(request);
       } else if (pathname === "/api/events") {
@@ -83,6 +88,7 @@ function getRuntime(bindings: ServerBindings) {
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
     handleAvatar: createRuntimeAvatarHandler(bindings),
     handleAuth: async (request) => (await getAuth(bindings)).handler(request),
+    handleCompanyLogo: createRuntimeCompanyLogoHandler(bindings),
     handleDevAuth: createDevAuthHandler(bindings),
     handleEvents: createEventsHandler(bindings),
     handleGraphQL: createGraphQLHandler(bindings),
