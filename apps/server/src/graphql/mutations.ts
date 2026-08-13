@@ -28,17 +28,17 @@ function requireFreshUserId(ctx: GraphQLContext): string {
 
 function activeRecoveryKey(ctx: GraphQLContext) {
   if (ctx.accountRecoveryKekNext) {
-    return { keyId: "v2", key: ctx.accountRecoveryKekNext };
+    return { keyId: "v3", key: ctx.accountRecoveryKekNext };
   }
   if (ctx.accountRecoveryKek) {
-    return { keyId: "legacy-v1", key: ctx.accountRecoveryKek };
+    return { keyId: "v2", key: ctx.accountRecoveryKek };
   }
   return null;
 }
 
 function recoveryKeyForEnvelope(ctx: GraphQLContext, keyId: string) {
-  if (keyId === "v2") return ctx.accountRecoveryKekNext;
-  if (keyId === "legacy-v1") return ctx.accountRecoveryKek;
+  if (keyId === "legacy-v1" || keyId === "v2") return ctx.accountRecoveryKek;
+  if (keyId === "v3") return ctx.accountRecoveryKekNext;
   return undefined;
 }
 
@@ -223,7 +223,7 @@ builder.mutationType({
             userId,
             key,
           );
-          if (envelope.keyId === "legacy-v1" && ctx.accountRecoveryKekNext) {
+          if (envelope.keyId !== activeRecoveryKey(ctx)?.keyId) {
             await storeAccountRecoveryWrapper(ctx, userId, documentKey);
           }
           ctx.securityEvents?.writeDataPoint({

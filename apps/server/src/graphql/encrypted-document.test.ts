@@ -124,6 +124,7 @@ describe("encrypted document GraphQL contract", () => {
     expect(enable.errors).toBeUndefined();
     expect(mockInsert).toHaveBeenCalled();
     const stored = mockValues.mock.calls.at(-1)?.[0];
+    expect(stored).toMatchObject({ keyId: "v2", version: 2 });
     mockAccountRecoveryFindFirst.mockResolvedValue(stored);
     const recover = await execute({
       contextValue: context,
@@ -158,6 +159,7 @@ describe("encrypted document GraphQL contract", () => {
     expect(result.errors).toBeUndefined();
     expect(mockInsert).toHaveBeenCalledTimes(2);
     expect(mockBatch).toHaveBeenCalledOnce();
+    expect(mockValues.mock.calls.at(-1)?.[0]).toMatchObject({ keyId: "v2", version: 2 });
     mockAccountRecoveryFindFirst.mockResolvedValue(mockValues.mock.calls.at(-1)?.[0]);
     const recovery = await execute({
       contextValue: context,
@@ -182,6 +184,24 @@ describe("encrypted document GraphQL contract", () => {
 
     expect(result.errors?.[0]?.extensions?.code).toBe("RECENT_AUTH_REQUIRED");
     expect(mockAccountRecoveryFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("uses the next KEK identifier when a rotation is staged", async () => {
+    const context = makeContext("user-1");
+    context.accountRecoveryKek = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    context.accountRecoveryKekNext = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+
+    const result = await execute({
+      contextValue: context,
+      document: parse(
+        `mutation Enable($key: String!) { enableAccountRecovery(documentKey: $key) { id } }`,
+      ),
+      schema,
+      variableValues: { key: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=" },
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(mockValues.mock.calls.at(-1)?.[0]).toMatchObject({ keyId: "v3", version: 2 });
   });
 
   it("rate limits account recovery before unwrapping the key", async () => {
