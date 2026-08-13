@@ -207,21 +207,10 @@ export function CvView({
                         .join(" · ")}
                     </p>
                   </div>
-                  {position.summary ? (
+                  {position.description ? (
                     <ResumeMarkdown className="mt-2 text-text-secondary">
-                      {position.summary}
+                      {position.description}
                     </ResumeMarkdown>
-                  ) : null}
-                  {position.highlights && position.highlights.length > 0 ? (
-                    <VStack
-                      as="ul"
-                      className="mt-3 list-outside list-disc pl-4 text-sm text-text-secondary leading-relaxed marker:text-text-secondary"
-                      gap="x1"
-                    >
-                      {withUniqueKey(position.highlights).map(({ key, value }) => (
-                        <li key={key}>{value}</li>
-                      ))}
-                    </VStack>
                   ) : null}
                 </CvEntry>
               ))}

@@ -323,7 +323,7 @@ describe("exportCvPdf", () => {
           id: "position-1",
           role: "Engineer",
           startDate: "2020-01",
-          summary:
+          description:
             "Built **Engineering** systems with [design notes](https://example.com).\n\n- Shipped the compiler\n- Documented the runtime",
         },
       ],

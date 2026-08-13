@@ -19,14 +19,13 @@ const document: CvDocument = {
   positions: [
     {
       company: "Analytical Engines",
+      description: "Worked on computation.\n\n- Designed a program",
       endDate: null,
       employmentType: "full-time",
-      highlights: ["Designed a program"],
       id: "position-1",
       location: "London",
       role: "Programmer",
       startDate: "1843-01",
-      summary: "Worked on computation.",
     },
   ],
   projects: [],
@@ -49,6 +48,22 @@ describe("encrypted CV documents", () => {
     expect(parseCvDocument(legacyDocument)).toMatchObject({
       positions: [{ employmentType: "full-time" }],
     });
+  });
+
+  it("migrates a legacy summary and highlights into one Markdown description", () => {
+    const legacyDocument = structuredClone(document);
+    const legacyPosition = legacyDocument.positions[0] ?? {};
+    Reflect.deleteProperty(legacyPosition, "description");
+    Reflect.set(legacyPosition, "summary", "Worked on computation.");
+    Reflect.set(legacyPosition, "highlights", ["Designed a program", "  Shipped it  "]);
+
+    const migrated = parseCvDocument(legacyDocument);
+
+    expect(migrated.positions[0]?.description).toBe(
+      "Worked on computation.\n\n- Designed a program\n- Shipped it",
+    );
+    expect(migrated.positions[0]).not.toHaveProperty("summary");
+    expect(migrated.positions[0]).not.toHaveProperty("highlights");
   });
 
   it("rejects an unsupported employment type", () => {

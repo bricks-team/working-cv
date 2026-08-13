@@ -235,8 +235,10 @@ test("keeps localized experience controls aligned with the design system", async
   const dialog = page.getByRole("dialog", { name: "경력 추가" });
   const companyInput = dialog.getByRole("combobox", { name: "회사" });
   const roleInput = dialog.getByRole("textbox", { name: "직무" });
+  const employmentTypeInput = dialog.getByRole("combobox", { name: "고용 형태" });
+  const startDateInput = dialog.getByRole("button", { name: /시작일/ });
   const controlGeometry = await Promise.all(
-    [companyInput, roleInput].map((control) =>
+    [companyInput, roleInput, employmentTypeInput, startDateInput].map((control) =>
       control.evaluate((element) => {
         const styles = getComputedStyle(element);
         return {
@@ -249,7 +251,7 @@ test("keeps localized experience controls aligned with the design system", async
       }),
     ),
   );
-  expect(controlGeometry[0]).toEqual(controlGeometry[1]);
+  expect(controlGeometry).toEqual(Array.from({ length: 4 }, () => controlGeometry[0]));
 
   await companyInput.fill("nav");
   const companyOption = page.getByRole("option", { name: "네이버 NAVER" });
@@ -259,7 +261,7 @@ test("keeps localized experience controls aligned with the design system", async
   await expect(companyInput).toHaveValue("네이버");
 
   await roleInput.fill("디렉터리 엔지니어");
-  const employmentType = dialog.getByRole("combobox", { name: "고용 형태" });
+  const employmentType = employmentTypeInput;
   await expect(employmentType).toHaveText("정규직");
   await employmentType.click();
   await page.getByRole("option", { name: "인턴십" }).click();

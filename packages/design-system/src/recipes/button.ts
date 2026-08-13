@@ -1,8 +1,10 @@
 import { cn } from "../cn";
 import {
+  controlFieldTextClassNames,
   controlHeightClassNames,
   controlIconClassNames,
   controlIconSizeClassNames,
+  controlSelectPaddingClassNames,
   controlTextClassNames,
   controlWidthClassNames,
   type ControlSize,
@@ -14,7 +16,7 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "cri
 export type ButtonShape = "square" | "circle" | "rounded";
 
 const base =
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border border-transparent scale-100 font-bold outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,scale,outline-color] duration-fast motion-reduce:transition-none focus-visible:outline-focus-ring-color disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled";
+  "relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border border-transparent scale-100 font-bold outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,scale,outline-color] duration-fast motion-reduce:transition-none focus-visible:outline-focus-ring-color disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
@@ -27,7 +29,7 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-foreground-neutral hover:bg-background-transparent-hover active:bg-background-transparent-pressed data-[pressed]:bg-background-transparent-pressed data-[loading]:bg-background-transparent-pressed disabled:bg-transparent",
   critical:
     "bg-background-critical text-foreground-on-critical hover:bg-background-critical-hover active:bg-background-critical-pressed data-[pressed]:bg-background-critical-pressed data-[loading]:bg-background-critical-pressed",
-  control: `${formControlSurfaceClassName} ${formControlTriggerClassName}`,
+  control: `${formControlSurfaceClassName} ${formControlTriggerClassName} justify-start`,
 };
 
 const radiusClassNames: Record<ControlSize, string> = {
@@ -72,11 +74,13 @@ export function buttonRecipe({
   size = "medium",
   variant = "primary",
 }: ButtonRecipeOptions = {}) {
+  const isControl = variant === "control";
   return cn(
     base,
+    isControl ? "justify-start" : "justify-center",
     controlHeightClassNames[size],
-    buttonPaddingClassNames[size],
-    controlTextClassNames[size],
+    isControl ? controlSelectPaddingClassNames[size] : buttonPaddingClassNames[size],
+    isControl ? controlFieldTextClassNames[size] : controlTextClassNames[size],
     controlIconClassNames[size],
     radiusClassNames[size],
     shape === "circle" && "rounded-pill",

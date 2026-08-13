@@ -28,7 +28,7 @@ import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
-import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
+import { sanitizeUrl } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { getLocale, type Locale } from "~/paraglide/runtime";
 import pretendardFullRegularUrl from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?url";
@@ -143,9 +143,6 @@ const styles = StyleSheet.create({
   markdownListContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
   markdownStrong: { fontWeight: 600 },
   markdownEmphasis: { fontStyle: "italic" },
-  highlights: { color: colors.muted, gap: 2.5, marginTop: 7, paddingLeft: 7 },
-  highlight: { flexDirection: "row", gap: 5 },
-  bullet: { width: 4 },
   credential: { color: colors.subtle, fontSize: 7.5, marginTop: 5 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 7 },
 });
@@ -465,18 +462,8 @@ function CvPdfDocument({
                       .filter(Boolean)
                       .join(" · ")}
                   </Text>
-                  {position.summary ? (
-                    <PdfMarkdown style={styles.body}>{position.summary}</PdfMarkdown>
-                  ) : null}
-                  {position.highlights?.length ? (
-                    <View style={styles.highlights}>
-                      {withUniqueKey(position.highlights).map(({ key, value: highlight }) => (
-                        <View key={key} style={styles.highlight}>
-                          <Text style={styles.bullet}>•</Text>
-                          <Text>{highlight}</Text>
-                        </View>
-                      ))}
-                    </View>
+                  {position.description ? (
+                    <PdfMarkdown style={styles.body}>{position.description}</PdfMarkdown>
                   ) : null}
                 </PdfEntry>
               ))}

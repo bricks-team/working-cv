@@ -144,6 +144,7 @@ function ButtonRoot({
   }
 
   const rendersNativeButton = nativeButton ?? (!isValidElement(render) || render.type === "button");
+  const isControl = variant === "control";
 
   return (
     <BaseButton
@@ -165,12 +166,15 @@ function ButtonRoot({
         className={cn(
           "inline-flex items-center",
           controlGapClassNames[size],
+          isControl && "w-full",
           loading && "opacity-0",
         )}
       >
         {prefix ? <Prefix>{prefix}</Prefix> : null}
-        <span className="min-w-0">{children}</span>
-        {suffix ? <Suffix>{suffix}</Suffix> : null}
+        <span className={cn("min-w-0", isControl && "flex-1 text-left")}>{children}</span>
+        {suffix ? (
+          <Suffix className={isControl ? "absolute right-dimension-3" : undefined}>{suffix}</Suffix>
+        ) : null}
       </span>
       {loading ? (
         <span
