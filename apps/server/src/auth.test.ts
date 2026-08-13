@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { createGoogleOAuthOptions, createProductionCookieOptions } from "./auth";
+import { describe, expect, it, vi } from "vitest";
+import {
+  createGoogleOAuthOptions,
+  createProductionCookieOptions,
+  createSessionStorage,
+  removeStoredOAuthTokens,
+} from "./auth";
 
 describe("Google OAuth configuration", () => {
   it("requests the identity scopes needed for sign-in and profile display", () => {
@@ -7,6 +12,7 @@ describe("Google OAuth configuration", () => {
       clientId: "client-id",
       clientSecret: "client-secret",
       disableDefaultScope: true,
+      disableIdTokenSignIn: true,
       scope: ["openid", "email", "profile"],
     });
   });
@@ -26,5 +32,39 @@ describe("production session cookie configuration", () => {
 
   it("keeps local auth cookies host-only", () => {
     expect(createProductionCookieOptions("http://localhost:8787")).toBeUndefined();
+  });
+});
+
+describe("authentication secret storage", () => {
+  it("removes provider bearer tokens before account persistence", () => {
+    expect(
+      removeStoredOAuthTokens({
+        accessToken: "access",
+        accountId: "provider-account",
+        idToken: "identity",
+        refreshToken: "refresh",
+      }),
+    ).toEqual({
+      accessToken: null,
+      accountId: "provider-account",
+      idToken: null,
+      refreshToken: null,
+    });
+  });
+
+  it("preserves the authentication session TTL in KV", async () => {
+    const put = vi.fn();
+    const namespace = {
+      delete: vi.fn(),
+      get: vi.fn(),
+      put,
+    };
+    const storage = createSessionStorage(namespace);
+
+    await storage.set("session:token", "value", 300);
+
+    expect(put).toHaveBeenCalledWith("session:token", "value", {
+      expirationTtl: 300,
+    });
   });
 });

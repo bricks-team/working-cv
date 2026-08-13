@@ -3,6 +3,8 @@ import {
   createDocumentKey,
   decryptDocument,
   encryptDocument,
+  exportDocumentKey,
+  importDocumentKey,
   parseCvDocument,
   type CvDocument,
 } from "./cv-document";
@@ -104,5 +106,13 @@ describe("encrypted CV documents", () => {
     const second = await encryptDocument(document, key, "user-1");
 
     expect(second.nonce).not.toBe(first.nonce);
+  });
+
+  it("imports persisted keys as non-extractable", async () => {
+    const exported = await exportDocumentKey(await createDocumentKey());
+    const imported = await importDocumentKey(exported);
+
+    expect(imported.extractable).toBe(false);
+    await expect(crypto.subtle.exportKey("raw", imported)).rejects.toThrow(/.+/);
   });
 });

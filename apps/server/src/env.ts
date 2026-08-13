@@ -5,6 +5,7 @@ import {
   object,
   optional,
   pipe,
+  regex,
   safeParse,
   string,
   url,
@@ -20,6 +21,7 @@ const httpUrl = pipe(
 );
 
 const optionalCredential = optional(pipe(string(), maxLength(16_384)));
+const optionalRecoveryKek = optional(pipe(string(), regex(/^[A-Za-z0-9+/]{43}=$/), maxLength(44)));
 
 const serverEnvSchema = object({
   BETTER_AUTH_SECRET: pipe(
@@ -37,11 +39,13 @@ const serverEnvSchema = object({
   TWITTER_CLIENT_SECRET: optionalCredential,
   LINKEDIN_CLIENT_ID: optionalCredential,
   LINKEDIN_CLIENT_SECRET: optionalCredential,
-  ACCOUNT_RECOVERY_KEK: optionalCredential,
+  ACCOUNT_RECOVERY_KEK: optionalRecoveryKek,
+  ACCOUNT_RECOVERY_KEK_NEXT: optionalRecoveryKek,
 });
 
 export interface ServerEnv {
   ACCOUNT_RECOVERY_KEK?: string;
+  ACCOUNT_RECOVERY_KEK_NEXT?: string;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   DISCORD_CLIENT_ID?: string;
@@ -56,10 +60,12 @@ export interface ServerEnv {
 }
 
 export interface ServerBindings {
+  AUTH_SESSIONS?: KVNamespace;
   EVENTS?: AnalyticsEngineDataset;
   AVATARS?: R2Bucket;
   DB?: D1Database;
   DEV_AUTH_ENABLED?: string;
+  RECOVERY_RATE_LIMIT?: RateLimit;
   [key: string]: unknown;
 }
 

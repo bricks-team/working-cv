@@ -169,7 +169,7 @@ export async function loadAccountRecovery(
   ctx: GraphQLContext,
   userId: string,
 ): Promise<AccountRecoverySource> {
-  const available = Boolean(ctx.accountRecoveryKek);
+  const available = Boolean(ctx.accountRecoveryKek || ctx.accountRecoveryKekNext);
   const row = await ctx.db.query.accountRecoveryKey.findFirst({
     where: eq(accountRecoveryKey.userId, userId),
     columns: { userId: true },

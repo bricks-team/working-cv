@@ -12,6 +12,7 @@ import { getLocale } from "~/paraglide/runtime";
 import { createPageHead } from "~/lib/page-metadata";
 import { getThemeBootstrapScript } from "~/lib/theme";
 import appCss from "~/styles/globals.css?url";
+import "pretendard/dist/web/variable/pretendardvariable.css";
 
 export function createRootHead() {
   const pageHead = createPageHead("working.cv", { description: m.metadata_description() });
@@ -24,12 +25,6 @@ export function createRootHead() {
       { href: "/favicon-32x32.png", rel: "icon", sizes: "32x32", type: "image/png" },
       { href: "/favicon-16x16.png", rel: "icon", sizes: "16x16", type: "image/png" },
       { href: "/apple-touch-icon.png", rel: "apple-touch-icon", sizes: "180x180" },
-      { crossOrigin: "anonymous" as const, href: "https://cdn.jsdelivr.net", rel: "preconnect" },
-      {
-        crossOrigin: "anonymous" as const,
-        href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css",
-        rel: "stylesheet",
-      },
     ],
     meta: [
       { charSet: "utf-8" },
