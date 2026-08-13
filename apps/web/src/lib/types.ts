@@ -35,14 +35,13 @@ export function isEmploymentType(value: unknown): value is EmploymentType {
 export interface PositionData {
   company: string;
   companyId?: string;
+  description?: string | null;
   endDate?: string | null;
   employmentType: EmploymentType;
-  highlights?: string[];
   id: string;
   location?: string | null;
   role: string;
   startDate: string;
-  summary?: string | null;
 }
 
 export interface EducationData {

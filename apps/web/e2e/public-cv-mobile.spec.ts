@@ -30,7 +30,7 @@ const publicCvPayload = JSON.stringify({
       location: "Seoul",
       role: "Product Designer",
       startDate: "2022-04",
-      summary:
+      description:
         "Engineering\n- Built accessible product experiences\n- Developed a shared design system\n- Created reliable delivery workflows",
     },
     {

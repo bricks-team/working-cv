@@ -36,13 +36,12 @@ vi.mock("~/paraglide/messages", () => ({
 const initial = {
   id: "position-1",
   company: "Analytical Engines",
+  description: null,
   role: "Programmer",
   startDate: "2026-06",
   endDate: "2026-08",
   employmentType: "full-time" as const,
   location: null,
-  summary: null,
-  highlights: [],
 };
 
 it("gives month triggers distinct names containing their value", () => {
@@ -86,15 +85,21 @@ it("associates required errors and submits the edited field payload", async () =
 
   await user.type(company, "Babbage Labs");
   await user.type(screen.getByRole("textbox", { name: "role" }), "Engineer");
+  await user.type(
+    screen.getByRole("textbox", { name: "description" }),
+    "Owned the runtime.\n\n- Reduced latency",
+  );
   await user.click(screen.getByRole("button", { name: "addPosition" }));
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({
       company: "Babbage Labs",
+      description: "Owned the runtime.\n\n- Reduced latency",
       employmentType: "full-time",
       role: "Engineer",
     }),
   );
+  expect(screen.queryByRole("textbox", { name: "highlights" })).not.toBeInTheDocument();
 });
 
 it("submits the selected employment type", async () => {

@@ -18,14 +18,13 @@ export interface CvProfile {
 export interface CvPosition {
   company: string;
   companyId?: string;
+  description?: string | null;
   endDate?: string | null;
   employmentType: EmploymentType;
-  highlights?: string[];
   id: string;
   location?: string | null;
   role: string;
   startDate: string;
-  summary?: string | null;
 }
 
 export interface CvEducation {
@@ -172,12 +171,36 @@ function normalizeStoredDocument(value: unknown): unknown {
 
   return {
     ...value,
-    positions: value.positions.map((position) =>
-      isPlainObject(position) &&
-      (position.employmentType === undefined || position.employmentType === null)
-        ? { ...position, employmentType: defaultEmploymentType }
-        : position,
-    ),
+    positions: value.positions.map((position) => {
+      if (!isPlainObject(position)) return position;
+
+      const { highlights, summary, ...normalizedPosition } = position;
+      const descriptionParts: string[] = [];
+      if (
+        typeof normalizedPosition.description === "string" &&
+        normalizedPosition.description.trim()
+      ) {
+        descriptionParts.push(normalizedPosition.description.trim());
+      }
+      if (typeof summary === "string" && summary.trim()) {
+        descriptionParts.push(summary.trim());
+      }
+      if (Array.isArray(highlights)) {
+        const markdownHighlights = highlights
+          .filter((highlight): highlight is string => typeof highlight === "string")
+          .map((highlight) => highlight.trim())
+          .filter(Boolean)
+          .map((highlight) => `- ${highlight}`)
+          .join("\n");
+        if (markdownHighlights) descriptionParts.push(markdownHighlights);
+      }
+
+      return {
+        ...normalizedPosition,
+        description: descriptionParts.length > 0 ? descriptionParts.join("\n\n") : null,
+        employmentType: normalizedPosition.employmentType ?? defaultEmploymentType,
+      };
+    }),
   };
 }
 
@@ -204,6 +227,9 @@ function assertDocument(value: unknown): asserts value is CvDocument {
       (position) =>
         !isPlainObject(position) ||
         !isEmploymentType(position.employmentType) ||
+        (position.description !== undefined &&
+          position.description !== null &&
+          typeof position.description !== "string") ||
         (position.companyId !== undefined &&
           (typeof position.companyId !== "string" || position.companyId.length === 0)),
     )
