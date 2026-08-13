@@ -244,6 +244,7 @@
   "education_form_institution": "School or institution",
   "education_form_institution_required": "School or institution is required.",
   "education_form_institution_placeholder": "Institution name",
+  "education_form_institution_searching": "Searching schools...",
   "education_form_degree": "Degree or program",
   "education_form_degree_placeholder": "Bachelor's, bootcamp, workshop...",
   "education_form_field_of_study": "Field of study",

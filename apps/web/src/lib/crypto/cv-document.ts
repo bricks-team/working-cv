@@ -34,6 +34,7 @@ export interface CvEducation {
   fieldOfStudy?: string | null;
   id: string;
   institution: string;
+  institutionId?: string;
   location?: string | null;
   startDate?: string | null;
 }
@@ -178,6 +179,18 @@ const positionKeys = new Set([
   "startDate",
 ]);
 
+const educationKeys = new Set([
+  "degree",
+  "description",
+  "endDate",
+  "fieldOfStudy",
+  "id",
+  "institution",
+  "institutionId",
+  "location",
+  "startDate",
+]);
+
 function hasOnlyKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): boolean {
   return Object.keys(value).every((key) => allowedKeys.has(key));
 }
@@ -221,6 +234,22 @@ function assertDocument(value: unknown): asserts value is CvDocument {
     (value.educationOrder !== undefined && !Array.isArray(value.educationOrder)) ||
     (value.certifications !== undefined && !Array.isArray(value.certifications)) ||
     (value.certificationOrder !== undefined && !Array.isArray(value.certificationOrder))
+  ) {
+    throw new Error("Malformed document payload");
+  }
+
+  if (
+    value.educations?.some(
+      (education) =>
+        !isPlainObject(education) ||
+        !hasOnlyKeys(education, educationKeys) ||
+        typeof education.id !== "string" ||
+        education.id.length === 0 ||
+        typeof education.institution !== "string" ||
+        education.institution.length === 0 ||
+        (education.institutionId !== undefined &&
+          (typeof education.institutionId !== "string" || education.institutionId.length === 0)),
+    )
   ) {
     throw new Error("Malformed document payload");
   }

@@ -14,6 +14,7 @@ import type { EducationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
+import { SchoolCombobox } from "./school-combobox";
 
 interface EducationFormProps {
   readonly inDialog?: boolean;
@@ -38,6 +39,7 @@ export function EducationForm({
       endDate: initial?.endDate ?? "",
       fieldOfStudy: initial?.fieldOfStudy ?? "",
       institution: initial?.institution ?? "",
+      institutionId: initial?.institutionId,
       location: initial?.location ?? "",
       startDate: initial?.startDate ?? "",
     },
@@ -48,6 +50,7 @@ export function EducationForm({
         endDate: value.currentlyStudying ? null : value.endDate || null,
         fieldOfStudy: value.fieldOfStudy || null,
         institution: value.institution,
+        institutionId: value.institutionId,
         location: value.location || null,
         startDate: value.startDate || null,
       });
@@ -81,15 +84,22 @@ export function EducationForm({
                 required
               >
                 <Field.Label>{m.education_form_institution()}</Field.Label>
-                <TextField
-                  onChange={(event) => field.handleChange(event.target.value)}
+                <SchoolCombobox
+                  ariaDescribedBy="education-institution-error"
+                  ariaLabel={m.education_form_institution()}
+                  institutionId={form.state.values.institutionId}
+                  invalid={field.state.meta.errors.length > 0}
+                  onChange={(name, institutionId) => {
+                    field.handleChange(name);
+                    form.setFieldValue("institutionId", institutionId);
+                  }}
                   placeholder={m.education_form_institution_placeholder()}
-                  stretch
-                  type="text"
                   value={field.state.value}
                 />
                 {field.state.meta.errors[0] ? (
-                  <Field.Error>{field.state.meta.errors[0]}</Field.Error>
+                  <Field.Error id="education-institution-error">
+                    {field.state.meta.errors[0]}
+                  </Field.Error>
                 ) : null}
               </Field.Root>
             )}

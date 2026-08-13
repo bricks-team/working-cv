@@ -51,6 +51,7 @@ export interface EducationData {
   fieldOfStudy?: string | null;
   id: string;
   institution: string;
+  institutionId?: string;
   location?: string | null;
   startDate?: string | null;
 }

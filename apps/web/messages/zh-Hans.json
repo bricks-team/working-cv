@@ -244,6 +244,7 @@
   "education_form_institution": "学校或教育机构",
   "education_form_institution_required": "请输入学校或教育机构名称。",
   "education_form_institution_placeholder": "机构名称",
+  "education_form_institution_searching": "正在搜索学校……",
   "education_form_degree": "学位或课程",
   "education_form_degree_placeholder": "学士、训练营、工作坊……",
   "education_form_field_of_study": "专业领域",
