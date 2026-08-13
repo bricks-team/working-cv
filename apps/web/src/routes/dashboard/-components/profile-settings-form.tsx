@@ -120,11 +120,15 @@ export function ProfileSettingsForm({
         <Flex align="center" gap="x3" justify="between" wrap="wrap">
           <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            <p
+              className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+              id="public-visibility-description"
+            >
               {m.profile_form_public_visibility_description()}
             </p>
           </Box>
           <Switch
+            aria-describedby="public-visibility-description"
             aria-label={m.profile_form_public_visibility()}
             checked={isPublished}
             disabled={!onPublicationChange || changingPublication}
@@ -135,11 +139,17 @@ export function ProfileSettingsForm({
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <Box className="min-w-0 flex-1">
               <p className="text-label font-medium">{m.profile_form_explore_visibility()}</p>
-              <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-                {m.profile_form_explore_visibility_description()}
+              <p
+                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+                id="explore-visibility-description"
+              >
+                {isPublished
+                  ? m.profile_form_explore_visibility_description()
+                  : m.profile_form_explore_visibility_disabled_description()}
               </p>
             </Box>
             <Switch
+              aria-describedby="explore-visibility-description"
               aria-label={m.profile_form_explore_visibility()}
               checked={isDiscoverable}
               disabled={changingPublication || !isPublished || !onDiscoverabilityChange}
@@ -168,7 +178,9 @@ export function ProfileSettingsForm({
             </HStack>
             <Field.Footer>
               <Field.Description>
-                {m.profile_form_public_url({ username: username || "username" })}
+                {isPublished
+                  ? m.profile_form_public_url({ username: username || "username" })
+                  : m.profile_form_public_url_unpublished({ username: username || "username" })}
               </Field.Description>
             </Field.Footer>
           </Field.Root>
