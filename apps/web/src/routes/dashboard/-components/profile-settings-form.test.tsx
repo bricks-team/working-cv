@@ -15,6 +15,10 @@ vi.mock("~/paraglide/messages", () => ({
   ),
 }));
 
+vi.mock("./linkedin-profile-import", () => ({
+  LinkedInProfileImport: () => <div>LinkedIn import</div>,
+}));
+
 describe("ProfileSettingsForm", () => {
   it("renders publication and username controls", () => {
     render(

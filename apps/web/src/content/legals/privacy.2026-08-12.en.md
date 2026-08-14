@@ -14,7 +14,7 @@ The following information is necessary to enter into and perform the service con
 
 | Information                                                                                                                | Purpose                                                | Retention                                                           |
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| Email address, social-login name and image, provider and account ID, authentication tokens, token expiry, and scope        | Registration, authentication, identification, security | Until account deletion is completed                                 |
+| Email address, social-login name and image, provider and account ID, and authentication result                             | Registration, authentication, identification, security | Until account deletion is completed                                 |
 | Session token, IP address, User-Agent, session creation, update and expiry times, and essential cookies                    | Maintain login, prevent abuse, and protect security    | Until session expiry or sign-out                                    |
 | Username, profile, positions, education, certifications, projects, links, publication settings, and selected profile image | Create, store, edit, and optionally publish a CV       | Until account or relevant information is deleted                    |
 | Encrypted CV document, encryption parameters, and encrypted recovery-key wrapper                                           | Store private CV content and support recovery          | Until account deletion is completed                                 |
@@ -28,7 +28,7 @@ An image is processed only when provided by a login provider or uploaded by the 
 ## 2. Collection methods
 
 - Account information is received during Google, Discord, LinkedIn, or X social login.
-- Information is received when a user enters content or uploads a file in the dashboard.
+- Information is received when a user enters content or confirms items to import in the dashboard. An original LinkedIn data archive is read only in the user's browser and is not sent to or stored by the server.
 - Essential authentication and security data is generated while the Service is used.
 
 ## 3. CV encryption and publication
