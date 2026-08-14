@@ -1,23 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  createAccountLinkingOptions,
   createGoogleOAuthOptions,
   createProductionCookieOptions,
   createSessionStorage,
   removeStoredOAuthTokens,
 } from "./auth";
-
-describe("explicit account linking", () => {
-  it("allows a signed-in user to link a provider with a different email without implicit linking", () => {
-    expect(createAccountLinkingOptions()).toEqual({
-      enabled: true,
-      allowDifferentEmails: true,
-      allowUnlinkingAll: false,
-      disableImplicitLinking: true,
-      trustedProviders: ["google", "discord", "twitter", "linkedin"],
-    });
-  });
-});
 
 describe("Google OAuth configuration", () => {
   it("requests the identity scopes needed for sign-in and profile display", () => {

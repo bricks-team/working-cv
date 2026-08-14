@@ -8,7 +8,7 @@ import type {
   ProfileData,
   ProjectData,
 } from "~/lib/types";
-import type { LinkedInArchiveImport } from "~/lib/linkedin-archive";
+import type { ProfileImportData } from "~/lib/profile-import";
 import { formatCvDateRange } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
@@ -36,7 +36,7 @@ interface DashboardEditActions {
   readonly addEducation?: (data: EducationPayload) => SaveResult;
   readonly addPosition: (data: PositionPayload) => SaveResult;
   readonly addProject: (data: ProjectPayload) => SaveResult;
-  readonly importLinkedInArchive?: (data: LinkedInArchiveImport) => SaveResult;
+  readonly importProfileData?: (data: ProfileImportData) => SaveResult;
   readonly deleteCertification?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
@@ -141,7 +141,7 @@ export function DashboardEditPanel({
                 onExportPdfIntent={onExportPdfIntent}
                 discoverable={discoverable}
                 onDiscoverabilityChange={onDiscoverabilityChange}
-                onImportLinkedInArchive={actions.importLinkedInArchive}
+                onImportProfileData={actions.importProfileData}
                 onPublicationChange={onPublicationChange}
                 onUsernameChange={onUsernameChange}
                 published={published}

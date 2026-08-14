@@ -5,6 +5,7 @@ const assetsDirectory = resolve(import.meta.dirname, "../dist/client/assets");
 const defaultMaxJavaScriptBytes = 400 * 1024;
 const featureBudgets = [
   { pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_500 * 1024 },
+  { pattern: /^pdf-.*\.js$/, maxBytes: 450 * 1024 },
   {
     marker: "data-dashboard-layout-panel",
     pattern: /^route-.*\.js$/,
