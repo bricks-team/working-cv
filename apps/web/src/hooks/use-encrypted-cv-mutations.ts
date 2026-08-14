@@ -38,10 +38,7 @@ import {
 } from "~/lib/crypto/cv-document";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
-import {
-  mergeLinkedInArchiveIntoDocument,
-  type LinkedInArchiveImport,
-} from "~/lib/linkedin-archive";
+import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -60,7 +57,7 @@ interface EncryptedCvMutationCallbacks {
   onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
-  onImportLinkedInSuccess?: () => void;
+  onImportProfileDataSuccess?: () => void;
   onSaveProfileSuccess?: () => void;
   onUpdateCertificationSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
@@ -368,14 +365,14 @@ export function useEncryptedCvMutations({
     [document, persist],
   );
 
-  const importLinkedInArchive = useCallback(
-    (data: LinkedInArchiveImport) =>
+  const importProfileData = useCallback(
+    (data: ProfileImportData) =>
       persist(
-        mergeLinkedInArchiveIntoDocument(document, data),
-        callbacks.onImportLinkedInSuccess,
-        "dashboard.linkedin_archive.import",
+        mergeProfileImportIntoDocument(document, data),
+        callbacks.onImportProfileDataSuccess,
+        "dashboard.profile_data.import",
       ),
-    [callbacks.onImportLinkedInSuccess, document, persist],
+    [callbacks.onImportProfileDataSuccess, document, persist],
   );
 
   const publish = useCallback(
@@ -485,7 +482,7 @@ export function useEncryptedCvMutations({
     cancelDelete,
     confirmDelete,
     fetchError,
-    importLinkedInArchive,
+    importProfileData,
     pendingDelete,
     publish,
     reorder,
