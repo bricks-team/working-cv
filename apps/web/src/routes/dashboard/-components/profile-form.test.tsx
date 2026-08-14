@@ -143,7 +143,8 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
     "px-dimension-5",
     "pt-dimension-5",
   );
-  expect(linkDialog.querySelector("[data-dialog-body]")).toHaveClass("p-dimension-5");
+  expect(linkDialog.querySelector("[data-dialog-body]")).toHaveClass("px-dimension-5");
+  expect(linkDialog.querySelector("[data-dialog-body]")).not.toHaveClass("pt-dimension-5");
   expect(linkDialog.querySelector("[data-dialog-footer]")).toHaveClass(
     "bg-surface-subtle",
     "px-dimension-5",

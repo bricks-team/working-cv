@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -57,8 +57,9 @@ describe("Dialog", () => {
       "flex-1",
       "overflow-y-auto",
       "overscroll-contain",
-      "p-dimension-5",
+      "px-dimension-5",
     );
+    expect(screen.getByTestId("dialog-body")).not.toHaveClass("pt-dimension-5");
   });
 
   it("provides shared header and footer spacing", () => {
@@ -75,12 +76,13 @@ describe("Dialog", () => {
     );
 
     expect(screen.getByTestId("dialog-header")).toHaveClass(
-      "border-stroke-neutral",
       "border-b",
+      "border-transparent",
       "px-dimension-5",
       "pt-dimension-5",
       "pr-dimension-16",
       "pb-dimension-4",
+      "data-[scrolled]:border-stroke-neutral",
     );
     expect(screen.getByTestId("dialog-footer")).toHaveClass(
       "border-stroke-neutral",
@@ -91,6 +93,31 @@ describe("Dialog", () => {
       gap: "var(--dimension-3)",
       justifyContent: "flex-end",
     });
+  });
+
+  it("shows the header divider only after the body scrolls", () => {
+    render(
+      <Dialog.Root open>
+        <Dialog.Content>
+          <Dialog.Header data-testid="dialog-header">
+            <Dialog.Title>Scrollable dialog</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body data-testid="dialog-body">Content</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+
+    const header = screen.getByTestId("dialog-header");
+    const body = screen.getByTestId("dialog-body");
+    expect(header).not.toHaveAttribute("data-scrolled");
+
+    Object.defineProperty(body, "scrollTop", { configurable: true, value: 1 });
+    fireEvent.scroll(body);
+    expect(header).toHaveAttribute("data-scrolled", "");
+
+    Object.defineProperty(body, "scrollTop", { configurable: true, value: 0 });
+    fireEvent.scroll(body);
+    expect(header).not.toHaveAttribute("data-scrolled");
   });
 
   it("allows edge-to-edge bodies to remove the body padding completely", () => {
