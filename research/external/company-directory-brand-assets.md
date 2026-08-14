@@ -45,6 +45,43 @@
 - [NetEase 공식 홈페이지](https://www.netease.com/en/)
 - [Meituan 회사 정보](https://about.meituan.com/en)
 - [Roche 회사 정보](https://www.roche.com/about)
+- [Tesla 회사 정보](https://www.tesla.com/about)
+- [Cisco 회사 정보](https://www.cisco.com/site/us/en/about/index.html)
+- [Qualcomm 회사 정보](https://www.qualcomm.com/company)
+- [Dell Technologies 회사 정보](https://www.dell.com/en-us/dt/corporate/about-us.htm)
+- [HP 회사 정보](https://www.hp.com/us-en/hp-information.html)
+- [Visa 회사 정보](https://corporate.visa.com/en/about-visa.html)
+- [Mastercard 회사 정보](https://www.mastercard.com/global/en/vision/who-we-are.html)
+- [DoorDash 회사 정보](https://about.doordash.com/en-us/company)
+- [Coinbase 회사 정보](https://www.coinbase.com/about)
+- [Pinterest 회사 정보](https://newsroom.pinterest.com/en/company)
+- [Google DeepMind 회사 정보](https://deepmind.google/about/)
+- [Wise 회사 정보](https://wise.com/about/)
+- [Revolut 회사 정보](https://www.revolut.com/about-revolut/)
+- [BMW Group 회사 정보](https://www.bmwgroup.com/en/company.html)
+- [Mercedes-Benz Group 회사 정보](https://group.mercedes-benz.com/company/)
+- [Volkswagen Group 회사 정보](https://www.volkswagen-group.com/en)
+- [Deutsche Telekom 회사 정보](https://www.telekom.com/en/company)
+- [Dassault Systèmes 회사 정보](https://www.3ds.com/about)
+- [Ubisoft 회사 정보](https://www.ubisoft.com/en-us/company/about-us)
+- [L’Oréal 회사 정보](https://www.loreal.com/en/group/)
+- [Philips 회사 정보](https://www.philips.com/a-w/about.html)
+- [ING 회사 정보](https://www.ing.com/About-us.htm)
+- [Ericsson 회사 정보](https://www.ericsson.com/en/about-us)
+- [Klarna 회사 정보](https://www.klarna.com/international/about-us/)
+- [Nokia 회사 정보](https://www.nokia.com/about-us/)
+- [Novo Nordisk 회사 정보](https://www.novonordisk.com/about.html)
+- [Panasonic Holdings 회사 정보](https://holdings.panasonic/global/corporate/about.html)
+- [Hitachi 회사 정보](https://www.hitachi.com/about/)
+- [Fujitsu 회사 정보](https://global.fujitsu/en-global/about)
+- [DJI 회사 정보](https://www.dji.com/company)
+- [Lenovo 회사 정보](https://www.lenovo.com/us/en/about/)
+- [OPPO 회사 정보](https://www.oppo.com/en/about/)
+- [MediaTek 회사 정보](https://www.mediatek.com/about-us)
+- [Hon Hai 회사 정보](https://www.honhai.com/en-us/about)
+- [Canva 회사 정보](https://www.canva.com/about/)
+- [Wipro 회사 정보](https://www.wipro.com/about-us/)
+- [Nestlé 회사 정보](https://www.nestle.com/about)
 
 ### Adopt
 
@@ -55,6 +92,7 @@
 - 승인 SVG는 원본 체크섬과 능동 콘텐츠 검사를 통과한 뒤 R2에 복제하고, 애플리케이션 서버는 고정된 회사별 경로에서 SVG MIME 형식으로만 제공해요.
 - 회사 이름과 웹사이트는 공식 사이트를 기준으로 큐레이션하고, OpenDART는 한국 공시대상 기업의 교차 확인 자료로 사용해요.
 - 해외 회사는 특정 순위표를 복제하지 않고 공식 회사 홈페이지가 있으며 한국 사용자의 경력 입력 가능성이 높은 기술·제조·금융·바이오 기업을 국가별로 선별해요.
+- 대표 브랜드와 법인명이 함께 쓰이는 회사는 경력 입력에 널리 쓰이는 이름을 기본 표기로 두고 법인명 또는 브랜드명을 별칭으로 제공해요.
 - 검색 우선순위는 정확 일치와 현재 언어가 같은 후보 사이의 안정적인 정렬에만 사용하고 외부 기업 순위로 표시하지 않아요.
 - 회사와 연결된 경력은 회사 이름 스냅샷도 함께 보존해 사명 변경이 기존 CV를 자동으로 바꾸지 않게 해요.
 
@@ -81,6 +119,7 @@
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0012_abnormal_doomsday.sql`
 - `apps/server/drizzle/0013_expand-global-directories.sql`
+- `apps/server/drizzle/0014_broaden-global-directories.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-company-search.ts`
 - `apps/web/src/routes/dashboard/-components/company-combobox.tsx`
