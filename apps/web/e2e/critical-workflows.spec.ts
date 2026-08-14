@@ -241,6 +241,7 @@ test("keeps localized experience controls aligned with the design system", async
     const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
     const styles = getComputedStyle(element);
     return {
+      borderBottomColor: styles.borderBottomColor,
       borderBottomWidth: styles.borderBottomWidth,
       paddingBottom: styles.paddingBottom,
       relativeY: dialogRect ? rect.y - dialogRect.y : rect.y,
@@ -255,19 +256,26 @@ test("keeps localized experience controls aligned with the design system", async
       scrollHeight: element.scrollHeight,
     };
   });
+  expect(dialogHeader).not.toHaveAttribute("data-scrolled");
+  expect(headerGeometry.borderBottomColor).toBe("rgba(0, 0, 0, 0)");
   expect(headerGeometry.borderBottomWidth).toBe("1px");
   expect(headerGeometry.paddingBottom).toBe("16px");
-  expect(bodyGeometry.paddingTop).toBe("20px");
+  expect(bodyGeometry.paddingTop).toBe("0px");
   expect(bodyGeometry.overflowY).toBe("auto");
   expect(bodyGeometry.scrollHeight).toBeGreaterThan(bodyGeometry.clientHeight);
   await dialogBody.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
   await expect.poll(() => dialogBody.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  const scrolledHeaderRelativeY = await dialogHeader.evaluate((element) => {
+  await expect(dialogHeader).toHaveAttribute("data-scrolled", "");
+  const scrolledHeaderGeometry = await dialogHeader.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
-    return dialogRect ? rect.y - dialogRect.y : rect.y;
+    return {
+      borderBottomColor: getComputedStyle(element).borderBottomColor,
+      relativeY: dialogRect ? rect.y - dialogRect.y : rect.y,
+    };
   });
-  expectPixel(scrolledHeaderRelativeY, headerGeometry.relativeY);
+  expect(scrolledHeaderGeometry.borderBottomColor).not.toBe(headerGeometry.borderBottomColor);
+  expectPixel(scrolledHeaderGeometry.relativeY, headerGeometry.relativeY);
 
   const companyInput = dialog.getByRole("combobox", { name: "회사" });
   const roleInput = dialog.getByRole("textbox", { name: "직무" });
