@@ -63,8 +63,8 @@ try {
        (SELECT COUNT(*) FROM company_logo) AS company_logos;`,
   )[0];
   assert.deepEqual(companyDirectoryCounts, {
-    companies: 82,
-    company_names: 136,
+    companies: 95,
+    company_names: 167,
     company_logos: 2,
   });
 
@@ -76,8 +76,8 @@ try {
        (SELECT COUNT(*) FROM school_name) AS school_names;`,
   )[0];
   assert.deepEqual(schoolDirectoryCounts, {
-    schools: 105,
-    school_names: 432,
+    schools: 114,
+    school_names: 457,
   });
 
   const schoolDirectoryCountries = executeD1(
@@ -91,7 +91,7 @@ try {
   assert.deepEqual(schoolDirectoryCountries, [
     { home_country_code: "CN", schools: 20 },
     { home_country_code: "JP", schools: 20 },
-    { home_country_code: "KR", schools: 45 },
+    { home_country_code: "KR", schools: 54 },
     { home_country_code: "US", schools: 20 },
   ]);
 
@@ -196,12 +196,60 @@ try {
     },
   ]);
 
+  const schoolDirectoryTypes = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT school_type, COUNT(*) AS schools
+     FROM school
+     GROUP BY school_type
+     ORDER BY school_type;`,
+  );
+  assert.deepEqual(schoolDirectoryTypes, [
+    { school_type: "high-school", schools: 2 },
+    { school_type: "other", schools: 6 },
+    { school_type: "university", schools: 105 },
+    { school_type: "vocational", schools: 1 },
+  ]);
+
+  const rankedCompanies = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT company.id
+     FROM company_name
+     INNER JOIN company ON company.id = company_name.company_id
+     WHERE company.status = 'active'
+       AND company_name.normalized_name >= '삼성'
+       AND company_name.normalized_name < '삼성￿'
+     ORDER BY
+       CASE WHEN company_name.normalized_name = '삼성' THEN 0 ELSE 1 END,
+       CASE WHEN company_name.locale = 'ko' THEN 0 ELSE 1 END,
+       CASE WHEN company_name.is_primary = 1 THEN 0 ELSE 1 END,
+       company.search_priority DESC,
+       company_name.normalized_name
+     LIMIT 8;`,
+  );
+  assert.deepEqual(rankedCompanies, [
+    { id: "samsung-electronics" },
+    { id: "samsung-sds" },
+    { id: "samsung-biologics" },
+  ]);
+
   assert.throws(() =>
     executeD1(
       serverRoot,
       persistTo,
       "INSERT INTO company (id, home_country_code, website_url, normalized_domain, status, source_type, source_reference) VALUES ('invalid-country', 'KOR', 'https://example.com/', 'example.com', 'active', 'official-site', 'https://example.com/');",
     ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "UPDATE company SET search_priority = 1001 WHERE id = 'naver';",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(serverRoot, persistTo, "UPDATE school SET search_priority = -1 WHERE id = 'kaist';"),
   );
   assert.throws(() =>
     executeD1(
@@ -278,6 +326,28 @@ try {
     ),
   );
   assert(!verificationLookupPlan.some((detail) => detail.includes("USE TEMP B-TREE")));
+
+  const companySearchPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT company_id
+     FROM company_name
+     WHERE normalized_name >= '네이버' AND normalized_name < '네이버￿'
+     LIMIT 8;`,
+  ).map(({ detail }) => detail);
+  assert(companySearchPlan.some((detail) => detail.includes("company_name_normalized_name_idx")));
+
+  const schoolSearchPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT school_id
+     FROM school_name
+     WHERE normalized_name >= '서울' AND normalized_name < '서울￿'
+     LIMIT 8;`,
+  ).map(({ detail }) => detail);
+  assert(schoolSearchPlan.some((detail) => detail.includes("school_name_normalized_name_idx")));
 
   assert.throws(() =>
     executeD1(
