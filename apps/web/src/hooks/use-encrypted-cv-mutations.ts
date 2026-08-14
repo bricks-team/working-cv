@@ -38,6 +38,10 @@ import {
 } from "~/lib/crypto/cv-document";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
+import {
+  mergeLinkedInArchiveIntoDocument,
+  type LinkedInArchiveImport,
+} from "~/lib/linkedin-archive";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -56,6 +60,7 @@ interface EncryptedCvMutationCallbacks {
   onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
+  onImportLinkedInSuccess?: () => void;
   onSaveProfileSuccess?: () => void;
   onUpdateCertificationSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
@@ -363,6 +368,16 @@ export function useEncryptedCvMutations({
     [document, persist],
   );
 
+  const importLinkedInArchive = useCallback(
+    (data: LinkedInArchiveImport) =>
+      persist(
+        mergeLinkedInArchiveIntoDocument(document, data),
+        callbacks.onImportLinkedInSuccess,
+        "dashboard.linkedin_archive.import",
+      ),
+    [callbacks.onImportLinkedInSuccess, document, persist],
+  );
+
   const publish = useCallback(
     () =>
       publishDocument(document, () => {
@@ -470,6 +485,7 @@ export function useEncryptedCvMutations({
     cancelDelete,
     confirmDelete,
     fetchError,
+    importLinkedInArchive,
     pendingDelete,
     publish,
     reorder,

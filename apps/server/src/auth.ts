@@ -36,6 +36,16 @@ export function createGoogleOAuthOptions(clientId: string, clientSecret: string)
   };
 }
 
+export function createAccountLinkingOptions() {
+  return {
+    enabled: true,
+    allowDifferentEmails: true,
+    allowUnlinkingAll: false,
+    disableImplicitLinking: true,
+    trustedProviders: ["google", "discord", "twitter", "linkedin"],
+  };
+}
+
 export function removeStoredOAuthTokens<T extends Record<string, unknown>>(account: T): T {
   return {
     ...account,
@@ -253,13 +263,7 @@ async function createAuth(bindings: ServerBindings) {
     },
     account: {
       encryptOAuthTokens: true,
-      accountLinking: {
-        enabled: true,
-        allowDifferentEmails: false,
-        allowUnlinkingAll: false,
-        disableImplicitLinking: true,
-        trustedProviders: ["google", "discord", "twitter", "linkedin"],
-      },
+      accountLinking: createAccountLinkingOptions(),
     },
     user: {
       additionalFields: {

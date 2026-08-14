@@ -10,12 +10,15 @@ import {
 } from "@working-cv/design-system";
 import { useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
+import type { LinkedInArchiveImport } from "~/lib/linkedin-archive";
+import { LinkedInProfileImport } from "./linkedin-profile-import";
 
 interface ProfileSettingsFormProps {
   readonly discoverable?: boolean;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
+  readonly onImportLinkedInArchive?: (data: LinkedInArchiveImport) => Promise<boolean | void>;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly published?: boolean;
@@ -27,6 +30,7 @@ export function ProfileSettingsForm({
   onDiscoverabilityChange,
   onExportPdf,
   onExportPdfIntent,
+  onImportLinkedInArchive,
   onPublicationChange,
   onUsernameChange,
   published = false,
@@ -96,6 +100,8 @@ export function ProfileSettingsForm({
   return (
     <Box>
       <VStack className="p-dimension-5" gap="x5">
+        <LinkedInProfileImport onImport={onImportLinkedInArchive} />
+        <Box className="border-border border-t" />
         <Flex align="center" gap="x3" justify="between" wrap="wrap">
           <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_export_pdf()}</p>
