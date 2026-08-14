@@ -4,8 +4,11 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useMemo,
+  useState,
   type ComponentProps,
   type CSSProperties,
+  type UIEventHandler,
 } from "react";
 import { cn } from "../../cn";
 import {
@@ -23,6 +26,14 @@ const sizeClassNames: Record<DialogSize, string> = {
 };
 
 const DialogLayerContext = createContext(0);
+type DialogBodyScrollContextValue = {
+  bodyScrolled: boolean;
+  setBodyScrolled: (bodyScrolled: boolean) => void;
+};
+const DialogBodyScrollContext = createContext<DialogBodyScrollContextValue>({
+  bodyScrolled: false,
+  setBodyScrolled: () => undefined,
+});
 type RootProps = ComponentProps<typeof BaseDialog.Root>;
 
 function resetHorizontalViewportOffset() {
@@ -62,6 +73,8 @@ function Content({
   ...props
 }: ComponentProps<typeof BaseDialog.Popup> & { size?: DialogSize }) {
   const layer = useContext(DialogLayerContext);
+  const [bodyScrolled, setBodyScrolled] = useState(false);
+  const bodyScrollContextValue = useMemo(() => ({ bodyScrolled, setBodyScrolled }), [bodyScrolled]);
   const backdropZIndex = layerZIndex("overlay", layer);
   const popupZIndex = layerZIndex("modal", layer);
   const floatingZIndex = `calc(${popupZIndex} + 1)`;
@@ -94,37 +107,55 @@ function Content({
           }
           {...props}
         >
-          {children}
+          <DialogBodyScrollContext value={bodyScrollContextValue}>
+            {children}
+          </DialogBodyScrollContext>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </DialogLayerContext>
   );
 }
 
-const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <Box
-    data-dialog-header=""
-    className={cn(
-      "shrink-0 border-stroke-neutral border-b px-dimension-5 pt-dimension-5 pr-dimension-16 pb-dimension-4",
-      className,
-    )}
-    ref={ref}
-    {...props}
-  />
-));
+const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => {
+  const { bodyScrolled } = useContext(DialogBodyScrollContext);
+
+  return (
+    <Box
+      data-dialog-header=""
+      data-scrolled={bodyScrolled ? "" : undefined}
+      className={cn(
+        "shrink-0 border-b border-transparent px-dimension-5 pt-dimension-5 pr-dimension-16 pb-dimension-4 data-[scrolled]:border-stroke-neutral",
+        className,
+      )}
+      ref={ref}
+      {...props}
+    />
+  );
+});
 Header.displayName = "Dialog.Header";
 
-const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
-  <Box
-    data-dialog-body=""
-    className={cn(
-      "min-h-0 flex-1 overflow-y-auto overscroll-contain p-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
-      className,
-    )}
-    ref={ref}
-    {...props}
-  />
-));
+const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(
+  ({ className, onScroll, ...props }, ref) => {
+    const { setBodyScrolled } = useContext(DialogBodyScrollContext);
+    const handleScroll: UIEventHandler<HTMLDivElement> = (event) => {
+      setBodyScrolled(event.currentTarget.scrollTop > 0);
+      onScroll?.(event);
+    };
+
+    return (
+      <Box
+        data-dialog-body=""
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
+          className,
+        )}
+        onScroll={handleScroll}
+        ref={ref}
+        {...props}
+      />
+    );
+  },
+);
 Body.displayName = "Dialog.Body";
 
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (

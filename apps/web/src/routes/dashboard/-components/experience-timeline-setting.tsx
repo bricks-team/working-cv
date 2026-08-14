@@ -77,7 +77,7 @@ export function ExperienceTimelineSetting({
               {m.profile_form_experience_timeline_preview_description()}
             </Dialog.Description>
           </Dialog.Header>
-          <Dialog.Body className="pt-dimension-4">
+          <Dialog.Body>
             {positions.some((position) => position.startDate) ? (
               <Box className="rounded-container bg-background-neutral-weak p-dimension-4 sm:p-dimension-5">
                 <ExperienceTimeline positions={positions} />
