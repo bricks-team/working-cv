@@ -29,6 +29,22 @@
 - [NTT DATA Group 공식 홈페이지](https://www.nttdata.com/global/en/)
 - [Huawei 공식 홈페이지](https://www.huawei.com/en/)
 - [JD.com 공식 회사 홈페이지](https://corporate.jd.com/home)
+- [TSMC 공식 홈페이지](https://www.tsmc.com/english)
+- [SAP 회사 정보](https://www.sap.com/about/company.html)
+- [Siemens 회사 정보](https://www.siemens.com/global/en/company.html)
+- [Bosch 회사 정보](https://www.bosch.com/company/)
+- [ASML 회사 정보](https://www.asml.com/en/company/about-asml)
+- [Adyen 회사 정보](https://www.adyen.com/about)
+- [Arm 회사 정보](https://www.arm.com/company)
+- [Grab 회사 정보](https://www.grab.com/sg/about/)
+- [Sea 공식 홈페이지](https://www.sea.com/aboutus)
+- [Tata Consultancy Services 회사 정보](https://www.tcs.com/who-we-are)
+- [Infosys 회사 정보](https://www.infosys.com/about.html)
+- [Honda 회사 정보](https://global.honda/en/about/)
+- [Canon 회사 정보](https://global.canon/en/corporate/)
+- [NetEase 공식 홈페이지](https://www.netease.com/en/)
+- [Meituan 회사 정보](https://about.meituan.com/en)
+- [Roche 회사 정보](https://www.roche.com/about)
 
 ### Adopt
 
@@ -38,6 +54,7 @@
 - 회사명 바로 옆의 작은 아이콘에는 공식 배포 자산이 명시적으로 허용하는 독립 심벌만 사용해요. Figma의 공식 풀컬러 아이콘과 Atlassian의 공식 브랜드 컬러 마크를 원본 그대로 사용해요.
 - 승인 SVG는 원본 체크섬과 능동 콘텐츠 검사를 통과한 뒤 R2에 복제하고, 애플리케이션 서버는 고정된 회사별 경로에서 SVG MIME 형식으로만 제공해요.
 - 회사 이름과 웹사이트는 공식 사이트를 기준으로 큐레이션하고, OpenDART는 한국 공시대상 기업의 교차 확인 자료로 사용해요.
+- 해외 회사는 특정 순위표를 복제하지 않고 공식 회사 홈페이지가 있으며 한국 사용자의 경력 입력 가능성이 높은 기술·제조·금융·바이오 기업을 국가별로 선별해요.
 - 검색 우선순위는 정확 일치와 현재 언어가 같은 후보 사이의 안정적인 정렬에만 사용하고 외부 기업 순위로 표시하지 않아요.
 - 회사와 연결된 경력은 회사 이름 스냅샷도 함께 보존해 사명 변경이 기존 CV를 자동으로 바꾸지 않게 해요.
 
@@ -63,6 +80,7 @@
 
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0012_abnormal_doomsday.sql`
+- `apps/server/drizzle/0013_expand-global-directories.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-company-search.ts`
 - `apps/web/src/routes/dashboard/-components/company-combobox.tsx`
