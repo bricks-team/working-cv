@@ -71,6 +71,7 @@ const supportedDirectoryLocales = new Set(["en", "ko", "ja", "zh-Hans", "zh-Hant
 
 const homeLocaleByCountry: Readonly<Record<string, string>> = {
   CN: "zh-Hans",
+  HK: "zh-Hant",
   JP: "ja",
   KR: "ko",
   TW: "zh-Hant",

@@ -63,10 +63,35 @@ try {
        (SELECT COUNT(*) FROM company_logo) AS company_logos;`,
   )[0];
   assert.deepEqual(companyDirectoryCounts, {
-    companies: 95,
-    company_names: 167,
+    companies: 111,
+    company_names: 211,
     company_logos: 2,
   });
+
+  const companyDirectoryCountries = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT home_country_code, COUNT(*) AS companies
+     FROM company
+     GROUP BY home_country_code
+     ORDER BY home_country_code;`,
+  );
+  assert.deepEqual(companyDirectoryCountries, [
+    { companies: 1, home_country_code: "AU" },
+    { companies: 1, home_country_code: "CA" },
+    { companies: 1, home_country_code: "CH" },
+    { companies: 9, home_country_code: "CN" },
+    { companies: 3, home_country_code: "DE" },
+    { companies: 1, home_country_code: "GB" },
+    { companies: 2, home_country_code: "IN" },
+    { companies: 9, home_country_code: "JP" },
+    { companies: 44, home_country_code: "KR" },
+    { companies: 2, home_country_code: "NL" },
+    { companies: 1, home_country_code: "SE" },
+    { companies: 2, home_country_code: "SG" },
+    { companies: 1, home_country_code: "TW" },
+    { companies: 34, home_country_code: "US" },
+  ]);
 
   const schoolDirectoryCounts = executeD1(
     serverRoot,
@@ -76,8 +101,8 @@ try {
        (SELECT COUNT(*) FROM school_name) AS school_names;`,
   )[0];
   assert.deepEqual(schoolDirectoryCounts, {
-    schools: 114,
-    school_names: 457,
+    schools: 138,
+    school_names: 551,
   });
 
   const schoolDirectoryCountries = executeD1(
@@ -89,9 +114,20 @@ try {
      ORDER BY home_country_code;`,
   );
   assert.deepEqual(schoolDirectoryCountries, [
+    { home_country_code: "AU", schools: 3 },
+    { home_country_code: "CA", schools: 4 },
+    { home_country_code: "CH", schools: 2 },
     { home_country_code: "CN", schools: 20 },
+    { home_country_code: "DE", schools: 1 },
+    { home_country_code: "FR", schools: 1 },
+    { home_country_code: "GB", schools: 4 },
+    { home_country_code: "HK", schools: 2 },
+    { home_country_code: "IN", schools: 2 },
     { home_country_code: "JP", schools: 20 },
-    { home_country_code: "KR", schools: 54 },
+    { home_country_code: "KR", schools: 55 },
+    { home_country_code: "NL", schools: 1 },
+    { home_country_code: "SG", schools: 2 },
+    { home_country_code: "TW", schools: 1 },
     { home_country_code: "US", schools: 20 },
   ]);
 
@@ -206,9 +242,37 @@ try {
   );
   assert.deepEqual(schoolDirectoryTypes, [
     { school_type: "high-school", schools: 2 },
-    { school_type: "other", schools: 6 },
-    { school_type: "university", schools: 105 },
+    { school_type: "other", schools: 7 },
+    { school_type: "university", schools: 128 },
     { school_type: "vocational", schools: 1 },
+  ]);
+
+  const expandedDirectories = executeD1(
+    serverRoot,
+    persistTo,
+    `SELECT 'company' AS directory, company.id, company_name.locale, company_name.name
+     FROM company_name
+     INNER JOIN company ON company.id = company_name.company_id
+     WHERE company_name.normalized_name IN ('tsmc', '台積電')
+     UNION ALL
+     SELECT 'school' AS directory, school.id, school_name.locale, school_name.name
+     FROM school_name
+     INNER JOIN school ON school.id = school_name.school_id
+     WHERE school_name.normalized_name IN ('42경산', '옥스퍼드대', '香港大學')
+     ORDER BY directory, id, locale, name;`,
+  );
+  assert.deepEqual(expandedDirectories, [
+    { directory: "company", id: "tsmc", locale: "en", name: "TSMC" },
+    { directory: "company", id: "tsmc", locale: "ko", name: "TSMC" },
+    { directory: "company", id: "tsmc", locale: "zh-Hant", name: "台積電" },
+    { directory: "school", id: "42-gyeongsan", locale: "ko", name: "42경산" },
+    {
+      directory: "school",
+      id: "university-of-hong-kong",
+      locale: "zh-Hant",
+      name: "香港大學",
+    },
+    { directory: "school", id: "university-of-oxford", locale: "ko", name: "옥스퍼드대" },
   ]);
 
   const rankedCompanies = executeD1(
