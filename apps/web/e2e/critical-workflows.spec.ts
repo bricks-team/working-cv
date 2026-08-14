@@ -234,6 +234,41 @@ test("keeps localized experience controls aligned with the design system", async
 
   const dialog = page.getByRole("dialog", { name: "경력 추가" });
   await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0);
+  const dialogHeader = dialog.locator("[data-dialog-header]");
+  const dialogBody = dialog.locator("[data-dialog-body]");
+  const headerGeometry = await dialogHeader.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
+    const styles = getComputedStyle(element);
+    return {
+      borderBottomWidth: styles.borderBottomWidth,
+      paddingBottom: styles.paddingBottom,
+      relativeY: dialogRect ? rect.y - dialogRect.y : rect.y,
+    };
+  });
+  const bodyGeometry = await dialogBody.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    return {
+      clientHeight: element.clientHeight,
+      overflowY: styles.overflowY,
+      paddingTop: styles.paddingTop,
+      scrollHeight: element.scrollHeight,
+    };
+  });
+  expect(headerGeometry.borderBottomWidth).toBe("1px");
+  expect(headerGeometry.paddingBottom).toBe("16px");
+  expect(bodyGeometry.paddingTop).toBe("20px");
+  expect(bodyGeometry.overflowY).toBe("auto");
+  expect(bodyGeometry.scrollHeight).toBeGreaterThan(bodyGeometry.clientHeight);
+  await dialogBody.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
+  await expect.poll(() => dialogBody.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  const scrolledHeaderRelativeY = await dialogHeader.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
+    return dialogRect ? rect.y - dialogRect.y : rect.y;
+  });
+  expectPixel(scrolledHeaderRelativeY, headerGeometry.relativeY);
+
   const companyInput = dialog.getByRole("combobox", { name: "회사" });
   const roleInput = dialog.getByRole("textbox", { name: "직무" });
   const employmentTypeInput = dialog.getByRole("combobox", { name: "고용 형태" });
