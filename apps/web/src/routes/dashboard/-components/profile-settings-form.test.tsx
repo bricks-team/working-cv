@@ -15,8 +15,12 @@ vi.mock("~/paraglide/messages", () => ({
   ),
 }));
 
-vi.mock("./linkedin-profile-import", () => ({
-  LinkedInProfileImport: () => <div>LinkedIn import</div>,
+vi.mock("./resume-file-import", () => ({
+  ResumeFileImport: () => <div>Resume import</div>,
+}));
+
+vi.mock("./github-project-import", () => ({
+  GitHubProjectImport: () => <div>GitHub import</div>,
 }));
 
 describe("ProfileSettingsForm", () => {

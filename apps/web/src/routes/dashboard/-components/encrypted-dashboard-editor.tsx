@@ -243,8 +243,8 @@ function UnlockedDashboardEditor({
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
-        onImportLinkedInSuccess: () =>
-          create({ message: m.dashboard_snackbar_linkedin_imported() }),
+        onImportProfileDataSuccess: () =>
+          create({ message: m.dashboard_snackbar_profile_data_imported() }),
         onSaveProfileSuccess: () => {
           const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(ownerId);
           if (showPublicationNudge) {
@@ -450,7 +450,7 @@ function UnlockedDashboardEditor({
               addEducation: actions.addEducation,
               addPosition: actions.addPosition,
               addProject: actions.addProject,
-              importLinkedInArchive: actions.importLinkedInArchive,
+              importProfileData: actions.importProfileData,
               deleteCertification: actions.requestDeleteCertification,
               deleteEducation: actions.requestDeleteEducation,
               deletePosition: actions.requestDeletePosition,

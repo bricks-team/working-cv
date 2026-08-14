@@ -6,7 +6,7 @@ import type {
   ProfileData,
   ProjectData,
 } from "~/lib/types";
-import type { LinkedInArchiveImport } from "~/lib/linkedin-archive";
+import type { ProfileImportData } from "~/lib/profile-import";
 import type { DashboardSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 
@@ -15,7 +15,7 @@ interface DashboardEditorPanelActions {
   readonly addEducation?: (data: Omit<EducationData, "id">) => Promise<boolean | void>;
   readonly addPosition: (data: Omit<PositionData, "id">) => Promise<boolean | void>;
   readonly addProject: (data: Omit<ProjectData, "id">) => Promise<boolean | void>;
-  readonly importLinkedInArchive?: (data: LinkedInArchiveImport) => Promise<boolean | void>;
+  readonly importProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
   readonly deleteCertification?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;

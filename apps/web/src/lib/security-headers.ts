@@ -7,7 +7,7 @@ function contentSecurityPolicy(requestUrl?: string): string {
   return [
     "default-src 'self'",
     "base-uri 'self'",
-    `connect-src 'self' https://api.working.cv${localConnections}`,
+    `connect-src 'self' https://api.working.cv https://api.github.com${localConnections}`,
     "font-src 'self' data:",
     "form-action 'self' https://api.working.cv",
     "frame-ancestors 'none'",

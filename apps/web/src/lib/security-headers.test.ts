@@ -8,6 +8,9 @@ describe("web security headers", () => {
     expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(response.headers.get("content-security-policy")).toContain("'wasm-unsafe-eval'");
     expect(response.headers.get("content-security-policy")).toContain("worker-src 'self' blob:");
+    expect(response.headers.get("content-security-policy")).toContain(
+      "connect-src 'self' https://api.working.cv https://api.github.com",
+    );
     expect(response.headers.get("content-security-policy")).not.toMatch(/(?:^| )'unsafe-eval'/);
     expect(response.headers.get("permissions-policy")).toBe(
       "camera=(), geolocation=(), microphone=()",

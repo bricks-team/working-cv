@@ -28,7 +28,7 @@ An image is processed only when provided by a login provider or uploaded by the 
 ## 2. Collection methods
 
 - Account information is received during Google, Discord, LinkedIn, or X social login.
-- Information is received when a user enters content or confirms items to import in the dashboard. An original LinkedIn data archive is read only in the user's browser and is not sent to or stored by the server.
+- Information is received when a user enters content or confirms items to import in the dashboard. Original PDF and DOCX resume files are read only in the user's browser and are not sent to or stored by the server. Public GitHub repository information is retrieved in the user's browser, and only project information selected by the user is saved to the resume.
 - Essential authentication and security data is generated while the Service is used.
 
 ## 3. CV encryption and publication
