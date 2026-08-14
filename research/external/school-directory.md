@@ -23,12 +23,36 @@
 - [패스트캠퍼스 공식 홈페이지](https://fastcampus.co.kr/)
 - [한국디지털미디어고등학교 공식 홈페이지](https://dimigo-h.goeas.kr/dimigo-h/)
 - [대덕소프트웨어마이스터고등학교 공식 홈페이지](https://dsmhs.djsch.kr/)
+- [42경산 공식 홈페이지](https://42gyeongsan.kr/)
+- [University of Oxford 공식 홈페이지](https://www.ox.ac.uk/)
+- [University of Cambridge 공식 홈페이지](https://www.cam.ac.uk/)
+- [Imperial College London 공식 홈페이지](https://www.imperial.ac.uk/)
+- [University College London 공식 홈페이지](https://www.ucl.ac.uk/)
+- [University of Toronto 공식 홈페이지](https://www.utoronto.ca/)
+- [University of British Columbia 공식 홈페이지](https://www.ubc.ca/)
+- [McGill University 공식 홈페이지](https://www.mcgill.ca/)
+- [University of Waterloo 공식 홈페이지](https://uwaterloo.ca/)
+- [National University of Singapore 공식 홈페이지](https://nus.edu.sg/)
+- [Nanyang Technological University 공식 홈페이지](https://www.ntu.edu.sg/)
+- [ETH Zurich 공식 홈페이지](https://ethz.ch/en.html)
+- [EPFL 공식 홈페이지](https://www.epfl.ch/en/)
+- [Technical University of Munich 공식 홈페이지](https://www.tum.de/en/)
+- [Delft University of Technology 공식 홈페이지](https://www.tudelft.nl/en/)
+- [University of Melbourne 공식 홈페이지](https://www.unimelb.edu.au/)
+- [University of Sydney 공식 홈페이지](https://www.sydney.edu.au/)
+- [Australian National University 공식 홈페이지](https://www.anu.edu.au/)
+- [University of Hong Kong 공식 홈페이지](https://www.hku.hk/)
+- [Hong Kong University of Science and Technology 공식 홈페이지](https://hkust.edu.hk/)
+- [National Taiwan University 공식 홈페이지](https://www.ntu.edu.tw/english/)
+- [Indian Institute of Technology Bombay 공식 홈페이지](https://www.iitb.ac.in/)
+- [Indian Institute of Technology Delhi 공식 홈페이지](https://home.iitd.ac.in/)
+- [Sorbonne University 공식 홈페이지](https://www.sorbonne-universite.fr/en)
 
 ### Adopt
 
 - 학교 이름과 웹사이트는 대학알리미 또는 대한민국 정부의 대학 검색으로 학교 존재를 확인하고 각 학교 공식 홈페이지에서 현재 표기를 확인해요.
 - 미국, 일본, 중국 학교는 각각 미국 교육부·NCES, 일본 문부과학성, 중국 교육부의 현행 기관 목록과 각 학교 공식 홈페이지를 함께 확인해요.
-- 등록 범위는 우선 네 국가에서 널리 알려진 학교를 선별한 것이며, 순위 등 외부 평가를 복제하지 않아요.
+- 등록 범위는 한국, 미국, 중국, 일본과 유럽·캐나다·싱가포르·대만·인도·호주의 널리 알려진 학교를 선별한 것이며, 순위 등 외부 평가를 복제하지 않아요.
 - 학력에 실제로 입력되는 직업대학, 고등학교와 비학위 교육 과정을 각각 `vocational`, `high-school`, `other`로 구분해요.
 - 교육 과정과 교육 사업자는 공식 운영 사이트에서 현재 명칭과 운영 주체를 확인한 항목만 등록해요.
 - 사용자가 디렉터리 학교를 선택한 학력만 학교 ID에 연결하고 자유 입력 학력은 이름만 보존해요.
@@ -55,6 +79,7 @@
 - `apps/server/drizzle/0010_old_zodiak.sql`
 - `apps/server/drizzle/0011_expand-school-directory.sql`
 - `apps/server/drizzle/0012_abnormal_doomsday.sql`
+- `apps/server/drizzle/0013_expand-global-directories.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-school-search.ts`
 - `apps/web/src/routes/dashboard/-components/school-combobox.tsx`
