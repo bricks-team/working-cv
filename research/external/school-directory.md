@@ -47,12 +47,49 @@
 - [Indian Institute of Technology Bombay 공식 홈페이지](https://www.iitb.ac.in/)
 - [Indian Institute of Technology Delhi 공식 홈페이지](https://home.iitd.ac.in/)
 - [Sorbonne University 공식 홈페이지](https://www.sorbonne-universite.fr/en)
+- [Carnegie Mellon University 공식 홈페이지](https://www.cmu.edu/)
+- [Georgia Institute of Technology 공식 홈페이지](https://www.gatech.edu/)
+- [University of Illinois Urbana-Champaign 공식 홈페이지](https://illinois.edu/)
+- [The University of Texas at Austin 공식 홈페이지](https://www.utexas.edu/)
+- [University of Washington 공식 홈페이지](https://www.washington.edu/)
+- [University of Southern California 공식 홈페이지](https://www.usc.edu/)
+- [Purdue University 공식 홈페이지](https://www.purdue.edu/)
+- [University of Wisconsin-Madison 공식 홈페이지](https://www.wisc.edu/)
+- [Boston University 공식 홈페이지](https://www.bu.edu/)
+- [Rice University 공식 홈페이지](https://www.rice.edu/)
+- [London School of Economics and Political Science 공식 홈페이지](https://www.lse.ac.uk/)
+- [King’s College London 공식 홈페이지](https://www.kcl.ac.uk/)
+- [The University of Edinburgh 공식 홈페이지](https://www.ed.ac.uk/)
+- [The University of Manchester 공식 홈페이지](https://www.manchester.ac.uk/)
+- [University of Warwick 공식 홈페이지](https://warwick.ac.uk/)
+- [RWTH Aachen University 공식 홈페이지](https://www.rwth-aachen.de/)
+- [Karlsruhe Institute of Technology 공식 홈페이지](https://www.kit.edu/english/)
+- [Heidelberg University 공식 홈페이지](https://www.uni-heidelberg.de/en)
+- [École Polytechnique 공식 홈페이지](https://www.polytechnique.edu/en)
+- [PSL University 공식 홈페이지](https://psl.eu/en)
+- [Eindhoven University of Technology 공식 홈페이지](https://www.tue.nl/en/)
+- [University of Amsterdam 공식 홈페이지](https://www.uva.nl/en)
+- [KU Leuven 공식 홈페이지](https://www.kuleuven.be/english/)
+- [KTH Royal Institute of Technology 공식 홈페이지](https://www.kth.se/en)
+- [Aalto University 공식 홈페이지](https://www.aalto.fi/en)
+- [University of Copenhagen 공식 홈페이지](https://www.ku.dk/english/)
+- [The Chinese University of Hong Kong 공식 홈페이지](https://www.cuhk.edu.hk/english/index.html)
+- [National Tsing Hua University 공식 홈페이지](https://nthu-en.site.nthu.edu.tw/)
+- [National Yang Ming Chiao Tung University 공식 홈페이지](https://www.nycu.edu.tw/nycu/en/index)
+- [Indian Institute of Technology Madras 공식 홈페이지](https://www.iitm.ac.in/)
+- [Indian Institute of Technology Kanpur 공식 홈페이지](https://www.iitk.ac.in/)
+- [UNSW Sydney 공식 홈페이지](https://www.unsw.edu.au/)
+- [Monash University 공식 홈페이지](https://www.monash.edu/)
+- [The University of Queensland 공식 홈페이지](https://www.uq.edu.au/)
+- [University of Auckland 공식 홈페이지](https://www.auckland.ac.nz/en.html)
+- [University of São Paulo 공식 홈페이지](https://www5.usp.br/)
+- [National Autonomous University of Mexico 공식 홈페이지](https://www.unam.mx/)
 
 ### Adopt
 
 - 학교 이름과 웹사이트는 대학알리미 또는 대한민국 정부의 대학 검색으로 학교 존재를 확인하고 각 학교 공식 홈페이지에서 현재 표기를 확인해요.
 - 미국, 일본, 중국 학교는 각각 미국 교육부·NCES, 일본 문부과학성, 중국 교육부의 현행 기관 목록과 각 학교 공식 홈페이지를 함께 확인해요.
-- 등록 범위는 한국, 미국, 중국, 일본과 유럽·캐나다·싱가포르·대만·인도·호주의 널리 알려진 학교를 선별한 것이며, 순위 등 외부 평가를 복제하지 않아요.
+- 등록 범위는 한국, 북미, 유럽, 동아시아, 남아시아, 오세아니아와 중남미의 널리 알려진 학교를 선별한 것이며, 순위 등 외부 평가를 복제하지 않아요.
 - 학력에 실제로 입력되는 직업대학, 고등학교와 비학위 교육 과정을 각각 `vocational`, `high-school`, `other`로 구분해요.
 - 교육 과정과 교육 사업자는 공식 운영 사이트에서 현재 명칭과 운영 주체를 확인한 항목만 등록해요.
 - 사용자가 디렉터리 학교를 선택한 학력만 학교 ID에 연결하고 자유 입력 학력은 이름만 보존해요.
@@ -80,6 +117,7 @@
 - `apps/server/drizzle/0011_expand-school-directory.sql`
 - `apps/server/drizzle/0012_abnormal_doomsday.sql`
 - `apps/server/drizzle/0013_expand-global-directories.sql`
+- `apps/server/drizzle/0014_broaden-global-directories.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-school-search.ts`
 - `apps/web/src/routes/dashboard/-components/school-combobox.tsx`
