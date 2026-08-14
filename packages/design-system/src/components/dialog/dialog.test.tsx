@@ -75,9 +75,12 @@ describe("Dialog", () => {
     );
 
     expect(screen.getByTestId("dialog-header")).toHaveClass(
+      "border-stroke-neutral",
+      "border-b",
       "px-dimension-5",
       "pt-dimension-5",
       "pr-dimension-16",
+      "pb-dimension-4",
     );
     expect(screen.getByTestId("dialog-footer")).toHaveClass(
       "border-stroke-neutral",
