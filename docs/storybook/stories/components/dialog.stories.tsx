@@ -6,11 +6,15 @@ function DialogCatalog() {
     <Dialog.Root>
       <Dialog.Trigger render={<Button>Open dialog</Button>} />
       <Dialog.Content>
-        <Dialog.Body>
+        <Dialog.Header>
           <Dialog.Title>Delete item?</Dialog.Title>
-          <Dialog.Description>This action cannot be undone.</Dialog.Description>
-          <Dialog.Close>Cancel</Dialog.Close>
+        </Dialog.Header>
+        <Dialog.Body>
+          <Dialog.Description className="mt-0">This action cannot be undone.</Dialog.Description>
         </Dialog.Body>
+        <Dialog.Footer>
+          <Dialog.Close>Cancel</Dialog.Close>
+        </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>
   );

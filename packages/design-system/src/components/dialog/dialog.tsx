@@ -104,7 +104,10 @@ function Content({
 const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
   <Box
     data-dialog-header=""
-    className={cn("shrink-0 px-dimension-5 pt-dimension-5 pr-dimension-16", className)}
+    className={cn(
+      "shrink-0 border-stroke-neutral border-b px-dimension-5 pt-dimension-5 pr-dimension-16 pb-dimension-4",
+      className,
+    )}
     ref={ref}
     {...props}
   />
