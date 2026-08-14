@@ -1,6 +1,6 @@
 # 회사 디렉터리와 브랜드 자산
 
-- Reviewed: 2026-08-13
+- Reviewed: 2026-08-14
 
 ### Sources
 
@@ -16,6 +16,19 @@
 - [NAVER 브랜드 리소스 법적 고지](https://www.navercorp.com/company/brandGuide)
 - [Cloudflare 상표 가이드](https://www.cloudflare.com/trademark/)
 - [GitLab 상표 가이드](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/)
+- [넷마블 회사 공식 홈페이지](https://company.netmarble.com/)
+- [펄어비스 공식 홈페이지](https://www.pearlabyss.com/)
+- [현대오토에버 공식 홈페이지](https://www.hyundai-autoever.com/)
+- [스마일게이트 공식 홈페이지](https://www.smilegate.com/)
+- [루닛 공식 홈페이지](https://www.lunit.io/)
+- [리디 공식 홈페이지](https://ridicorp.com/)
+- [CJ ENM 공식 홈페이지](https://www.cjenm.com/)
+- [KB금융그룹 공식 홈페이지](https://www.kbfg.com/)
+- [LG유플러스 회사소개](https://www.lguplus.com/about/ko)
+- [Mercari 공식 회사 홈페이지](https://about.mercari.com/en/)
+- [NTT DATA Group 공식 홈페이지](https://www.nttdata.com/global/en/)
+- [Huawei 공식 홈페이지](https://www.huawei.com/en/)
+- [JD.com 공식 회사 홈페이지](https://corporate.jd.com/home)
 
 ### Adopt
 
@@ -25,6 +38,7 @@
 - 회사명 바로 옆의 작은 아이콘에는 공식 배포 자산이 명시적으로 허용하는 독립 심벌만 사용해요. Figma의 공식 풀컬러 아이콘과 Atlassian의 공식 브랜드 컬러 마크를 원본 그대로 사용해요.
 - 승인 SVG는 원본 체크섬과 능동 콘텐츠 검사를 통과한 뒤 R2에 복제하고, 애플리케이션 서버는 고정된 회사별 경로에서 SVG MIME 형식으로만 제공해요.
 - 회사 이름과 웹사이트는 공식 사이트를 기준으로 큐레이션하고, OpenDART는 한국 공시대상 기업의 교차 확인 자료로 사용해요.
+- 검색 우선순위는 정확 일치와 현재 언어가 같은 후보 사이의 안정적인 정렬에만 사용하고 외부 기업 순위로 표시하지 않아요.
 - 회사와 연결된 경력은 회사 이름 스냅샷도 함께 보존해 사명 변경이 기존 CV를 자동으로 바꾸지 않게 해요.
 
 ### Do Not Adopt
@@ -48,6 +62,7 @@
 ### Local Evidence
 
 - `apps/server/src/db/schema.ts`
+- `apps/server/drizzle/0012_abnormal_doomsday.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-company-search.ts`
 - `apps/web/src/routes/dashboard/-components/company-combobox.tsx`
