@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, inArray, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lt, or, sql } from "drizzle-orm";
 import {
   accountRecoveryKey,
   company,
@@ -82,6 +82,17 @@ export function normalizeCompanySearch(value: string) {
 
 export const normalizeSchoolSearch = normalizeCompanySearch;
 
+function groupRowsById<Row>(rows: readonly Row[], getId: (row: Row) => string) {
+  const rowsById = new Map<string, Row[]>();
+  for (const row of rows) {
+    const id = getId(row);
+    const groupedRows = rowsById.get(id);
+    if (groupedRows) groupedRows.push(row);
+    else rowsById.set(id, [row]);
+  }
+  return rowsById;
+}
+
 export async function searchCompanies(
   ctx: GraphQLContext,
   search: string,
@@ -92,6 +103,10 @@ export async function searchCompanies(
   if (query.length < 2) return [];
 
   const safeLimit = Math.min(Math.max(limit, 1), 8);
+  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
+  const exactMatchRank = sql<number>`CASE WHEN ${companyName.normalizedName} = ${query} OR ${company.normalizedDomain} = ${query} THEN 0 ELSE 1 END`;
+  const localeRank = sql<number>`CASE WHEN ${companyName.locale} = ${requestedLocale} THEN 0 ELSE 1 END`;
+  const primaryNameRank = sql<number>`CASE WHEN ${companyName.isPrimary} = 1 THEN 0 ELSE 1 END`;
   const matches = await ctx.db
     .select({ companyId: companyName.companyId })
     .from(companyName)
@@ -108,8 +123,14 @@ export async function searchCompanies(
         ),
       ),
     )
-    .orderBy(asc(companyName.normalizedName))
-    .limit(safeLimit * 4);
+    .orderBy(
+      asc(exactMatchRank),
+      asc(localeRank),
+      asc(primaryNameRank),
+      desc(company.searchPriority),
+      asc(companyName.normalizedName),
+    )
+    .limit(safeLimit * 8);
   const companyIds = [...new Set(matches.map(({ companyId }) => companyId))].slice(0, safeLimit);
   if (companyIds.length === 0) return [];
 
@@ -131,9 +152,9 @@ export async function searchCompanies(
     )
     .where(inArray(company.id, companyIds));
 
-  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
+  const rowsById = groupRowsById(rows, ({ companyId }) => companyId);
   return companyIds.flatMap((companyId) => {
-    const companyRows = rows.filter((row) => row.companyId === companyId);
+    const companyRows = rowsById.get(companyId) ?? [];
     const first = companyRows[0];
     if (!first) return [];
     const primaryNames = companyRows.filter(({ isPrimary }) => isPrimary);
@@ -167,6 +188,10 @@ export async function searchSchools(
   if (query.length < 2) return [];
 
   const safeLimit = Math.min(Math.max(limit, 1), 8);
+  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
+  const exactMatchRank = sql<number>`CASE WHEN ${schoolName.normalizedName} = ${query} OR ${school.normalizedDomain} = ${query} THEN 0 ELSE 1 END`;
+  const localeRank = sql<number>`CASE WHEN ${schoolName.locale} = ${requestedLocale} THEN 0 ELSE 1 END`;
+  const primaryNameRank = sql<number>`CASE WHEN ${schoolName.isPrimary} = 1 THEN 0 ELSE 1 END`;
   const matches = await ctx.db
     .select({ schoolId: schoolName.schoolId })
     .from(schoolName)
@@ -183,8 +208,14 @@ export async function searchSchools(
         ),
       ),
     )
-    .orderBy(asc(schoolName.normalizedName))
-    .limit(safeLimit * 4);
+    .orderBy(
+      asc(exactMatchRank),
+      asc(localeRank),
+      asc(primaryNameRank),
+      desc(school.searchPriority),
+      asc(schoolName.normalizedName),
+    )
+    .limit(safeLimit * 8);
   const schoolIds = [...new Set(matches.map(({ schoolId }) => schoolId))].slice(0, safeLimit);
   if (schoolIds.length === 0) return [];
 
@@ -201,9 +232,9 @@ export async function searchSchools(
     .innerJoin(schoolName, eq(schoolName.schoolId, school.id))
     .where(inArray(school.id, schoolIds));
 
-  const requestedLocale = supportedDirectoryLocales.has(locale) ? locale : "en";
+  const rowsById = groupRowsById(rows, ({ schoolId }) => schoolId);
   return schoolIds.flatMap((schoolId) => {
-    const schoolRows = rows.filter((row) => row.schoolId === schoolId);
+    const schoolRows = rowsById.get(schoolId) ?? [];
     const first = schoolRows[0];
     if (!first) return [];
     const primaryNames = schoolRows.filter(({ isPrimary }) => isPrimary);

@@ -354,11 +354,9 @@ test("suggests a localized directory school without requiring selection", async 
 
   const dialog = page.getByRole("dialog", { name: "학력·교육 추가" });
   const institution = dialog.getByRole("combobox", { name: "학교 또는 교육 기관" });
-  await institution.fill("서울대");
-  await expect(
-    page.getByRole("option", { name: /서울대학교.*Seoul National University/ }),
-  ).toBeVisible();
-  await expect(institution).toHaveValue("서울대");
+  await institution.fill("우테코");
+  await expect(page.getByRole("option", { name: /우아한테크코스.*Woowa Course/ })).toBeVisible();
+  await expect(institution).toHaveValue("우테코");
 
   await context.close();
 });
