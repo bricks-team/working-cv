@@ -2,19 +2,28 @@ import { execute, parse } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { schema } from "./schema";
 
-const { mockConflict, mockCvDocumentFindFirst, mockInsert, mockPublicFindFirst, mockValues } =
-  vi.hoisted(() => {
-    const mockConflict = vi.fn().mockResolvedValue(undefined);
-    const mockValues = vi.fn().mockReturnValue({ onConflictDoUpdate: mockConflict });
+const {
+  mockConflict,
+  mockCvDocumentFindFirst,
+  mockDecrypt,
+  mockEncrypt,
+  mockInsert,
+  mockPublicFindFirst,
+  mockValues,
+} = vi.hoisted(() => {
+  const mockConflict = vi.fn().mockResolvedValue(undefined);
+  const mockValues = vi.fn().mockReturnValue({ onConflictDoUpdate: mockConflict });
 
-    return {
-      mockConflict,
-      mockCvDocumentFindFirst: vi.fn(),
-      mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
-      mockPublicFindFirst: vi.fn(),
-      mockValues,
-    };
-  });
+  return {
+    mockConflict,
+    mockCvDocumentFindFirst: vi.fn(),
+    mockDecrypt: vi.fn(),
+    mockEncrypt: vi.fn(),
+    mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
+    mockPublicFindFirst: vi.fn(),
+    mockValues,
+  };
+});
 
 const DOCUMENT_QUERY = `
   query Viewer {
@@ -53,6 +62,7 @@ function makeContext(userId: string | null) {
         publicCv: { findFirst: mockPublicFindFirst },
       },
     },
+    documentCipher: { decrypt: mockDecrypt, encrypt: mockEncrypt },
     profileCache: new Map(),
     session: userId ? { session: { createdAt: new Date() }, user: { id: userId } } : null,
     userId,
@@ -63,10 +73,16 @@ describe("CV document GraphQL contract", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockConflict.mockResolvedValue(undefined);
+    mockDecrypt.mockResolvedValue(input.payload);
+    mockEncrypt.mockResolvedValue('{"ciphertext":"encrypted"}');
   });
 
   it("returns only the authenticated user's document", async () => {
-    mockCvDocumentFindFirst.mockResolvedValue({ userId: "user-1", ...input });
+    mockCvDocumentFindFirst.mockResolvedValue({
+      payload: '{"ciphertext":"encrypted"}',
+      userId: "user-1",
+      version: 1,
+    });
 
     const result = await execute({
       contextValue: makeContext("user-1"),
@@ -91,7 +107,11 @@ describe("CV document GraphQL contract", () => {
   });
 
   it("upserts readable JSON for the authenticated owner", async () => {
-    mockCvDocumentFindFirst.mockResolvedValue({ userId: "user-1", ...input });
+    mockCvDocumentFindFirst.mockResolvedValue({
+      payload: '{"ciphertext":"encrypted"}',
+      userId: "user-1",
+      version: 1,
+    });
 
     const result = await execute({
       contextValue: makeContext("user-1"),
@@ -101,7 +121,12 @@ describe("CV document GraphQL contract", () => {
     });
 
     expect(result.errors).toBeUndefined();
-    expect(mockValues).toHaveBeenCalledWith({ userId: "user-1", ...input });
+    expect(mockEncrypt).toHaveBeenCalledWith(input.payload, "user-1", 1);
+    expect(mockValues).toHaveBeenCalledWith({
+      payload: '{"ciphertext":"encrypted"}',
+      userId: "user-1",
+      version: 1,
+    });
   });
 
   it("rejects saving without authentication", async () => {

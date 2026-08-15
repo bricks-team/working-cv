@@ -19,6 +19,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply working-cv-db --remote",
     "db:inventory:local": "node scripts/check-d1-schema-inventory.mjs --local",
     "db:inventory:remote": "node scripts/check-d1-schema-inventory.mjs --remote",
+    "db:encrypt-cv:local": "tsx scripts/encrypt-private-cv-documents.ts --local",
+    "db:encrypt-cv:remote": "tsx scripts/encrypt-private-cv-documents.ts --remote",
     "company-logos:upload": "node scripts/upload-company-logos.mjs"
   },
   "dependencies": {

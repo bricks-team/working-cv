@@ -32,7 +32,7 @@ An image is processed only when provided by a login provider or uploaded by the 
 
 ## 3. CV storage and publication
 
-CV content, including private items, is stored as readable JSON in the Cloudflare D1 database through authenticated requests. The operator and authorized processors may access this information only as necessary to operate the Service, recover from incidents, respond to security events, or handle user requests. The Service verifies user-specific access and applies encryption in transit, encryption at rest, and access restrictions.
+CV content, including private items, is encrypted at the application layer through authenticated requests before it is stored in the Cloudflare D1 database. The encryption key is managed as a Worker secret separate from D1, and the Service decrypts a CV only as needed to provide it to the authenticated user. The operator and authorized processors may access this information only as necessary to operate the Service, recover from incidents, respond to security events, or handle user requests. The Service also verifies user-specific access and applies encryption in transit and access restrictions.
 
 When a user enables publication, a readable public snapshot and the profile image are displayed at the public URL. Saved changes update that snapshot while publication remains enabled. Publication can be disabled at any time. Users should avoid entering sensitive information or another person's personal information in a CV.
 
@@ -68,7 +68,7 @@ Essential cookies are used for authentication and security. Blocking or deleting
 
 ## 9. Security measures
 
-The Service applies measures including encryption in transit and at rest, user-specific authentication and authorization, restricted operational access, image type and size validation, and authentication checks for protected requests.
+The Service applies measures including encryption in transit, encryption of private CVs with a key kept separate from D1, user-specific authentication and authorization, restricted operational access, image type and size validation, and authentication checks for protected requests.
 
 ## 10. Privacy contact
 
@@ -83,4 +83,4 @@ The Service applies measures including encryption in transit and at rest, user-s
 
 ## 11. Changes
 
-Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible. Urgent changes required to resolve a service failure or security issue may be announced without undue delay after taking effect. This revision replaces browser encryption and recovery keys with server-managed storage to resolve failures that prevented users from accessing their CVs.
+Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible. Urgent changes required to resolve a service failure or security issue may be announced without undue delay after taking effect. This revision replaces browser encryption and recovery keys with server-managed application-layer encrypted storage to resolve failures that prevented users from accessing their CVs.

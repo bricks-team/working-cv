@@ -244,10 +244,19 @@ export async function searchSchools(
 }
 
 export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
-  return ctx.db.query.cvDocument.findFirst({
+  const storedDocument = await ctx.db.query.cvDocument.findFirst({
     columns: { payload: true, version: true },
     where: eq(cvDocument.userId, userId),
   });
+  if (!storedDocument) return null;
+  return {
+    payload: await ctx.documentCipher.decrypt(
+      storedDocument.payload,
+      userId,
+      storedDocument.version,
+    ),
+    version: storedDocument.version,
+  };
 }
 
 export async function loadPublicCv(ctx: GraphQLContext, userId: string) {

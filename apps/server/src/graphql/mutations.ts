@@ -82,12 +82,17 @@ builder.mutationType({
       resolve: async (_root, { input }, ctx) => {
         const userId = requireUserId(ctx);
         assertCvDocumentInput(input);
+        const storedPayload = await ctx.documentCipher.encrypt(
+          input.payload,
+          userId,
+          input.version,
+        );
         await ctx.db
           .insert(cvDocument)
-          .values({ userId, ...input })
+          .values({ payload: storedPayload, userId, version: input.version })
           .onConflictDoUpdate({
             target: cvDocument.userId,
-            set: input,
+            set: { payload: storedPayload, version: input.version },
           });
         return { userId };
       },

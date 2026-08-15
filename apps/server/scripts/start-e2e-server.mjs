@@ -10,6 +10,7 @@ const persistTo = process.env.E2E_PERSIST_TO
   ? resolve(repositoryRoot, process.env.E2E_PERSIST_TO)
   : resolve(repositoryRoot, ".e2e/d1");
 const secret = "working-cv-e2e-secret-with-32-characters";
+const cvDocumentKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const serverPort = process.env.E2E_SERVER_PORT ?? "8787";
 const webPort = process.env.E2E_WEB_PORT ?? "3000";
 const serverOrigin = `http://localhost:${serverPort}`;
@@ -49,6 +50,10 @@ const child = spawn(
     persistTo,
     "--var",
     `BETTER_AUTH_SECRET:${secret}`,
+    "--var",
+    "CV_DOCUMENT_ACTIVE_KEY_ID:v1",
+    "--var",
+    `CV_DOCUMENT_KEY_V1:${cvDocumentKey}`,
     "--var",
     `BETTER_AUTH_URL:${serverOrigin}`,
     "--var",
