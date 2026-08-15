@@ -15,18 +15,6 @@ export const initializeDocumentMutationDocument = graphql`
   }
 `;
 
-export const initializeRecoveryMutationDocument = graphql`
-  mutation EncryptedDashboardEditorInitializeRecoveryMutation($documentKey: String!) {
-    enableAccountRecovery(documentKey: $documentKey) {
-      id
-      accountRecovery {
-        available
-        enabled
-      }
-    }
-  }
-`;
-
 export const recoverDocumentMutationDocument = graphql`
   mutation EncryptedDashboardEditorRecoverMutation {
     recoverAccountKey

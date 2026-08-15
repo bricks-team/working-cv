@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
+  createDocumentKey: vi.fn(),
+  encryptDocument: vi.fn(),
+  exportDocumentKey: vi.fn(),
   loadDocumentKey: vi.fn(),
   mutation: vi.fn(),
   navigate: vi.fn(),
@@ -23,6 +26,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("~/lib/crypto/cv-document", () => ({
+  createDocumentKey: state.createDocumentKey,
   decryptDocument: vi.fn().mockResolvedValue({
     positionOrder: [],
     positions: [],
@@ -30,7 +34,8 @@ vi.mock("~/lib/crypto/cv-document", () => ({
     projectOrder: [],
     projects: [],
   }),
-  exportDocumentKey: vi.fn().mockResolvedValue("document-key"),
+  exportDocumentKey: state.exportDocumentKey,
+  encryptDocument: state.encryptDocument,
   importDocumentKey: vi.fn().mockResolvedValue({}),
 }));
 
@@ -92,6 +97,16 @@ import { EncryptedDashboardEditor } from "./encrypted-dashboard-editor";
 
 describe("EncryptedDashboardEditor", () => {
   beforeEach(() => {
+    state.createDocumentKey.mockReset().mockResolvedValue({ rotated: true });
+    state.encryptDocument.mockReset().mockResolvedValue({
+      algorithm: "AES-256-GCM",
+      ciphertext: "rotated-ciphertext",
+      nonce: "rotated-nonce",
+      ownerId: "user-1",
+      schemaVersion: 1,
+      version: 1,
+    });
+    state.exportDocumentKey.mockReset().mockResolvedValue("document-key");
     state.loadDocumentKey.mockReset().mockResolvedValue(null);
     state.mutation.mockReset();
     state.navigate.mockReset().mockResolvedValue(undefined);
@@ -124,8 +139,9 @@ describe("EncryptedDashboardEditor", () => {
     await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
   });
 
-  it("registers account recovery when a local key unlocks and recovery is missing", async () => {
-    state.loadDocumentKey.mockResolvedValue({} as CryptoKey);
+  it("rotates a non-extractable local key when recovery is missing", async () => {
+    const localKey = { extractable: false } as CryptoKey;
+    state.loadDocumentKey.mockResolvedValue(localKey);
     state.mutation.mockImplementation(({ onCompleted }) => {
       onCompleted({ enableAccountRecovery: { id: "cv" } }, null);
     });
@@ -149,9 +165,20 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
+    expect(state.exportDocumentKey).toHaveBeenCalledWith({ rotated: true });
+    expect(state.exportDocumentKey).not.toHaveBeenCalledWith(localKey);
     expect(state.mutation.mock.calls[0]?.[0]).toEqual(
       expect.objectContaining({
-        variables: { documentKey: "document-key" },
+        variables: {
+          documentKey: "document-key",
+          input: {
+            algorithm: "AES-256-GCM",
+            ciphertext: "rotated-ciphertext",
+            nonce: "rotated-nonce",
+            schemaVersion: 1,
+            version: 1,
+          },
+        },
       }),
     );
     await waitFor(() => expect(state.saveDocumentKey).toHaveBeenCalledTimes(2));
