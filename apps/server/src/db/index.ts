@@ -2,11 +2,10 @@ import { drizzle } from "drizzle-orm/d1";
 import { requireDbBinding } from "../env";
 import {
   account,
-  accountRecoveryKey,
   company,
   companyLogo,
   companyName,
-  encryptedCvDocument,
+  cvDocument,
   publicCv,
   school,
   schoolName,
@@ -17,11 +16,10 @@ import {
 
 const schema = {
   account,
-  accountRecoveryKey,
   company,
   companyLogo,
   companyName,
-  encryptedCvDocument,
+  cvDocument,
   publicCv,
   school,
   schoolName,

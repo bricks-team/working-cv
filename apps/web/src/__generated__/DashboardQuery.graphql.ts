@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5cb2645605556f82c8f779b816f0ed5b>>
+ * @generated SignedSource<<024d4e3301453d37a9e0bfe2b75455b9>>
  * @lightSyntaxTransform
  */
 
@@ -11,21 +11,13 @@ import { ConcreteRequest } from 'relay-runtime';
 export type DashboardQuery$variables = Record<PropertyKey, never>;
 export type DashboardQuery$data = {
   readonly viewer: {
-    readonly accountRecovery: {
-      readonly available: boolean;
-      readonly enabled: boolean;
-    };
-    readonly encryptedDocument: {
-      readonly algorithm: string;
-      readonly ciphertext: string;
-      readonly nonce: string;
-      readonly schemaVersion: number;
+    readonly document: {
+      readonly payload: string;
       readonly version: number;
     } | null | undefined;
     readonly id: string;
     readonly publicSnapshot: {
       readonly discoverable: boolean;
-      readonly payload: string;
       readonly version: number;
     } | null | undefined;
   } | null | undefined;
@@ -62,65 +54,19 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "EncryptedDocument",
+        "concreteType": "CvDocument",
         "kind": "LinkedField",
-        "name": "encryptedDocument",
+        "name": "document",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "algorithm",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "ciphertext",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "nonce",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "schemaVersion",
+            "name": "payload",
             "storageKey": null
           },
           (v0/*:: as any*/)
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "AccountRecovery",
-        "kind": "LinkedField",
-        "name": "accountRecovery",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "available",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "enabled",
-            "storageKey": null
-          }
         ],
         "storageKey": null
       },
@@ -137,13 +83,6 @@ v1 = [
             "args": null,
             "kind": "ScalarField",
             "name": "discoverable",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "payload",
             "storageKey": null
           },
           (v0/*:: as any*/)
@@ -172,16 +111,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "5873558112e4465b1a119a0e95dbd7b1",
+    "cacheID": "da96b163e6751909c3e6d6370f6058d0",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    id\n    encryptedDocument {\n      algorithm\n      ciphertext\n      nonce\n      schemaVersion\n      version\n    }\n    accountRecovery {\n      available\n      enabled\n    }\n    publicSnapshot {\n      discoverable\n      payload\n      version\n    }\n  }\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    id\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      discoverable\n      version\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "91ad89a3d244f1ab1a9225cbca2aa2f1";
+(node as any).hash = "ecfaa7187976d8c49e1e5c2c0d3b182a";
 
 export default node;

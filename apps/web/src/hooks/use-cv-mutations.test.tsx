@@ -1,9 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEmptyCvDocument } from "~/lib/crypto/cv-document-store";
+import { createEmptyCvDocument } from "~/lib/cv-document-store";
 
 const state = vi.hoisted(() => ({
-  encryptDocument: vi.fn(),
   publish: vi.fn(),
   save: vi.fn(),
   unpublish: vi.fn(),
@@ -17,27 +16,14 @@ vi.mock("react-relay", () => ({
   },
 }));
 
-vi.mock("~/lib/crypto/cv-document", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("~/lib/crypto/cv-document")>()),
-  encryptDocument: state.encryptDocument,
-}));
-
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy({}, { get: (_, key) => () => String(key) }),
 }));
 
-import { useEncryptedCvMutations } from "./use-encrypted-cv-mutations";
+import { useCvMutations } from "./use-cv-mutations";
 
-describe("useEncryptedCvMutations", () => {
+describe("useCvMutations", () => {
   beforeEach(() => {
-    state.encryptDocument.mockReset().mockResolvedValue({
-      algorithm: "AES-256-GCM",
-      ciphertext: "ciphertext",
-      nonce: "nonce",
-      ownerId: "user-1",
-      schemaVersion: 1,
-      version: 1,
-    });
     state.publish.mockReset().mockImplementation(({ onCompleted }) => onCompleted({}, null));
     state.save.mockReset().mockImplementation(({ onCompleted }) => onCompleted({}, null));
     state.unpublish.mockReset();
@@ -46,10 +32,8 @@ describe("useEncryptedCvMutations", () => {
   it("refreshes the public snapshot with the saved document while publication is enabled", async () => {
     const setDocument = vi.fn();
     const { result } = renderHook(() =>
-      useEncryptedCvMutations({
+      useCvMutations({
         document: createEmptyCvDocument(),
-        documentKey: {} as CryptoKey,
-        ownerId: "user-1",
         published: true,
         setDocument,
       }),
@@ -58,6 +42,9 @@ describe("useEncryptedCvMutations", () => {
     await act(() => result.current.saveProfile({ displayName: "Updated public name" }));
 
     expect(state.save).toHaveBeenCalledOnce();
+    expect(JSON.parse(state.save.mock.calls[0]?.[0].variables.input.payload)).toMatchObject({
+      profile: { displayName: "Updated public name" },
+    });
     expect(setDocument).toHaveBeenCalledWith(
       expect.objectContaining({
         profile: expect.objectContaining({ displayName: "Updated public name" }),
@@ -72,10 +59,8 @@ describe("useEncryptedCvMutations", () => {
 
   it("keeps unpublished saves private", async () => {
     const { result } = renderHook(() =>
-      useEncryptedCvMutations({
+      useCvMutations({
         document: createEmptyCvDocument(),
-        documentKey: {} as CryptoKey,
-        ownerId: "user-1",
         published: false,
         setDocument: vi.fn(),
       }),
@@ -90,10 +75,8 @@ describe("useEncryptedCvMutations", () => {
   it("persists timeline visibility and refreshes a published snapshot", async () => {
     const setDocument = vi.fn();
     const { result } = renderHook(() =>
-      useEncryptedCvMutations({
+      useCvMutations({
         document: createEmptyCvDocument(),
-        documentKey: {} as CryptoKey,
-        ownerId: "user-1",
         published: true,
         setDocument,
       }),
@@ -117,10 +100,8 @@ describe("useEncryptedCvMutations", () => {
       )
       .mockImplementationOnce(({ onCompleted }) => onCompleted({}, null));
     const { result } = renderHook(() =>
-      useEncryptedCvMutations({
+      useCvMutations({
         document: createEmptyCvDocument(),
-        documentKey: {} as CryptoKey,
-        ownerId: "user-1",
         published: false,
         setDocument: vi.fn(),
       }),
@@ -139,11 +120,9 @@ describe("useEncryptedCvMutations", () => {
       .mockImplementation(({ onCompleted }) => onCompleted({}, [{ message: "Temporary failure" }]));
     const onPublicationError = vi.fn();
     const { result } = renderHook(() =>
-      useEncryptedCvMutations({
+      useCvMutations({
         callbacks: { onPublicationError },
         document: createEmptyCvDocument(),
-        documentKey: {} as CryptoKey,
-        ownerId: "user-1",
         published: false,
         setDocument: vi.fn(),
       }),

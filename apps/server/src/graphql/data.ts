@@ -1,10 +1,9 @@
 import { and, asc, desc, eq, gt, gte, inArray, lt, or, sql } from "drizzle-orm";
 import {
-  accountRecoveryKey,
   company,
   companyLogo,
   companyName,
-  encryptedCvDocument,
+  cvDocument,
   publicCv,
   school,
   schoolName,
@@ -18,11 +17,8 @@ export interface CvSource {
   userId: string;
 }
 
-export interface EncryptedDocumentSource {
-  algorithm: string;
-  ciphertext: string;
-  nonce: string;
-  schemaVersion: number;
+export interface CvDocumentSource {
+  payload: string;
   version: number;
 }
 
@@ -43,11 +39,6 @@ export interface PublicCvListingSource {
 export interface PublicCvListingPageSource {
   items: PublicCvListingSource[];
   nextCursor?: string | null;
-}
-
-export interface AccountRecoverySource {
-  available: boolean;
-  enabled: boolean;
 }
 
 export interface CompanySearchResultSource {
@@ -252,16 +243,10 @@ export async function searchSchools(
   });
 }
 
-export async function loadEncryptedDocument(ctx: GraphQLContext, userId: string) {
-  return ctx.db.query.encryptedCvDocument.findFirst({
-    columns: {
-      algorithm: true,
-      ciphertext: true,
-      nonce: true,
-      schemaVersion: true,
-      version: true,
-    },
-    where: eq(encryptedCvDocument.userId, userId),
+export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
+  return ctx.db.query.cvDocument.findFirst({
+    columns: { payload: true, version: true },
+    where: eq(cvDocument.userId, userId),
   });
 }
 
@@ -270,18 +255,6 @@ export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
     columns: { discoverable: true, payload: true, version: true },
     where: eq(publicCv.userId, userId),
   });
-}
-
-export async function loadAccountRecovery(
-  ctx: GraphQLContext,
-  userId: string,
-): Promise<AccountRecoverySource> {
-  const available = Boolean(ctx.accountRecoveryKek || ctx.accountRecoveryKekNext);
-  const row = await ctx.db.query.accountRecoveryKey.findFirst({
-    where: eq(accountRecoveryKey.userId, userId),
-    columns: { userId: true },
-  });
-  return { available, enabled: Boolean(row) };
 }
 
 export async function loadPublicCvByUsername(

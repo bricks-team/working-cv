@@ -12,18 +12,17 @@ vi.mock("react-relay", () => ({
     if (relayState.pending) throw relayState.promise;
     return {
       viewer: {
-        accountRecovery: { available: false, enabled: false },
-        encryptedDocument: null,
+        document: null,
         publicSnapshot: null,
       },
     };
   },
 }));
 
-vi.mock("./encrypted-dashboard-editor", () => ({
-  EncryptedDashboardEditor: ({ onLoadSettled }: { onLoadSettled: () => void }) => (
+vi.mock("./dashboard-editor", () => ({
+  DashboardEditor: ({ onLoadSettled }: { onLoadSettled: () => void }) => (
     <button onClick={onLoadSettled} type="button">
-      Finish document unlock
+      Finish document load
     </button>
   ),
 }));
@@ -55,7 +54,7 @@ describe("DashboardRoot", () => {
     expect(screen.getByRole("navigation", { name: "CV content" })).toBeInTheDocument();
   });
 
-  it("keeps one skeleton mounted across query and document loading", async () => {
+  it("keeps one skeleton mounted until the document is ready", async () => {
     render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
     const initialSkeleton = screen.getByRole("status", { name: "Loading dashboard" });
 
@@ -65,15 +64,15 @@ describe("DashboardRoot", () => {
       await relayState.promise;
     });
 
-    const finishUnlock = screen.getByText("Finish document unlock");
+    const finishLoad = screen.getByText("Finish document load");
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBe(initialSkeleton);
-    expect(finishUnlock.closest("[aria-hidden='true']")).toBeInTheDocument();
+    expect(finishLoad.closest("[aria-hidden='true']")).toBeInTheDocument();
 
-    fireEvent.click(finishUnlock);
+    fireEvent.click(finishLoad);
 
     await waitFor(() =>
       expect(screen.queryByRole("status", { name: "Loading dashboard" })).not.toBeInTheDocument(),
     );
-    expect(finishUnlock.closest("[aria-hidden='true']")).not.toBeInTheDocument();
+    expect(finishLoad.closest("[aria-hidden='true']")).not.toBeInTheDocument();
   });
 });

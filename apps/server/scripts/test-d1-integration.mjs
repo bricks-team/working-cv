@@ -31,9 +31,9 @@ try {
      INSERT INTO session (id, expires_at, token, user_id) VALUES ('session-1', 4102444800, 'token-1', 'user-1');
      INSERT INTO account (id, account_id, provider_id, user_id) VALUES ('account-1', 'provider-account', 'github', 'user-1');
      INSERT INTO verification (id, identifier, value, expires_at, created_at) VALUES ('verification-1', 'test@example.com', 'value', 4102444800, 1786250000);
-     INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);
+     INSERT INTO cv_document (user_id, payload, version) VALUES ('user-1', '{}', 1);
      INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('user-1', '{}', 1, 1, 'Test User', 'Engineer', 'Seoul');
-     INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'AAAAAAAAAAAAAAAA', 2);`,
+    `,
   );
 
   const counts = executeD1(
@@ -42,16 +42,14 @@ try {
     `SELECT
        (SELECT COUNT(*) FROM session) AS sessions,
        (SELECT COUNT(*) FROM account) AS accounts,
-       (SELECT COUNT(*) FROM encrypted_cv_document) AS documents,
-       (SELECT COUNT(*) FROM public_cv) AS public_cvs,
-       (SELECT COUNT(*) FROM account_recovery_key) AS recovery_keys;`,
+       (SELECT COUNT(*) FROM cv_document) AS documents,
+       (SELECT COUNT(*) FROM public_cv) AS public_cvs;`,
   )[0];
   assert.deepEqual(counts, {
     sessions: 1,
     accounts: 1,
     documents: 1,
     public_cvs: 1,
-    recovery_keys: 1,
   });
 
   const companyDirectoryCounts = executeD1(
@@ -451,14 +449,14 @@ try {
     executeD1(
       serverRoot,
       persistTo,
-      "INSERT INTO encrypted_cv_document (user_id, algorithm, ciphertext, nonce, schema_version, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'nonce', 1, 1);",
+      "INSERT INTO cv_document (user_id, payload, version) VALUES ('user-1', '{}', 1);",
     ),
   );
   assert.throws(() =>
     executeD1(
       serverRoot,
       persistTo,
-      "INSERT INTO account_recovery_key (user_id, algorithm, ciphertext, key_id, nonce, version) VALUES ('user-1', 'AES-256-GCM', 'ciphertext', 'unknown', 'AAAAAAAAAAAAAAAA', 2);",
+      "INSERT INTO cv_document (user_id, payload, version) VALUES ('user-2', 'not-json', 1);",
     ),
   );
 
@@ -469,16 +467,14 @@ try {
     `SELECT
        (SELECT COUNT(*) FROM session) AS sessions,
        (SELECT COUNT(*) FROM account) AS accounts,
-       (SELECT COUNT(*) FROM encrypted_cv_document) AS documents,
-       (SELECT COUNT(*) FROM public_cv) AS public_cvs,
-       (SELECT COUNT(*) FROM account_recovery_key) AS recovery_keys;`,
+       (SELECT COUNT(*) FROM cv_document) AS documents,
+       (SELECT COUNT(*) FROM public_cv) AS public_cvs;`,
   )[0];
   assert.deepEqual(cascaded, {
     sessions: 0,
     accounts: 0,
     documents: 0,
     public_cvs: 0,
-    recovery_keys: 0,
   });
 } finally {
   rmSync(persistTo, { force: true, recursive: true });

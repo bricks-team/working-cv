@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dcef65420de80b836ce578946e3f1225>>
+ * @generated SignedSource<<52be5fb8c3b63d6153fbe27fdafb3c8a>>
  * @lightSyntaxTransform
  */
 
@@ -8,15 +8,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type useEncryptedCvMutationsUnpublishMutation$variables = Record<PropertyKey, never>;
-export type useEncryptedCvMutationsUnpublishMutation$data = {
+export type useCvMutationsUnpublishMutation$variables = Record<PropertyKey, never>;
+export type useCvMutationsUnpublishMutation$data = {
   readonly unpublishCv: {
     readonly id: string;
   } | null | undefined;
 };
-export type useEncryptedCvMutationsUnpublishMutation = {
-  response: useEncryptedCvMutationsUnpublishMutation$data;
-  variables: useEncryptedCvMutationsUnpublishMutation$variables;
+export type useCvMutationsUnpublishMutation = {
+  response: useCvMutationsUnpublishMutation$data;
+  variables: useCvMutationsUnpublishMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -45,7 +45,7 @@ return {
     "argumentDefinitions": [],
     "kind": "Fragment",
     "metadata": null,
-    "name": "useEncryptedCvMutationsUnpublishMutation",
+    "name": "useCvMutationsUnpublishMutation",
     "selections": (v0/*:: as any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -54,20 +54,20 @@ return {
   "operation": {
     "argumentDefinitions": [],
     "kind": "Operation",
-    "name": "useEncryptedCvMutationsUnpublishMutation",
+    "name": "useCvMutationsUnpublishMutation",
     "selections": (v0/*:: as any*/)
   },
   "params": {
-    "cacheID": "7a6856fa891542c425e125fa8f362e64",
+    "cacheID": "cd29308f4efc25104a4171453aa95034",
     "id": null,
     "metadata": {},
-    "name": "useEncryptedCvMutationsUnpublishMutation",
+    "name": "useCvMutationsUnpublishMutation",
     "operationKind": "mutation",
-    "text": "mutation useEncryptedCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n  }\n}\n"
+    "text": "mutation useCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "373bdb8021e3eb2d6e6ab5bad8df085c";
+(node as any).hash = "ec93796c4e32d0886214c11c1e8381e5";
 
 export default node;

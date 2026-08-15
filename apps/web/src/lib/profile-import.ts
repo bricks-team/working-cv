@@ -5,7 +5,7 @@ import type {
   ProfileData,
   ProjectData,
 } from "~/lib/types";
-import type { CvDocument } from "~/lib/crypto/cv-document";
+import type { CvDocument } from "~/lib/cv-document";
 import { defaultEmploymentType } from "~/lib/types";
 
 export type ImportedPosition = Omit<PositionData, "id">;
