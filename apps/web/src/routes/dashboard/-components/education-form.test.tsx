@@ -37,6 +37,8 @@ it("requires an institution and submits normalized education data", async () => 
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(<EducationForm onSave={onSave} />);
 
+  expect(screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" })).toBeChecked();
+
   const institution = screen.getByRole("combobox", { name: "institution" });
   await user.click(screen.getByRole("button", { name: "add" }));
   expect(onSave).not.toHaveBeenCalled();

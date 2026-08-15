@@ -327,13 +327,23 @@ test("keeps localized experience controls aligned with the design system", async
   await employmentType.click();
   await page.getByRole("option", { name: "인턴십" }).click();
   await expect(employmentType).toHaveText("인턴십");
+  const itemVisibility = dialog.getByRole("checkbox", { name: "이력서에 표시" });
+  await expect(itemVisibility).toBeChecked();
+  await itemVisibility.click();
+  await expect(itemVisibility).not.toBeChecked();
   await dialog.getByRole("button", { name: "경력 추가" }).click();
-  await expect(page.getByRole("button", { name: "디렉터리 엔지니어 당근 · 인턴십" })).toBeVisible();
+  await expect(page.getByText("이력서에서 숨김")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /디렉터리 엔지니어.*당근 · 인턴십/ }),
+  ).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
   await sections.getByRole("button", { name: "경력" }).click();
-  await expect(page.getByRole("button", { name: "디렉터리 엔지니어 당근 · 인턴십" })).toBeVisible();
+  await expect(page.getByText("이력서에서 숨김")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /디렉터리 엔지니어.*당근 · 인턴십/ }),
+  ).toBeVisible();
   await context.close();
 });
 

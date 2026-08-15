@@ -309,6 +309,8 @@
   "certification_form_add": "資格・研修を追加",
   "certification_form_update": "資格・研修を更新",
   "certification_form_cancel": "キャンセル",
+  "item_visibility_show_in_cv": "履歴書に表示",
+  "item_visibility_hidden": "履歴書では非表示",
   "cv_experience": "職歴",
   "cv_experience_timeline": "職歴タイムライン",
   "cv_education": "学歴",

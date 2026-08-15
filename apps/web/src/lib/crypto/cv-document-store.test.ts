@@ -35,6 +35,7 @@ describe("CV document state", () => {
       employmentType: "full-time",
       id: "position-1",
       role: "Engineer",
+      showInCv: true,
       startDate: "2024",
     });
     const reordered = reorderCvDocument(withPosition, "positions", ["position-1"]);
@@ -53,6 +54,27 @@ describe("CV document state", () => {
     expect(JSON.parse(serializePublicCv(document))).toEqual(document);
   });
 
+  it("excludes hidden items and their order identifiers from the public snapshot", () => {
+    const privateDocument = addProjectToDocument(createEmptyCvDocument(), {
+      id: "private-project",
+      showInCv: false,
+      title: "Internal launch",
+    });
+    const publicDocument = addProjectToDocument(privateDocument, {
+      id: "public-project",
+      showInCv: true,
+      title: "Public launch",
+    });
+
+    const snapshot = JSON.parse(serializePublicCv(publicDocument)) as CvDocument;
+
+    expect(snapshot.projects).toEqual([
+      expect.objectContaining({ id: "public-project", showInCv: true }),
+    ]);
+    expect(snapshot.projectOrder).toEqual(["public-project"]);
+    expect(publicDocument.projects).toHaveLength(2);
+  });
+
   it("inserts new experience and projects into their latest date position", () => {
     const document: CvDocument = {
       ...createEmptyCvDocument(),
@@ -64,6 +86,7 @@ describe("CV document state", () => {
           employmentType: "full-time",
           id: "current",
           role: "Lead",
+          showInCv: true,
           startDate: "2023-01",
         },
         {
@@ -72,6 +95,7 @@ describe("CV document state", () => {
           employmentType: "full-time",
           id: "older",
           role: "Engineer",
+          showInCv: true,
           startDate: "2020-01",
         },
       ],
@@ -80,12 +104,14 @@ describe("CV document state", () => {
         {
           endDate: "2024-12",
           id: "recent",
+          showInCv: true,
           startDate: "2024-01",
           title: "Recent",
         },
         {
           endDate: "2022-12",
           id: "older-project",
+          showInCv: true,
           startDate: "2021-01",
           title: "Older project",
         },
@@ -98,11 +124,13 @@ describe("CV document state", () => {
       employmentType: "full-time",
       id: "middle",
       role: "Builder",
+      showInCv: true,
       startDate: "2023-06",
     });
     const withProject = addProjectToDocument(withPosition, {
       endDate: "2023-12",
       id: "middle-project",
+      showInCv: true,
       startDate: "2023-01",
       title: "Middle project",
     });
@@ -121,6 +149,7 @@ describe("CV document state", () => {
           id: "older-certification",
           issuer: "Older issuer",
           name: "Older course",
+          showInCv: true,
           startDate: "2022-01",
         },
       ],
@@ -130,6 +159,7 @@ describe("CV document state", () => {
           endDate: "2020-02",
           id: "older-education",
           institution: "Older school",
+          showInCv: true,
           startDate: "2016-03",
         },
       ],
@@ -138,12 +168,14 @@ describe("CV document state", () => {
       endDate: "2024-02",
       id: "recent-education",
       institution: "Recent school",
+      showInCv: true,
       startDate: "2020-03",
     });
     const withCertification = addCertificationToDocument(withEducation, {
       id: "current-certification",
       issuer: "Current issuer",
       name: "Current course",
+      showInCv: true,
       startDate: "2025-01",
     });
 

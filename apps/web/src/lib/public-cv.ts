@@ -26,39 +26,44 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
   }
 
   return {
-    certifications: orderItems(
-      document.certifications ?? [],
-      document.certificationOrder ?? [],
-    ).map((certification) => ({ ...certification })),
-    educations: orderItems(document.educations ?? [], document.educationOrder ?? []).map(
-      (education) => ({ ...education }),
-    ),
-    positions: orderItems(document.positions, document.positionOrder).map((position) => ({
-      id: position.id,
-      company: position.company,
-      companyId: position.companyId,
-      description: position.description,
-      role: position.role,
-      employmentType: position.employmentType,
-      startDate: position.startDate,
-      endDate: position.endDate,
-      location: position.location,
-    })),
+    certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? [])
+      .filter((certification) => certification.showInCv)
+      .map((certification) => ({ ...certification })),
+    educations: orderItems(document.educations ?? [], document.educationOrder ?? [])
+      .filter((education) => education.showInCv)
+      .map((education) => ({ ...education })),
+    positions: orderItems(document.positions, document.positionOrder)
+      .filter((position) => position.showInCv)
+      .map((position) => ({
+        id: position.id,
+        company: position.company,
+        companyId: position.companyId,
+        description: position.description,
+        role: position.role,
+        employmentType: position.employmentType,
+        startDate: position.startDate,
+        endDate: position.endDate,
+        location: position.location,
+        showInCv: position.showInCv,
+      })),
     profile: document.profile
       ? {
           ...document.profile,
           links: document.profile.links ?? [],
         }
       : null,
-    projects: orderItems(document.projects, document.projectOrder).map((project) => ({
-      id: project.id,
-      title: project.title,
-      startDate: project.startDate,
-      endDate: project.endDate,
-      kind: project.kind,
-      description: project.description,
-      url: project.url,
-      tags: project.tags ? [...project.tags] : [],
-    })),
+    projects: orderItems(document.projects, document.projectOrder)
+      .filter((project) => project.showInCv)
+      .map((project) => ({
+        id: project.id,
+        title: project.title,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        kind: project.kind,
+        showInCv: project.showInCv,
+        description: project.description,
+        url: project.url,
+        tags: project.tags ? [...project.tags] : [],
+      })),
   };
 }

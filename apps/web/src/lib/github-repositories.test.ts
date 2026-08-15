@@ -44,6 +44,7 @@ describe("GitHub repository import", () => {
       description: "A project",
       endDate: null,
       kind: null,
+      showInCv: true,
       startDate: "2024-02",
       tags: ["TypeScript", "resume"],
       title: "hello-world",

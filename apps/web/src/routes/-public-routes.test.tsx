@@ -107,6 +107,37 @@ describe("public route tree", () => {
     ]);
   });
 
+  it("does not expose items marked as hidden in a public payload", () => {
+    const data = parsePublicCvPayload(
+      JSON.stringify({
+        positionOrder: ["private-position", "public-position"],
+        positions: [
+          {
+            company: "Internal",
+            employmentType: "full-time",
+            id: "private-position",
+            role: "Engineer",
+            showInCv: false,
+            startDate: "2024-01",
+          },
+          {
+            company: "Public",
+            employmentType: "full-time",
+            id: "public-position",
+            role: "Engineer",
+            showInCv: true,
+            startDate: "2025-01",
+          },
+        ],
+        profile: null,
+        projectOrder: [],
+        projects: [],
+      }),
+    );
+
+    expect(data.positions.map(({ id }) => id)).toEqual(["public-position"]);
+  });
+
   it("rejects malformed public CV payloads", () => {
     expect(() => parsePublicCvPayload(JSON.stringify({ profile: null }))).toThrow(
       "Invalid public CV payload",

@@ -5,7 +5,7 @@ import { ListSectionEditor } from "./list-section-editor";
 
 it("keeps the add action outside the list card for every list state", () => {
   const { container, rerender } = render(
-    <ListSectionEditor<{ id: string; title: string }>
+    <ListSectionEditor<{ id: string; showInCv: boolean; title: string }>
       addLabel="Add project"
       deleteLabel="Delete"
       editLabel="Edit"
@@ -45,7 +45,7 @@ it("keeps the add action outside the list card for every list state", () => {
       editLabel="Edit"
       emptyLabel="No projects"
       getTitle={(item) => item.title}
-      items={[{ id: "project-1", title: "Portfolio" }]}
+      items={[{ id: "project-1", showInCv: true, title: "Portfolio" }]}
       onReorder={vi.fn()}
       onRequestDelete={vi.fn()}
       renderEditor={() => null}
@@ -69,7 +69,7 @@ it("exposes keyboard-accessible edit and delete actions", async () => {
       editLabel="Edit"
       emptyLabel="No positions"
       getTitle={(item) => item.title}
-      items={[{ id: "position-1", title: "Engineer" }]}
+      items={[{ id: "position-1", showInCv: true, title: "Engineer" }]}
       onReorder={vi.fn()}
       onRequestDelete={onRequestDelete}
       renderEditor={({ mode }) => <p>{mode === "edit" ? "Editing position" : "New position"}</p>}
@@ -91,7 +91,7 @@ it("exposes keyboard-accessible edit and delete actions", async () => {
       editLabel="Edit"
       emptyLabel="No projects"
       getTitle={(item) => item.title}
-      items={[{ id: "project-1", title: "Portfolio" }]}
+      items={[{ id: "project-1", showInCv: true, title: "Portfolio" }]}
       onReorder={vi.fn()}
       onRequestDelete={onRequestDelete}
       renderEditor={() => null}
@@ -112,7 +112,7 @@ it("does not confuse an item ID with the add state", async () => {
       editLabel="Edit"
       emptyLabel="No positions"
       getTitle={(item) => item.title}
-      items={[{ id: "new", title: "New Company" }]}
+      items={[{ id: "new", showInCv: true, title: "New Company" }]}
       onReorder={vi.fn()}
       onRequestDelete={vi.fn()}
       renderEditor={({ item, mode }) => (
@@ -126,6 +126,24 @@ it("does not confuse an item ID with the add state", async () => {
   expect(screen.getByText("Editing New Company")).toBeInTheDocument();
 });
 
+it("marks items that are kept in the editor but hidden from the CV", () => {
+  render(
+    <ListSectionEditor
+      addLabel="Add project"
+      deleteLabel="Delete"
+      editLabel="Edit"
+      emptyLabel="No projects"
+      getTitle={(item) => item.title}
+      items={[{ id: "project-1", showInCv: false, title: "Internal project" }]}
+      onReorder={vi.fn()}
+      onRequestDelete={vi.fn()}
+      renderEditor={() => null}
+    />,
+  );
+
+  expect(screen.getByText("Hidden from CV")).toBeVisible();
+});
+
 it("shows supporting details and period metadata inside one cohesive row", () => {
   const { container } = render(
     <ListSectionEditor
@@ -136,7 +154,7 @@ it("shows supporting details and period metadata inside one cohesive row", () =>
       getDescription={() => "Analytical Engines · London"}
       getMetadata={() => "2024-01 – Present"}
       getTitle={(item) => item.title}
-      items={[{ id: "position-1", title: "Engineer" }]}
+      items={[{ id: "position-1", showInCv: true, title: "Engineer" }]}
       onReorder={vi.fn()}
       onRequestDelete={vi.fn()}
       renderEditor={() => null}
@@ -166,7 +184,7 @@ it("restores focus to the exact action after canceling or dismissing an editor",
       editLabel="Edit"
       emptyLabel="No positions"
       getTitle={(item) => item.title}
-      items={[{ id: "position-1", title: "Engineer" }]}
+      items={[{ id: "position-1", showInCv: true, title: "Engineer" }]}
       onReorder={vi.fn()}
       onRequestDelete={vi.fn()}
       renderEditor={({ onCancel }) => (
@@ -198,7 +216,7 @@ it("restores focus to the invoking action after saving an editor", async () => {
       editLabel="Edit"
       emptyLabel="No projects"
       getTitle={(item) => item.title}
-      items={[{ id: "project-1", title: "Portfolio" }]}
+      items={[{ id: "project-1", showInCv: true, title: "Portfolio" }]}
       onReorder={vi.fn()}
       onRequestDelete={vi.fn()}
       renderEditor={({ onDone }) => (

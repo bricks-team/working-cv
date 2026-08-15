@@ -1,5 +1,6 @@
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import {
+  Badge,
   Box,
   Button,
   Dialog,
@@ -10,12 +11,14 @@ import {
 } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { m } from "~/paraglide/messages";
 import { SortableList } from "./sortable-list";
 
 type EditTarget = { readonly id: string; readonly kind: "edit" } | { readonly kind: "new" } | null;
 
 interface ListItem {
   readonly id: string;
+  readonly showInCv: boolean;
 }
 
 interface EditorRenderProps<TItem extends ListItem> {
@@ -136,9 +139,14 @@ export function ListSectionEditor<TItem extends ListItem>({
                     >
                       <Button.Label className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                         <VStack as="span" className="min-w-0" gap="x1">
-                          <span className="truncate text-body-small font-medium text-text-primary leading-5">
-                            {title}
-                          </span>
+                          <HStack as="span" className="min-w-0" gap="x2">
+                            <span className="truncate text-body-small font-medium text-text-primary leading-5">
+                              {title}
+                            </span>
+                            {!item.showInCv ? (
+                              <Badge className="shrink-0">{m.item_visibility_hidden()}</Badge>
+                            ) : null}
+                          </HStack>
                           {description ? (
                             <span className="truncate text-caption text-text-tertiary leading-4">
                               {description}

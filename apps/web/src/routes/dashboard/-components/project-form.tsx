@@ -38,6 +38,7 @@ export function ProjectForm({
       endDate: initial?.endDate ?? "",
       kind: initial?.kind ?? "",
       ongoing: Boolean(initial?.startDate && !initial.endDate),
+      showInCv: initial?.showInCv ?? true,
       startDate: initial?.startDate ?? "",
       tags: initial?.tags ?? [],
       title: initial?.title ?? "",
@@ -48,6 +49,7 @@ export function ProjectForm({
         description: value.description || null,
         endDate: value.ongoing ? null : value.endDate || null,
         kind: value.kind || null,
+        showInCv: value.showInCv,
         startDate: value.startDate || null,
         tags: value.tags,
         title: value.title,
@@ -181,6 +183,16 @@ export function ProjectForm({
                   value={field.state.value}
                 />
               </Field.Root>
+            )}
+          </form.Field>
+          <form.Field name="showInCv">
+            {(field) => (
+              <Checkbox
+                checked={field.state.value}
+                id="project-show-in-cv"
+                label={m.item_visibility_show_in_cv()}
+                onCheckedChange={field.handleChange}
+              />
             )}
           </form.Field>
         </VStack>
