@@ -58,7 +58,7 @@
   "dashboard_encryption_update_public_cv": "更新公开简历",
   "dashboard_encryption_account_recovery_pending": "正在通过账号恢复解锁……",
   "dashboard_encryption_account_recovery_failed": "无法解锁此简历。请重试，或在您首次登录的设备上打开。",
-  "dashboard_encryption_account_recovery_missing": "请在您创建此简历的设备上打开一次working.cv，完成跨设备解锁设置后再在此重试。",
+  "dashboard_encryption_account_recovery_missing": "请在上次编辑此简历的浏览器中打开一次www.working.cv，然后在此重试。",
   "dashboard_encryption_account_recovery_unavailable": "此部署未配置跨设备解锁。请在您首次登录的设备上打开简历。",
   "dashboard_encryption_account_recovery_retry": "重试",
   "dashboard_metrics_profile": "个人资料",
