@@ -27,6 +27,7 @@ const document: CvDocument = {
       id: "position-1",
       location: "London",
       role: "Programmer",
+      showInCv: true,
       startDate: "1843-01",
     },
   ],
@@ -57,6 +58,20 @@ describe("encrypted CV documents", () => {
     expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
+  it("keeps existing items visible when normalizing documents without visibility fields", () => {
+    const previousDocument = structuredClone(document);
+    Reflect.deleteProperty(previousDocument.positions[0] ?? {}, "showInCv");
+
+    expect(parseCvDocument(previousDocument).positions[0]?.showInCv).toBe(true);
+  });
+
+  it("rejects an explicit non-boolean item visibility", () => {
+    const invalidDocument = structuredClone(document);
+    Reflect.set(invalidDocument.positions[0] ?? {}, "showInCv", null);
+
+    expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
+  });
+
   it("rejects an empty directory company identifier", () => {
     const invalidDocument = structuredClone(document);
     Reflect.set(invalidDocument.positions[0] ?? {}, "companyId", "");
@@ -72,6 +87,7 @@ describe("encrypted CV documents", () => {
           id: "education-1",
           institution: "서울대학교",
           institutionId: "seoul-national-university",
+          showInCv: true,
         },
       ],
     };

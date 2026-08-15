@@ -41,6 +41,7 @@ export function EducationForm({
       institution: initial?.institution ?? "",
       institutionId: initial?.institutionId,
       location: initial?.location ?? "",
+      showInCv: initial?.showInCv ?? true,
       startDate: initial?.startDate ?? "",
     },
     onSubmit: async ({ value }) => {
@@ -52,6 +53,7 @@ export function EducationForm({
         institution: value.institution,
         institutionId: value.institutionId,
         location: value.location || null,
+        showInCv: value.showInCv,
         startDate: value.startDate || null,
       });
       if (!inDialog && !mode && saved !== false) form.reset();
@@ -198,6 +200,16 @@ export function EducationForm({
                   value={field.state.value}
                 />
               </Field.Root>
+            )}
+          </form.Field>
+          <form.Field name="showInCv">
+            {(field) => (
+              <Checkbox
+                checked={field.state.value}
+                id="education-show-in-cv"
+                label={m.item_visibility_show_in_cv()}
+                onCheckedChange={field.handleChange}
+              />
             )}
           </form.Field>
         </VStack>

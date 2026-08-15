@@ -235,7 +235,7 @@ export function DashboardEditPanel({
               <Box className="space-y-dimension-3">
                 <ExperienceTimelineSetting
                   onChange={actions.setExperienceTimelineVisibility}
-                  positions={positions}
+                  positions={positions.filter((item) => item.showInCv)}
                   visible={profile?.showExperienceTimeline ?? false}
                 />
                 <ListSectionEditor

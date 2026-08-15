@@ -222,6 +222,7 @@ export function parseResumeText(text: string): ProfileImportDraft {
           endDate: range.endDate,
           location: null,
           role: role.slice(0, 200),
+          showInCv: true,
           startDate: range.startDate,
         },
       ];
@@ -241,6 +242,7 @@ export function parseResumeText(text: string): ProfileImportDraft {
           fieldOfStudy: null,
           institution: institution.slice(0, 200),
           location: null,
+          showInCv: true,
           startDate: range?.startDate ?? null,
         },
       ];
@@ -256,6 +258,7 @@ export function parseResumeText(text: string): ProfileImportDraft {
         description: cleanText(description.join("\n"), 10_000),
         endDate: range?.endDate ?? null,
         kind: null,
+        showInCv: true,
         startDate: range?.startDate ?? null,
         tags: [],
         title: title.slice(0, 200),
@@ -276,6 +279,7 @@ export function parseResumeText(text: string): ProfileImportDraft {
         endDate: range?.endDate ?? null,
         issuer: issuer.slice(0, 200),
         name: name.slice(0, 200),
+        showInCv: true,
         startDate: range?.startDate ?? null,
         url: null,
       },

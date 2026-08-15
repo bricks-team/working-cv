@@ -20,6 +20,8 @@ it("requires the credential name and issuer before saving", async () => {
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(<CertificationForm onSave={onSave} />);
 
+  expect(screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" })).toBeChecked();
+
   const name = screen.getByRole("textbox", { name: "name" });
   const issuer = screen.getByRole("textbox", { name: "issuer" });
   await user.click(screen.getByRole("button", { name: "add" }));

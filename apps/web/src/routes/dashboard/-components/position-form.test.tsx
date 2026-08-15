@@ -42,6 +42,7 @@ const initial = {
   endDate: "2026-08",
   employmentType: "full-time" as const,
   location: null,
+  showInCv: true,
 };
 
 it("gives month triggers distinct names containing their value", () => {
@@ -72,6 +73,19 @@ it("submits a selected month in yyyy-MM form", async () => {
   await user.click(screen.getByRole("button", { name: "updatePosition" }));
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startDate: "2026-07" }));
+});
+
+it("lets an item be excluded from the CV while keeping its content", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(undefined);
+  render(<PositionForm initial={initial} mode="edit" onSave={onSave} />);
+
+  const visibility = screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" });
+  expect(visibility).toBeChecked();
+  await user.click(visibility);
+  await user.click(screen.getByRole("button", { name: "updatePosition" }));
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ showInCv: false }));
 });
 
 it("associates required errors and submits the edited field payload", async () => {

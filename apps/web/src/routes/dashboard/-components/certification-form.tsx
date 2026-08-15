@@ -1,5 +1,14 @@
 import { useForm } from "@tanstack/react-form";
-import { Box, Button, Dialog, Field, Grid, TextField, VStack } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  Grid,
+  TextField,
+  VStack,
+} from "@working-cv/design-system";
 import type { CertificationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
@@ -25,6 +34,7 @@ export function CertificationForm({
       endDate: initial?.endDate ?? "",
       issuer: initial?.issuer ?? "",
       name: initial?.name ?? "",
+      showInCv: initial?.showInCv ?? true,
       startDate: initial?.startDate ?? "",
       url: initial?.url ?? "",
     },
@@ -34,6 +44,7 @@ export function CertificationForm({
         endDate: value.endDate || null,
         issuer: value.issuer,
         name: value.name,
+        showInCv: value.showInCv,
         startDate: value.startDate || null,
         url: value.url || null,
       });
@@ -151,6 +162,16 @@ export function CertificationForm({
               )}
             </form.Field>
           </Grid>
+          <form.Field name="showInCv">
+            {(field) => (
+              <Checkbox
+                checked={field.state.value}
+                id="certification-show-in-cv"
+                label={m.item_visibility_show_in_cv()}
+                onCheckedChange={field.handleChange}
+              />
+            )}
+          </form.Field>
         </VStack>
       </Dialog.Body>
       <Dialog.Footer>

@@ -660,9 +660,18 @@ function pdfRenderContextKey() {
 }
 
 async function renderCvPdfBlob(data: CvPdfData) {
-  const { avatarUrl, ...documentData } = data;
+  const { avatarUrl, certifications, educations, positions, projects, ...documentData } = data;
   const avatar = await resolvePdfAvatar(avatarUrl);
-  return pdf(<CvPdfDocument {...documentData} avatar={avatar} />).toBlob();
+  return pdf(
+    <CvPdfDocument
+      {...documentData}
+      avatar={avatar}
+      certifications={certifications.filter((item) => item.showInCv)}
+      educations={educations.filter((item) => item.showInCv)}
+      positions={positions.filter((item) => item.showInCv)}
+      projects={projects.filter((item) => item.showInCv)}
+    />,
+  ).toBlob();
 }
 
 function getCvPdfBlob(data: CvPdfData) {

@@ -127,6 +127,7 @@ describe("DashboardEditPanel", () => {
             id: "position-1",
             location: "London",
             role: "Engineer",
+            showInCv: true,
             startDate: "2024-01",
           },
         ]}
@@ -158,6 +159,7 @@ describe("DashboardEditPanel", () => {
             endDate: "2025-06",
             id: "project-1",
             kind: "Open source",
+            showInCv: true,
             startDate: "2025-01",
             title: "Compiler",
           },

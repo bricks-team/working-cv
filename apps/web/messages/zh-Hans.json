@@ -309,6 +309,8 @@
   "certification_form_add": "添加证书",
   "certification_form_update": "更新证书",
   "certification_form_cancel": "取消",
+  "item_visibility_show_in_cv": "在简历中显示",
+  "item_visibility_hidden": "在简历中隐藏",
   "cv_experience": "工作经历",
   "cv_experience_timeline": "工作经历时间线",
   "cv_education": "教育经历",
