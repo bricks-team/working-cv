@@ -1,6 +1,6 @@
 # 서버 작업 안내
 
-이 워크스페이스는 인증, GraphQL, 계정 복구와 D1 영속성을 소유하는 Cloudflare Worker예요.
+이 워크스페이스는 인증, GraphQL, 이력서 저장과 D1 영속성을 소유하는 Cloudflare Worker예요.
 
 ## 구조
 
