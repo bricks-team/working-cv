@@ -16,6 +16,7 @@ import {
   encryptDocument,
   exportDocumentKey,
   importDocumentKey,
+  parseCvDocument,
   type CvDocument,
   type EncryptedDocumentEnvelope,
 } from "~/lib/crypto/cv-document";
@@ -82,6 +83,7 @@ interface UseDocumentUnlockOptions {
   readonly accountRecoveryAvailable: boolean;
   readonly accountRecoveryEnabled: boolean;
   readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
+  readonly publicSnapshotPayload?: string;
   readonly userId: string;
 }
 
@@ -89,6 +91,7 @@ export function useDocumentUnlock({
   accountRecoveryAvailable,
   accountRecoveryEnabled,
   encryptedDocument,
+  publicSnapshotPayload,
   userId,
 }: UseDocumentUnlockOptions) {
   const [commitInitialize] =
@@ -109,9 +112,8 @@ export function useDocumentUnlock({
     setRecoveryEnabledLocally(accountRecoveryEnabled);
   }, [accountRecoveryEnabled]);
 
-  const enableAutomaticRecovery = useCallback(
+  const persistRecoveryDocument = useCallback(
     async (document: CvDocument) => {
-      if (!accountRecoveryAvailable || recoveryEnabledLocally) return;
       const key = await createDocumentKey();
       const encrypted = await encryptDocument(document, key, userId);
       const documentKeyValue = await exportDocumentKey(key);
@@ -139,11 +141,31 @@ export function useDocumentUnlock({
       const hardenedKey = await importDocumentKey(documentKeyValue);
       await saveDocumentKey(userId, hardenedKey);
       setDocumentKey(hardenedKey);
+      setDocumentState(document);
       setEnvelope(encrypted);
       setRecoveryEnabledLocally(true);
     },
-    [accountRecoveryAvailable, commitInitialize, recoveryEnabledLocally, userId],
+    [commitInitialize, userId],
   );
+
+  const enableAutomaticRecovery = useCallback(
+    async (document: CvDocument) => {
+      if (!accountRecoveryAvailable || recoveryEnabledLocally) return;
+      await persistRecoveryDocument(document);
+    },
+    [accountRecoveryAvailable, persistRecoveryDocument, recoveryEnabledLocally],
+  );
+
+  const restoreFromPublicSnapshot = useCallback(async () => {
+    if (!publicSnapshotPayload) return;
+    setRecoveryFailureReason(null);
+    try {
+      const document = parseCvDocument(JSON.parse(publicSnapshotPayload));
+      await persistRecoveryDocument(document);
+    } catch {
+      setRecoveryFailureReason("failed");
+    }
+  }, [persistRecoveryDocument, publicSnapshotPayload]);
 
   const createDocument = useCallback(async () => {
     const key = await createDocumentKey();
@@ -344,5 +366,8 @@ export function useDocumentUnlock({
     [documentKey, documentState, envelope, recoveryFailureReason, retryUnlock, setDocument],
   );
 
-  return { state };
+  return {
+    restoreFromPublicSnapshot: publicSnapshotPayload ? restoreFromPublicSnapshot : null,
+    state,
+  };
 }
