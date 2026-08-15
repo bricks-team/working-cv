@@ -6,11 +6,9 @@ import {
 import { useMutation } from "react-relay";
 import type { RecordSourceSelectorProxy } from "relay-runtime";
 import InitializeMutation from "~/__generated__/EncryptedDashboardEditorInitializeMutation.graphql";
-import InitializeRecoveryMutation from "~/__generated__/EncryptedDashboardEditorInitializeRecoveryMutation.graphql";
 import RecoverMutation from "~/__generated__/EncryptedDashboardEditorRecoverMutation.graphql";
 import type { EncryptedDashboardEditorInitializeMutation } from "~/__generated__/EncryptedDashboardEditorInitializeMutation.graphql";
 import type { EncryptedDashboardEditorRecoverMutation } from "~/__generated__/EncryptedDashboardEditorRecoverMutation.graphql";
-import type { EncryptedDashboardEditorInitializeRecoveryMutation } from "~/__generated__/EncryptedDashboardEditorInitializeRecoveryMutation.graphql";
 import { createEmptyCvDocument } from "~/lib/crypto/cv-document-store";
 import {
   createDocumentKey,
@@ -96,9 +94,6 @@ export function useDocumentUnlock({
   const [commitInitialize] =
     useMutation<EncryptedDashboardEditorInitializeMutation>(InitializeMutation);
   const [commitRecover] = useMutation<EncryptedDashboardEditorRecoverMutation>(RecoverMutation);
-  const [commitEnableRecovery] = useMutation<EncryptedDashboardEditorInitializeRecoveryMutation>(
-    InitializeRecoveryMutation,
-  );
   const [documentState, setDocumentState] = useState<CvDocument | null>(null);
   const [documentKey, setDocumentKey] = useState<CryptoKey | null>(null);
   const [envelope, setEnvelope] = useState<EncryptedDocumentEnvelope | null>(null);
@@ -115,14 +110,17 @@ export function useDocumentUnlock({
   }, [accountRecoveryEnabled]);
 
   const enableAutomaticRecovery = useCallback(
-    async (key: CryptoKey) => {
+    async (document: CvDocument) => {
       if (!accountRecoveryAvailable || recoveryEnabledLocally) return;
+      const key = await createDocumentKey();
+      const encrypted = await encryptDocument(document, key, userId);
       const documentKeyValue = await exportDocumentKey(key);
+      const { ownerId: _ownerId, ...input } = encrypted;
       await retryOperation(
         () =>
           new Promise<void>((resolve, reject) => {
-            commitEnableRecovery({
-              variables: { documentKey: documentKeyValue },
+            commitInitialize({
+              variables: { documentKey: documentKeyValue, input },
               updater: (store) => {
                 markAccountRecoveryEnabled(store);
               },
@@ -140,10 +138,11 @@ export function useDocumentUnlock({
       );
       const hardenedKey = await importDocumentKey(documentKeyValue);
       await saveDocumentKey(userId, hardenedKey);
-      setDocumentKey((current) => (current === key ? hardenedKey : current));
+      setDocumentKey(hardenedKey);
+      setEnvelope(encrypted);
       setRecoveryEnabledLocally(true);
     },
-    [accountRecoveryAvailable, commitEnableRecovery, recoveryEnabledLocally, userId],
+    [accountRecoveryAvailable, commitInitialize, recoveryEnabledLocally, userId],
   );
 
   const createDocument = useCallback(async () => {
@@ -209,7 +208,7 @@ export function useDocumentUnlock({
       if (documentKeyValue) {
         setRecoveryEnabledLocally(true);
       } else {
-        await enableAutomaticRecovery(created.key);
+        await enableAutomaticRecovery(created.document);
       }
     } catch {
       setDocumentState(null);
@@ -303,6 +302,7 @@ export function useDocumentUnlock({
   useEffect(() => {
     if (
       !documentKey ||
+      !documentState ||
       !accountRecoveryAvailable ||
       recoveryEnabledLocally ||
       recoveryBackfillAttemptedFor.current === userId
@@ -310,12 +310,13 @@ export function useDocumentUnlock({
       return;
     }
     recoveryBackfillAttemptedFor.current = userId;
-    void enableAutomaticRecovery(documentKey).catch(() => {
+    void enableAutomaticRecovery(documentState).catch(() => {
       recoveryBackfillAttemptedFor.current = null;
     });
   }, [
     accountRecoveryAvailable,
     documentKey,
+    documentState,
     enableAutomaticRecovery,
     recoveryEnabledLocally,
     userId,
