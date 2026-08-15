@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocumentPage } from "~/components/document-page";
 import { getLocale } from "~/paraglide/runtime";
-import contentEn from "~/content/legals/privacy.2026-08-12.en.md?raw";
-import contentJa from "~/content/legals/privacy.2026-08-12.ja.md?raw";
-import contentKo from "~/content/legals/privacy.2026-08-12.ko.md?raw";
-import contentZhHans from "~/content/legals/privacy.2026-08-12.zh-Hans.md?raw";
-import contentZhHant from "~/content/legals/privacy.2026-08-12.zh-Hant.md?raw";
+import contentEn from "~/content/legals/privacy.2026-08-16.en.md?raw";
+import contentJa from "~/content/legals/privacy.2026-08-16.ja.md?raw";
+import contentKo from "~/content/legals/privacy.2026-08-16.ko.md?raw";
+import contentZhHans from "~/content/legals/privacy.2026-08-16.zh-Hans.md?raw";
+import contentZhHant from "~/content/legals/privacy.2026-08-16.zh-Hant.md?raw";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";

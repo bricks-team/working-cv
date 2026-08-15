@@ -7,7 +7,7 @@ interface ElementRect {
   y: number;
 }
 
-async function unlockDashboard(page: import("@playwright/test").Page) {
+async function awaitDashboard(page: import("@playwright/test").Page) {
   await expect(
     page.locator("[data-dashboard-layout-panel]").filter({ visible: true }).first(),
   ).toBeVisible({ timeout: 20_000 });
@@ -126,7 +126,7 @@ async function expectListRowSkeletonParity(
   const expectedActions = await readRects(skeletonRow.locator("[data-dashboard-button-skeleton]"));
 
   await graphQL.release();
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const emptyCard = page.locator("[data-dashboard-list-empty]").filter({ visible: true }).first();
   const emptyRow = (await emptyCard.isVisible()) ? await readRect(emptyCard) : null;
@@ -221,7 +221,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   ).toHaveCount(0);
 
   await graphQL.release();
-  await unlockDashboard(page);
+  await awaitDashboard(page);
   const navigation = desktopSections(page);
   const loadedRows = await Promise.all(
     ["Profile", "Experience", "Education", "Projects", "Certifications & training"].map((name) =>
@@ -286,7 +286,7 @@ test("matches the desktop profile panel before and after loading", async ({ page
   const skeletonRect = await readRect(skeletonPanel);
 
   await graphQL.release();
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const loadedPanel = page.locator(
     '[data-dashboard-layout-panel][data-dashboard-layout-section="profile"]',
@@ -298,7 +298,7 @@ test("matches the desktop profile panel before and after loading", async ({ page
 test("does not flash a skeleton between loaded dashboard sections", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   await desktopSections(page).getByRole("button", { name: "Projects", exact: true }).click();
   await expect(page.locator('[data-dashboard-layout-section="projects"]')).toBeVisible();
@@ -324,7 +324,7 @@ test("disables the skeleton shimmer when reduced motion is requested", async ({ 
   expect(new Set(animationNames)).toEqual(new Set(["none"]));
 
   await graphQL.release();
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 });
 
 test("matches a representative list skeleton row after loading", async ({ page }) => {
@@ -356,7 +356,7 @@ test("matches the mobile dashboard frame and profile controls after loading", as
   );
 
   await graphQL.release();
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   expectMatchingRect(skeletonFrame, await readRect(page.locator("[data-dashboard-content]")));
   expectMatchingRect(
@@ -393,7 +393,7 @@ test("matches the mobile dashboard frame and profile controls after loading", as
 
 test("keeps profile links aligned with dashboard list rows", async ({ page }) => {
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
   await page.getByRole("button", { name: "Add link" }).click();
   const dialog = page.getByRole("dialog", { name: "Add link" });
   await dialog.getByLabel("Label").fill("GitHub");

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a8916e9577be9e840f16784317cb226a>>
+ * @generated SignedSource<<7e3e48879f1430ea52d65403b8af8ab8>>
  * @lightSyntaxTransform
  */
 
@@ -8,20 +8,24 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UsernameInput = {
-  username: string;
+export type PublicCvInput = {
+  displayName?: string | null | undefined;
+  headline?: string | null | undefined;
+  location?: string | null | undefined;
+  payload: string;
+  version: number;
 };
-export type EncryptedDashboardEditorChangeUsernameMutation$variables = {
-  input: UsernameInput;
+export type useCvMutationsPublishMutation$variables = {
+  input: PublicCvInput;
 };
-export type EncryptedDashboardEditorChangeUsernameMutation$data = {
-  readonly changeUsername: {
-    readonly username: string;
+export type useCvMutationsPublishMutation$data = {
+  readonly publishCv: {
+    readonly id: string;
   } | null | undefined;
 };
-export type EncryptedDashboardEditorChangeUsernameMutation = {
-  response: EncryptedDashboardEditorChangeUsernameMutation$data;
-  variables: EncryptedDashboardEditorChangeUsernameMutation$variables;
+export type useCvMutationsPublishMutation = {
+  response: useCvMutationsPublishMutation$data;
+  variables: useCvMutationsPublishMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -42,16 +46,16 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "Username",
+    "concreteType": "Cv",
     "kind": "LinkedField",
-    "name": "changeUsername",
+    "name": "publishCv",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "username",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -63,7 +67,7 @@ return {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "EncryptedDashboardEditorChangeUsernameMutation",
+    "name": "useCvMutationsPublishMutation",
     "selections": (v1/*:: as any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -72,20 +76,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
-    "name": "EncryptedDashboardEditorChangeUsernameMutation",
+    "name": "useCvMutationsPublishMutation",
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "d706b5877e88469f28bdf6e4f3d22415",
+    "cacheID": "ead928bd6a2aa78b813f746b4e1380e2",
     "id": null,
     "metadata": {},
-    "name": "EncryptedDashboardEditorChangeUsernameMutation",
+    "name": "useCvMutationsPublishMutation",
     "operationKind": "mutation",
-    "text": "mutation EncryptedDashboardEditorChangeUsernameMutation(\n  $input: UsernameInput!\n) {\n  changeUsername(input: $input) {\n    username\n  }\n}\n"
+    "text": "mutation useCvMutationsPublishMutation(\n  $input: PublicCvInput!\n) {\n  publishCv(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9c82ab6a6b64fbfed093b29b90a45c8f";
+(node as any).hash = "319315c05beb2fff511d357891759283";
 
 export default node;

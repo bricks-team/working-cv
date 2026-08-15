@@ -1,7 +1,7 @@
 import { graphql } from "react-relay";
 
 export const publishCvMutationDocument = graphql`
-  mutation useEncryptedCvMutationsPublishMutation($input: PublicCvInput!) {
+  mutation useCvMutationsPublishMutation($input: PublicCvInput!) {
     publishCv(input: $input) {
       id
     }
@@ -9,15 +9,15 @@ export const publishCvMutationDocument = graphql`
 `;
 
 export const saveCvMutationDocument = graphql`
-  mutation useEncryptedCvMutationsSaveMutation($input: EncryptedDocumentInput!) {
-    saveEncryptedDocument(input: $input) {
+  mutation useCvMutationsSaveMutation($input: CvDocumentInput!) {
+    saveDocument(input: $input) {
       id
     }
   }
 `;
 
 export const unpublishCvMutationDocument = graphql`
-  mutation useEncryptedCvMutationsUnpublishMutation {
+  mutation useCvMutationsUnpublishMutation {
     unpublishCv {
       id
     }

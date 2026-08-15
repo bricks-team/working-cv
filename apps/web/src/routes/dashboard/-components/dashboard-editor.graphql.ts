@@ -1,7 +1,7 @@
 import { graphql } from "react-relay";
 
 export const changeUsernameMutationDocument = graphql`
-  mutation EncryptedDashboardEditorChangeUsernameMutation($input: UsernameInput!) {
+  mutation DashboardEditorChangeUsernameMutation($input: UsernameInput!) {
     changeUsername(input: $input) {
       username
     }
@@ -9,7 +9,7 @@ export const changeUsernameMutationDocument = graphql`
 `;
 
 export const setCvDiscoverabilityMutationDocument = graphql`
-  mutation EncryptedDashboardEditorSetCvDiscoverabilityMutation($discoverable: Boolean!) {
+  mutation DashboardEditorSetCvDiscoverabilityMutation($discoverable: Boolean!) {
     setCvDiscoverability(discoverable: $discoverable) {
       id
     }

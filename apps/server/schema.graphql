@@ -1,8 +1,3 @@
-type AccountRecovery {
-  available: Boolean!
-  enabled: Boolean!
-}
-
 type CompanySearchResult {
   englishName: String!
   id: String!
@@ -13,35 +8,26 @@ type CompanySearchResult {
 }
 
 type Cv implements Node {
-  accountRecovery: AccountRecovery!
   avatarUrl: String
-  encryptedDocument: EncryptedDocument
+  document: CvDocument
   id: ID!
   publicSnapshot: PublicCv
 }
 
-type EncryptedDocument {
-  algorithm: String!
-  ciphertext: String!
-  nonce: String!
-  schemaVersion: Int!
+type CvDocument {
+  payload: String!
   version: Int!
 }
 
-input EncryptedDocumentInput {
-  algorithm: String!
-  ciphertext: String!
-  nonce: String!
-  schemaVersion: Int!
+input CvDocumentInput {
+  payload: String!
   version: Int!
 }
 
 type Mutation {
   changeUsername(input: UsernameInput!): Username
-  enableAccountRecovery(documentKey: String!): Cv
   publishCv(input: PublicCvInput!): Cv
-  recoverAccountKey: String
-  saveEncryptedDocument(documentKey: String, input: EncryptedDocumentInput!): Cv
+  saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
   unpublishCv: Cv
 }

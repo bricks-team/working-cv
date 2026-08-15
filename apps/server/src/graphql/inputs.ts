@@ -5,12 +5,9 @@ export function validationError(message: string): GraphQLError {
   return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
 }
 
-export const EncryptedDocumentInput = builder.inputType("EncryptedDocumentInput", {
+export const CvDocumentInput = builder.inputType("CvDocumentInput", {
   fields: (t) => ({
-    algorithm: t.string({ required: true }),
-    ciphertext: t.string({ required: true }),
-    nonce: t.string({ required: true }),
-    schemaVersion: t.int({ required: true }),
+    payload: t.string({ required: true }),
     version: t.int({ required: true }),
   }),
 });

@@ -1,15 +1,13 @@
 import { builder } from "./builder";
 import {
-  type AccountRecoverySource,
+  type CvDocumentSource,
   type CvSource,
   type CompanySearchResultSource,
   type SchoolSearchResultSource,
-  type EncryptedDocumentSource,
   type PublicCvSource,
   type PublicCvListingPageSource,
   type PublicCvListingSource,
-  loadAccountRecovery,
-  loadEncryptedDocument,
+  loadCvDocument,
   loadPublicCv,
   loadPublicCvByUsername,
   loadDiscoverableCvs,
@@ -17,13 +15,10 @@ import {
   searchSchools,
 } from "./data";
 
-const EncryptedDocumentRef = builder.objectRef<EncryptedDocumentSource>("EncryptedDocument");
-EncryptedDocumentRef.implement({
+const CvDocumentRef = builder.objectRef<CvDocumentSource>("CvDocument");
+CvDocumentRef.implement({
   fields: (t) => ({
-    algorithm: t.exposeString("algorithm", { nullable: false }),
-    ciphertext: t.exposeString("ciphertext", { nullable: false }),
-    nonce: t.exposeString("nonce", { nullable: false }),
-    schemaVersion: t.exposeInt("schemaVersion", { nullable: false }),
+    payload: t.exposeString("payload", { nullable: false }),
     version: t.exposeInt("version", { nullable: false }),
   }),
 });
@@ -60,19 +55,6 @@ PublicCvListingPageRef.implement({
   }),
 });
 
-const AccountRecoveryRef = builder.objectRef<AccountRecoverySource>("AccountRecovery");
-AccountRecoveryRef.implement({
-  fields: (t) => ({
-    available: t.exposeBoolean("available", { nullable: false }),
-    enabled: t.exposeBoolean("enabled", { nullable: false }),
-  }),
-});
-
-const unavailableAccountRecovery: AccountRecoverySource = {
-  available: false,
-  enabled: false,
-};
-
 const CompanySearchResultRef = builder.objectRef<CompanySearchResultSource>("CompanySearchResult");
 CompanySearchResultRef.implement({
   fields: (t) => ({
@@ -102,19 +84,11 @@ builder.node(CvRef, {
   loadOne: (id, ctx) => (ctx.userId === id ? { userId: id } : null),
   fields: (t) => ({
     avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
-    encryptedDocument: t.field({
-      type: EncryptedDocumentRef,
+    document: t.field({
+      type: CvDocumentRef,
       nullable: true,
       resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId ? loadEncryptedDocument(ctx, parent.userId) : null,
-    }),
-    accountRecovery: t.field({
-      type: AccountRecoveryRef,
-      nullable: false,
-      resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId
-          ? loadAccountRecovery(ctx, parent.userId)
-          : unavailableAccountRecovery,
+        ctx.userId === parent.userId ? loadCvDocument(ctx, parent.userId) : null,
     }),
     publicSnapshot: t.field({
       type: PublicCvRef,

@@ -1,25 +1,18 @@
 import { arrayMove } from "@dnd-kit/sortable";
-import {
-  Box,
-  Button,
-  Callout,
-  Flex,
-  SnackbarProvider,
-  useSnackbar,
-  VStack,
-} from "@working-cv/design-system";
+import { Box, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
-import ChangeUsernameMutation from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
-import type { EncryptedDashboardEditorChangeUsernameMutation } from "~/__generated__/EncryptedDashboardEditorChangeUsernameMutation.graphql";
-import SetCvDiscoverabilityMutation from "~/__generated__/EncryptedDashboardEditorSetCvDiscoverabilityMutation.graphql";
-import type { EncryptedDashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/EncryptedDashboardEditorSetCvDiscoverabilityMutation.graphql";
+import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
+import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
+import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
+import type { DashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
 import type { DashboardSection } from "./dashboard-sections";
 import { ConfirmModal } from "~/components/confirm-modal";
-import { useEncryptedCvMutations } from "~/hooks/use-encrypted-cv-mutations";
-import { type CvDocument } from "~/lib/crypto/cv-document";
+import { useCvMutations } from "~/hooks/use-cv-mutations";
+import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
+import { createEmptyCvDocument } from "~/lib/cv-document-store";
 import { orderItems } from "~/lib/order-items";
 import { consumeProfilePublicationNudge } from "~/lib/profile-publication-nudge";
 import { signOut } from "~/lib/auth-client";
@@ -27,199 +20,82 @@ import { removeAvatar, uploadAvatar } from "~/lib/browser-api/client";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
-import { useDocumentUnlock } from "../-hooks/use-document-unlock";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
-import { DashboardSkeleton } from "./dashboard-skeleton";
-import styles from "./encrypted-dashboard-editor.module.css";
+import styles from "./dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal";
 import { m } from "~/paraglide/messages";
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
 
-interface ServerEncryptedDocument {
-  readonly algorithm: string;
-  readonly ciphertext: string;
-  readonly nonce: string;
-  readonly schemaVersion: number;
-  readonly version: number;
-}
-
-interface EncryptedDashboardEditorProps {
+interface DashboardEditorProps {
   readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
-  readonly accountRecoveryAvailable: boolean;
-  readonly accountRecoveryEnabled: boolean;
-  readonly encryptedDocument: ServerEncryptedDocument | null | undefined;
+  readonly documentPayload?: string | null;
   readonly discoverable?: boolean;
   readonly handle: string;
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
-  readonly publicSnapshotPayload?: string;
-  readonly showLoadingFallback?: boolean;
   readonly userId: string;
 }
 
-export function EncryptedDashboardEditor(props: EncryptedDashboardEditorProps) {
+function loadDocument(payload: string | null | undefined): CvDocument {
+  if (!payload) return createEmptyCvDocument();
+  try {
+    return parseCvDocument(JSON.parse(payload));
+  } catch {
+    return createEmptyCvDocument();
+  }
+}
+
+export function DashboardEditor({
+  documentPayload,
+  discoverable = false,
+  onLoadSettled,
+  ...props
+}: DashboardEditorProps) {
+  const [document, setDocument] = useState(() => loadDocument(documentPayload));
+  useEffect(() => onLoadSettled?.(), [onLoadSettled]);
+
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
-      <EncryptedDashboardEditorContent {...props} />
+      <DashboardEditorContent
+        {...props}
+        discoverable={discoverable}
+        document={document}
+        setDocument={setDocument}
+      />
     </SnackbarProvider>
   );
 }
 
-function EncryptedDashboardEditorContent({
-  activeSection,
-  avatarUrl,
-  accountRecoveryAvailable,
-  accountRecoveryEnabled,
-  encryptedDocument,
-  discoverable = false,
-  handle,
-  onLoadSettled,
-  published,
-  publicSnapshotPayload,
-  showLoadingFallback = true,
-  userId,
-}: EncryptedDashboardEditorProps) {
-  const { restoreFromPublicSnapshot, state } = useDocumentUnlock({
-    accountRecoveryAvailable,
-    accountRecoveryEnabled,
-    encryptedDocument,
-    publicSnapshotPayload,
-    userId,
-  });
-
-  const handleRecoverySignOut = useCallback(async () => {
-    await signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          window.location.href = "/";
-        },
-      },
-    });
-  }, []);
-
-  useEffect(() => {
-    if (state.status !== "loading") onLoadSettled?.();
-  }, [onLoadSettled, state.status]);
-
-  return match(state)
-    .with({ status: "recovery_failed" }, (failed) => (
-      <DashboardRecoveryFailedView
-        onRetry={failed.onRetry}
-        onRestore={failed.reason === "missing" ? restoreFromPublicSnapshot : null}
-        onSignOut={handleRecoverySignOut}
-        reason={failed.reason}
-      />
-    ))
-    .with({ status: "loading" }, () =>
-      showLoadingFallback ? (
-        <DashboardSkeleton
-          activeSection={activeSection}
-          loadingLabel={m.dashboard_loading()}
-          sectionsLabel={m.dashboard_sections()}
-        />
-      ) : null,
-    )
-    .with({ status: "unlocked" }, (unlocked) => (
-      <UnlockedDashboardEditor
-        activeSection={activeSection}
-        avatarUrl={avatarUrl}
-        document={unlocked.document}
-        documentKey={unlocked.documentKey}
-        discoverable={discoverable}
-        handle={handle}
-        ownerId={userId}
-        published={published}
-        setDocument={unlocked.setDocument}
-      />
-    ))
-    .exhaustive();
-}
-
-function DashboardRecoveryFailedView({
-  onRetry,
-  onRestore,
-  onSignOut,
-  reason,
-}: {
-  readonly onRetry: () => void;
-  readonly onRestore: (() => void | Promise<void>) | null;
-  readonly onSignOut: () => void | Promise<void>;
-  readonly reason: "unavailable" | "missing" | "failed";
-}) {
-  const [restoreConfirmationOpen, setRestoreConfirmationOpen] = useState(false);
-  const message = match(reason)
-    .with("unavailable", () => m.dashboard_encryption_account_recovery_unavailable())
-    .with("missing", () => m.dashboard_encryption_account_recovery_missing())
-    .with("failed", () => m.dashboard_encryption_account_recovery_failed())
-    .exhaustive();
-
-  return (
-    <Flex align="center" className="min-h-dvh bg-background-layer p-4" justify="center">
-      <VStack align="center" className="max-w-md" gap="x4">
-        <Callout tone="critical">{message}</Callout>
-        <Flex align="center" gap="x2" justify="center" wrap="wrap">
-          <Button onClick={onRetry} type="button" variant="outline">
-            {m.dashboard_encryption_account_recovery_retry()}
-          </Button>
-          {onRestore ? (
-            <Button onClick={() => setRestoreConfirmationOpen(true)} type="button">
-              {m.dashboard_encryption_public_restore_button()}
-            </Button>
-          ) : null}
-          <Button onClick={() => void onSignOut()} type="button">
-            {m.dashboard_sign_out()}
-          </Button>
-        </Flex>
-        {onRestore ? (
-          <ConfirmModal
-            cancelLabel={m.dashboard_encryption_public_restore_cancel()}
-            confirmLabel={m.dashboard_encryption_public_restore_confirm()}
-            message={m.dashboard_encryption_public_restore_message()}
-            onCancel={() => setRestoreConfirmationOpen(false)}
-            onConfirm={() => {
-              setRestoreConfirmationOpen(false);
-              void onRestore();
-            }}
-            open={restoreConfirmationOpen}
-            title={m.dashboard_encryption_public_restore_title()}
-          />
-        ) : null}
-      </VStack>
-    </Flex>
-  );
-}
-
-interface UnlockedDashboardEditorProps {
+interface DashboardEditorContentProps {
   readonly activeSection: DashboardSection;
   readonly avatarUrl?: string;
   readonly document: CvDocument;
-  readonly documentKey: CryptoKey;
   readonly discoverable: boolean;
   readonly handle: string;
-  readonly ownerId: string;
+  readonly userId: string;
   readonly published: boolean;
   readonly setDocument: React.Dispatch<React.SetStateAction<CvDocument>>;
 }
 
-function UnlockedDashboardEditor({
+function DashboardEditorContent({
   activeSection,
   avatarUrl,
   document,
-  documentKey,
   discoverable,
   handle,
-  ownerId,
+  userId,
   published,
   setDocument,
-}: UnlockedDashboardEditorProps) {
+}: DashboardEditorContentProps) {
   const [commitChangeUsername] =
-    useMutation<EncryptedDashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
-  const [commitSetDiscoverability] =
-    useMutation<EncryptedDashboardEditorSetCvDiscoverabilityMutation>(SetCvDiscoverabilityMutation);
+    useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
+  const [commitSetDiscoverability] = useMutation<DashboardEditorSetCvDiscoverabilityMutation>(
+    SetCvDiscoverabilityMutation,
+  );
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
@@ -255,7 +131,7 @@ function UnlockedDashboardEditor({
     }),
     [certifications, currentAvatarUrl, currentHandle, educations, positions, profile, projects],
   );
-  const actions = useEncryptedCvMutations({
+  const actions = useCvMutations({
     callbacks: useMemo(
       () => ({
         onAddCertificationSuccess: () =>
@@ -272,7 +148,7 @@ function UnlockedDashboardEditor({
         onImportProfileDataSuccess: () =>
           create({ message: m.dashboard_snackbar_profile_data_imported() }),
         onSaveProfileSuccess: () => {
-          const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(ownerId);
+          const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(userId);
           if (showPublicationNudge) {
             setPublicationNudgeOpen(true);
             return;
@@ -289,11 +165,9 @@ function UnlockedDashboardEditor({
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create, isPublished, ownerId],
+      [create, isPublished, userId],
     ),
     document,
-    documentKey,
-    ownerId,
     published: isPublished,
     setDocument,
   });

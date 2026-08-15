@@ -5,7 +5,7 @@ import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
 import { m } from "~/paraglide/messages";
 import { DashboardSkeleton } from "./dashboard-skeleton";
-import { EncryptedDashboardEditor } from "./encrypted-dashboard-editor";
+import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardSection } from "./dashboard-sections";
 
 interface DashboardRootProps {
@@ -56,7 +56,7 @@ function DashboardContent({
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
-    { fetchPolicy: "store-and-network" },
+    { fetchPolicy: "network-only" },
   );
 
   if (!data.viewer) {
@@ -64,18 +64,14 @@ function DashboardContent({
   }
 
   return (
-    <EncryptedDashboardEditor
+    <DashboardEditor
       activeSection={activeSection}
       avatarUrl={avatarUrl}
       handle={handle}
-      encryptedDocument={data.viewer.encryptedDocument}
-      accountRecoveryAvailable={Boolean(data.viewer.accountRecovery?.available)}
-      accountRecoveryEnabled={Boolean(data.viewer.accountRecovery?.enabled)}
+      documentPayload={data.viewer.document?.payload}
       discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
       onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
-      publicSnapshotPayload={data.viewer.publicSnapshot?.payload}
-      showLoadingFallback={false}
       userId={userId}
     />
   );
