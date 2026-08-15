@@ -17,6 +17,7 @@ export const dashboardQueryDocument = graphql`
       }
       publicSnapshot {
         discoverable
+        payload
         version
       }
     }
