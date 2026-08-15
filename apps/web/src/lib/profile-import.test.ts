@@ -26,7 +26,7 @@ Bachelor of Science
 Projects
 working.cv
 May 2025 - Present
-Encrypted CV builder`);
+CV builder`);
 
     expect(draft.profile?.bio).toBe("제품을 만드는 엔지니어입니다.");
     expect(draft.positions).toEqual([

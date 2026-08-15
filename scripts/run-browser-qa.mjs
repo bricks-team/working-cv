@@ -191,7 +191,7 @@ async function run() {
       const originalFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => {
         const body = String(init?.body ?? "");
-        if (body.includes("useEncryptedCvMutationsPublishMutation")) {
+        if (body.includes("useCvMutationsPublishMutation")) {
           window.fetch = originalFetch;
           return new Response(
             JSON.stringify({
