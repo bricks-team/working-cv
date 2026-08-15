@@ -106,7 +106,7 @@ describe("CV document GraphQL contract", () => {
     expect(mockCvDocumentFindFirst).not.toHaveBeenCalled();
   });
 
-  it("upserts readable JSON for the authenticated owner", async () => {
+  it("upserts an encrypted document for the authenticated owner", async () => {
     mockCvDocumentFindFirst.mockResolvedValue({
       payload: '{"ciphertext":"encrypted"}',
       userId: "user-1",

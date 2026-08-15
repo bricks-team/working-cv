@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ErrorContent } from "./error-content";
 
 describe("ErrorContent", () => {
-  it("keeps recovery copy quiet while preserving alert semantics", async () => {
+  it("preserves alert semantics and retry actions", async () => {
     const retry = vi.fn();
     render(
       <ErrorContent

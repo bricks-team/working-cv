@@ -83,4 +83,4 @@ The Service applies measures including encryption in transit, encryption of priv
 
 ## 11. Changes
 
-Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible. Urgent changes required to resolve a service failure or security issue may be announced without undue delay after taking effect. This revision replaces browser encryption and recovery keys with server-managed application-layer encrypted storage to resolve failures that prevented users from accessing their CVs.
+Changes will normally be announced through the Service at least 7 days before they take effect. Material changes affecting user rights will be announced 30 days in advance where reasonably possible. Urgent changes required to resolve a service failure or security issue may be announced without undue delay after taking effect.

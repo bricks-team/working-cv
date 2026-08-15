@@ -1,6 +1,6 @@
 # D1 배포 마이그레이션
 
-- Reviewed: 2026-08-10
+- Reviewed: 2026-08-16
 
 ### Sources
 
@@ -10,6 +10,8 @@
 ### Adopt
 
 - 서버 배포 전에 `wrangler d1 migrations apply --remote`로 미적용 마이그레이션을 먼저 반영해요.
+- 저장소에는 현재 스키마 기준선과 현재 디렉터리 데이터 마이그레이션만 두고, 순차 변경 기록은 Git이 소유해요.
+- 원격 D1에 기록된 마이그레이션이 저장소의 현재 기준선과 일치하는지 읽기 전용 검사로 확인한 뒤 적용해요.
 - 마이그레이션 적용 후 애플리케이션이 소유하는 테이블, 인덱스, 트리거와 컬럼의 정확한 인벤토리를 검증해요.
 - 로컬 D1과 원격 D1의 차이로 실패했던 SQL 형태는 정적 호환성 테스트로 차단해요.
 
@@ -25,6 +27,7 @@
 ### Local Evidence
 
 - `apps/server/package.json`
+- `apps/server/scripts/check-d1-migration-baseline.mjs`
 - `apps/server/scripts/check-d1-schema-inventory.mjs`
-- `apps/server/scripts/lib/d1-migration-compatibility.test.mjs`
+- `apps/server/scripts/lib/d1-migrations.test.mjs`
 - `apps/server/scripts/lib/d1-schema-inventory.mjs`

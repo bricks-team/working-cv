@@ -113,11 +113,7 @@
 ### Local Evidence
 
 - `apps/server/src/db/schema.ts`
-- `apps/server/drizzle/0010_old_zodiak.sql`
-- `apps/server/drizzle/0011_expand-school-directory.sql`
-- `apps/server/drizzle/0012_abnormal_doomsday.sql`
-- `apps/server/drizzle/0013_expand-global-directories.sql`
-- `apps/server/drizzle/0014_broaden-global-directories.sql`
+- `apps/server/drizzle/0001_directory-data.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-school-search.ts`
 - `apps/web/src/routes/dashboard/-components/school-combobox.tsx`
