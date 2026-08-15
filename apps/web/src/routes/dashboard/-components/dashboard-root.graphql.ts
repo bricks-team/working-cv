@@ -4,20 +4,12 @@ export const dashboardQueryDocument = graphql`
   query DashboardQuery {
     viewer {
       id
-      encryptedDocument {
-        algorithm
-        ciphertext
-        nonce
-        schemaVersion
+      document {
+        payload
         version
-      }
-      accountRecovery {
-        available
-        enabled
       }
       publicSnapshot {
         discoverable
-        payload
         version
       }
     }

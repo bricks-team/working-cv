@@ -42,18 +42,6 @@ describe("parseServerEnv", () => {
       parseServerEnv({ ...validInput, GOOGLE_CLIENT_ID: "" }).GOOGLE_CLIENT_ID,
     ).toBeUndefined();
   });
-
-  it("requires account recovery KEKs to be base64-encoded 256-bit keys", () => {
-    expect(() => parseServerEnv({ ...validInput, ACCOUNT_RECOVERY_KEK: "too-short" })).toThrow(
-      "ACCOUNT_RECOVERY_KEK",
-    );
-    expect(
-      parseServerEnv({
-        ...validInput,
-        ACCOUNT_RECOVERY_KEK_NEXT: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-      }).ACCOUNT_RECOVERY_KEK_NEXT,
-    ).toBe("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
-  });
 });
 
 describe("requireDbBinding", () => {

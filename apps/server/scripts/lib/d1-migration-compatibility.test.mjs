@@ -38,4 +38,14 @@ describe("D1 migration compatibility", () => {
     assert.match(migration, /DELETE FROM verification/);
     assert.match(migration, /SET access_token = NULL/);
   });
+
+  it("preserves public CVs while replacing encrypted document storage", () => {
+    const migration = readFileSync(resolve(drizzleDirectory, "0015_slim_black_queen.sql"), "utf8");
+
+    assert.match(migration, /CREATE TABLE `cv_document`/);
+    assert.match(migration, /INSERT INTO `cv_document`[\s\S]+FROM `public_cv`/);
+    assert.match(migration, /INSERT INTO `cv_document`[\s\S]+FROM `encrypted_cv_document`/);
+    assert.match(migration, /DROP TABLE `account_recovery_key`/);
+    assert.match(migration, /DROP TABLE `encrypted_cv_document`/);
+  });
 });

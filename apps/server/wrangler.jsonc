@@ -26,16 +26,6 @@
       "id": "42524e601e9144f58e92f01383637bd5",
     },
   ],
-  "ratelimits": [
-    {
-      "name": "RECOVERY_RATE_LIMIT",
-      "namespace_id": "2026081301",
-      "simple": {
-        "limit": 3,
-        "period": 60,
-      },
-    },
-  ],
   "r2_buckets": [
     {
       "binding": "AVATARS",

@@ -1,4 +1,4 @@
-import { parseCvDocument } from "~/lib/crypto/cv-document";
+import { parseCvDocument } from "~/lib/cv-document";
 import { orderItems } from "~/lib/order-items";
 import type {
   CertificationData,

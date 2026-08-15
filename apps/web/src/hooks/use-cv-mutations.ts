@@ -1,12 +1,12 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
-import PublishMutation from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";
-import SaveMutation from "~/__generated__/useEncryptedCvMutationsSaveMutation.graphql";
-import UnpublishMutation from "~/__generated__/useEncryptedCvMutationsUnpublishMutation.graphql";
-import type { useEncryptedCvMutationsPublishMutation } from "~/__generated__/useEncryptedCvMutationsPublishMutation.graphql";
-import type { useEncryptedCvMutationsSaveMutation } from "~/__generated__/useEncryptedCvMutationsSaveMutation.graphql";
-import type { useEncryptedCvMutationsUnpublishMutation } from "~/__generated__/useEncryptedCvMutationsUnpublishMutation.graphql";
+import PublishMutation from "~/__generated__/useCvMutationsPublishMutation.graphql";
+import SaveMutation from "~/__generated__/useCvMutationsSaveMutation.graphql";
+import UnpublishMutation from "~/__generated__/useCvMutationsUnpublishMutation.graphql";
+import type { useCvMutationsPublishMutation } from "~/__generated__/useCvMutationsPublishMutation.graphql";
+import type { useCvMutationsSaveMutation } from "~/__generated__/useCvMutationsSaveMutation.graphql";
+import type { useCvMutationsUnpublishMutation } from "~/__generated__/useCvMutationsUnpublishMutation.graphql";
 import type {
   CertificationData,
   EducationData,
@@ -30,12 +30,8 @@ import {
   updatePositionInDocument,
   updateProfileInDocument,
   updateProjectInDocument,
-} from "~/lib/crypto/cv-document-store";
-import {
-  encryptDocument,
-  type CvDocument,
-  type EncryptedDocumentEnvelope,
-} from "~/lib/crypto/cv-document";
+} from "~/lib/cv-document-store";
+import type { CvDocument } from "~/lib/cv-document";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
 import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
@@ -46,9 +42,7 @@ type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
 
-type StoredEnvelope = EncryptedDocumentEnvelope;
-
-interface EncryptedCvMutationCallbacks {
+interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;
   onAddEducationSuccess?: () => void;
   onAddPositionSuccess?: () => void;
@@ -68,36 +62,23 @@ interface EncryptedCvMutationCallbacks {
   onUnpublishSuccess?: () => void;
 }
 
-interface UseEncryptedCvMutationsOptions {
-  callbacks?: EncryptedCvMutationCallbacks;
+interface UseCvMutationsOptions {
+  callbacks?: CvMutationCallbacks;
   document: CvDocument;
-  documentKey: CryptoKey;
-  ownerId: string;
   published: boolean;
   setDocument: Dispatch<SetStateAction<CvDocument>>;
 }
 
-const saveInput = (envelope: StoredEnvelope) => ({
-  algorithm: envelope.algorithm,
-  ciphertext: envelope.ciphertext,
-  nonce: envelope.nonce,
-  schemaVersion: envelope.schemaVersion,
-  version: envelope.version,
-});
-
-export function useEncryptedCvMutations({
+export function useCvMutations({
   callbacks = {},
   document,
-  documentKey,
-  ownerId,
   published,
   setDocument,
-}: UseEncryptedCvMutationsOptions) {
+}: UseCvMutationsOptions) {
   const { onPublicationError } = callbacks;
-  const [commitSave] = useMutation<useEncryptedCvMutationsSaveMutation>(SaveMutation);
-  const [commitPublish] = useMutation<useEncryptedCvMutationsPublishMutation>(PublishMutation);
-  const [commitUnpublish] =
-    useMutation<useEncryptedCvMutationsUnpublishMutation>(UnpublishMutation);
+  const [commitSave] = useMutation<useCvMutationsSaveMutation>(SaveMutation);
+  const [commitPublish] = useMutation<useCvMutationsPublishMutation>(PublishMutation);
+  const [commitUnpublish] = useMutation<useCvMutationsUnpublishMutation>(UnpublishMutation);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
@@ -139,43 +120,35 @@ export function useEncryptedCvMutations({
   const persist = useCallback(
     (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string) =>
       new Promise<boolean>((resolve) => {
-        void encryptDocument(nextDocument, documentKey, ownerId)
-          .then((encrypted) => {
-            const nextEnvelope: StoredEnvelope = encrypted;
-            commitSave({
-              variables: { input: saveInput(nextEnvelope) },
-              onCompleted: (_, errors) => {
-                if (errors?.length) {
-                  setFetchError(m.dashboard_errors_save_failed());
-                  resolve(false);
-                } else {
-                  setDocument(nextDocument);
-                  void (published ? publishDocument(nextDocument) : Promise.resolve(true)).then(
-                    (snapshotSaved) => {
-                      if (!snapshotSaved) {
-                        resolve(false);
-                        return;
-                      }
-                      setFetchError(null);
-                      if (eventName) trackMutation(eventName);
-                      onSuccess?.();
-                      resolve(true);
-                    },
-                  );
-                }
-              },
-              onError: () => {
-                setFetchError(m.dashboard_errors_save_failed());
-                resolve(false);
-              },
-            });
-          })
-          .catch(() => {
+        commitSave({
+          variables: { input: { payload: JSON.stringify(nextDocument), version: 1 } },
+          onCompleted: (_, errors) => {
+            if (errors?.length) {
+              setFetchError(m.dashboard_errors_save_failed());
+              resolve(false);
+            } else {
+              setDocument(nextDocument);
+              void (published ? publishDocument(nextDocument) : Promise.resolve(true)).then(
+                (snapshotSaved) => {
+                  if (!snapshotSaved) {
+                    resolve(false);
+                    return;
+                  }
+                  setFetchError(null);
+                  if (eventName) trackMutation(eventName);
+                  onSuccess?.();
+                  resolve(true);
+                },
+              );
+            }
+          },
+          onError: () => {
             setFetchError(m.dashboard_errors_save_failed());
             resolve(false);
-          });
+          },
+        });
       }),
-    [commitSave, documentKey, ownerId, publishDocument, published, setDocument],
+    [commitSave, publishDocument, published, setDocument],
   );
 
   const saveProfile = useCallback(

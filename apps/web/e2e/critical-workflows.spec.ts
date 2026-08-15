@@ -63,7 +63,7 @@ async function installSnackbarTransitionObserver(page: import("@playwright/test"
   });
 }
 
-async function unlockDashboard(page: import("@playwright/test").Page) {
+async function awaitDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();
   if (await profileButton.isVisible().catch(() => false)) return;
   await expect(profileButton).toBeVisible({
@@ -371,10 +371,10 @@ test("suggests a localized directory school without requiring selection", async 
   await context.close();
 });
 
-test("initializes an encrypted document and manages a project", async ({ page }) => {
+test("loads a server-managed document and manages a project", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
@@ -399,12 +399,12 @@ test("initializes an encrypted document and manages a project", async ({ page })
   let rejectNextProfileSave = true;
   await page.route("**/api/graphql", async (route) => {
     const payload = route.request().postData() ?? "";
-    if (payload.includes("useEncryptedCvMutationsSaveMutation") && rejectNextProfileSave) {
+    if (payload.includes("useCvMutationsSaveMutation") && rejectNextProfileSave) {
       rejectNextProfileSave = false;
       await route.fulfill({
         contentType: "application/json",
         json: {
-          data: { saveEncryptedDocument: null },
+          data: { saveDocument: null },
           errors: [{ message: "Temporary save failure" }],
         },
         status: 200,
@@ -506,6 +506,13 @@ test("initializes an encrypted document and manages a project", async ({ page })
   ).toContain("0.18s");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
+  await page.reload();
+  await awaitDashboard(page);
+  await expect(page.getByLabel("Display name")).toHaveValue("E2E Engineer");
+  await expect(page.getByLabel("Bio")).toHaveValue(
+    "Builds reliable delivery systems. 안정적인 전달 시스템을 만듭니다.",
+  );
+
   await installDialogTransitionObserver(page);
   await page.getByRole("button", { name: "Add link" }).click();
   const linkDialog = page.getByRole("dialog", { name: "Add link" });
@@ -606,7 +613,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
     let rejectNextPublication = true;
     await page.route("**/api/graphql", async (route) => {
       const payload = route.request().postData() ?? "";
-      if (rejectNextPublication && payload.includes("useEncryptedCvMutationsPublishMutation")) {
+      if (rejectNextPublication && payload.includes("useCvMutationsPublishMutation")) {
         rejectNextPublication = false;
         await route.fulfill({
           contentType: "application/json",
@@ -883,7 +890,7 @@ test("initializes an encrypted document and manages a project", async ({ page })
 test("uploads and removes a profile image through R2", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const avatarDescription = page.getByText("PNG, JPG, or WebP", { exact: true });
   const avatarDescriptionBox = await avatarDescription.boundingBox();
@@ -958,7 +965,7 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   await page.unroute("**/avatars/**");
 
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(profileImage).toHaveCount(0);
@@ -973,7 +980,7 @@ test("@smoke keeps the authenticated dashboard stable across responsive layouts"
   await page.setViewportSize({ width: 1280, height: 800 });
   await installLayoutShiftObserver(page);
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const desktopNavigation = page.locator('nav[aria-label="CV content"]').first();
   const responsiveHeader = page
@@ -993,7 +1000,7 @@ test("@smoke keeps the authenticated dashboard stable across responsive layouts"
 test("keeps dashboard scrolling on the document across responsive layouts", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const dashboardContent = page.locator("[data-dashboard-content]");
   await dashboardContent.evaluate((content) => {
@@ -1041,7 +1048,7 @@ test("keeps dashboard scrolling on the document across responsive layouts", asyn
 test("keeps the account menu reachable in expanded and collapsed navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const navigation = page.locator('nav[aria-label="CV content"]').first();
   const accountTrigger = navigation.getByTitle("Profile settings");
@@ -1080,7 +1087,7 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
 test("keeps the dark dashboard surface hierarchy on semantic neutral steps", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const colors = await page.evaluate(() => {
     const panel = document.querySelector<HTMLElement>(
@@ -1131,7 +1138,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const openButton = page.getByRole("button", { name: "Open navigation" });
   await openButton.click();
@@ -1168,7 +1175,7 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
 test("keeps navigation items reachable by keyboard on the dashboard", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
-  await unlockDashboard(page);
+  await awaitDashboard(page);
 
   const profile = page.getByRole("button", { name: "Profile" }).first();
   await profile.focus();

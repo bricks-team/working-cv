@@ -54,8 +54,6 @@ const child = spawn(
     "--var",
     `WEB_ORIGINS:${webOrigin}`,
     "--var",
-    "ACCOUNT_RECOVERY_KEK:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-    "--var",
     "DEV_AUTH_ENABLED:true",
   ],
   { cwd: serverRoot, stdio: "inherit" },

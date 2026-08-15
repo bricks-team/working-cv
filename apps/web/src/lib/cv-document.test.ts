@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  createDocumentKey,
-  decryptDocument,
-  encryptDocument,
-  exportDocumentKey,
-  importDocumentKey,
-  parseCvDocument,
-  type CvDocument,
-} from "./cv-document";
+import { parseCvDocument, type CvDocument } from "./cv-document";
 
 const document: CvDocument = {
   profile: {
@@ -36,14 +28,7 @@ const document: CvDocument = {
   projectOrder: [],
 };
 
-describe("encrypted CV documents", () => {
-  it("round-trips a document with its owner-bound envelope", async () => {
-    const key = await createDocumentKey();
-    const envelope = await encryptDocument(document, key, "user-1");
-
-    await expect(decryptDocument(envelope, key, "user-1")).resolves.toEqual(document);
-  });
-
+describe("CV documents", () => {
   it("rejects a position without the required employment type", () => {
     const invalidDocument: CvDocument = structuredClone(document);
     Reflect.deleteProperty(invalidDocument.positions[0] ?? {}, "employmentType");
@@ -95,47 +80,5 @@ describe("encrypted CV documents", () => {
 
     Reflect.set(linkedDocument.educations?.[0] ?? {}, "institutionId", "");
     expect(() => parseCvDocument(linkedDocument)).toThrow("Malformed document payload");
-  });
-
-  it("rejects a document encrypted for another owner", async () => {
-    const key = await createDocumentKey();
-    const envelope = await encryptDocument(document, key, "user-1");
-
-    await expect(decryptDocument(envelope, key, "user-2")).rejects.toThrow(
-      "Envelope owner does not match the requested owner",
-    );
-  });
-
-  it("rejects modified ciphertext", async () => {
-    const key = await createDocumentKey();
-    const envelope = await encryptDocument(document, key, "user-1");
-    const tampered = { ...envelope, ciphertext: `${envelope.ciphertext.slice(0, -2)}aa` };
-
-    await expect(decryptDocument(tampered, key, "user-1")).rejects.toThrow(/.+/);
-  });
-
-  it("rejects an unsupported envelope version", async () => {
-    const key = await createDocumentKey();
-    const envelope = await encryptDocument(document, key, "user-1");
-
-    await expect(decryptDocument({ ...envelope, version: 2 as 1 }, key, "user-1")).rejects.toThrow(
-      "Unsupported envelope version",
-    );
-  });
-
-  it("uses a fresh nonce for every encryption", async () => {
-    const key = await createDocumentKey();
-    const first = await encryptDocument(document, key, "user-1");
-    const second = await encryptDocument(document, key, "user-1");
-
-    expect(second.nonce).not.toBe(first.nonce);
-  });
-
-  it("imports persisted keys as non-extractable", async () => {
-    const exported = await exportDocumentKey(await createDocumentKey());
-    const imported = await importDocumentKey(exported);
-
-    expect(imported.extractable).toBe(false);
-    await expect(crypto.subtle.exportKey("raw", imported)).rejects.toThrow(/.+/);
   });
 });

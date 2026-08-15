@@ -30,4 +30,4 @@
 - `apps/server/src/db/schema.ts`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/routes/explore.tsx`
-- `apps/web/src/content/legals/privacy.2026-08-12.ko.md`
+- `apps/web/src/content/legals/privacy.2026-08-16.ko.md`

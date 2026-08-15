@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4579e39e34f6fcd9f9542ca20d3f4412>>
+ * @generated SignedSource<<a7771d2d42658a7ca85f1e2a051a1928>>
  * @lightSyntaxTransform
  */
 
@@ -8,24 +8,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type EncryptedDocumentInput = {
-  algorithm: string;
-  ciphertext: string;
-  nonce: string;
-  schemaVersion: number;
-  version: number;
+export type DashboardEditorSetCvDiscoverabilityMutation$variables = {
+  discoverable: boolean;
 };
-export type useEncryptedCvMutationsSaveMutation$variables = {
-  input: EncryptedDocumentInput;
-};
-export type useEncryptedCvMutationsSaveMutation$data = {
-  readonly saveEncryptedDocument: {
+export type DashboardEditorSetCvDiscoverabilityMutation$data = {
+  readonly setCvDiscoverability: {
     readonly id: string;
   } | null | undefined;
 };
-export type useEncryptedCvMutationsSaveMutation = {
-  response: useEncryptedCvMutationsSaveMutation$data;
-  variables: useEncryptedCvMutationsSaveMutation$variables;
+export type DashboardEditorSetCvDiscoverabilityMutation = {
+  response: DashboardEditorSetCvDiscoverabilityMutation$data;
+  variables: DashboardEditorSetCvDiscoverabilityMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -33,7 +26,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "input"
+    "name": "discoverable"
   }
 ],
 v1 = [
@@ -42,13 +35,13 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
+        "name": "discoverable",
+        "variableName": "discoverable"
       }
     ],
     "concreteType": "Cv",
     "kind": "LinkedField",
-    "name": "saveEncryptedDocument",
+    "name": "setCvDiscoverability",
     "plural": false,
     "selections": [
       {
@@ -67,7 +60,7 @@ return {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "useEncryptedCvMutationsSaveMutation",
+    "name": "DashboardEditorSetCvDiscoverabilityMutation",
     "selections": (v1/*:: as any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -76,20 +69,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
-    "name": "useEncryptedCvMutationsSaveMutation",
+    "name": "DashboardEditorSetCvDiscoverabilityMutation",
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "425895772db17daada025427ade28914",
+    "cacheID": "92a49905ce3bc57475345654b701c9f4",
     "id": null,
     "metadata": {},
-    "name": "useEncryptedCvMutationsSaveMutation",
+    "name": "DashboardEditorSetCvDiscoverabilityMutation",
     "operationKind": "mutation",
-    "text": "mutation useEncryptedCvMutationsSaveMutation(\n  $input: EncryptedDocumentInput!\n) {\n  saveEncryptedDocument(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation DashboardEditorSetCvDiscoverabilityMutation(\n  $discoverable: Boolean!\n) {\n  setCvDiscoverability(discoverable: $discoverable) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9e561ec7955e87e767758506fb021201";
+(node as any).hash = "ec0761919a4da7652aca6a1c01acf276";
 
 export default node;
