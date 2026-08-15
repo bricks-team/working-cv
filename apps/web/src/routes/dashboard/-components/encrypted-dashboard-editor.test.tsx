@@ -37,6 +37,7 @@ vi.mock("~/lib/crypto/cv-document", () => ({
   exportDocumentKey: state.exportDocumentKey,
   encryptDocument: state.encryptDocument,
   importDocumentKey: vi.fn().mockResolvedValue({}),
+  parseCvDocument: (value: unknown) => value,
 }));
 
 vi.mock("~/lib/crypto/document-key-store", () => ({
@@ -88,7 +89,24 @@ vi.mock("./dashboard-shell", () => ({
 }));
 
 vi.mock("~/components/confirm-modal", () => ({
-  ConfirmModal: () => null,
+  ConfirmModal: ({
+    confirmLabel,
+    onConfirm,
+    open,
+    title,
+  }: {
+    confirmLabel: string;
+    onConfirm: () => void;
+    open: boolean;
+    title: string;
+  }) =>
+    open ? (
+      <div aria-label={title} role="dialog">
+        <button onClick={onConfirm} type="button">
+          {confirmLabel}
+        </button>
+      </div>
+    ) : null,
 }));
 
 vi.mock("~/lib/auth-client", () => ({ signOut: vi.fn() }));
@@ -209,6 +227,64 @@ describe("EncryptedDashboardEditor", () => {
     );
 
     await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(1));
+  });
+
+  it("restores a locked CV from the public snapshot only after confirmation", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup();
+    state.mutation
+      .mockImplementationOnce(({ onCompleted }) => {
+        onCompleted({}, [{ extensions: { code: "NOT_FOUND" }, message: "Missing recovery" }]);
+      })
+      .mockImplementationOnce(({ onCompleted }) => {
+        onCompleted({ saveEncryptedDocument: { id: "cv" } }, null);
+      });
+
+    render(
+      <EncryptedDashboardEditor
+        accountRecoveryAvailable
+        accountRecoveryEnabled={false}
+        activeSection="profile"
+        encryptedDocument={{
+          algorithm: "AES-256-GCM",
+          ciphertext: "ciphertext",
+          nonce: "nonce",
+          schemaVersion: 1,
+          version: 1,
+        }}
+        handle="alex"
+        publicSnapshotPayload={JSON.stringify({
+          certificationOrder: [],
+          certifications: [],
+          educationOrder: [],
+          educations: [],
+          positionOrder: [],
+          positions: [],
+          profile: null,
+          projectOrder: [],
+          projects: [],
+        })}
+        published
+        userId="user-1"
+      />,
+    );
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "dashboard_encryption_public_restore_button",
+      }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "dashboard_encryption_public_restore_title" }),
+    ).toBeVisible();
+    expect(state.mutation).toHaveBeenCalledTimes(1);
+    await user.click(
+      screen.getByRole("button", { name: "dashboard_encryption_public_restore_confirm" }),
+    );
+
+    await waitFor(() => expect(state.mutation).toHaveBeenCalledTimes(2));
+    expect(state.mutation.mock.calls[1]?.[0].variables).toEqual(
+      expect.objectContaining({ documentKey: "document-key" }),
+    );
   });
 
   it("does not render an empty publication toolbar above the editor", async () => {

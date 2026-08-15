@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66514b38ab5b62bbd025bc860c4cba83>>
+ * @generated SignedSource<<5cb2645605556f82c8f779b816f0ed5b>>
  * @lightSyntaxTransform
  */
 
@@ -25,6 +25,7 @@ export type DashboardQuery$data = {
     readonly id: string;
     readonly publicSnapshot: {
       readonly discoverable: boolean;
+      readonly payload: string;
       readonly version: number;
     } | null | undefined;
   } | null | undefined;
@@ -138,6 +139,13 @@ v1 = [
             "name": "discoverable",
             "storageKey": null
           },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "payload",
+            "storageKey": null
+          },
           (v0/*:: as any*/)
         ],
         "storageKey": null
@@ -164,16 +172,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "8428ad98bbb61b957b30b8731be7d1c5",
+    "cacheID": "5873558112e4465b1a119a0e95dbd7b1",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    id\n    encryptedDocument {\n      algorithm\n      ciphertext\n      nonce\n      schemaVersion\n      version\n    }\n    accountRecovery {\n      available\n      enabled\n    }\n    publicSnapshot {\n      discoverable\n      version\n    }\n  }\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    id\n    encryptedDocument {\n      algorithm\n      ciphertext\n      nonce\n      schemaVersion\n      version\n    }\n    accountRecovery {\n      available\n      enabled\n    }\n    publicSnapshot {\n      discoverable\n      payload\n      version\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "909d275db86197b883904ad19384d99a";
+(node as any).hash = "91ad89a3d244f1ab1a9225cbca2aa2f1";
 
 export default node;

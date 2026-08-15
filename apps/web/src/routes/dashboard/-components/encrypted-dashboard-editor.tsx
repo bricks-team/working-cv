@@ -56,6 +56,7 @@ interface EncryptedDashboardEditorProps {
   readonly handle: string;
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
+  readonly publicSnapshotPayload?: string;
   readonly showLoadingFallback?: boolean;
   readonly userId: string;
 }
@@ -78,13 +79,15 @@ function EncryptedDashboardEditorContent({
   handle,
   onLoadSettled,
   published,
+  publicSnapshotPayload,
   showLoadingFallback = true,
   userId,
 }: EncryptedDashboardEditorProps) {
-  const { state } = useDocumentUnlock({
+  const { restoreFromPublicSnapshot, state } = useDocumentUnlock({
     accountRecoveryAvailable,
     accountRecoveryEnabled,
     encryptedDocument,
+    publicSnapshotPayload,
     userId,
   });
 
@@ -106,6 +109,7 @@ function EncryptedDashboardEditorContent({
     .with({ status: "recovery_failed" }, (failed) => (
       <DashboardRecoveryFailedView
         onRetry={failed.onRetry}
+        onRestore={failed.reason === "missing" ? restoreFromPublicSnapshot : null}
         onSignOut={handleRecoverySignOut}
         reason={failed.reason}
       />
@@ -137,13 +141,16 @@ function EncryptedDashboardEditorContent({
 
 function DashboardRecoveryFailedView({
   onRetry,
+  onRestore,
   onSignOut,
   reason,
 }: {
   readonly onRetry: () => void;
+  readonly onRestore: (() => void | Promise<void>) | null;
   readonly onSignOut: () => void | Promise<void>;
   readonly reason: "unavailable" | "missing" | "failed";
 }) {
+  const [restoreConfirmationOpen, setRestoreConfirmationOpen] = useState(false);
   const message = match(reason)
     .with("unavailable", () => m.dashboard_encryption_account_recovery_unavailable())
     .with("missing", () => m.dashboard_encryption_account_recovery_missing())
@@ -158,10 +165,29 @@ function DashboardRecoveryFailedView({
           <Button onClick={onRetry} type="button" variant="outline">
             {m.dashboard_encryption_account_recovery_retry()}
           </Button>
+          {onRestore ? (
+            <Button onClick={() => setRestoreConfirmationOpen(true)} type="button">
+              {m.dashboard_encryption_public_restore_button()}
+            </Button>
+          ) : null}
           <Button onClick={() => void onSignOut()} type="button">
             {m.dashboard_sign_out()}
           </Button>
         </Flex>
+        {onRestore ? (
+          <ConfirmModal
+            cancelLabel={m.dashboard_encryption_public_restore_cancel()}
+            confirmLabel={m.dashboard_encryption_public_restore_confirm()}
+            message={m.dashboard_encryption_public_restore_message()}
+            onCancel={() => setRestoreConfirmationOpen(false)}
+            onConfirm={() => {
+              setRestoreConfirmationOpen(false);
+              void onRestore();
+            }}
+            open={restoreConfirmationOpen}
+            title={m.dashboard_encryption_public_restore_title()}
+          />
+        ) : null}
       </VStack>
     </Flex>
   );

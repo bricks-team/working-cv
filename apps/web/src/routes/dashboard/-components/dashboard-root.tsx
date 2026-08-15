@@ -74,6 +74,7 @@ function DashboardContent({
       discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
       onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
+      publicSnapshotPayload={data.viewer.publicSnapshot?.payload}
       showLoadingFallback={false}
       userId={userId}
     />
