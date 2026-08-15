@@ -309,6 +309,8 @@
   "certification_form_add": "자격·수료 추가",
   "certification_form_update": "자격·수료 수정",
   "certification_form_cancel": "취소",
+  "item_visibility_show_in_cv": "이력서에 표시",
+  "item_visibility_hidden": "이력서에서 숨김",
   "cv_experience": "경력",
   "cv_experience_timeline": "경력 기간 요약",
   "cv_education": "학력·교육",

@@ -26,6 +26,7 @@ describe("ProjectForm", () => {
 
     const input = screen.getByRole("combobox", { name: "tags" });
 
+    expect(screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" })).toBeChecked();
     expect(input).toHaveAttribute("id", "tags");
     expect(input).toHaveAttribute("placeholder", "tagsPlaceholder");
     expectNoDuplicateIds(container);
@@ -48,6 +49,7 @@ describe("ProjectForm", () => {
         description: null,
         endDate: null,
         kind: null,
+        showInCv: true,
         startDate: null,
         tags: ["React", "Stakeholder review"],
         title: "Public roadmap",
@@ -72,6 +74,7 @@ describe("ProjectForm", () => {
           id: "project-1",
           tags: ["Existing"],
           title: "Existing project",
+          showInCv: true,
         }}
         mode="edit"
         onSave={onSave}
@@ -87,6 +90,7 @@ describe("ProjectForm", () => {
         description: null,
         endDate: null,
         kind: null,
+        showInCv: true,
         startDate: null,
         tags: ["Existing", "TypeScript"],
         title: "Existing project",
@@ -106,6 +110,7 @@ describe("ProjectForm", () => {
         initial={{
           endDate: "2024-06",
           id: "project-1",
+          showInCv: true,
           startDate: "2024-01",
           title: "Timeline",
         }}

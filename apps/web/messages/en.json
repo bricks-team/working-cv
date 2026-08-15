@@ -309,6 +309,8 @@
   "certification_form_add": "Add certification",
   "certification_form_update": "Update certification",
   "certification_form_cancel": "Cancel",
+  "item_visibility_show_in_cv": "Show on CV",
+  "item_visibility_hidden": "Hidden from CV",
   "cv_experience": "Experience",
   "cv_experience_timeline": "Experience timeline",
   "cv_education": "Education",

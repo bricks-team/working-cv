@@ -82,7 +82,12 @@ describe("profile import merge", () => {
         profile: { bio: "Existing" },
         projectOrder: ["existing"],
         projects: [
-          { id: "existing", title: "working.cv", url: "https://github.com/acme/working.cv" },
+          {
+            id: "existing",
+            showInCv: true,
+            title: "working.cv",
+            url: "https://github.com/acme/working.cv",
+          },
         ],
       },
       {
@@ -91,8 +96,16 @@ describe("profile import merge", () => {
         positions: [],
         profile: { bio: "Imported" },
         projects: [
-          { title: "working.cv", url: "https://github.com/acme/working.cv" },
-          { title: "new-project", url: "https://github.com/acme/new-project" },
+          {
+            showInCv: true,
+            title: "working.cv",
+            url: "https://github.com/acme/working.cv",
+          },
+          {
+            showInCv: true,
+            title: "new-project",
+            url: "https://github.com/acme/new-project",
+          },
         ],
       },
       () => `imported-${++nextId}`,

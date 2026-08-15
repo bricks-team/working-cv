@@ -166,6 +166,7 @@ describe("CvView", () => {
             id: "position-1",
             location: "Seoul",
             role: "Engineer",
+            showInCv: true,
             startDate: "2024-01",
           },
         ]}
@@ -176,6 +177,7 @@ describe("CvView", () => {
             id: "education-1",
             institution: "Design University",
             location: "A longer education location",
+            showInCv: true,
             startDate: "2022-03",
           },
         ]}
@@ -183,6 +185,7 @@ describe("CvView", () => {
         projects={[
           {
             id: "project-1",
+            showInCv: true,
             startDate: "2025-01",
             title: "Public roadmap",
             url: "https://example.com/roadmap",
@@ -232,6 +235,7 @@ describe("CvView", () => {
             employmentType: "full-time",
             id: "position-current",
             role: "Lead",
+            showInCv: true,
             startDate: "2024-03",
           },
           {
@@ -240,6 +244,7 @@ describe("CvView", () => {
             employmentType: "full-time",
             id: "position-earlier",
             role: "Designer",
+            showInCv: true,
             startDate: "2022-06",
           },
         ]}
@@ -265,6 +270,7 @@ describe("CvView", () => {
             employmentType: "full-time",
             id: "position-1",
             role: "Engineer",
+            showInCv: true,
             startDate: "2024-01",
           },
         ]}
@@ -286,6 +292,7 @@ describe("CvView", () => {
             id: "certification-1",
             issuer: "Learning Guild",
             name: "Service Design",
+            showInCv: true,
             startDate: "2025-03",
             url: "https://example.com/credential",
           },
@@ -296,6 +303,7 @@ describe("CvView", () => {
             fieldOfStudy: "Industrial Design",
             id: "education-1",
             institution: "Design University",
+            showInCv: true,
             startDate: "2020-03",
           },
         ]}

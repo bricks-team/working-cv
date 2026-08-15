@@ -27,7 +27,13 @@ describe("ResumeFileImport", () => {
       certifications: [],
       educations: [],
       positions: [
-        { company: "Acme", employmentType: "full-time", role: "Engineer", startDate: "2024-01" },
+        {
+          company: "Acme",
+          employmentType: "full-time",
+          role: "Engineer",
+          showInCv: true,
+          startDate: "2024-01",
+        },
       ],
       profile: null,
       projects: [],

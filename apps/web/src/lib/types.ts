@@ -41,6 +41,7 @@ export interface PositionData {
   id: string;
   location?: string | null;
   role: string;
+  showInCv: boolean;
   startDate: string;
 }
 
@@ -53,6 +54,7 @@ export interface EducationData {
   institution: string;
   institutionId?: string;
   location?: string | null;
+  showInCv: boolean;
   startDate?: string | null;
 }
 
@@ -62,6 +64,7 @@ export interface CertificationData {
   id: string;
   issuer: string;
   name: string;
+  showInCv: boolean;
   startDate?: string | null;
   url?: string | null;
 }
@@ -71,6 +74,7 @@ export interface ProjectData {
   endDate?: string | null;
   id: string;
   kind?: string | null;
+  showInCv: boolean;
   startDate?: string | null;
   tags?: string[];
   title: string;

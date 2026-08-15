@@ -26,6 +26,7 @@ describe("ExperienceTimelineSetting", () => {
             employmentType: "full-time",
             id: "position-1",
             role: "Engineer",
+            showInCv: true,
             startDate: "2024-01",
           },
         ]}

@@ -309,6 +309,8 @@
   "certification_form_add": "新增證照",
   "certification_form_update": "更新證照",
   "certification_form_cancel": "取消",
+  "item_visibility_show_in_cv": "在履歷中顯示",
+  "item_visibility_hidden": "在履歷中隱藏",
   "cv_experience": "工作經歷",
   "cv_experience_timeline": "工作經歷時間軸",
   "cv_education": "學歷與進修",

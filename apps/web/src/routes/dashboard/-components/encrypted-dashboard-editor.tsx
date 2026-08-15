@@ -220,11 +220,11 @@ function UnlockedDashboardEditor({
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
       avatarUrl: currentAvatarUrl,
-      certifications,
-      educations,
-      positions,
+      certifications: certifications.filter((item) => item.showInCv),
+      educations: educations.filter((item) => item.showInCv),
+      positions: positions.filter((item) => item.showInCv),
       profile,
-      projects,
+      projects: projects.filter((item) => item.showInCv),
       username: currentHandle,
     }),
     [certifications, currentAvatarUrl, currentHandle, educations, positions, profile, projects],

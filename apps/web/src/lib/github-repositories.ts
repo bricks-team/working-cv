@@ -95,6 +95,7 @@ export function repositoryToProject(repository: GitHubRepository): ImportedProje
     description: repository.description,
     endDate: null,
     kind: null,
+    showInCv: true,
     startDate: /^\d{4}-(?:0[1-9]|1[0-2])/.test(repository.createdAt)
       ? repository.createdAt.slice(0, 7)
       : null,

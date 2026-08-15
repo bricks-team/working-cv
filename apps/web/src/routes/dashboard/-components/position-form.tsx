@@ -51,6 +51,7 @@ export function PositionForm({
       employmentType: initial?.employmentType ?? defaultEmploymentType,
       location: initial?.location ?? "",
       role: initial?.role ?? "",
+      showInCv: initial?.showInCv ?? true,
       startDate: initial?.startDate ?? "",
     },
     onSubmit: async ({ value }) => {
@@ -62,6 +63,7 @@ export function PositionForm({
         employmentType: value.employmentType,
         location: value.location || null,
         role: value.role,
+        showInCv: value.showInCv,
         startDate: value.startDate,
       });
       if (!inDialog && !mode && saved !== false) form.reset();
@@ -246,6 +248,16 @@ export function PositionForm({
                   value={field.state.value}
                 />
               </Field.Root>
+            )}
+          </form.Field>
+          <form.Field name="showInCv">
+            {(field) => (
+              <Checkbox
+                checked={field.state.value}
+                id="position-show-in-cv"
+                label={m.item_visibility_show_in_cv()}
+                onCheckedChange={field.handleChange}
+              />
             )}
           </form.Field>
         </VStack>

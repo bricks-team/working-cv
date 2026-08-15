@@ -24,6 +24,7 @@ export interface CvPosition {
   id: string;
   location?: string | null;
   role: string;
+  showInCv: boolean;
   startDate: string;
 }
 
@@ -36,6 +37,7 @@ export interface CvEducation {
   institution: string;
   institutionId?: string;
   location?: string | null;
+  showInCv: boolean;
   startDate?: string | null;
 }
 
@@ -45,6 +47,7 @@ export interface CvCertification {
   id: string;
   issuer: string;
   name: string;
+  showInCv: boolean;
   startDate?: string | null;
   url?: string | null;
 }
@@ -54,6 +57,7 @@ export interface CvProject {
   endDate?: string | null;
   id: string;
   kind?: string | null;
+  showInCv: boolean;
   startDate?: string | null;
   tags?: string[];
   title: string;
@@ -176,6 +180,7 @@ const positionKeys = new Set([
   "id",
   "location",
   "role",
+  "showInCv",
   "startDate",
 ]);
 
@@ -188,7 +193,31 @@ const educationKeys = new Set([
   "institution",
   "institutionId",
   "location",
+  "showInCv",
   "startDate",
+]);
+
+const certificationKeys = new Set([
+  "credentialId",
+  "endDate",
+  "id",
+  "issuer",
+  "name",
+  "showInCv",
+  "startDate",
+  "url",
+]);
+
+const projectKeys = new Set([
+  "description",
+  "endDate",
+  "id",
+  "kind",
+  "showInCv",
+  "startDate",
+  "tags",
+  "title",
+  "url",
 ]);
 
 function hasOnlyKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): boolean {
@@ -219,6 +248,7 @@ function assertDocument(value: unknown): asserts value is CvDocument {
         !isPlainObject(position) ||
         !hasOnlyKeys(position, positionKeys) ||
         !isEmploymentType(position.employmentType) ||
+        typeof position.showInCv !== "boolean" ||
         (position.description !== undefined &&
           position.description !== null &&
           typeof position.description !== "string") ||
@@ -247,8 +277,36 @@ function assertDocument(value: unknown): asserts value is CvDocument {
         education.id.length === 0 ||
         typeof education.institution !== "string" ||
         education.institution.length === 0 ||
+        typeof education.showInCv !== "boolean" ||
         (education.institutionId !== undefined &&
           (typeof education.institutionId !== "string" || education.institutionId.length === 0)),
+    )
+  ) {
+    throw new Error("Malformed document payload");
+  }
+
+  if (
+    value.certifications?.some(
+      (certification) =>
+        !isPlainObject(certification) ||
+        !hasOnlyKeys(certification, certificationKeys) ||
+        typeof certification.id !== "string" ||
+        certification.id.length === 0 ||
+        typeof certification.issuer !== "string" ||
+        certification.issuer.length === 0 ||
+        typeof certification.name !== "string" ||
+        certification.name.length === 0 ||
+        typeof certification.showInCv !== "boolean",
+    ) ||
+    value.projects.some(
+      (project) =>
+        !isPlainObject(project) ||
+        !hasOnlyKeys(project, projectKeys) ||
+        typeof project.id !== "string" ||
+        project.id.length === 0 ||
+        typeof project.title !== "string" ||
+        project.title.length === 0 ||
+        typeof project.showInCv !== "boolean",
     )
   ) {
     throw new Error("Malformed document payload");
@@ -256,8 +314,25 @@ function assertDocument(value: unknown): asserts value is CvDocument {
 }
 
 export function parseCvDocument(value: unknown): CvDocument {
-  assertDocument(value);
-  return value;
+  if (!isPlainObject(value)) {
+    throw new Error("Malformed document payload");
+  }
+
+  const normalizeItems = (items: unknown) =>
+    Array.isArray(items)
+      ? items.map((item) =>
+          isPlainObject(item) && item.showInCv === undefined ? { ...item, showInCv: true } : item,
+        )
+      : items;
+  const normalized = {
+    ...value,
+    certifications: normalizeItems(value.certifications),
+    educations: normalizeItems(value.educations),
+    positions: normalizeItems(value.positions),
+    projects: normalizeItems(value.projects),
+  };
+  assertDocument(normalized);
+  return normalized;
 }
 
 function assertEnvelope(value: unknown): asserts value is EncryptedDocumentEnvelope {

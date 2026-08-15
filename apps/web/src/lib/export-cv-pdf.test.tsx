@@ -322,6 +322,7 @@ describe("exportCvPdf", () => {
           employmentType: "internship",
           id: "position-1",
           role: "Engineer",
+          showInCv: true,
           startDate: "2020-01",
           description:
             "Built **Engineering** systems with [design notes](https://example.com).\n\n- Shipped the compiler\n- Documented the runtime",
@@ -355,6 +356,30 @@ describe("exportCvPdf", () => {
     );
     expect(bullets).toHaveLength(2);
     expect(employmentType).toHaveLength(1);
+  });
+
+  it("omits items hidden from the CV", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf({
+      certifications: [],
+      educations: [],
+      positions: [],
+      profile: { displayName: "Ada Lovelace" },
+      projects: [
+        {
+          id: "private-project",
+          showInCv: false,
+          title: "Internal launch",
+        },
+      ],
+      username: "ada",
+    });
+
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    expect(materializedText(document)).not.toContain("Internal launch");
   });
 
   it("fetches a public R2 avatar before rendering it into the local PDF", async () => {
