@@ -58,7 +58,7 @@
   "dashboard_encryption_update_public_cv": "公開履歴書を更新",
   "dashboard_encryption_account_recovery_pending": "アカウント復旧で履歴書のロックを解除しています...",
   "dashboard_encryption_account_recovery_failed": "この履歴書のロックを解除できませんでした。もう一度試すか、最初にログインした端末で開いてください。",
-  "dashboard_encryption_account_recovery_missing": "この履歴書を作成した端末でworking.cvを一度開き、端末間のロック解除を設定してから、ここでもう一度お試しください。",
+  "dashboard_encryption_account_recovery_missing": "この履歴書を最後に編集したブラウザでwww.working.cvを一度開いてから、ここでもう一度お試しください。",
   "dashboard_encryption_account_recovery_unavailable": "このデプロイでは端末間のロック解除が設定されていません。最初にログインした端末で履歴書を開いてください。",
   "dashboard_encryption_account_recovery_retry": "再試行",
   "dashboard_metrics_profile": "プロフィール",

@@ -58,7 +58,7 @@
   "dashboard_encryption_update_public_cv": "更新公開履歷",
   "dashboard_encryption_account_recovery_pending": "正在使用帳號復原功能解鎖…",
   "dashboard_encryption_account_recovery_failed": "無法解鎖此履歷。請再試一次，或在您最初登入的裝置上開啟它。",
-  "dashboard_encryption_account_recovery_missing": "請先在建立此履歷的裝置上開啟一次 working.cv，以設定跨裝置解鎖，然後再於此處重試。",
+  "dashboard_encryption_account_recovery_missing": "請在上次編輯此履歷的瀏覽器中開啟一次www.working.cv，然後在此重試。",
   "dashboard_encryption_account_recovery_unavailable": "此部署尚未設定跨裝置解鎖。請在您最初登入的裝置上開啟履歷。",
   "dashboard_encryption_account_recovery_retry": "再試一次",
   "dashboard_metrics_profile": "個人檔案",
