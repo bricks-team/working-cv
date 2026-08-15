@@ -138,9 +138,12 @@ export function useDocumentUnlock({
           }),
         ENABLE_RECOVERY_ATTEMPTS,
       );
+      const hardenedKey = await importDocumentKey(documentKeyValue);
+      await saveDocumentKey(userId, hardenedKey);
+      setDocumentKey((current) => (current === key ? hardenedKey : current));
       setRecoveryEnabledLocally(true);
     },
-    [accountRecoveryAvailable, commitEnableRecovery, recoveryEnabledLocally],
+    [accountRecoveryAvailable, commitEnableRecovery, recoveryEnabledLocally, userId],
   );
 
   const createDocument = useCallback(async () => {

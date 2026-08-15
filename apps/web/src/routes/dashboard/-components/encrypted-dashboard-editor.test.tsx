@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({
   loadDocumentKey: vi.fn(),
   mutation: vi.fn(),
   navigate: vi.fn(),
+  saveDocumentKey: vi.fn(),
 }));
 
 vi.mock("~/paraglide/messages", () => ({
@@ -35,7 +36,7 @@ vi.mock("~/lib/crypto/cv-document", () => ({
 
 vi.mock("~/lib/crypto/document-key-store", () => ({
   loadDocumentKey: state.loadDocumentKey,
-  saveDocumentKey: vi.fn(),
+  saveDocumentKey: state.saveDocumentKey,
 }));
 
 vi.mock("~/hooks/use-encrypted-cv-mutations", () => ({
@@ -94,6 +95,7 @@ describe("EncryptedDashboardEditor", () => {
     state.loadDocumentKey.mockReset().mockResolvedValue(null);
     state.mutation.mockReset();
     state.navigate.mockReset().mockResolvedValue(undefined);
+    state.saveDocumentKey.mockReset().mockResolvedValue(undefined);
   });
 
   it("recovers an opted-in encrypted CV once when the dashboard opens", async () => {
@@ -152,6 +154,8 @@ describe("EncryptedDashboardEditor", () => {
         variables: { documentKey: "document-key" },
       }),
     );
+    await waitFor(() => expect(state.saveDocumentKey).toHaveBeenCalledTimes(2));
+    expect(state.saveDocumentKey.mock.calls[1]).toEqual(["user-1", {}]);
   });
 
   it("attempts account recovery when the local key is missing", async () => {

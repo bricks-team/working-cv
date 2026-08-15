@@ -28,7 +28,7 @@ export async function loadDocumentKey(userId: string): Promise<CryptoKey | null>
   if (typeof indexedDB === "undefined") return null;
   const stored = await readStoredValue(userId);
   if (typeof stored === "string") {
-    return importDocumentKey(stored);
+    return importDocumentKey(stored, true);
   }
   if (stored && typeof stored === "object") {
     return stored as CryptoKey;
