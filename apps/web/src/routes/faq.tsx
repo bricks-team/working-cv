@@ -3,7 +3,7 @@ import { DocumentPage } from "~/components/document-page";
 import { routes } from "~/constants/routes";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
-import { SecurityFaqContent } from "./-components/security-faq-content";
+import { FaqContent } from "./-components/faq-content";
 
 export const Route = createFileRoute("/faq")({
   component: FaqPage,
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/faq")({
 function FaqPage() {
   return (
     <DocumentPage>
-      <SecurityFaqContent />
+      <FaqContent />
     </DocumentPage>
   );
 }

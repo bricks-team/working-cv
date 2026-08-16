@@ -165,13 +165,20 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await context.close();
 });
 
-test("@smoke explains private CV protection without overstating it", async ({ page }) => {
+test("@smoke answers service and security questions without overstating protection", async ({
+  page,
+}) => {
   await page.goto("/faq");
 
-  await expect(page).toHaveTitle("Security FAQ | working.cv");
+  await expect(page).toHaveTitle("Frequently asked questions | working.cv");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Security and encryption FAQ" }),
+    page.getByRole("heading", { level: 1, name: "Frequently asked questions" }),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Using the Service" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Security and privacy" })).toBeVisible();
+
+  await page.getByText("What is working.cv?", { exact: true }).click();
+  await expect(page.getByText(/helps you create and manage a CV/)).toBeVisible();
 
   const databaseQuestion = page.getByText("Can someone read my CV from the database alone?", {
     exact: true,
@@ -181,9 +188,7 @@ test("@smoke explains private CV protection without overstating it", async ({ pa
     page.getByText(/No security measure, however, can guarantee absolute protection/),
   ).toBeVisible();
 
-  await expect(page.getByRole("navigation", { name: "Information pages" })).toContainText(
-    "Privacy Policy",
-  );
+  await expect(page.getByRole("navigation", { name: "Information pages" })).toContainText("FAQ");
 });
 
 for (const [browserLocale, documentLocale, heading] of [
