@@ -177,8 +177,43 @@ test("@smoke answers service and security questions without overstating protecti
   await expect(page.getByRole("heading", { level: 2, name: "Using the Service" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Security and privacy" })).toBeVisible();
 
-  await page.getByText("What is working.cv?", { exact: true }).click();
+  const serviceQuestion = page.getByRole("button", { name: "What is working.cv?" });
+  await expect
+    .poll(() =>
+      serviceQuestion.evaluate((element) =>
+        Object.keys(element).some((key) => key.startsWith("__reactProps")),
+      ),
+    )
+    .toBe(true);
+  await page.evaluate(() => {
+    document.documentElement.dataset.faqTransitions = "";
+    document.addEventListener("transitionrun", (event) => {
+      if (
+        !(event.target instanceof HTMLElement) ||
+        !event.target.hasAttribute("data-accordion-panel")
+      )
+        return;
+      document.documentElement.dataset.faqTransitions += `${event.propertyName},`;
+    });
+  });
+
+  await serviceQuestion.click();
   await expect(page.getByText(/helps you create and manage a CV/)).toBeVisible();
+
+  const servicePanelId = await serviceQuestion.getAttribute("aria-controls");
+  expect(servicePanelId).toBeTruthy();
+  const servicePanel = page.locator(`#${servicePanelId}`);
+  await expect
+    .poll(() => page.locator("html").getAttribute("data-faq-transitions"))
+    .toContain("grid-template-rows");
+  await expect
+    .poll(() => servicePanel.evaluate((element) => getComputedStyle(element).transitionProperty))
+    .toContain("grid-template-rows");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect
+    .poll(() => servicePanel.evaluate((element) => getComputedStyle(element).transitionDuration))
+    .toBe("0s");
 
   const databaseQuestion = page.getByText("Can someone read my CV from the database alone?", {
     exact: true,
