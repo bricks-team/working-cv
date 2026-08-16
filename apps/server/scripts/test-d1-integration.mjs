@@ -31,7 +31,7 @@ try {
      INSERT INTO session (id, expires_at, token, user_id) VALUES ('session-1', 4102444800, 'token-1', 'user-1');
      INSERT INTO account (id, account_id, provider_id, user_id) VALUES ('account-1', 'provider-account', 'github', 'user-1');
      INSERT INTO verification (id, identifier, value, expires_at, created_at) VALUES ('verification-1', 'test@example.com', 'value', 4102444800, 1786250000);
-     INSERT INTO cv_document (user_id, payload, version) VALUES ('user-1', '{}', 1);
+     INSERT INTO cv_document (user_id, payload, version) VALUES ('user-1', '{"ciphertext":"AAAAAAAAAAAAAAAAAAAAAA","keyId":"test-v1","nonce":"AAAAAAAAAAAAAAAA","version":1}', 1);
      INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('user-1', '{}', 1, 1, 'Test User', 'Engineer', 'Seoul');
     `,
   );
@@ -457,6 +457,13 @@ try {
       serverRoot,
       persistTo,
       "INSERT INTO cv_document (user_id, payload, version) VALUES ('user-2', 'not-json', 1);",
+    ),
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      "INSERT INTO cv_document (user_id, payload, version) VALUES ('user-2', '{}', 1);",
     ),
   );
 

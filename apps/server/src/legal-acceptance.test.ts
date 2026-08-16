@@ -5,6 +5,8 @@ const secret = "working-cv-test-secret-with-32-characters";
 const bindings = {
   BETTER_AUTH_SECRET: secret,
   BETTER_AUTH_URL: "https://api.working.cv",
+  CV_DOCUMENT_ACTIVE_KEY_ID: "v1",
+  CV_DOCUMENT_KEY_V1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   WEB_ORIGINS: "https://www.working.cv",
 };
 

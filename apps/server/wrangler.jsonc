@@ -4,6 +4,9 @@
   "name": "working-cv-server",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "CV_DOCUMENT_ACTIVE_KEY_ID": "v1",
+  },
   "observability": {
     "logs": {
       "enabled": true,

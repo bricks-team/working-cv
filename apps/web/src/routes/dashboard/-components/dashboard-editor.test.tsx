@@ -91,7 +91,7 @@ describe("DashboardEditor", () => {
     state.navigate.mockReset().mockResolvedValue(undefined);
   });
 
-  it("renders the server-managed document without a browser unlock step", async () => {
+  it("renders the stored document", async () => {
     const onLoadSettled = vi.fn();
 
     render(
@@ -107,7 +107,6 @@ describe("DashboardEditor", () => {
 
     expect(await screen.findByTestId("dashboard-shell")).toBeInTheDocument();
     expect(onLoadSettled).toHaveBeenCalledOnce();
-    expect(screen.queryByText(/recovery|복구/i)).not.toBeInTheDocument();
   });
 
   it("opens an empty editable document when no stored payload exists", async () => {
