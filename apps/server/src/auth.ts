@@ -270,6 +270,12 @@ async function createAuth(bindings: ServerBindings) {
           input: true,
           validator: { input: usernameSchema },
         },
+        preferredLocale: {
+          type: "string",
+          required: true,
+          defaultValue: "auto",
+          input: false,
+        },
       },
     },
   });

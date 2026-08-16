@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<024d4e3301453d37a9e0bfe2b75455b9>>
+ * @generated SignedSource<<00895d945a0be7f38fc1b0766680bfb1>>
  * @lightSyntaxTransform
  */
 
@@ -16,6 +16,7 @@ export type DashboardQuery$data = {
       readonly version: number;
     } | null | undefined;
     readonly id: string;
+    readonly preferredLocale: string | null | undefined;
     readonly publicSnapshot: {
       readonly discoverable: boolean;
       readonly version: number;
@@ -49,6 +50,13 @@ v1 = [
         "args": null,
         "kind": "ScalarField",
         "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "preferredLocale",
         "storageKey": null
       },
       {
@@ -111,16 +119,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "da96b163e6751909c3e6d6370f6058d0",
+    "cacheID": "268851a5d4182c9c315a49eb14e10a06",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    id\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      discoverable\n      version\n    }\n  }\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    id\n    preferredLocale\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      discoverable\n      version\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ecfaa7187976d8c49e1e5c2c0d3b182a";
+(node as any).hash = "193302a7d8163413153e944ce21b17c1";
 
 export default node;
