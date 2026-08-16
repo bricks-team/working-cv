@@ -40,8 +40,12 @@ export function DocumentPage({
 
   return (
     <Box className="flex min-h-dvh w-full flex-col bg-background-layer" lang={locale} ref={pageRef}>
-      <Box as="header" className="h-14 border-border border-b px-global-gutter">
-        <Flex align="center" className="mx-auto h-full w-full max-w-4xl" justify="between">
+      <Box as="header" className="h-14 border-border border-b">
+        <Flex
+          align="center"
+          className="mx-auto h-full w-full max-w-4xl px-global-gutter"
+          justify="between"
+        >
           <Link aria-label={m.explore_home({}, { locale })} to="/">
             <WorkingCvWordmark className="h-3 w-auto" />
           </Link>
