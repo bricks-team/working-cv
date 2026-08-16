@@ -1,0 +1,25 @@
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-duration-normal) var(--motion-easing-standard),
+    opacity var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.panel[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.panel[data-starting-style],
+.panel[data-ending-style] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 describe("design-system public entry point", () => {
   it("exports every public component family and layout primitive", () => {
     for (const name of [
+      "Accordion",
       "Avatar",
       "Badge",
       "Button",
