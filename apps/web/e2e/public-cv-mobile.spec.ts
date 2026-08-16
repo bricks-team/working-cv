@@ -220,6 +220,7 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(timelineWidth).toBeLessThanOrEqual(358);
 
   const firstEntry = page.locator("[data-public-cv-entry]").first();
+  const entryHeading = firstEntry.locator("[data-public-cv-entry-heading]");
   const mobileMetadata = firstEntry.locator("[data-public-cv-entry-mobile-metadata]");
   const metadata = mobileMetadata.locator(".tabular-nums");
   const duration = firstEntry.locator("[data-public-cv-entry-duration]");
@@ -243,6 +244,8 @@ test("keeps the public CV readable without horizontal overflow on mobile", async
   expect(locationRect.y).toBe(metadataRect.y);
   expect(titleRect.y).toBeGreaterThan(metadataRect.y);
   expect(Math.abs(roleRect.y - titleRect.y)).toBeLessThanOrEqual(1);
+  await expect(entryHeading).toHaveText("Nylon Bricks · Product Designer · Full-time");
+  await expect(entryHeading).toHaveCSS("white-space", "nowrap");
   await expect(mobileMetadata).toHaveText(/^2022-04 - Present \(\d+ yr(?: \d+ mos)?\)·Seoul$/);
   await expect(
     firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
@@ -273,7 +276,10 @@ test("aligns compact public CV supporting details beneath the profile on desktop
 
   expect(secondLinkRect.y).toBe(linkRect.y);
   expect(linkRect.height).toBe(secondLinkRect.height);
-  expect(Math.abs(companyRect.y - roleRect.y)).toBeLessThanOrEqual(2);
+  expect(roleRect.y).toBeGreaterThan(companyRect.y);
+  await expect(
+    firstEntry.locator('[data-public-cv-entry-heading] span[aria-hidden="true"]'),
+  ).toBeHidden();
 
   const entryColumns = await page.locator("[data-public-cv-entry]").evaluateAll((entries) =>
     entries.map((entry) => {

@@ -191,17 +191,23 @@ export function CvView({
                   {...formatCvEntryDateMetadata(position, m.cv_present())}
                   secondaryMetadata={position.location}
                 >
-                  <div className="min-w-0" data-public-cv-entry-heading="">
-                    <h3 className="inline break-words font-medium text-base text-text-primary leading-snug">
+                  <div
+                    className="min-w-0 truncate sm:overflow-visible sm:whitespace-normal"
+                    data-public-cv-entry-heading=""
+                  >
+                    <h3 className="inline font-medium text-base text-text-primary leading-snug sm:block sm:break-words">
                       {position.company}
                     </h3>
                     <span
                       aria-hidden="true"
-                      className="mx-dimension-2 inline text-text-tertiary text-xs"
+                      className="inline text-text-tertiary text-xs sm:hidden"
                     >
-                      ·
+                      {" · "}
                     </span>
-                    <p className="inline break-words text-sm text-text-secondary leading-relaxed">
+                    <p
+                      className="inline text-sm text-text-secondary leading-relaxed sm:mt-dimension-0-5 sm:block sm:break-words"
+                      data-public-cv-entry-role=""
+                    >
                       {[position.role, formatEmploymentType(position.employmentType)]
                         .filter(Boolean)
                         .join(" · ")}

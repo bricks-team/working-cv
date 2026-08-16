@@ -20,9 +20,9 @@ env:
 jobs:
   quality:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Quality gate
+    name: Fast quality gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,13 +40,4 @@ jobs:
             nx-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-
       - run: yarn install --immutable
       - run: yarn commitlint --from origin/main --to HEAD --verbose
-      - run: yarn playwright install --with-deps chromium
       - run: yarn ci:quality
-      - if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: quality-gate-report
-          path: |
-            apps/web/playwright-report
-            apps/web/test-results
-          retention-days: 7
