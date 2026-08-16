@@ -4,6 +4,7 @@ import {
   Field,
   Flex,
   HStack,
+  Select,
   Switch,
   TextField,
   VStack,
@@ -13,6 +14,16 @@ import { m } from "~/paraglide/messages";
 import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
+import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+
+const languageOptions = [
+  ["auto", null],
+  ["ko", "한국어"],
+  ["en", "English"],
+  ["ja", "日本語"],
+  ["zh-Hans", "简体中文"],
+  ["zh-Hant", "繁體中文"],
+] as const satisfies ReadonlyArray<readonly [LanguagePreference, string | null]>;
 
 interface ProfileSettingsFormProps {
   readonly discoverable?: boolean;
@@ -20,9 +31,11 @@ interface ProfileSettingsFormProps {
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
+  readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly published?: boolean;
+  readonly preferredLocale?: LanguagePreference;
   readonly username?: string;
 }
 
@@ -32,15 +45,19 @@ export function ProfileSettingsForm({
   onExportPdf,
   onExportPdfIntent,
   onImportProfileData,
+  onPreferredLocaleChange,
   onPublicationChange,
   onUsernameChange,
   published = false,
+  preferredLocale: initialPreferredLocale = "auto",
   username: initialUsername = "",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
   const [changingPublication, setChangingPublication] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
+  const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
+  const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [username, setUsername] = useState(initialUsername);
 
@@ -98,9 +115,70 @@ export function ProfileSettingsForm({
     }
   }, [onExportPdf]);
 
+  const updatePreferredLocale = useCallback(
+    async (nextPreference: string | null) => {
+      if (!onPreferredLocaleChange || !nextPreference || !isLanguagePreference(nextPreference)) {
+        return;
+      }
+      const previousPreference = preferredLocale;
+      setPreferredLocale(nextPreference);
+      setChangingPreferredLocale(true);
+      try {
+        const updated = await onPreferredLocaleChange(nextPreference);
+        if (updated === false) setPreferredLocale(previousPreference);
+      } catch {
+        setPreferredLocale(previousPreference);
+      } finally {
+        setChangingPreferredLocale(false);
+      }
+    },
+    [onPreferredLocaleChange, preferredLocale],
+  );
+
   return (
     <Box>
       <VStack className="p-dimension-5" gap="x5">
+        <Flex align="center" gap="x3" justify="between" wrap="wrap">
+          <Box className="min-w-0 flex-1">
+            <p className="text-label font-medium">{m.profile_form_language()}</p>
+            <p
+              className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+              id="language-preference-description"
+            >
+              {m.profile_form_language_description()}
+            </p>
+          </Box>
+          <Select.Root
+            disabled={!onPreferredLocaleChange || changingPreferredLocale}
+            onValueChange={(value) =>
+              void updatePreferredLocale(typeof value === "string" ? value : null)
+            }
+            value={preferredLocale}
+          >
+            <Select.Trigger
+              aria-describedby="language-preference-description"
+              aria-label={m.profile_form_language()}
+              className="min-w-36"
+              size="small"
+            >
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner align="end">
+                <Select.Popup>
+                  <Select.List>
+                    {languageOptions.map(([value, label]) => (
+                      <Select.Item key={value} value={value}>
+                        {label ?? m.profile_form_language_auto()}
+                      </Select.Item>
+                    ))}
+                  </Select.List>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </Flex>
+        <Box className="border-border border-t" />
         <ResumeFileImport onImport={onImportProfileData} />
         <Box className="border-border border-t" />
         <GitHubProjectImport onImport={onImportProfileData} />

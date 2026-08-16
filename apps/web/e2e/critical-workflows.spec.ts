@@ -246,6 +246,36 @@ for (const [browserLocale, documentLocale, heading] of [
   });
 }
 
+test("keeps a document language override local to that page", async ({ browser }) => {
+  const context = await browser.newContext({
+    locale: "en-US",
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+
+  await page.goto("/faq");
+  await expect(page.locator("[data-document-page-ready]")).toBeAttached();
+  const globalLanguageCookie = (await context.cookies()).find(
+    ({ name }) => name === "PARAGLIDE_LOCALE",
+  )?.value;
+  await page.getByRole("combobox", { name: "Document language" }).click();
+  await page.getByRole("option", { name: "한국어" }).click();
+
+  await expect(page).toHaveURL(/\/faq\?lang=ko$/);
+  await expect(page).toHaveTitle("자주 묻는 질문 | working.cv");
+  await expect(page.getByRole("heading", { level: 1, name: "자주 묻는 질문" })).toBeVisible();
+  expect((await context.cookies()).find(({ name }) => name === "PARAGLIDE_LOCALE")?.value).toBe(
+    globalLanguageCookie,
+  );
+
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Create a professional CV in minutes." }),
+  ).toBeVisible();
+  await context.close();
+});
+
 test("@smoke redirects unauthenticated users to login", async ({ browser }) => {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },

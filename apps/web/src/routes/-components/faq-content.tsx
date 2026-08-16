@@ -1,44 +1,61 @@
 import { Accordion } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
+import type { Locale } from "~/paraglide/runtime";
 
-export function FaqContent() {
+export function FaqContent({ locale }: { readonly locale: Locale }) {
   const sections = [
     {
       items: [
-        ["service", m.faq_service_question(), m.faq_service_answer()],
-        ["price", m.faq_price_question(), m.faq_price_answer()],
-        ["import", m.faq_import_question(), m.faq_import_answer()],
-        ["devices", m.faq_devices_question(), m.faq_devices_answer()],
+        ["service", m.faq_service_question({}, { locale }), m.faq_service_answer({}, { locale })],
+        ["price", m.faq_price_question({}, { locale }), m.faq_price_answer({}, { locale })],
+        ["import", m.faq_import_question({}, { locale }), m.faq_import_answer({}, { locale })],
+        ["devices", m.faq_devices_question({}, { locale }), m.faq_devices_answer({}, { locale })],
       ],
-      title: m.faq_section_service(),
+      title: m.faq_section_service({}, { locale }),
     },
     {
       items: [
-        ["visibility", m.faq_visibility_question(), m.faq_visibility_answer()],
-        ["pdf", m.faq_pdf_question(), m.faq_pdf_answer()],
+        [
+          "visibility",
+          m.faq_visibility_question({}, { locale }),
+          m.faq_visibility_answer({}, { locale }),
+        ],
+        ["pdf", m.faq_pdf_question({}, { locale }), m.faq_pdf_answer({}, { locale })],
       ],
-      title: m.faq_section_sharing(),
+      title: m.faq_section_sharing({}, { locale }),
     },
     {
       items: [
-        ["private-cv", m.faq_private_cv_question(), m.faq_private_cv_answer()],
-        ["database", m.faq_database_question(), m.faq_database_answer()],
-        ["end-to-end", m.faq_e2e_question(), m.faq_e2e_answer()],
-        ["access", m.faq_access_question(), m.faq_access_answer()],
-        ["guarantee", m.faq_guarantee_question(), m.faq_guarantee_answer()],
-        ["user", m.faq_user_question(), m.faq_user_answer()],
+        [
+          "private-cv",
+          m.faq_private_cv_question({}, { locale }),
+          m.faq_private_cv_answer({}, { locale }),
+        ],
+        [
+          "database",
+          m.faq_database_question({}, { locale }),
+          m.faq_database_answer({}, { locale }),
+        ],
+        ["end-to-end", m.faq_e2e_question({}, { locale }), m.faq_e2e_answer({}, { locale })],
+        ["access", m.faq_access_question({}, { locale }), m.faq_access_answer({}, { locale })],
+        [
+          "guarantee",
+          m.faq_guarantee_question({}, { locale }),
+          m.faq_guarantee_answer({}, { locale }),
+        ],
+        ["user", m.faq_user_question({}, { locale }), m.faq_user_answer({}, { locale })],
       ],
-      title: m.faq_section_security(),
+      title: m.faq_section_security({}, { locale }),
     },
   ] as const;
 
   return (
     <article aria-labelledby="faq-heading">
       <h1 className="text-balance font-semibold text-2xl text-text-primary" id="faq-heading">
-        {m.faq_title()}
+        {m.faq_title({}, { locale })}
       </h1>
       <p className="mt-3 max-w-xl text-base text-text-secondary leading-relaxed">
-        {m.faq_description()}
+        {m.faq_description({}, { locale })}
       </p>
 
       {sections.map(({ items, title }) => (

@@ -7,6 +7,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
+import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import type { DashboardSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 
@@ -59,10 +60,12 @@ interface DashboardEditorPanelProps {
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
+  readonly onPreferredLocaleChange: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
   readonly profile: ProfileData | null;
   readonly published: boolean;
+  readonly preferredLocale: LanguagePreference;
   readonly projects: ProjectData[];
   readonly username: string;
 }
@@ -82,10 +85,12 @@ export function DashboardEditorPanel({
   onExportPdfIntent,
   onDiscoverabilityChange,
   onPublicationChange,
+  onPreferredLocaleChange,
   onUsernameChange,
   positions,
   profile,
   published,
+  preferredLocale,
   projects,
   username,
 }: DashboardEditorPanelProps) {
@@ -114,10 +119,12 @@ export function DashboardEditorPanel({
         onExportPdfIntent={onExportPdfIntent}
         onDiscoverabilityChange={onDiscoverabilityChange}
         onPublicationChange={onPublicationChange}
+        onPreferredLocaleChange={onPreferredLocaleChange}
         onUsernameChange={onUsernameChange}
         positions={positions}
         profile={profile}
         published={published}
+        preferredLocale={preferredLocale}
         projects={projects}
         username={username}
       />

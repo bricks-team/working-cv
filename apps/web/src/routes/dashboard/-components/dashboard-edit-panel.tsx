@@ -9,6 +9,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
+import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import { formatCvDateRange } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
@@ -80,9 +81,11 @@ interface DashboardEditPanelProps {
   readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
+  readonly onPreferredLocaleChange?: (locale: LanguagePreference) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
   readonly profile: ProfileData | null;
   readonly published: boolean;
+  readonly preferredLocale?: LanguagePreference;
   readonly projects: ProjectData[];
   readonly username: string;
 }
@@ -102,9 +105,11 @@ export function DashboardEditPanel({
   onDiscoverabilityChange,
   positions,
   onPublicationChange,
+  onPreferredLocaleChange,
   onUsernameChange,
   profile,
   published,
+  preferredLocale = "auto",
   projects,
   username,
 }: DashboardEditPanelProps) {
@@ -143,8 +148,10 @@ export function DashboardEditPanel({
                 onDiscoverabilityChange={onDiscoverabilityChange}
                 onImportProfileData={actions.importProfileData}
                 onPublicationChange={onPublicationChange}
+                onPreferredLocaleChange={onPreferredLocaleChange}
                 onUsernameChange={onUsernameChange}
                 published={published}
+                preferredLocale={preferredLocale}
                 username={username}
               />
             </PanelBody>

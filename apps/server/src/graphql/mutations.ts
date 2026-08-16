@@ -6,6 +6,7 @@ import type { GraphQLContext } from "./context";
 import { CvDocumentInput, PublicCvInput, UsernameInput, validationError } from "./inputs";
 import { isValidUsername, normalizeUsername } from "~/validations";
 import { CvRef } from "./types";
+import { isLanguagePreference } from "~/language-preference";
 
 function requireUserId(ctx: GraphQLContext): string {
   if (!ctx.userId) {
@@ -54,6 +55,11 @@ UsernameRef.implement({
   fields: (t) => ({ username: t.exposeString("username", { nullable: false }) }),
 });
 
+const PreferredLocaleRef = builder.objectRef<{ locale: string }>("PreferredLocale");
+PreferredLocaleRef.implement({
+  fields: (t) => ({ locale: t.exposeString("locale", { nullable: false }) }),
+});
+
 builder.mutationType({
   fields: (t) => ({
     changeUsername: t.field({
@@ -74,6 +80,21 @@ builder.mutationType({
           });
         }
         return { username };
+      },
+    }),
+    setPreferredLocale: t.field({
+      type: PreferredLocaleRef,
+      args: { locale: t.arg.string({ required: true }) },
+      resolve: async (_root, { locale }, ctx) => {
+        const userId = requireUserId(ctx);
+        if (!isLanguagePreference(locale)) {
+          throw validationError("Unsupported language preference");
+        }
+        await ctx.db
+          .update(user)
+          .set({ preferredLocale: locale, updatedAt: new Date() })
+          .where(eq(user.id, userId));
+        return { locale };
       },
     }),
     saveDocument: t.field({

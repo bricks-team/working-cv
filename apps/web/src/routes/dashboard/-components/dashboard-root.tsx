@@ -7,6 +7,7 @@ import { m } from "~/paraglide/messages";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardSection } from "./dashboard-sections";
+import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 
 interface DashboardRootProps {
   activeSection: DashboardSection;
@@ -72,6 +73,11 @@ function DashboardContent({
       discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
       onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
+      preferredLocale={
+        isLanguagePreference(data.viewer.preferredLocale ?? "")
+          ? (data.viewer.preferredLocale as LanguagePreference)
+          : "auto"
+      }
       userId={userId}
     />
   );

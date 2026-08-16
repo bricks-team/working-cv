@@ -11,6 +11,7 @@ type Cv implements Node {
   avatarUrl: String
   document: CvDocument
   id: ID!
+  preferredLocale: String
   publicSnapshot: PublicCv
 }
 
@@ -29,11 +30,16 @@ type Mutation {
   publishCv(input: PublicCvInput!): Cv
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
+  setPreferredLocale(locale: String!): PreferredLocale
   unpublishCv: Cv
 }
 
 interface Node {
   id: ID!
+}
+
+type PreferredLocale {
+  locale: String!
 }
 
 type PublicCv {

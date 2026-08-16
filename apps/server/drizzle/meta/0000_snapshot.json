@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2437921b-4b60-48a3-83e2-9de2e3cbd3d6",
+  "id": "dc36df25-66ca-439d-8591-33adedded4b8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "account": {
@@ -1099,6 +1099,14 @@
           "notNull": false,
           "autoincrement": false
         },
+        "preferred_locale": {
+          "name": "preferred_locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'auto'"
+        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -1135,7 +1143,12 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "user_preferred_locale_check": {
+          "name": "user_preferred_locale_check",
+          "value": "\"user\".\"preferred_locale\" IN ('auto', 'en', 'ko', 'ja', 'zh-Hans', 'zh-Hant')"
+        }
+      }
     },
     "verification": {
       "name": "verification",

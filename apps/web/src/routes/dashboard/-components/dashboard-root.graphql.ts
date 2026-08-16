@@ -4,6 +4,7 @@ export const dashboardQueryDocument = graphql`
   query DashboardQuery {
     viewer {
       id
+      preferredLocale
       document {
         payload
         version
