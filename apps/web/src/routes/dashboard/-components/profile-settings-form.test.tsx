@@ -41,7 +41,7 @@ describe("ProfileSettingsForm", () => {
     const language = screen.getByRole("combobox", { name: "language" });
     expect(language).toHaveAccessibleDescription("languageDescription");
     await user.click(language);
-    await user.click(screen.getByRole("option", { name: "한국어" }));
+    await user.click(await screen.findByRole("option", { name: "한국어" }));
 
     await waitFor(() => expect(onPreferredLocaleChange).toHaveBeenCalledWith("ko"));
   });
