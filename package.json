@@ -16,7 +16,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "codegen": "yarn workspace @working-cv/web paraglide && yarn workspace @working-cv/web relay",
-    "ci:quality": "yarn codegen && node scripts/run-ci-quality.mjs",
+    "ci:quality": "yarn codegen && yarn verify:generated",
     "schema:check": "yarn workspace @working-cv/server schema:check",
     "quality:no-excuse": "node scripts/check-no-excuse.mjs",
     "quality:research": "node scripts/check-research.mjs",
@@ -32,8 +32,7 @@
     "test:workspaces": "lerna run test",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
     "test:e2e:smoke": "yarn test:e2e --grep @smoke",
-    "verify:push": "yarn codegen && yarn lint && yarn typecheck:generated && yarn test:generated",
-    "verify:local": "yarn codegen && yarn verify:generated && yarn test:generated && yarn workspace @working-cv/server test:integration && yarn test:e2e",
+    "verify:local": "yarn codegen && yarn verify:generated && yarn test:generated && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
     "prepare": "husky"
   },
   "devDependencies": {
