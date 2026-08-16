@@ -1,37 +1,37 @@
-## 의도와 사용자 영향
+## Intent and user impact
 
-<!-- 해결하려는 문제와 사용자가 달라졌다고 느끼는 결과를 적어요. -->
+<!-- Describe the problem and the outcome users will notice. -->
 
-## 변경 범위
+## Scope
 
-- 포함:
-- 제외:
+- Included:
+- Excluded:
 
-## 계약과 위험
+## Contracts and risks
 
-- 데이터 또는 GraphQL 계약:
-- 보안, 개인정보, 공개 범위:
-- 접근성 및 반응형 영향:
-- 배포 또는 복구 방법:
+- Data or GraphQL contracts:
+- Security, privacy, or publication scope:
+- Accessibility and responsive impact:
+- Deployment or recovery:
 
-## 검증 증거
+## Validation evidence
 
-| 검증                          | 결과와 근거 |
-| ----------------------------- | ----------- |
-| 정적 검사와 타입              |             |
-| 단위 테스트                   |             |
-| D1 통합 테스트                |             |
-| 브라우저 스모크 또는 전체 E2E |             |
-| 수동/agent-browser QA         |             |
+| Validation                 | Result and evidence |
+| -------------------------- | ------------------- |
+| Static checks and types    |                     |
+| Unit tests                 |                     |
+| D1 integration tests       |                     |
+| Browser smoke or full E2E  |                     |
+| Manual or agent-browser QA |                     |
 
-## 화면 변경
+## Visual changes
 
-<!-- 변경 전후 뷰포트, 상태와 이미지 또는 해당 없음의 이유를 적어요. -->
+<!-- Include before and after viewports, states, and images, or explain why they do not apply. -->
 
-## 확인 목록
+## Checklist
 
-- [ ] 관련 없는 변경을 섞지 않았어요.
-- [ ] 새 계약의 최종 근거가 소스와 테스트에 있어요.
-- [ ] 생성 파일은 생성 명령으로 갱신했어요.
-- [ ] 실행하지 않은 검증과 남은 위험을 숨기지 않았어요.
-- [ ] 공개 범위가 바뀌면 기본값, 동의와 철회 흐름을 확인했어요.
+- [ ] The change does not include unrelated work.
+- [ ] Source and tests are the final evidence for new contracts.
+- [ ] Generated files were updated through their generation commands.
+- [ ] Unrun checks and remaining risks are disclosed.
+- [ ] Publication changes cover defaults, consent, and revocation.
