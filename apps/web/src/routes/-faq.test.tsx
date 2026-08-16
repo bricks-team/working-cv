@@ -21,7 +21,7 @@ vi.mock("~/paraglide/runtime", () => ({
 describe("FAQ", () => {
   it("groups service, sharing, and security answers in accessible disclosures", async () => {
     const user = userEvent.setup();
-    render(<FaqContent />);
+    render(<FaqContent locale="ko" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "faq_title" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(3);

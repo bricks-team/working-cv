@@ -9,6 +9,7 @@ import contentZhHant from "~/content/legals/terms.2026-08-16.zh-Hant.md?raw";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
+import { validateDocumentLanguageSearch } from "~/lib/i18n/document-language";
 
 const contentMap = {
   en: contentEn,
@@ -25,9 +26,22 @@ export const Route = createFileRoute("/legals/terms")({
       description: m.metadata_description(),
       pathname: routes.legals.terms,
     }),
+  validateSearch: validateDocumentLanguageSearch,
 });
 
 function TermsPage() {
-  const locale = getLocale();
-  return <DocumentPage markdown={contentMap[locale]} />;
+  const globalLocale = getLocale();
+  const { lang } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const locale = lang ?? globalLocale;
+  return (
+    <DocumentPage
+      locale={locale}
+      markdown={contentMap[locale]}
+      onLocaleChange={(nextLocale) =>
+        void navigate({ replace: true, search: { lang: nextLocale }, to: "/legals/terms" })
+      }
+      title={m.page_title_terms({}, { locale })}
+    />
+  );
 }

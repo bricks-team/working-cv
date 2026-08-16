@@ -1,4 +1,6 @@
 import { builder } from "./builder";
+import { eq } from "drizzle-orm";
+import { user } from "~/db/schema";
 import {
   type CvDocumentSource,
   type CvSource,
@@ -89,6 +91,18 @@ builder.node(CvRef, {
       nullable: true,
       resolve: (parent, _args, ctx) =>
         ctx.userId === parent.userId ? loadCvDocument(ctx, parent.userId) : null,
+    }),
+    preferredLocale: t.string({
+      nullable: true,
+      resolve: async (parent, _args, ctx) => {
+        if (ctx.userId !== parent.userId) return null;
+        const [owner] = await ctx.db
+          .select({ preferredLocale: user.preferredLocale })
+          .from(user)
+          .where(eq(user.id, parent.userId))
+          .limit(1);
+        return owner?.preferredLocale ?? null;
+      },
     }),
     publicSnapshot: t.field({
       type: PublicCvRef,

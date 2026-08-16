@@ -153,7 +153,17 @@ const EXPECTED_COLUMNS_BY_TABLE = {
     "user_agent",
     "user_id",
   ],
-  user: ["id", "name", "email", "email_verified", "image", "username", "created_at", "updated_at"],
+  user: [
+    "id",
+    "name",
+    "email",
+    "email_verified",
+    "image",
+    "username",
+    "preferred_locale",
+    "created_at",
+    "updated_at",
+  ],
   verification: ["id", "identifier", "value", "expires_at", "created_at", "updated_at"],
 };
 

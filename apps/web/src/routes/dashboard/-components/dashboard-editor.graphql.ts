@@ -15,3 +15,11 @@ export const setCvDiscoverabilityMutationDocument = graphql`
     }
   }
 `;
+
+export const setPreferredLocaleMutationDocument = graphql`
+  mutation DashboardEditorSetPreferredLocaleMutation($locale: String!) {
+    setPreferredLocale(locale: $locale) {
+      locale
+    }
+  }
+`;

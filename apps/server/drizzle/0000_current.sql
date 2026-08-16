@@ -180,8 +180,10 @@ CREATE TABLE `user` (
 	`email_verified` integer DEFAULT false NOT NULL,
 	`image` text,
 	`username` text,
+	`preferred_locale` text DEFAULT 'auto' NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
-	`updated_at` integer DEFAULT (unixepoch()) NOT NULL
+	`updated_at` integer DEFAULT (unixepoch()) NOT NULL,
+	CONSTRAINT "user_preferred_locale_check" CHECK("user"."preferred_locale" IN ('auto', 'en', 'ko', 'ja', 'zh-Hans', 'zh-Hant'))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint

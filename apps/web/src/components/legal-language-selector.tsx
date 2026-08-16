@@ -1,6 +1,6 @@
 import { Select } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
-import { getLocale, isLocale, setLocale, type Locale } from "~/paraglide/runtime";
+import { isLocale, type Locale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
 const languageOptions = [
@@ -11,19 +11,23 @@ const languageOptions = [
   ["zh-Hant", "繁體中文"],
 ] as const satisfies ReadonlyArray<readonly [Locale, string]>;
 
-export function LegalLanguageSelector() {
-  const locale = getLocale();
+interface LegalLanguageSelectorProps {
+  readonly locale: Locale;
+  readonly onLocaleChange: (locale: Locale) => void;
+}
+
+export function LegalLanguageSelector({ locale, onLocaleChange }: LegalLanguageSelectorProps) {
   const selectedLanguage = languageOptions.find(([optionLocale]) => optionLocale === locale)?.[1];
 
   return (
     <Select.Root
       onValueChange={(value) => {
-        if (isLocale(value) && value !== locale) void setLocale(value);
+        if (isLocale(value) && value !== locale) onLocaleChange(value);
       }}
       value={locale}
     >
       <Select.Trigger
-        aria-label={m.legal_language_selector_label()}
+        aria-label={m.legal_language_selector_label({}, { locale })}
         className="min-w-28 text-body-small leading-5 max-sm:before:absolute max-sm:before:-inset-y-dimension-2 max-sm:before:inset-x-0 max-sm:before:content-['']"
         size="xsmall"
       >

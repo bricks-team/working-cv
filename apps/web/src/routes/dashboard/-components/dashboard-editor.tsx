@@ -8,6 +8,8 @@ import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernam
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
 import type { DashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
+import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
+import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardSection } from "./dashboard-sections";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations } from "~/hooks/use-cv-mutations";
@@ -26,6 +28,7 @@ import styles from "./dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal";
 import { m } from "~/paraglide/messages";
+import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
 
@@ -37,6 +40,7 @@ interface DashboardEditorProps {
   readonly handle: string;
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
+  readonly preferredLocale?: LanguagePreference;
   readonly userId: string;
 }
 
@@ -53,10 +57,18 @@ export function DashboardEditor({
   documentPayload,
   discoverable = false,
   onLoadSettled,
+  preferredLocale = "auto",
   ...props
 }: DashboardEditorProps) {
   const [document, setDocument] = useState(() => loadDocument(documentPayload));
-  useEffect(() => onLoadSettled?.(), [onLoadSettled]);
+  const [languageReady, setLanguageReady] = useState(false);
+  useEffect(() => {
+    if (applyLanguagePreference(preferredLocale)) return;
+    setLanguageReady(true);
+    onLoadSettled?.();
+  }, [onLoadSettled, preferredLocale]);
+
+  if (!languageReady) return null;
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
@@ -64,6 +76,7 @@ export function DashboardEditor({
         {...props}
         discoverable={discoverable}
         document={document}
+        preferredLocale={preferredLocale}
         setDocument={setDocument}
       />
     </SnackbarProvider>
@@ -78,6 +91,7 @@ interface DashboardEditorContentProps {
   readonly handle: string;
   readonly userId: string;
   readonly published: boolean;
+  readonly preferredLocale: LanguagePreference;
   readonly setDocument: React.Dispatch<React.SetStateAction<CvDocument>>;
 }
 
@@ -89,12 +103,16 @@ function DashboardEditorContent({
   handle,
   userId,
   published,
+  preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [commitSetDiscoverability] = useMutation<DashboardEditorSetCvDiscoverabilityMutation>(
     SetCvDiscoverabilityMutation,
+  );
+  const [commitSetPreferredLocale] = useMutation<DashboardEditorSetPreferredLocaleMutation>(
+    SetPreferredLocaleMutation,
   );
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [isPublished, setIsPublished] = useState(published);
@@ -308,6 +326,29 @@ function DashboardEditorContent({
     [commitChangeUsername, create, navigate],
   );
 
+  const handlePreferredLocaleChange = useCallback(
+    (locale: LanguagePreference) =>
+      new Promise<boolean>((resolve) => {
+        commitSetPreferredLocale({
+          variables: { locale },
+          onCompleted: (response, errors) => {
+            if (errors?.length || response.setPreferredLocale?.locale !== locale) {
+              create({ message: m.dashboard_language_change_failed() });
+              resolve(false);
+              return;
+            }
+            applyLanguagePreference(locale);
+            resolve(true);
+          },
+          onError: () => {
+            create({ message: m.dashboard_language_change_failed() });
+            resolve(false);
+          },
+        });
+      }),
+    [commitSetPreferredLocale, create],
+  );
+
   const handleExportPdf = useCallback(async () => {
     try {
       const { exportCvPdf } = await loadCvPdfExporter();
@@ -373,6 +414,7 @@ function DashboardEditorContent({
             educations={educations}
             fetchError={actions.fetchError}
             onPublicationChange={handlePublicationChange}
+            onPreferredLocaleChange={handlePreferredLocaleChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
             onExportPdf={handleExportPdf}
@@ -383,6 +425,7 @@ function DashboardEditorContent({
             profile={profile}
             discoverable={isDiscoverable}
             published={isPublished}
+            preferredLocale={preferredLocale}
             projects={projects}
             username={currentHandle}
           />

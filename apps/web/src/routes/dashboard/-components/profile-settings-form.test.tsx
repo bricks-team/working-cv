@@ -24,6 +24,28 @@ vi.mock("./github-project-import", () => ({
 }));
 
 describe("ProfileSettingsForm", () => {
+  it("updates the saved language preference", async () => {
+    const user = userEvent.setup();
+    const onPreferredLocaleChange = vi.fn().mockResolvedValue(true);
+
+    render(
+      <ProfileSettingsForm
+        onPreferredLocaleChange={onPreferredLocaleChange}
+        onPublicationChange={vi.fn()}
+        preferredLocale="auto"
+        published={false}
+        username="alex"
+      />,
+    );
+
+    const language = screen.getByRole("combobox", { name: "language" });
+    expect(language).toHaveAccessibleDescription("languageDescription");
+    await user.click(language);
+    await user.click(screen.getByRole("option", { name: "한국어" }));
+
+    await waitFor(() => expect(onPreferredLocaleChange).toHaveBeenCalledWith("ko"));
+  });
+
   it("renders publication and username controls", () => {
     render(
       <ProfileSettingsForm
