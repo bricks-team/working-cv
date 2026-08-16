@@ -11,6 +11,8 @@ const timelineToneClassNames = [
   "bg-stroke-strong",
 ] as const;
 
+const monthsPerYear = 12;
+
 interface TimelinePosition extends PositionData {
   readonly endMonth: number;
   readonly startMonth: number;
@@ -18,7 +20,7 @@ interface TimelinePosition extends PositionData {
 
 export function ExperienceTimeline({ positions }: { readonly positions: PositionData[] }) {
   const currentDate = new Date();
-  const currentMonth = currentDate.getUTCFullYear() * 12 + currentDate.getUTCMonth();
+  const currentMonth = currentDate.getUTCFullYear() * monthsPerYear + currentDate.getUTCMonth();
   const timelinePositions = positions.flatMap((position) => {
     const startMonth = parseTimelineMonth(position.startDate);
     if (startMonth === null) return [];
@@ -35,11 +37,11 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
 
   const firstMonth = Math.min(...timelinePositions.map(({ startMonth }) => startMonth));
   const lastMonth = Math.max(...timelinePositions.map(({ endMonth }) => endMonth));
-  const firstYear = Math.floor(firstMonth / 12);
-  const lastYear = Math.floor(lastMonth / 12);
-  const rangeStart = firstYear * 12;
-  const rangeEnd = lastYear * 12 + 11;
-  const monthCount = rangeEnd - rangeStart + 1;
+  const firstYear = Math.floor(firstMonth / monthsPerYear);
+  const lastYear = Math.floor(lastMonth / monthsPerYear);
+  const rangeStart = firstYear * monthsPerYear;
+  const rangeEnd = (lastYear + 1) * monthsPerYear;
+  const monthCount = rangeEnd - rangeStart;
   const ticks = createTimelineTicks(firstYear, lastYear);
 
   return (
@@ -50,10 +52,10 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
       data-experience-timeline=""
       gap="x4"
     >
-      <Box className="relative h-4 text-caption text-text-tertiary tabular-nums">
+      <Box className="relative h-6 text-caption text-text-tertiary tabular-nums">
         {ticks.map((year) => (
           <span
-            className="absolute top-0 -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
+            className="absolute bottom-0"
             key={year}
             style={{ left: `${timelineTickOffset(year, firstYear, lastYear)}%` }}
           >
@@ -62,13 +64,13 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
         ))}
       </Box>
       <VStack
-        className="relative overflow-hidden rounded-control bg-background-neutral-weak px-dimension-2 py-dimension-2-5"
+        className="relative rounded-control border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-3"
         gap="x2"
       >
         {ticks.map((year) => (
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 border-stroke-neutral-weak border-l"
+            className="absolute inset-y-2 border-stroke-neutral border-l"
             key={year}
             style={{ left: `${timelineTickOffset(year, firstYear, lastYear)}%` }}
           />
@@ -76,9 +78,14 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
         {timelinePositions.map((position, index) => {
           const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
           return (
-            <Box className="relative h-1.5" key={position.id}>
+            <Box className="relative h-2" key={position.id}>
               <span
                 aria-hidden="true"
+                className="absolute inset-y-0 left-0 w-full rounded-pill bg-background-neutral-weak/60"
+              />
+              <span
+                aria-hidden="true"
+                data-experience-timeline-bar=""
                 className={cn("absolute inset-y-0 min-w-1 rounded-pill", toneClassName)}
                 style={timelineBarStyle(position, rangeStart, monthCount)}
               />
@@ -93,7 +100,7 @@ export function ExperienceTimeline({ positions }: { readonly positions: Position
             <Flex align="baseline" className="min-w-0" gap="x2" key={position.id} wrap="wrap">
               <span
                 aria-hidden="true"
-                className={cn("size-1.5 shrink-0 rounded-pill", toneClassName)}
+                className={cn("size-2 shrink-0 rounded-pill", toneClassName)}
               />
               <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
                 <span className="font-medium">{position.company}</span>
@@ -122,7 +129,7 @@ function parseTimelineMonth(value?: string | null) {
   const year = Number(match[1]);
   const month = Number(match[2] ?? "1");
   if (!Number.isInteger(year) || month < 1 || month > 12) return null;
-  return year * 12 + month - 1;
+  return year * monthsPerYear + month - 1;
 }
 
 function createTimelineTicks(firstYear: number, lastYear: number) {
@@ -138,7 +145,7 @@ function createTimelineTicks(firstYear: number, lastYear: number) {
 
 function timelineTickOffset(year: number, firstYear: number, lastYear: number) {
   if (firstYear === lastYear) return 0;
-  return ((year - firstYear) / (lastYear - firstYear)) * 100;
+  return ((year - firstYear) / (lastYear + 1 - firstYear)) * 100;
 }
 
 function timelineOffset(month: number, rangeStart: number, monthCount: number) {

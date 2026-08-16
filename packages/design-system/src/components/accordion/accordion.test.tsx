@@ -70,4 +70,14 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: "first" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: "second" })).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("keeps the answer visually separated from the trigger row", () => {
+    render(<Example />);
+
+    expect(screen.getByRole("button", { name: "How is my CV protected?" })).toHaveClass(
+      "min-h-control-height-medium",
+      "py-dimension-3",
+    );
+    expect(screen.queryByText("Private CV content is encrypted.")).not.toBeInTheDocument();
+  });
 });

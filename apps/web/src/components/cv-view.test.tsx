@@ -4,6 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "./cv-view";
+import { ExperienceTimeline } from "./experience-timeline";
 import { setLocale } from "~/paraglide/runtime";
 
 afterEach(() => setLocale("en", { reload: false }));
@@ -295,6 +296,47 @@ describe("CvView", () => {
     expect(screen.getAllByText("Current studio")).toHaveLength(2);
     expect(screen.getByRole("heading", { level: 3, name: "Earlier studio" })).toBeVisible();
     expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
+  });
+
+  it("places timeline year labels at their January boundaries", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(Date.UTC(2026, 7, 15)));
+
+    render(
+      <ExperienceTimeline
+        positions={[
+          {
+            company: "Prior studio",
+            endDate: "2025-06",
+            employmentType: "full-time",
+            id: "position-prior",
+            role: "Engineer",
+            showInCv: true,
+            startDate: "2025-01",
+          },
+          {
+            company: "Current studio",
+            endDate: null,
+            employmentType: "full-time",
+            id: "position-current",
+            role: "Lead",
+            showInCv: true,
+            startDate: "2026-01",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("2025")).toHaveStyle({ left: "0%" });
+    expect(screen.getByText("2026")).toHaveStyle({ left: "50%" });
+
+    const bars = document.querySelectorAll<HTMLElement>("[data-experience-timeline-bar]");
+    expect(bars[0]?.style.left).toBe("0%");
+    expect(bars[0]?.style.width).toBe("25%");
+    expect(bars[1]?.style.left).toBe("50%");
+    expect(Number.parseFloat(bars[1]?.style.width ?? "")).toBeCloseTo(100 / 3);
+
+    vi.useRealTimers();
   });
 
   it("keeps the experience timeline hidden by default", () => {

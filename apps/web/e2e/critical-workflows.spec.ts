@@ -1065,6 +1065,36 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("persists a display language preference across a reload", async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    locale: "en-US",
+    storageState: testInfo.project.use.storageState,
+  });
+  const page = await context.newPage();
+  await page.goto("/dashboard?section=settings");
+
+  const language = page.getByRole("combobox", { name: "Display language" });
+  await expect(language).toHaveText("Automatic (browser language)");
+  await language.click();
+  await page.getByRole("option", { name: "한국어" }).click();
+
+  await page.waitForURL(/\/dashboard\?section=settings$/);
+  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByRole("combobox", { name: "표시 언어" })).toHaveText("한국어");
+  expect(
+    (await context.cookies()).find(({ name }) => name === "WORKING_CV_LANGUAGE_PREFERENCE")?.value,
+  ).toBe("ko");
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByRole("combobox", { name: "표시 언어" })).toHaveText("한국어");
+  await context.close();
+});
+
 test("@smoke keeps the authenticated dashboard stable across responsive layouts", async ({
   page,
 }) => {

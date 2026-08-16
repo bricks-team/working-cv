@@ -60,6 +60,9 @@ export function ProfileSettingsForm({
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [username, setUsername] = useState(initialUsername);
+  const selectedLanguageLabel =
+    languageOptions.find(([value]) => value === preferredLocale)?.[1] ??
+    m.profile_form_language_auto();
 
   const updateUsername = useCallback(async () => {
     if (!onUsernameChange) return;
@@ -161,7 +164,7 @@ export function ProfileSettingsForm({
               className="min-w-36"
               size="small"
             >
-              <Select.Value />
+              <Select.Value>{selectedLanguageLabel}</Select.Value>
             </Select.Trigger>
             <Select.Portal>
               <Select.Positioner align="end">

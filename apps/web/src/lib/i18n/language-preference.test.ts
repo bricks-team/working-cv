@@ -38,7 +38,20 @@ describe("language preference", () => {
   });
 
   it("removes the preference when automatic detection is selected", () => {
+    Object.defineProperty(navigator, "languages", { configurable: true, value: ["ko-KR"] });
     document.cookie = "PARAGLIDE_LOCALE=ja; path=/";
+    const reload = vi.fn();
+
+    expect(applyLanguagePreference("auto", reload)).toBe(true);
+    expect(readLanguagePreferenceCookie()).toBeNull();
+    expect(readAppliedLanguagePreference()).toBe("auto");
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("reloads when automatic mode no longer matches the active locale", () => {
+    Object.defineProperty(navigator, "languages", { configurable: true, value: ["ko-KR"] });
+    document.cookie = "PARAGLIDE_LOCALE=en; path=/";
+    document.cookie = "WORKING_CV_LANGUAGE_PREFERENCE=auto; path=/";
     const reload = vi.fn();
 
     expect(applyLanguagePreference("auto", reload)).toBe(true);

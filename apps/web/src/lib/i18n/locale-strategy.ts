@@ -1,4 +1,5 @@
 import {
+  cookieName,
   defineCustomClientStrategy,
   defineCustomServerStrategy,
   toLocale,
@@ -34,8 +35,20 @@ function parseAcceptLanguage(value: string | null) {
 }
 
 defineCustomServerStrategy(strategyName, {
-  getLocale: (request) =>
-    resolveBrowserLocale(parseAcceptLanguage(request?.headers.get("accept-language") ?? null)),
+  getLocale: (request) => {
+    const cookiePrefix = `${cookieName}=`;
+    const localeCookie = request?.headers
+      .get("cookie")
+      ?.split(";")
+      .map((entry) => entry.trim())
+      .find((entry) => entry.startsWith(cookiePrefix))
+      ?.slice(cookiePrefix.length);
+    const cookieLocale = localeCookie ? toLocale(localeCookie) : undefined;
+    return (
+      cookieLocale ??
+      resolveBrowserLocale(parseAcceptLanguage(request?.headers.get("accept-language") ?? null))
+    );
+  },
 });
 
 defineCustomClientStrategy(strategyName, {
