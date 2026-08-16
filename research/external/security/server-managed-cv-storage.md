@@ -11,6 +11,7 @@
 - [Cloudflare Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 - [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
+- [개인정보의 안전성 확보조치 기준](https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281400&chrClsCd=010201)
 
 ### Adopt
 
@@ -21,6 +22,7 @@
 - 공개 이력서는 명시적인 공개 동작으로 생성한 `public_cv` 스냅샷만 익명 요청에 제공해요.
 - 애플리케이션 암호화와 별도로 D1이 자동 적용하는 저장 데이터 암호화와 TLS 전송 암호화를 사용해요.
 - 운영 마이그레이션 전에 Time Travel 북마크를 기록하고 유료 플랜의 30일 복구 기간 동안 데이터 손실 대응에만 사용해요.
+- 공개 안내에는 암호화 저장, 전송 보호, 인증과 접근 제한을 설명하되 키 저장 위치와 내부 구성은 공개하지 않아요. 데이터베이스 단독 유출에 대한 보호 효과와 전체 시스템 침해까지 막는 종단간 암호화가 아니라는 한계를 함께 알려요.
 
 ### Do Not Adopt
 
@@ -41,3 +43,5 @@
 - `apps/server/src/graphql/types.ts`
 - `apps/web/src/lib/cv-document.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.tsx`
+- `apps/web/src/content/legals/privacy.2026-08-16.ko.md`
+- `apps/web/src/routes/faq.tsx`
