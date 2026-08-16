@@ -49,7 +49,7 @@ export function DocumentPage({
         </Flex>
       </Box>
 
-      <Box className="mx-auto w-full max-w-2xl flex-1 px-global-gutter py-10 sm:py-14">
+      <Box className="mx-auto w-full max-w-4xl flex-1 px-global-gutter py-10 sm:py-14">
         {markdown ? (
           <article className="prose-article">
             <Markdown
@@ -75,7 +75,7 @@ export function DocumentPage({
         <Flex
           aria-label={m.information_navigation_label({}, { locale })}
           as="nav"
-          className="mx-auto w-full max-w-2xl px-global-gutter text-sm text-text-secondary"
+          className="mx-auto w-full max-w-4xl px-global-gutter text-sm text-text-secondary"
           gap="x4"
           wrap="wrap"
         >
