@@ -13,7 +13,7 @@ import {
   Tooltip,
   VStack,
 } from "@working-cv/design-system";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type {
   CertificationData,
   EducationData,
@@ -433,6 +433,26 @@ function faviconUrl(url: string) {
   }
 }
 
+function PublicLinkFavicon({ url }: { readonly url: string | undefined }) {
+  const [status, setStatus] = useState<"failed" | "loaded" | "loading">("loading");
+
+  if (!url || status === "failed") return null;
+
+  return (
+    <img
+      alt=""
+      className={cn(
+        "size-dimension-4 shrink-0 rounded-control-small",
+        status !== "loaded" && "hidden",
+      )}
+      onError={() => setStatus("failed")}
+      onLoad={() => setStatus("loaded")}
+      referrerPolicy="no-referrer"
+      src={url}
+    />
+  );
+}
+
 function PublicLinkMention({ label, url }: { readonly label: string; readonly url: string }) {
   const hostname = linkHostname(url);
   const iconUrl = faviconUrl(url);
@@ -454,17 +474,7 @@ function PublicLinkMention({ label, url }: { readonly label: string; readonly ur
             rel="noopener noreferrer"
             target="_blank"
           >
-            {iconUrl ? (
-              <img
-                alt=""
-                className="size-dimension-4 shrink-0 rounded-control-small"
-                onError={(event) => {
-                  event.currentTarget.hidden = true;
-                }}
-                referrerPolicy="no-referrer"
-                src={iconUrl}
-              />
-            ) : null}
+            <PublicLinkFavicon url={iconUrl} />
             <span className="min-w-0 truncate" data-public-cv-link-label="">
               {hostname}
             </span>
