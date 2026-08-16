@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { extractLocaleFromRequestAsync } from "~/paraglide/runtime";
 import { resolveBrowserLocale } from "./locale-strategy";
 
 describe("resolveBrowserLocale", () => {
@@ -14,5 +15,16 @@ describe("resolveBrowserLocale", () => {
     expect(resolveBrowserLocale(["ja-JP", "zh-TW", "zh-CN"])).toBe("ja");
     expect(resolveBrowserLocale(["fr-FR", "zh-TW", "zh-CN"])).toBe("zh-Hant");
     expect(resolveBrowserLocale(["fr-FR", "de-DE"])).toBeUndefined();
+  });
+
+  it("uses the locale cookie before browser language negotiation on the server", async () => {
+    const request = new Request("https://working.cv/dashboard", {
+      headers: {
+        "accept-language": "en-US",
+        cookie: "OTHER=value; PARAGLIDE_LOCALE=ko",
+      },
+    });
+
+    await expect(extractLocaleFromRequestAsync(request)).resolves.toBe("ko");
   });
 });
