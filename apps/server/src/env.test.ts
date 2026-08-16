@@ -4,6 +4,8 @@ import { parseServerEnv, requireDbBinding } from "./env";
 const validInput = {
   BETTER_AUTH_SECRET: "a-secure-test-secret-with-32-characters",
   BETTER_AUTH_URL: "http://localhost:8787",
+  CV_DOCUMENT_ACTIVE_KEY_ID: "v1",
+  CV_DOCUMENT_KEY_V1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   WEB_ORIGINS: "http://localhost:3000",
 };
 
@@ -28,6 +30,12 @@ describe("parseServerEnv", () => {
   it("rejects invalid public URLs", () => {
     expect(() => parseServerEnv({ ...validInput, BETTER_AUTH_URL: "ftp://working.cv" })).toThrow(
       "BETTER_AUTH_URL",
+    );
+  });
+
+  it("rejects an invalid CV document keyring", () => {
+    expect(() => parseServerEnv({ ...validInput, CV_DOCUMENT_ACTIVE_KEY_ID: "v2" })).toThrow(
+      "CV_DOCUMENT_ACTIVE_KEY_ID",
     );
   });
 

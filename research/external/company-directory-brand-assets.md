@@ -117,9 +117,7 @@
 ### Local Evidence
 
 - `apps/server/src/db/schema.ts`
-- `apps/server/drizzle/0012_abnormal_doomsday.sql`
-- `apps/server/drizzle/0013_expand-global-directories.sql`
-- `apps/server/drizzle/0014_broaden-global-directories.sql`
+- `apps/server/drizzle/0001_directory-data.sql`
 - `apps/server/src/graphql/data.ts`
 - `apps/web/src/hooks/use-company-search.ts`
 - `apps/web/src/routes/dashboard/-components/company-combobox.tsx`

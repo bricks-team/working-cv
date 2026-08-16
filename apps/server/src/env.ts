@@ -5,10 +5,12 @@ import {
   object,
   optional,
   pipe,
+  regex,
   safeParse,
   string,
   url,
 } from "valibot";
+import { parseCvDocumentKeyring, type CvDocumentKeyringInput } from "./cv-document-crypto";
 
 const HTTP_URL_PATTERN = /^https?:\/\//;
 const PLACEHOLDER_PATTERN = /^(your-|change-me|placeholder)/i;
@@ -28,6 +30,15 @@ const serverEnvSchema = object({
     check((value) => !PLACEHOLDER_PATTERN.test(value)),
   ),
   BETTER_AUTH_URL: httpUrl,
+  CV_DOCUMENT_ACTIVE_KEY_ID: pipe(string(), regex(/^v[1-8]$/)),
+  CV_DOCUMENT_KEY_V1: pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/)),
+  CV_DOCUMENT_KEY_V2: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V3: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V4: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V5: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V6: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V7: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
+  CV_DOCUMENT_KEY_V8: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
   WEB_ORIGINS: pipe(string(), minLength(1)),
   GOOGLE_CLIENT_ID: optionalCredential,
   GOOGLE_CLIENT_SECRET: optionalCredential,
@@ -42,6 +53,15 @@ const serverEnvSchema = object({
 export interface ServerEnv {
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
+  CV_DOCUMENT_ACTIVE_KEY_ID: string;
+  CV_DOCUMENT_KEY_V1: string;
+  CV_DOCUMENT_KEY_V2?: string;
+  CV_DOCUMENT_KEY_V3?: string;
+  CV_DOCUMENT_KEY_V4?: string;
+  CV_DOCUMENT_KEY_V5?: string;
+  CV_DOCUMENT_KEY_V6?: string;
+  CV_DOCUMENT_KEY_V7?: string;
+  CV_DOCUMENT_KEY_V8?: string;
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -58,8 +78,46 @@ export interface ServerBindings {
   EVENTS?: AnalyticsEngineDataset;
   AVATARS?: R2Bucket;
   DB?: D1Database;
+  CV_DOCUMENT_ACTIVE_KEY_ID?: string;
+  CV_DOCUMENT_KEY_V1?: string;
+  CV_DOCUMENT_KEY_V2?: string;
+  CV_DOCUMENT_KEY_V3?: string;
+  CV_DOCUMENT_KEY_V4?: string;
+  CV_DOCUMENT_KEY_V5?: string;
+  CV_DOCUMENT_KEY_V6?: string;
+  CV_DOCUMENT_KEY_V7?: string;
+  CV_DOCUMENT_KEY_V8?: string;
   DEV_AUTH_ENABLED?: string;
   [key: string]: unknown;
+}
+
+export function cvDocumentKeyringFromEnv(
+  env: Pick<
+    ServerEnv,
+    | "CV_DOCUMENT_ACTIVE_KEY_ID"
+    | "CV_DOCUMENT_KEY_V1"
+    | "CV_DOCUMENT_KEY_V2"
+    | "CV_DOCUMENT_KEY_V3"
+    | "CV_DOCUMENT_KEY_V4"
+    | "CV_DOCUMENT_KEY_V5"
+    | "CV_DOCUMENT_KEY_V6"
+    | "CV_DOCUMENT_KEY_V7"
+    | "CV_DOCUMENT_KEY_V8"
+  >,
+): CvDocumentKeyringInput {
+  return {
+    activeKeyId: env.CV_DOCUMENT_ACTIVE_KEY_ID,
+    keys: {
+      v1: env.CV_DOCUMENT_KEY_V1,
+      v2: env.CV_DOCUMENT_KEY_V2,
+      v3: env.CV_DOCUMENT_KEY_V3,
+      v4: env.CV_DOCUMENT_KEY_V4,
+      v5: env.CV_DOCUMENT_KEY_V5,
+      v6: env.CV_DOCUMENT_KEY_V6,
+      v7: env.CV_DOCUMENT_KEY_V7,
+      v8: env.CV_DOCUMENT_KEY_V8,
+    },
+  };
 }
 
 const CREDENTIAL_GROUPS = [
@@ -88,6 +146,11 @@ export function parseServerEnv(input: Record<string, unknown>): ServerEnv {
   }
 
   const values = result.output;
+  try {
+    parseCvDocumentKeyring(cvDocumentKeyringFromEnv(values));
+  } catch {
+    throw invalidFields(["CV_DOCUMENT_ACTIVE_KEY_ID", "CV_DOCUMENT_KEY_V1"]);
+  }
   for (const group of CREDENTIAL_GROUPS) {
     if (group.some((key) => values[key] !== undefined)) {
       const missing = group.filter((key) => values[key] === undefined);
