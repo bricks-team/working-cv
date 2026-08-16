@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "./cv-view";
 import { setLocale } from "~/paraglide/runtime";
@@ -153,6 +153,42 @@ describe("CvView", () => {
 
     expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
+  });
+
+  it("renders a favicon only after it loads and removes it when unavailable", () => {
+    const { rerender } = render(
+      <CvView
+        positions={[]}
+        profile={{ website: "https://example.com" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: /example\.com, opens/ });
+    const loadingFavicon = link.querySelector("img");
+    if (!loadingFavicon) throw new Error("Loading favicon is missing");
+    expect(loadingFavicon).toHaveClass("hidden");
+
+    fireEvent.load(loadingFavicon);
+    expect(loadingFavicon).not.toHaveClass("hidden");
+
+    rerender(
+      <CvView
+        positions={[]}
+        profile={{ website: "https://unavailable.example" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    const unavailableLink = screen.getByRole("link", {
+      name: /unavailable\.example, opens/,
+    });
+    const unavailableFavicon = unavailableLink.querySelector("img");
+    if (!unavailableFavicon) throw new Error("Unavailable favicon is missing");
+    fireEvent.error(unavailableFavicon);
+    expect(unavailableLink.querySelector("img")).not.toBeInTheDocument();
   });
 
   it("keeps resume metadata in a stable column and makes project titles the link", () => {
