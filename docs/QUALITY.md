@@ -32,4 +32,4 @@ GitHub Fast quality gate는 의존성 설치 후 커밋 형식, codegen 결과, 
 
 ## PR 증거
 
-PR 설명은 `.github/pull_request_template.md`를 사용해요. 실행하지 않은 검증은 빈 체크로 남기고, 프라이버시나 데이터 공개 범위가 바뀌면 기본값, 동의와 철회 경로를 명시해요. 생성된 요약보다 코드와 명령의 실제 결과가 최종 근거예요.
+PR 제목은 영어 Conventional Commit 형식과 허용 scope를 사용하고 CI에서 검사해요. PR 설명은 영어로 `.github/pull_request_template.md`를 사용해요. 실행하지 않은 검증은 빈 체크로 남기고, 프라이버시나 데이터 공개 범위가 바뀌면 기본값, 동의와 철회 경로를 명시해요. 생성된 요약보다 코드와 명령의 실제 결과가 최종 근거예요.
