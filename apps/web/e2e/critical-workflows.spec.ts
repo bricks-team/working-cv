@@ -165,6 +165,27 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await context.close();
 });
 
+test("@smoke explains private CV protection without overstating it", async ({ page }) => {
+  await page.goto("/faq");
+
+  await expect(page).toHaveTitle("Security FAQ | working.cv");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Security and encryption FAQ" }),
+  ).toBeVisible();
+
+  const databaseQuestion = page.getByText("Can someone read my CV from the database alone?", {
+    exact: true,
+  });
+  await databaseQuestion.click();
+  await expect(
+    page.getByText(/No security measure, however, can guarantee absolute protection/),
+  ).toBeVisible();
+
+  await expect(page.getByRole("navigation", { name: "Information pages" })).toContainText(
+    "Privacy Policy",
+  );
+});
+
 for (const [browserLocale, documentLocale, heading] of [
   ["ja-JP", "ja", "数分でプロフェッショナルな履歴書を作成。"],
   ["zh-CN", "zh-Hans", "几分钟内创建专业简历。"],

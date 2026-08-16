@@ -32,7 +32,7 @@ An image is processed only when provided by a login provider or uploaded by the 
 
 ## 3. CV storage and publication
 
-CV content, including private items, is encrypted at the application layer through authenticated requests before it is stored in the Cloudflare D1 database. The encryption key is managed as a Worker secret separate from D1, and the Service decrypts a CV only as needed to provide it to the authenticated user. The operator and authorized processors may access this information only as necessary to operate the Service, recover from incidents, respond to security events, or handle user requests. The Service also verifies user-specific access and applies encryption in transit and access restrictions.
+CV content, including private items, is stored in encrypted form. The Service processes it only as needed to provide the CV to the authenticated user, operate the Service, recover from incidents, respond to security events, or handle user requests. Access by the operator and authorized processors is restricted to what is necessary.
 
 When a user enables publication, a readable public snapshot and the profile image are displayed at the public URL. Saved changes update that snapshot while publication remains enabled. Publication can be disabled at any time. Users should avoid entering sensitive information or another person's personal information in a CV.
 
@@ -68,7 +68,7 @@ Essential cookies are used for authentication and security. Blocking or deleting
 
 ## 9. Security measures
 
-The Service applies measures including encryption in transit, encryption of private CVs with a key kept separate from D1, user-specific authentication and authorization, restricted operational access, image type and size validation, and authentication checks for protected requests.
+The Service applies appropriate technical and organizational measures, including encrypted storage of private CVs, protection in transit, user-specific authentication and access controls, restricted operational access, and input-file validation. These measures may be adjusted as security threats and the Service environment evolve.
 
 ## 10. Privacy contact
 

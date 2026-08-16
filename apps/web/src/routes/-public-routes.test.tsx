@@ -11,6 +11,7 @@ describe("public route tree", () => {
     const router = getRouter();
     expect(router.buildLocation({ to: "/" }).pathname).toBe("/");
     expect(router.buildLocation({ to: "/login" }).pathname).toBe("/login");
+    expect(router.buildLocation({ to: "/faq" }).pathname).toBe("/faq");
     expect(router.buildLocation({ to: "/legals/privacy" }).pathname).toBe("/legals/privacy");
     expect(router.buildLocation({ to: "/legals/terms" }).pathname).toBe("/legals/terms");
     expect(router.buildLocation({ params: { username: "ada" }, to: "/$username" }).pathname).toBe(

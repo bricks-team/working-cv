@@ -3,6 +3,7 @@ export const routes = {
   login: "/login",
   dashboard: "/dashboard",
   explore: "/explore",
+  faq: "/faq",
   onboarding: "/onboarding/getting-started",
   legals: {
     privacy: "/legals/privacy",

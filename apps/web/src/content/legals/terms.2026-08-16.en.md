@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Effective date: August 12, 2026**
+**Effective date: August 16, 2026**
 
 These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. A user must explicitly confirm acceptance of these Terms before continuing with social login.
 
@@ -20,6 +20,8 @@ Only users aged 14 or older may register. The Service supports Google, Discord, 
 ## 3. Account and Authentication
 
 The Service uses third-party OAuth authentication. Users must protect their login accounts and notify support@working.cv if they become aware of unauthorized use.
+
+The Service applies reasonable security measures to protect authentication and user content. The [Privacy Policy](/legals/privacy) describes the processing of personal information and related safeguards.
 
 ## 4. Modification and Suspension of Service
 
