@@ -71,11 +71,11 @@ export function DocumentPage({
         )}
       </Box>
 
-      <Box as="footer" className="border-border border-t px-global-gutter py-6">
+      <Box as="footer" className="border-border border-t py-6">
         <Flex
           aria-label={m.information_navigation_label({}, { locale })}
           as="nav"
-          className="mx-auto w-full max-w-2xl text-sm text-text-secondary"
+          className="mx-auto w-full max-w-2xl px-global-gutter text-sm text-text-secondary"
           gap="x4"
           wrap="wrap"
         >
