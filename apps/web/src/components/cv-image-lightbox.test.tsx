@@ -32,14 +32,14 @@ beforeEach(() => {
 
 it("opens full screen and supports arrow keys and desktop navigation", async () => {
   const user = userEvent.setup();
+  const onClose = vi.fn();
   render(
     <CvImageLightbox
       images={images}
+      imageUrls={["https://example.com/one.webp", "https://example.com/two.webp"]}
       initialIndex={0}
-      onClose={vi.fn()}
-      privateImages={false}
+      onClose={onClose}
       title="Acme"
-      username="ada"
     />,
   );
 
@@ -56,4 +56,9 @@ it("opens full screen and supports arrow keys and desktop navigation", async () 
   expect(carousel.hook).toHaveBeenCalledWith(
     expect.objectContaining({ loop: true, startIndex: 0 }),
   );
+
+  const close = screen.getByRole("button", { name: "cv_gallery_close" });
+  expect(close.querySelector("button")).toBeNull();
+  await user.click(close);
+  expect(onClose).toHaveBeenCalledOnce();
 });
