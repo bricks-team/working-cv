@@ -494,6 +494,8 @@ function workingCvEmployment(value: string | undefined) {
 }
 
 export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): ProfileImportDraft {
+  const firstPage = pages[0];
+  if (!firstPage) throw new ProfileImportError("no_supported_data");
   const totalPages = pages.length;
   const items = pages.flatMap((page, index) =>
     page.items.map((item) => ({
@@ -531,7 +533,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const experience = sectionItems("experience");
   const positions = workingCvRecords(
     experience.items,
-    pages[0]!.width * 0.24,
+    firstPage.width * 0.24,
     experience.bottom,
   ).flatMap<ImportedPosition>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
@@ -561,14 +563,15 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const education = sectionItems("education");
   const educations = workingCvRecords(
     education.items,
-    pages[0]!.width * 0.24,
+    firstPage.width * 0.24,
     education.bottom,
   ).flatMap<ImportedEducation>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
-    const institution = rows[0]?.text;
+    const institutionRow = rows[0];
+    const institution = institutionRow?.text;
     if (!institution || !range) return [];
     const [degree, fieldOfStudy] = (rows[1]?.text ?? "").split("·").map((value) => value.trim());
-    const descriptionY = rows[1]?.y ?? rows[0]!.y;
+    const descriptionY = rows[1]?.y ?? institutionRow.y;
     return [
       {
         degree: cleanText(degree, 200),
@@ -589,7 +592,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const projectSection = sectionItems("projects");
   const projects = workingCvRecords(
     projectSection.items,
-    pages[0]!.width * 0.24,
+    firstPage.width * 0.24,
     projectSection.bottom,
   ).flatMap<ImportedProject>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
