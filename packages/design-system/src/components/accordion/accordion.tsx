@@ -1,5 +1,5 @@
 import { Accordion as BaseAccordion, type AccordionRoot } from "@base-ui/react/accordion";
-import { ChevronDownIcon } from "@working-cv/icon";
+import { ChevronRightIcon } from "@working-cv/icon";
 import type { ComponentProps } from "react";
 import { cn } from "../../cn";
 import styles from "./accordion.module.css";
@@ -25,7 +25,7 @@ function Trigger({ className, ...props }: ComponentProps<typeof BaseAccordion.Tr
   return (
     <BaseAccordion.Trigger
       className={cn(
-        "group/accordion-trigger flex min-h-control-height-large w-full cursor-pointer touch-manipulation items-center justify-between gap-dimension-4 bg-transparent py-dimension-4 text-left text-body font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,outline-color] duration-[var(--motion-duration-fast)] ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover focus-visible:outline-focus-ring-color motion-reduce:transition-none sm:text-body-small",
+        "group/accordion-trigger flex min-h-control-height-large w-full cursor-pointer touch-manipulation items-center justify-between gap-dimension-4 bg-transparent py-dimension-4 text-left text-body font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[outline-color] duration-[var(--motion-duration-fast)] ease-easing-standard focus-visible:outline-focus-ring-color motion-reduce:transition-none sm:text-body-small",
         className,
       )}
       {...props}
@@ -38,12 +38,12 @@ function Chevron({ className, ...props }: ComponentProps<"span">) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-transform duration-[var(--motion-duration-normal)] ease-easing-standard group-data-[open]/accordion-trigger:rotate-180 motion-reduce:transition-none [&>svg]:size-full",
+        "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-[color,transform] duration-[var(--motion-duration-normal)] ease-easing-standard group-hover/accordion-trigger:text-foreground-neutral group-data-[panel-open]/accordion-trigger:rotate-90 group-data-[panel-open]/accordion-trigger:text-foreground-neutral motion-reduce:transition-none [&>svg]:size-full",
         className,
       )}
       {...props}
     >
-      <ChevronDownIcon />
+      <ChevronRightIcon />
     </span>
   );
 }
