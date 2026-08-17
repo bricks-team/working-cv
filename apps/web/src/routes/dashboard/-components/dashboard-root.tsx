@@ -17,7 +17,7 @@ interface DashboardRootProps {
   userId: string;
 }
 
-const crossfadeDurationMs = 200;
+const crossfadeDurationMs = 100;
 
 export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
   const [loadSettled, setLoadSettled] = useState(false);

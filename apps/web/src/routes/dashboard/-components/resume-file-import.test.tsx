@@ -58,4 +58,37 @@ describe("ResumeFileImport", () => {
       ),
     );
   });
+
+  it("reviews and imports recognized LinkedIn profile fields", async () => {
+    const user = userEvent.setup();
+    const onImport = vi.fn().mockResolvedValue(true);
+    const profile = {
+      displayName: "Hak Lee",
+      headline: "Frontend Engineer",
+      links: [{ label: "LinkedIn", url: "https://linkedin.com/in/hak-lee" }],
+      location: "대한민국 서울",
+      website: "https://haklee.me",
+    };
+    vi.mocked(parseResumeFile).mockResolvedValue({
+      certifications: [],
+      educations: [],
+      positions: [],
+      profile,
+      projects: [],
+      warnings: { skippedSections: 0 },
+    });
+
+    render(<ResumeFileImport onImport={onImport} />);
+    await user.upload(
+      screen.getByLabelText("profile_form_resume_file_input"),
+      new File(["resume"], "Profile.pdf", { type: "application/pdf" }),
+    );
+
+    expect(await screen.findByText("Hak Lee")).toBeInTheDocument();
+    expect(screen.getByText("Frontend Engineer · 대한민국 서울")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "profile_form_import_confirm" }));
+    await waitFor(() =>
+      expect(onImport).toHaveBeenCalledWith(expect.objectContaining({ profile })),
+    );
+  });
 });
