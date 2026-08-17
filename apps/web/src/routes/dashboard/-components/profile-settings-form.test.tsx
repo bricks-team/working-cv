@@ -98,6 +98,27 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
   });
 
+  it("rolls Explore visibility back when the update fails", async () => {
+    const user = userEvent.setup();
+    const onDiscoverabilityChange = vi.fn().mockResolvedValue(false);
+
+    render(
+      <ProfileSettingsForm
+        discoverable={false}
+        onDiscoverabilityChange={onDiscoverabilityChange}
+        onPublicationChange={vi.fn()}
+        published
+        username="alex"
+      />,
+    );
+
+    const discoverability = screen.getByRole("switch", { name: "exploreVisibility" });
+    await user.click(discoverability);
+
+    await waitFor(() => expect(onDiscoverabilityChange).toHaveBeenCalledWith(true));
+    expect(discoverability).not.toBeChecked();
+  });
+
   it("exports an unpublished resume", async () => {
     const user = userEvent.setup();
     const onExportPdf = vi.fn();

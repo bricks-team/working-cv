@@ -72,11 +72,9 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
                   </Accordion.Trigger>
                 </Accordion.Header>
                 <Accordion.Panel>
-                  <div className="border-border border-l pl-dimension-5 pt-dimension-1">
-                    <p className="max-w-2xl pb-dimension-6 text-sm text-text-secondary leading-relaxed">
-                      {answer}
-                    </p>
-                  </div>
+                  <p className="pb-dimension-6 pt-dimension-1 text-sm text-text-secondary leading-relaxed">
+                    {answer}
+                  </p>
                 </Accordion.Panel>
               </Accordion.Item>
             ))}

@@ -54,6 +54,7 @@ export function ProfileSettingsForm({
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
   const [changingPublication, setChangingPublication] = useState(false);
+  const [changingDiscoverability, setChangingDiscoverability] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
   const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
@@ -102,10 +103,19 @@ export function ProfileSettingsForm({
   const updateDiscoverability = useCallback(
     async (nextDiscoverable: boolean) => {
       if (!onDiscoverabilityChange) return;
-      const updated = await onDiscoverabilityChange(nextDiscoverable);
-      if (updated !== false) setIsDiscoverable(nextDiscoverable);
+      const previousDiscoverable = isDiscoverable;
+      setChangingDiscoverability(true);
+      setIsDiscoverable(nextDiscoverable);
+      try {
+        const updated = await onDiscoverabilityChange(nextDiscoverable);
+        if (updated === false) setIsDiscoverable(previousDiscoverable);
+      } catch {
+        setIsDiscoverable(previousDiscoverable);
+      } finally {
+        setChangingDiscoverability(false);
+      }
     },
-    [onDiscoverabilityChange],
+    [isDiscoverable, onDiscoverabilityChange],
   );
 
   const exportPdf = useCallback(async () => {
@@ -242,7 +252,12 @@ export function ProfileSettingsForm({
               aria-describedby="explore-visibility-description"
               aria-label={m.profile_form_explore_visibility()}
               checked={isDiscoverable}
-              disabled={changingPublication || !isPublished || !onDiscoverabilityChange}
+              disabled={
+                changingDiscoverability ||
+                changingPublication ||
+                !isPublished ||
+                !onDiscoverabilityChange
+              }
               onCheckedChange={(checked) => void updateDiscoverability(checked)}
             />
           </Flex>
