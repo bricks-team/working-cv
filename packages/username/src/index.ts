@@ -8,6 +8,7 @@ const PRODUCT_RESERVED_USERNAMES = [
   "auth",
   "dashboard",
   "explore",
+  "faq",
   "help",
   "home",
   "legal",
