@@ -25,7 +25,7 @@ function Trigger({ className, ...props }: ComponentProps<typeof BaseAccordion.Tr
   return (
     <BaseAccordion.Trigger
       className={cn(
-        "group/accordion-trigger flex min-h-control-height-medium w-full cursor-pointer touch-manipulation items-center justify-between gap-dimension-4 bg-transparent py-dimension-3 text-left text-body font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,outline-color] duration-[var(--motion-duration-fast)] ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover focus-visible:outline-focus-ring-color motion-reduce:transition-none sm:text-body-small",
+        "group/accordion-trigger flex min-h-control-height-large w-full cursor-pointer touch-manipulation items-center justify-between gap-dimension-4 bg-transparent py-dimension-4 text-left text-body font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,outline-color] duration-[var(--motion-duration-fast)] ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover focus-visible:outline-focus-ring-color motion-reduce:transition-none sm:text-body-small",
         className,
       )}
       {...props}

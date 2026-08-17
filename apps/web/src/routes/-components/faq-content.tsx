@@ -59,10 +59,9 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
       </p>
 
       {sections.map(({ items, title }) => (
-        <section className="mt-12 first:mt-10" key={title}>
-          <h2 className="text-label font-semibold text-text-primary">{title}</h2>
-          <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
-          <Accordion.Root multiple>
+        <section className="mt-10 first:mt-8" key={title}>
+          <h2 className="font-semibold text-sm text-text-secondary">{title}</h2>
+          <Accordion.Root className="mt-3" multiple>
             {items.map(([value, question, answer]) => (
               <Accordion.Item key={value} value={value}>
                 <Accordion.Header>
@@ -72,11 +71,7 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
                   </Accordion.Trigger>
                 </Accordion.Header>
                 <Accordion.Panel>
-                  <div className="border-l border-border pl-dimension-5 pt-dimension-1">
-                    <p className="max-w-2xl pb-dimension-6 text-sm text-text-secondary leading-relaxed">
-                      {answer}
-                    </p>
-                  </div>
+                  <p className="pb-5 text-sm text-text-secondary leading-relaxed">{answer}</p>
                 </Accordion.Panel>
               </Accordion.Item>
             ))}
