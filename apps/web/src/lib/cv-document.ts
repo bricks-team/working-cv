@@ -1,4 +1,4 @@
-import { isEmploymentType, type EmploymentType } from "~/lib/types";
+import { isEmploymentType, type CvGalleryImage, type EmploymentType } from "~/lib/types";
 
 interface CvLink {
   label: string;
@@ -22,6 +22,7 @@ export interface CvPosition {
   endDate?: string | null;
   employmentType: EmploymentType;
   id: string;
+  images?: CvGalleryImage[];
   location?: string | null;
   role: string;
   showInCv: boolean;
@@ -56,6 +57,7 @@ export interface CvProject {
   description?: string | null;
   endDate?: string | null;
   id: string;
+  images?: CvGalleryImage[];
   kind?: string | null;
   showInCv: boolean;
   startDate?: string | null;
@@ -87,6 +89,7 @@ const positionKeys = new Set([
   "endDate",
   "employmentType",
   "id",
+  "images",
   "location",
   "role",
   "showInCv",
@@ -121,6 +124,7 @@ const projectKeys = new Set([
   "description",
   "endDate",
   "id",
+  "images",
   "kind",
   "showInCv",
   "startDate",
@@ -131,6 +135,33 @@ const projectKeys = new Set([
 
 function hasOnlyKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): boolean {
   return Object.keys(value).every((key) => allowedKeys.has(key));
+}
+
+const galleryImageKeys = new Set(["height", "id", "width"]);
+const galleryImageIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+function hasValidImages(value: unknown) {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length <= 3 &&
+      value.every(
+        (image) =>
+          isPlainObject(image) &&
+          hasOnlyKeys(image, galleryImageKeys) &&
+          typeof image.id === "string" &&
+          galleryImageIdPattern.test(image.id) &&
+          typeof image.width === "number" &&
+          Number.isInteger(image.width) &&
+          image.width > 0 &&
+          image.width <= 1600 &&
+          typeof image.height === "number" &&
+          Number.isInteger(image.height) &&
+          image.height > 0 &&
+          image.height <= 1600,
+      ))
+  );
 }
 
 function assertDocument(value: unknown): asserts value is CvDocument {
@@ -157,6 +188,7 @@ function assertDocument(value: unknown): asserts value is CvDocument {
         !isPlainObject(position) ||
         !hasOnlyKeys(position, positionKeys) ||
         !isEmploymentType(position.employmentType) ||
+        !hasValidImages(position.images) ||
         typeof position.showInCv !== "boolean" ||
         (position.description !== undefined &&
           position.description !== null &&
@@ -215,7 +247,8 @@ function assertDocument(value: unknown): asserts value is CvDocument {
         project.id.length === 0 ||
         typeof project.title !== "string" ||
         project.title.length === 0 ||
-        typeof project.showInCv !== "boolean",
+        typeof project.showInCv !== "boolean" ||
+        !hasValidImages(project.images),
     )
   ) {
     throw new Error("Malformed document payload");

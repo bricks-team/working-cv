@@ -5,6 +5,7 @@ import {
   Box,
   badgeClassNames,
   cn,
+  Dialog,
   EmptyState,
   Flex,
   Grid,
@@ -16,6 +17,7 @@ import {
 import { useId, useState, type ReactNode } from "react";
 import type {
   CertificationData,
+  CvGalleryImage,
   EducationData,
   PositionData,
   ProfileData,
@@ -28,6 +30,7 @@ import { ResumeMarkdown } from "~/components/resume-markdown";
 import { ExperienceTimeline } from "~/components/experience-timeline";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
+import { cvImageUrl } from "~/lib/browser-api/client";
 
 const PROTOCOL_RE = /^https?:\/\//;
 
@@ -218,6 +221,14 @@ export function CvView({
                       {position.description}
                     </ResumeMarkdown>
                   ) : null}
+                  {position.images?.length ? (
+                    <CvImageGallery
+                      images={position.images}
+                      privateImages={editable}
+                      title={position.company}
+                      username={username}
+                    />
+                  ) : null}
                 </CvEntry>
               ))}
             </CvEntriesSection>
@@ -290,6 +301,14 @@ export function CvView({
                       {project.description}
                     </ResumeMarkdown>
                   ) : null}
+                  {project.images?.length ? (
+                    <CvImageGallery
+                      images={project.images}
+                      privateImages={editable}
+                      title={project.title}
+                      username={username}
+                    />
+                  ) : null}
                   {project.tags && project.tags.length > 0 ? (
                     <Flex className="mt-3" gap="x1.5" wrap="wrap">
                       {project.tags.map((tag) => (
@@ -348,6 +367,70 @@ export function CvView({
         </VStack>
       </Box>
     </Flex>
+  );
+}
+
+function CvImageGallery({
+  images,
+  privateImages,
+  title,
+  username,
+}: {
+  readonly images: readonly CvGalleryImage[];
+  readonly privateImages: boolean;
+  readonly title: string;
+  readonly username: string;
+}) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const active = activeIndex === null ? null : images[activeIndex];
+  const source = (image: CvGalleryImage) =>
+    cvImageUrl(image.id, privateImages ? undefined : username);
+  return (
+    <>
+      <Grid className="mt-dimension-3 grid-cols-3" gap="x2">
+        {images.map((image, index) => (
+          <button
+            aria-label={m.cv_gallery_open({ index: index + 1, title })}
+            className="aspect-[4/3] cursor-zoom-in overflow-hidden rounded-container bg-background-neutral-weak outline-none transition-opacity duration-fast hover:opacity-90 focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+            key={image.id}
+            onClick={() => setActiveIndex(index)}
+            type="button"
+          >
+            <img
+              alt=""
+              className="size-full object-cover"
+              decoding="async"
+              height={image.height}
+              loading="lazy"
+              src={source(image)}
+              width={image.width}
+            />
+          </button>
+        ))}
+      </Grid>
+      <Dialog.Root onOpenChange={(open) => !open && setActiveIndex(null)} open={active !== null}>
+        <Dialog.Content size="large">
+          <Dialog.Close aria-label={m.cv_gallery_close()} />
+          <Dialog.Header>
+            <Dialog.Title>{title}</Dialog.Title>
+            <Dialog.Description>
+              {m.cv_gallery_position({ current: (activeIndex ?? 0) + 1, total: images.length })}
+            </Dialog.Description>
+          </Dialog.Header>
+          <Dialog.Body className="bg-background-neutral p-0">
+            {active ? (
+              <img
+                alt=""
+                className="max-h-[75dvh] w-full object-contain"
+                height={active.height}
+                src={source(active)}
+                width={active.width}
+              />
+            ) : null}
+          </Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+    </>
   );
 }
 

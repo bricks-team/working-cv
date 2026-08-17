@@ -24,6 +24,7 @@ import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { CompanyCombobox } from "./company-combobox";
+import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface PositionFormProps {
   readonly inDialog?: boolean;
@@ -41,6 +42,7 @@ export function PositionForm({
   onSave,
 }: PositionFormProps) {
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const gallery = useCvGalleryImages(initial?.images);
   const form = useForm({
     defaultValues: {
       company: initial?.company ?? "",
@@ -55,28 +57,35 @@ export function PositionForm({
       startDate: initial?.startDate ?? "",
     },
     onSubmit: async ({ value }) => {
-      const saved = await onSave({
-        company: value.company,
-        companyId: value.companyId,
-        description: value.description || null,
-        endDate: value.currentlyWorking ? null : value.endDate || null,
-        employmentType: value.employmentType,
-        location: value.location || null,
-        role: value.role,
-        showInCv: value.showInCv,
-        startDate: value.startDate,
-      });
-      if (!inDialog && !mode && saved !== false) form.reset();
+      const saved = await gallery.persist((images) =>
+        onSave({
+          company: value.company,
+          companyId: value.companyId,
+          description: value.description || null,
+          endDate: value.currentlyWorking ? null : value.endDate || null,
+          employmentType: value.employmentType,
+          images,
+          location: value.location || null,
+          role: value.role,
+          showInCv: value.showInCv,
+          startDate: value.startDate,
+        }),
+      );
+      if (!inDialog && !mode && saved) {
+        form.reset();
+        gallery.reset();
+      }
     },
   });
 
   return (
     <Box
-      aria-busy={form.state.isSubmitting || undefined}
+      aria-busy={form.state.isSubmitting || gallery.processing || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
+        if (gallery.processing) return;
         setSubmitAttempted(true);
         void form.handleSubmit();
       }}
@@ -250,6 +259,7 @@ export function PositionForm({
               </Field.Root>
             )}
           </form.Field>
+          <CvGalleryField {...gallery} />
           <form.Field name="showInCv">
             {(field) => (
               <Checkbox
@@ -273,7 +283,7 @@ export function PositionForm({
             {m.position_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting} type="submit">
+        <Button loading={form.state.isSubmitting || gallery.processing} type="submit">
           {mode === "edit" ? m.position_form_update_position() : m.position_form_add_position()}
         </Button>
       </Dialog.Footer>

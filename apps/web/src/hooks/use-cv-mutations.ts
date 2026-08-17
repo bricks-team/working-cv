@@ -35,6 +35,7 @@ import type { CvDocument } from "~/lib/cv-document";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
 import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
+import { removeCvImage } from "~/lib/browser-api/client";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -202,6 +203,7 @@ export function useCvMutations({
           endDate: data.endDate ?? null,
           employmentType: data.employmentType,
           id: crypto.randomUUID(),
+          images: data.images ?? [],
           location: data.location ?? null,
           role: data.role,
           showInCv: data.showInCv,
@@ -300,6 +302,7 @@ export function useCvMutations({
           description: data.description ?? null,
           endDate: data.endDate ?? null,
           employmentType: data.employmentType,
+          images: data.images ?? [],
           location: data.location ?? null,
           role: data.role,
           showInCv: data.showInCv,
@@ -318,6 +321,7 @@ export function useCvMutations({
           description: data.description ?? null,
           endDate: data.endDate ?? null,
           id: crypto.randomUUID(),
+          images: data.images ?? [],
           kind: data.kind ?? null,
           showInCv: data.showInCv,
           startDate: data.startDate ?? null,
@@ -337,6 +341,7 @@ export function useCvMutations({
         updateProjectInDocument(document, id, {
           description: data.description ?? null,
           endDate: data.endDate ?? null,
+          images: data.images ?? [],
           kind: data.kind ?? null,
           showInCv: data.showInCv,
           startDate: data.startDate ?? null,
@@ -466,7 +471,18 @@ export function useCvMutations({
           ] as const,
       )
       .exhaustive();
-    void persist(deletion[0], deletion[1], deletion[2]);
+    const images = match(type)
+      .with("position", () => document.positions.find((item) => item.id === id)?.images ?? [])
+      .with("project", () => document.projects.find((item) => item.id === id)?.images ?? [])
+      .otherwise(() => []);
+    void persist(
+      deletion[0],
+      () => {
+        deletion[1]?.();
+        void Promise.allSettled(images.map((image) => removeCvImage(image.id)));
+      },
+      deletion[2],
+    );
   }, [callbacks, document, pendingDelete, persist]);
 
   return {

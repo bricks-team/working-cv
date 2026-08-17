@@ -16,6 +16,7 @@ import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface ProjectFormProps {
   readonly inDialog?: boolean;
@@ -32,6 +33,7 @@ export function ProjectForm({
   onCancel,
   onSave,
 }: ProjectFormProps) {
+  const gallery = useCvGalleryImages(initial?.images);
   const form = useForm({
     defaultValues: {
       description: initial?.description ?? "",
@@ -45,27 +47,34 @@ export function ProjectForm({
       url: initial?.url ?? "",
     },
     onSubmit: async ({ value }) => {
-      const saved = await onSave({
-        description: value.description || null,
-        endDate: value.ongoing ? null : value.endDate || null,
-        kind: value.kind || null,
-        showInCv: value.showInCv,
-        startDate: value.startDate || null,
-        tags: value.tags,
-        title: value.title,
-        url: value.url || null,
-      });
-      if (!inDialog && !mode && saved !== false) form.reset();
+      const saved = await gallery.persist((images) =>
+        onSave({
+          description: value.description || null,
+          endDate: value.ongoing ? null : value.endDate || null,
+          images,
+          kind: value.kind || null,
+          showInCv: value.showInCv,
+          startDate: value.startDate || null,
+          tags: value.tags,
+          title: value.title,
+          url: value.url || null,
+        }),
+      );
+      if (!inDialog && !mode && saved) {
+        form.reset();
+        gallery.reset();
+      }
     },
   });
 
   return (
     <Box
-      aria-busy={form.state.isSubmitting || undefined}
+      aria-busy={form.state.isSubmitting || gallery.processing || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
+        if (gallery.processing) return;
         void form.handleSubmit();
       }}
     >
@@ -185,6 +194,7 @@ export function ProjectForm({
               </Field.Root>
             )}
           </form.Field>
+          <CvGalleryField {...gallery} />
           <form.Field name="showInCv">
             {(field) => (
               <Checkbox
@@ -208,7 +218,7 @@ export function ProjectForm({
             {m.project_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting} type="submit">
+        <Button loading={form.state.isSubmitting || gallery.processing} type="submit">
           {mode === "edit" ? m.project_form_update_project() : m.project_form_add_project()}
         </Button>
       </Dialog.Footer>
