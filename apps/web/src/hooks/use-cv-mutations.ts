@@ -53,6 +53,8 @@ interface CvMutationCallbacks {
   onDeleteProjectSuccess?: () => void;
   onImportProfileDataSuccess?: () => void;
   onSaveProfileSuccess?: () => void;
+  onSetExperienceTimelineVisibilityError?: () => void;
+  onSetExperienceTimelineVisibilitySuccess?: (visible: boolean) => void;
   onUpdateCertificationSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
@@ -75,7 +77,11 @@ export function useCvMutations({
   published,
   setDocument,
 }: UseCvMutationsOptions) {
-  const { onPublicationError } = callbacks;
+  const {
+    onPublicationError,
+    onSetExperienceTimelineVisibilityError,
+    onSetExperienceTimelineVisibilitySuccess,
+  } = callbacks;
   const [commitSave] = useMutation<useCvMutationsSaveMutation>(SaveMutation);
   const [commitPublish] = useMutation<useCvMutationsPublishMutation>(PublishMutation);
   const [commitUnpublish] = useMutation<useCvMutationsUnpublishMutation>(UnpublishMutation);
@@ -118,13 +124,14 @@ export function useCvMutations({
   );
 
   const persist = useCallback(
-    (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string) =>
+    (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string, onError?: () => void) =>
       new Promise<boolean>((resolve) => {
         commitSave({
           variables: { input: { payload: JSON.stringify(nextDocument), version: 1 } },
           onCompleted: (_, errors) => {
             if (errors?.length) {
-              setFetchError(m.dashboard_errors_save_failed());
+              if (onError) onError();
+              else setFetchError(m.dashboard_errors_save_failed());
               resolve(false);
             } else {
               setDocument(nextDocument);
@@ -143,7 +150,8 @@ export function useCvMutations({
             }
           },
           onError: () => {
-            setFetchError(m.dashboard_errors_save_failed());
+            if (onError) onError();
+            else setFetchError(m.dashboard_errors_save_failed());
             resolve(false);
           },
         });
@@ -172,10 +180,16 @@ export function useCvMutations({
     (showExperienceTimeline: boolean) =>
       persist(
         updateProfileInDocument(document, { showExperienceTimeline }),
-        callbacks.onSaveProfileSuccess,
+        () => onSetExperienceTimelineVisibilitySuccess?.(showExperienceTimeline),
         "dashboard.experience_timeline.visibility",
+        onSetExperienceTimelineVisibilityError,
       ),
-    [callbacks.onSaveProfileSuccess, document, persist],
+    [
+      document,
+      onSetExperienceTimelineVisibilityError,
+      onSetExperienceTimelineVisibilitySuccess,
+      persist,
+    ],
   );
 
   const addPosition = useCallback(

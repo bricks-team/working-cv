@@ -74,8 +74,11 @@ describe("useCvMutations", () => {
 
   it("persists timeline visibility and refreshes a published snapshot", async () => {
     const setDocument = vi.fn();
+    const onSaveProfileSuccess = vi.fn();
+    const onSetExperienceTimelineVisibilitySuccess = vi.fn();
     const { result } = renderHook(() =>
       useCvMutations({
+        callbacks: { onSaveProfileSuccess, onSetExperienceTimelineVisibilitySuccess },
         document: createEmptyCvDocument(),
         published: true,
         setDocument,
@@ -90,6 +93,28 @@ describe("useCvMutations", () => {
     expect(JSON.parse(state.publish.mock.calls[0]?.[0].variables.input.payload)).toMatchObject({
       profile: { showExperienceTimeline: true },
     });
+    expect(onSetExperienceTimelineVisibilitySuccess).toHaveBeenCalledWith(true);
+    expect(onSaveProfileSuccess).not.toHaveBeenCalled();
+  });
+
+  it("routes timeline visibility failures to its setting feedback", async () => {
+    state.save
+      .mockReset()
+      .mockImplementation(({ onCompleted }) => onCompleted({}, [{ message: "Temporary failure" }]));
+    const onSetExperienceTimelineVisibilityError = vi.fn();
+    const { result } = renderHook(() =>
+      useCvMutations({
+        callbacks: { onSetExperienceTimelineVisibilityError },
+        document: createEmptyCvDocument(),
+        published: false,
+        setDocument: vi.fn(),
+      }),
+    );
+
+    await act(() => result.current.setExperienceTimelineVisibility(true));
+
+    expect(onSetExperienceTimelineVisibilityError).toHaveBeenCalledOnce();
+    expect(result.current.fetchError).toBeNull();
   });
 
   it("clears a failed save message after a successful retry", async () => {

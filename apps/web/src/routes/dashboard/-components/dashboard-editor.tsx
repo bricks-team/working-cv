@@ -173,6 +173,17 @@ function DashboardEditorContent({
           }
           create({ message: m.dashboard_snackbar_profile_saved() });
         },
+        onSetExperienceTimelineVisibilityError: () =>
+          create({
+            message: m.dashboard_errors_experience_timeline_update_failed(),
+            variant: "danger",
+          }),
+        onSetExperienceTimelineVisibilitySuccess: (visible: boolean) =>
+          create({
+            message: visible
+              ? m.dashboard_snackbar_experience_timeline_shown()
+              : m.dashboard_snackbar_experience_timeline_hidden(),
+          }),
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
         onUpdateEducationSuccess: () =>
@@ -286,16 +297,31 @@ function DashboardEditorContent({
           variables: { discoverable: nextDiscoverable },
           onCompleted: (_, errors) => {
             if (errors?.length) {
+              create({
+                message: m.dashboard_errors_explore_visibility_update_failed(),
+                variant: "danger",
+              });
               resolve(false);
               return;
             }
             setIsDiscoverable(nextDiscoverable);
+            create({
+              message: nextDiscoverable
+                ? m.dashboard_snackbar_explore_shown()
+                : m.dashboard_snackbar_explore_hidden(),
+            });
             resolve(true);
           },
-          onError: () => resolve(false),
+          onError: () => {
+            create({
+              message: m.dashboard_errors_explore_visibility_update_failed(),
+              variant: "danger",
+            });
+            resolve(false);
+          },
         });
       }),
-    [commitSetDiscoverability],
+    [commitSetDiscoverability, create],
   );
 
   const handleUsernameChange = useCallback(
@@ -317,9 +343,10 @@ function DashboardEditorContent({
         });
         setCurrentHandle(changed);
         void navigate({ replace: true, search: { section: "settings" }, to: "/dashboard" });
+        create({ message: m.dashboard_snackbar_username_updated() });
         return true;
       } catch {
-        create({ message: m.dashboard_username_change_failed() });
+        create({ message: m.dashboard_username_change_failed(), variant: "danger" });
         return false;
       }
     },
@@ -333,15 +360,16 @@ function DashboardEditorContent({
           variables: { locale },
           onCompleted: (response, errors) => {
             if (errors?.length || response.setPreferredLocale?.locale !== locale) {
-              create({ message: m.dashboard_language_change_failed() });
+              create({ message: m.dashboard_language_change_failed(), variant: "danger" });
               resolve(false);
               return;
             }
             applyLanguagePreference(locale);
+            create({ message: m.dashboard_snackbar_language_updated() });
             resolve(true);
           },
           onError: () => {
-            create({ message: m.dashboard_language_change_failed() });
+            create({ message: m.dashboard_language_change_failed(), variant: "danger" });
             resolve(false);
           },
         });
