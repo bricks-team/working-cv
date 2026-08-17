@@ -1,0 +1,32 @@
+@keyframes dashboard-skeleton-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+.root {
+  display: grid;
+  min-width: 0;
+}
+
+.skeleton,
+.content {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.skeleton {
+  z-index: 1;
+}
+
+.skeleton[data-state="leaving"] {
+  pointer-events: none;
+  animation: dashboard-skeleton-exit var(--motion-duration-normal) var(--easing-exit) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton[data-state="leaving"] {
+    display: none;
+    animation: none;
+  }
+}

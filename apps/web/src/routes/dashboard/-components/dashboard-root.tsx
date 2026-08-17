@@ -1,5 +1,5 @@
-import { Box } from "@working-cv/design-system";
-import { Suspense, useCallback, useState } from "react";
+import { Box, cn } from "@working-cv/design-system";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
@@ -8,6 +8,7 @@ import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+import styles from "./dashboard-root.module.css";
 
 interface DashboardRootProps {
   activeSection: DashboardSection;
@@ -16,22 +17,43 @@ interface DashboardRootProps {
   userId: string;
 }
 
+const crossfadeDurationMs = 200;
+
 export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
   const [loadSettled, setLoadSettled] = useState(false);
-  const handleLoadSettled = useCallback(() => setLoadSettled(true), []);
+  const [skeletonMounted, setSkeletonMounted] = useState(true);
+  const handleLoadSettled = useCallback(() => {
+    setLoadSettled(true);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setSkeletonMounted(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (!loadSettled || !skeletonMounted) return;
+    const timeoutId = window.setTimeout(() => setSkeletonMounted(false), crossfadeDurationMs);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadSettled, skeletonMounted]);
 
   return (
-    <>
-      {loadSettled ? null : (
-        <DashboardSkeleton
-          activeSection={activeSection}
-          loadingLabel={m.dashboard_loading()}
-          sectionsLabel={m.dashboard_sections()}
-        />
-      )}
+    <Box className={styles.root}>
+      {skeletonMounted ? (
+        <Box
+          aria-hidden={loadSettled || undefined}
+          className={styles.skeleton}
+          data-dashboard-skeleton-layer=""
+          data-state={loadSettled ? "leaving" : "visible"}
+          onAnimationEnd={() => setSkeletonMounted(false)}
+        >
+          <DashboardSkeleton
+            activeSection={activeSection}
+            loadingLabel={m.dashboard_loading()}
+            sectionsLabel={m.dashboard_sections()}
+          />
+        </Box>
+      ) : null}
       <Box
         aria-hidden={loadSettled ? undefined : true}
-        className={loadSettled ? "contents" : "hidden"}
+        className={cn(styles.content, !loadSettled && "hidden")}
       >
         <Suspense fallback={null}>
           <DashboardContent
@@ -43,7 +65,7 @@ export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: Dash
           />
         </Suspense>
       </Box>
-    </>
+    </Box>
   );
 }
 

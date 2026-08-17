@@ -73,6 +73,12 @@ describe("DashboardRoot", () => {
     await waitFor(() =>
       expect(screen.queryByRole("status", { name: "Loading dashboard" })).not.toBeInTheDocument(),
     );
+    const leavingSkeleton = document.querySelector("[data-dashboard-skeleton-layer]");
+    expect(leavingSkeleton).toHaveAttribute("aria-hidden", "true");
     expect(finishLoad.closest("[aria-hidden='true']")).not.toBeInTheDocument();
+
+    await waitFor(() =>
+      expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument(),
+    );
   });
 });
