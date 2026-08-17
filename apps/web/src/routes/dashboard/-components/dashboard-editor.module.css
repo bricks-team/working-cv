@@ -9,7 +9,7 @@
 }
 
 .ready {
-  animation: dashboard-content-reveal var(--motion-duration-normal) var(--easing-enter) both;
+  animation: dashboard-content-reveal var(--motion-duration-fast) var(--easing-enter) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

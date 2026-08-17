@@ -1,5 +1,5 @@
 import { Box, Button, Callout, Dialog, Flex, Select, VStack } from "@working-cv/design-system";
-import { CertificateIcon, SelectorIcon } from "@working-cv/icon";
+import { SelectorIcon } from "@working-cv/icon";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { formatEmploymentType } from "~/lib/employment-type";
 import {
@@ -96,17 +96,12 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
   return (
     <>
       <Flex align="center" gap="x3" justify="between" wrap="wrap">
-        <Flex align="center" className="min-w-0 flex-1" gap="x3">
-          <span className="flex size-dimension-10 shrink-0 items-center justify-center rounded-container border border-stroke-neutral bg-background-layer">
-            <CertificateIcon aria-hidden="true" size={20} />
-          </span>
-          <Box className="min-w-0">
-            <p className="text-label font-medium">{m.profile_form_resume_import_title()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {m.profile_form_resume_import_description()}
-            </p>
-          </Box>
-        </Flex>
+        <Box className="min-w-0 flex-1">
+          <p className="text-label font-medium">{m.profile_form_resume_import_title()}</p>
+          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            {m.profile_form_resume_import_description()}
+          </p>
+        </Box>
         <Button
           disabled={!onImport || parsing}
           loading={parsing}
@@ -152,8 +147,11 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
                   <ImportGroup title={m.profile_form_import_profile_section()}>
                     <ImportSelectionItem
                       checked={selected.has("profile")}
-                      description={draft.profile.bio}
-                      label={m.profile_form_import_profile_section()}
+                      description={
+                        draft.profile.bio ||
+                        [draft.profile.headline, draft.profile.location].filter(Boolean).join(" · ")
+                      }
+                      label={draft.profile.displayName || m.profile_form_import_profile_section()}
                       onCheckedChange={(checked) => toggleSelection("profile", checked)}
                     />
                   </ImportGroup>

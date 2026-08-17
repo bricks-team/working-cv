@@ -8,7 +8,6 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { FolderIcon } from "@working-cv/icon";
 import { useCallback, useState } from "react";
 import {
   fetchGitHubRepositories,
@@ -83,17 +82,12 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
   return (
     <>
       <Flex align="center" gap="x3" justify="between" wrap="wrap">
-        <Flex align="center" className="min-w-0 flex-1" gap="x3">
-          <span className="flex size-dimension-10 shrink-0 items-center justify-center rounded-container border border-stroke-neutral bg-background-layer">
-            <FolderIcon aria-hidden="true" size={20} />
-          </span>
-          <Box className="min-w-0">
-            <p className="text-label font-medium">{m.profile_form_github_title()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {m.profile_form_github_description()}
-            </p>
-          </Box>
-        </Flex>
+        <Box className="min-w-0 flex-1">
+          <p className="text-label font-medium">{m.profile_form_github_title()}</p>
+          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            {m.profile_form_github_description()}
+          </p>
+        </Box>
         <Button disabled={!onImport} onClick={() => setOpen(true)} type="button" variant="outline">
           {m.profile_form_github_action()}
         </Button>

@@ -21,7 +21,7 @@
 
 .skeleton[data-state="leaving"] {
   pointer-events: none;
-  animation: dashboard-skeleton-exit var(--motion-duration-normal) var(--easing-exit) both;
+  animation: dashboard-skeleton-exit var(--motion-duration-fast) var(--easing-exit) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
