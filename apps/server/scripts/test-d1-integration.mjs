@@ -36,6 +36,11 @@ try {
     `,
   );
 
+  assert.deepEqual(
+    executeD1(serverRoot, persistTo, "SELECT preferred_locale FROM user WHERE id = 'user-1';"),
+    [{ preferred_locale: "auto" }],
+  );
+
   const counts = executeD1(
     serverRoot,
     persistTo,
