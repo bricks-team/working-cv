@@ -413,11 +413,10 @@ function CvImageGallery({
         <Suspense fallback={null}>
           <CvImageLightbox
             images={images}
+            imageUrls={images.map(source)}
             initialIndex={activeIndex}
             onClose={() => setActiveIndex(null)}
-            privateImages={privateImages}
             title={title}
-            username={username}
           />
         </Suspense>
       )}

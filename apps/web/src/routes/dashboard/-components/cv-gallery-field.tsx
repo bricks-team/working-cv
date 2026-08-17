@@ -1,5 +1,5 @@
-import { Box, Button, Field, Grid, HStack, VStack } from "@working-cv/design-system";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Field, HStack, VStack } from "@working-cv/design-system";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { CvGalleryImage } from "~/lib/types";
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -7,6 +7,9 @@ import { processCvGalleryImage } from "./cv-gallery-image";
 
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 const SUPPORTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const DashboardCvImageGallery = lazy(async () => ({
+  default: (await import("./dashboard-cv-image-gallery")).DashboardCvImageGallery,
+}));
 
 interface DraftImage extends CvGalleryImage {
   file?: File;
@@ -162,6 +165,7 @@ export function CvGalleryField({
       <input
         accept="image/png,image/jpeg,image/webp"
         className="sr-only"
+        data-cv-gallery-input=""
         multiple
         onChange={(event) => {
           const files = [...(event.currentTarget.files ?? [])];
@@ -173,32 +177,9 @@ export function CvGalleryField({
         type="file"
       />
       {images.length ? (
-        <Grid className="grid-cols-3" gap="x2">
-          {images.map((image, index) => (
-            <Box
-              className="relative aspect-[4/3] overflow-hidden rounded-container bg-background-neutral-weak"
-              key={image.id}
-            >
-              <img
-                alt=""
-                className="size-full object-cover"
-                height={image.height}
-                src={image.previewUrl}
-                width={image.width}
-              />
-              <Button
-                aria-label={m.cv_gallery_remove({ index: index + 1 })}
-                className="absolute top-dimension-1 right-dimension-1 border-stroke-neutral-weak bg-background-layer-elevated hover:bg-background-neutral-weak-hover active:bg-background-neutral-weak-pressed data-[pressed]:bg-background-neutral-weak-pressed"
-                onClick={() => remove(image.id)}
-                size="xsmall"
-                type="button"
-                variant="outline"
-              >
-                {m.cv_gallery_remove_action()}
-              </Button>
-            </Box>
-          ))}
-        </Grid>
+        <Suspense fallback={null}>
+          <DashboardCvImageGallery images={images} onRemove={remove} />
+        </Suspense>
       ) : null}
       {error ? <Field.Error>{error}</Field.Error> : null}
     </Field.Root>

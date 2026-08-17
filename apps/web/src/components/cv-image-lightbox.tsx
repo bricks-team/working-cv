@@ -1,27 +1,24 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "@working-cv/icon";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@working-cv/icon";
 import { Dialog, IconButton } from "@working-cv/design-system";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
-import { cvImageUrl } from "~/lib/browser-api/client";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import type { CvGalleryImage } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
 interface CvImageLightboxProps {
   readonly images: readonly CvGalleryImage[];
+  readonly imageUrls: readonly string[];
   readonly initialIndex: number;
   readonly onClose: () => void;
-  readonly privateImages: boolean;
   readonly title: string;
-  readonly username: string;
 }
 
 export function CvImageLightbox({
   images,
+  imageUrls,
   initialIndex,
   onClose,
-  privateImages,
   title,
-  username,
 }: CvImageLightboxProps) {
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [viewportRef, emblaApi] = useEmblaCarousel({
@@ -29,11 +26,6 @@ export function CvImageLightbox({
     loop: images.length > 1,
     startIndex: initialIndex,
   });
-  const source = useCallback(
-    (image: CvGalleryImage) => cvImageUrl(image.id, privateImages ? undefined : username),
-    [privateImages, username],
-  );
-
   useEffect(() => {
     if (!emblaApi) return;
     const updateSelection = () => setSelectedIndex(emblaApi.selectedScrollSnap());
@@ -76,6 +68,15 @@ export function CvImageLightbox({
         <Dialog.Close
           aria-label={m.cv_gallery_close()}
           className="top-[max(var(--dimension-3),env(safe-area-inset-top))] right-[max(var(--dimension-3),env(safe-area-inset-right))] z-30 text-white hover:bg-white/10"
+          render={
+            <IconButton
+              aria-label={m.cv_gallery_close()}
+              icon={<CloseIcon />}
+              size="large"
+              type="button"
+              variant="ghost"
+            />
+          }
         />
         <Dialog.Body className="overflow-hidden bg-black p-0">
           <div className="h-full overflow-hidden" data-cv-gallery-viewport ref={viewportRef}>
@@ -92,7 +93,7 @@ export function CvImageLightbox({
                     decoding="async"
                     draggable={false}
                     height={image.height}
-                    src={source(image)}
+                    src={imageUrls[index]}
                     width={image.width}
                   />
                 </div>

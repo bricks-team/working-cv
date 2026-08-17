@@ -25,6 +25,12 @@ vi.mock("~/paraglide/messages", () => ({
   m: new Proxy({}, { get: (_, key) => () => String(key) }),
 }));
 
+vi.mock("~/components/cv-image-lightbox", () => ({
+  CvImageLightbox: ({ imageUrls, title }: { imageUrls: readonly string[]; title: string }) => (
+    <div aria-label={title} data-image-urls={imageUrls.join(",")} role="dialog" />
+  ),
+}));
+
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 function Harness({ onSave }: { readonly onSave: (images: unknown[]) => Promise<boolean> }) {
@@ -46,7 +52,7 @@ it("uploads new images and removes replaced assets only after save succeeds", as
   const onSave = vi.fn().mockResolvedValue(true);
   const { container } = render(<Harness onSave={onSave} />);
 
-  await user.click(screen.getByRole("button", { name: "cv_gallery_remove" }));
+  await user.click(await screen.findByRole("button", { name: "cv_gallery_remove" }));
   const input = container.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("Gallery input is missing");
   await user.upload(input, new File(["image"], "screen.png", { type: "image/png" }));
@@ -59,4 +65,16 @@ it("uploads new images and removes replaced assets only after save succeeds", as
     ]),
   );
   expect(api.removeCvImage).toHaveBeenCalledWith("00000000-0000-4000-8000-000000000001");
+});
+
+it("opens a dashboard image preview from a gallery card", async () => {
+  const user = userEvent.setup();
+  render(<Harness onSave={vi.fn().mockResolvedValue(true)} />);
+
+  await user.click(await screen.findByRole("button", { name: "cv_gallery_open" }));
+
+  expect(await screen.findByRole("dialog", { name: "cv_gallery_label" })).toHaveAttribute(
+    "data-image-urls",
+    "https://api.test/api/cv-images/00000000-0000-4000-8000-000000000001",
+  );
 });
