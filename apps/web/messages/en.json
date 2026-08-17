@@ -287,6 +287,8 @@
   "cv_gallery_upload_error": "The images could not be uploaded. Try again.",
   "cv_gallery_open": "Open image {index} for {title}",
   "cv_gallery_close": "Close image gallery",
+  "cv_gallery_previous": "Previous image",
+  "cv_gallery_next": "Next image",
   "cv_gallery_position": "Image {current} of {total}",
   "education_form_institution": "School or institution",
   "education_form_institution_required": "School or institution is required.",

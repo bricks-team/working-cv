@@ -63,9 +63,32 @@ const publicCvPayload = JSON.stringify({
   ],
 });
 
+const galleryPublicCvPayload = JSON.stringify({
+  positionOrder: ["position-gallery"],
+  positions: [
+    {
+      company: "Gallery Studio",
+      employmentType: "full-time",
+      id: "position-gallery",
+      images: [
+        { height: 900, id: "00000000-0000-4000-8000-000000000001", width: 1600 },
+        { height: 900, id: "00000000-0000-4000-8000-000000000002", width: 1600 },
+        { height: 900, id: "00000000-0000-4000-8000-000000000003", width: 1600 },
+      ],
+      role: "Designer",
+      showInCv: true,
+      startDate: "2025-01",
+    },
+  ],
+  profile: { displayName: "Gallery Reader" },
+  projectOrder: [],
+  projects: [],
+});
+
 async function openPublicCv(
   page: import("@playwright/test").Page,
   viewport: { height: number; width: number },
+  payload = publicCvPayload,
 ) {
   await page.setViewportSize(viewport);
   await page.goto("/dashboard");
@@ -80,7 +103,7 @@ async function openPublicCv(
           cvByUsername: {
             avatarUrl: "/favicon.svg",
             id: "mobile-reader",
-            publicSnapshot: { payload: publicCvPayload },
+            publicSnapshot: { payload },
           },
         },
       },
@@ -96,6 +119,41 @@ async function openPublicCv(
   await expect(page.locator("[data-public-cv]")).toBeVisible();
   await sessionResponse;
 }
+
+test("opens image galleries full screen and supports keyboard and drag navigation", async ({
+  page,
+}) => {
+  await page.route("**/cv-images/**", async (route) => {
+    await route.fulfill({
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="100%" height="100%" fill="navy"/></svg>',
+      contentType: "image/svg+xml",
+    });
+  });
+  await openPublicCv(page, { height: 900, width: 1280 }, galleryPublicCvPayload);
+
+  await page.getByRole("button", { name: "Open image 1 for Gallery Studio" }).click();
+  const dialog = page.getByRole("dialog", { name: "Gallery Studio" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS("width", "1280px");
+  await expect(dialog).toHaveCSS("height", "900px");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog).toContainText("Image 2 of 3");
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog).toContainText("Image 1 of 3");
+  await page.getByRole("button", { name: "Close image gallery" }).click();
+
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.getByRole("button", { name: "Open image 1 for Gallery Studio" }).click();
+  const viewport = page.locator("[data-cv-gallery-viewport]");
+  const box = await viewport.boundingBox();
+  if (!box) throw new Error("Gallery viewport geometry is unavailable");
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole("dialog", { name: "Gallery Studio" })).toContainText("Image 2 of 3");
+});
 
 test("keeps the public CV readable without horizontal overflow on mobile", async ({ page }) => {
   await openPublicCv(page, { height: 844, width: 390 });

@@ -5,7 +5,6 @@ import {
   Box,
   badgeClassNames,
   cn,
-  Dialog,
   EmptyState,
   Flex,
   Grid,
@@ -14,7 +13,7 @@ import {
   Tooltip,
   VStack,
 } from "@working-cv/design-system";
-import { useId, useState, type ReactNode } from "react";
+import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import type {
   CertificationData,
   CvGalleryImage,
@@ -33,6 +32,9 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { cvImageUrl } from "~/lib/browser-api/client";
 
 const PROTOCOL_RE = /^https?:\/\//;
+const CvImageLightbox = lazy(async () => ({
+  default: (await import("~/components/cv-image-lightbox")).CvImageLightbox,
+}));
 
 export type CvSection = "certifications" | "educations" | "positions" | "profile" | "projects";
 
@@ -382,7 +384,6 @@ function CvImageGallery({
   readonly username: string;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const active = activeIndex === null ? null : images[activeIndex];
   const source = (image: CvGalleryImage) =>
     cvImageUrl(image.id, privateImages ? undefined : username);
   return (
@@ -408,28 +409,18 @@ function CvImageGallery({
           </button>
         ))}
       </Grid>
-      <Dialog.Root onOpenChange={(open) => !open && setActiveIndex(null)} open={active !== null}>
-        <Dialog.Content size="large">
-          <Dialog.Close aria-label={m.cv_gallery_close()} />
-          <Dialog.Header>
-            <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Description>
-              {m.cv_gallery_position({ current: (activeIndex ?? 0) + 1, total: images.length })}
-            </Dialog.Description>
-          </Dialog.Header>
-          <Dialog.Body className="bg-background-neutral p-0">
-            {active ? (
-              <img
-                alt=""
-                className="max-h-[75dvh] w-full object-contain"
-                height={active.height}
-                src={source(active)}
-                width={active.width}
-              />
-            ) : null}
-          </Dialog.Body>
-        </Dialog.Content>
-      </Dialog.Root>
+      {activeIndex === null ? null : (
+        <Suspense fallback={null}>
+          <CvImageLightbox
+            images={images}
+            initialIndex={activeIndex}
+            onClose={() => setActiveIndex(null)}
+            privateImages={privateImages}
+            title={title}
+            username={username}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

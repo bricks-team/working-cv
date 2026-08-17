@@ -188,7 +188,7 @@ export function CvGalleryField({
               />
               <Button
                 aria-label={m.cv_gallery_remove({ index: index + 1 })}
-                className="absolute top-dimension-1 right-dimension-1 bg-background-layer-elevated"
+                className="absolute top-dimension-1 right-dimension-1 border-stroke-neutral-weak bg-background-layer-elevated hover:bg-background-neutral-weak-hover active:bg-background-neutral-weak-pressed data-[pressed]:bg-background-neutral-weak-pressed"
                 onClick={() => remove(image.id)}
                 size="xsmall"
                 type="button"

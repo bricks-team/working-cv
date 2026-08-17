@@ -274,6 +274,20 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   expect(Math.abs(certifications.y - (projects.y + projects.height) - 4)).toBeLessThanOrEqual(0.1);
 });
 
+test("renders every fixed profile settings row in the initial skeleton", async ({ page }) => {
+  const graphQL = await holdGraphQL(page);
+
+  await page.goto("/dashboard?section=settings");
+  await graphQL.waitUntilBlocked();
+  await expect(
+    visibleSkeletonPanel(page).locator("[data-dashboard-settings-row-skeleton]"),
+  ).toHaveCount(7);
+
+  await graphQL.release();
+  await awaitDashboard(page);
+  await expect(page.locator('[data-dashboard-layout-section="settings"]')).toBeVisible();
+});
+
 test("matches the desktop profile panel before and after loading", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const graphQL = await holdGraphQL(page);
