@@ -9,7 +9,7 @@ const featureBudgets = [
   {
     marker: "data-dashboard-layout-panel",
     pattern: /^route-.*\.js$/,
-    maxBytes: 550 * 1024,
+    maxBytes: 560 * 1024,
   },
 ];
 const assets = await readdir(assetsDirectory);

@@ -5,6 +5,7 @@ function createTestServer(allowedOrigins?: string) {
   const handleAvatar = vi.fn(() => new Response("avatar", { status: 203 }));
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleCompanyLogo = vi.fn(() => new Response("company-logo", { status: 203 }));
+  const handleCvImage = vi.fn(() => new Response("cv-image", { status: 203 }));
   const handleDevAuth = vi.fn(() => new Response("dev-auth", { status: 202 }));
   const handleGraphQL = vi.fn(() => new Response("graphql"));
   const handleEvents = vi.fn(() => new Response(null, { status: 204 }));
@@ -14,6 +15,7 @@ function createTestServer(allowedOrigins?: string) {
     handleAuth,
     handleCompanyLogo,
     handleDevAuth,
+    handleCvImage,
     handleGraphQL,
     handleEvents,
     handleLegalAcceptance,
@@ -22,6 +24,7 @@ function createTestServer(allowedOrigins?: string) {
       handleAuth,
       handleAvatar,
       handleCompanyLogo,
+      handleCvImage,
       handleDevAuth,
       handleGraphQL,
       handleEvents,

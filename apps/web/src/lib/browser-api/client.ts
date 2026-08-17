@@ -34,6 +34,14 @@ function requestUrl(input: RequestInfo | URL): string {
   return new URL(path, serverUrl).toString();
 }
 
+export function cvImageUrl(imageId: string, username?: string) {
+  return requestUrl(
+    username
+      ? `/cv-images/${encodeURIComponent(username)}/${encodeURIComponent(imageId)}`
+      : `/api/cv-images/${encodeURIComponent(imageId)}`,
+  );
+}
+
 export async function requestBrowser(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -69,4 +77,18 @@ export async function uploadAvatar(file: File): Promise<string> {
 
 export async function removeAvatar(): Promise<void> {
   await requestBrowser("/api/avatar", { method: "DELETE" });
+}
+
+export async function uploadCvImage(file: File): Promise<string> {
+  const response = await requestBrowser("/api/cv-images", {
+    body: file,
+    headers: { "content-type": file.type },
+    method: "POST",
+  });
+  const result = (await response.json()) as { id: string };
+  return result.id;
+}
+
+export async function removeCvImage(imageId: string): Promise<void> {
+  await requestBrowser(`/api/cv-images/${encodeURIComponent(imageId)}`, { method: "DELETE" });
 }

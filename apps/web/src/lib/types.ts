@@ -3,6 +3,12 @@ export interface CvLink {
   url: string;
 }
 
+export interface CvGalleryImage {
+  height: number;
+  id: string;
+  width: number;
+}
+
 export interface ProfileData {
   bio?: string | null;
   displayName?: string | null;
@@ -39,6 +45,7 @@ export interface PositionData {
   endDate?: string | null;
   employmentType: EmploymentType;
   id: string;
+  images?: CvGalleryImage[];
   location?: string | null;
   role: string;
   showInCv: boolean;
@@ -73,6 +80,7 @@ export interface ProjectData {
   description?: string | null;
   endDate?: string | null;
   id: string;
+  images?: CvGalleryImage[];
   kind?: string | null;
   showInCv: boolean;
   startDate?: string | null;

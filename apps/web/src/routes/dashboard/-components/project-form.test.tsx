@@ -48,6 +48,7 @@ describe("ProjectForm", () => {
       expect(onSave).toHaveBeenCalledWith({
         description: null,
         endDate: null,
+        images: [],
         kind: null,
         showInCv: true,
         startDate: null,
@@ -89,6 +90,7 @@ describe("ProjectForm", () => {
       expect(onSave).toHaveBeenCalledWith({
         description: null,
         endDate: null,
+        images: [],
         kind: null,
         showInCv: true,
         startDate: null,

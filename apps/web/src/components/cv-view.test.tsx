@@ -2,6 +2,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "./cv-view";
 import { ExperienceTimeline } from "./experience-timeline";
@@ -254,6 +255,42 @@ describe("CvView", () => {
       "https://example.com/roadmap",
     );
     expect(screen.queryByText("link")).not.toBeInTheDocument();
+  });
+
+  it("renders public CV images from the public route and opens a larger preview", async () => {
+    const user = userEvent.setup();
+    render(
+      <CvView
+        positions={[
+          {
+            company: "Acme",
+            employmentType: "full-time",
+            id: "position-1",
+            images: [
+              {
+                height: 900,
+                id: "00000000-0000-4000-8000-000000000001",
+                width: 1600,
+              },
+            ],
+            role: "Engineer",
+            showInCv: true,
+            startDate: "2025-01",
+          },
+        ]}
+        profile={null}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    const thumbnail = screen.getByRole("button", { name: "galleryOpen" });
+    const image = thumbnail.querySelector("img");
+    expect(image?.src).toContain("/cv-images/ada/00000000-0000-4000-8000-000000000001");
+    expect(image).toHaveAttribute("loading", "lazy");
+
+    await user.click(thumbnail);
+    expect(screen.getByRole("dialog", { name: "Acme" })).toBeInTheDocument();
   });
 
   it("uses wider inline padding for the empty certification state", () => {

@@ -81,4 +81,30 @@ describe("CV documents", () => {
     Reflect.set(linkedDocument.educations?.[0] ?? {}, "institutionId", "");
     expect(() => parseCvDocument(linkedDocument)).toThrow("Malformed document payload");
   });
+
+  it("accepts up to three gallery images with bounded dimensions", () => {
+    const withImages = structuredClone(document);
+    const position = withImages.positions[0];
+    if (!position) throw new Error("Position fixture is missing");
+    position.images = Array.from({ length: 3 }, (_, index) => ({
+      height: 900,
+      id: `00000000-0000-4000-8000-00000000000${index + 1}`,
+      width: 1600,
+    }));
+
+    expect(parseCvDocument(withImages).positions[0]?.images).toHaveLength(3);
+  });
+
+  it("rejects more than three gallery images", () => {
+    const withImages = structuredClone(document);
+    const position = withImages.positions[0];
+    if (!position) throw new Error("Position fixture is missing");
+    position.images = Array.from({ length: 4 }, (_, index) => ({
+      height: 900,
+      id: `00000000-0000-4000-8000-00000000000${index + 1}`,
+      width: 1600,
+    }));
+
+    expect(() => parseCvDocument(withImages)).toThrow("Malformed document payload");
+  });
 });
