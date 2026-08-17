@@ -8,6 +8,10 @@ import { CvView } from "./cv-view";
 import { ExperienceTimeline } from "./experience-timeline";
 import { setLocale } from "~/paraglide/runtime";
 
+vi.mock("./cv-image-lightbox", () => ({
+  CvImageLightbox: ({ title }: { title: string }) => <div aria-label={title} role="dialog" />,
+}));
+
 afterEach(() => setLocale("en", { reload: false }));
 
 vi.mock("~/paraglide/messages", () => ({
@@ -290,7 +294,7 @@ describe("CvView", () => {
     expect(image).toHaveAttribute("loading", "lazy");
 
     await user.click(thumbnail);
-    expect(screen.getByRole("dialog", { name: "Acme" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Acme" })).toBeInTheDocument();
   });
 
   it("uses wider inline padding for the empty certification state", () => {

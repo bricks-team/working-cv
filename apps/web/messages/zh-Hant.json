@@ -287,6 +287,8 @@
   "cv_gallery_upload_error": "無法上傳圖片，請再試一次。",
   "cv_gallery_open": "開啟第{index}張{title}圖片",
   "cv_gallery_close": "關閉圖片藝廊",
+  "cv_gallery_previous": "上一張圖片",
+  "cv_gallery_next": "下一張圖片",
   "cv_gallery_position": "第{current}張，共{total}張",
   "education_form_institution": "學校或教育機構",
   "education_form_institution_required": "請輸入學校或教育機構名稱。",

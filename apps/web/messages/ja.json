@@ -287,6 +287,8 @@
   "cv_gallery_upload_error": "画像をアップロードできませんでした。もう一度お試しください。",
   "cv_gallery_open": "画像{index}を{title}で開く",
   "cv_gallery_close": "画像ギャラリーを閉じる",
+  "cv_gallery_previous": "前の画像",
+  "cv_gallery_next": "次の画像",
   "cv_gallery_position": "{current}枚目、全{total}枚",
   "education_form_institution": "学校・教育機関",
   "education_form_institution_required": "学校・教育機関を入力してください。",

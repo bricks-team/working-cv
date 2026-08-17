@@ -1,5 +1,6 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { Box, cn, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
+import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -232,30 +233,76 @@ function SettingsSkeleton() {
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
-        <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <CopyBlockSkeleton
-            description={m.profile_form_export_pdf_description()}
-            title={m.profile_form_export_pdf()}
-          />
-          <ButtonSkeleton label={m.profile_form_export_pdf_action()} />
-        </Flex>
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_language_description()}
+              title={m.profile_form_language()}
+            />
+            <Skeleton
+              className="h-control-height-small min-w-36 shrink-0"
+              data-dashboard-control-skeleton=""
+              radius="8"
+            />
+          </Flex>
+        </SettingsRowSkeleton>
         <Box className="border-border border-t" />
-        <PublicationRowSkeleton
-          description={m.profile_form_public_visibility_description()}
-          title={m.profile_form_public_visibility()}
-        />
-        <PanelSection>
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_resume_import_description()}
+              title={m.profile_form_resume_import_title()}
+            />
+            <ButtonSkeleton label={m.profile_form_resume_import_action()} />
+          </Flex>
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_github_description()}
+              title={m.profile_form_github_title()}
+            />
+            <ButtonSkeleton label={m.profile_form_github_action()} />
+          </Flex>
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_export_pdf_description()}
+              title={m.profile_form_export_pdf()}
+            />
+            <ButtonSkeleton label={m.profile_form_export_pdf_action()} />
+          </Flex>
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
           <PublicationRowSkeleton
-            description={m.profile_form_explore_visibility_description()}
-            title={m.profile_form_explore_visibility()}
+            description={m.profile_form_public_visibility_description()}
+            title={m.profile_form_public_visibility()}
           />
+        </SettingsRowSkeleton>
+        <PanelSection>
+          <SettingsRowSkeleton>
+            <PublicationRowSkeleton
+              description={m.profile_form_explore_visibility_description()}
+              title={m.profile_form_explore_visibility()}
+            />
+          </SettingsRowSkeleton>
         </PanelSection>
         <PanelSection>
-          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+          <SettingsRowSkeleton>
+            <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+          </SettingsRowSkeleton>
         </PanelSection>
       </VStack>
     </Box>
   );
+}
+
+function SettingsRowSkeleton({ children }: { readonly children: ReactNode }) {
+  return <Box data-dashboard-settings-row-skeleton="">{children}</Box>;
 }
 
 function ListSkeleton({
