@@ -38,8 +38,12 @@ function ExploreRoute() {
 
   return (
     <Box className="min-h-dvh w-full bg-background-layer">
-      <Box as="header" className="h-14 border-border border-b px-global-gutter">
-        <Flex align="center" className="mx-auto h-full w-full max-w-4xl" justify="between">
+      <Box as="header" className="h-14 border-border border-b">
+        <Flex
+          align="center"
+          className="mx-auto h-full w-full max-w-4xl px-global-gutter"
+          justify="between"
+        >
           <Link aria-label={m.explore_home()} to="/">
             <WorkingCvWordmark className="h-3 w-auto" />
           </Link>
