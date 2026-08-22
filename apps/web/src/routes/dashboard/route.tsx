@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardRoot } from "./-components/dashboard-root";
-import type { DashboardSection } from "./-components/dashboard-sections";
+import type { DashboardEditorSection } from "./-components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
@@ -14,12 +14,12 @@ const dashboardSections = [
   "skills",
   "certifications",
   "settings",
-] as const satisfies readonly DashboardSection[];
-type DashboardSearch = { section?: DashboardSection };
+] as const satisfies readonly DashboardEditorSection[];
+type DashboardSearch = { section?: DashboardEditorSection };
 
-function getActiveSection(value: unknown): DashboardSection | undefined {
-  return dashboardSections.includes(value as DashboardSection)
-    ? (value as DashboardSection)
+function getActiveSection(value: unknown): DashboardEditorSection | undefined {
+  return dashboardSections.includes(value as DashboardEditorSection)
+    ? (value as DashboardEditorSection)
     : undefined;
 }
 

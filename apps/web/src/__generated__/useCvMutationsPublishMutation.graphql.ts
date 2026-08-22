@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7e3e48879f1430ea52d65403b8af8ab8>>
+ * @generated SignedSource<<e36f3d51d295af8a3eb39ef95848e1ff>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,7 @@ export type PublicCvInput = {
   headline?: string | null | undefined;
   location?: string | null | undefined;
   payload: string;
+  publicUrlEnabled?: boolean | null | undefined;
   version: number;
 };
 export type useCvMutationsPublishMutation$variables = {

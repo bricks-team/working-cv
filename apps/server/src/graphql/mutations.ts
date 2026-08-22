@@ -127,18 +127,33 @@ builder.mutationType({
         if (input.payload.length === 0 || input.payload.length > 1_000_000) {
           throw validationError("Public CV payload must be between 1 and 1000000 characters");
         }
+        const { publicUrlEnabled, ...snapshot } = input;
         const summary = {
           displayName: normalizePublicSummary(input.displayName),
           headline: normalizePublicSummary(input.headline),
           location: normalizePublicSummary(input.location),
+          updatedAt: new Date(),
         };
+        // A CV that is not reachable at its username cannot stay in the directory.
+        const visibility =
+          publicUrlEnabled == null
+            ? {}
+            : publicUrlEnabled
+              ? { publicUrlEnabled: true }
+              : { discoverable: false, publicUrlEnabled: false };
         await ctx.db
           .insert(publicCv)
-          .values({ shareToken: createShareToken(), userId, ...input, ...summary })
+          .values({
+            shareToken: createShareToken(),
+            userId,
+            ...snapshot,
+            ...summary,
+            ...visibility,
+          })
           .onConflictDoUpdate({
             target: publicCv.userId,
             // Keep the existing token so links already shared stay valid.
-            set: { ...input, ...summary },
+            set: { ...snapshot, ...summary, ...visibility },
           });
         return { userId };
       },
@@ -159,26 +174,6 @@ builder.mutationType({
           );
         if (!result.meta.changes) {
           throw new GraphQLError("Publish the CV before enabling discovery", {
-            extensions: { code: "BAD_USER_INPUT" },
-          });
-        }
-        return { userId };
-      },
-    }),
-    setCvPublicUrl: t.field({
-      type: CvRef,
-      args: { enabled: t.arg.boolean({ required: true }) },
-      resolve: async (_root, { enabled }, ctx) => {
-        const userId = requireUserId(ctx);
-        const result = await ctx.db
-          .update(publicCv)
-          // Explore listings are public by definition, so hiding the URL leaves the directory.
-          .set(
-            enabled ? { publicUrlEnabled: true } : { discoverable: false, publicUrlEnabled: false },
-          )
-          .where(eq(publicCv.userId, userId));
-        if (!result.meta.changes) {
-          throw new GraphQLError("Publish the CV before changing its address", {
             extensions: { code: "BAD_USER_INPUT" },
           });
         }

@@ -12,7 +12,7 @@ import {
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState, type ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
 export interface DashboardAction {
   readonly description: string;
@@ -23,8 +23,13 @@ export interface DashboardAction {
 interface DashboardNavigationContentProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
-  readonly onAction: (section: DashboardSection) => void;
+  readonly analyticsLabel: string;
+  readonly insightsHref: string;
+  readonly insightsLabel: string;
+  readonly onAction: (section: DashboardEditorSection) => void;
   readonly onNavigate?: () => void;
+  /** Set when the sidebar is shown outside the editor, where a section needs a real link. */
+  readonly sectionHref?: (section: CvSection) => string;
   readonly sectionsLabel: string;
 }
 
@@ -51,8 +56,12 @@ const sectionIcons: Record<CvSection, ReactNode> = {
 export function DashboardNavigationContent({
   actions,
   activeSection,
+  analyticsLabel,
+  insightsHref,
+  insightsLabel,
   onAction,
   onNavigate,
+  sectionHref,
   sectionsLabel,
 }: DashboardNavigationContentProps) {
   return (
@@ -65,9 +74,14 @@ export function DashboardNavigationContent({
             data-telemetry-click={`dashboard.navigation.${action.section}`}
             key={action.section}
             onClick={() => {
-              onAction(action.section);
+              if (!sectionHref) onAction(action.section);
               onNavigate?.();
             }}
+            render={
+              sectionHref ? (
+                <a aria-label={action.label} href={sectionHref(action.section)} />
+              ) : undefined
+            }
             title={action.description}
           >
             <SideNavigation.ItemPrefixIcon svg={sectionIcons[action.section]} />
@@ -75,39 +89,39 @@ export function DashboardNavigationContent({
           </SideNavigation.Item>
         ))}
       </SideNavigation.Group>
+      <SideNavigation.Group>
+        <SideNavigation.GroupLabel>{analyticsLabel}</SideNavigation.GroupLabel>
+        <SideNavigation.Item
+          current={activeSection === "insights"}
+          onClick={onNavigate}
+          render={
+            <a
+              aria-label={insightsLabel}
+              data-telemetry-click="dashboard.insights"
+              href={insightsHref}
+            />
+          }
+        >
+          <SideNavigation.ItemPrefixIcon svg={<ChartBarFilledIcon />} />
+          <SideNavigation.ItemLabel>{insightsLabel}</SideNavigation.ItemLabel>
+        </SideNavigation.Item>
+      </SideNavigation.Group>
     </SideNavigation.Content>
   );
 }
 
 interface DashboardNavigationFooterProps extends DashboardUserMenuProps {
-  readonly insightsHref: string;
-  readonly insightsLabel: string;
   readonly profileHref?: string;
   readonly profileLabel: string;
 }
 
 export function DashboardNavigationFooter({
-  insightsHref,
-  insightsLabel,
   profileHref,
   profileLabel,
   ...userMenuProps
 }: DashboardNavigationFooterProps) {
   return (
     <SideNavigation.Footer className="pb-[max(var(--dimension-2),env(safe-area-inset-bottom))]">
-      <SideNavigation.Item
-        onClick={userMenuProps.onNavigate}
-        render={
-          <a
-            aria-label={insightsLabel}
-            data-telemetry-click="dashboard.insights"
-            href={insightsHref}
-          />
-        }
-      >
-        <SideNavigation.ItemPrefixIcon svg={<ChartBarFilledIcon />} />
-        <SideNavigation.ItemLabel>{insightsLabel}</SideNavigation.ItemLabel>
-      </SideNavigation.Item>
       {profileHref ? (
         <SideNavigation.Item
           onClick={userMenuProps.onNavigate}

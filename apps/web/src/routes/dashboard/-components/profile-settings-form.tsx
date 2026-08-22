@@ -9,7 +9,7 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
 import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
@@ -20,10 +20,6 @@ const AccountDeletionDialog = lazy(async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
 }));
 
-function shareOrigin(): string {
-  return typeof window === "undefined" ? "" : window.location.origin;
-}
-
 const languageOptions = [
   ["auto", null],
   ["ko", "한국어"],
@@ -32,6 +28,71 @@ const languageOptions = [
   ["zh-Hans", "简体中文"],
   ["zh-Hant", "繁體中文"],
 ] as const satisfies ReadonlyArray<readonly [LanguagePreference, string | null]>;
+
+export const cvVisibilities = ["private", "unlisted", "public"] as const;
+export type CvVisibility = (typeof cvVisibilities)[number];
+
+function shareOrigin(): string {
+  return typeof window === "undefined" ? "" : window.location.origin;
+}
+
+function visibilityLabel(visibility: CvVisibility): string {
+  if (visibility === "public") return m.profile_form_visibility_public();
+  if (visibility === "unlisted") return m.profile_form_visibility_unlisted();
+  return m.profile_form_visibility_private();
+}
+
+function visibilityDescription(visibility: CvVisibility): string {
+  if (visibility === "public") return m.profile_form_visibility_public_description();
+  if (visibility === "unlisted") return m.profile_form_visibility_unlisted_description();
+  return m.profile_form_visibility_private_description();
+}
+
+function SettingsSection({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <Box as="section">
+      <h3 className="px-dimension-1 pb-dimension-2 font-medium text-label text-foreground-neutral">
+        {title}
+      </h3>
+      <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+        <VStack className="p-dimension-5" gap="x5">
+          {children}
+        </VStack>
+      </Box>
+    </Box>
+  );
+}
+
+function SettingsRow({
+  children,
+  description,
+  descriptionId,
+  title,
+}: {
+  children: ReactNode;
+  description: string;
+  descriptionId?: string;
+  title: string;
+}) {
+  return (
+    <Flex align="center" gap="x3" justify="between" wrap="wrap">
+      <Box className="min-w-0 flex-1">
+        <p className="text-label font-medium">{title}</p>
+        <p
+          className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+          id={descriptionId}
+        >
+          {description}
+        </p>
+      </Box>
+      {children}
+    </Flex>
+  );
+}
+
+function SectionDivider() {
+  return <Box className="border-border border-t" />;
+}
 
 interface ProfileSettingsFormProps {
   readonly discoverable?: boolean;
@@ -42,15 +103,13 @@ interface ProfileSettingsFormProps {
   readonly onExportPdfIntent?: () => void;
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
-  readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
-  readonly onPublicUrlChange?: (enabled: boolean) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
-  readonly published?: boolean;
+  readonly onVisibilityChange?: (visibility: CvVisibility) => Promise<boolean | void>;
   readonly preferredLocale?: LanguagePreference;
-  readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
   readonly username?: string;
+  readonly visibility?: CvVisibility;
 }
 
 export function ProfileSettingsForm({
@@ -62,34 +121,31 @@ export function ProfileSettingsForm({
   onExportPdfIntent,
   onImportProfileData,
   onPreferredLocaleChange,
-  onPublicationChange,
-  onPublicUrlChange,
   onRotateShareToken,
   onUsernameChange,
-  published = false,
+  onVisibilityChange,
   preferredLocale: initialPreferredLocale = "auto",
-  publicUrlEnabled = true,
   shareToken: initialShareToken = null,
   username: initialUsername = "",
+  visibility: initialVisibility = "private",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
-  const [changingPublication, setChangingPublication] = useState(false);
+  const [changingVisibility, setChangingVisibility] = useState(false);
   const [changingDiscoverability, setChangingDiscoverability] = useState(false);
   const [exportingData, setExportingData] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [deletionOpen, setDeletionOpen] = useState(false);
   const [deletionReady, setDeletionReady] = useState(false);
-  const [isPublished, setIsPublished] = useState(published);
+  const [visibility, setVisibility] = useState(initialVisibility);
   const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
-  const [isPublicUrlEnabled, setIsPublicUrlEnabled] = useState(publicUrlEnabled);
-  const [changingPublicUrl, setChangingPublicUrl] = useState(false);
   const [shareToken, setShareToken] = useState(initialShareToken);
   const [rotatingShareToken, setRotatingShareToken] = useState(false);
   const [shareLinkCopied, setShareLinkCopied] = useState(false);
-  const shareLink = shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const [username, setUsername] = useState(initialUsername);
+  const published = visibility !== "private";
+  const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const selectedLanguageLabel =
     languageOptions.find(([value]) => value === preferredLocale)?.[1] ??
     m.profile_form_language_auto();
@@ -107,26 +163,28 @@ export function ProfileSettingsForm({
     }
   }, [initialUsername, onUsernameChange, username]);
 
-  const updatePublication = useCallback(
-    async (nextPublished: boolean) => {
-      if (!onPublicationChange) return;
-      const previousPublished = isPublished;
-      setChangingPublication(true);
-      setIsPublished(nextPublished);
+  const updateVisibility = useCallback(
+    async (next: string | null) => {
+      if (!onVisibilityChange || !next || !cvVisibilities.includes(next as CvVisibility)) return;
+      const nextVisibility = next as CvVisibility;
+      const previousVisibility = visibility;
+      setChangingVisibility(true);
+      setVisibility(nextVisibility);
       try {
-        const updated = await onPublicationChange(nextPublished);
+        const updated = await onVisibilityChange(nextVisibility);
         if (updated === false) {
-          setIsPublished(previousPublished);
+          setVisibility(previousVisibility);
           return;
         }
-        if (!nextPublished) setIsDiscoverable(false);
+        // The directory only lists CVs that answer at their public address.
+        if (nextVisibility !== "public") setIsDiscoverable(false);
       } catch {
-        setIsPublished(previousPublished);
+        setVisibility(previousVisibility);
       } finally {
-        setChangingPublication(false);
+        setChangingVisibility(false);
       }
     },
-    [isPublished, onPublicationChange],
+    [onVisibilityChange, visibility],
   );
 
   const updateDiscoverability = useCallback(
@@ -145,29 +203,6 @@ export function ProfileSettingsForm({
       }
     },
     [isDiscoverable, onDiscoverabilityChange],
-  );
-
-  const updatePublicUrl = useCallback(
-    async (nextEnabled: boolean) => {
-      if (!onPublicUrlChange) return;
-      const previousEnabled = isPublicUrlEnabled;
-      setChangingPublicUrl(true);
-      setIsPublicUrlEnabled(nextEnabled);
-      try {
-        const updated = await onPublicUrlChange(nextEnabled);
-        if (updated === false) {
-          setIsPublicUrlEnabled(previousEnabled);
-          return;
-        }
-        // The directory only lists CVs that answer at their public address.
-        if (!nextEnabled) setIsDiscoverable(false);
-      } catch {
-        setIsPublicUrlEnabled(previousEnabled);
-      } finally {
-        setChangingPublicUrl(false);
-      }
-    },
-    [isPublicUrlEnabled, onPublicUrlChange],
   );
 
   const rotateShareToken = useCallback(async () => {
@@ -230,196 +265,44 @@ export function ProfileSettingsForm({
 
   return (
     <Box>
-      <VStack className="p-dimension-5" gap="x5">
-        <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <Box className="min-w-0 flex-1">
-            <p className="text-label font-medium">{m.profile_form_language()}</p>
-            <p
-              className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-              id="language-preference-description"
-            >
-              {m.profile_form_language_description()}
-            </p>
-          </Box>
-          <Select.Root
-            disabled={!onPreferredLocaleChange || changingPreferredLocale}
-            onValueChange={(value) =>
-              void updatePreferredLocale(typeof value === "string" ? value : null)
-            }
-            value={preferredLocale}
+      <VStack gap="x6">
+        <SettingsSection title={m.profile_form_section_publishing()}>
+          <SettingsRow
+            description={visibilityDescription(visibility)}
+            descriptionId="cv-visibility-description"
+            title={m.profile_form_visibility()}
           >
-            <Select.Trigger
-              aria-describedby="language-preference-description"
-              aria-label={m.profile_form_language()}
-              className="min-w-36"
-              size="small"
-            >
-              <Select.Value>{selectedLanguageLabel}</Select.Value>
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner align="end">
-                <Select.Popup>
-                  <Select.List>
-                    {languageOptions.map(([value, label]) => (
-                      <Select.Item key={value} value={value}>
-                        {label ?? m.profile_form_language_auto()}
-                      </Select.Item>
-                    ))}
-                  </Select.List>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
-        </Flex>
-        <Box className="border-border border-t" />
-        <ResumeFileImport onImport={onImportProfileData} />
-        <Box className="border-border border-t" />
-        <GitHubProjectImport onImport={onImportProfileData} />
-        <Box className="border-border border-t" />
-        <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <Box className="min-w-0 flex-1">
-            <p className="text-label font-medium">{m.profile_form_export_pdf()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {m.profile_form_export_pdf_description()}
-            </p>
-          </Box>
-          <Button
-            disabled={!onExportPdf || exportingPdf}
-            loading={exportingPdf}
-            onFocus={onExportPdfIntent}
-            onClick={() => void exportPdf()}
-            onPointerDown={onExportPdfIntent}
-            onPointerEnter={onExportPdfIntent}
-            type="button"
-            variant="outline"
-          >
-            {m.profile_form_export_pdf_action()}
-          </Button>
-        </Flex>
-        <Box className="border-border border-t" />
-        <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <Box className="min-w-0 flex-1">
-            <p className="text-label font-medium">{m.profile_form_export_data()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {m.profile_form_export_data_description()}
-            </p>
-          </Box>
-          <Button
-            disabled={!onExportData || exportingData}
-            loading={exportingData}
-            onClick={() => void exportData()}
-            type="button"
-            variant="outline"
-          >
-            {m.profile_form_export_data_action()}
-          </Button>
-        </Flex>
-        <Box className="border-border border-t" />
-        <Flex align="center" gap="x3" justify="between" wrap="wrap">
-          <Box className="min-w-0 flex-1">
-            <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
-            <p
-              className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-              id="public-visibility-description"
-            >
-              {m.profile_form_public_visibility_description()}
-            </p>
-          </Box>
-          <Switch
-            aria-describedby="public-visibility-description"
-            aria-label={m.profile_form_public_visibility()}
-            checked={isPublished}
-            disabled={!onPublicationChange || changingPublication}
-            onCheckedChange={(checked) => void updatePublication(checked)}
-          />
-        </Flex>
-        <Box className="border-border border-t pt-dimension-5">
-          <Flex align="center" gap="x3" justify="between" wrap="wrap">
-            <Box className="min-w-0 flex-1">
-              <p className="text-label font-medium">{m.profile_form_public_url_visibility()}</p>
-              <p
-                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-                id="public-url-visibility-description"
-              >
-                {m.profile_form_public_url_visibility_description()}
-              </p>
-            </Box>
-            <Switch
-              aria-describedby="public-url-visibility-description"
-              aria-label={m.profile_form_public_url_visibility()}
-              checked={isPublicUrlEnabled}
-              disabled={
-                changingPublicUrl || changingPublication || !isPublished || !onPublicUrlChange
+            <Select.Root
+              disabled={!onVisibilityChange || changingVisibility}
+              onValueChange={(value) =>
+                void updateVisibility(typeof value === "string" ? value : null)
               }
-              onCheckedChange={(checked) => void updatePublicUrl(checked)}
-            />
-          </Flex>
-        </Box>
-        <Box className="border-border border-t pt-dimension-5">
-          <Box className="min-w-0">
-            <p className="text-label font-medium">{m.profile_form_share_link()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {m.profile_form_share_link_description()}
-            </p>
-          </Box>
-          <HStack className="mt-dimension-3" gap="x2">
-            <TextField
-              aria-label={m.profile_form_share_link()}
-              readOnly
-              stretch
-              value={shareLink || m.profile_form_share_link_unavailable()}
-            />
-            <Button
-              disabled={!shareLink}
-              onClick={() => void copyShareLink()}
-              type="button"
-              variant="outline"
+              value={visibility}
             >
-              {shareLinkCopied
-                ? m.profile_form_share_link_copied()
-                : m.profile_form_share_link_copy()}
-            </Button>
-            <Button
-              disabled={!onRotateShareToken || rotatingShareToken || !isPublished}
-              loading={rotatingShareToken}
-              onClick={() => void rotateShareToken()}
-              type="button"
-              variant="outline"
-            >
-              {m.profile_form_share_link_rotate()}
-            </Button>
-          </HStack>
-        </Box>
-        <Box className="border-border border-t pt-dimension-5">
-          <Flex align="center" gap="x3" justify="between" wrap="wrap">
-            <Box className="min-w-0 flex-1">
-              <p className="text-label font-medium">{m.profile_form_explore_visibility()}</p>
-              <p
-                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-                id="explore-visibility-description"
+              <Select.Trigger
+                aria-describedby="cv-visibility-description"
+                aria-label={m.profile_form_visibility()}
+                className="min-w-44"
+                size="small"
               >
-                {isPublished && isPublicUrlEnabled
-                  ? m.profile_form_explore_visibility_description()
-                  : m.profile_form_explore_visibility_disabled_description()}
-              </p>
-            </Box>
-            <Switch
-              aria-describedby="explore-visibility-description"
-              aria-label={m.profile_form_explore_visibility()}
-              checked={isDiscoverable}
-              disabled={
-                changingDiscoverability ||
-                changingPublication ||
-                changingPublicUrl ||
-                !isPublished ||
-                !isPublicUrlEnabled ||
-                !onDiscoverabilityChange
-              }
-              onCheckedChange={(checked) => void updateDiscoverability(checked)}
-            />
-          </Flex>
-        </Box>
-        <Box className="border-border border-t pt-dimension-5">
+                <Select.Value>{visibilityLabel(visibility)}</Select.Value>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner align="end">
+                  <Select.Popup>
+                    <Select.List>
+                      {cvVisibilities.map((value) => (
+                        <Select.Item key={value} value={value}>
+                          {visibilityLabel(value)}
+                        </Select.Item>
+                      ))}
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </SettingsRow>
+          <SectionDivider />
           <Field.Root controlId="username">
             <Field.Label>{m.profile_form_username()}</Field.Label>
             <HStack gap="x2">
@@ -440,26 +323,156 @@ export function ProfileSettingsForm({
             </HStack>
             <Field.Footer>
               <Field.Description>
-                {isPublished && isPublicUrlEnabled
+                {visibility === "public"
                   ? m.profile_form_public_url({ username: username || "username" })
                   : m.profile_form_public_url_unpublished({ username: username || "username" })}
               </Field.Description>
             </Field.Footer>
           </Field.Root>
-        </Box>
-        <Box className="border-stroke-critical border-t pt-dimension-5">
-          <Flex align="center" gap="x3" justify="between" wrap="wrap">
-            <Box className="min-w-0 flex-1">
-              <p className="text-label font-medium text-foreground-critical">
-                {m.profile_form_delete_account()}
-              </p>
-              <p
-                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-                id="delete-account-description"
+          <SectionDivider />
+          <Box className="min-w-0">
+            <p className="text-label font-medium">{m.profile_form_share_link()}</p>
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              {m.profile_form_share_link_description()}
+            </p>
+          </Box>
+          <HStack className="-mt-dimension-2" gap="x2">
+            <TextField
+              aria-label={m.profile_form_share_link()}
+              readOnly
+              stretch
+              value={shareLink || m.profile_form_share_link_unavailable()}
+            />
+            <Button
+              disabled={!shareLink}
+              onClick={() => void copyShareLink()}
+              type="button"
+              variant="outline"
+            >
+              {shareLinkCopied
+                ? m.profile_form_share_link_copied()
+                : m.profile_form_share_link_copy()}
+            </Button>
+            <Button
+              disabled={!onRotateShareToken || rotatingShareToken || !published}
+              loading={rotatingShareToken}
+              onClick={() => void rotateShareToken()}
+              type="button"
+              variant="outline"
+            >
+              {m.profile_form_share_link_rotate()}
+            </Button>
+          </HStack>
+          <SectionDivider />
+          <SettingsRow
+            description={
+              visibility === "public"
+                ? m.profile_form_explore_visibility_description()
+                : m.profile_form_explore_visibility_disabled_description()
+            }
+            descriptionId="explore-visibility-description"
+            title={m.profile_form_explore_visibility()}
+          >
+            <Switch
+              aria-describedby="explore-visibility-description"
+              aria-label={m.profile_form_explore_visibility()}
+              checked={isDiscoverable}
+              disabled={
+                changingDiscoverability ||
+                changingVisibility ||
+                visibility !== "public" ||
+                !onDiscoverabilityChange
+              }
+              onCheckedChange={(checked) => void updateDiscoverability(checked)}
+            />
+          </SettingsRow>
+        </SettingsSection>
+
+        <SettingsSection title={m.profile_form_section_import()}>
+          <ResumeFileImport onImport={onImportProfileData} />
+          <SectionDivider />
+          <GitHubProjectImport onImport={onImportProfileData} />
+        </SettingsSection>
+
+        <SettingsSection title={m.profile_form_section_export()}>
+          <SettingsRow
+            description={m.profile_form_export_pdf_description()}
+            title={m.profile_form_export_pdf()}
+          >
+            <Button
+              disabled={!onExportPdf || exportingPdf}
+              loading={exportingPdf}
+              onClick={() => void exportPdf()}
+              onFocus={onExportPdfIntent}
+              onPointerDown={onExportPdfIntent}
+              onPointerEnter={onExportPdfIntent}
+              type="button"
+              variant="outline"
+            >
+              {m.profile_form_export_pdf_action()}
+            </Button>
+          </SettingsRow>
+          <SectionDivider />
+          <SettingsRow
+            description={m.profile_form_export_data_description()}
+            title={m.profile_form_export_data()}
+          >
+            <Button
+              disabled={!onExportData || exportingData}
+              loading={exportingData}
+              onClick={() => void exportData()}
+              type="button"
+              variant="outline"
+            >
+              {m.profile_form_export_data_action()}
+            </Button>
+          </SettingsRow>
+        </SettingsSection>
+
+        <SettingsSection title={m.profile_form_section_preferences()}>
+          <SettingsRow
+            description={m.profile_form_language_description()}
+            descriptionId="language-preference-description"
+            title={m.profile_form_language()}
+          >
+            <Select.Root
+              disabled={!onPreferredLocaleChange || changingPreferredLocale}
+              onValueChange={(value) =>
+                void updatePreferredLocale(typeof value === "string" ? value : null)
+              }
+              value={preferredLocale}
+            >
+              <Select.Trigger
+                aria-describedby="language-preference-description"
+                aria-label={m.profile_form_language()}
+                className="min-w-36"
+                size="small"
               >
-                {m.profile_form_delete_account_description()}
-              </p>
-            </Box>
+                <Select.Value>{selectedLanguageLabel}</Select.Value>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner align="end">
+                  <Select.Popup>
+                    <Select.List>
+                      {languageOptions.map(([value, label]) => (
+                        <Select.Item key={value} value={value}>
+                          {label ?? m.profile_form_language_auto()}
+                        </Select.Item>
+                      ))}
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </SettingsRow>
+        </SettingsSection>
+
+        <SettingsSection title={m.profile_form_section_account()}>
+          <SettingsRow
+            description={m.profile_form_delete_account_description()}
+            descriptionId="delete-account-description"
+            title={m.profile_form_delete_account()}
+          >
             <Button
               aria-describedby="delete-account-description"
               disabled={!onDeleteAccount}
@@ -474,8 +487,8 @@ export function ProfileSettingsForm({
             >
               {m.profile_form_delete_account_action()}
             </Button>
-          </Flex>
-        </Box>
+          </SettingsRow>
+        </SettingsSection>
       </VStack>
       {deletionReady ? (
         <Suspense fallback={null}>

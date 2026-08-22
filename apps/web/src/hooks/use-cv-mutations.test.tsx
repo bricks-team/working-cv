@@ -153,7 +153,7 @@ describe("useCvMutations", () => {
       }),
     );
 
-    await act(() => result.current.publish());
+    await act(() => result.current.publish(true));
 
     expect(onPublicationError).toHaveBeenCalledWith("dashboard_errors_publish_failed");
     expect(result.current.fetchError).toBeNull();

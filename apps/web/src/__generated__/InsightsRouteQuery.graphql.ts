@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d182f16f8fe34b7b6e48542f6e2b889c>>
+ * @generated SignedSource<<f3e736bd894bb7fe221d4404c5e805b2>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,9 @@ export type InsightsRouteQuery$variables = {
 };
 export type InsightsRouteQuery$data = {
   readonly viewer: {
+    readonly publicSnapshot: {
+      readonly publicUrlEnabled: boolean;
+    } | null | undefined;
     readonly viewStats: {
       readonly days: ReadonlyArray<{
         readonly day: string;
@@ -37,6 +40,24 @@ var v0 = [
   }
 ],
 v1 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PublicCv",
+  "kind": "LinkedField",
+  "name": "publicSnapshot",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "publicUrlEnabled",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v2 = {
   "alias": null,
   "args": [
     {
@@ -107,7 +128,8 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          (v1/*:: as any*/)
+          (v1/*:: as any*/),
+          (v2/*:: as any*/)
         ],
         "storageKey": null
       }
@@ -130,6 +152,7 @@ return {
         "plural": false,
         "selections": [
           (v1/*:: as any*/),
+          (v2/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -143,16 +166,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "601392bcea7cb4dc7bba7d0d37d6ee06",
+    "cacheID": "94e0fa5ed343315e674eb1b69c100e9a",
     "id": null,
     "metadata": {},
     "name": "InsightsRouteQuery",
     "operationKind": "query",
-    "text": "query InsightsRouteQuery(\n  $days: Int!\n) {\n  viewer {\n    viewStats(days: $days) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query InsightsRouteQuery(\n  $days: Int!\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(days: $days) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cd243e24f69c85c5e9a1940038e4ce1a";
+(node as any).hash = "eacf15d47b12ddb557f05ef1868e6eaf";
 
 export default node;

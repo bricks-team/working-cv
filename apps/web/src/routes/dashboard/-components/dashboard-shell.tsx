@@ -14,11 +14,13 @@ import {
   DashboardNavigationFooter,
   type DashboardAction,
 } from "./dashboard-navigation-content";
-import type { DashboardSection } from "./dashboard-sections";
+import type { CvSection } from "~/components/cv-view";
+import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
 interface DashboardShellProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
+  readonly analyticsLabel: string;
   readonly avatarUrl?: string;
   readonly closeNavigationLabel: string;
   readonly collapseNavigationLabel: string;
@@ -26,7 +28,7 @@ interface DashboardShellProps {
   readonly editorPanel: ReactNode;
   readonly expandNavigationLabel: string;
   readonly handle: string;
-  readonly onAction: (section: DashboardSection) => void;
+  readonly onAction: (section: DashboardEditorSection) => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
@@ -34,6 +36,7 @@ interface DashboardShellProps {
   readonly insightsLabel: string;
   readonly profileLabel: string;
   readonly profileSettingsLabel: string;
+  readonly sectionHref?: (section: CvSection) => string;
   readonly sectionsLabel: string;
   readonly signOutLabel: string;
   readonly title: string;
@@ -42,6 +45,7 @@ interface DashboardShellProps {
 export function DashboardShell({
   activeSection,
   actions,
+  analyticsLabel,
   avatarUrl,
   closeNavigationLabel,
   collapseNavigationLabel,
@@ -57,6 +61,7 @@ export function DashboardShell({
   insightsLabel,
   profileLabel,
   profileSettingsLabel,
+  sectionHref,
   sectionsLabel,
   signOutLabel,
   title,
@@ -82,7 +87,11 @@ export function DashboardShell({
   const navigationProps = {
     actions,
     activeSection,
+    analyticsLabel,
+    insightsHref,
+    insightsLabel,
     onAction,
+    sectionHref,
     sectionsLabel,
   };
   const userMenuProps = {
@@ -131,8 +140,6 @@ export function DashboardShell({
           <DashboardNavigationFooter
             {...userMenuProps}
             profileHref={profileHref}
-            insightsHref={insightsHref}
-            insightsLabel={insightsLabel}
             profileLabel={profileLabel}
           />
         </SideNavigation.Root>
@@ -179,8 +186,6 @@ export function DashboardShell({
                       {...userMenuProps}
                       onNavigate={() => setMobileOpen(false)}
                       profileHref={profileHref}
-                      insightsHref={insightsHref}
-                      insightsLabel={insightsLabel}
                       profileLabel={profileLabel}
                     />
                   </SideNavigation.Root>

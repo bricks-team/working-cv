@@ -40,6 +40,11 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   },
   {
     type: "index",
+    name: "public_cv_discoverable_updated_at_idx",
+    table: "public_cv",
+  },
+  {
+    type: "index",
     name: "public_cv_discoverable_user_id_idx",
     table: "public_cv",
   },
@@ -142,6 +147,7 @@ const EXPECTED_COLUMNS_BY_TABLE = {
     "location",
     "public_url_enabled",
     "share_token",
+    "updated_at",
   ],
   school: [
     "id",

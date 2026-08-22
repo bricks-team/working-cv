@@ -45,7 +45,6 @@ type Mutation {
   rotateCvShareToken: Cv
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
-  setCvPublicUrl(enabled: Boolean!): Cv
   setPreferredLocale(locale: String!): PreferredLocale
   unpublishCv: Cv
 }
@@ -70,6 +69,7 @@ input PublicCvInput {
   headline: String
   location: String
   payload: String!
+  publicUrlEnabled: Boolean
   version: Int!
 }
 
@@ -90,9 +90,10 @@ type Query {
   companies(limit: Int = 8, locale: String = "en", search: String!): [CompanySearchResult!]!
   cvByShareToken(token: String!): Cv
   cvByUsername(username: String!): Cv
-  discoverableCvs(cursor: String, limit: Int = 24, location: String, search: String): PublicCvListingPage!
+  discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
   node(id: ID!): Node
   nodes(ids: [ID!]!): [Node]!
+  recentCvs(limit: Int = 15): [PublicCvListing!]!
   schools(limit: Int = 8, locale: String = "en", search: String!): [SchoolSearchResult!]!
   viewer: Cv
 }

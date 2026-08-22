@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box } from "@working-cv/design-system";
 import { fetchQuery } from "react-relay";
 import ShareLinkCvRouteQueryRequest from "~/__generated__/ShareLinkCvRouteQuery.graphql";
 import type { ShareLinkCvRouteQuery as ShareLinkCvRouteQueryType } from "~/__generated__/ShareLinkCvRouteQuery.graphql";
 import { CvView } from "~/components/cv-view";
+import { CvViewSkeleton } from "~/components/cv-view-skeleton";
 import { NotFoundContent } from "~/components/not-found-content";
 import { createPageHead } from "~/lib/page-metadata";
 import { parsePublicCvPayload } from "~/lib/public-cv";
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/s/$token")({
       noindex: true,
       pathname: "/s",
     }),
-  pendingComponent: () => <Box aria-busy="true" className="min-h-dvh" />,
+  pendingComponent: CvViewSkeleton,
 });
 
 function ShareLinkCvRoute() {

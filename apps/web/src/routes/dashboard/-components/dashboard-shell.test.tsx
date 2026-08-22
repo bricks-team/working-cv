@@ -18,6 +18,7 @@ function renderShell() {
       <DashboardShell
         actions={actions}
         activeSection="profile"
+        analyticsLabel="Analytics"
         avatarUrl="https://example.com/avatar.png"
         closeNavigationLabel="Close navigation"
         insightsHref="/insights"

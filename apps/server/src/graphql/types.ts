@@ -16,6 +16,7 @@ import {
   loadPublicCvByShareToken,
   loadPublicCvByUsername,
   loadDiscoverableCvs,
+  loadRecentCvs,
   searchCompanies,
   searchSchools,
 } from "./data";
@@ -197,11 +198,14 @@ builder.queryType({
       args: {
         cursor: t.arg.string(),
         limit: t.arg.int({ defaultValue: 24 }),
-        location: t.arg.string(),
-        search: t.arg.string(),
       },
-      resolve: (_root, args, ctx) =>
-        loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24, args.search, args.location),
+      resolve: (_root, args, ctx) => loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24),
+    }),
+    recentCvs: t.field({
+      type: [PublicCvListingRef],
+      nullable: false,
+      args: { limit: t.arg.int({ defaultValue: 15 }) },
+      resolve: (_root, args, ctx) => loadRecentCvs(ctx, args.limit ?? 15),
     }),
     companies: t.field({
       type: [CompanySearchResultRef],

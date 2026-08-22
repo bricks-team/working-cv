@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import { fetchQuery } from "react-relay";
 import PublicCvRouteQueryRequest from "~/__generated__/PublicCvRouteQuery.graphql";
 import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated__/PublicCvRouteQuery.graphql";
 import { CvView } from "~/components/cv-view";
+import { CvViewSkeleton } from "~/components/cv-view-skeleton";
 import { NotFoundContent } from "~/components/not-found-content";
 import { createPageHead } from "~/lib/page-metadata";
 import { useCvViewBeacon } from "~/lib/cv-view-beacon";
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/$username")({
       pathname: `/${params.username}`,
     });
   },
-  pendingComponent: PublicCvPending,
+  pendingComponent: CvViewSkeleton,
 });
 
 function buildProfileDescription(
@@ -54,10 +54,6 @@ function buildProfileDescription(
     Boolean(part?.trim()),
   );
   return parts.length > 0 ? parts.join(" · ") : m.metadata_description();
-}
-
-function PublicCvPending() {
-  return <Box aria-busy="true" className="min-h-dvh" />;
 }
 
 function PublicCvRoute() {

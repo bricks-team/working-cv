@@ -101,7 +101,7 @@ export function useCvMutations({
   } | null>(null);
 
   const publishDocument = useCallback(
-    (nextDocument: CvDocument, onSuccess?: () => void) =>
+    (nextDocument: CvDocument, onSuccess?: () => void, publicUrlEnabled?: boolean) =>
       new Promise<boolean>((resolve) => {
         commitPublish({
           variables: {
@@ -110,6 +110,8 @@ export function useCvMutations({
               headline: nextDocument.profile?.headline ?? null,
               location: nextDocument.profile?.location ?? null,
               payload: serializePublicCv(nextDocument),
+              // Left out on a routine save so the stored visibility is not overwritten.
+              publicUrlEnabled: publicUrlEnabled ?? null,
               version: 1,
             },
           },
@@ -416,11 +418,15 @@ export function useCvMutations({
   );
 
   const publish = useCallback(
-    () =>
-      publishDocument(document, () => {
-        trackMutation("dashboard.publication.publish");
-        callbacks.onPublishSuccess?.();
-      }),
+    (publicUrlEnabled: boolean) =>
+      publishDocument(
+        document,
+        () => {
+          trackMutation("dashboard.publication.publish");
+          callbacks.onPublishSuccess?.();
+        },
+        publicUrlEnabled,
+      ),
     [callbacks, document, publishDocument],
   );
 

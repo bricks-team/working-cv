@@ -16,6 +16,7 @@ describe("D1 migrations", () => {
       "0001_directory-data.sql",
       "0002_cv-view-analytics.sql",
       "0003_share-links.sql",
+      "0004_explore-recency.sql",
     ]);
   });
 

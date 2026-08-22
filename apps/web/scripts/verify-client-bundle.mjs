@@ -7,10 +7,17 @@ const featureBudgets = [
   { pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_500 * 1024 },
   { pattern: /^pdf-.*\.js$/, maxBytes: 450 * 1024 },
   {
-    marker: "data-dashboard-layout-panel",
+    marker: "data-dashboard-ready",
     pattern: /^route-.*\.js$/,
     maxBytes: 580 * 1024,
   },
+  {
+    marker: "data-dashboard-layout-panel",
+    pattern: /^dashboard-skeleton-.*\.js$/,
+    maxBytes: 100 * 1024,
+  },
+  { pattern: /^dashboard-shell-.*\.js$/, maxBytes: 100 * 1024 },
+  { pattern: /^insights-.*\.js$/, maxBytes: 100 * 1024 },
 ];
 const assets = await readdir(assetsDirectory);
 const sizes = await Promise.all(

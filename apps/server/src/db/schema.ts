@@ -150,9 +150,12 @@ export const publicCv = sqliteTable(
     displayName: text("display_name"),
     headline: text("headline"),
     location: text("location"),
+    /** Last time the snapshot was written, used to order the Explore listing. */
+    updatedAt: integer("updated_at", { mode: "timestamp" }),
   },
   (table) => [
     index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId),
+    index("public_cv_discoverable_updated_at_idx").on(table.discoverable, table.updatedAt),
     uniqueIndex("public_cv_share_token_idx").on(table.shareToken),
   ],
 );

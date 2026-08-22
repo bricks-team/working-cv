@@ -8,13 +8,12 @@ import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernam
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
 import type { DashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
-import SetCvPublicUrlMutation from "~/__generated__/DashboardEditorSetCvPublicUrlMutation.graphql";
-import type { DashboardEditorSetCvPublicUrlMutation } from "~/__generated__/DashboardEditorSetCvPublicUrlMutation.graphql";
 import RotateCvShareTokenMutation from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
 import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection } from "./dashboard-sections";
+import type { CvVisibility } from "./profile-settings-form";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations } from "~/hooks/use-cv-mutations";
 import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
@@ -48,7 +47,7 @@ function accountExportFilename(username: string) {
 }
 
 interface DashboardEditorProps {
-  readonly activeSection: DashboardSection;
+  readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
   readonly documentPayload?: string | null;
   readonly discoverable?: boolean;
@@ -105,7 +104,7 @@ export function DashboardEditor({
 }
 
 interface DashboardEditorContentProps {
-  readonly activeSection: DashboardSection;
+  readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
   readonly document: CvDocument;
   readonly discoverable: boolean;
@@ -139,14 +138,13 @@ function DashboardEditorContent({
   const [commitSetPreferredLocale] = useMutation<DashboardEditorSetPreferredLocaleMutation>(
     SetPreferredLocaleMutation,
   );
-  const [commitSetPublicUrl] =
-    useMutation<DashboardEditorSetCvPublicUrlMutation>(SetCvPublicUrlMutation);
   const [commitRotateShareToken] = useMutation<DashboardEditorRotateCvShareTokenMutation>(
     RotateCvShareTokenMutation,
   );
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
-  const [isPublicUrlEnabled, setIsPublicUrlEnabled] = useState(publicUrlEnabled);
-  const [isPublished, setIsPublished] = useState(published);
+  const [visibility, setVisibility] = useState<CvVisibility>(
+    published ? (publicUrlEnabled ? "public" : "unlisted") : "private",
+  );
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const [publicationNudgeOpen, setPublicationNudgeOpen] = useState(false);
@@ -216,7 +214,8 @@ function DashboardEditorContent({
         onImportProfileDataSuccess: () =>
           create({ message: m.dashboard_snackbar_profile_data_imported() }),
         onSaveProfileSuccess: () => {
-          const showPublicationNudge = !isPublished && consumeProfilePublicationNudge(userId);
+          const showPublicationNudge =
+            visibility === "private" && consumeProfilePublicationNudge(userId);
           if (showPublicationNudge) {
             setPublicationNudgeOpen(true);
             return;
@@ -244,10 +243,10 @@ function DashboardEditorContent({
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create, isPublished, userId],
+      [create, userId, visibility],
     ),
     document,
-    published: isPublished,
+    published: visibility !== "private",
     setDocument,
   });
 
@@ -338,12 +337,15 @@ function DashboardEditorContent({
     }
   }, [create]);
 
-  const handlePublicationChange = useCallback(
-    async (nextPublished: boolean) => {
-      const succeeded = nextPublished ? await actions.publish() : await actions.unpublish();
+  const handleVisibilityChange = useCallback(
+    async (nextVisibility: CvVisibility) => {
+      const succeeded =
+        nextVisibility === "private"
+          ? await actions.unpublish()
+          : await actions.publish(nextVisibility === "public");
       if (succeeded) {
-        setIsPublished(nextPublished);
-        if (!nextPublished) setIsDiscoverable(false);
+        setVisibility(nextVisibility);
+        if (nextVisibility !== "public") setIsDiscoverable(false);
       }
       return succeeded;
     },
@@ -382,38 +384,6 @@ function DashboardEditorContent({
         });
       }),
     [commitSetDiscoverability, create],
-  );
-
-  const handlePublicUrlChange = useCallback(
-    (nextEnabled: boolean) =>
-      new Promise<boolean>((resolve) => {
-        commitSetPublicUrl({
-          variables: { enabled: nextEnabled },
-          onCompleted: (_, errors) => {
-            if (errors?.length) {
-              create({
-                message: m.dashboard_errors_public_url_update_failed(),
-                variant: "danger",
-              });
-              resolve(false);
-              return;
-            }
-            setIsPublicUrlEnabled(nextEnabled);
-            if (!nextEnabled) setIsDiscoverable(false);
-            create({
-              message: nextEnabled
-                ? m.dashboard_snackbar_public_url_enabled()
-                : m.dashboard_snackbar_public_url_disabled(),
-            });
-            resolve(true);
-          },
-          onError: () => {
-            create({ message: m.dashboard_errors_public_url_update_failed(), variant: "danger" });
-            resolve(false);
-          },
-        });
-      }),
-    [commitSetPublicUrl, create],
   );
 
   const handleRotateShareToken = useCallback(
@@ -584,7 +554,6 @@ function DashboardEditorContent({
             skillGroups={skillGroups}
             educations={educations}
             fetchError={actions.fetchError}
-            onPublicationChange={handlePublicationChange}
             onPreferredLocaleChange={handlePreferredLocaleChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
@@ -593,16 +562,15 @@ function DashboardEditorContent({
             onExportPdf={handleExportPdf}
             onExportPdfIntent={handleExportPdfIntent}
             onDiscoverabilityChange={handleDiscoverabilityChange}
-            onPublicUrlChange={handlePublicUrlChange}
             onRotateShareToken={handleRotateShareToken}
-            publicUrlEnabled={isPublicUrlEnabled}
+            onVisibilityChange={handleVisibilityChange}
             shareToken={shareToken}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
             discoverable={isDiscoverable}
-            published={isPublished}
             preferredLocale={preferredLocale}
+            visibility={visibility}
             projects={projects}
             username={currentHandle}
           />
@@ -610,7 +578,7 @@ function DashboardEditorContent({
         handle={currentHandle}
         onAction={handleSectionChange}
         onSignOut={handleSignOut}
-        profileHref={isPublished && isPublicUrlEnabled ? `/${currentHandle}` : undefined}
+        profileHref={visibility === "public" ? `/${currentHandle}` : undefined}
         {...shellLabels}
       />
       <ConfirmModal

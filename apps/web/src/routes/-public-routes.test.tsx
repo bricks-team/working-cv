@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { getRouter } from "~/router";
 import { parsePublicCvPayload } from "~/lib/public-cv";
-import { Route as ExploreRoute } from "~/routes/explore";
 
 vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
   DashboardRoot: () => null,
@@ -14,6 +13,7 @@ describe("public route tree", () => {
     expect(router.buildLocation({ to: "/login" }).pathname).toBe("/login");
     expect(router.buildLocation({ to: "/faq" }).pathname).toBe("/faq");
     expect(router.buildLocation({ to: "/support" }).pathname).toBe("/support");
+    expect(router.buildLocation({ to: "/explore" }).pathname).toBe("/explore");
     expect(router.buildLocation({ to: "/legals/privacy" }).pathname).toBe("/legals/privacy");
     expect(router.buildLocation({ to: "/legals/terms" }).pathname).toBe("/legals/terms");
     expect(router.buildLocation({ params: { username: "ada" }, to: "/$username" }).pathname).toBe(
@@ -24,28 +24,6 @@ describe("public route tree", () => {
     ).toMatchObject({
       pathname: "/dashboard",
       search: { section: "settings" },
-    });
-  });
-
-  it("trims explore filters and drops unusable ones", () => {
-    const validateSearch = ExploreRoute.options.validateSearch as (
-      search: Record<string, unknown>,
-    ) => { cursor?: string; location?: string; q?: string };
-
-    expect(validateSearch({ location: " Seoul ", q: " react " })).toEqual({
-      cursor: undefined,
-      location: "Seoul",
-      q: "react",
-    });
-    expect(validateSearch({ location: "   ", q: "x".repeat(81) })).toEqual({
-      cursor: undefined,
-      location: undefined,
-      q: undefined,
-    });
-    expect(validateSearch({ q: 42 })).toEqual({
-      cursor: undefined,
-      location: undefined,
-      q: undefined,
     });
   });
 

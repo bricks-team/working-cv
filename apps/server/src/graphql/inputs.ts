@@ -18,6 +18,8 @@ export const PublicCvInput = builder.inputType("PublicCvInput", {
     headline: t.string(),
     location: t.string(),
     payload: t.string({ required: true }),
+    /** Omitted on a routine save so the stored visibility is left alone. */
+    publicUrlEnabled: t.boolean(),
     version: t.int({ required: true }),
   }),
 });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0f5d910173af002d4d3093dbfa4342a6>>
+ * @generated SignedSource<<077833b69e3ed513a34bd0fdea081632>>
  * @lightSyntaxTransform
  */
 
@@ -9,22 +9,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type ExploreRouteQuery$variables = {
-  cursor?: string | null | undefined;
   limit: number;
-  location?: string | null | undefined;
-  search?: string | null | undefined;
 };
 export type ExploreRouteQuery$data = {
-  readonly discoverableCvs: {
-    readonly items: ReadonlyArray<{
-      readonly avatarUrl: string | null | undefined;
-      readonly displayName: string | null | undefined;
-      readonly headline: string | null | undefined;
-      readonly location: string | null | undefined;
-      readonly username: string;
-    }>;
-    readonly nextCursor: string | null | undefined;
-  };
+  readonly recentCvs: ReadonlyArray<{
+    readonly avatarUrl: string | null | undefined;
+    readonly displayName: string | null | undefined;
+    readonly headline: string | null | undefined;
+    readonly location: string | null | undefined;
+    readonly username: string;
+  }>;
 };
 export type ExploreRouteQuery = {
   response: ExploreRouteQuery$data;
@@ -36,22 +30,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "cursor"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
     "name": "limit"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "location"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "search"
   }
 ],
 v1 = [
@@ -60,81 +39,48 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "cursor",
-        "variableName": "cursor"
-      },
-      {
-        "kind": "Variable",
         "name": "limit",
         "variableName": "limit"
-      },
-      {
-        "kind": "Variable",
-        "name": "location",
-        "variableName": "location"
-      },
-      {
-        "kind": "Variable",
-        "name": "search",
-        "variableName": "search"
       }
     ],
-    "concreteType": "PublicCvListingPage",
+    "concreteType": "PublicCvListing",
     "kind": "LinkedField",
-    "name": "discoverableCvs",
-    "plural": false,
+    "name": "recentCvs",
+    "plural": true,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "PublicCvListing",
-        "kind": "LinkedField",
-        "name": "items",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "avatarUrl",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "displayName",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "headline",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "location",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "username",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "avatarUrl",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "nextCursor",
+        "name": "displayName",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "headline",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "location",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "username",
         "storageKey": null
       }
     ],
@@ -159,16 +105,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "c29faafc5c34d9d4705b9dd23f89505c",
+    "cacheID": "2138f2f49700249aaefd613e826bc32b",
     "id": null,
     "metadata": {},
     "name": "ExploreRouteQuery",
     "operationKind": "query",
-    "text": "query ExploreRouteQuery(\n  $cursor: String\n  $limit: Int!\n  $location: String\n  $search: String\n) {\n  discoverableCvs(cursor: $cursor, limit: $limit, location: $location, search: $search) {\n    items {\n      avatarUrl\n      displayName\n      headline\n      location\n      username\n    }\n    nextCursor\n  }\n}\n"
+    "text": "query ExploreRouteQuery(\n  $limit: Int!\n) {\n  recentCvs(limit: $limit) {\n    avatarUrl\n    displayName\n    headline\n    location\n    username\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5aa3ad7be51136ad92d9afa8c75e1714";
+(node as any).hash = "93fc1550fd4578d0181421c2f1dcbb28";
 
 export default node;

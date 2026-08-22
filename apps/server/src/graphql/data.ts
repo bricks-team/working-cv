@@ -341,64 +341,57 @@ export async function loadPublicCvByShareToken(
   return toCvSource(result);
 }
 
-const LIKE_ESCAPE_RE = /[\\%_]/g;
+const publicCvListingColumns = {
+  avatarUrl: user.image,
+  displayName: publicCv.displayName,
+  headline: publicCv.headline,
+  location: publicCv.location,
+  username: user.username,
+};
 
-/** Escapes LIKE wildcards so a literal `%` in a search term cannot widen the match. */
-export function likeContains(value: string) {
-  return `%${value.replace(LIKE_ESCAPE_RE, (character) => `\\${character}`)}%`;
-}
-
-export function normalizeDirectoryFilter(value: string | null | undefined) {
-  const normalized = value?.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) ?? "";
-  return normalized.length > 0 ? normalized : null;
+function toListings(
+  rows: readonly { username: string | null }[],
+): (PublicCvListingSource & { username: string })[] {
+  return rows.filter((row): row is typeof row & { username: string } => Boolean(row.username));
 }
 
 export async function loadDiscoverableCvs(
   ctx: GraphQLContext,
   cursor: string | null | undefined,
   limit: number,
-  search?: string | null,
-  location?: string | null,
 ): Promise<PublicCvListingPageSource> {
   const safeLimit = Math.min(Math.max(limit, 1), 24);
-  const searchTerm = normalizeDirectoryFilter(search);
-  const locationTerm = normalizeDirectoryFilter(location);
-  // The discoverable index narrows the scan before these substring filters run.
-  const searchFilter = searchTerm
-    ? or(
-        sql`lower(${user.username}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
-        sql`lower(${publicCv.displayName}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
-        sql`lower(${publicCv.headline}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
-      )
-    : undefined;
-  const locationFilter = locationTerm
-    ? sql`lower(${publicCv.location}) LIKE lower(${likeContains(locationTerm)}) ESCAPE '\\'`
-    : undefined;
   const rows = await ctx.db
-    .select({
-      avatarUrl: user.image,
-      displayName: publicCv.displayName,
-      headline: publicCv.headline,
-      location: publicCv.location,
-      username: user.username,
-    })
+    .select(publicCvListingColumns)
     .from(publicCv)
     .innerJoin(user, eq(user.id, publicCv.userId))
     .where(
       and(
         eq(publicCv.discoverable, true),
+        eq(publicCv.publicUrlEnabled, true),
         cursor ? gt(user.username, cursor) : undefined,
-        searchFilter,
-        locationFilter,
       ),
     )
     .orderBy(asc(user.username))
     .limit(safeLimit + 1);
-  const items = rows
-    .slice(0, safeLimit)
-    .filter((row): row is typeof row & { username: string } => Boolean(row.username));
+  const items = toListings(rows.slice(0, safeLimit));
   return {
     items,
     nextCursor: rows.length > safeLimit ? (items.at(-1)?.username ?? null) : null,
   };
+}
+
+/** Explore shows a short, freshly updated sample rather than a browsable index. */
+export async function loadRecentCvs(
+  ctx: GraphQLContext,
+  limit: number,
+): Promise<PublicCvListingSource[]> {
+  const rows = await ctx.db
+    .select(publicCvListingColumns)
+    .from(publicCv)
+    .innerJoin(user, eq(user.id, publicCv.userId))
+    .where(and(eq(publicCv.discoverable, true), eq(publicCv.publicUrlEnabled, true)))
+    .orderBy(desc(publicCv.updatedAt))
+    .limit(Math.min(Math.max(limit, 1), 24));
+  return toListings(rows);
 }

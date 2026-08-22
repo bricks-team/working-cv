@@ -401,9 +401,9 @@ function CvPdfDocument({
     m.profile_form_website(),
     m.cv_experience(),
     m.cv_education(),
+    m.cv_skills(),
     m.cv_projects(),
     m.cv_certifications(),
-    m.cv_skills(),
     m.cv_no_expiration(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
@@ -505,6 +505,17 @@ function CvPdfDocument({
             </PdfSection>
           ) : null}
 
+          {skillGroups.length > 0 ? (
+            <PdfSection title={m.cv_skills()}>
+              {skillGroups.map((group) => (
+                <PdfEntry key={group.id}>
+                  <Text style={styles.entryTitle}>{group.name}</Text>
+                  <PdfTags values={group.skills} />
+                </PdfEntry>
+              ))}
+            </PdfSection>
+          ) : null}
+
           {projects.length > 0 ? (
             <PdfSection title={m.cv_projects()}>
               {projects.map((project) => (
@@ -524,17 +535,6 @@ function CvPdfDocument({
                     <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
                   ) : null}
                   {project.tags?.length ? <PdfTags values={project.tags} /> : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
-          {skillGroups.length > 0 ? (
-            <PdfSection title={m.cv_skills()}>
-              {skillGroups.map((group) => (
-                <PdfEntry key={group.id}>
-                  <Text style={styles.entryTitle}>{group.name}</Text>
-                  <PdfTags values={group.skills} />
                 </PdfEntry>
               ))}
             </PdfSection>
@@ -672,9 +672,9 @@ function pdfRenderContextKey() {
     m.profile_form_website(),
     m.cv_experience(),
     m.cv_education(),
+    m.cv_skills(),
     m.cv_projects(),
     m.cv_certifications(),
-    m.cv_skills(),
     m.cv_present(),
     m.cv_no_expiration(),
     m.cv_credential_id({ id: "id" }),

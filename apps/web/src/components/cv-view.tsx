@@ -280,6 +280,33 @@ export function CvView({
             </CvEntriesSection>
           ) : null}
 
+          {showSkills ? (
+            <CvEntriesSection
+              editLabel={m.cv_manage_skills()}
+              editable={editable}
+              emptyStateClassName="px-dimension-6"
+              emptyLabel={m.cv_empty_skills()}
+              hasItems={hasSkillGroups}
+              onEdit={() => onEditSection?.("skills")}
+              title={m.cv_skills()}
+            >
+              {skillGroups.map((group) => (
+                <Box key={group.id}>
+                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                    {group.name}
+                  </h3>
+                  <Flex className="mt-dimension-2" gap="x1.5" wrap="wrap">
+                    {group.skills.map((skill) => (
+                      <Badge key={skill} title={skill}>
+                        {skill}
+                      </Badge>
+                    ))}
+                  </Flex>
+                </Box>
+              ))}
+            </CvEntriesSection>
+          ) : null}
+
           {showProjects ? (
             <CvEntriesSection
               editLabel={m.cv_manage_projects()}
@@ -332,33 +359,6 @@ export function CvView({
                     </Flex>
                   ) : null}
                 </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
-
-          {showSkills ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_skills()}
-              editable={editable}
-              emptyStateClassName="px-dimension-6"
-              emptyLabel={m.cv_empty_skills()}
-              hasItems={hasSkillGroups}
-              onEdit={() => onEditSection?.("skills")}
-              title={m.cv_skills()}
-            >
-              {skillGroups.map((group) => (
-                <Box key={group.id}>
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {group.name}
-                  </h3>
-                  <Flex className="mt-dimension-2" gap="x1.5" wrap="wrap">
-                    {group.skills.map((skill) => (
-                      <Badge key={skill} title={skill}>
-                        {skill}
-                      </Badge>
-                    ))}
-                  </Flex>
-                </Box>
               ))}
             </CvEntriesSection>
           ) : null}

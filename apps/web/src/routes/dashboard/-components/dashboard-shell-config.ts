@@ -20,14 +20,14 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       section: "educations",
     },
     {
-      description: m.dashboard_actions_projects_description(),
-      label: m.dashboard_actions_projects(),
-      section: "projects",
-    },
-    {
       description: m.dashboard_actions_skills_description(),
       label: m.dashboard_actions_skills(),
       section: "skills",
+    },
+    {
+      description: m.dashboard_actions_projects_description(),
+      label: m.dashboard_actions_projects(),
+      section: "projects",
     },
     {
       description: m.dashboard_actions_certifications_description(),
@@ -39,6 +39,7 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
 
 export function getDashboardShellLabels() {
   return {
+    analyticsLabel: m.dashboard_analytics(),
     closeNavigationLabel: m.dashboard_navigation_close(),
     collapseNavigationLabel: m.dashboard_navigation_collapse(),
     editorLabel: m.dashboard_editor(),

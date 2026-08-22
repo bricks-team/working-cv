@@ -31,10 +31,9 @@ describe("ProfileSettingsForm", () => {
     render(
       <ProfileSettingsForm
         onPreferredLocaleChange={onPreferredLocaleChange}
-        onPublicationChange={vi.fn()}
         preferredLocale="auto"
-        published={false}
         username="alex"
+        visibility="private"
       />,
     );
 
@@ -48,21 +47,23 @@ describe("ProfileSettingsForm", () => {
     expect(language).toHaveTextContent("한국어");
   });
 
-  it("renders publication and username controls", () => {
+  it("renders visibility and username controls", () => {
     render(
       <ProfileSettingsForm
         onExportPdf={vi.fn()}
-        onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
-        published
+        onVisibilityChange={vi.fn()}
         username="alex"
+        visibility="public"
       />,
     );
 
-    expect(screen.getByRole("switch", { name: "publicVisibility" })).toHaveAccessibleDescription(
-      "publicVisibilityDescription",
+    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveAccessibleDescription(
+      "visibilityPublicDescription",
     );
-    expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
+    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
+      "visibilityPublic",
+    );
     expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAccessibleDescription(
       "exploreVisibilityDescription",
     );
@@ -76,7 +77,7 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
   });
 
-  it("allows Explore visibility only for a published CV and preserves direct publication", async () => {
+  it("allows Explore visibility only for a fully public CV", async () => {
     const user = userEvent.setup();
     const onDiscoverabilityChange = vi.fn().mockResolvedValue(true);
 
@@ -84,9 +85,8 @@ describe("ProfileSettingsForm", () => {
       <ProfileSettingsForm
         discoverable={false}
         onDiscoverabilityChange={onDiscoverabilityChange}
-        onPublicationChange={vi.fn()}
-        published
         username="alex"
+        visibility="public"
       />,
     );
 
@@ -95,7 +95,9 @@ describe("ProfileSettingsForm", () => {
     await user.click(discoverability);
     await waitFor(() => expect(onDiscoverabilityChange).toHaveBeenCalledWith(true));
     expect(discoverability).toBeChecked();
-    expect(screen.getByRole("switch", { name: "publicVisibility" })).toBeChecked();
+    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
+      "visibilityPublic",
+    );
   });
 
   it("rolls Explore visibility back when the update fails", async () => {
@@ -106,9 +108,8 @@ describe("ProfileSettingsForm", () => {
       <ProfileSettingsForm
         discoverable={false}
         onDiscoverabilityChange={onDiscoverabilityChange}
-        onPublicationChange={vi.fn()}
-        published
         username="alex"
+        visibility="public"
       />,
     );
 
@@ -128,14 +129,15 @@ describe("ProfileSettingsForm", () => {
       <ProfileSettingsForm
         onExportPdf={onExportPdf}
         onExportPdfIntent={onExportPdfIntent}
-        onPublicationChange={vi.fn()}
         onUsernameChange={vi.fn()}
-        published={false}
         username="alex"
+        visibility="private"
       />,
     );
 
-    expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
+    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
+      "visibilityPrivate",
+    );
     expect(screen.getByText("publicUrlUnpublished")).toBeInTheDocument();
     expect(screen.getByText("exploreVisibilityDisabledDescription")).toBeInTheDocument();
     const exportButton = screen.getByRole("button", { name: "exportPdfAction" });
@@ -145,43 +147,47 @@ describe("ProfileSettingsForm", () => {
     expect(onExportPdf).toHaveBeenCalledOnce();
   });
 
-  it("updates publication state only after the callback succeeds", async () => {
+  it("keeps the chosen visibility once the callback succeeds", async () => {
     const user = userEvent.setup();
-    const onPublicationChange = vi.fn().mockResolvedValue(true);
+    const onVisibilityChange = vi.fn().mockResolvedValue(true);
 
     render(
       <ProfileSettingsForm
-        onPublicationChange={onPublicationChange}
         onUsernameChange={vi.fn()}
-        published
+        onVisibilityChange={onVisibilityChange}
         username="alex"
+        visibility="public"
       />,
     );
 
-    await user.click(screen.getByRole("switch", { name: "publicVisibility" }));
+    await user.click(screen.getByRole("combobox", { name: "visibility" }));
+    await user.click(await screen.findByRole("option", { name: "visibilityPrivate" }));
 
-    await waitFor(() => expect(onPublicationChange).toHaveBeenCalledWith(false));
-    expect(screen.getByRole("switch", { name: "publicVisibility" })).not.toBeChecked();
+    await waitFor(() => expect(onVisibilityChange).toHaveBeenCalledWith("private"));
+    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
+      "visibilityPrivate",
+    );
   });
 
-  it("rolls publication state back when the callback fails", async () => {
+  it("rolls visibility back when the callback fails", async () => {
     const user = userEvent.setup();
-    const onPublicationChange = vi.fn().mockResolvedValue(false);
+    const onVisibilityChange = vi.fn().mockResolvedValue(false);
 
     render(
       <ProfileSettingsForm
-        onPublicationChange={onPublicationChange}
         onUsernameChange={vi.fn()}
-        published={false}
+        onVisibilityChange={onVisibilityChange}
         username="alex"
+        visibility="private"
       />,
     );
 
-    const publication = screen.getByRole("switch", { name: "publicVisibility" });
-    await user.click(publication);
+    const visibility = screen.getByRole("combobox", { name: "visibility" });
+    await user.click(visibility);
+    await user.click(await screen.findByRole("option", { name: "visibilityPublic" }));
 
-    await waitFor(() => expect(onPublicationChange).toHaveBeenCalledWith(true));
-    expect(publication).not.toBeChecked();
+    await waitFor(() => expect(onVisibilityChange).toHaveBeenCalledWith("public"));
+    expect(visibility).toHaveTextContent("visibilityPrivate");
   });
 
   it("restores the original username when saving fails", async () => {
@@ -190,10 +196,9 @@ describe("ProfileSettingsForm", () => {
 
     render(
       <ProfileSettingsForm
-        onPublicationChange={vi.fn()}
         onUsernameChange={onUsernameChange}
-        published={false}
         username="alex"
+        visibility="private"
       />,
     );
 
@@ -210,12 +215,7 @@ describe("ProfileSettingsForm", () => {
     const onExportData = vi.fn().mockResolvedValue(undefined);
 
     render(
-      <ProfileSettingsForm
-        onExportData={onExportData}
-        onPublicationChange={vi.fn()}
-        published={false}
-        username="alex"
-      />,
+      <ProfileSettingsForm onExportData={onExportData} username="alex" visibility="private" />,
     );
 
     await user.click(screen.getByRole("button", { name: "exportDataAction" }));
@@ -230,9 +230,8 @@ describe("ProfileSettingsForm", () => {
     render(
       <ProfileSettingsForm
         onDeleteAccount={onDeleteAccount}
-        onPublicationChange={vi.fn()}
-        published={false}
         username="alex"
+        visibility="private"
       />,
     );
 
@@ -254,35 +253,35 @@ describe("ProfileSettingsForm", () => {
   });
 
   it("keeps account deletion unavailable without a handler", () => {
-    render(<ProfileSettingsForm onPublicationChange={vi.fn()} published={false} username="alex" />);
+    render(<ProfileSettingsForm username="alex" visibility="private" />);
 
     expect(screen.getByRole("button", { name: "deleteAccountAction" })).toBeDisabled();
   });
 });
 
 describe("ProfileSettingsForm share link", () => {
-  it("keeps Explore off and disabled while the public address is hidden", async () => {
+  it("keeps Explore off and disabled once the CV is only reachable by link", async () => {
     const user = userEvent.setup();
-    const onPublicUrlChange = vi.fn().mockResolvedValue(true);
+    const onVisibilityChange = vi.fn().mockResolvedValue(true);
 
     render(
       <ProfileSettingsForm
         discoverable
         onDiscoverabilityChange={vi.fn()}
-        onPublicUrlChange={onPublicUrlChange}
-        published
-        publicUrlEnabled
+        onVisibilityChange={onVisibilityChange}
         username="alex"
+        visibility="public"
       />,
     );
 
     const explore = screen.getByRole("switch", { name: "exploreVisibility" });
     expect(explore).toBeChecked();
 
-    await user.click(screen.getByRole("switch", { name: "publicUrlVisibility" }));
+    await user.click(screen.getByRole("combobox", { name: "visibility" }));
+    await user.click(await screen.findByRole("option", { name: "visibilityUnlisted" }));
 
     await waitFor(() => expect(explore).not.toBeChecked());
-    expect(onPublicUrlChange).toHaveBeenCalledWith(false);
+    expect(onVisibilityChange).toHaveBeenCalledWith("unlisted");
     expect(explore).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -293,9 +292,9 @@ describe("ProfileSettingsForm share link", () => {
     render(
       <ProfileSettingsForm
         onRotateShareToken={onRotateShareToken}
-        published
         shareToken={"a".repeat(22)}
         username="alex"
+        visibility="unlisted"
       />,
     );
 
@@ -307,8 +306,8 @@ describe("ProfileSettingsForm share link", () => {
     await waitFor(() => expect(link).toHaveValue(`${window.location.origin}/s/${"b".repeat(22)}`));
   });
 
-  it("offers no share link before the CV is published", () => {
-    render(<ProfileSettingsForm published={false} username="alex" />);
+  it("offers no share link while the CV is private", () => {
+    render(<ProfileSettingsForm username="alex" visibility="private" />);
 
     expect(screen.getByRole("textbox", { name: "shareLink" })).toHaveValue("shareLinkUnavailable");
     expect(screen.getByRole("button", { name: "shareLinkRotate" })).toBeDisabled();

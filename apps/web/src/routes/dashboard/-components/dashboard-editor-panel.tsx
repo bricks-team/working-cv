@@ -9,8 +9,9 @@ import type {
 } from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
+import type { CvVisibility } from "./profile-settings-form";
 
 interface DashboardEditorPanelActions {
   readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;
@@ -55,14 +56,14 @@ interface DashboardEditorPanelActions {
 
 interface DashboardEditorPanelProps {
   readonly actions: DashboardEditorPanelActions;
-  readonly activeSection: DashboardSection;
+  readonly activeSection: DashboardEditorSection;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
   readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
-  readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
+  readonly visibility?: CvVisibility;
   readonly educations?: EducationData[];
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
@@ -72,14 +73,12 @@ interface DashboardEditorPanelProps {
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
-  readonly onPublicUrlChange?: (enabled: boolean) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;
-  readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
+  readonly onVisibilityChange?: (visibility: CvVisibility) => Promise<boolean | void>;
   readonly onPreferredLocaleChange: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
   readonly positions: PositionData[];
   readonly profile: ProfileData | null;
-  readonly published: boolean;
   readonly preferredLocale: LanguagePreference;
   readonly projects: ProjectData[];
   readonly username: string;
@@ -93,10 +92,10 @@ export function DashboardEditorPanel({
   certifications,
   skillGroups,
   discoverable = false,
-  publicUrlEnabled = true,
   shareToken = null,
-  onPublicUrlChange,
+  visibility = "private",
   onRotateShareToken,
+  onVisibilityChange,
   educations,
   fetchError,
   onAvatarChange,
@@ -106,12 +105,10 @@ export function DashboardEditorPanel({
   onExportPdf,
   onExportPdfIntent,
   onDiscoverabilityChange,
-  onPublicationChange,
   onPreferredLocaleChange,
   onUsernameChange,
   positions,
   profile,
-  published,
   preferredLocale,
   projects,
   username,
@@ -135,10 +132,10 @@ export function DashboardEditorPanel({
         certifications={certifications}
         skillGroups={skillGroups}
         discoverable={discoverable}
-        onPublicUrlChange={onPublicUrlChange}
         onRotateShareToken={onRotateShareToken}
-        publicUrlEnabled={publicUrlEnabled}
+        onVisibilityChange={onVisibilityChange}
         shareToken={shareToken}
+        visibility={visibility}
         educations={educations}
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}
@@ -147,12 +144,10 @@ export function DashboardEditorPanel({
         onExportPdf={onExportPdf}
         onExportPdfIntent={onExportPdfIntent}
         onDiscoverabilityChange={onDiscoverabilityChange}
-        onPublicationChange={onPublicationChange}
         onPreferredLocaleChange={onPreferredLocaleChange}
         onUsernameChange={onUsernameChange}
         positions={positions}
         profile={profile}
-        published={published}
         preferredLocale={preferredLocale}
         projects={projects}
         username={username}

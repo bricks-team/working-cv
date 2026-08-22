@@ -1,5 +1,5 @@
 import { Box } from "@working-cv/design-system";
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import type {
   CertificationData,
@@ -17,7 +17,7 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { skillCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection } from "./dashboard-sections";
 import { CertificationForm } from "./certification-form";
 import { EducationForm } from "./education-form";
 import { ExperienceTimelineSetting } from "./experience-timeline-setting";
@@ -25,12 +25,8 @@ import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 
+import { ProfileSettingsForm, type CvVisibility } from "./profile-settings-form";
 import { ProjectForm } from "./project-form";
-
-// Settings sit off the main editing path, so their form stays out of the editor chunk.
-const ProfileSettingsForm = lazy(async () => ({
-  default: (await import("./profile-settings-form")).ProfileSettingsForm,
-}));
 import { SkillGroupForm } from "./skill-group-form";
 
 type ProfilePayload = ProfileData;
@@ -84,14 +80,14 @@ interface DashboardEditActions {
 
 interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
-  readonly activeSection: DashboardSection;
+  readonly activeSection: DashboardEditorSection;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
   readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
-  readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
+  readonly visibility?: CvVisibility;
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
@@ -100,14 +96,12 @@ interface DashboardEditPanelProps {
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
-  readonly onPublicUrlChange?: (enabled: boolean) => SaveResult;
   readonly onRotateShareToken?: () => Promise<string | void>;
+  readonly onVisibilityChange?: (visibility: CvVisibility) => SaveResult;
   readonly positions: PositionData[];
-  readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => SaveResult;
   readonly onUsernameChange: (username: string) => SaveResult;
   readonly profile: ProfileData | null;
-  readonly published: boolean;
   readonly preferredLocale?: LanguagePreference;
   readonly projects: ProjectData[];
   readonly username: string;
@@ -121,10 +115,10 @@ export function DashboardEditPanel({
   certifications = [],
   skillGroups = [],
   discoverable = false,
-  publicUrlEnabled = true,
   shareToken = null,
-  onPublicUrlChange,
+  visibility = "private",
   onRotateShareToken,
+  onVisibilityChange,
   educations = [],
   onAvatarChange,
   onAvatarRemove,
@@ -134,11 +128,9 @@ export function DashboardEditPanel({
   onExportPdfIntent,
   onDiscoverabilityChange,
   positions,
-  onPublicationChange,
   onPreferredLocaleChange,
   onUsernameChange,
   profile,
-  published,
   preferredLocale = "auto",
   projects,
   username,
@@ -165,33 +157,26 @@ export function DashboardEditPanel({
           </section>
         ))
         .with("settings", () => (
-          <section
-            aria-label={m.dashboard_profile_settings()}
-            className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
-          >
+          <section aria-label={m.dashboard_profile_settings()}>
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
-              <Suspense fallback={<Box aria-busy="true" className="min-h-96" />}>
-                <ProfileSettingsForm
-                  onDeleteAccount={onDeleteAccount}
-                  onExportData={onExportData}
-                  onExportPdf={onExportPdf}
-                  onExportPdfIntent={onExportPdfIntent}
-                  discoverable={discoverable}
-                  onDiscoverabilityChange={onDiscoverabilityChange}
-                  onPublicUrlChange={onPublicUrlChange}
-                  onRotateShareToken={onRotateShareToken}
-                  publicUrlEnabled={publicUrlEnabled}
-                  shareToken={shareToken}
-                  onImportProfileData={actions.importProfileData}
-                  onPublicationChange={onPublicationChange}
-                  onPreferredLocaleChange={onPreferredLocaleChange}
-                  onUsernameChange={onUsernameChange}
-                  published={published}
-                  preferredLocale={preferredLocale}
-                  username={username}
-                />
-              </Suspense>
+              <ProfileSettingsForm
+                onDeleteAccount={onDeleteAccount}
+                onExportData={onExportData}
+                onExportPdf={onExportPdf}
+                onExportPdfIntent={onExportPdfIntent}
+                discoverable={discoverable}
+                onDiscoverabilityChange={onDiscoverabilityChange}
+                onRotateShareToken={onRotateShareToken}
+                onVisibilityChange={onVisibilityChange}
+                shareToken={shareToken}
+                onImportProfileData={actions.importProfileData}
+                onPreferredLocaleChange={onPreferredLocaleChange}
+                onUsernameChange={onUsernameChange}
+                preferredLocale={preferredLocale}
+                username={username}
+                visibility={visibility}
+              />
             </PanelBody>
           </section>
         ))

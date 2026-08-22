@@ -1,7 +1,8 @@
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Box, Button, Flex } from "@working-cv/design-system";
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { Box, Flex } from "@working-cv/design-system";
+import { useCallback } from "react";
 import { fetchQuery } from "react-relay";
+import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
 import { routes } from "~/constants/routes";
@@ -9,6 +10,15 @@ import { createPageHead } from "~/lib/page-metadata";
 import { getCurrentEnvironment } from "~/lib/relay/environment";
 import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
+import {
+  getDashboardShellActions,
+  getDashboardShellLabels,
+} from "./dashboard/-components/dashboard-shell-config";
+import { DashboardShell } from "./dashboard/-components/dashboard-shell";
+import {
+  DashboardSkeleton,
+  InsightsPanelSkeleton,
+} from "./dashboard/-components/dashboard-skeleton";
 
 const WINDOW_DAYS = 30;
 
@@ -18,17 +28,25 @@ interface DailyViews {
   views: number;
 }
 
+type InsightsStats = { readonly days: readonly DailyViews[]; readonly totalViews: number } | null;
+
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
   loader: async () => {
     const session = await getServerSession();
     if (!session) throw redirect({ to: routes.login });
+    if (!session.user.username) throw redirect({ to: routes.onboarding });
     const result = await fetchQuery<InsightsRouteQueryType>(
       getCurrentEnvironment(),
       InsightsRouteQueryRequest,
       { days: WINDOW_DAYS },
     ).toPromise();
-    return { stats: result?.viewer?.viewStats ?? null };
+    return {
+      avatarUrl: session.user.image ?? undefined,
+      handle: session.user.username,
+      publicUrlEnabled: result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false,
+      stats: result?.viewer?.viewStats ?? null,
+    };
   },
   component: InsightsRoute,
   head: () =>
@@ -37,7 +55,18 @@ export const Route = createFileRoute("/insights")({
       noindex: true,
       pathname: routes.insights,
     }),
-  pendingComponent: () => <Box aria-busy="true" className="min-h-dvh" />,
+  pendingComponent: () => (
+    <DashboardSkeleton
+      loadingLabel={m.dashboard_loading()}
+      panel={
+        <InsightsPanelSkeleton
+          heading={m.insights_heading()}
+          window={m.insights_window({ days: WINDOW_DAYS })}
+        />
+      }
+      sectionsLabel={m.dashboard_sections()}
+    />
+  ),
 });
 
 /** Fills gaps so a quiet day still reads as zero rather than disappearing. */
@@ -87,42 +116,51 @@ function ViewsChart({ series }: { series: readonly DailyViews[] }) {
 }
 
 function InsightsRoute() {
-  const { stats } = Route.useLoaderData();
+  const { avatarUrl, handle, publicUrlEnabled, stats } = Route.useLoaderData();
+  const navigate = useNavigate();
+  const handleSignOut = useCallback(async () => {
+    await signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          window.location.href = "/";
+        },
+      },
+    });
+  }, []);
+
+  return (
+    <DashboardShell
+      {...getDashboardShellLabels()}
+      actions={getDashboardShellActions()}
+      activeSection="insights"
+      avatarUrl={avatarUrl}
+      editorPanel={<InsightsPanel stats={stats} />}
+      handle={handle}
+      onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
+      onSignOut={handleSignOut}
+      profileHref={publicUrlEnabled ? `/${handle}` : undefined}
+      sectionHref={(section) => `${routes.dashboard}?section=${section}`}
+      title={m.insights_heading()}
+    />
+  );
+}
+
+function InsightsPanel({ stats }: { stats: InsightsStats }) {
   const days = stats?.days ?? [];
   const series = buildDailySeries(days, WINDOW_DAYS, new Date());
   const windowViews = days.reduce((total, entry) => total + entry.views, 0);
   const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
 
   return (
-    <Box className="min-h-dvh w-full bg-background-layer">
-      <Box as="header" className="h-14 border-border border-b">
-        <Flex
-          align="center"
-          className="mx-auto h-full w-full max-w-4xl px-global-gutter"
-          justify="between"
-        >
-          <Link aria-label={m.explore_home()} to="/">
-            <WorkingCvWordmark className="h-3 w-auto" />
-          </Link>
-          <Button.Link render={<Link to={routes.dashboard} />} shape="rounded" variant="outline">
-            {m.insights_back_to_dashboard()}
-          </Button.Link>
-        </Flex>
-      </Box>
-
-      <Box
-        aria-labelledby="insights-heading"
-        as="section"
-        className="mx-auto w-full max-w-4xl px-global-gutter py-6 lg:py-8"
-      >
-        <h1 className="font-semibold text-lg text-text-primary leading-snug" id="insights-heading">
-          {m.insights_heading()}
-        </h1>
-        <p className="mt-2 text-sm text-text-secondary">
+    <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+      <Box className="border-border border-b px-dimension-5 py-dimension-4">
+        <h2 className="font-medium text-label text-text-primary">{m.insights_heading()}</h2>
+        <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
           {m.insights_window({ days: WINDOW_DAYS })}
         </p>
-
-        <Flex className="mt-5 flex-col gap-3 sm:flex-row" gap="x3">
+      </Box>
+      <Box className="p-dimension-5">
+        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
           <SummaryCard label={m.insights_total_views()} value={stats?.totalViews ?? 0} />
           <SummaryCard label={m.insights_window_views()} value={windowViews} />
           <SummaryCard label={m.insights_window_visitors()} value={windowUniques} />

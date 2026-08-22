@@ -391,7 +391,22 @@ try {
      ORDER BY user.username
      LIMIT 25;`,
   ).map(({ detail }) => detail);
-  assert(exploreLookupPlan.some((detail) => detail.includes("public_cv_discoverable_user_id_idx")));
+  assert(exploreLookupPlan.some((detail) => detail.includes("public_cv_discoverable")));
+
+  const recentLookupPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN
+     SELECT public_cv.display_name, public_cv.headline, public_cv.location, user.username
+     FROM public_cv
+     INNER JOIN user ON user.id = public_cv.user_id
+     WHERE public_cv.discoverable = 1 AND public_cv.public_url_enabled = 1
+     ORDER BY public_cv.updated_at DESC
+     LIMIT 15;`,
+  ).map(({ detail }) => detail);
+  assert(
+    recentLookupPlan.some((detail) => detail.includes("public_cv_discoverable_updated_at_idx")),
+  );
 
   const accountLookupPlan = executeD1(
     serverRoot,

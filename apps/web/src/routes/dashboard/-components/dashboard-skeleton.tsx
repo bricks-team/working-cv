@@ -3,7 +3,7 @@ import { Box, cn, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/desig
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection } from "./dashboard-sections";
 import {
   ButtonSkeleton,
   CopyBlockSkeleton,
@@ -21,10 +21,12 @@ import {
 import { m } from "~/paraglide/messages";
 
 interface DashboardSkeletonProps {
-  activeSection?: DashboardSection;
+  activeSection?: DashboardEditorSection;
   linkCount?: number;
   listItemCount?: number;
   loadingLabel: string;
+  /** Replaces the editor panel when the shell hosts something other than a CV section. */
+  panel?: ReactNode;
   published?: boolean;
   sectionsLabel: string;
 }
@@ -34,6 +36,7 @@ export function DashboardSkeleton({
   linkCount = 0,
   listItemCount = 3,
   loadingLabel,
+  panel,
   published = false,
   sectionsLabel,
 }: DashboardSkeletonProps) {
@@ -67,12 +70,21 @@ export function DashboardSkeleton({
                 radius="8"
               />
             </Flex>
-            {[0, 1, 2, 3, 4].map((item) => (
+            {[0, 1, 2, 3, 4, 5].map((item) => (
               <SideNavigationItemSkeleton
                 key={item}
                 labelClassName={item === 1 ? "max-w-[5.75rem]" : "max-w-[4.5rem]"}
               />
             ))}
+          </VStack>
+          <VStack gap="x1">
+            <Flex align="center" className="h-dimension-8 shrink-0 px-1.5">
+              <Skeleton
+                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-dimension-10"
+                radius="8"
+              />
+            </Flex>
+            <SideNavigationItemSkeleton labelClassName="max-w-[4.5rem]" />
           </VStack>
         </VStack>
 
@@ -109,11 +121,13 @@ export function DashboardSkeleton({
         >
           <Box className="mx-auto w-full max-w-4xl">
             <Box {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
-              <DashboardPanelSkeleton
-                activeSection={activeSection}
-                linkCount={linkCount}
-                listItemCount={listItemCount}
-              />
+              {panel ?? (
+                <DashboardPanelSkeleton
+                  activeSection={activeSection}
+                  linkCount={linkCount}
+                  listItemCount={listItemCount}
+                />
+              )}
             </Box>
           </Box>
         </Box>
@@ -123,7 +137,7 @@ export function DashboardSkeleton({
 }
 
 interface DashboardPanelSkeletonProps {
-  readonly activeSection?: DashboardSection;
+  readonly activeSection?: DashboardEditorSection;
   readonly linkCount?: number;
   readonly listItemCount?: number;
 }
@@ -229,24 +243,76 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
   );
 }
 
+function SettingsSectionSkeleton({
+  children,
+  title,
+}: {
+  readonly children: ReactNode;
+  readonly title: string;
+}) {
+  return (
+    <Box>
+      <Box aria-hidden="true" className="relative px-dimension-1 pb-dimension-2">
+        <p className="invisible font-medium text-label">{title}</p>
+        <Skeleton
+          className="absolute top-0 left-dimension-1 h-[calc(var(--font-size-label)*var(--line-height-normal))] max-w-24 w-full"
+          radius="8"
+        />
+      </Box>
+      <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+        <VStack className="p-dimension-5" gap="x5">
+          {children}
+        </VStack>
+      </Box>
+    </Box>
+  );
+}
+
 function SettingsSkeleton() {
   return (
-    <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <VStack className="p-dimension-5" gap="x5">
+    <VStack gap="x6">
+      <SettingsSectionSkeleton title={m.profile_form_section_publishing()}>
         <SettingsRowSkeleton>
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <CopyBlockSkeleton
-              description={m.profile_form_language_description()}
-              title={m.profile_form_language()}
+              description={m.profile_form_visibility_private_description()}
+              title={m.profile_form_visibility()}
             />
             <Skeleton
-              className="h-control-height-small min-w-36 shrink-0"
+              className="h-control-height-small min-w-44 shrink-0"
               data-dashboard-control-skeleton=""
               radius="8"
             />
           </Flex>
         </SettingsRowSkeleton>
         <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
+          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
+          <CopyBlockSkeleton
+            description={m.profile_form_share_link_description()}
+            title={m.profile_form_share_link()}
+          />
+        </SettingsRowSkeleton>
+        <SettingsRowSkeleton>
+          <HStack className="-mt-dimension-2" gap="x2">
+            <Skeleton className="h-control-height w-full" radius="8" />
+            <ButtonSkeleton label={m.profile_form_share_link_copy()} />
+            <ButtonSkeleton label={m.profile_form_share_link_rotate()} />
+          </HStack>
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
+          <PublicationRowSkeleton
+            description={m.profile_form_explore_visibility_description()}
+            title={m.profile_form_explore_visibility()}
+          />
+        </SettingsRowSkeleton>
+      </SettingsSectionSkeleton>
+
+      <SettingsSectionSkeleton title={m.profile_form_section_import()}>
         <SettingsRowSkeleton>
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <CopyBlockSkeleton
@@ -266,7 +332,9 @@ function SettingsSkeleton() {
             <ButtonSkeleton label={m.profile_form_github_action()} />
           </Flex>
         </SettingsRowSkeleton>
-        <Box className="border-border border-t" />
+      </SettingsSectionSkeleton>
+
+      <SettingsSectionSkeleton title={m.profile_form_section_export()}>
         <SettingsRowSkeleton>
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <CopyBlockSkeleton
@@ -278,26 +346,44 @@ function SettingsSkeleton() {
         </SettingsRowSkeleton>
         <Box className="border-border border-t" />
         <SettingsRowSkeleton>
-          <PublicationRowSkeleton
-            description={m.profile_form_public_visibility_description()}
-            title={m.profile_form_public_visibility()}
-          />
-        </SettingsRowSkeleton>
-        <PanelSection>
-          <SettingsRowSkeleton>
-            <PublicationRowSkeleton
-              description={m.profile_form_explore_visibility_description()}
-              title={m.profile_form_explore_visibility()}
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_export_data_description()}
+              title={m.profile_form_export_data()}
             />
-          </SettingsRowSkeleton>
-        </PanelSection>
-        <PanelSection>
-          <SettingsRowSkeleton>
-            <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
-          </SettingsRowSkeleton>
-        </PanelSection>
-      </VStack>
-    </Box>
+            <ButtonSkeleton label={m.profile_form_export_data_action()} />
+          </Flex>
+        </SettingsRowSkeleton>
+      </SettingsSectionSkeleton>
+
+      <SettingsSectionSkeleton title={m.profile_form_section_preferences()}>
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_language_description()}
+              title={m.profile_form_language()}
+            />
+            <Skeleton
+              className="h-control-height-small min-w-36 shrink-0"
+              data-dashboard-control-skeleton=""
+              radius="8"
+            />
+          </Flex>
+        </SettingsRowSkeleton>
+      </SettingsSectionSkeleton>
+
+      <SettingsSectionSkeleton title={m.profile_form_section_account()}>
+        <SettingsRowSkeleton>
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <CopyBlockSkeleton
+              description={m.profile_form_delete_account_description()}
+              title={m.profile_form_delete_account()}
+            />
+            <ButtonSkeleton label={m.profile_form_delete_account_action()} />
+          </Flex>
+        </SettingsRowSkeleton>
+      </SettingsSectionSkeleton>
+    </VStack>
   );
 }
 
@@ -377,5 +463,38 @@ function ListSkeleton({
         </VStack>
       </Box>
     </VStack>
+  );
+}
+
+export function InsightsPanelSkeleton({
+  heading,
+  window: windowLabel,
+}: {
+  readonly heading: string;
+  readonly window: string;
+}) {
+  return (
+    <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+      <Box className="border-border border-b px-dimension-5 py-dimension-4">
+        <CopyBlockSkeleton description={windowLabel} title={heading} />
+      </Box>
+      <VStack className="p-dimension-5" gap="x6">
+        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
+          {[0, 1, 2].map((card) => (
+            <Skeleton className="h-dimension-16 flex-1" key={card} radius="10" />
+          ))}
+        </Flex>
+        <Skeleton className="h-48 w-full" radius="10" />
+        <VStack gap="x2">
+          {[0, 1, 2, 3, 4].map((row) => (
+            <Skeleton
+              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-full"
+              key={row}
+              radius="8"
+            />
+          ))}
+        </VStack>
+      </VStack>
+    </Box>
   );
 }

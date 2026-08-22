@@ -6,12 +6,12 @@ import type { DashboardQuery as DashboardQueryType } from "~/__generated__/Dashb
 import { m } from "~/paraglide/messages";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DashboardEditor } from "./dashboard-editor";
-import type { DashboardSection } from "./dashboard-sections";
+import type { DashboardEditorSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import styles from "./dashboard-root.module.css";
 
 interface DashboardRootProps {
-  activeSection: DashboardSection;
+  activeSection: DashboardEditorSection;
   avatarUrl?: string;
   handle: string;
   userId: string;
