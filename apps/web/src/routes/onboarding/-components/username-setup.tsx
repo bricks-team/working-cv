@@ -35,24 +35,12 @@ export function UsernameSetup() {
         <motion.div {...fadeIn(0, reducedMotion)}>
           <WorkingCvWordmark className="h-5 w-auto" />
         </motion.div>
-        <motion.p
-          className="mt-8 font-medium text-caption text-text-secondary"
-          {...fadeIn(0.05, reducedMotion)}
-        >
-          {m.username_eyebrow()}
-        </motion.p>
         <motion.h1
-          className="text-balance break-keep text-center font-semibold text-2xl text-text-primary"
-          {...fadeIn(0.1, reducedMotion)}
+          className="mt-8 text-balance break-keep text-center font-semibold text-2xl text-text-primary"
+          {...fadeIn(0.05, reducedMotion)}
         >
           {m.username_title()}
         </motion.h1>
-        <motion.p
-          className="max-w-80 text-balance break-keep text-center text-md text-text-secondary leading-relaxed"
-          {...fadeIn(0.15, reducedMotion)}
-        >
-          {m.username_description()}
-        </motion.p>
       </VStack>
 
       <motion.form
@@ -61,7 +49,7 @@ export function UsernameSetup() {
           event.preventDefault();
           void form.handleSubmit();
         }}
-        {...fadeIn(0.2, reducedMotion)}
+        {...fadeIn(0.1, reducedMotion)}
       >
         <form.Field
           name="username"

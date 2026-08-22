@@ -17,20 +17,13 @@ export function LoginContent() {
         {m.login_title()}
       </motion.h1>
 
-      <motion.p
-        className="mt-3 text-pretty text-center text-md text-text-secondary"
-        {...fadeIn(0.1, reducedMotion)}
-      >
-        {m.login_subtitle()}
-      </motion.p>
-
-      <motion.div className="mt-7" {...fadeIn(0.2, reducedMotion)}>
+      <motion.div className="mt-7" {...fadeIn(0.1, reducedMotion)}>
         <AuthForms />
       </motion.div>
 
       <motion.p
         className="mt-7 text-center text-text-secondary text-xs"
-        {...fadeIn(0.3, reducedMotion)}
+        {...fadeIn(0.2, reducedMotion)}
       >
         {m.login_create_account()}
       </motion.p>

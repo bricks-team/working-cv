@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Effective date: August 16, 2026**
+**Effective date: August 23, 2026**
 
 These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. A user must explicitly confirm acceptance of these Terms before continuing with social login.
 
@@ -54,7 +54,7 @@ To the extent permitted by law, the Service is not responsible for loss caused b
 
 ## 8. Restrictions and account deletion
 
-A user may request account deletion at any time through support@working.cv. The Service may restrict an account that materially violates these Terms or applicable law. Except for urgent security matters, the Service will provide the reason and a way to raise an objection.
+A user may withdraw at any time by deleting the account directly in the CV editor settings, or by requesting deletion through support@working.cv. The Service may restrict an account that materially violates these Terms or applicable law. Except for urgent security matters, the Service will provide the reason and a way to raise an objection.
 
 ## 9. Privacy
 

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Avatar, Box, Button, Flex, Skeleton } from "@working-cv/design-system";
+import { Avatar, Box, Button, cn, Flex, Skeleton } from "@working-cv/design-system";
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { fetchQuery } from "react-relay";
 import ExploreRouteQueryRequest from "~/__generated__/ExploreRouteQuery.graphql";
@@ -9,6 +9,13 @@ import { getCurrentEnvironment } from "~/lib/relay/environment";
 import { m } from "~/paraglide/messages";
 
 const RECENT_LIMIT = 15;
+
+const cardClassName =
+  "flex h-full min-h-40 flex-col rounded-container border border-border bg-background-layer-elevated p-5";
+const cardNameClassName = "font-semibold text-base text-text-primary";
+const cardHandleClassName = "mt-1 text-sm text-text-tertiary";
+const cardHeadlineClassName = "mt-3 line-clamp-2 text-sm text-text-secondary leading-relaxed";
+const cardLocationClassName = "mt-auto pt-4 text-caption text-text-tertiary";
 
 export const Route = createFileRoute("/explore")({
   component: ExploreRoute,
@@ -53,7 +60,6 @@ function ExploreRoute() {
         <h1 className="font-semibold text-lg text-text-primary leading-snug" id="explore-heading">
           {m.explore_eyebrow()}
         </h1>
-        <p className="mt-2 text-sm text-text-secondary">{m.explore_recent_subtitle()}</p>
 
         {items.length ? (
           <ul className="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -62,7 +68,10 @@ function ExploreRoute() {
               return (
                 <li key={item.username}>
                   <Link
-                    className="group flex h-full min-h-40 flex-col rounded-container border border-border bg-background-layer-elevated p-5 transition-colors hover:border-stroke-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className={cn(
+                      cardClassName,
+                      "group transition-colors hover:border-stroke-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                    )}
                     params={{ username: item.username }}
                     to="/$username"
                   >
@@ -71,18 +80,14 @@ function ExploreRoute() {
                       <Avatar.Fallback>{name.charAt(0).toUpperCase()}</Avatar.Fallback>
                     </Avatar>
                     <Box className="mt-4">
-                      <h2 className="font-semibold text-base text-text-primary">{name}</h2>
-                      <p className="mt-1 text-sm text-text-tertiary">@{item.username}</p>
+                      <h2 className={cardNameClassName}>{name}</h2>
+                      <p className={cardHandleClassName}>@{item.username}</p>
                     </Box>
                     {item.headline ? (
-                      <p className="mt-3 line-clamp-2 text-sm text-text-secondary leading-relaxed">
-                        {item.headline}
-                      </p>
+                      <p className={cardHeadlineClassName}>{item.headline}</p>
                     ) : null}
                     {item.location ? (
-                      <p className="mt-auto pt-4 text-caption text-text-tertiary">
-                        {item.location}
-                      </p>
+                      <p className={cardLocationClassName}>{item.location}</p>
                     ) : null}
                   </Link>
                 </li>
@@ -92,11 +97,21 @@ function ExploreRoute() {
         ) : (
           <Box className="mt-5 rounded-container border border-border bg-background-layer-elevated px-5 py-14 text-center sm:px-6">
             <h2 className="font-medium text-base text-text-primary">{m.explore_empty_title()}</h2>
-            <p className="mt-2 text-sm text-text-secondary">{m.explore_empty_description()}</p>
           </Box>
         )}
       </Box>
     </Box>
+  );
+}
+
+function TextLineSkeleton({ className, width }: { className: string; width: string }) {
+  return (
+    <span className={cn("relative block", className)}>
+      <span aria-hidden="true" className="invisible">
+        &nbsp;
+      </span>
+      <Skeleton className={cn("absolute inset-y-0 left-0", width)} radius="8" />
+    </span>
   );
 }
 
@@ -122,17 +137,23 @@ function ExploreSkeleton() {
         </Flex>
       </Box>
       <Box className="mx-auto w-full max-w-4xl px-global-gutter py-6 lg:py-8">
-        <Skeleton
-          className="h-[calc(var(--font-size-lg)*var(--line-height-snug))] w-32"
-          radius="8"
-        />
-        <Skeleton
-          className="mt-2 h-[calc(var(--font-size-sm)*var(--line-height-normal))] w-64"
-          radius="8"
-        />
+        <p className="relative font-semibold text-lg text-text-primary leading-snug">
+          <span aria-hidden="true" className="invisible">
+            {m.explore_eyebrow()}
+          </span>
+          <Skeleton className="absolute inset-0" radius="8" />
+        </p>
         <Box className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: RECENT_LIMIT }, (_, index) => index).map((card) => (
-            <Skeleton className="h-40" key={card} radius="16" />
+            <Box className={cardClassName} key={card}>
+              <Skeleton className="size-10 shrink-0" radius="full" />
+              <Box className="mt-4">
+                <TextLineSkeleton className={cardNameClassName} width="w-32" />
+                <TextLineSkeleton className={cardHandleClassName} width="w-24" />
+              </Box>
+              <TextLineSkeleton className={cardHeadlineClassName} width="w-full" />
+              <TextLineSkeleton className={cardLocationClassName} width="w-20" />
+            </Box>
           ))}
         </Box>
       </Box>
