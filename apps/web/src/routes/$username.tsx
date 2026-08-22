@@ -27,17 +27,33 @@ export const Route = createFileRoute("/$username")({
       avatarUrl: result?.cvByUsername?.avatarUrl ?? undefined,
       data,
       displayName: data?.profile?.displayName ?? params.username,
+      found: Boolean(data),
+      headline: data?.profile?.headline ?? null,
+      location: data?.profile?.location ?? null,
     };
   },
   head: ({ loaderData, params }) => {
     const title = `${loaderData?.displayName ?? params.username} | working.cv`;
     return createPageHead(title, {
-      description: m.metadata_description(),
+      description: buildProfileDescription(loaderData),
+      // A missing profile still renders a 200 shell, so keep it out of the index.
+      noindex: loaderData ? !loaderData.found : true,
       pathname: `/${params.username}`,
     });
   },
   pendingComponent: PublicCvPending,
 });
+
+function buildProfileDescription(
+  loaderData:
+    | { displayName?: string; headline?: string | null; location?: string | null }
+    | undefined,
+) {
+  const parts = [loaderData?.headline, loaderData?.location].filter((part): part is string =>
+    Boolean(part?.trim()),
+  );
+  return parts.length > 0 ? parts.join(" · ") : m.metadata_description();
+}
 
 function PublicCvPending() {
   return <Box aria-busy="true" className="min-h-dvh" />;

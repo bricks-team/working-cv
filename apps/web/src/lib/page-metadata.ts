@@ -2,12 +2,13 @@ const SITE_ORIGIN = "https://www.working.cv";
 
 interface PageMetadataOptions {
   readonly description: string;
+  readonly noindex?: boolean;
   readonly pathname?: string;
 }
 
 export function createPageHead(
   title: string,
-  { description, pathname = "/" }: PageMetadataOptions,
+  { description, noindex = false, pathname = "/" }: PageMetadataOptions,
 ) {
   const url = new URL(pathname, SITE_ORIGIN).href;
   return {
@@ -20,6 +21,7 @@ export function createPageHead(
       { content: url, property: "og:url" },
       { content: title, name: "twitter:title" },
       { content: description, name: "twitter:description" },
+      ...(noindex ? [{ content: "noindex, nofollow", name: "robots" }] : []),
     ],
   };
 }
