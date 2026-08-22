@@ -116,6 +116,27 @@ test.describe("share link visibility", () => {
     await visitor.close();
   });
 
+  test("titles a shared CV the same way as its public address", async ({ browser, page }) => {
+    await chooseVisibility(page, "Anyone with the link");
+    await expect(shareLinkField(page)).toHaveValue(SHARE_LINK_PATTERN, { timeout: 10_000 });
+    const shareLink = await shareLinkField(page).inputValue();
+
+    const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const visitorPage = await visitor.newPage();
+    await visitorPage.goto(shareLink);
+    const shareTitle = await visitorPage.title();
+
+    await chooseVisibility(page, "Anyone");
+    await expect(async () => {
+      await visitorPage.goto(`/${E2E_USERNAME}`);
+      await expect(visitorPage.getByText("CV not found")).toBeHidden({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
+
+    expect(shareTitle).toBe(await visitorPage.title());
+    expect(shareTitle).toMatch(/ \| working\.cv$/);
+    await visitor.close();
+  });
+
   test("regenerating a link revokes the previous one", async ({ browser, page }) => {
     await chooseVisibility(page, "Anyone with the link");
     await expect(shareLinkField(page)).toHaveValue(SHARE_LINK_PATTERN, { timeout: 10_000 });

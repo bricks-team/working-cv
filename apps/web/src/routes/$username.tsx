@@ -6,7 +6,7 @@ import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated
 import { CvView } from "~/components/cv-view";
 import { CvViewSkeleton } from "~/components/cv-view-skeleton";
 import { NotFoundContent } from "~/components/not-found-content";
-import { createPageHead } from "~/lib/page-metadata";
+import { createCvPageHead } from "~/lib/page-metadata";
 import { useCvViewBeacon } from "~/lib/cv-view-beacon";
 import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
@@ -33,28 +33,17 @@ export const Route = createFileRoute("/$username")({
       location: data?.profile?.location ?? null,
     };
   },
-  head: ({ loaderData, params }) => {
-    const title = `${loaderData?.displayName ?? params.username} | working.cv`;
-    return createPageHead(title, {
-      description: buildProfileDescription(loaderData),
+  head: ({ loaderData, params }) =>
+    createCvPageHead({
+      displayName: loaderData?.displayName ?? params.username,
+      headline: loaderData?.headline,
+      location: loaderData?.location,
       // A missing profile still renders a 200 shell, so keep it out of the index.
       noindex: loaderData ? !loaderData.found : true,
       pathname: `/${params.username}`,
-    });
-  },
+    }),
   pendingComponent: CvViewSkeleton,
 });
-
-function buildProfileDescription(
-  loaderData:
-    | { displayName?: string; headline?: string | null; location?: string | null }
-    | undefined,
-) {
-  const parts = [loaderData?.headline, loaderData?.location].filter((part): part is string =>
-    Boolean(part?.trim()),
-  );
-  return parts.length > 0 ? parts.join(" · ") : m.metadata_description();
-}
 
 function PublicCvRoute() {
   const { username } = Route.useParams();
