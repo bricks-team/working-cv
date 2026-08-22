@@ -92,7 +92,14 @@ export const Route = createFileRoute("/insights")({
       loadingLabel={m.dashboard_loading()}
       panel={
         <InsightsPanelSkeleton
+          columns={[
+            m.insights_column_day(),
+            m.insights_column_views(),
+            m.insights_column_visitors(),
+          ]}
+          emptyLabel={m.insights_empty()}
           heading={m.insights_heading()}
+          ranges={[...INSIGHTS_RANGE_PRESETS.map(rangeLabel), m.insights_range_custom()]}
           window={m.insights_window({ days: presetDays(DEFAULT_PRESET) ?? 30 })}
         />
       }
@@ -108,7 +115,10 @@ function rangeLabel(preset: InsightsRangePreset): string {
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
   return (
-    <Box className="flex-1 rounded-container border border-border bg-background p-4">
+    <Box
+      className="flex-1 rounded-container border border-border bg-background p-4"
+      data-insights-summary-card=""
+    >
       <p className="text-sm text-text-secondary">{label}</p>
       <p className="mt-1 font-semibold text-2xl text-text-primary tabular-nums">
         {value.toLocaleString()}
@@ -256,7 +266,10 @@ function InsightsPanel({
       });
 
   return (
-    <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
+    <Box
+      className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+      data-insights-panel=""
+    >
       <Flex
         align="start"
         className="flex-col gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between"

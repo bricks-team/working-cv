@@ -432,3 +432,55 @@ test("keeps profile links aligned with dashboard list rows", async ({ page }) =>
   expect(geometry.iconHeight).toBe(32);
   expect(geometry.borderRadius).toBe("10px");
 });
+
+async function expectInsightsSkeletonParity(
+  page: import("@playwright/test").Page,
+  viewport: { height: number; width: number },
+) {
+  await page.setViewportSize(viewport);
+  await page.goto("/dashboard");
+  await awaitDashboard(page);
+
+  // The pending frame only renders on a client navigation, so the loader query
+  // is held after the dashboard has already hydrated.
+  const drawerTrigger = page.getByRole("button", { name: "Open navigation" });
+  if (await drawerTrigger.isVisible()) {
+    await drawerTrigger.click();
+  }
+  const insightsLink = page
+    .getByRole("link", { name: "Insights" })
+    .filter({ visible: true })
+    .first();
+  await expect(insightsLink).toBeVisible();
+
+  const graphQL = await holdGraphQL(page);
+  await insightsLink.click();
+  await graphQL.waitUntilBlocked();
+
+  const skeleton = page.locator("[data-insights-panel-skeleton]");
+  await expect(skeleton).toBeVisible();
+  const skeletonPanel = await readRect(skeleton);
+  const skeletonHeader = await readRect(skeleton.locator("> div").first());
+  const skeletonCards = await readRects(skeleton.locator("[data-insights-summary-card]"));
+  const skeletonRows = await readRects(skeleton.locator("tr"));
+
+  await graphQL.release();
+
+  const panel = page.locator("[data-insights-panel]");
+  await expect(panel).toBeVisible({ timeout: 20_000 });
+  expectMatchingRect(skeletonPanel, await readRect(panel));
+  expectMatchingRect(skeletonHeader, await readRect(panel.locator("> div").first()));
+  expectMatchingRects(
+    skeletonCards,
+    await readRects(panel.locator("[data-insights-summary-card]")),
+  );
+  expectMatchingRects(skeletonRows, await readRects(panel.locator("tr")));
+}
+
+test("keeps the insights skeleton aligned with the loaded panel", async ({ page }) => {
+  await expectInsightsSkeletonParity(page, { height: 900, width: 1280 });
+});
+
+test("keeps the insights skeleton aligned on mobile", async ({ page }) => {
+  await expectInsightsSkeletonParity(page, { height: 844, width: 390 });
+});

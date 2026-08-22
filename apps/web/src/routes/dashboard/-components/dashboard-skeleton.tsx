@@ -465,35 +465,101 @@ function ListSkeleton({
   );
 }
 
+/**
+ * Mirrors the loaded insights panel markup so the pending frame keeps the same
+ * geometry. Copy is rendered invisibly to size each block from real text.
+ */
 export function InsightsPanelSkeleton({
+  columns,
+  emptyLabel,
   heading,
+  ranges,
   window: windowLabel,
 }: {
+  readonly columns: readonly string[];
+  readonly emptyLabel: string;
   readonly heading: string;
+  readonly ranges: readonly string[];
   readonly window: string;
 }) {
   return (
-    <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <Box className="border-border border-b px-dimension-5 py-dimension-4">
-        <CopyBlockSkeleton description={windowLabel} title={heading} />
-      </Box>
-      <VStack className="p-dimension-5" gap="x6">
-        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
-          {[0, 1, 2].map((card) => (
-            <Skeleton className="h-dimension-16 flex-1" key={card} radius="10" />
+    <Box
+      aria-hidden="true"
+      className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+      data-insights-panel-skeleton=""
+    >
+      <Flex
+        align="start"
+        className="flex-col gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between"
+      >
+        <Box className="min-w-0">
+          <Flex align="center" gap="x1">
+            <Box className="relative">
+              <p className="invisible font-medium text-label">{heading}</p>
+              <Skeleton className="absolute inset-0" radius="8" />
+            </Box>
+            <Skeleton className="size-dimension-7 shrink-0" radius="full" />
+          </Flex>
+          <Box className="relative mt-dimension-1">
+            <p className="invisible text-body-small">{windowLabel}</p>
+            <Skeleton className="absolute inset-0" radius="8" />
+          </Box>
+        </Box>
+        <Flex className="flex-wrap gap-between-chips">
+          {ranges.map((range) => (
+            <Box
+              className="relative inline-flex min-h-dimension-9 min-w-dimension-12 items-center justify-center px-dimension-3-5"
+              key={range}
+            >
+              <span className="invisible text-body-small font-medium">{range}</span>
+              <Skeleton className="absolute inset-0" radius="full" />
+            </Box>
           ))}
         </Flex>
-        <Skeleton className="h-48 w-full" radius="10" />
-        <VStack gap="x2">
-          {[0, 1, 2, 3, 4].map((row) => (
-            <Skeleton
-              className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-full"
-              key={row}
-              radius="8"
-            />
+      </Flex>
+      <Box className="p-dimension-5">
+        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
+          {[0, 1, 2].map((card) => (
+            <Box
+              className="flex-1 rounded-container border border-border bg-background p-4"
+              data-insights-summary-card=""
+              key={card}
+            >
+              <Skeleton className="block h-5 w-2/5 max-w-32" radius="8" />
+              <Skeleton className="mt-1 block h-8 w-1/4 max-w-20" radius="8" />
+            </Box>
           ))}
-        </VStack>
-      </VStack>
+        </Flex>
+        <Skeleton className="mt-4 block h-40 w-full" radius="16" />
+        <Box as="table" className="mt-6 w-full text-sm">
+          <thead>
+            <tr className="border-border border-b text-left">
+              {columns.map((column, index) => (
+                <th
+                  className={cn("py-2 font-medium", index > 0 && "text-right")}
+                  key={column}
+                  scope="col"
+                >
+                  <Box className="relative inline-block">
+                    <span className="invisible">{column}</span>
+                    <Skeleton className="absolute inset-0" radius="8" />
+                  </Box>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="py-4" colSpan={columns.length}>
+                <Box className="relative inline-block align-top">
+                  <span className="invisible">{emptyLabel}</span>
+                  <Skeleton className="absolute inset-0" radius="8" />
+                </Box>
+              </td>
+            </tr>
+          </tbody>
+        </Box>
+      </Box>
     </Box>
   );
 }
