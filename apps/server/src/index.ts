@@ -11,6 +11,7 @@ import { createEventsHandler } from "./events";
 import { createLegalAcceptanceHandler } from "./legal-acceptance";
 import { createRuntimeCompanyLogoHandler } from "./company-logo";
 import { createRuntimeCvImageHandler } from "./cv-image";
+import { createRuntimeCvViewHandler, VIEW_ROUTE } from "./cv-views";
 
 interface ServerDependencies {
   allowedOrigins?: string;
@@ -19,6 +20,7 @@ interface ServerDependencies {
   handleAuth: RequestHandler;
   handleCompanyLogo: RequestHandler;
   handleCvImage: RequestHandler;
+  handleCvView: RequestHandler;
   handleDevAuth: DevAuthHandler;
   handleEvents: RequestHandler;
   handleGraphQL: RequestHandler;
@@ -39,6 +41,7 @@ export function createServer({
   handleAuth,
   handleCompanyLogo,
   handleCvImage,
+  handleCvView,
   handleDevAuth,
   handleEvents,
   handleGraphQL,
@@ -65,6 +68,8 @@ export function createServer({
         pathname.startsWith("/cv-images/")
       ) {
         response = handleCvImage(request);
+      } else if (pathname === VIEW_ROUTE) {
+        response = handleCvView(request);
       } else if (pathname === "/api/account" || pathname.startsWith("/api/account/")) {
         response = handleAccount(request);
       } else if (pathname === "/api/graphql") {
@@ -105,6 +110,7 @@ function getRuntime(bindings: ServerBindings) {
     handleAuth: async (request) => (await getAuth(bindings)).handler(request),
     handleCompanyLogo: createRuntimeCompanyLogoHandler(bindings),
     handleCvImage: createRuntimeCvImageHandler(bindings),
+    handleCvView: createRuntimeCvViewHandler(bindings),
     handleDevAuth: createDevAuthHandler(bindings),
     handleEvents: createEventsHandler(bindings),
     handleGraphQL: createGraphQLHandler(bindings),

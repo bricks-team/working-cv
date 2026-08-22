@@ -4,6 +4,7 @@ export const routes = {
   dashboard: "/dashboard",
   explore: "/explore",
   faq: "/faq",
+  insights: "/insights",
   onboarding: "/onboarding/getting-started",
   support: "/support",
   legals: {

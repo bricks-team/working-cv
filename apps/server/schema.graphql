@@ -13,6 +13,7 @@ type Cv implements Node {
   id: ID!
   preferredLocale: String
   publicSnapshot: PublicCv
+  viewStats(days: Int = 30): CvViewStats
 }
 
 type CvDocument {
@@ -23,6 +24,17 @@ type CvDocument {
 input CvDocumentInput {
   payload: String!
   version: Int!
+}
+
+type CvViewDay {
+  day: String!
+  uniques: Int!
+  views: Int!
+}
+
+type CvViewStats {
+  days: [CvViewDay!]!
+  totalViews: Int!
 }
 
 type Mutation {

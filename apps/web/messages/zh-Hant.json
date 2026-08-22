@@ -480,5 +480,21 @@
   "explore_search_submit": "搜尋",
   "explore_filters_clear": "清除",
   "explore_no_results_title": "沒有符合的個人首頁",
-  "explore_no_results_description": "換個關鍵字試試，或清除篩選條件。"
+  "explore_no_results_description": "換個關鍵字試試，或清除篩選條件。",
+  "insights_page_title": "洞察 | working.cv",
+  "insights_description": "查看有多少人瀏覽了你的公開履歷。",
+  "insights_heading": "履歷洞察",
+  "insights_back_to_dashboard": "返回儀表板",
+  "insights_window": "最近 {days} 天",
+  "insights_total_views": "總瀏覽量",
+  "insights_window_views": "該期間瀏覽量",
+  "insights_window_visitors": "該期間訪客",
+  "insights_column_day": "日期",
+  "insights_column_views": "瀏覽量",
+  "insights_column_visitors": "訪客",
+  "insights_table_caption": "公開履歷的每日瀏覽量與訪客",
+  "insights_empty": "尚未有瀏覽紀錄。",
+  "insights_methodology": "統計不包含爬蟲、預先載入的頁面、你本人的造訪，以及傳送 Do Not Track 或 Global Privacy Control 的瀏覽器。訪客每天只計一次，所用識別碼無法追溯到特定個人。",
+  "dashboard_actions_insights": "洞察",
+  "dashboard_actions_insights_description": "查看有多少人瀏覽了你的履歷"
 }

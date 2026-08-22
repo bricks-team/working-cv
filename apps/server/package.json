@@ -31,6 +31,7 @@
     "drizzle-orm": "^0.45.2",
     "graphql": "^16.14.2",
     "graphql-yoga": "^5.21.2",
+    "isbot": "^5.2.1",
     "valibot": "^1.4.2"
   },
   "devDependencies": {

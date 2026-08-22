@@ -1,6 +1,7 @@
 import { builder } from "./builder";
 import { eq } from "drizzle-orm";
 import { user } from "~/db/schema";
+import { loadCvViewDays, loadCvViewTotal, utcDay, type CvViewDay } from "~/cv-views";
 import {
   type CvDocumentSource,
   type CvSource,
@@ -16,6 +17,31 @@ import {
   searchCompanies,
   searchSchools,
 } from "./data";
+
+const MAX_VIEW_STATS_DAYS = 365;
+const DEFAULT_VIEW_STATS_DAYS = 30;
+
+interface CvViewStatsSource {
+  days: CvViewDay[];
+  totalViews: number;
+}
+
+const CvViewDayRef = builder.objectRef<CvViewDay>("CvViewDay");
+CvViewDayRef.implement({
+  fields: (t) => ({
+    day: t.exposeString("day", { nullable: false }),
+    uniques: t.exposeInt("uniques", { nullable: false }),
+    views: t.exposeInt("views", { nullable: false }),
+  }),
+});
+
+const CvViewStatsRef = builder.objectRef<CvViewStatsSource>("CvViewStats");
+CvViewStatsRef.implement({
+  fields: (t) => ({
+    days: t.field({ type: [CvViewDayRef], nullable: false, resolve: (source) => source.days }),
+    totalViews: t.exposeInt("totalViews", { nullable: false }),
+  }),
+});
 
 const CvDocumentRef = builder.objectRef<CvDocumentSource>("CvDocument");
 CvDocumentRef.implement({
@@ -108,6 +134,26 @@ builder.node(CvRef, {
       type: PublicCvRef,
       nullable: true,
       resolve: (parent, _args, ctx) => parent.publicSnapshot ?? loadPublicCv(ctx, parent.userId),
+    }),
+    viewStats: t.field({
+      type: CvViewStatsRef,
+      nullable: true,
+      args: { days: t.arg.int({ defaultValue: DEFAULT_VIEW_STATS_DAYS }) },
+      // View counts belong to the owner alone, so a public lookup never resolves them.
+      resolve: async (parent, args, ctx) => {
+        if (ctx.userId !== parent.userId) return null;
+        const window = Math.min(
+          Math.max(args.days ?? DEFAULT_VIEW_STATS_DAYS, 1),
+          MAX_VIEW_STATS_DAYS,
+        );
+        const since = new Date();
+        since.setUTCDate(since.getUTCDate() - (window - 1));
+        const [days, totalViews] = await Promise.all([
+          loadCvViewDays(ctx.db, parent.userId, utcDay(since)),
+          loadCvViewTotal(ctx.db, parent.userId),
+        ]);
+        return { days, totalViews };
+      },
     }),
   }),
 });

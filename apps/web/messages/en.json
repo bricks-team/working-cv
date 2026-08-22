@@ -480,5 +480,21 @@
   "explore_search_submit": "Search",
   "explore_filters_clear": "Clear",
   "explore_no_results_title": "No matching profiles",
-  "explore_no_results_description": "Try a different keyword or clear the filters."
+  "explore_no_results_description": "Try a different keyword or clear the filters.",
+  "insights_page_title": "Insights | working.cv",
+  "insights_description": "See how many people viewed your public CV.",
+  "insights_heading": "CV insights",
+  "insights_back_to_dashboard": "Back to dashboard",
+  "insights_window": "Last {days} days",
+  "insights_total_views": "Total views",
+  "insights_window_views": "Views in this period",
+  "insights_window_visitors": "Visitors in this period",
+  "insights_column_day": "Day",
+  "insights_column_views": "Views",
+  "insights_column_visitors": "Visitors",
+  "insights_table_caption": "Daily views and visitors for your public CV",
+  "insights_empty": "No views recorded yet.",
+  "insights_methodology": "Counts exclude crawlers, prefetched pages, your own visits, and browsers that send Do Not Track or Global Privacy Control. Visitors are counted once per day using an identifier that cannot be traced back to a person.",
+  "dashboard_actions_insights": "Insights",
+  "dashboard_actions_insights_description": "See how many people viewed your CV"
 }

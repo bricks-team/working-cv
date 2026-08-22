@@ -480,5 +480,21 @@
   "explore_search_submit": "検索",
   "explore_filters_clear": "クリア",
   "explore_no_results_title": "該当するプロフィールがありません",
-  "explore_no_results_description": "別のキーワードを試すか、絞り込みをクリアしてください。"
+  "explore_no_results_description": "別のキーワードを試すか、絞り込みをクリアしてください。",
+  "insights_page_title": "インサイト | working.cv",
+  "insights_description": "公開履歴書が何人に閲覧されたかを確認します。",
+  "insights_heading": "履歴書インサイト",
+  "insights_back_to_dashboard": "ダッシュボードに戻る",
+  "insights_window": "過去{days}日間",
+  "insights_total_views": "累計閲覧数",
+  "insights_window_views": "期間内の閲覧数",
+  "insights_window_visitors": "期間内の訪問者",
+  "insights_column_day": "日付",
+  "insights_column_views": "閲覧数",
+  "insights_column_visitors": "訪問者",
+  "insights_table_caption": "公開履歴書の日別閲覧数と訪問者",
+  "insights_empty": "まだ閲覧の記録がありません。",
+  "insights_methodology": "クローラー、先読みされたページ、ご自身の閲覧、Do Not Track または Global Privacy Control を送信するブラウザーは集計から除外します。訪問者は個人を特定できない識別子で1日1回のみ数えます。",
+  "dashboard_actions_insights": "インサイト",
+  "dashboard_actions_insights_description": "履歴書が何人に閲覧されたかを確認します"
 }

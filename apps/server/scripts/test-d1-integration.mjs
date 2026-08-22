@@ -523,6 +523,63 @@ try {
   assert.deepEqual(directoryMatch("%100\\%%", null), ["grace"]);
   assert.deepEqual(directoryMatch("%engineer\\_%", null), []);
   assert.deepEqual(directoryMatch("%engineer_%", null), ["grace"]);
+
+  const countView = (userId, day, visitorHash) => {
+    const inserted = executeD1(
+      serverRoot,
+      persistTo,
+      `INSERT INTO cv_view_visitor (user_id, day, visitor_hash) VALUES ('${userId}', '${day}', '${visitorHash}')
+       ON CONFLICT DO NOTHING RETURNING visitor_hash;`,
+    );
+    const isNew = inserted.length > 0 ? 1 : 0;
+    executeD1(
+      serverRoot,
+      persistTo,
+      `INSERT INTO cv_view_daily (user_id, day, views, uniques) VALUES ('${userId}', '${day}', 1, ${isNew})
+       ON CONFLICT (user_id, day) DO UPDATE SET views = views + 1, uniques = uniques + ${isNew};`,
+    );
+  };
+
+  const readDaily = (userId) =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT day, views, uniques FROM cv_view_daily WHERE user_id = '${userId}' ORDER BY day;`,
+    );
+
+  countView("directory-ada", "2026-08-22", "visitor-a");
+  countView("directory-ada", "2026-08-22", "visitor-a");
+  countView("directory-ada", "2026-08-22", "visitor-b");
+  countView("directory-ada", "2026-08-23", "visitor-a");
+
+  // A repeat visit on the same day still counts as a view but not as a unique visitor.
+  assert.deepEqual(readDaily("directory-ada"), [
+    { day: "2026-08-22", views: 3, uniques: 2 },
+    { day: "2026-08-23", views: 1, uniques: 1 },
+  ]);
+
+  // The same visitor is unique again once the day rolls over.
+  countView("directory-grace", "2026-08-22", "visitor-a");
+  assert.deepEqual(readDaily("directory-grace"), [{ day: "2026-08-22", views: 1, uniques: 1 }]);
+
+  // Pruning old de-duplication keys must not disturb the aggregates.
+  executeD1(serverRoot, persistTo, `DELETE FROM cv_view_visitor WHERE day < '2026-08-23';`);
+  assert.deepEqual(readDaily("directory-ada"), [
+    { day: "2026-08-22", views: 3, uniques: 2 },
+    { day: "2026-08-23", views: 1, uniques: 1 },
+  ]);
+
+  // Deleting the account must take its view history with it.
+  executeD1(serverRoot, persistTo, `DELETE FROM user WHERE id = 'directory-ada';`);
+  assert.deepEqual(readDaily("directory-ada"), []);
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT count(*) AS total FROM cv_view_visitor WHERE user_id = 'directory-ada';`,
+    ),
+    [{ total: 0 }],
+  );
 } finally {
   rmSync(persistTo, { force: true, recursive: true });
 }

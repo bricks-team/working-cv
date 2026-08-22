@@ -30,6 +30,8 @@ interface DashboardShellProps {
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
+  readonly insightsHref: string;
+  readonly insightsLabel: string;
   readonly profileLabel: string;
   readonly profileSettingsLabel: string;
   readonly sectionsLabel: string;
@@ -51,6 +53,8 @@ export function DashboardShell({
   onSignOut,
   openNavigationLabel,
   profileHref,
+  insightsHref,
+  insightsLabel,
   profileLabel,
   profileSettingsLabel,
   sectionsLabel,
@@ -127,6 +131,8 @@ export function DashboardShell({
           <DashboardNavigationFooter
             {...userMenuProps}
             profileHref={profileHref}
+            insightsHref={insightsHref}
+            insightsLabel={insightsLabel}
             profileLabel={profileLabel}
           />
         </SideNavigation.Root>
@@ -173,6 +179,8 @@ export function DashboardShell({
                       {...userMenuProps}
                       onNavigate={() => setMobileOpen(false)}
                       profileHref={profileHref}
+                      insightsHref={insightsHref}
+                      insightsLabel={insightsLabel}
                       profileLabel={profileLabel}
                     />
                   </SideNavigation.Root>

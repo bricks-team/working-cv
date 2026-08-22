@@ -1,3 +1,4 @@
+import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { DashboardAction } from "./dashboard-navigation-content";
 
@@ -41,6 +42,8 @@ export function getDashboardShellLabels() {
     closeNavigationLabel: m.dashboard_navigation_close(),
     collapseNavigationLabel: m.dashboard_navigation_collapse(),
     editorLabel: m.dashboard_editor(),
+    insightsHref: routes.insights,
+    insightsLabel: m.dashboard_actions_insights(),
     expandNavigationLabel: m.dashboard_navigation_expand(),
     openNavigationLabel: m.dashboard_navigation_open(),
     profileLabel: m.dashboard_view_public_cv(),

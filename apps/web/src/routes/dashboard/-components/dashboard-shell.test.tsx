@@ -20,6 +20,8 @@ function renderShell() {
         activeSection="profile"
         avatarUrl="https://example.com/avatar.png"
         closeNavigationLabel="Close navigation"
+        insightsHref="/insights"
+        insightsLabel="Insights"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}

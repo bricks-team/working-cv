@@ -150,6 +150,39 @@ export const publicCv = sqliteTable(
   (table) => [index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId)],
 );
 
+/** One aggregate row per profile per day. Raw view events are never stored. */
+export const cvViewDaily = sqliteTable(
+  "cv_view_daily",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    views: integer("views").notNull().default(0),
+    uniques: integer("uniques").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+);
+
+/**
+ * Same-day de-duplication keys. Holds a salted hash whose salt is not
+ * reproducible once the day rolls over, and rows are pruned shortly after.
+ */
+export const cvViewVisitor = sqliteTable(
+  "cv_view_visitor",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    visitorHash: text("visitor_hash").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day, table.visitorHash] }),
+    index("cv_view_visitor_day_idx").on(table.day),
+  ],
+);
+
 export const legalAcceptance = sqliteTable(
   "legal_acceptance",
   {

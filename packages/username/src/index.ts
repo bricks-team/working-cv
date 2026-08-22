@@ -11,6 +11,7 @@ const PRODUCT_RESERVED_USERNAMES = [
   "faq",
   "help",
   "home",
+  "insights",
   "legal",
   "legals",
   "login",

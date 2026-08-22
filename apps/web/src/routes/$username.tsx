@@ -7,6 +7,7 @@ import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated
 import { CvView } from "~/components/cv-view";
 import { NotFoundContent } from "~/components/not-found-content";
 import { createPageHead } from "~/lib/page-metadata";
+import { useCvViewBeacon } from "~/lib/cv-view-beacon";
 import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 import { getCurrentEnvironment } from "~/lib/relay/environment";
@@ -62,6 +63,8 @@ function PublicCvPending() {
 function PublicCvRoute() {
   const { username } = Route.useParams();
   const { avatarUrl, data } = Route.useLoaderData();
+
+  useCvViewBeacon(username, Boolean(data));
 
   if (!data) {
     return (

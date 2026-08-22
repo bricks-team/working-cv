@@ -10,8 +10,12 @@ const migrationFiles = readdirSync(drizzleDirectory)
   .toSorted();
 
 describe("D1 migrations", () => {
-  it("contains only the current schema and directory data", () => {
-    assert.deepEqual(migrationFiles, ["0000_current.sql", "0001_directory-data.sql"]);
+  it("contains only the current schema, directory data and view analytics", () => {
+    assert.deepEqual(migrationFiles, [
+      "0000_current.sql",
+      "0001_directory-data.sql",
+      "0002_cv-view-analytics.sql",
+    ]);
 
     const migrations = migrationFiles
       .map((file) => readFileSync(resolve(drizzleDirectory, file), "utf8"))

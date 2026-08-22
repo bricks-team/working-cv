@@ -1,6 +1,7 @@
 import {
   BriefcaseFilledIcon,
   AwardFilledIcon,
+  ChartBarFilledIcon,
   ChevronDownIcon,
   ExternalLinkFilledIcon,
   FolderFilledIcon,
@@ -79,17 +80,34 @@ export function DashboardNavigationContent({
 }
 
 interface DashboardNavigationFooterProps extends DashboardUserMenuProps {
+  readonly insightsHref: string;
+  readonly insightsLabel: string;
   readonly profileHref?: string;
   readonly profileLabel: string;
 }
 
 export function DashboardNavigationFooter({
+  insightsHref,
+  insightsLabel,
   profileHref,
   profileLabel,
   ...userMenuProps
 }: DashboardNavigationFooterProps) {
   return (
     <SideNavigation.Footer className="pb-[max(var(--dimension-2),env(safe-area-inset-bottom))]">
+      <SideNavigation.Item
+        onClick={userMenuProps.onNavigate}
+        render={
+          <a
+            aria-label={insightsLabel}
+            data-telemetry-click="dashboard.insights"
+            href={insightsHref}
+          />
+        }
+      >
+        <SideNavigation.ItemPrefixIcon svg={<ChartBarFilledIcon />} />
+        <SideNavigation.ItemLabel>{insightsLabel}</SideNavigation.ItemLabel>
+      </SideNavigation.Item>
       {profileHref ? (
         <SideNavigation.Item
           onClick={userMenuProps.onNavigate}

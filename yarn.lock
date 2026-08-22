@@ -5692,6 +5692,7 @@ __metadata:
     drizzle-orm: "npm:^0.45.2"
     graphql: "npm:^16.14.2"
     graphql-yoga: "npm:^5.21.2"
+    isbot: "npm:^5.2.1"
     tsx: "npm:^4.23.11"
     typescript: "npm:^7.0.2"
     valibot: "npm:^1.4.2"
@@ -8748,7 +8749,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"isbot@npm:^5.1.22":
+"isbot@npm:^5.1.22, isbot@npm:^5.2.1":
   version: 5.2.1
   resolution: "isbot@npm:5.2.1"
   checksum: 10c0/83bf2852897694f28e46d742dc9a9e722fb650a7412d9288f4eab17247a706d242e98b5794caf93804d6566df54fbe4be9e38cc2604dba04a5018d69a6abe252
