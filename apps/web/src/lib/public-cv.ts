@@ -6,7 +6,6 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
-  SkillGroupData,
 } from "~/lib/types";
 
 export interface PublicCvData {
@@ -15,7 +14,6 @@ export interface PublicCvData {
   positions: PositionData[];
   profile: ProfileData | null;
   projects: ProjectData[];
-  skillGroups: SkillGroupData[];
 }
 
 export function parsePublicCvPayload(payload: string): PublicCvData {
@@ -69,8 +67,5 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
         url: project.url,
         tags: project.tags ? [...project.tags] : [],
       })),
-    skillGroups: orderItems(document.skillGroups ?? [], document.skillGroupOrder ?? [])
-      .filter((group) => group.showInCv && group.skills.length > 0)
-      .map((group) => ({ ...group, skills: [...group.skills] })),
   };
 }

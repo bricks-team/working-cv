@@ -150,7 +150,7 @@ export function DashboardPanelSkeleton({
   return match(activeSection)
     .with("settings", () => <SettingsSkeleton />)
     .with("profile", () => <ProfileSkeleton linkCount={linkCount} />)
-    .with("certifications", "educations", "positions", "projects", "skills", (section) => (
+    .with("certifications", "educations", "positions", "projects", (section) => (
       <ListSkeleton itemCount={listItemCount} section={section} />
     ))
     .exhaustive();
@@ -396,14 +396,13 @@ function ListSkeleton({
   section,
 }: {
   readonly itemCount: number;
-  readonly section: "certifications" | "educations" | "positions" | "projects" | "skills";
+  readonly section: "certifications" | "educations" | "positions" | "projects";
 }) {
   const addLabel = match(section)
     .with("certifications", () => m.dashboard_add_certification())
     .with("educations", () => m.dashboard_add_education())
     .with("positions", () => m.dashboard_add_position())
     .with("projects", () => m.dashboard_add_project())
-    .with("skills", () => m.dashboard_add_skill_group())
     .exhaustive();
   const rowWidths = [
     { primaryClassName: "max-w-40", secondaryClassName: "max-w-32" },

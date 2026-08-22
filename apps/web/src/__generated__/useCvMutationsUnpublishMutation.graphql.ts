@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<52be5fb8c3b63d6153fbe27fdafb3c8a>>
+ * @generated SignedSource<<759f93a0992a191b60af199eca3c0e42>>
  * @lightSyntaxTransform
  */
 
@@ -12,6 +12,11 @@ export type useCvMutationsUnpublishMutation$variables = Record<PropertyKey, neve
 export type useCvMutationsUnpublishMutation$data = {
   readonly unpublishCv: {
     readonly id: string;
+    readonly publicSnapshot: {
+      readonly discoverable: boolean;
+      readonly publicUrlEnabled: boolean;
+    } | null | undefined;
+    readonly shareToken: string | null | undefined;
   } | null | undefined;
 };
 export type useCvMutationsUnpublishMutation = {
@@ -34,6 +39,38 @@ var v0 = [
         "args": null,
         "kind": "ScalarField",
         "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "shareToken",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "PublicCv",
+        "kind": "LinkedField",
+        "name": "publicSnapshot",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "discoverable",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "publicUrlEnabled",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -58,16 +95,16 @@ return {
     "selections": (v0/*:: as any*/)
   },
   "params": {
-    "cacheID": "cd29308f4efc25104a4171453aa95034",
+    "cacheID": "8e840499f60964079b1a49c00f59bce8",
     "id": null,
     "metadata": {},
     "name": "useCvMutationsUnpublishMutation",
     "operationKind": "mutation",
-    "text": "mutation useCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n  }\n}\n"
+    "text": "mutation useCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n    shareToken\n    publicSnapshot {\n      discoverable\n      publicUrlEnabled\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ec93796c4e32d0886214c11c1e8381e5";
+(node as any).hash = "668a0be57027d74783fa25d436c50f72";
 
 export default node;

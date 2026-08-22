@@ -5,7 +5,6 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
-  SkillGroupData,
 } from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
@@ -19,18 +18,11 @@ interface DashboardEditorPanelActions {
   readonly addPosition: (data: Omit<PositionData, "id">) => Promise<boolean | void>;
   readonly addProject: (data: Omit<ProjectData, "id">) => Promise<boolean | void>;
   readonly importProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
-  readonly addSkillGroup?: (data: Omit<SkillGroupData, "id">) => Promise<boolean | void>;
   readonly deleteCertification?: (id: string) => void;
-  readonly deleteSkillGroup?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
   readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
-  readonly reorderSkillGroups?: (fromIndex: number, toIndex: number) => void;
-  readonly updateSkillGroup?: (args: {
-    readonly data: Omit<SkillGroupData, "id">;
-    readonly id: string;
-  }) => Promise<boolean | void>;
   readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
@@ -60,7 +52,6 @@ interface DashboardEditorPanelProps {
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
-  readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
@@ -90,7 +81,6 @@ export function DashboardEditorPanel({
   avatarFallback,
   avatarUrl,
   certifications,
-  skillGroups,
   discoverable = false,
   shareToken = null,
   visibility = "private",
@@ -130,7 +120,6 @@ export function DashboardEditorPanel({
         avatarFallback={avatarFallback}
         avatarUrl={avatarUrl}
         certifications={certifications}
-        skillGroups={skillGroups}
         discoverable={discoverable}
         onRotateShareToken={onRotateShareToken}
         onVisibilityChange={onVisibilityChange}

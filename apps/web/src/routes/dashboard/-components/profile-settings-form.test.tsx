@@ -285,11 +285,11 @@ describe("ProfileSettingsForm share link", () => {
     expect(explore).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("shows the rotated share link without a reload", async () => {
+  it("renders the share link the server reports, without a reload", async () => {
     const user = userEvent.setup();
-    const onRotateShareToken = vi.fn().mockResolvedValue("b".repeat(22));
+    const onRotateShareToken = vi.fn().mockResolvedValue(undefined);
 
-    render(
+    const { rerender } = render(
       <ProfileSettingsForm
         onRotateShareToken={onRotateShareToken}
         shareToken={"a".repeat(22)}
@@ -302,8 +302,34 @@ describe("ProfileSettingsForm share link", () => {
     expect(link).toHaveValue(`${window.location.origin}/s/${"a".repeat(22)}`);
 
     await user.click(screen.getByRole("button", { name: "shareLinkRotate" }));
+    await waitFor(() => expect(onRotateShareToken).toHaveBeenCalled());
 
-    await waitFor(() => expect(link).toHaveValue(`${window.location.origin}/s/${"b".repeat(22)}`));
+    rerender(
+      <ProfileSettingsForm
+        onRotateShareToken={onRotateShareToken}
+        shareToken={"b".repeat(22)}
+        username="alex"
+        visibility="unlisted"
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "shareLink" })).toHaveValue(
+      `${window.location.origin}/s/${"b".repeat(22)}`,
+    );
+  });
+
+  it("shows the share link minted when publishing, without a reload", () => {
+    const { rerender } = render(<ProfileSettingsForm username="alex" visibility="unlisted" />);
+
+    expect(screen.getByRole("textbox", { name: "shareLink" })).toHaveValue("shareLinkUnavailable");
+
+    rerender(
+      <ProfileSettingsForm shareToken={"c".repeat(22)} username="alex" visibility="unlisted" />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "shareLink" })).toHaveValue(
+      `${window.location.origin}/s/${"c".repeat(22)}`,
+    );
   });
 
   it("offers no share link while the CV is private", () => {

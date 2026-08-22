@@ -4,6 +4,11 @@ export const publishCvMutationDocument = graphql`
   mutation useCvMutationsPublishMutation($input: PublicCvInput!) {
     publishCv(input: $input) {
       id
+      shareToken
+      publicSnapshot {
+        discoverable
+        publicUrlEnabled
+      }
     }
   }
 `;
@@ -20,6 +25,11 @@ export const unpublishCvMutationDocument = graphql`
   mutation useCvMutationsUnpublishMutation {
     unpublishCv {
       id
+      shareToken
+      publicSnapshot {
+        discoverable
+        publicUrlEnabled
+      }
     }
   }
 `;

@@ -1,0 +1,1 @@
+UPDATE `public_cv` SET `payload` = json_remove(`payload`, '$.skillGroups', '$.skillGroupOrder') WHERE json_type(`payload`, '$.skillGroups') IS NOT NULL OR json_type(`payload`, '$.skillGroupOrder') IS NOT NULL;

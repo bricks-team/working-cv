@@ -13,19 +13,16 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
-  SkillGroupData,
 } from "~/lib/types";
 import {
   addCertificationToDocument,
   addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
-  addSkillGroupToDocument,
   deleteCertificationFromDocument,
   deleteEducationFromDocument,
   deletePositionFromDocument,
   deleteProjectFromDocument,
-  deleteSkillGroupFromDocument,
   reorderCvDocument,
   serializePublicCv,
   updateCertificationInDocument,
@@ -33,7 +30,6 @@ import {
   updatePositionInDocument,
   updateProfileInDocument,
   updateProjectInDocument,
-  updateSkillGroupInDocument,
 } from "~/lib/cv-document-store";
 import type { CvDocument } from "~/lib/cv-document";
 import { m } from "~/paraglide/messages";
@@ -46,19 +42,16 @@ type CertificationPayload = Omit<CertificationData, "id">;
 type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
-type SkillGroupPayload = Omit<SkillGroupData, "id">;
 
 interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;
   onAddEducationSuccess?: () => void;
   onAddPositionSuccess?: () => void;
   onAddProjectSuccess?: () => void;
-  onAddSkillGroupSuccess?: () => void;
   onDeleteCertificationSuccess?: () => void;
   onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
-  onDeleteSkillGroupSuccess?: () => void;
   onImportProfileDataSuccess?: () => void;
   onSaveProfileSuccess?: () => void;
   onSetExperienceTimelineVisibilityError?: () => void;
@@ -67,7 +60,6 @@ interface CvMutationCallbacks {
   onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
-  onUpdateSkillGroupSuccess?: (id: string) => void;
   onPublishSuccess?: (publicUrlEnabled: boolean) => void;
   onPublicationError?: (message: string) => void;
   onUnpublishSuccess?: () => void;
@@ -97,7 +89,7 @@ export function useCvMutations({
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
-    type: "certification" | "education" | "position" | "project" | "skillGroup";
+    type: "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
@@ -266,35 +258,6 @@ export function useCvMutations({
     [callbacks, document, persist],
   );
 
-  const addSkillGroup = useCallback(
-    (data: SkillGroupPayload) =>
-      persist(
-        addSkillGroupToDocument(document, {
-          id: crypto.randomUUID(),
-          name: data.name,
-          showInCv: data.showInCv,
-          skills: data.skills,
-        }),
-        callbacks.onAddSkillGroupSuccess,
-        "dashboard.skill_group.add",
-      ),
-    [callbacks.onAddSkillGroupSuccess, document, persist],
-  );
-
-  const updateSkillGroup = useCallback(
-    ({ id, data }: { id: string; data: SkillGroupPayload }) =>
-      persist(
-        updateSkillGroupInDocument(document, id, {
-          name: data.name,
-          showInCv: data.showInCv,
-          skills: data.skills,
-        }),
-        () => callbacks.onUpdateSkillGroupSuccess?.(id),
-        "dashboard.skill_group.update",
-      ),
-    [callbacks, document, persist],
-  );
-
   const addCertification = useCallback(
     (data: CertificationPayload) =>
       persist(
@@ -395,10 +358,7 @@ export function useCvMutations({
   );
 
   const reorder = useCallback(
-    (
-      section: "certifications" | "educations" | "positions" | "projects" | "skills",
-      order: string[],
-    ) =>
+    (section: "certifications" | "educations" | "positions" | "projects", order: string[]) =>
       void persist(
         reorderCvDocument(document, section, order),
         undefined,
@@ -471,10 +431,6 @@ export function useCvMutations({
     setPendingDelete({ id, type: "certification" });
   }, []);
 
-  const requestDeleteSkillGroup = useCallback((id: string) => {
-    setPendingDelete({ id, type: "skillGroup" });
-  }, []);
-
   const cancelDelete = useCallback(() => setPendingDelete(null), []);
 
   const confirmDelete = useCallback(() => {
@@ -520,15 +476,6 @@ export function useCvMutations({
             "dashboard.project.delete",
           ] as const,
       )
-      .with(
-        "skillGroup",
-        () =>
-          [
-            deleteSkillGroupFromDocument(document, id),
-            callbacks.onDeleteSkillGroupSuccess,
-            "dashboard.skill_group.delete",
-          ] as const,
-      )
       .exhaustive();
     const images = match(type)
       .with("position", () => document.positions.find((item) => item.id === id)?.images ?? [])
@@ -560,7 +507,6 @@ export function useCvMutations({
     requestDeleteEducation,
     requestDeletePosition,
     requestDeleteProject,
-    requestDeleteSkillGroup,
     saveProfile,
     setExperienceTimelineVisibility,
     unpublish,
@@ -568,7 +514,5 @@ export function useCvMutations({
     updateEducation,
     updatePosition,
     updateProject,
-    updateSkillGroup,
-    addSkillGroup,
   };
 }

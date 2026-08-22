@@ -91,7 +91,6 @@ describe("exportCvPdf", () => {
     const result = await exportCvPdf(
       {
         certifications: [],
-        skillGroups: [],
         educations: [],
         positions: [],
         profile: { displayName: "Ada Lovelace" },
@@ -129,7 +128,6 @@ describe("exportCvPdf", () => {
     const result = await exportCvPdf(
       {
         certifications: [],
-        skillGroups: [],
         educations: [],
         positions: [],
         profile: { displayName: "Ada Lovelace" },
@@ -177,7 +175,6 @@ describe("exportCvPdf", () => {
     const result = await exportCvPdf(
       {
         certifications: [],
-        skillGroups: [],
         educations: [],
         positions: [],
         profile: { displayName: "Ada Lovelace" },
@@ -248,7 +245,6 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf({
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [],
       profile: { displayName: "Localized CV" },
@@ -268,7 +264,6 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf({
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [],
       profile: { displayName: "한글 Engineering" },
@@ -280,7 +275,6 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf({
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [],
       profile: { displayName: "갂" },
@@ -300,7 +294,6 @@ describe("exportCvPdf", () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const data = {
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [],
       profile: { displayName: "Prepared PDF" },
@@ -322,7 +315,6 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf({
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [
         {
@@ -373,7 +365,6 @@ describe("exportCvPdf", () => {
 
     await exportCvPdf({
       certifications: [],
-      skillGroups: [],
       educations: [],
       positions: [],
       profile: { displayName: "Ada Lovelace" },
@@ -407,7 +398,6 @@ describe("exportCvPdf", () => {
       {
         avatarUrl: "https://api.working.cv/avatars/user-1?v=avatar-version",
         certifications: [],
-        skillGroups: [],
         educations: [],
         positions: [],
         profile: { displayName: "Ada Lovelace" },
@@ -441,7 +431,6 @@ describe("exportCvPdf", () => {
       {
         avatarUrl: "https://lh3.googleusercontent.com/a/oauth-avatar",
         certifications: [],
-        skillGroups: [],
         educations: [],
         positions: [],
         profile: { displayName: "Ada Lovelace" },

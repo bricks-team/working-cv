@@ -5,6 +5,7 @@ import type { ShareLinkCvRouteQuery as ShareLinkCvRouteQueryType } from "~/__gen
 import { CvView } from "~/components/cv-view";
 import { CvViewSkeleton } from "~/components/cv-view-skeleton";
 import { NotFoundContent } from "~/components/not-found-content";
+import { useCvViewBeacon } from "~/lib/cv-view-beacon";
 import { createPageHead } from "~/lib/page-metadata";
 import { parsePublicCvPayload } from "~/lib/public-cv";
 import { getCurrentEnvironment } from "~/lib/relay/environment";
@@ -48,6 +49,9 @@ export const Route = createFileRoute("/s/$token")({
 function ShareLinkCvRoute() {
   const { avatarUrl, data, username } = Route.useLoaderData();
 
+  // Share links are the only way to reach an unlisted CV, so its views count here.
+  useCvViewBeacon(username, Boolean(data));
+
   if (!data) {
     return (
       <NotFoundContent
@@ -66,7 +70,6 @@ function ShareLinkCvRoute() {
       positions={data.positions}
       profile={data.profile}
       projects={data.projects}
-      skillGroups={data.skillGroups}
       username={username}
     />
   );

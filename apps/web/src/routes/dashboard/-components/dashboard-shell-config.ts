@@ -10,11 +10,6 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       section: "profile",
     },
     {
-      description: m.dashboard_actions_skills_description(),
-      label: m.dashboard_actions_skills(),
-      section: "skills",
-    },
-    {
       description: m.dashboard_actions_experience_description(),
       label: m.dashboard_actions_experience(),
       section: "positions",

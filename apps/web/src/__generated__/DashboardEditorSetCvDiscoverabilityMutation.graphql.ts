@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a7771d2d42658a7ca85f1e2a051a1928>>
+ * @generated SignedSource<<f0aaff8fcc1e72615206691f7f69e0e7>>
  * @lightSyntaxTransform
  */
 
@@ -14,6 +14,10 @@ export type DashboardEditorSetCvDiscoverabilityMutation$variables = {
 export type DashboardEditorSetCvDiscoverabilityMutation$data = {
   readonly setCvDiscoverability: {
     readonly id: string;
+    readonly publicSnapshot: {
+      readonly discoverable: boolean;
+      readonly publicUrlEnabled: boolean;
+    } | null | undefined;
   } | null | undefined;
 };
 export type DashboardEditorSetCvDiscoverabilityMutation = {
@@ -50,6 +54,31 @@ v1 = [
         "kind": "ScalarField",
         "name": "id",
         "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "PublicCv",
+        "kind": "LinkedField",
+        "name": "publicSnapshot",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "discoverable",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "publicUrlEnabled",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "storageKey": null
@@ -73,16 +102,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "92a49905ce3bc57475345654b701c9f4",
+    "cacheID": "ac590621f58521de7c789d6e292535fb",
     "id": null,
     "metadata": {},
     "name": "DashboardEditorSetCvDiscoverabilityMutation",
     "operationKind": "mutation",
-    "text": "mutation DashboardEditorSetCvDiscoverabilityMutation(\n  $discoverable: Boolean!\n) {\n  setCvDiscoverability(discoverable: $discoverable) {\n    id\n  }\n}\n"
+    "text": "mutation DashboardEditorSetCvDiscoverabilityMutation(\n  $discoverable: Boolean!\n) {\n  setCvDiscoverability(discoverable: $discoverable) {\n    id\n    publicSnapshot {\n      discoverable\n      publicUrlEnabled\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ec0761919a4da7652aca6a1c01acf276";
+(node as any).hash = "c8a458b9f944626b564b474eb37a5fea";
 
 export default node;

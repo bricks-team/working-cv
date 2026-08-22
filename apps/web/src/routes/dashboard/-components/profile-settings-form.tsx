@@ -126,7 +126,7 @@ export function ProfileSettingsForm({
   onUsernameChange,
   onVisibilityChange,
   preferredLocale: initialPreferredLocale = "auto",
-  shareToken: initialShareToken = null,
+  shareToken = null,
   username: initialUsername = "",
   visibility: initialVisibility = "private",
 }: ProfileSettingsFormProps) {
@@ -141,7 +141,6 @@ export function ProfileSettingsForm({
   const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
-  const [shareToken, setShareToken] = useState(initialShareToken);
   const [rotatingShareToken, setRotatingShareToken] = useState(false);
   const [shareLinkCopied, setShareLinkCopied] = useState(false);
   const [username, setUsername] = useState(initialUsername);
@@ -210,8 +209,7 @@ export function ProfileSettingsForm({
     if (!onRotateShareToken) return;
     setRotatingShareToken(true);
     try {
-      const nextToken = await onRotateShareToken();
-      if (typeof nextToken === "string") setShareToken(nextToken);
+      await onRotateShareToken();
       setShareLinkCopied(false);
     } finally {
       setRotatingShareToken(false);

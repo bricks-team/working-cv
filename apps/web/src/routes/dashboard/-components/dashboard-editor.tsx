@@ -166,10 +166,6 @@ function DashboardEditorContent({
     () => orderItems(document.certifications ?? [], document.certificationOrder ?? []),
     [document],
   );
-  const skillGroups = useMemo(
-    () => orderItems(document.skillGroups ?? [], document.skillGroupOrder ?? []),
-    [document],
-  );
   const profile = document.profile as ProfileData | null;
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
@@ -179,19 +175,9 @@ function DashboardEditorContent({
       positions: positions.filter((item) => item.showInCv),
       profile,
       projects: projects.filter((item) => item.showInCv),
-      skillGroups: skillGroups.filter((item) => item.showInCv && item.skills.length > 0),
       username: currentHandle,
     }),
-    [
-      certifications,
-      currentAvatarUrl,
-      currentHandle,
-      educations,
-      positions,
-      profile,
-      projects,
-      skillGroups,
-    ],
+    [certifications, currentAvatarUrl, currentHandle, educations, positions, profile, projects],
   );
   const actions = useCvMutations({
     callbacks: useMemo(
@@ -203,11 +189,6 @@ function DashboardEditorContent({
         onAddProjectSuccess: () => create({ message: m.dashboard_snackbar_project_added() }),
         onDeleteCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_deleted() }),
-        onAddSkillGroupSuccess: () => create({ message: m.dashboard_snackbar_skill_group_added() }),
-        onDeleteSkillGroupSuccess: () =>
-          create({ message: m.dashboard_snackbar_skill_group_deleted() }),
-        onUpdateSkillGroupSuccess: () =>
-          create({ message: m.dashboard_snackbar_skill_group_updated() }),
         onDeleteEducationSuccess: () =>
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
@@ -296,16 +277,6 @@ function DashboardEditorContent({
       );
     },
     [actions, certifications],
-  );
-
-  const handleReorderSkillGroups = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      actions.reorder(
-        "skills",
-        arrayMove(skillGroups, fromIndex, toIndex).map((item) => item.id),
-      );
-    },
-    [actions, skillGroups],
   );
 
   const handleSignOut = useCallback(async () => {
@@ -513,7 +484,6 @@ function DashboardEditorContent({
 
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
-    .with({ type: "skillGroup" }, () => m.dashboard_confirm_delete_skill_group())
     .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
     .with({ type: "position" }, () => m.dashboard_confirm_delete_position())
     .with({ type: "project" }, () => m.dashboard_confirm_delete_project())
@@ -534,11 +504,7 @@ function DashboardEditorContent({
               addPosition: actions.addPosition,
               addProject: actions.addProject,
               importProfileData: actions.importProfileData,
-              addSkillGroup: actions.addSkillGroup,
               deleteCertification: actions.requestDeleteCertification,
-              deleteSkillGroup: actions.requestDeleteSkillGroup,
-              reorderSkillGroups: handleReorderSkillGroups,
-              updateSkillGroup: actions.updateSkillGroup,
               deleteEducation: actions.requestDeleteEducation,
               deletePosition: actions.requestDeletePosition,
               deleteProject: actions.requestDeleteProject,
@@ -557,7 +523,6 @@ function DashboardEditorContent({
             avatarFallback={currentHandle}
             avatarUrl={currentAvatarUrl}
             certifications={certifications}
-            skillGroups={skillGroups}
             educations={educations}
             fetchError={actions.fetchError}
             onPreferredLocaleChange={handlePreferredLocaleChange}

@@ -6,7 +6,6 @@ import {
   ExternalLinkFilledIcon,
   FolderFilledIcon,
   SchoolFilledIcon,
-  SparkleFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
@@ -59,7 +58,6 @@ const sectionIcons: Record<CvSection, ReactNode> = {
   positions: <BriefcaseFilledIcon />,
   profile: <UserFilledIcon />,
   projects: <FolderFilledIcon />,
-  skills: <SparkleFilledIcon />,
 };
 
 export function DashboardNavigationContent({

@@ -12,6 +12,10 @@ export const setCvDiscoverabilityMutationDocument = graphql`
   mutation DashboardEditorSetCvDiscoverabilityMutation($discoverable: Boolean!) {
     setCvDiscoverability(discoverable: $discoverable) {
       id
+      publicSnapshot {
+        discoverable
+        publicUrlEnabled
+      }
     }
   }
 `;

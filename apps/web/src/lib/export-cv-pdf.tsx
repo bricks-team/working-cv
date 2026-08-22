@@ -23,7 +23,6 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
-  SkillGroupData,
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { downloadBlob } from "~/lib/download-blob";
@@ -156,7 +155,6 @@ export interface CvPdfData {
   readonly positions: PositionData[];
   readonly profile: ProfileData | null;
   readonly projects: ProjectData[];
-  readonly skillGroups: SkillGroupData[];
   readonly username: string;
 }
 
@@ -371,7 +369,6 @@ function CvPdfDocument({
   positions,
   profile,
   projects,
-  skillGroups,
   username,
 }: CvPdfDocumentData) {
   const presentLabel = m.cv_present();
@@ -395,11 +392,9 @@ function CvPdfDocument({
       positions,
       profile,
       projects,
-      skillGroups,
       username,
     }),
     m.profile_form_website(),
-    m.cv_skills(),
     m.cv_experience(),
     m.cv_education(),
     m.cv_projects(),
@@ -461,17 +456,6 @@ function CvPdfDocument({
         </View>
 
         <View style={styles.sections}>
-          {skillGroups.length > 0 ? (
-            <PdfSection title={m.cv_skills()}>
-              {skillGroups.map((group) => (
-                <PdfEntry key={group.id}>
-                  <Text style={styles.entryTitle}>{group.name}</Text>
-                  <PdfTags values={group.skills} />
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
           {positions.length > 0 ? (
             <PdfSection title={m.cv_experience()}>
               {positions.map((position) => (
@@ -670,7 +654,6 @@ function pdfRenderContextKey() {
   return [
     new Date().toISOString().slice(0, 7),
     m.profile_form_website(),
-    m.cv_skills(),
     m.cv_experience(),
     m.cv_education(),
     m.cv_projects(),
@@ -685,15 +668,7 @@ function pdfRenderContextKey() {
 }
 
 async function renderCvPdfBlob(data: CvPdfData) {
-  const {
-    avatarUrl,
-    certifications,
-    educations,
-    positions,
-    projects,
-    skillGroups,
-    ...documentData
-  } = data;
+  const { avatarUrl, certifications, educations, positions, projects, ...documentData } = data;
   const avatar = await resolvePdfAvatar(avatarUrl);
   return pdf(
     <CvPdfDocument
@@ -703,7 +678,6 @@ async function renderCvPdfBlob(data: CvPdfData) {
       educations={educations.filter((item) => item.showInCv)}
       positions={positions.filter((item) => item.showInCv)}
       projects={projects.filter((item) => item.showInCv)}
-      skillGroups={skillGroups.filter((item) => item.showInCv && item.skills.length > 0)}
     />,
   ).toBlob();
 }

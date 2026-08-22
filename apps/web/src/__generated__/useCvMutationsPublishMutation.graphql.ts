@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e36f3d51d295af8a3eb39ef95848e1ff>>
+ * @generated SignedSource<<73846734371f58201203d94bc3f5851e>>
  * @lightSyntaxTransform
  */
 
@@ -22,6 +22,11 @@ export type useCvMutationsPublishMutation$variables = {
 export type useCvMutationsPublishMutation$data = {
   readonly publishCv: {
     readonly id: string;
+    readonly publicSnapshot: {
+      readonly discoverable: boolean;
+      readonly publicUrlEnabled: boolean;
+    } | null | undefined;
+    readonly shareToken: string | null | undefined;
   } | null | undefined;
 };
 export type useCvMutationsPublishMutation = {
@@ -58,6 +63,38 @@ v1 = [
         "kind": "ScalarField",
         "name": "id",
         "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "shareToken",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "PublicCv",
+        "kind": "LinkedField",
+        "name": "publicSnapshot",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "discoverable",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "publicUrlEnabled",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "storageKey": null
@@ -81,16 +118,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "ead928bd6a2aa78b813f746b4e1380e2",
+    "cacheID": "6d1181692892f53dad211e6836c9f2c2",
     "id": null,
     "metadata": {},
     "name": "useCvMutationsPublishMutation",
     "operationKind": "mutation",
-    "text": "mutation useCvMutationsPublishMutation(\n  $input: PublicCvInput!\n) {\n  publishCv(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation useCvMutationsPublishMutation(\n  $input: PublicCvInput!\n) {\n  publishCv(input: $input) {\n    id\n    shareToken\n    publicSnapshot {\n      discoverable\n      publicUrlEnabled\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "319315c05beb2fff511d357891759283";
+(node as any).hash = "dd50f86ca54e1b779e3bb1c864c842a3";
 
 export default node;

@@ -77,7 +77,6 @@ function PublicCvRoute() {
       <CvView
         avatarUrl={avatarUrl}
         certifications={data.certifications}
-        skillGroups={data.skillGroups}
         educations={data.educations}
         positions={data.positions}
         profile={data.profile}

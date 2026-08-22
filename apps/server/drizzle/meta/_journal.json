@@ -36,6 +36,13 @@
       "when": 1787378450768,
       "tag": "0004_explore-recency",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1787393118331,
+      "tag": "0005_remove-skills",
+      "breakpoints": true
     }
   ]
 }

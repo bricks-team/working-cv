@@ -17,6 +17,7 @@ describe("D1 migrations", () => {
       "0002_cv-view-analytics.sql",
       "0003_share-links.sql",
       "0004_explore-recency.sql",
+      "0005_remove-skills.sql",
     ]);
   });
 

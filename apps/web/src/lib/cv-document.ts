@@ -66,13 +66,6 @@ export interface CvProject {
   url?: string | null;
 }
 
-export interface CvSkillGroup {
-  id: string;
-  name: string;
-  showInCv: boolean;
-  skills: string[];
-}
-
 export interface CvDocument {
   certificationOrder?: string[];
   certifications?: CvCertification[];
@@ -83,8 +76,6 @@ export interface CvDocument {
   projects: CvProject[];
   positionOrder: string[];
   projectOrder: string[];
-  skillGroupOrder?: string[];
-  skillGroups?: CvSkillGroup[];
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -141,11 +132,6 @@ const projectKeys = new Set([
   "title",
   "url",
 ]);
-
-const skillGroupKeys = new Set(["id", "name", "showInCv", "skills"]);
-
-const MAX_SKILLS_PER_GROUP = 40;
-const MAX_SKILL_LENGTH = 64;
 
 function hasOnlyKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): boolean {
   return Object.keys(value).every((key) => allowedKeys.has(key));
@@ -218,30 +204,7 @@ function assertDocument(value: unknown): asserts value is CvDocument {
     (value.educations !== undefined && !Array.isArray(value.educations)) ||
     (value.educationOrder !== undefined && !Array.isArray(value.educationOrder)) ||
     (value.certifications !== undefined && !Array.isArray(value.certifications)) ||
-    (value.certificationOrder !== undefined && !Array.isArray(value.certificationOrder)) ||
-    (value.skillGroups !== undefined && !Array.isArray(value.skillGroups)) ||
-    (value.skillGroupOrder !== undefined && !Array.isArray(value.skillGroupOrder))
-  ) {
-    throw new Error("Malformed document payload");
-  }
-
-  if (
-    value.skillGroups?.some(
-      (group) =>
-        !isPlainObject(group) ||
-        !hasOnlyKeys(group, skillGroupKeys) ||
-        typeof group.id !== "string" ||
-        group.id.length === 0 ||
-        typeof group.name !== "string" ||
-        group.name.length === 0 ||
-        typeof group.showInCv !== "boolean" ||
-        !Array.isArray(group.skills) ||
-        group.skills.length > MAX_SKILLS_PER_GROUP ||
-        group.skills.some(
-          (skill) =>
-            typeof skill !== "string" || skill.length === 0 || skill.length > MAX_SKILL_LENGTH,
-        ),
-    )
+    (value.certificationOrder !== undefined && !Array.isArray(value.certificationOrder))
   ) {
     throw new Error("Malformed document payload");
   }
@@ -292,6 +255,19 @@ function assertDocument(value: unknown): asserts value is CvDocument {
   }
 }
 
+/** The document is the whole stored contract, so anything outside these keys is dropped. */
+const documentKeys = [
+  "certificationOrder",
+  "certifications",
+  "educationOrder",
+  "educations",
+  "profile",
+  "positions",
+  "positionOrder",
+  "projects",
+  "projectOrder",
+] as const satisfies readonly (keyof CvDocument)[];
+
 export function parseCvDocument(value: unknown): CvDocument {
   if (!isPlainObject(value)) {
     throw new Error("Malformed document payload");
@@ -304,12 +280,13 @@ export function parseCvDocument(value: unknown): CvDocument {
         )
       : items;
   const normalized = {
-    ...value,
+    ...Object.fromEntries(
+      documentKeys.filter((key) => value[key] !== undefined).map((key) => [key, value[key]]),
+    ),
     certifications: normalizeItems(value.certifications),
     educations: normalizeItems(value.educations),
     positions: normalizeItems(value.positions),
     projects: normalizeItems(value.projects),
-    skillGroups: normalizeItems(value.skillGroups),
   };
   assertDocument(normalized);
   return normalized;

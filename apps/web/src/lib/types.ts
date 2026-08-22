@@ -76,13 +76,6 @@ export interface CertificationData {
   url?: string | null;
 }
 
-export interface SkillGroupData {
-  id: string;
-  name: string;
-  showInCv: boolean;
-  skills: string[];
-}
-
 export interface ProjectData {
   description?: string | null;
   endDate?: string | null;
