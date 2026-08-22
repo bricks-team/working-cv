@@ -9,6 +9,7 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
+import { SelectorIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
 import type { ProfileImportData } from "~/lib/profile-import";
@@ -267,42 +268,6 @@ export function ProfileSettingsForm({
     <Box>
       <VStack gap="x6">
         <SettingsSection title={m.profile_form_section_publishing()}>
-          <SettingsRow
-            description={visibilityDescription(visibility)}
-            descriptionId="cv-visibility-description"
-            title={m.profile_form_visibility()}
-          >
-            <Select.Root
-              disabled={!onVisibilityChange || changingVisibility}
-              onValueChange={(value) =>
-                void updateVisibility(typeof value === "string" ? value : null)
-              }
-              value={visibility}
-            >
-              <Select.Trigger
-                aria-describedby="cv-visibility-description"
-                aria-label={m.profile_form_visibility()}
-                className="min-w-44"
-                size="small"
-              >
-                <Select.Value>{visibilityLabel(visibility)}</Select.Value>
-              </Select.Trigger>
-              <Select.Portal>
-                <Select.Positioner align="end">
-                  <Select.Popup>
-                    <Select.List>
-                      {cvVisibilities.map((value) => (
-                        <Select.Item key={value} value={value}>
-                          {visibilityLabel(value)}
-                        </Select.Item>
-                      ))}
-                    </Select.List>
-                  </Select.Popup>
-                </Select.Positioner>
-              </Select.Portal>
-            </Select.Root>
-          </SettingsRow>
-          <SectionDivider />
           <Field.Root controlId="username">
             <Field.Label>{m.profile_form_username()}</Field.Label>
             <HStack gap="x2">
@@ -329,6 +294,48 @@ export function ProfileSettingsForm({
               </Field.Description>
             </Field.Footer>
           </Field.Root>
+          <SectionDivider />
+          <SettingsRow
+            description={visibilityDescription(visibility)}
+            descriptionId="cv-visibility-description"
+            title={m.profile_form_visibility()}
+          >
+            <Select.Root
+              disabled={!onVisibilityChange || changingVisibility}
+              onValueChange={(value) =>
+                void updateVisibility(typeof value === "string" ? value : null)
+              }
+              value={visibility}
+            >
+              <Select.Trigger
+                aria-describedby="cv-visibility-description"
+                aria-label={m.profile_form_visibility()}
+                render={
+                  <Button
+                    suffix={<SelectorIcon />}
+                    type="button"
+                    variant="outline"
+                    weight="regular"
+                  />
+                }
+              >
+                <Select.Value>{visibilityLabel(visibility)}</Select.Value>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner align="end">
+                  <Select.Popup>
+                    <Select.List>
+                      {cvVisibilities.map((value) => (
+                        <Select.Item key={value} value={value}>
+                          {visibilityLabel(value)}
+                        </Select.Item>
+                      ))}
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </SettingsRow>
           <SectionDivider />
           <Box className="min-w-0">
             <p className="text-label font-medium">{m.profile_form_share_link()}</p>
@@ -445,8 +452,14 @@ export function ProfileSettingsForm({
               <Select.Trigger
                 aria-describedby="language-preference-description"
                 aria-label={m.profile_form_language()}
-                className="min-w-36"
-                size="small"
+                render={
+                  <Button
+                    suffix={<SelectorIcon />}
+                    type="button"
+                    variant="outline"
+                    weight="regular"
+                  />
+                }
               >
                 <Select.Value>{selectedLanguageLabel}</Select.Value>
               </Select.Trigger>

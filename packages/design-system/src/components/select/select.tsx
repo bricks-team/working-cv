@@ -39,15 +39,20 @@ type TriggerProps = Omit<ComponentProps<typeof BaseSelect.Trigger>, "size"> & {
 
 function Trigger({ className, id, prefix, size = "medium", ...props }: TriggerProps) {
   const field = useFieldContext();
+  // A `render` element owns its own surface, height and padding, so the
+  // built-in control styling is skipped to avoid competing utilities.
+  const styled = props.render === undefined;
   return (
     <BaseSelect.Trigger
       className={cn(
-        formControlSurfaceClassName,
-        formControlTriggerClassName,
-        "relative inline-flex items-center justify-between",
-        controlHeightClassNames[size],
-        controlSelectPaddingClassNames[size],
-        controlFieldTextClassNames[size],
+        styled && [
+          formControlSurfaceClassName,
+          formControlTriggerClassName,
+          "relative inline-flex items-center justify-between",
+          controlHeightClassNames[size],
+          controlSelectPaddingClassNames[size],
+          controlFieldTextClassNames[size],
+        ],
         className,
       )}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid ? "true" : undefined)}

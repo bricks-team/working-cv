@@ -1,4 +1,4 @@
-import { Select } from "@working-cv/design-system";
+import { Button, Select } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { isLocale, type Locale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
@@ -28,13 +28,18 @@ export function LegalLanguageSelector({ locale, onLocaleChange }: LegalLanguageS
     >
       <Select.Trigger
         aria-label={m.legal_language_selector_label({}, { locale })}
-        className="min-w-28 text-body-small leading-5 max-sm:before:absolute max-sm:before:-inset-y-dimension-2 max-sm:before:inset-x-0 max-sm:before:content-['']"
-        size="xsmall"
+        className="max-sm:before:absolute max-sm:before:-inset-y-dimension-2 max-sm:before:inset-x-0 max-sm:before:content-['']"
+        render={
+          <Button
+            size="small"
+            suffix={<SelectorIcon />}
+            type="button"
+            variant="outline"
+            weight="regular"
+          />
+        }
       >
         <Select.Value>{selectedLanguage}</Select.Value>
-        <Select.Icon>
-          <SelectorIcon size={16} />
-        </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner align="end">

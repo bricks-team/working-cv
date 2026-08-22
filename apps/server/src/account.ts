@@ -23,7 +23,6 @@ export interface AccountExport {
     createdAt: Date;
     email: string;
     emailVerified: boolean;
-    id: string;
     image: string | null;
     name: string;
     preferredLocale: string;
@@ -36,7 +35,7 @@ export interface AccountExport {
     providerId: string;
     scope: string | null;
   }>;
-  cvDocument: { payload: unknown; version: number } | null;
+  cvDocument: { payload: unknown } | null;
   exportedAt: string;
   format: typeof EXPORT_FORMAT;
   legalAcceptances: Array<{
@@ -52,7 +51,6 @@ export interface AccountExport {
     headline: string | null;
     location: string | null;
     payload: unknown;
-    version: number;
   } | null;
   version: typeof EXPORT_VERSION;
 }
@@ -212,7 +210,6 @@ export function createRuntimeAccountHandler(bindings: ServerBindings) {
           createdAt: owner.createdAt,
           email: owner.email,
           emailVerified: owner.emailVerified,
-          id: owner.id,
           image: owner.image,
           name: owner.name,
           preferredLocale: owner.preferredLocale,
@@ -225,7 +222,6 @@ export function createRuntimeAccountHandler(bindings: ServerBindings) {
               payload: parsePayload(
                 await (await cipher).decrypt(stored.payload, userId, stored.version),
               ),
-              version: stored.version,
             }
           : null,
         exportedAt: new Date().toISOString(),
@@ -238,7 +234,6 @@ export function createRuntimeAccountHandler(bindings: ServerBindings) {
               headline: publicSnapshot.headline,
               location: publicSnapshot.location,
               payload: parsePayload(publicSnapshot.payload),
-              version: publicSnapshot.version,
             }
           : null,
         version: EXPORT_VERSION,

@@ -7,7 +7,6 @@ function createExport(): AccountExport {
       createdAt: new Date(0),
       email: "owner@example.com",
       emailVerified: true,
-      id: "user-1",
       image: null,
       name: "Owner",
       preferredLocale: "auto",
@@ -17,7 +16,7 @@ function createExport(): AccountExport {
     authProviders: [
       { accountId: "google-1", createdAt: new Date(0), providerId: "google", scope: "openid" },
     ],
-    cvDocument: { payload: { positions: [] }, version: 1 },
+    cvDocument: { payload: { positions: [] } },
     exportedAt: new Date(0).toISOString(),
     format: "working-cv-account-export",
     legalAcceptances: [],
@@ -72,13 +71,17 @@ describe("account export", () => {
     expect(body.cvDocument?.payload).toEqual({ positions: [] });
   });
 
-  it("never exposes stored OAuth tokens", async () => {
+  it("never exposes stored OAuth tokens or internal record identifiers", async () => {
     const dependencies = createDependencies();
     const handler = createAccountHandler(dependencies);
 
     const response = await handler(new Request("https://api.working.cv/api/account/export"));
+    const text = await response.text();
 
-    expect(await response.text()).not.toMatch(/accessToken|refreshToken|idToken/);
+    expect(text).not.toMatch(/accessToken|refreshToken|idToken/);
+    const body = JSON.parse(text) as AccountExport;
+    expect(body.account).not.toHaveProperty("id");
+    expect(body.cvDocument).not.toHaveProperty("version");
   });
 
   it("rejects non-GET export requests", async () => {
