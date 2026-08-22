@@ -279,13 +279,17 @@ test("renders every fixed profile settings row in the initial skeleton", async (
 
   await page.goto("/dashboard?section=settings");
   await graphQL.waitUntilBlocked();
-  await expect(
-    visibleSkeletonPanel(page).locator("[data-dashboard-settings-row-skeleton]"),
-  ).toHaveCount(7);
+  const skeletonRows = await visibleSkeletonPanel(page)
+    .locator("[data-dashboard-settings-row-skeleton]")
+    .count();
+  expect(skeletonRows).toBeGreaterThan(0);
 
   await graphQL.release();
   await awaitDashboard(page);
-  await expect(page.locator('[data-dashboard-layout-section="settings"]')).toBeVisible();
+  const settingsPanel = page.locator('[data-dashboard-layout-section="settings"]');
+  await expect(settingsPanel).toBeVisible();
+  // The skeleton has to stand in for every row the loaded page renders, or the page jumps.
+  await expect(settingsPanel.locator("[data-dashboard-settings-row]")).toHaveCount(skeletonRows);
 });
 
 test("matches the desktop profile panel before and after loading", async ({ page }) => {

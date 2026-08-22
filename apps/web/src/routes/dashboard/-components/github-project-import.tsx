@@ -81,7 +81,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
 
   return (
     <>
-      <Flex align="center" gap="x3" justify="between" wrap="wrap">
+      <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
         <Box className="min-w-0 flex-1">
           <p className="text-label font-medium">{m.profile_form_github_title()}</p>
           <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">

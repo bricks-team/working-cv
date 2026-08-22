@@ -2,22 +2,22 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const assetsDirectory = resolve(import.meta.dirname, "../dist/client/assets");
-const defaultMaxJavaScriptBytes = 400 * 1024;
+const defaultMaxJavaScriptBytes = 300 * 1024;
 const featureBudgets = [
-  { pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_500 * 1024 },
-  { pattern: /^pdf-.*\.js$/, maxBytes: 450 * 1024 },
+  { pattern: /^export-cv-pdf-.*\.js$/, maxBytes: 1_440 * 1024 },
+  { pattern: /^pdf-.*\.js$/, maxBytes: 440 * 1024 },
   {
     marker: "data-dashboard-ready",
     pattern: /^route-.*\.js$/,
-    maxBytes: 580 * 1024,
+    maxBytes: 320 * 1024,
   },
   {
     marker: "data-dashboard-layout-panel",
     pattern: /^dashboard-skeleton-.*\.js$/,
-    maxBytes: 100 * 1024,
+    maxBytes: 80 * 1024,
   },
-  { pattern: /^dashboard-shell-.*\.js$/, maxBytes: 100 * 1024 },
-  { pattern: /^insights-.*\.js$/, maxBytes: 100 * 1024 },
+  { pattern: /^dashboard-shell-.*\.js$/, maxBytes: 64 * 1024 },
+  { pattern: /^insights-.*\.js$/, maxBytes: 24 * 1024 },
 ];
 const assets = await readdir(assetsDirectory);
 const sizes = await Promise.all(

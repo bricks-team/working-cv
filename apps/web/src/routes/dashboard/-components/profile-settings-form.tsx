@@ -76,7 +76,7 @@ function SettingsRow({
   title: string;
 }) {
   return (
-    <Flex align="center" gap="x3" justify="between" wrap="wrap">
+    <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
       <Box className="min-w-0 flex-1">
         <p className="text-label font-medium">{title}</p>
         <p
@@ -266,7 +266,7 @@ export function ProfileSettingsForm({
     <Box>
       <VStack gap="x6">
         <SettingsSection title={m.profile_form_section_publishing()}>
-          <Field.Root controlId="username">
+          <Field.Root controlId="username" data-dashboard-settings-row="">
             <Field.Label>{m.profile_form_username()}</Field.Label>
             <HStack gap="x2">
               <TextField
@@ -335,13 +335,13 @@ export function ProfileSettingsForm({
             </Select.Root>
           </SettingsRow>
           <SectionDivider />
-          <Box className="min-w-0">
+          <Box className="min-w-0" data-dashboard-settings-row="">
             <p className="text-label font-medium">{m.profile_form_share_link()}</p>
             <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
               {m.profile_form_share_link_description()}
             </p>
           </Box>
-          <HStack className="-mt-dimension-2" gap="x2">
+          <HStack className="-mt-dimension-2" data-dashboard-settings-row="" gap="x2">
             <TextField
               aria-label={m.profile_form_share_link()}
               readOnly

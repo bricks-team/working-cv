@@ -273,6 +273,10 @@ function SettingsSkeleton() {
     <VStack gap="x6">
       <SettingsSectionSkeleton title={m.profile_form_section_publishing()}>
         <SettingsRowSkeleton>
+          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+        </SettingsRowSkeleton>
+        <Box className="border-border border-t" />
+        <SettingsRowSkeleton>
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <CopyBlockSkeleton
               description={m.profile_form_visibility_private_description()}
@@ -284,10 +288,6 @@ function SettingsSkeleton() {
               radius="8"
             />
           </Flex>
-        </SettingsRowSkeleton>
-        <Box className="border-border border-t" />
-        <SettingsRowSkeleton>
-          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
         </SettingsRowSkeleton>
         <Box className="border-border border-t" />
         <SettingsRowSkeleton>

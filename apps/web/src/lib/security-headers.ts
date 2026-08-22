@@ -1,3 +1,5 @@
+import { STATIC_PATHS } from "~/lib/seo-routes";
+
 function contentSecurityPolicy(requestUrl?: string): string {
   const hostname = requestUrl ? new URL(requestUrl).hostname : null;
   const localConnections =
@@ -19,6 +21,19 @@ function contentSecurityPolicy(requestUrl?: string): string {
   ].join("; ");
 }
 
+const CACHEABLE_PATHS = new Set<string>([...STATIC_PATHS, "/robots.txt", "/sitemap.xml"]);
+
+/**
+ * A CV can be unpublished and a share link can be revoked, so any page that may
+ * carry one must never be answered from a shared or browser cache. Signed-in
+ * pages get the same treatment because they are specific to one person.
+ */
+function isRevocableDocument(requestUrl?: string): boolean {
+  if (!requestUrl) return false;
+  const { pathname } = new URL(requestUrl);
+  return !CACHEABLE_PATHS.has(pathname) && !pathname.startsWith("/assets/");
+}
+
 export function applyWebSecurityHeaders(response: Response, requestUrl?: string): Response {
   const secured = new Response(response.body, response);
   secured.headers.set("content-security-policy", contentSecurityPolicy(requestUrl));
@@ -27,5 +42,6 @@ export function applyWebSecurityHeaders(response: Response, requestUrl?: string)
   secured.headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   secured.headers.set("x-content-type-options", "nosniff");
   secured.headers.set("x-frame-options", "DENY");
+  if (isRevocableDocument(requestUrl)) secured.headers.set("cache-control", "no-store");
   return secured;
 }

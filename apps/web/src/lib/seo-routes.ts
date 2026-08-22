@@ -5,7 +5,7 @@ const SITEMAP_PAGE_SIZE = 24;
 const SITEMAP_MAX_PROFILES = 5000;
 
 /** Routes that render the same public content for every visitor. */
-const STATIC_PATHS = [
+export const STATIC_PATHS = [
   "/",
   "/explore",
   "/faq",

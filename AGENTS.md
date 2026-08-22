@@ -23,6 +23,7 @@
 | `packages/design-system`     | 공용 컴포넌트와 토큰                                    | [`packages/design-system/AGENTS.md`](packages/design-system/AGENTS.md)         |
 | `packages/icon`              | 공용 SVG 아이콘과 워드마크                              | [`packages/icon/AGENTS.md`](packages/icon/AGENTS.md)                           |
 | `packages/typescript-config` | 공용 TypeScript 설정                                    | [`packages/typescript-config/AGENTS.md`](packages/typescript-config/AGENTS.md) |
+| `packages/username`          | 사용자명 형식과 예약어 판정                             | [`packages/username/AGENTS.md`](packages/username/AGENTS.md)                   |
 | `docs/storybook`             | 디자인 시스템 카탈로그                                  | [`docs/storybook/AGENTS.md`](docs/storybook/AGENTS.md)                         |
 | `research`                   | 현재 결정에 필요한 외부 근거                            | [`research/README.md`](research/README.md)                                     |
 

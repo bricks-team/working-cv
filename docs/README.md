@@ -9,6 +9,7 @@
 | 웹과 Relay 구조         | [`apps/web/AGENTS.md`](../apps/web/AGENTS.md), `apps/web/src/routes`, `apps/web/src/lib/relay`       |
 | 디자인 원칙과 토큰      | [`DESIGN.md`](../DESIGN.md), `packages/design-system/tokens`                                         |
 | 컴포넌트 사용 예시      | `docs/storybook/stories`                                                                             |
+| 사용자명 규칙과 예약어  | [`packages/username/AGENTS.md`](../packages/username/AGENTS.md)                                      |
 | 외부 사례를 채택한 이유 | [`research/README.md`](../research/README.md)                                                        |
 | 실제 검증 명령          | 루트와 각 워크스페이스의 `package.json`                                                              |
 | 테스트 계층과 QA 증거   | [`QUALITY.md`](QUALITY.md)                                                                           |

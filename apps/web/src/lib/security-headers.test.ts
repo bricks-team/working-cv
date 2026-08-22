@@ -20,6 +20,39 @@ describe("web security headers", () => {
     expect(response.headers.get("x-frame-options")).toBe("DENY");
   });
 
+  it("keeps revocable and signed-in pages out of every cache", () => {
+    const shareLink = applyWebSecurityHeaders(
+      new Response("ok"),
+      "https://www.working.cv/s/aaaaaaaaaaaaaaaaaaaaaa",
+    );
+    const profile = applyWebSecurityHeaders(new Response("ok"), "https://www.working.cv/alex");
+    const dashboard = applyWebSecurityHeaders(
+      new Response("ok"),
+      "https://www.working.cv/dashboard",
+    );
+
+    expect(shareLink.headers.get("cache-control")).toBe("no-store");
+    expect(profile.headers.get("cache-control")).toBe("no-store");
+    expect(dashboard.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("leaves shared public pages cacheable", () => {
+    for (const path of [
+      "/",
+      "/explore",
+      "/faq",
+      "/legals/privacy",
+      "/robots.txt",
+      "/sitemap.xml",
+    ]) {
+      expect(
+        applyWebSecurityHeaders(new Response("ok"), `https://www.working.cv${path}`).headers.get(
+          "cache-control",
+        ),
+      ).toBeNull();
+    }
+  });
+
   it("allows the separate local API origin only for local development", () => {
     const local = applyWebSecurityHeaders(new Response("ok"), "http://localhost:3000");
     const production = applyWebSecurityHeaders(new Response("ok"), "https://www.working.cv");

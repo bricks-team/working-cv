@@ -63,6 +63,15 @@ async function installSnackbarTransitionObserver(page: import("@playwright/test"
   });
 }
 
+async function setVisibility(page: import("@playwright/test").Page, option: string) {
+  const visibility = page.getByRole("combobox", { name: "Who can see it" });
+  await expect(visibility).toBeVisible();
+  if ((await visibility.textContent())?.trim() === option) return;
+  await visibility.click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+  await expect(visibility).toHaveText(option);
+}
+
 async function awaitDashboard(page: import("@playwright/test").Page) {
   const profileButton = page.getByRole("button", { name: "Profile" }).first();
   if (await profileButton.isVisible().catch(() => false)) return;
@@ -470,13 +479,9 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
-  const publicationSwitch = page.getByRole("switch", { name: "Public resume" });
+  const visibility = page.getByRole("combobox", { name: "Who can see it" });
   const discoverabilitySwitch = page.getByRole("switch", { name: "Show in Explore" });
-  if (await publicationSwitch.isChecked()) {
-    await publicationSwitch.click();
-    await expect(publicationSwitch).not.toBeChecked();
-    await page.getByRole("button", { name: "Close notification" }).click();
-  }
+  await setVisibility(page, "Only me");
   await expect(discoverabilitySwitch).not.toBeChecked();
   await expect(discoverabilitySwitch).toHaveAttribute("aria-disabled", "true");
   await page.evaluate(() => {
@@ -542,7 +547,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await publicationNudge.getByRole("button", { name: "Go to Profile settings" }).click();
   await expect(publicationNudge).toHaveCount(0);
   await expect(page).toHaveURL(/section=settings/);
-  await expect(publicationSwitch).toBeVisible();
+  await expect(visibility).toBeVisible();
 
   await sections.getByRole("button", { name: "Profile" }).click();
 
@@ -618,10 +623,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
 
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
-  if (await publicationSwitch.isChecked()) {
-    await publicationSwitch.click();
-    await expect(publicationSwitch).not.toBeChecked();
-  }
+  await setVisibility(page, "Only me");
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
   const pdfDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as PDF" }).click();
@@ -700,37 +702,36 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   const androidDownload = await androidDownloadPromise;
   expect(androidDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(await page.evaluate(() => Reflect.get(window, "__androidShareAttempted"))).toBeUndefined();
-  if (!(await publicationSwitch.isChecked())) {
-    let rejectNextPublication = true;
-    await page.route("**/api/graphql", async (route) => {
-      const payload = route.request().postData() ?? "";
-      if (rejectNextPublication && payload.includes("useCvMutationsPublishMutation")) {
-        rejectNextPublication = false;
-        await route.fulfill({
-          contentType: "application/json",
-          json: {
-            data: { publishCv: null },
-            errors: [{ message: "Temporary publication failure" }],
-          },
-          status: 200,
-        });
-        return;
-      }
-      await route.continue();
-    });
+  let rejectNextPublication = true;
+  await page.route("**/api/graphql", async (route) => {
+    const payload = route.request().postData() ?? "";
+    if (rejectNextPublication && payload.includes("useCvMutationsPublishMutation")) {
+      rejectNextPublication = false;
+      await route.fulfill({
+        contentType: "application/json",
+        json: {
+          data: { publishCv: null },
+          errors: [{ message: "Temporary publication failure" }],
+        },
+        status: 200,
+      });
+      return;
+    }
+    await route.continue();
+  });
 
-    await publicationSwitch.click();
-    const publicationError = page
-      .locator('[data-snackbar-content][role="alert"]')
-      .filter({ hasText: "Couldn't publish the CV. Please try again." });
-    await expect(publicationError).toBeVisible();
-    await expect(publicationSwitch).not.toBeChecked();
-    await expect(page.locator("[data-dashboard-fetch-error]")).toHaveCount(0);
-    await expect(publicationError).toHaveCount(0, { timeout: 10_000 });
+  // A failed publish has to leave the control on the value the server still holds.
+  await page.getByRole("combobox", { name: "Who can see it" }).click();
+  await page.getByRole("option", { name: "Anyone", exact: true }).click();
+  const publicationError = page
+    .locator('[data-snackbar-content][role="alert"]')
+    .filter({ hasText: "Couldn't publish the CV. Please try again." });
+  await expect(publicationError).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Who can see it" })).toHaveText("Only me");
+  await expect(page.locator("[data-dashboard-fetch-error]")).toHaveCount(0);
+  await expect(publicationError).toHaveCount(0, { timeout: 10_000 });
 
-    await publicationSwitch.click();
-    await expect(publicationSwitch).toBeChecked();
-  }
+  await setVisibility(page, "Anyone");
   await expect(discoverabilitySwitch).not.toHaveAttribute("aria-disabled", "true");
   await discoverabilitySwitch.click();
   await expect(discoverabilitySwitch).toBeChecked();
@@ -1092,6 +1093,13 @@ test("persists a display language preference across a reload", async ({ browser 
     timeout: 20_000,
   });
   await expect(page.getByRole("combobox", { name: "표시 언어" })).toHaveText("한국어");
+
+  // The preference is stored on the account, so leaving it set would relabel every later run.
+  await page.getByRole("combobox", { name: "표시 언어" }).click();
+  await page.getByRole("option", { name: "자동 (브라우저 언어)" }).click();
+  await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
   await context.close();
 });
 
