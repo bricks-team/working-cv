@@ -1,4 +1,4 @@
-export const languagePreferences = ["auto", "en", "ko", "ja", "zh-Hans", "zh-Hant"] as const;
+const languagePreferences = ["auto", "en", "ko", "ja", "zh-Hans", "zh-Hant"] as const;
 
 export type LanguagePreference = (typeof languagePreferences)[number];
 

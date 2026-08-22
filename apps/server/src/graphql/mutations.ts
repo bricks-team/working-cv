@@ -5,7 +5,7 @@ import { createShareToken } from "~/share-token";
 import { builder } from "./builder";
 import type { GraphQLContext } from "./context";
 import { CvDocumentInput, PublicCvInput, UsernameInput, validationError } from "./inputs";
-import { isValidUsername, normalizeUsername } from "~/validations";
+import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
 import { isLanguagePreference } from "~/language-preference";
 

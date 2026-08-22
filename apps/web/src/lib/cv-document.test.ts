@@ -109,13 +109,13 @@ describe("CV documents", () => {
   });
 
   it("drops keys that are not part of the document contract", () => {
-    const withLegacyKeys = {
+    const withUnknownKeys = {
       ...structuredClone(document),
-      skillGroupOrder: ["group-1"],
-      skillGroups: [{ id: "group-1", name: "Languages", showInCv: true, skills: ["TypeScript"] }],
+      unknownGroupOrder: ["group-1"],
+      unknownGroups: [{ id: "group-1", name: "Languages" }],
     };
 
-    expect(parseCvDocument(withLegacyKeys)).not.toHaveProperty("skillGroups");
-    expect(parseCvDocument(withLegacyKeys)).not.toHaveProperty("skillGroupOrder");
+    expect(parseCvDocument(withUnknownKeys)).not.toHaveProperty("unknownGroups");
+    expect(parseCvDocument(withUnknownKeys)).not.toHaveProperty("unknownGroupOrder");
   });
 });

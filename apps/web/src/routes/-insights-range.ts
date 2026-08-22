@@ -15,7 +15,7 @@ export interface InsightsRange {
   readonly to: string | null;
 }
 
-export interface InsightsDayRange {
+interface InsightsDayRange {
   readonly from: string;
   readonly to: string;
 }
@@ -25,12 +25,12 @@ const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
 /** Aggregates are bucketed by UTC day, so every range boundary follows UTC too. */
-export function toUtcDay(date: Date): string {
+function toUtcDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
 /** Rolling buckets are keyed by whole UTC hours, matching the server. */
-export function toUtcHour(date: Date): string {
+function toUtcHour(date: Date): string {
   return date.toISOString().slice(0, 13);
 }
 

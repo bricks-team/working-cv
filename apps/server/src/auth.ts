@@ -8,7 +8,7 @@ import { getDb } from "./db";
 import { legalAcceptance, user } from "./db/schema";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { parseLegalAcceptance } from "./legal-acceptance";
-import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "./validations";
+import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "@working-cv/username";
 
 const usernameSchema = optional(
   pipe(

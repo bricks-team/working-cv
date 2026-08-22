@@ -21,7 +21,7 @@ function countingAllowed() {
   return navigator.doNotTrack !== "1" && privacyNavigator.globalPrivacyControl !== true;
 }
 
-export function reportCvView(username: string) {
+function reportCvView(username: string) {
   return requestBrowser("/api/cv-views", {
     body: JSON.stringify({ username }),
     headers: { "content-type": "application/json" },

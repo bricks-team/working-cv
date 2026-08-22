@@ -2,7 +2,7 @@ import { cookieMaxAge, cookieName, isLocale, type Locale } from "~/paraglide/run
 import { resolveBrowserLocale } from "./locale-strategy";
 
 export const automaticLanguagePreference = "auto" as const;
-export const languagePreferenceCookieName = "WORKING_CV_LANGUAGE_PREFERENCE";
+const languagePreferenceCookieName = "WORKING_CV_LANGUAGE_PREFERENCE";
 export type LanguagePreference = Locale | typeof automaticLanguagePreference;
 
 export function isLanguagePreference(value: string): value is LanguagePreference {

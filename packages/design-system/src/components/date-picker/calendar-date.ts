@@ -24,7 +24,7 @@ export function toUtcDate({ day, month, year }: CalendarDate): Date {
   return date;
 }
 
-export function fromUtcDate(date: Date): CalendarDate {
+function fromUtcDate(date: Date): CalendarDate {
   return { day: date.getUTCDate(), month: date.getUTCMonth() + 1, year: date.getUTCFullYear() };
 }
 
@@ -75,7 +75,7 @@ export function addYears(date: CalendarDate, years: number): CalendarDate {
   return addMonths(date, years * 12);
 }
 
-export function daysInMonth(year: number, month: number): number {
+function daysInMonth(year: number, month: number): number {
   const probe = new Date(0);
   probe.setUTCFullYear(year, month, 0);
   return probe.getUTCDate();
@@ -85,7 +85,7 @@ export function startOfMonth(date: CalendarDate): CalendarDate {
   return { day: 1, month: date.month, year: date.year };
 }
 
-export function weekDayOf(date: CalendarDate): WeekDay {
+function weekDayOf(date: CalendarDate): WeekDay {
   return toUtcDate(date).getUTCDay() as WeekDay;
 }
 

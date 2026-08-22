@@ -161,5 +161,3 @@ export function WheelPanel({ id, label, month, year }: WheelPanelProps) {
     </section>
   );
 }
-
-export { ITEM_SIZE as WHEEL_ITEM_SIZE, VISIBLE_ITEMS as WHEEL_VISIBLE_ITEMS };

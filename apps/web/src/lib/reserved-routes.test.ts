@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { routes } from "~/constants/routes";
-import { isReservedUsername } from "~/lib/validations";
+import { isReservedUsername } from "@working-cv/username";
 
 function collectRoutePaths(value: unknown): string[] {
   if (typeof value === "string") return [value];
