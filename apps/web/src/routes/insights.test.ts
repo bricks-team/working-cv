@@ -3,7 +3,10 @@ import {
   buildDailySeries,
   buildHourlySeries,
   countDays,
+  parseInsightsSearch,
   presetRange,
+  searchPreset,
+  searchRange,
   toCalendarDate,
   toLocalHourLabel,
 } from "./-insights-range";
@@ -83,5 +86,36 @@ describe("calendar parsing", () => {
     expect(parsed?.getFullYear()).toBe(2026);
     expect(parsed?.getMonth()).toBe(2);
     expect(parsed?.getDate()).toBe(2);
+  });
+});
+
+describe("insights search parameters", () => {
+  it("keeps a readable preset so a reload restores the same window", () => {
+    expect(parseInsightsSearch({ preset: "24h" })).toEqual({ preset: "24h" });
+    expect(searchPreset({ preset: "24h" })).toBe("24h");
+    expect(searchRange({ preset: "24h" }, new Date("2026-08-22T12:00:00.000Z"))).toEqual({
+      from: null,
+      hours: 24,
+      to: null,
+    });
+  });
+
+  it("keeps a calendar range and reads it back as a custom window", () => {
+    const search = parseInsightsSearch({ from: "2026-08-01", to: "2026-08-10" });
+
+    expect(search).toEqual({ from: "2026-08-01", to: "2026-08-10" });
+    expect(searchPreset(search)).toBeNull();
+    expect(searchRange(search, new Date("2026-08-22T12:00:00.000Z"))).toEqual({
+      from: "2026-08-01",
+      hours: null,
+      to: "2026-08-10",
+    });
+  });
+
+  it("falls back to the default window when the address cannot be read", () => {
+    expect(parseInsightsSearch({ preset: "99d" })).toEqual({});
+    expect(parseInsightsSearch({ from: "2026-08-10", to: "2026-08-01" })).toEqual({});
+    expect(parseInsightsSearch({ from: "not-a-day", to: "2026-08-01" })).toEqual({});
+    expect(searchPreset({})).toBe("30d");
   });
 });

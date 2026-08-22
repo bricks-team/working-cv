@@ -484,3 +484,38 @@ test("keeps the insights skeleton aligned with the loaded panel", async ({ page 
 test("keeps the insights skeleton aligned on mobile", async ({ page }) => {
   await expectInsightsSkeletonParity(page, { height: 844, width: 390 });
 });
+
+test("keeps the chosen insights window through a reload and the back button", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1280 });
+  await page.goto("/insights");
+
+  const chipRow = page.getByRole("tablist", { name: "Time range" });
+  await expect(chipRow.getByRole("tab", { name: "Custom range" })).toBeVisible({
+    timeout: 20_000,
+  });
+  // The lazy calendar chip must already occupy its final width by first paint.
+  const settledRow = await readRect(chipRow);
+  await page.waitForTimeout(1_000);
+  expectMatchingRect(await readRect(chipRow), settledRow);
+
+  const rolling = chipRow.getByRole("tab", { name: "Last 24 hours" });
+  await rolling.click();
+  await expect(rolling).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/[?&]preset=24h/);
+
+  await page.reload();
+  await expect(chipRow.getByRole("tab", { name: "Last 24 hours" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+    { timeout: 20_000 },
+  );
+
+  await page.getByRole("link", { name: "Profile" }).filter({ visible: true }).first().click();
+  await awaitDashboard(page);
+  await page.goBack();
+  await expect(chipRow.getByRole("tab", { name: "Last 24 hours" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+    { timeout: 20_000 },
+  );
+});

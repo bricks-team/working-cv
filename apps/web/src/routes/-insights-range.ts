@@ -5,6 +5,8 @@ export type InsightsRangePreset = (typeof INSIGHTS_RANGE_PRESETS)[number];
 /** The rolling window matches what the server keeps in hourly buckets. */
 export const ROLLING_WINDOW_HOURS = 24;
 
+export const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "30d";
+
 /**
  * Query variables for one reading of the view stats. A rolling window sets
  * `hours` and leaves the day bounds empty; a calendar range does the opposite.
@@ -71,6 +73,44 @@ export function presetRange(preset: InsightsRangePreset, now: Date): InsightsRan
 
 export function dayRange(from: string, to: string): InsightsRange {
   return { from, hours: null, to };
+}
+
+export interface InsightsSearch {
+  readonly from?: string;
+  readonly preset?: InsightsRangePreset;
+  readonly to?: string;
+}
+
+function readPreset(value: unknown): InsightsRangePreset | undefined {
+  return INSIGHTS_RANGE_PRESETS.find((preset) => preset === value);
+}
+
+function readDay(value: unknown): string | undefined {
+  return typeof value === "string" && DAY_PATTERN.test(value) ? value : undefined;
+}
+
+/**
+ * The chosen window lives in the address so it survives a reload, the back
+ * button and a shared link. Anything unreadable falls back to the default.
+ */
+export function parseInsightsSearch(search: Record<string, unknown>): InsightsSearch {
+  const from = readDay(search.from);
+  const to = readDay(search.to);
+  if (from && to && from <= to) return { from, to };
+  const preset = readPreset(search.preset);
+  return preset ? { preset } : {};
+}
+
+export function searchRange(search: InsightsSearch, now: Date): InsightsRange {
+  return search.from && search.to
+    ? dayRange(search.from, search.to)
+    : presetRange(search.preset ?? DEFAULT_INSIGHTS_PRESET, now);
+}
+
+/** The preset the chips highlight, or null while a calendar range is active. */
+export function searchPreset(search: InsightsSearch): InsightsRangePreset | null {
+  if (search.from && search.to) return null;
+  return search.preset ?? DEFAULT_INSIGHTS_PRESET;
 }
 
 /** Narrows a range to its calendar bounds, which only a day range carries. */

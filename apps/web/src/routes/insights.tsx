@@ -1,7 +1,7 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback } from "react";
 import { fetchQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
@@ -14,15 +14,19 @@ import { m } from "~/paraglide/messages";
 import {
   buildDailySeries,
   buildHourlySeries,
-  dayRange,
+  DEFAULT_INSIGHTS_PRESET,
   INSIGHTS_RANGE_PRESETS,
+  parseInsightsSearch,
   presetDays,
   presetRange,
   ROLLING_WINDOW_HOURS,
+  searchPreset,
+  searchRange,
   toDayRange,
   toLocalHourLabel,
   type InsightsRange,
   type InsightsRangePreset,
+  type InsightsSearch,
 } from "./-insights-range";
 import {
   getDashboardShellActions,
@@ -37,8 +41,6 @@ import {
 /** Pulled in on demand so the calendar never weighs down the first insights paint. */
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
-const DEFAULT_PRESET: InsightsRangePreset = "30d";
-
 interface BucketViews {
   label: string;
   uniques: number;
@@ -51,22 +53,15 @@ type InsightsStats = {
   readonly totalViews: number;
 } | null;
 
-async function loadStats(range: InsightsRange): Promise<InsightsStats> {
-  const result = await fetchQuery<InsightsRouteQueryType>(
-    getCurrentEnvironment(),
-    InsightsRouteQueryRequest,
-    range,
-  ).toPromise();
-  return result?.viewer?.viewStats ?? null;
-}
-
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
-  loader: async () => {
+  validateSearch: (search: Record<string, unknown>): InsightsSearch => parseInsightsSearch(search),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
     const session = await getServerSession();
     if (!session) throw redirect({ to: routes.login });
     if (!session.user.username) throw redirect({ to: routes.onboarding });
-    const range = presetRange(DEFAULT_PRESET, new Date());
+    const range = searchRange(deps, new Date());
     const result = await fetchQuery<InsightsRouteQueryType>(
       getCurrentEnvironment(),
       InsightsRouteQueryRequest,
@@ -75,6 +70,7 @@ export const Route = createFileRoute("/insights")({
     return {
       avatarUrl: session.user.image ?? undefined,
       handle: session.user.username,
+      preset: searchPreset(deps),
       publicUrlEnabled: result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false,
       range,
       stats: result?.viewer?.viewStats ?? null,
@@ -100,7 +96,7 @@ export const Route = createFileRoute("/insights")({
           emptyLabel={m.insights_empty()}
           heading={m.insights_heading()}
           ranges={[...INSIGHTS_RANGE_PRESETS.map(rangeLabel), m.insights_range_custom()]}
-          window={m.insights_window({ days: presetDays(DEFAULT_PRESET) ?? 30 })}
+          window={m.insights_window({ days: presetDays(DEFAULT_INSIGHTS_PRESET) ?? 30 })}
         />
       }
       sectionsLabel={m.dashboard_sections()}
@@ -148,7 +144,7 @@ function ViewsChart({ series }: { series: readonly BucketViews[] }) {
 }
 
 function InsightsRoute() {
-  const { avatarUrl, handle, publicUrlEnabled, range, stats } = Route.useLoaderData();
+  const { avatarUrl, handle, preset, publicUrlEnabled, range, stats } = Route.useLoaderData();
   const navigate = useNavigate();
   const handleSignOut = useCallback(async () => {
     await signOut({
@@ -166,7 +162,7 @@ function InsightsRoute() {
       actions={getDashboardShellActions()}
       activeSection="insights"
       avatarUrl={avatarUrl}
-      editorPanel={<InsightsPanel initialRange={range} initialStats={stats} />}
+      editorPanel={<InsightsPanel range={range} selectedPreset={preset} stats={stats} />}
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onSignOut={handleSignOut}
@@ -184,17 +180,22 @@ function RangeControls({
   range,
   selectedPreset,
 }: {
-  readonly onSelect: (range: InsightsRange, preset: InsightsRangePreset | null) => void;
+  readonly onSelect: (search: InsightsSearch) => void;
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
 }) {
   // The calendar always opens on a real day range, even while a rolling window is active.
   const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", new Date()));
+  const customLabel =
+    selectedPreset === null && calendarRange
+      ? m.insights_range_custom_value(calendarRange)
+      : m.insights_range_custom();
+
   return (
     <ChipTab.Root
       onValueChange={(value) => {
         const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
-        if (preset) onSelect(presetRange(preset, new Date()), preset);
+        if (preset) onSelect({ preset });
       }}
       value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
@@ -204,11 +205,18 @@ function RangeControls({
             {rangeLabel(preset)}
           </ChipTab.Trigger>
         ))}
-        <Suspense fallback={null}>
+        {/* The fallback carries the same label so the chip row never resizes. */}
+        <Suspense
+          fallback={
+            <ChipTab.Trigger disabled value={CUSTOM_RANGE_VALUE}>
+              {customLabel}
+            </ChipTab.Trigger>
+          }
+        >
           <InsightsRangePicker
             from={calendarRange?.from ?? ""}
             maxDate={new Date()}
-            onChange={(next) => onSelect(dayRange(next.from, next.to), null)}
+            onChange={onSelect}
             selected={selectedPreset === null}
             to={calendarRange?.to ?? ""}
             value={CUSTOM_RANGE_VALUE}
@@ -220,25 +228,24 @@ function RangeControls({
 }
 
 function InsightsPanel({
-  initialRange,
-  initialStats,
+  range,
+  selectedPreset,
+  stats,
 }: {
-  readonly initialRange: InsightsRange;
-  readonly initialStats: InsightsStats;
+  readonly range: InsightsRange;
+  readonly selectedPreset: InsightsRangePreset | null;
+  readonly stats: InsightsStats;
 }) {
-  const [range, setRange] = useState(initialRange);
-  const [selectedPreset, setSelectedPreset] = useState<InsightsRangePreset | null>(DEFAULT_PRESET);
-  const [stats, setStats] = useState(initialStats);
-  const [busy, setBusy] = useState(false);
-
-  const selectRange = useCallback((next: InsightsRange, preset: InsightsRangePreset | null) => {
-    setRange(next);
-    setSelectedPreset(preset);
-    setBusy(true);
-    void loadStats(next)
-      .then(setStats)
-      .finally(() => setBusy(false));
-  }, []);
+  const navigate = useNavigate();
+  // The address owns the window, so the loader refetches and the choice
+  // survives a reload or the back button.
+  const busy = useRouterState({ select: (state) => state.isLoading });
+  const selectRange = useCallback(
+    (search: InsightsSearch) => {
+      void navigate({ replace: true, search, to: routes.insights });
+    },
+    [navigate],
+  );
 
   const calendarRange = toDayRange(range);
   const series: BucketViews[] = calendarRange
