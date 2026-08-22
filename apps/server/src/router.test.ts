@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createServer } from "./index";
 
 function createTestServer(allowedOrigins?: string) {
+  const handleAccount = vi.fn(() => new Response("account", { status: 203 }));
   const handleAvatar = vi.fn(() => new Response("avatar", { status: 203 }));
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleCompanyLogo = vi.fn(() => new Response("company-logo", { status: 203 }));
@@ -11,6 +12,7 @@ function createTestServer(allowedOrigins?: string) {
   const handleEvents = vi.fn(() => new Response(null, { status: 204 }));
   const handleLegalAcceptance = vi.fn(() => new Response(null, { status: 204 }));
   return {
+    handleAccount,
     handleAvatar,
     handleAuth,
     handleCompanyLogo,
@@ -21,6 +23,7 @@ function createTestServer(allowedOrigins?: string) {
     handleLegalAcceptance,
     server: createServer({
       allowedOrigins,
+      handleAccount,
       handleAuth,
       handleAvatar,
       handleCompanyLogo,
@@ -114,6 +117,17 @@ describe("server router", () => {
 
     expect((await server.fetch(request)).status).toBe(203);
     expect(handleCompanyLogo).toHaveBeenCalledWith(request);
+  });
+
+  it("delegates account deletion and export requests", async () => {
+    const { handleAccount, server } = createTestServer();
+    const deletion = new Request("https://server.test/api/account", { method: "DELETE" });
+    const dataExport = new Request("https://server.test/api/account/export");
+
+    expect((await server.fetch(deletion)).status).toBe(203);
+    expect((await server.fetch(dataExport)).status).toBe(203);
+    expect(handleAccount).toHaveBeenNthCalledWith(1, deletion);
+    expect(handleAccount).toHaveBeenNthCalledWith(2, dataExport);
   });
 
   it("redirects dashboard fallbacks to the primary web origin", async () => {

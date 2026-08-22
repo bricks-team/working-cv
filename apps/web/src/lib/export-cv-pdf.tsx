@@ -25,6 +25,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { downloadBlob } from "~/lib/download-blob";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
@@ -696,18 +697,6 @@ function isAppleTouchDevice() {
   return /iPad|iPhone|iPod/.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1);
 }
 
-function downloadPdf(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = globalThis.document.createElement("a");
-  link.download = filename;
-  link.href = url;
-  link.style.display = "none";
-  globalThis.document.body.appendChild(link);
-  link.click();
-  link.remove();
-  globalThis.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult | undefined> {
   if (!isAppleTouchDevice() || !globalThis.navigator.share || !globalThis.navigator.canShare) {
     return undefined;
@@ -730,6 +719,6 @@ export async function exportCvPdf(data: CvPdfData, now = new Date()) {
   const shareResult = await sharePdf(blob, filename);
   if (shareResult) return shareResult;
 
-  downloadPdf(blob, filename);
+  downloadBlob(blob, filename);
   return "downloaded";
 }

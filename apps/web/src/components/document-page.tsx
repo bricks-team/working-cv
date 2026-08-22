@@ -91,6 +91,12 @@ export function DocumentPage({
           </Link>
           <Link
             className="rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
+            to={routes.support}
+          >
+            {m.information_support({}, { locale })}
+          </Link>
+          <Link
+            className="rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
             to={routes.legals.privacy}
           >
             {m.legal_privacy_policy_title({}, { locale })}

@@ -9,12 +9,16 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { m } from "~/paraglide/messages";
 import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+
+const AccountDeletionDialog = lazy(async () => ({
+  default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
+}));
 
 const languageOptions = [
   ["auto", null],
@@ -27,7 +31,9 @@ const languageOptions = [
 
 interface ProfileSettingsFormProps {
   readonly discoverable?: boolean;
+  readonly onDeleteAccount?: () => Promise<void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
+  readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
@@ -41,7 +47,9 @@ interface ProfileSettingsFormProps {
 
 export function ProfileSettingsForm({
   discoverable = false,
+  onDeleteAccount,
   onDiscoverabilityChange,
+  onExportData,
   onExportPdf,
   onExportPdfIntent,
   onImportProfileData,
@@ -55,7 +63,10 @@ export function ProfileSettingsForm({
   const [changingUsername, setChangingUsername] = useState(false);
   const [changingPublication, setChangingPublication] = useState(false);
   const [changingDiscoverability, setChangingDiscoverability] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [deletionOpen, setDeletionOpen] = useState(false);
+  const [deletionReady, setDeletionReady] = useState(false);
   const [isPublished, setIsPublished] = useState(published);
   const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
@@ -127,6 +138,16 @@ export function ProfileSettingsForm({
       setExportingPdf(false);
     }
   }, [onExportPdf]);
+
+  const exportData = useCallback(async () => {
+    if (!onExportData) return;
+    setExportingData(true);
+    try {
+      await onExportData();
+    } finally {
+      setExportingData(false);
+    }
+  }, [onExportData]);
 
   const updatePreferredLocale = useCallback(
     async (nextPreference: string | null) => {
@@ -219,6 +240,24 @@ export function ProfileSettingsForm({
         <Box className="border-border border-t" />
         <Flex align="center" gap="x3" justify="between" wrap="wrap">
           <Box className="min-w-0 flex-1">
+            <p className="text-label font-medium">{m.profile_form_export_data()}</p>
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              {m.profile_form_export_data_description()}
+            </p>
+          </Box>
+          <Button
+            disabled={!onExportData || exportingData}
+            loading={exportingData}
+            onClick={() => void exportData()}
+            type="button"
+            variant="outline"
+          >
+            {m.profile_form_export_data_action()}
+          </Button>
+        </Flex>
+        <Box className="border-border border-t" />
+        <Flex align="center" gap="x3" justify="between" wrap="wrap">
+          <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_public_visibility()}</p>
             <p
               className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
@@ -290,7 +329,48 @@ export function ProfileSettingsForm({
             </Field.Footer>
           </Field.Root>
         </Box>
+        <Box className="border-stroke-critical border-t pt-dimension-5">
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <Box className="min-w-0 flex-1">
+              <p className="text-label font-medium text-foreground-critical">
+                {m.profile_form_delete_account()}
+              </p>
+              <p
+                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+                id="delete-account-description"
+              >
+                {m.profile_form_delete_account_description()}
+              </p>
+            </Box>
+            <Button
+              aria-describedby="delete-account-description"
+              disabled={!onDeleteAccount}
+              onClick={() => {
+                setDeletionReady(true);
+                setDeletionOpen(true);
+              }}
+              onFocus={() => setDeletionReady(true)}
+              onPointerEnter={() => setDeletionReady(true)}
+              type="button"
+              variant="critical"
+            >
+              {m.profile_form_delete_account_action()}
+            </Button>
+          </Flex>
+        </Box>
       </VStack>
+      {deletionReady ? (
+        <Suspense fallback={null}>
+          <AccountDeletionDialog
+            onConfirm={async () => {
+              await onDeleteAccount?.();
+            }}
+            onOpenChange={setDeletionOpen}
+            open={deletionOpen}
+            username={initialUsername}
+          />
+        </Suspense>
+      ) : null}
     </Box>
   );
 }

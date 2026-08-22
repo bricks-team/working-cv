@@ -92,3 +92,12 @@ export async function uploadCvImage(file: File): Promise<string> {
 export async function removeCvImage(imageId: string): Promise<void> {
   await requestBrowser(`/api/cv-images/${encodeURIComponent(imageId)}`, { method: "DELETE" });
 }
+
+export async function exportAccountData(): Promise<Blob> {
+  const response = await requestBrowser("/api/account/export");
+  return response.blob();
+}
+
+export async function deleteAccount(): Promise<void> {
+  await requestBrowser("/api/account", { method: "DELETE" });
+}

@@ -205,4 +205,57 @@ describe("ProfileSettingsForm", () => {
     await waitFor(() => expect(onUsernameChange).toHaveBeenCalledWith("new-name"));
     expect(username).toHaveValue("alex");
   });
+  it("downloads a personal data export", async () => {
+    const user = userEvent.setup();
+    const onExportData = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <ProfileSettingsForm
+        onExportData={onExportData}
+        onPublicationChange={vi.fn()}
+        published={false}
+        username="alex"
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "exportDataAction" }));
+
+    expect(onExportData).toHaveBeenCalledOnce();
+  });
+
+  it("deletes the account only after the username is retyped", async () => {
+    const user = userEvent.setup();
+    const onDeleteAccount = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <ProfileSettingsForm
+        onDeleteAccount={onDeleteAccount}
+        onPublicationChange={vi.fn()}
+        published={false}
+        username="alex"
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "deleteAccountAction" }));
+
+    const confirmButton = await screen.findByRole("button", { name: "accountDeleteConfirm" });
+    expect(confirmButton).toBeDisabled();
+
+    const confirmation = await screen.findByRole("textbox", { name: "accountDeleteConfirmLabel" });
+    await user.type(confirmation, "alexx");
+    expect(confirmButton).toBeDisabled();
+
+    await user.clear(confirmation);
+    await user.type(confirmation, "alex");
+    await waitFor(() => expect(confirmButton).toBeEnabled());
+
+    await user.click(confirmButton);
+    await waitFor(() => expect(onDeleteAccount).toHaveBeenCalledOnce());
+  });
+
+  it("keeps account deletion unavailable without a handler", () => {
+    render(<ProfileSettingsForm onPublicationChange={vi.fn()} published={false} username="alex" />);
+
+    expect(screen.getByRole("button", { name: "deleteAccountAction" })).toBeDisabled();
+  });
 });

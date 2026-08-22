@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createServer } from "./index";
 
 function createTestServer() {
+  const handleAccount = vi.fn(() => new Response("account"));
   const handleAuth = vi.fn(() => new Response("auth", { status: 201 }));
   const handleAvatar = vi.fn(() => new Response("avatar"));
   const handleCompanyLogo = vi.fn(() => new Response("company-logo"));
@@ -17,6 +18,7 @@ function createTestServer() {
     handleGraphQL,
     server: createServer({
       allowedOrigins: "https://www.working.cv, http://localhost:3000",
+      handleAccount,
       handleAuth,
       handleAvatar,
       handleCompanyLogo,

@@ -1,5 +1,6 @@
 type RequestHandler = (request: Request) => Response | Promise<Response>;
 
+import { createRuntimeAccountHandler } from "./account";
 import { getAuth } from "./auth";
 import { createRuntimeAvatarHandler } from "./avatar";
 import { createCorsPolicy, handleCors, withCors } from "./cors";
@@ -13,6 +14,7 @@ import { createRuntimeCvImageHandler } from "./cv-image";
 
 interface ServerDependencies {
   allowedOrigins?: string;
+  handleAccount: RequestHandler;
   handleAvatar: RequestHandler;
   handleAuth: RequestHandler;
   handleCompanyLogo: RequestHandler;
@@ -32,6 +34,7 @@ function resolvePrimaryWebOrigin(allowedOrigins: string) {
 
 export function createServer({
   allowedOrigins = "",
+  handleAccount,
   handleAvatar,
   handleAuth,
   handleCompanyLogo,
@@ -62,6 +65,8 @@ export function createServer({
         pathname.startsWith("/cv-images/")
       ) {
         response = handleCvImage(request);
+      } else if (pathname === "/api/account" || pathname.startsWith("/api/account/")) {
+        response = handleAccount(request);
       } else if (pathname === "/api/graphql") {
         response = handleGraphQL(request);
       } else if (pathname === "/api/events") {
@@ -95,6 +100,7 @@ function getRuntime(bindings: ServerBindings) {
   }
   const server = createServer({
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
+    handleAccount: createRuntimeAccountHandler(bindings),
     handleAvatar: createRuntimeAvatarHandler(bindings),
     handleAuth: async (request) => (await getAuth(bindings)).handler(request),
     handleCompanyLogo: createRuntimeCompanyLogoHandler(bindings),

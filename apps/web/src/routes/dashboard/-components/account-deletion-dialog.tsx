@@ -1,0 +1,93 @@
+import { Box, Button, Callout, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
+import { useEffect, useState } from "react";
+import { m } from "~/paraglide/messages";
+
+interface AccountDeletionDialogProps {
+  readonly onConfirm: () => Promise<void>;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+  readonly username: string;
+}
+
+export function AccountDeletionDialog({
+  onConfirm,
+  onOpenChange,
+  open,
+  username,
+}: AccountDeletionDialogProps) {
+  const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setConfirmation("");
+      setDeleting(false);
+    }
+  }, [open]);
+
+  const matches = confirmation.trim() === username;
+
+  return (
+    <Dialog.Root
+      onOpenChange={(nextOpen) => {
+        if (!deleting) onOpenChange(nextOpen);
+      }}
+      open={open}
+    >
+      <Dialog.Content size="small">
+        <Dialog.Close />
+        <Box
+          as="form"
+          className="flex min-h-0 flex-1 flex-col"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!matches || deleting) return;
+            setDeleting(true);
+            void onConfirm().finally(() => setDeleting(false));
+          }}
+        >
+          <Dialog.Header>
+            <Dialog.Title>{m.account_delete_title()}</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <VStack gap="x4">
+              <Callout tone="critical">{m.account_delete_warning()}</Callout>
+              <Dialog.Description className="mt-0">
+                {m.account_delete_description()}
+              </Dialog.Description>
+              <Field.Root controlId="account-delete-confirmation" required>
+                <Field.Label>{m.account_delete_confirm_label({ username })}</Field.Label>
+                <TextField
+                  autoComplete="off"
+                  onChange={(event) => setConfirmation(event.target.value)}
+                  placeholder={username}
+                  stretch
+                  type="text"
+                  value={confirmation}
+                />
+              </Field.Root>
+            </VStack>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Button
+              disabled={deleting}
+              onClick={() => onOpenChange(false)}
+              type="button"
+              variant="ghost"
+            >
+              {m.account_delete_cancel()}
+            </Button>
+            <Button
+              disabled={!matches || deleting}
+              loading={deleting}
+              type="submit"
+              variant="critical"
+            >
+              {m.account_delete_confirm()}
+            </Button>
+          </Dialog.Footer>
+        </Box>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}

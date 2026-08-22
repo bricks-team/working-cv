@@ -56,6 +56,8 @@ interface DashboardEditorPanelProps {
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
+  readonly onDeleteAccount?: () => Promise<void>;
+  readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
@@ -81,6 +83,8 @@ export function DashboardEditorPanel({
   fetchError,
   onAvatarChange,
   onAvatarRemove,
+  onDeleteAccount,
+  onExportData,
   onExportPdf,
   onExportPdfIntent,
   onDiscoverabilityChange,
@@ -115,6 +119,8 @@ export function DashboardEditorPanel({
         educations={educations}
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}
+        onDeleteAccount={onDeleteAccount}
+        onExportData={onExportData}
         onExportPdf={onExportPdf}
         onExportPdfIntent={onExportPdfIntent}
         onDiscoverabilityChange={onDiscoverabilityChange}

@@ -76,6 +76,8 @@ interface DashboardEditPanelProps {
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
+  readonly onDeleteAccount?: () => Promise<void>;
+  readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
@@ -100,6 +102,8 @@ export function DashboardEditPanel({
   educations = [],
   onAvatarChange,
   onAvatarRemove,
+  onDeleteAccount,
+  onExportData,
   onExportPdf,
   onExportPdfIntent,
   onDiscoverabilityChange,
@@ -142,6 +146,8 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
+                onDeleteAccount={onDeleteAccount}
+                onExportData={onExportData}
                 onExportPdf={onExportPdf}
                 onExportPdfIntent={onExportPdfIntent}
                 discoverable={discoverable}

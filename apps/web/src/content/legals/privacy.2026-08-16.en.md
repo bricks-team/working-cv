@@ -54,11 +54,11 @@ The Service does not sell personal information. When a user publishes a CV, the 
 
 ## 6. Deletion
 
-Information is deleted without undue delay when its retention period ends or its purpose is fulfilled. Electronic records are deleted in a manner intended to prevent recovery. Information in D1 recovery history falls outside the recovery window within 30 days and is not used for another purpose during that period. A deleted profile image may remain in a public cache for up to one hour. Until an in-product account deletion function is available, deletion may be requested at the address below.
+Information is deleted without undue delay when its retention period ends or its purpose is fulfilled. Electronic records are deleted in a manner intended to prevent recovery. Information in D1 recovery history falls outside the recovery window within 30 days and is not used for another purpose during that period. A deleted profile image may remain in a public cache for up to one hour. Users may delete their account directly in settings, which immediately removes the account, CV, uploaded images, and public page.
 
 ## 7. User and guardian rights
 
-Users may request access, correction, deletion, or restriction of processing and may separately disable CV publication and Explore visibility directly. Requests are accepted at the address below and handled after identity verification within the period required by law.
+Users may request access, correction, deletion, or restriction of processing and may separately disable CV publication and Explore visibility directly. Settings lets users download their personal data as a JSON file and delete their account directly. Other requests are accepted at the address below and handled after identity verification within the period required by law.
 
 The Service does not accept registration by children under 14 and asks users to confirm that they are at least 14 during registration.
 

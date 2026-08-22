@@ -16,6 +16,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as LoginRouteRouteImport } from './routes/login/route'
 import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as LegalsPrivacyRouteImport } from './routes/legals/privacy'
 import { Route as LegalsTermsRouteImport } from './routes/legals/terms'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
@@ -56,6 +57,11 @@ const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalsPrivacyRoute = LegalsPrivacyRouteImport.update({
   id: '/legals/privacy',
   path: '/legals/privacy',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/$username': typeof UsernameRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
+  '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/$username': typeof UsernameRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
+  '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/$username': typeof UsernameRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
+  '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/$username'
     | '/explore'
     | '/faq'
+    | '/support'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/$username'
     | '/explore'
     | '/faq'
+    | '/support'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/$username'
     | '/explore'
     | '/faq'
+    | '/support'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   UsernameRoute: typeof UsernameRoute
   ExploreRoute: typeof ExploreRoute
   FaqRoute: typeof FaqRoute
+  SupportRoute: typeof SupportRoute
   LegalsPrivacyRoute: typeof LegalsPrivacyRoute
   LegalsTermsRoute: typeof LegalsTermsRoute
 }
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legals/privacy': {
       id: '/legals/privacy'
       path: '/legals/privacy'
@@ -274,6 +294,7 @@ const rootRouteChildren: RootRouteChildren = {
   UsernameRoute: UsernameRoute,
   ExploreRoute: ExploreRoute,
   FaqRoute: FaqRoute,
+  SupportRoute: SupportRoute,
   LegalsPrivacyRoute: LegalsPrivacyRoute,
   LegalsTermsRoute: LegalsTermsRoute,
 }

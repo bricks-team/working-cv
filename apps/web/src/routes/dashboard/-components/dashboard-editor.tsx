@@ -18,7 +18,13 @@ import { createEmptyCvDocument } from "~/lib/cv-document-store";
 import { orderItems } from "~/lib/order-items";
 import { consumeProfilePublicationNudge } from "~/lib/profile-publication-nudge";
 import { signOut } from "~/lib/auth-client";
-import { removeAvatar, uploadAvatar } from "~/lib/browser-api/client";
+import {
+  deleteAccount,
+  exportAccountData,
+  removeAvatar,
+  uploadAvatar,
+} from "~/lib/browser-api/client";
+import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
@@ -31,6 +37,11 @@ import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
+
+function accountExportFilename(username: string) {
+  const date = new Date().toISOString().slice(0, 10);
+  return `working-cv-account-export-${username}-${date}.json`;
+}
 
 interface DashboardEditorProps {
   readonly activeSection: DashboardSection;
@@ -398,6 +409,24 @@ function DashboardEditorContent({
       .catch(() => undefined);
   }, [cvPdfData]);
 
+  const handleExportData = useCallback(async () => {
+    try {
+      downloadBlob(await exportAccountData(), accountExportFilename(currentHandle));
+      create({ message: m.dashboard_snackbar_data_exported() });
+    } catch {
+      create({ message: m.dashboard_errors_data_export_failed(), variant: "danger" });
+    }
+  }, [create, currentHandle]);
+
+  const handleDeleteAccount = useCallback(async () => {
+    try {
+      await deleteAccount();
+      window.location.href = "/";
+    } catch {
+      create({ message: m.dashboard_errors_account_delete_failed(), variant: "danger" });
+    }
+  }, [create]);
+
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
     .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
@@ -445,6 +474,8 @@ function DashboardEditorContent({
             onPreferredLocaleChange={handlePreferredLocaleChange}
             onAvatarChange={handleAvatarChange}
             onAvatarRemove={handleAvatarRemove}
+            onDeleteAccount={handleDeleteAccount}
+            onExportData={handleExportData}
             onExportPdf={handleExportPdf}
             onExportPdfIntent={handleExportPdfIntent}
             onDiscoverabilityChange={handleDiscoverabilityChange}
