@@ -13,8 +13,8 @@ const featureBudgets = [
   },
   {
     marker: "data-dashboard-layout-panel",
-    pattern: /^dashboard-skeleton-.*\.js$/,
-    maxBytes: 80 * 1024,
+    pattern: /^dashboard-skeleton.*\.js$/,
+    maxBytes: 88 * 1024,
   },
   { pattern: /^dashboard-shell-.*\.js$/, maxBytes: 64 * 1024 },
   { pattern: /^insights-.*\.js$/, maxBytes: 24 * 1024 },

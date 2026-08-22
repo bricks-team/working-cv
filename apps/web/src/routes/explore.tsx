@@ -113,7 +113,12 @@ function ExploreSkeleton() {
           justify="between"
         >
           <WorkingCvWordmark className="h-3 w-auto" />
-          <Skeleton className="h-control-height w-32" radius="full" />
+          <span className="relative inline-flex">
+            <Button aria-hidden="true" className="invisible" shape="rounded" tabIndex={-1}>
+              {m.explore_create_cv()}
+            </Button>
+            <Skeleton className="absolute inset-0" radius="full" />
+          </span>
         </Flex>
       </Box>
       <Box className="mx-auto w-full max-w-4xl px-global-gutter py-6 lg:py-8">

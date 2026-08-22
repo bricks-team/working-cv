@@ -5,6 +5,7 @@ import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
 import { m } from "~/paraglide/messages";
 import { DashboardSkeleton } from "./dashboard-skeleton";
+import { readDashboardSkeletonShape, skeletonListItemCount } from "./dashboard-skeleton-shape";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
@@ -23,6 +24,7 @@ const instantPaintMs = 50;
 
 export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
   const [loadSettled, setLoadSettled] = useState(false);
+  const [skeletonShape] = useState(readDashboardSkeletonShape);
   const [skeletonMounted, setSkeletonMounted] = useState(true);
   const mountedAt = useRef(0);
   if (mountedAt.current === 0) {
@@ -55,8 +57,14 @@ export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: Dash
         >
           <DashboardSkeleton
             activeSection={activeSection}
+            handle={handle}
+            linkCount={skeletonShape?.linkCount ?? 0}
+            listItemCount={skeletonListItemCount(activeSection, skeletonShape, 3)}
             loadingLabel={m.dashboard_loading()}
+            preferredLocale={skeletonShape?.preferredLocale ?? "auto"}
+            published={(skeletonShape?.visibility ?? "private") !== "private"}
             sectionsLabel={m.dashboard_sections()}
+            visibility={skeletonShape?.visibility ?? "private"}
           />
         </Box>
       ) : null}

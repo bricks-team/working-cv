@@ -16,37 +16,23 @@ import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+import {
+  cvVisibilities,
+  exploreVisibilityDescription,
+  languageLabel,
+  languageOptions,
+  publicUrlDescription,
+  visibilityDescription,
+  visibilityLabel,
+  type CvVisibility,
+} from "./profile-settings-copy";
 
 const AccountDeletionDialog = lazy(async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
 }));
 
-const languageOptions = [
-  ["auto", null],
-  ["ko", "한국어"],
-  ["en", "English"],
-  ["ja", "日本語"],
-  ["zh-Hans", "简体中文"],
-  ["zh-Hant", "繁體中文"],
-] as const satisfies ReadonlyArray<readonly [LanguagePreference, string | null]>;
-
-const cvVisibilities = ["private", "unlisted", "public"] as const;
-export type CvVisibility = (typeof cvVisibilities)[number];
-
 function shareOrigin(): string {
   return typeof window === "undefined" ? "" : window.location.origin;
-}
-
-function visibilityLabel(visibility: CvVisibility): string {
-  if (visibility === "public") return m.profile_form_visibility_public();
-  if (visibility === "unlisted") return m.profile_form_visibility_unlisted();
-  return m.profile_form_visibility_private();
-}
-
-function visibilityDescription(visibility: CvVisibility): string {
-  if (visibility === "public") return m.profile_form_visibility_public_description();
-  if (visibility === "unlisted") return m.profile_form_visibility_unlisted_description();
-  return m.profile_form_visibility_private_description();
 }
 
 function SettingsSection({ children, title }: { children: ReactNode; title: string }) {
@@ -146,9 +132,7 @@ export function ProfileSettingsForm({
   const [username, setUsername] = useState(initialUsername);
   const published = visibility !== "private";
   const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
-  const selectedLanguageLabel =
-    languageOptions.find(([value]) => value === preferredLocale)?.[1] ??
-    m.profile_form_language_auto();
+  const selectedLanguageLabel = languageLabel(preferredLocale);
 
   const updateUsername = useCallback(async () => {
     if (!onUsernameChange) return;
@@ -286,9 +270,7 @@ export function ProfileSettingsForm({
             </HStack>
             <Field.Footer>
               <Field.Description>
-                {visibility === "public"
-                  ? m.profile_form_public_url({ username: username || "username" })
-                  : m.profile_form_public_url_unpublished({ username: username || "username" })}
+                {publicUrlDescription(username || "username", visibility)}
               </Field.Description>
             </Field.Footer>
           </Field.Root>
@@ -370,11 +352,7 @@ export function ProfileSettingsForm({
           </HStack>
           <SectionDivider />
           <SettingsRow
-            description={
-              visibility === "public"
-                ? m.profile_form_explore_visibility_description()
-                : m.profile_form_explore_visibility_disabled_description()
-            }
+            description={exploreVisibilityDescription(visibility)}
             descriptionId="explore-visibility-description"
             title={m.profile_form_explore_visibility()}
           >
@@ -465,9 +443,9 @@ export function ProfileSettingsForm({
                 <Select.Positioner align="end">
                   <Select.Popup>
                     <Select.List>
-                      {languageOptions.map(([value, label]) => (
+                      {languageOptions.map(([value]) => (
                         <Select.Item key={value} value={value}>
-                          {label ?? m.profile_form_language_auto()}
+                          {languageLabel(value)}
                         </Select.Item>
                       ))}
                     </Select.List>

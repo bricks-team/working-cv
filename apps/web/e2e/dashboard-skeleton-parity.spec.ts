@@ -204,9 +204,12 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   await expect(skeletonNavigation).toBeVisible();
   await graphQL.waitUntilBlocked();
   await page.evaluate(() => document.fonts.ready);
-  const skeletonRows = (
-    await readRects(skeletonNavigation.locator("[data-dashboard-skeleton-navigation-item]"))
-  ).slice(0, 5);
+  const skeletonRows = await readRects(
+    skeletonNavigation.locator("[data-dashboard-skeleton-navigation-item]"),
+  );
+  const skeletonAccount = await readRect(
+    skeletonNavigation.locator("[data-dashboard-skeleton-account]"),
+  );
   const skeletonActions = await readRects(
     visibleSkeletonPanel(page).locator("[data-dashboard-button-skeleton]"),
   );
@@ -220,11 +223,15 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
   await graphQL.release();
   await awaitDashboard(page);
   const navigation = desktopSections(page);
-  const loadedRows = await Promise.all(
-    ["Profile", "Experience", "Education", "Projects", "Certifications & training"].map((name) =>
-      readRect(navigation.getByRole("button", { name, exact: true })),
-    ),
-  );
+  const loadedRows = [
+    ...(await Promise.all(
+      ["Profile", "Experience", "Education", "Projects", "Certifications & training"].map((name) =>
+        readRect(navigation.getByRole("button", { name, exact: true })),
+      ),
+    )),
+    await readRect(navigation.getByRole("link", { name: "Insights", exact: true })),
+  ];
+  const loadedAccount = await readRect(navigation.locator("[data-dashboard-account-menu-trigger]"));
   const loadedActions = await Promise.all(
     ["Choose image", "Add link", "Save profile"].map((name) =>
       readRect(page.getByRole("button", { name, exact: true })),
@@ -242,6 +249,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
     .map(({ height }) => height);
 
   expectMatchingRects(skeletonRows, loadedRows);
+  expectMatchingRect(skeletonAccount, loadedAccount);
   expectMatchingRects(skeletonActions, loadedActions);
   expectMatchingRects(skeletonControls, loadedControls);
   expect([...singleLineControlHeights, saveProfileHeight]).toEqual(

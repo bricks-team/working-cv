@@ -23,7 +23,8 @@ import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 
-import { ProfileSettingsForm, type CvVisibility } from "./profile-settings-form";
+import { ProfileSettingsForm } from "./profile-settings-form";
+import type { CvVisibility } from "./profile-settings-copy";
 import { ProjectForm } from "./project-form";
 
 type ProfilePayload = ProfileData;

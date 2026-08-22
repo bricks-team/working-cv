@@ -14,7 +14,6 @@ import { m } from "~/paraglide/messages";
 import {
   buildDailySeries,
   buildHourlySeries,
-  DEFAULT_INSIGHTS_PRESET,
   INSIGHTS_RANGE_PRESETS,
   parseInsightsSearch,
   presetDays,
@@ -37,6 +36,7 @@ import {
   DashboardSkeleton,
   InsightsPanelSkeleton,
 } from "./dashboard/-components/dashboard-skeleton";
+import { readDashboardSkeletonShape } from "./dashboard/-components/dashboard-skeleton-shape";
 
 /** Pulled in on demand so the calendar never weighs down the first insights paint. */
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
@@ -83,8 +83,16 @@ export const Route = createFileRoute("/insights")({
       noindex: true,
       pathname: routes.insights,
     }),
-  pendingComponent: () => (
+  pendingComponent: () => <InsightsPending />,
+});
+
+function InsightsPending() {
+  const shape = readDashboardSkeletonShape();
+  const search = Route.useSearch();
+  const preset = searchPreset(search);
+  return (
     <DashboardSkeleton
+      handle={shape?.username}
       loadingLabel={m.dashboard_loading()}
       panel={
         <InsightsPanelSkeleton
@@ -96,13 +104,18 @@ export const Route = createFileRoute("/insights")({
           emptyLabel={m.insights_empty()}
           heading={m.insights_heading()}
           ranges={[...INSIGHTS_RANGE_PRESETS.map(rangeLabel), m.insights_range_custom()]}
-          window={m.insights_window({ days: presetDays(DEFAULT_INSIGHTS_PRESET) ?? 30 })}
+          window={
+            preset
+              ? rangeLabel(preset)
+              : m.insights_range_custom_value({ from: search.from ?? "", to: search.to ?? "" })
+          }
         />
       }
+      published={(shape?.visibility ?? "private") !== "private"}
       sectionsLabel={m.dashboard_sections()}
     />
-  ),
-});
+  );
+}
 
 function rangeLabel(preset: InsightsRangePreset): string {
   const days = presetDays(preset);

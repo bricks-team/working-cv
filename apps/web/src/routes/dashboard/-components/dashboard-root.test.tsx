@@ -27,14 +27,21 @@ vi.mock("./dashboard-editor", () => ({
   ),
 }));
 
+const messageLabels: Record<string, string> = {
+  dashboard_loading: "Loading dashboard",
+  dashboard_sections: "CV content",
+  profile_form_add_link: "Add link",
+  profile_form_avatar_choose: "Choose image",
+  profile_form_save_profile: "Save profile",
+};
+
 vi.mock("~/paraglide/messages", () => ({
-  m: {
-    dashboard_loading: () => "Loading dashboard",
-    dashboard_sections: () => "CV content",
-    profile_form_add_link: () => "Add link",
-    profile_form_avatar_choose: () => "Choose image",
-    profile_form_save_profile: () => "Save profile",
-  },
+  m: new Proxy(
+    {},
+    {
+      get: (_target, key: string) => () => messageLabels[key] ?? key,
+    },
+  ),
 }));
 
 import { DashboardRoot } from "./dashboard-root";

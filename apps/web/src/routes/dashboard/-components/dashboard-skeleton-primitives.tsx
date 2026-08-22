@@ -1,4 +1,4 @@
-import { PlusIcon } from "@working-cv/icon";
+import { PlusIcon, SelectorIcon } from "@working-cv/icon";
 import {
   Box,
   Button,
@@ -74,11 +74,13 @@ export function ButtonSkeleton({
   label,
   prefix = false,
   size = "medium",
+  suffix = false,
 }: {
   readonly className?: string;
   readonly label: string;
   readonly prefix?: boolean;
   readonly size?: "medium" | "small";
+  readonly suffix?: boolean;
 }) {
   return (
     <span
@@ -92,6 +94,7 @@ export function ButtonSkeleton({
         disabled
         prefix={prefix ? <PlusIcon /> : undefined}
         size={size}
+        suffix={suffix ? <SelectorIcon /> : undefined}
         tabIndex={-1}
       >
         {label}
@@ -134,16 +137,33 @@ export function TextareaFieldSkeleton({
   );
 }
 
-export function UsernameFieldSkeleton({ saveLabel }: { readonly saveLabel: string }) {
+export function UsernameFieldSkeleton({
+  description,
+  label,
+  saveLabel,
+}: {
+  readonly description: string;
+  readonly label: string;
+  readonly saveLabel: string;
+}) {
   return (
     <Field.Root>
-      <Skeleton className={cn(labelLineClassName, "w-[4.5rem]")} radius="8" />
+      <Flex align="center" className="h-[calc(var(--font-size-label)*var(--line-height-normal))]">
+        <SizedLineSkeleton
+          className={labelLineClassName}
+          label={label}
+          textClassName="font-medium text-label"
+        />
+      </Flex>
       <HStack gap="x2">
         <ControlSkeleton className="min-w-0 flex-1" lineClassName="w-1/3 max-w-48" showValue />
         <ButtonSkeleton label={saveLabel} />
       </HStack>
       <Field.Footer>
-        <Skeleton className={cn(captionLineClassName, "w-56 max-w-full")} radius="8" />
+        <Box aria-hidden="true" className="relative min-w-0 flex-1">
+          <p className="invisible text-caption">{description}</p>
+          <Skeleton className={cn("absolute inset-0 w-full", captionLineClassName)} radius="8" />
+        </Box>
       </Field.Footer>
     </Field.Root>
   );
@@ -161,11 +181,7 @@ export function PanelFooterSkeleton({ buttonLabel }: { readonly buttonLabel: str
   );
 }
 
-export function SideNavigationItemSkeleton({
-  labelClassName,
-}: {
-  readonly labelClassName: string;
-}) {
+export function SideNavigationItemSkeleton({ label }: { readonly label: string }) {
   return (
     <HStack
       align="center"
@@ -178,8 +194,73 @@ export function SideNavigationItemSkeleton({
         radius="8"
       />
       <Flex align="center" className="relative min-h-0 min-w-0 flex-1 p-1.5 pl-9">
-        <Skeleton className={cn(labelLineClassName, "w-full", labelClassName)} radius="8" />
+        <SizedLineSkeleton className={labelLineClassName} label={label} />
       </Flex>
+    </HStack>
+  );
+}
+
+export function SideNavigationGroupLabelSkeleton({ label }: { readonly label: string }) {
+  return (
+    <Flex align="center" className="h-dimension-8 shrink-0 px-1.5">
+      <SizedLineSkeleton className={labelLineClassName} label={label} />
+    </Flex>
+  );
+}
+
+/** Sizes a skeleton line from the real copy so every locale keeps the same width. */
+function SizedLineSkeleton({
+  className,
+  label,
+  textClassName = "font-medium text-body-small",
+}: {
+  readonly className: string;
+  readonly label: string;
+  readonly textClassName?: string;
+}) {
+  return (
+    <span className="relative inline-flex max-w-full">
+      <span
+        aria-hidden="true"
+        className={cn("invisible truncate whitespace-nowrap leading-normal", textClassName)}
+      >
+        {label}
+      </span>
+      <Skeleton className={cn("absolute top-1/2 left-0 w-full -translate-y-1/2", className)} />
+    </span>
+  );
+}
+
+export function SideNavigationAccountSkeleton({
+  captionLabel,
+  handleLabel,
+}: {
+  readonly captionLabel: string;
+  readonly handleLabel?: string;
+}) {
+  return (
+    <HStack
+      align="center"
+      className="min-h-11 w-full min-w-0 overflow-hidden px-dimension-1-5"
+      data-dashboard-skeleton-account=""
+      gap="x2"
+    >
+      <Skeleton className="size-dimension-8 shrink-0" radius="full" />
+      <VStack className="min-w-0 flex-1">
+        {handleLabel ? (
+          <SizedLineSkeleton className="h-5" label={handleLabel} />
+        ) : (
+          <Flex align="center" className="h-5">
+            <Skeleton className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-28 max-w-full" />
+          </Flex>
+        )}
+        <SizedLineSkeleton
+          className={captionLineClassName}
+          label={captionLabel}
+          textClassName="text-caption"
+        />
+      </VStack>
+      <Skeleton className="size-component-icon-small shrink-0" radius="8" />
     </HStack>
   );
 }
@@ -246,26 +327,20 @@ export function ListItemRowSkeleton({
   );
 }
 
-export function EmptyListRowSkeleton() {
+export function EmptyListRowSkeleton({ label }: { readonly label: string }) {
   return (
-    <Flex
-      align="baseline"
-      className="relative px-dimension-4 py-dimension-4 pr-[calc(var(--control-height-small)*2+var(--dimension-5))]"
-      data-dashboard-list-item-skeleton=""
-      gap="x1"
-    >
-      <Skeleton className={cn(labelLineClassName, "max-w-32 flex-1")} radius="8" />
-      <Skeleton className={cn(labelLineClassName, "max-w-28 flex-1")} radius="8" />
-      <HStack className="absolute top-1/2 right-dimension-4 -translate-y-1/2" gap="x1">
+    <Flex align="center" className="h-full px-dimension-6" data-dashboard-list-item-skeleton="">
+      <span className="relative inline-flex max-w-full">
+        <span
+          aria-hidden="true"
+          className="invisible truncate whitespace-nowrap font-semibold text-body-small leading-normal"
+        >
+          {label}
+        </span>
         <Skeleton
-          className="aspect-square h-control-height-small w-control-height-small"
-          radius="8"
+          className={cn(labelLineClassName, "absolute top-1/2 left-0 w-full -translate-y-1/2")}
         />
-        <Skeleton
-          className="aspect-square h-control-height-small w-control-height-small"
-          radius="8"
-        />
-      </HStack>
+      </span>
     </Flex>
   );
 }

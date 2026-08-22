@@ -10,7 +10,7 @@ import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
-import type { CvVisibility } from "./profile-settings-form";
+import type { CvVisibility } from "./profile-settings-copy";
 
 interface DashboardEditorPanelActions {
   readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;

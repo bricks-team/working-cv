@@ -14,7 +14,8 @@ import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSection } from "./dashboard-sections";
-import type { CvVisibility } from "./profile-settings-form";
+import { writeDashboardSkeletonShape } from "./dashboard-skeleton-shape";
+import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations } from "~/hooks/use-cv-mutations";
 import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
@@ -167,6 +168,28 @@ function DashboardEditorContent({
     [document],
   );
   const profile = document.profile as ProfileData | null;
+  const linkCount = profile?.links?.length ?? 0;
+  useEffect(() => {
+    writeDashboardSkeletonShape({
+      certifications: certifications.length,
+      educations: educations.length,
+      linkCount,
+      positions: positions.length,
+      preferredLocale,
+      projects: projects.length,
+      username: currentHandle,
+      visibility,
+    });
+  }, [
+    certifications.length,
+    currentHandle,
+    educations.length,
+    linkCount,
+    positions.length,
+    preferredLocale,
+    projects.length,
+    visibility,
+  ]);
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
       avatarUrl: currentAvatarUrl,

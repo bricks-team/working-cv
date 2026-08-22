@@ -3,6 +3,16 @@ import { Box, cn, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/desig
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import { DASHBOARD_SKELETON_PANEL } from "./dashboard-layout-measurement";
+import { getDashboardShellActions } from "./dashboard-shell-config";
+import {
+  exploreVisibilityDescription,
+  languageLabel,
+  publicUrlDescription,
+  visibilityDescription,
+  visibilityLabel,
+  type CvVisibility,
+} from "./profile-settings-copy";
+import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import {
   ButtonSkeleton,
@@ -14,6 +24,8 @@ import {
   PanelSection,
   PublicationRowSkeleton,
   SectionHeadingRowSkeleton,
+  SideNavigationAccountSkeleton,
+  SideNavigationGroupLabelSkeleton,
   SideNavigationItemSkeleton,
   TextareaFieldSkeleton,
   UsernameFieldSkeleton,
@@ -22,23 +34,29 @@ import { m } from "~/paraglide/messages";
 
 interface DashboardSkeletonProps {
   activeSection?: DashboardEditorSection;
+  handle?: string;
   linkCount?: number;
   listItemCount?: number;
   loadingLabel: string;
+  preferredLocale?: LanguagePreference;
   /** Replaces the editor panel when the shell hosts something other than a CV section. */
   panel?: ReactNode;
   published?: boolean;
   sectionsLabel: string;
+  visibility?: CvVisibility;
 }
 
 export function DashboardSkeleton({
   activeSection = "profile",
+  handle,
   linkCount = 0,
   listItemCount = 3,
   loadingLabel,
   panel,
+  preferredLocale = "auto",
   published = false,
   sectionsLabel,
+  visibility = "private",
 }: DashboardSkeletonProps) {
   return (
     <Flex
@@ -64,46 +82,23 @@ export function DashboardSkeleton({
 
         <VStack className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6" gap="x2">
           <VStack gap="x1">
-            <Flex align="center" className="h-dimension-8 shrink-0 px-1.5">
-              <Skeleton
-                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-[4.5rem]"
-                radius="8"
-              />
-            </Flex>
-            {[0, 1, 2, 3, 4, 5].map((item) => (
-              <SideNavigationItemSkeleton
-                key={item}
-                labelClassName={item === 1 ? "max-w-[5.75rem]" : "max-w-[4.5rem]"}
-              />
+            <SideNavigationGroupLabelSkeleton label={sectionsLabel} />
+            {getDashboardShellActions().map((action) => (
+              <SideNavigationItemSkeleton key={action.section} label={action.label} />
             ))}
           </VStack>
           <VStack gap="x1">
-            <Flex align="center" className="h-dimension-8 shrink-0 px-1.5">
-              <Skeleton
-                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] w-dimension-10"
-                radius="8"
-              />
-            </Flex>
-            <SideNavigationItemSkeleton labelClassName="max-w-[4.5rem]" />
+            <SideNavigationGroupLabelSkeleton label={m.dashboard_analytics()} />
+            <SideNavigationItemSkeleton label={m.dashboard_actions_insights()} />
           </VStack>
         </VStack>
 
         <VStack className="shrink-0 p-2" gap="x1">
-          {published ? <SideNavigationItemSkeleton labelClassName="max-w-24" /> : null}
-          <HStack align="center" className="min-w-0" gap="x1">
-            <HStack
-              align="center"
-              className="h-control-height-medium min-w-0 flex-1 px-0.5"
-              gap="x2"
-            >
-              <Skeleton className="size-dimension-8 shrink-0" radius="full" />
-              <Skeleton
-                className="h-[calc(var(--font-size-body-small)*var(--line-height-normal))] max-w-28 flex-1"
-                radius="8"
-              />
-            </HStack>
-            <Skeleton className="size-control-height-medium shrink-0" radius="8" />
-          </HStack>
+          {published ? <SideNavigationItemSkeleton label={m.dashboard_view_public_cv()} /> : null}
+          <SideNavigationAccountSkeleton
+            captionLabel={m.dashboard_profile_settings()}
+            handleLabel={handle ? `@${handle}` : undefined}
+          />
         </VStack>
       </nav>
 
@@ -126,6 +121,9 @@ export function DashboardSkeleton({
                   activeSection={activeSection}
                   linkCount={linkCount}
                   listItemCount={listItemCount}
+                  preferredLocale={preferredLocale}
+                  username={handle ?? ""}
+                  visibility={visibility}
                 />
               )}
             </Box>
@@ -140,15 +138,27 @@ interface DashboardPanelSkeletonProps {
   readonly activeSection?: DashboardEditorSection;
   readonly linkCount?: number;
   readonly listItemCount?: number;
+  readonly preferredLocale?: LanguagePreference;
+  readonly username?: string;
+  readonly visibility?: CvVisibility;
 }
 
 export function DashboardPanelSkeleton({
   activeSection = "profile",
   linkCount = 0,
   listItemCount = 3,
+  preferredLocale = "auto",
+  username = "",
+  visibility = "private",
 }: DashboardPanelSkeletonProps) {
   return match(activeSection)
-    .with("settings", () => <SettingsSkeleton />)
+    .with("settings", () => (
+      <SettingsSkeleton
+        preferredLocale={preferredLocale}
+        username={username}
+        visibility={visibility}
+      />
+    ))
     .with("profile", () => <ProfileSkeleton linkCount={linkCount} />)
     .with("certifications", "educations", "positions", "projects", (section) => (
       <ListSkeleton itemCount={listItemCount} section={section} />
@@ -268,25 +278,33 @@ function SettingsSectionSkeleton({
   );
 }
 
-function SettingsSkeleton() {
+function SettingsSkeleton({
+  preferredLocale,
+  username,
+  visibility,
+}: {
+  readonly preferredLocale: LanguagePreference;
+  readonly username: string;
+  readonly visibility: CvVisibility;
+}) {
   return (
     <VStack gap="x6">
       <SettingsSectionSkeleton title={m.profile_form_section_publishing()}>
         <SettingsRowSkeleton>
-          <UsernameFieldSkeleton saveLabel={m.profile_form_save_username()} />
+          <UsernameFieldSkeleton
+            description={publicUrlDescription(username || "username", visibility)}
+            label={m.profile_form_username()}
+            saveLabel={m.profile_form_save_username()}
+          />
         </SettingsRowSkeleton>
         <Box className="border-border border-t" />
         <SettingsRowSkeleton>
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <CopyBlockSkeleton
-              description={m.profile_form_visibility_private_description()}
+              description={visibilityDescription(visibility)}
               title={m.profile_form_visibility()}
             />
-            <Skeleton
-              className="h-control-height-small min-w-44 shrink-0"
-              data-dashboard-control-skeleton=""
-              radius="8"
-            />
+            <ButtonSkeleton label={visibilityLabel(visibility)} suffix />
           </Flex>
         </SettingsRowSkeleton>
         <Box className="border-border border-t" />
@@ -296,9 +314,9 @@ function SettingsSkeleton() {
             title={m.profile_form_share_link()}
           />
         </SettingsRowSkeleton>
-        <SettingsRowSkeleton>
-          <HStack className="-mt-dimension-2" gap="x2">
-            <Skeleton className="h-control-height w-full" radius="8" />
+        <SettingsRowSkeleton className="-mt-dimension-2">
+          <HStack gap="x2">
+            <Skeleton className="h-control-height-medium w-full" radius="10" />
             <ButtonSkeleton label={m.profile_form_share_link_copy()} />
             <ButtonSkeleton label={m.profile_form_share_link_rotate()} />
           </HStack>
@@ -306,7 +324,7 @@ function SettingsSkeleton() {
         <Box className="border-border border-t" />
         <SettingsRowSkeleton>
           <PublicationRowSkeleton
-            description={m.profile_form_explore_visibility_description()}
+            description={exploreVisibilityDescription(visibility)}
             title={m.profile_form_explore_visibility()}
           />
         </SettingsRowSkeleton>
@@ -363,11 +381,7 @@ function SettingsSkeleton() {
               description={m.profile_form_language_description()}
               title={m.profile_form_language()}
             />
-            <Skeleton
-              className="h-control-height-small min-w-36 shrink-0"
-              data-dashboard-control-skeleton=""
-              radius="8"
-            />
+            <ButtonSkeleton label={languageLabel(preferredLocale)} suffix />
           </Flex>
         </SettingsRowSkeleton>
       </SettingsSectionSkeleton>
@@ -387,8 +401,18 @@ function SettingsSkeleton() {
   );
 }
 
-function SettingsRowSkeleton({ children }: { readonly children: ReactNode }) {
-  return <Box data-dashboard-settings-row-skeleton="">{children}</Box>;
+function SettingsRowSkeleton({
+  children,
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <Box className={className} data-dashboard-settings-row-skeleton="">
+      {children}
+    </Box>
+  );
 }
 
 function ListSkeleton({
@@ -409,8 +433,14 @@ function ListSkeleton({
     { primaryClassName: "max-w-32", secondaryClassName: "max-w-28" },
     { primaryClassName: "max-w-36", secondaryClassName: "max-w-24" },
   ] as const;
+  const emptyLabel = match(section)
+    .with("certifications", () => m.cv_empty_certifications())
+    .with("educations", () => m.cv_empty_education())
+    .with("positions", () => m.cv_empty_experience())
+    .with("projects", () => m.cv_empty_projects())
+    .exhaustive();
   const metadataClassName = section === "certifications" ? "max-w-24" : "max-w-28 sm:text-right";
-  const skeletonItemCount = Math.min(itemCount, 3);
+  const skeletonItemCount = itemCount;
 
   return (
     <VStack gap="x3">
@@ -439,24 +469,27 @@ function ListSkeleton({
         className={
           skeletonItemCount > 0
             ? "min-w-0"
-            : "overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+            : "h-[calc(var(--dimension-16)+var(--dimension-8))] overflow-hidden rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2"
         }
         data-dashboard-list-card=""
       >
-        <VStack className={skeletonItemCount > 0 ? undefined : "p-dimension-5"} gap="x3">
+        <VStack className={skeletonItemCount > 0 ? undefined : "h-full"} gap="x3">
           <VStack gap="x2">
             {skeletonItemCount > 0 ? (
               Array.from({ length: skeletonItemCount }, (_, item) => (
                 <ListItemRowSkeleton
-                  className={item > 0 ? "max-sm:hidden" : undefined}
                   key={item}
                   metadataClassName={metadataClassName}
-                  primaryClassName={rowWidths[item]?.primaryClassName ?? "max-w-32"}
-                  secondaryClassName={rowWidths[item]?.secondaryClassName ?? "max-w-28"}
+                  primaryClassName={
+                    rowWidths[item % rowWidths.length]?.primaryClassName ?? "max-w-32"
+                  }
+                  secondaryClassName={
+                    rowWidths[item % rowWidths.length]?.secondaryClassName ?? "max-w-28"
+                  }
                 />
               ))
             ) : (
-              <EmptyListRowSkeleton />
+              <EmptyListRowSkeleton label={emptyLabel} />
             )}
           </VStack>
         </VStack>
