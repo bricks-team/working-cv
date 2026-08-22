@@ -68,7 +68,7 @@ describe("DashboardEditPanel", () => {
     expect(screen.getByText("Profile form")).toBeInTheDocument();
   });
 
-  it("renders profile settings as a separate dashboard section", () => {
+  it("renders profile settings as a separate dashboard section", async () => {
     render(
       <DashboardEditPanel
         actions={{
@@ -96,7 +96,7 @@ describe("DashboardEditPanel", () => {
     );
 
     expect(screen.getByRole("heading", { name: "profileSettings" })).toHaveClass("sr-only");
-    expect(screen.getByText("Profile settings form")).toBeInTheDocument();
+    expect(await screen.findByText("Profile settings form")).toBeInTheDocument();
   });
 
   it("shows date and supporting metadata for experience and projects", () => {

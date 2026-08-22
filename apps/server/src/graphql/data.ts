@@ -15,6 +15,7 @@ export interface CvSource {
   avatarUrl?: string | null;
   publicSnapshot?: PublicCvSource;
   userId: string;
+  username?: string | null;
 }
 
 export interface CvDocumentSource {
@@ -25,6 +26,8 @@ export interface CvDocumentSource {
 export interface PublicCvSource {
   discoverable: boolean;
   payload: string;
+  publicUrlEnabled: boolean;
+  shareToken?: string | null;
   version: number;
 }
 
@@ -261,9 +264,54 @@ export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
 
 export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
   return ctx.db.query.publicCv.findFirst({
-    columns: { discoverable: true, payload: true, version: true },
+    columns: {
+      discoverable: true,
+      payload: true,
+      publicUrlEnabled: true,
+      shareToken: true,
+      version: true,
+    },
     where: eq(publicCv.userId, userId),
   });
+}
+
+const publicCvColumns = {
+  avatarUrl: user.image,
+  discoverable: publicCv.discoverable,
+  payload: publicCv.payload,
+  publicUrlEnabled: publicCv.publicUrlEnabled,
+  shareToken: publicCv.shareToken,
+  userId: user.id,
+  username: user.username,
+  version: publicCv.version,
+};
+
+type PublicCvRow = {
+  avatarUrl: string | null;
+  discoverable: boolean;
+  payload: string;
+  publicUrlEnabled: boolean;
+  shareToken: string | null;
+  userId: string;
+  username: string | null;
+  version: number;
+};
+
+/** The share token stays out of the public view so a reader cannot leak it onward. */
+function toCvSource(row: PublicCvRow | undefined): CvSource | null {
+  return row
+    ? {
+        avatarUrl: row.avatarUrl,
+        publicSnapshot: {
+          discoverable: row.discoverable,
+          payload: row.payload,
+          publicUrlEnabled: row.publicUrlEnabled,
+          version: row.version,
+        },
+        userId: row.userId,
+        username: row.username,
+      }
+    : null;
 }
 
 export async function loadPublicCvByUsername(
@@ -271,28 +319,26 @@ export async function loadPublicCvByUsername(
   username: string,
 ): Promise<CvSource | null> {
   const [result] = await ctx.db
-    .select({
-      avatarUrl: user.image,
-      discoverable: publicCv.discoverable,
-      payload: publicCv.payload,
-      userId: user.id,
-      version: publicCv.version,
-    })
+    .select(publicCvColumns)
     .from(user)
     .innerJoin(publicCv, eq(publicCv.userId, user.id))
-    .where(eq(user.username, username))
+    // An unlisted CV must not answer to its username, only to its share link.
+    .where(and(eq(user.username, username), eq(publicCv.publicUrlEnabled, true)))
     .limit(1);
-  return result
-    ? {
-        avatarUrl: result.avatarUrl,
-        publicSnapshot: {
-          discoverable: result.discoverable,
-          payload: result.payload,
-          version: result.version,
-        },
-        userId: result.userId,
-      }
-    : null;
+  return toCvSource(result);
+}
+
+export async function loadPublicCvByShareToken(
+  ctx: GraphQLContext,
+  shareToken: string,
+): Promise<CvSource | null> {
+  const [result] = await ctx.db
+    .select(publicCvColumns)
+    .from(publicCv)
+    .innerJoin(user, eq(user.id, publicCv.userId))
+    .where(eq(publicCv.shareToken, shareToken))
+    .limit(1);
+  return toCvSource(result);
 }
 
 const LIKE_ESCAPE_RE = /[\\%_]/g;

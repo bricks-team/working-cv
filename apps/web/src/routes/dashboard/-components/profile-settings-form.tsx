@@ -20,6 +20,10 @@ const AccountDeletionDialog = lazy(async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
 }));
 
+function shareOrigin(): string {
+  return typeof window === "undefined" ? "" : window.location.origin;
+}
+
 const languageOptions = [
   ["auto", null],
   ["ko", "한국어"],
@@ -39,9 +43,13 @@ interface ProfileSettingsFormProps {
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onPublicationChange?: (published: boolean) => Promise<boolean | void>;
+  readonly onPublicUrlChange?: (enabled: boolean) => Promise<boolean | void>;
+  readonly onRotateShareToken?: () => Promise<string | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly published?: boolean;
   readonly preferredLocale?: LanguagePreference;
+  readonly publicUrlEnabled?: boolean;
+  readonly shareToken?: string | null;
   readonly username?: string;
 }
 
@@ -55,9 +63,13 @@ export function ProfileSettingsForm({
   onImportProfileData,
   onPreferredLocaleChange,
   onPublicationChange,
+  onPublicUrlChange,
+  onRotateShareToken,
   onUsernameChange,
   published = false,
   preferredLocale: initialPreferredLocale = "auto",
+  publicUrlEnabled = true,
+  shareToken: initialShareToken = null,
   username: initialUsername = "",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
@@ -71,6 +83,12 @@ export function ProfileSettingsForm({
   const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
+  const [isPublicUrlEnabled, setIsPublicUrlEnabled] = useState(publicUrlEnabled);
+  const [changingPublicUrl, setChangingPublicUrl] = useState(false);
+  const [shareToken, setShareToken] = useState(initialShareToken);
+  const [rotatingShareToken, setRotatingShareToken] = useState(false);
+  const [shareLinkCopied, setShareLinkCopied] = useState(false);
+  const shareLink = shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const [username, setUsername] = useState(initialUsername);
   const selectedLanguageLabel =
     languageOptions.find(([value]) => value === preferredLocale)?.[1] ??
@@ -128,6 +146,47 @@ export function ProfileSettingsForm({
     },
     [isDiscoverable, onDiscoverabilityChange],
   );
+
+  const updatePublicUrl = useCallback(
+    async (nextEnabled: boolean) => {
+      if (!onPublicUrlChange) return;
+      const previousEnabled = isPublicUrlEnabled;
+      setChangingPublicUrl(true);
+      setIsPublicUrlEnabled(nextEnabled);
+      try {
+        const updated = await onPublicUrlChange(nextEnabled);
+        if (updated === false) {
+          setIsPublicUrlEnabled(previousEnabled);
+          return;
+        }
+        // The directory only lists CVs that answer at their public address.
+        if (!nextEnabled) setIsDiscoverable(false);
+      } catch {
+        setIsPublicUrlEnabled(previousEnabled);
+      } finally {
+        setChangingPublicUrl(false);
+      }
+    },
+    [isPublicUrlEnabled, onPublicUrlChange],
+  );
+
+  const rotateShareToken = useCallback(async () => {
+    if (!onRotateShareToken) return;
+    setRotatingShareToken(true);
+    try {
+      const nextToken = await onRotateShareToken();
+      if (typeof nextToken === "string") setShareToken(nextToken);
+      setShareLinkCopied(false);
+    } finally {
+      setRotatingShareToken(false);
+    }
+  }, [onRotateShareToken]);
+
+  const copyShareLink = useCallback(async () => {
+    if (!shareLink) return;
+    await navigator.clipboard.writeText(shareLink);
+    setShareLinkCopied(true);
+  }, [shareLink]);
 
   const exportPdf = useCallback(async () => {
     if (!onExportPdf) return;
@@ -277,12 +336,69 @@ export function ProfileSettingsForm({
         <Box className="border-border border-t pt-dimension-5">
           <Flex align="center" gap="x3" justify="between" wrap="wrap">
             <Box className="min-w-0 flex-1">
+              <p className="text-label font-medium">{m.profile_form_public_url_visibility()}</p>
+              <p
+                className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
+                id="public-url-visibility-description"
+              >
+                {m.profile_form_public_url_visibility_description()}
+              </p>
+            </Box>
+            <Switch
+              aria-describedby="public-url-visibility-description"
+              aria-label={m.profile_form_public_url_visibility()}
+              checked={isPublicUrlEnabled}
+              disabled={
+                changingPublicUrl || changingPublication || !isPublished || !onPublicUrlChange
+              }
+              onCheckedChange={(checked) => void updatePublicUrl(checked)}
+            />
+          </Flex>
+        </Box>
+        <Box className="border-border border-t pt-dimension-5">
+          <Box className="min-w-0">
+            <p className="text-label font-medium">{m.profile_form_share_link()}</p>
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              {m.profile_form_share_link_description()}
+            </p>
+          </Box>
+          <HStack className="mt-dimension-3" gap="x2">
+            <TextField
+              aria-label={m.profile_form_share_link()}
+              readOnly
+              stretch
+              value={shareLink || m.profile_form_share_link_unavailable()}
+            />
+            <Button
+              disabled={!shareLink}
+              onClick={() => void copyShareLink()}
+              type="button"
+              variant="outline"
+            >
+              {shareLinkCopied
+                ? m.profile_form_share_link_copied()
+                : m.profile_form_share_link_copy()}
+            </Button>
+            <Button
+              disabled={!onRotateShareToken || rotatingShareToken || !isPublished}
+              loading={rotatingShareToken}
+              onClick={() => void rotateShareToken()}
+              type="button"
+              variant="outline"
+            >
+              {m.profile_form_share_link_rotate()}
+            </Button>
+          </HStack>
+        </Box>
+        <Box className="border-border border-t pt-dimension-5">
+          <Flex align="center" gap="x3" justify="between" wrap="wrap">
+            <Box className="min-w-0 flex-1">
               <p className="text-label font-medium">{m.profile_form_explore_visibility()}</p>
               <p
                 className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
                 id="explore-visibility-description"
               >
-                {isPublished
+                {isPublished && isPublicUrlEnabled
                   ? m.profile_form_explore_visibility_description()
                   : m.profile_form_explore_visibility_disabled_description()}
               </p>
@@ -294,7 +410,9 @@ export function ProfileSettingsForm({
               disabled={
                 changingDiscoverability ||
                 changingPublication ||
+                changingPublicUrl ||
                 !isPublished ||
+                !isPublicUrlEnabled ||
                 !onDiscoverabilityChange
               }
               onCheckedChange={(checked) => void updateDiscoverability(checked)}
@@ -322,7 +440,7 @@ export function ProfileSettingsForm({
             </HStack>
             <Field.Footer>
               <Field.Description>
-                {isPublished
+                {isPublished && isPublicUrlEnabled
                   ? m.profile_form_public_url({ username: username || "username" })
                   : m.profile_form_public_url_unpublished({ username: username || "username" })}
               </Field.Description>

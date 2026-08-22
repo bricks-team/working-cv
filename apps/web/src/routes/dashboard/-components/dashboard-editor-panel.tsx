@@ -61,6 +61,8 @@ interface DashboardEditorPanelProps {
   readonly certifications?: CertificationData[];
   readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
+  readonly publicUrlEnabled?: boolean;
+  readonly shareToken?: string | null;
   readonly educations?: EducationData[];
   readonly fetchError: string | null;
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
@@ -70,6 +72,8 @@ interface DashboardEditorPanelProps {
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
+  readonly onPublicUrlChange?: (enabled: boolean) => Promise<boolean | void>;
+  readonly onRotateShareToken?: () => Promise<string | void>;
   readonly onPublicationChange: (published: boolean) => Promise<boolean | void>;
   readonly onPreferredLocaleChange: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean>;
@@ -89,6 +93,10 @@ export function DashboardEditorPanel({
   certifications,
   skillGroups,
   discoverable = false,
+  publicUrlEnabled = true,
+  shareToken = null,
+  onPublicUrlChange,
+  onRotateShareToken,
   educations,
   fetchError,
   onAvatarChange,
@@ -127,6 +135,10 @@ export function DashboardEditorPanel({
         certifications={certifications}
         skillGroups={skillGroups}
         discoverable={discoverable}
+        onPublicUrlChange={onPublicUrlChange}
+        onRotateShareToken={onRotateShareToken}
+        publicUrlEnabled={publicUrlEnabled}
+        shareToken={shareToken}
         educations={educations}
         onAvatarChange={onAvatarChange}
         onAvatarRemove={onAvatarRemove}

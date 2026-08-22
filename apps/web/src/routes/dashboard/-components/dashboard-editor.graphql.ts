@@ -23,3 +23,23 @@ export const setPreferredLocaleMutationDocument = graphql`
     }
   }
 `;
+
+export const setCvPublicUrlMutationDocument = graphql`
+  mutation DashboardEditorSetCvPublicUrlMutation($enabled: Boolean!) {
+    setCvPublicUrl(enabled: $enabled) {
+      id
+      publicSnapshot {
+        publicUrlEnabled
+      }
+    }
+  }
+`;
+
+export const rotateCvShareTokenMutationDocument = graphql`
+  mutation DashboardEditorRotateCvShareTokenMutation {
+    rotateCvShareToken {
+      id
+      shareToken
+    }
+  }
+`;

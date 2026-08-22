@@ -1,4 +1,5 @@
 import { builder } from "./builder";
+import { isShareToken } from "~/share-token";
 import { eq } from "drizzle-orm";
 import { user } from "~/db/schema";
 import { loadCvViewDays, loadCvViewTotal, utcDay, type CvViewDay } from "~/cv-views";
@@ -12,6 +13,7 @@ import {
   type PublicCvListingSource,
   loadCvDocument,
   loadPublicCv,
+  loadPublicCvByShareToken,
   loadPublicCvByUsername,
   loadDiscoverableCvs,
   searchCompanies,
@@ -56,6 +58,7 @@ PublicCvRef.implement({
   fields: (t) => ({
     discoverable: t.exposeBoolean("discoverable", { nullable: false }),
     payload: t.exposeString("payload", { nullable: false }),
+    publicUrlEnabled: t.exposeBoolean("publicUrlEnabled", { nullable: false }),
     version: t.exposeInt("version", { nullable: false }),
   }),
 });
@@ -135,6 +138,16 @@ builder.node(CvRef, {
       nullable: true,
       resolve: (parent, _args, ctx) => parent.publicSnapshot ?? loadPublicCv(ctx, parent.userId),
     }),
+    shareToken: t.field({
+      type: "String",
+      nullable: true,
+      // The token is a credential, so only the owner may read it back.
+      resolve: async (parent, _args, ctx) => {
+        if (ctx.userId !== parent.userId) return null;
+        return (await loadPublicCv(ctx, parent.userId))?.shareToken ?? null;
+      },
+    }),
+    username: t.exposeString("username", { nullable: true }),
     viewStats: t.field({
       type: CvViewStatsRef,
       nullable: true,
@@ -170,6 +183,13 @@ builder.queryType({
       nullable: true,
       args: { username: t.arg.string({ required: true }) },
       resolve: (_root, args, ctx) => loadPublicCvByUsername(ctx, args.username),
+    }),
+    cvByShareToken: t.field({
+      type: CvRef,
+      nullable: true,
+      args: { token: t.arg.string({ required: true }) },
+      resolve: (_root, args, ctx) =>
+        isShareToken(args.token) ? loadPublicCvByShareToken(ctx, args.token) : null,
     }),
     discoverableCvs: t.field({
       type: PublicCvListingPageRef,

@@ -11,8 +11,10 @@ export const dashboardQueryDocument = graphql`
       }
       publicSnapshot {
         discoverable
+        publicUrlEnabled
         version
       }
+      shareToken
     }
   }
 `;

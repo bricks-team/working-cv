@@ -21,6 +21,7 @@ const PRODUCT_RESERVED_USERNAMES = [
   "ko",
   "privacy",
   "profile",
+  "s",
   "settings",
   "support",
   "terms",

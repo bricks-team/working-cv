@@ -43,6 +43,11 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
     name: "public_cv_discoverable_user_id_idx",
     table: "public_cv",
   },
+  {
+    type: "index",
+    name: "public_cv_share_token_idx",
+    table: "public_cv",
+  },
   { type: "index", name: "school_name_normalized_name_idx", table: "school_name" },
   { type: "index", name: "school_name_primary_locale_idx", table: "school_name" },
   { type: "index", name: "school_name_school_id_locale_idx", table: "school_name" },
@@ -135,6 +140,8 @@ const EXPECTED_COLUMNS_BY_TABLE = {
     "display_name",
     "headline",
     "location",
+    "public_url_enabled",
+    "share_token",
   ],
   school: [
     "id",

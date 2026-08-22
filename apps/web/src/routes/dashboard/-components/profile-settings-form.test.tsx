@@ -259,3 +259,58 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByRole("button", { name: "deleteAccountAction" })).toBeDisabled();
   });
 });
+
+describe("ProfileSettingsForm share link", () => {
+  it("keeps Explore off and disabled while the public address is hidden", async () => {
+    const user = userEvent.setup();
+    const onPublicUrlChange = vi.fn().mockResolvedValue(true);
+
+    render(
+      <ProfileSettingsForm
+        discoverable
+        onDiscoverabilityChange={vi.fn()}
+        onPublicUrlChange={onPublicUrlChange}
+        published
+        publicUrlEnabled
+        username="alex"
+      />,
+    );
+
+    const explore = screen.getByRole("switch", { name: "exploreVisibility" });
+    expect(explore).toBeChecked();
+
+    await user.click(screen.getByRole("switch", { name: "publicUrlVisibility" }));
+
+    await waitFor(() => expect(explore).not.toBeChecked());
+    expect(onPublicUrlChange).toHaveBeenCalledWith(false);
+    expect(explore).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("shows the rotated share link without a reload", async () => {
+    const user = userEvent.setup();
+    const onRotateShareToken = vi.fn().mockResolvedValue("b".repeat(22));
+
+    render(
+      <ProfileSettingsForm
+        onRotateShareToken={onRotateShareToken}
+        published
+        shareToken={"a".repeat(22)}
+        username="alex"
+      />,
+    );
+
+    const link = screen.getByRole("textbox", { name: "shareLink" });
+    expect(link).toHaveValue(`${window.location.origin}/s/${"a".repeat(22)}`);
+
+    await user.click(screen.getByRole("button", { name: "shareLinkRotate" }));
+
+    await waitFor(() => expect(link).toHaveValue(`${window.location.origin}/s/${"b".repeat(22)}`));
+  });
+
+  it("offers no share link before the CV is published", () => {
+    render(<ProfileSettingsForm published={false} username="alex" />);
+
+    expect(screen.getByRole("textbox", { name: "shareLink" })).toHaveValue("shareLinkUnavailable");
+    expect(screen.getByRole("button", { name: "shareLinkRotate" })).toBeDisabled();
+  });
+});

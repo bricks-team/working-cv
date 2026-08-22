@@ -8,6 +8,10 @@ import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernam
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
 import type { DashboardEditorSetCvDiscoverabilityMutation } from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
+import SetCvPublicUrlMutation from "~/__generated__/DashboardEditorSetCvPublicUrlMutation.graphql";
+import type { DashboardEditorSetCvPublicUrlMutation } from "~/__generated__/DashboardEditorSetCvPublicUrlMutation.graphql";
+import RotateCvShareTokenMutation from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
+import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardSection } from "./dashboard-sections";
@@ -48,6 +52,8 @@ interface DashboardEditorProps {
   readonly avatarUrl?: string;
   readonly documentPayload?: string | null;
   readonly discoverable?: boolean;
+  readonly publicUrlEnabled?: boolean;
+  readonly shareToken?: string | null;
   readonly handle: string;
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
@@ -67,6 +73,8 @@ function loadDocument(payload: string | null | undefined): CvDocument {
 export function DashboardEditor({
   documentPayload,
   discoverable = false,
+  publicUrlEnabled = true,
+  shareToken = null,
   onLoadSettled,
   preferredLocale = "auto",
   ...props
@@ -86,6 +94,8 @@ export function DashboardEditor({
       <DashboardEditorContent
         {...props}
         discoverable={discoverable}
+        publicUrlEnabled={publicUrlEnabled}
+        shareToken={shareToken}
         document={document}
         preferredLocale={preferredLocale}
         setDocument={setDocument}
@@ -99,6 +109,8 @@ interface DashboardEditorContentProps {
   readonly avatarUrl?: string;
   readonly document: CvDocument;
   readonly discoverable: boolean;
+  readonly publicUrlEnabled: boolean;
+  readonly shareToken: string | null;
   readonly handle: string;
   readonly userId: string;
   readonly published: boolean;
@@ -111,6 +123,8 @@ function DashboardEditorContent({
   avatarUrl,
   document,
   discoverable,
+  publicUrlEnabled,
+  shareToken,
   handle,
   userId,
   published,
@@ -125,7 +139,13 @@ function DashboardEditorContent({
   const [commitSetPreferredLocale] = useMutation<DashboardEditorSetPreferredLocaleMutation>(
     SetPreferredLocaleMutation,
   );
+  const [commitSetPublicUrl] =
+    useMutation<DashboardEditorSetCvPublicUrlMutation>(SetCvPublicUrlMutation);
+  const [commitRotateShareToken] = useMutation<DashboardEditorRotateCvShareTokenMutation>(
+    RotateCvShareTokenMutation,
+  );
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
+  const [isPublicUrlEnabled, setIsPublicUrlEnabled] = useState(publicUrlEnabled);
   const [isPublished, setIsPublished] = useState(published);
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
@@ -364,6 +384,65 @@ function DashboardEditorContent({
     [commitSetDiscoverability, create],
   );
 
+  const handlePublicUrlChange = useCallback(
+    (nextEnabled: boolean) =>
+      new Promise<boolean>((resolve) => {
+        commitSetPublicUrl({
+          variables: { enabled: nextEnabled },
+          onCompleted: (_, errors) => {
+            if (errors?.length) {
+              create({
+                message: m.dashboard_errors_public_url_update_failed(),
+                variant: "danger",
+              });
+              resolve(false);
+              return;
+            }
+            setIsPublicUrlEnabled(nextEnabled);
+            if (!nextEnabled) setIsDiscoverable(false);
+            create({
+              message: nextEnabled
+                ? m.dashboard_snackbar_public_url_enabled()
+                : m.dashboard_snackbar_public_url_disabled(),
+            });
+            resolve(true);
+          },
+          onError: () => {
+            create({ message: m.dashboard_errors_public_url_update_failed(), variant: "danger" });
+            resolve(false);
+          },
+        });
+      }),
+    [commitSetPublicUrl, create],
+  );
+
+  const handleRotateShareToken = useCallback(
+    () =>
+      new Promise<string | void>((resolve) => {
+        commitRotateShareToken({
+          variables: {},
+          onCompleted: (response, errors) => {
+            const nextToken = response.rotateCvShareToken?.shareToken;
+            if (errors?.length || !nextToken) {
+              create({
+                message: m.dashboard_errors_share_link_rotate_failed(),
+                variant: "danger",
+              });
+              resolve();
+              return;
+            }
+            create({ message: m.dashboard_snackbar_share_link_rotated() });
+            resolve(nextToken);
+          },
+          onError: () => {
+            create({ message: m.dashboard_errors_share_link_rotate_failed(), variant: "danger" });
+            resolve();
+          },
+        });
+      }),
+    [commitRotateShareToken, create],
+  );
+
   const handleUsernameChange = useCallback(
     async (username: string) => {
       try {
@@ -514,6 +593,10 @@ function DashboardEditorContent({
             onExportPdf={handleExportPdf}
             onExportPdfIntent={handleExportPdfIntent}
             onDiscoverabilityChange={handleDiscoverabilityChange}
+            onPublicUrlChange={handlePublicUrlChange}
+            onRotateShareToken={handleRotateShareToken}
+            publicUrlEnabled={isPublicUrlEnabled}
+            shareToken={shareToken}
             onUsernameChange={handleUsernameChange}
             positions={positions}
             profile={profile}
@@ -527,7 +610,7 @@ function DashboardEditorContent({
         handle={currentHandle}
         onAction={handleSectionChange}
         onSignOut={handleSignOut}
-        profileHref={isPublished ? `/${currentHandle}` : undefined}
+        profileHref={isPublished && isPublicUrlEnabled ? `/${currentHandle}` : undefined}
         {...shellLabels}
       />
       <ConfirmModal

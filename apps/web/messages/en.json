@@ -496,5 +496,22 @@
   "insights_empty": "No views recorded yet.",
   "insights_methodology": "Counts exclude crawlers, prefetched pages, your own visits, and browsers that send Do Not Track or Global Privacy Control. Visitors are counted once per day using an identifier that cannot be traced back to a person.",
   "dashboard_actions_insights": "Insights",
-  "dashboard_actions_insights_description": "See how many people viewed your CV"
+  "dashboard_actions_insights_description": "See how many people viewed your CV",
+  "share_link_page_title": "Shared CV",
+  "share_link_description": "A CV shared through a private link.",
+  "share_link_not_found_title": "This link is no longer valid",
+  "share_link_not_found_description": "The share link was regenerated or the CV is no longer published.",
+  "profile_form_public_url_visibility": "Public address",
+  "profile_form_public_url_visibility_description": "Let anyone open your CV at your username. Turn this off to keep it reachable only through the share link.",
+  "profile_form_share_link": "Share link",
+  "profile_form_share_link_description": "Anyone with this link can read your CV, even when the public address is off. Regenerate it to revoke the old link.",
+  "profile_form_share_link_copy": "Copy",
+  "profile_form_share_link_copied": "Copied",
+  "profile_form_share_link_rotate": "Regenerate",
+  "profile_form_share_link_unavailable": "Publish your CV to create a share link",
+  "dashboard_errors_public_url_update_failed": "Could not change the public address. Please try again.",
+  "dashboard_errors_share_link_rotate_failed": "Could not regenerate the share link. Please try again.",
+  "dashboard_snackbar_public_url_enabled": "Your CV is now open at your public address.",
+  "dashboard_snackbar_public_url_disabled": "Your CV is now reachable only through the share link.",
+  "dashboard_snackbar_share_link_rotated": "The share link was regenerated. The old link no longer works."
 }

@@ -93,6 +93,8 @@ function DashboardContent({
       handle={handle}
       documentPayload={data.viewer.document?.payload}
       discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
+      publicUrlEnabled={data.viewer.publicSnapshot?.publicUrlEnabled ?? true}
+      shareToken={data.viewer.shareToken ?? null}
       onLoadSettled={onLoadSettled}
       published={Boolean(data.viewer.publicSnapshot)}
       preferredLocale={

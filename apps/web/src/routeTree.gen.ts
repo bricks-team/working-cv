@@ -22,6 +22,7 @@ import { Route as LegalsPrivacyRouteImport } from './routes/legals/privacy'
 import { Route as LegalsTermsRouteImport } from './routes/legals/terms'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as OnboardingGettingStartedRouteImport } from './routes/onboarding/getting-started'
+import { Route as STokenRouteImport } from './routes/s.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -89,6 +90,11 @@ const OnboardingGettingStartedRoute =
     path: '/getting-started',
     getParentRoute: () => OnboardingRouteRoute,
   } as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/s/$token': typeof STokenRoute
   '/onboarding/': typeof OnboardingIndexRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/s/$token': typeof STokenRoute
   '/onboarding': typeof OnboardingIndexRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
+  '/s/$token': typeof STokenRoute
   '/onboarding/': typeof OnboardingIndexRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
+    | '/s/$token'
     | '/onboarding/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
+    | '/s/$token'
     | '/onboarding'
   id:
     | '__root__'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
+    | '/s/$token'
     | '/onboarding/'
   fileRoutesById: FileRoutesById
 }
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   LegalsPrivacyRoute: typeof LegalsPrivacyRoute
   LegalsTermsRoute: typeof LegalsTermsRoute
+  STokenRoute: typeof STokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -289,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingGettingStartedRouteImport
       parentRoute: typeof OnboardingRouteRoute
     }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -318,6 +338,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   LegalsPrivacyRoute: LegalsPrivacyRoute,
   LegalsTermsRoute: LegalsTermsRoute,
+  STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

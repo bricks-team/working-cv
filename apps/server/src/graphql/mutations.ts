@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { GraphQLError } from "graphql";
 import { cvDocument, publicCv, user } from "~/db/schema";
+import { createShareToken } from "~/share-token";
 import { builder } from "./builder";
 import type { GraphQLContext } from "./context";
 import { CvDocumentInput, PublicCvInput, UsernameInput, validationError } from "./inputs";
@@ -133,9 +134,10 @@ builder.mutationType({
         };
         await ctx.db
           .insert(publicCv)
-          .values({ userId, ...input, ...summary })
+          .values({ shareToken: createShareToken(), userId, ...input, ...summary })
           .onConflictDoUpdate({
             target: publicCv.userId,
+            // Keep the existing token so links already shared stay valid.
             set: { ...input, ...summary },
           });
         return { userId };
@@ -149,9 +151,50 @@ builder.mutationType({
         const result = await ctx.db
           .update(publicCv)
           .set({ discoverable })
-          .where(eq(publicCv.userId, userId));
+          // A CV that is not reachable at its username cannot be listed in the directory.
+          .where(
+            discoverable
+              ? and(eq(publicCv.userId, userId), eq(publicCv.publicUrlEnabled, true))
+              : eq(publicCv.userId, userId),
+          );
         if (!result.meta.changes) {
           throw new GraphQLError("Publish the CV before enabling discovery", {
+            extensions: { code: "BAD_USER_INPUT" },
+          });
+        }
+        return { userId };
+      },
+    }),
+    setCvPublicUrl: t.field({
+      type: CvRef,
+      args: { enabled: t.arg.boolean({ required: true }) },
+      resolve: async (_root, { enabled }, ctx) => {
+        const userId = requireUserId(ctx);
+        const result = await ctx.db
+          .update(publicCv)
+          // Explore listings are public by definition, so hiding the URL leaves the directory.
+          .set(
+            enabled ? { publicUrlEnabled: true } : { discoverable: false, publicUrlEnabled: false },
+          )
+          .where(eq(publicCv.userId, userId));
+        if (!result.meta.changes) {
+          throw new GraphQLError("Publish the CV before changing its address", {
+            extensions: { code: "BAD_USER_INPUT" },
+          });
+        }
+        return { userId };
+      },
+    }),
+    rotateCvShareToken: t.field({
+      type: CvRef,
+      resolve: async (_root, _args, ctx) => {
+        const userId = requireUserId(ctx);
+        const result = await ctx.db
+          .update(publicCv)
+          .set({ shareToken: createShareToken() })
+          .where(eq(publicCv.userId, userId));
+        if (!result.meta.changes) {
+          throw new GraphQLError("Publish the CV before creating a share link", {
             extensions: { code: "BAD_USER_INPUT" },
           });
         }

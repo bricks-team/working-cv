@@ -496,5 +496,22 @@
   "insights_empty": "尚未有瀏覽紀錄。",
   "insights_methodology": "統計不包含爬蟲、預先載入的頁面、你本人的造訪，以及傳送 Do Not Track 或 Global Privacy Control 的瀏覽器。訪客每天只計一次，所用識別碼無法追溯到特定個人。",
   "dashboard_actions_insights": "洞察",
-  "dashboard_actions_insights_description": "查看有多少人瀏覽了你的履歷"
+  "dashboard_actions_insights_description": "查看有多少人瀏覽了你的履歷",
+  "share_link_page_title": "已分享的履歷",
+  "share_link_description": "透過私密連結分享的履歷。",
+  "share_link_not_found_title": "此連結已失效",
+  "share_link_not_found_description": "分享連結已重新產生，或履歷不再公開。",
+  "profile_form_public_url_visibility": "公開網址",
+  "profile_form_public_url_visibility_description": "任何人都可以透過你的使用者名稱網址開啟履歷。關閉後只能透過分享連結開啟。",
+  "profile_form_share_link": "分享連結",
+  "profile_form_share_link_description": "即使關閉公開網址，擁有此連結的人仍可檢視你的履歷。重新產生會讓舊連結失效。",
+  "profile_form_share_link_copy": "複製",
+  "profile_form_share_link_copied": "已複製",
+  "profile_form_share_link_rotate": "重新產生",
+  "profile_form_share_link_unavailable": "公開履歷後即可建立分享連結",
+  "dashboard_errors_public_url_update_failed": "無法變更公開網址。請再試一次。",
+  "dashboard_errors_share_link_rotate_failed": "無法重新產生分享連結。請再試一次。",
+  "dashboard_snackbar_public_url_enabled": "現在可以透過公開網址開啟你的履歷。",
+  "dashboard_snackbar_public_url_disabled": "現在只能透過分享連結開啟你的履歷。",
+  "dashboard_snackbar_share_link_rotated": "已重新產生分享連結，舊連結不再有效。"
 }

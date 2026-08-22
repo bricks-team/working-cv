@@ -580,6 +580,66 @@ try {
     ),
     [{ total: 0 }],
   );
+  // Share links: the token must be unique and must not be reused across accounts.
+  executeD1(
+    serverRoot,
+    persistTo,
+    `INSERT INTO user (id, name, email, email_verified, username) VALUES ('share-ivy', 'Ivy', 'ivy@example.com', 1, 'ivy');
+     INSERT INTO public_cv (user_id, payload, version, discoverable, public_url_enabled, share_token) VALUES ('share-ivy', '{}', 1, 0, 0, 'share-token-ivy');
+     INSERT INTO user (id, name, email, email_verified, username) VALUES ('share-jack', 'Jack', 'jack@example.com', 1, 'jack');
+     INSERT INTO public_cv (user_id, payload, version, discoverable, public_url_enabled, share_token) VALUES ('share-jack', '{}', 1, 0, 1, 'share-token-jack');`,
+  );
+  assert.throws(() =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      `UPDATE public_cv SET share_token = 'share-token-ivy' WHERE user_id = 'share-jack';`,
+    ),
+  );
+
+  // An unlisted CV answers to its share token but never to its username.
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT user_id FROM public_cv
+       INNER JOIN user ON user.id = public_cv.user_id
+       WHERE user.username = 'ivy' AND public_cv.public_url_enabled = 1;`,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT user_id FROM public_cv WHERE share_token = 'share-token-ivy';`,
+    ),
+    [{ user_id: "share-ivy" }],
+  );
+
+  // The share token lookup must use its unique index rather than scanning the table.
+  const shareLookupPlan = executeD1(
+    serverRoot,
+    persistTo,
+    `EXPLAIN QUERY PLAN SELECT user_id FROM public_cv WHERE share_token = 'share-token-ivy';`,
+  ).map((row) => row.detail);
+  assert(shareLookupPlan.some((detail) => detail.includes("public_cv_share_token_idx")));
+
+  // Rows created before share links existed must default to the public address staying on.
+  executeD1(
+    serverRoot,
+    persistTo,
+    `INSERT INTO user (id, name, email, email_verified, username) VALUES ('share-kim', 'Kim', 'kim@example.com', 1, 'kim');
+     INSERT INTO public_cv (user_id, payload, version) VALUES ('share-kim', '{}', 1);`,
+  );
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT public_url_enabled, share_token FROM public_cv WHERE user_id = 'share-kim';`,
+    ),
+    [{ public_url_enabled: 1, share_token: null }],
+  );
 } finally {
   rmSync(persistTo, { force: true, recursive: true });
 }

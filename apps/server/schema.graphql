@@ -13,6 +13,8 @@ type Cv implements Node {
   id: ID!
   preferredLocale: String
   publicSnapshot: PublicCv
+  shareToken: String
+  username: String
   viewStats(days: Int = 30): CvViewStats
 }
 
@@ -40,8 +42,10 @@ type CvViewStats {
 type Mutation {
   changeUsername(input: UsernameInput!): Username
   publishCv(input: PublicCvInput!): Cv
+  rotateCvShareToken: Cv
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
+  setCvPublicUrl(enabled: Boolean!): Cv
   setPreferredLocale(locale: String!): PreferredLocale
   unpublishCv: Cv
 }
@@ -57,6 +61,7 @@ type PreferredLocale {
 type PublicCv {
   discoverable: Boolean!
   payload: String!
+  publicUrlEnabled: Boolean!
   version: Int!
 }
 
@@ -83,6 +88,7 @@ type PublicCvListingPage {
 
 type Query {
   companies(limit: Int = 8, locale: String = "en", search: String!): [CompanySearchResult!]!
+  cvByShareToken(token: String!): Cv
   cvByUsername(username: String!): Cv
   discoverableCvs(cursor: String, limit: Int = 24, location: String, search: String): PublicCvListingPage!
   node(id: ID!): Node

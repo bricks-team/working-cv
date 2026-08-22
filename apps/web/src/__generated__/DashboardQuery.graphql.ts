@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<00895d945a0be7f38fc1b0766680bfb1>>
+ * @generated SignedSource<<f543cdb4029452ef1c27e0a326db0ea6>>
  * @lightSyntaxTransform
  */
 
@@ -19,8 +19,10 @@ export type DashboardQuery$data = {
     readonly preferredLocale: string | null | undefined;
     readonly publicSnapshot: {
       readonly discoverable: boolean;
+      readonly publicUrlEnabled: boolean;
       readonly version: number;
     } | null | undefined;
+    readonly shareToken: string | null | undefined;
   } | null | undefined;
 };
 export type DashboardQuery = {
@@ -93,8 +95,22 @@ v1 = [
             "name": "discoverable",
             "storageKey": null
           },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "publicUrlEnabled",
+            "storageKey": null
+          },
           (v0/*:: as any*/)
         ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "shareToken",
         "storageKey": null
       }
     ],
@@ -119,16 +135,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "268851a5d4182c9c315a49eb14e10a06",
+    "cacheID": "9bbafb115e1d080850246f5ac4a8c96c",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    id\n    preferredLocale\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      discoverable\n      version\n    }\n  }\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    id\n    preferredLocale\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      discoverable\n      publicUrlEnabled\n      version\n    }\n    shareToken\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "193302a7d8163413153e944ce21b17c1";
+(node as any).hash = "308ca48d53d167db5ccefca8d46a98ec";
 
 export default node;

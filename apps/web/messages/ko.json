@@ -496,5 +496,22 @@
   "insights_empty": "아직 기록된 조회가 없어요.",
   "insights_methodology": "크롤러, 미리 불러온 페이지, 본인 방문과 Do Not Track 또는 Global Privacy Control을 보내는 브라우저는 집계에서 빼요. 방문자는 개인을 되짚을 수 없는 식별자로 하루에 한 번만 세요.",
   "dashboard_actions_insights": "인사이트",
-  "dashboard_actions_insights_description": "이력서를 몇 명이 봤는지 확인해요"
+  "dashboard_actions_insights_description": "이력서를 몇 명이 봤는지 확인해요",
+  "share_link_page_title": "공유된 이력서",
+  "share_link_description": "비공개 링크로 공유된 이력서예요.",
+  "share_link_not_found_title": "더 이상 유효하지 않은 링크예요",
+  "share_link_not_found_description": "공유 링크가 새로 발급되었거나 이력서가 더 이상 공개되어 있지 않아요.",
+  "profile_form_public_url_visibility": "공개 주소",
+  "profile_form_public_url_visibility_description": "사용자 이름 주소로 누구나 이력서를 열 수 있어요. 끄면 공유 링크로만 열 수 있어요.",
+  "profile_form_share_link": "공유 링크",
+  "profile_form_share_link_description": "공개 주소를 꺼도 이 링크를 가진 사람은 이력서를 볼 수 있어요. 새로 발급하면 이전 링크는 막혀요.",
+  "profile_form_share_link_copy": "복사",
+  "profile_form_share_link_copied": "복사했어요",
+  "profile_form_share_link_rotate": "새로 발급",
+  "profile_form_share_link_unavailable": "이력서를 공개하면 공유 링크가 생겨요",
+  "dashboard_errors_public_url_update_failed": "공개 주소를 바꾸지 못했어요. 다시 시도해 주세요.",
+  "dashboard_errors_share_link_rotate_failed": "공유 링크를 새로 발급하지 못했어요. 다시 시도해 주세요.",
+  "dashboard_snackbar_public_url_enabled": "이제 공개 주소로 이력서를 열 수 있어요.",
+  "dashboard_snackbar_public_url_disabled": "이제 공유 링크로만 이력서를 열 수 있어요.",
+  "dashboard_snackbar_share_link_rotated": "공유 링크를 새로 발급했어요. 이전 링크는 더 이상 열리지 않아요."
 }

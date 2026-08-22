@@ -15,7 +15,7 @@ const STATIC_PATHS = [
 ] as const;
 
 /** Authenticated and transactional routes carry no ranking value and must stay out of the index. */
-const DISALLOWED_PATHS = ["/api/", "/dashboard", "/login", "/onboarding"] as const;
+const DISALLOWED_PATHS = ["/api/", "/dashboard", "/login", "/onboarding", "/s/"] as const;
 
 const DISCOVERABLE_USERNAMES_QUERY = `query SitemapProfiles($cursor: String, $limit: Int!) {
   discoverableCvs(cursor: $cursor, limit: $limit) {

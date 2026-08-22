@@ -10,3 +10,15 @@ export const publicCvRouteQueryDocument = graphql`
     }
   }
 `;
+
+export const shareLinkCvRouteQueryDocument = graphql`
+  query ShareLinkCvRouteQuery($token: String!) {
+    cvByShareToken(token: $token) {
+      avatarUrl
+      username
+      publicSnapshot {
+        payload
+      }
+    }
+  }
+`;

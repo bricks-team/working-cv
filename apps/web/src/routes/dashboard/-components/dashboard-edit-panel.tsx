@@ -1,5 +1,5 @@
 import { Box } from "@working-cv/design-system";
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { match } from "ts-pattern";
 import type {
   CertificationData,
@@ -24,8 +24,13 @@ import { ExperienceTimelineSetting } from "./experience-timeline-setting";
 import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
-import { ProfileSettingsForm } from "./profile-settings-form";
+
 import { ProjectForm } from "./project-form";
+
+// Settings sit off the main editing path, so their form stays out of the editor chunk.
+const ProfileSettingsForm = lazy(async () => ({
+  default: (await import("./profile-settings-form")).ProfileSettingsForm,
+}));
 import { SkillGroupForm } from "./skill-group-form";
 
 type ProfilePayload = ProfileData;
@@ -85,6 +90,8 @@ interface DashboardEditPanelProps {
   readonly certifications?: CertificationData[];
   readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
+  readonly publicUrlEnabled?: boolean;
+  readonly shareToken?: string | null;
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
@@ -93,6 +100,8 @@ interface DashboardEditPanelProps {
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
+  readonly onPublicUrlChange?: (enabled: boolean) => SaveResult;
+  readonly onRotateShareToken?: () => Promise<string | void>;
   readonly positions: PositionData[];
   readonly onPublicationChange: (published: boolean) => SaveResult;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => SaveResult;
@@ -112,6 +121,10 @@ export function DashboardEditPanel({
   certifications = [],
   skillGroups = [],
   discoverable = false,
+  publicUrlEnabled = true,
+  shareToken = null,
+  onPublicUrlChange,
+  onRotateShareToken,
   educations = [],
   onAvatarChange,
   onAvatarRemove,
@@ -158,21 +171,27 @@ export function DashboardEditPanel({
           >
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
-              <ProfileSettingsForm
-                onDeleteAccount={onDeleteAccount}
-                onExportData={onExportData}
-                onExportPdf={onExportPdf}
-                onExportPdfIntent={onExportPdfIntent}
-                discoverable={discoverable}
-                onDiscoverabilityChange={onDiscoverabilityChange}
-                onImportProfileData={actions.importProfileData}
-                onPublicationChange={onPublicationChange}
-                onPreferredLocaleChange={onPreferredLocaleChange}
-                onUsernameChange={onUsernameChange}
-                published={published}
-                preferredLocale={preferredLocale}
-                username={username}
-              />
+              <Suspense fallback={<Box aria-busy="true" className="min-h-96" />}>
+                <ProfileSettingsForm
+                  onDeleteAccount={onDeleteAccount}
+                  onExportData={onExportData}
+                  onExportPdf={onExportPdf}
+                  onExportPdfIntent={onExportPdfIntent}
+                  discoverable={discoverable}
+                  onDiscoverabilityChange={onDiscoverabilityChange}
+                  onPublicUrlChange={onPublicUrlChange}
+                  onRotateShareToken={onRotateShareToken}
+                  publicUrlEnabled={publicUrlEnabled}
+                  shareToken={shareToken}
+                  onImportProfileData={actions.importProfileData}
+                  onPublicationChange={onPublicationChange}
+                  onPreferredLocaleChange={onPreferredLocaleChange}
+                  onUsernameChange={onUsernameChange}
+                  published={published}
+                  preferredLocale={preferredLocale}
+                  username={username}
+                />
+              </Suspense>
             </PanelBody>
           </section>
         ))

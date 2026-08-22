@@ -143,11 +143,18 @@ export const publicCv = sqliteTable(
     payload: text("payload").notNull(),
     version: integer("version").notNull(),
     discoverable: integer("discoverable", { mode: "boolean" }).notNull().default(false),
+    /** When off, the snapshot is reachable only through the share link. */
+    publicUrlEnabled: integer("public_url_enabled", { mode: "boolean" }).notNull().default(true),
+    /** Unguessable slug that addresses the snapshot without exposing the username. */
+    shareToken: text("share_token"),
     displayName: text("display_name"),
     headline: text("headline"),
     location: text("location"),
   },
-  (table) => [index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId)],
+  (table) => [
+    index("public_cv_discoverable_user_id_idx").on(table.discoverable, table.userId),
+    uniqueIndex("public_cv_share_token_idx").on(table.shareToken),
+  ],
 );
 
 /** One aggregate row per profile per day. Raw view events are never stored. */

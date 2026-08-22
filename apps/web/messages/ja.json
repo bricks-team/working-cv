@@ -496,5 +496,22 @@
   "insights_empty": "まだ閲覧の記録がありません。",
   "insights_methodology": "クローラー、先読みされたページ、ご自身の閲覧、Do Not Track または Global Privacy Control を送信するブラウザーは集計から除外します。訪問者は個人を特定できない識別子で1日1回のみ数えます。",
   "dashboard_actions_insights": "インサイト",
-  "dashboard_actions_insights_description": "履歴書が何人に閲覧されたかを確認します"
+  "dashboard_actions_insights_description": "履歴書が何人に閲覧されたかを確認します",
+  "share_link_page_title": "共有された履歴書",
+  "share_link_description": "非公開リンクで共有された履歴書です。",
+  "share_link_not_found_title": "このリンクは無効になりました",
+  "share_link_not_found_description": "共有リンクが再発行されたか、履歴書が公開されていません。",
+  "profile_form_public_url_visibility": "公開アドレス",
+  "profile_form_public_url_visibility_description": "ユーザー名のアドレスで誰でも履歴書を開けます。オフにすると共有リンクからのみ開けます。",
+  "profile_form_share_link": "共有リンク",
+  "profile_form_share_link_description": "公開アドレスをオフにしても、このリンクを持つ人は履歴書を閲覧できます。再発行すると以前のリンクは無効になります。",
+  "profile_form_share_link_copy": "コピー",
+  "profile_form_share_link_copied": "コピーしました",
+  "profile_form_share_link_rotate": "再発行",
+  "profile_form_share_link_unavailable": "履歴書を公開すると共有リンクが作成されます",
+  "dashboard_errors_public_url_update_failed": "公開アドレスを変更できませんでした。もう一度お試しください。",
+  "dashboard_errors_share_link_rotate_failed": "共有リンクを再発行できませんでした。もう一度お試しください。",
+  "dashboard_snackbar_public_url_enabled": "公開アドレスから履歴書を開けるようになりました。",
+  "dashboard_snackbar_public_url_disabled": "共有リンクからのみ履歴書を開けるようになりました。",
+  "dashboard_snackbar_share_link_rotated": "共有リンクを再発行しました。以前のリンクは開けません。"
 }

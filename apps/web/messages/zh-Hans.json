@@ -496,5 +496,22 @@
   "insights_empty": "暂无浏览记录。",
   "insights_methodology": "统计不包含爬虫、预取页面、你本人的访问，以及发送 Do Not Track 或 Global Privacy Control 的浏览器。访客每天只计一次，所用标识无法追溯到具体个人。",
   "dashboard_actions_insights": "洞察",
-  "dashboard_actions_insights_description": "查看有多少人浏览了你的简历"
+  "dashboard_actions_insights_description": "查看有多少人浏览了你的简历",
+  "share_link_page_title": "已共享的简历",
+  "share_link_description": "通过私密链接共享的简历。",
+  "share_link_not_found_title": "此链接已失效",
+  "share_link_not_found_description": "共享链接已重新生成，或简历不再公开。",
+  "profile_form_public_url_visibility": "公开地址",
+  "profile_form_public_url_visibility_description": "任何人都可以通过你的用户名地址打开简历。关闭后只能通过共享链接打开。",
+  "profile_form_share_link": "共享链接",
+  "profile_form_share_link_description": "即使关闭公开地址，拥有此链接的人仍可查看你的简历。重新生成会使旧链接失效。",
+  "profile_form_share_link_copy": "复制",
+  "profile_form_share_link_copied": "已复制",
+  "profile_form_share_link_rotate": "重新生成",
+  "profile_form_share_link_unavailable": "公开简历后即可创建共享链接",
+  "dashboard_errors_public_url_update_failed": "无法更改公开地址。请重试。",
+  "dashboard_errors_share_link_rotate_failed": "无法重新生成共享链接。请重试。",
+  "dashboard_snackbar_public_url_enabled": "现在可以通过公开地址打开你的简历。",
+  "dashboard_snackbar_public_url_disabled": "现在只能通过共享链接打开你的简历。",
+  "dashboard_snackbar_share_link_rotated": "已重新生成共享链接，旧链接不再有效。"
 }
