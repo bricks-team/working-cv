@@ -456,6 +456,7 @@
   "insights_range_label": "期間",
   "insights_range_today": "今日",
   "insights_range_custom_value": "{from} ~ {to}",
+  "insights_range_custom": "期間を指定",
   "insights_range_picker_label": "期間を選択",
   "insights_methodology_label": "閲覧数の数え方",
   "dashboard_actions_insights": "インサイト",

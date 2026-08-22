@@ -12,6 +12,7 @@ describe("design-system public entry point", () => {
       "Callout",
       "Checkbox",
       "Chip",
+      "ChipTab",
       "DatePicker",
       "Dialog",
       "EmptyState",

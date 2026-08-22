@@ -456,6 +456,7 @@
   "insights_range_label": "기간",
   "insights_range_today": "오늘",
   "insights_range_custom_value": "{from} ~ {to}",
+  "insights_range_custom": "기간 직접 선택",
   "insights_range_picker_label": "기간 직접 선택",
   "insights_methodology_label": "조회수를 세는 방법",
   "dashboard_actions_insights": "인사이트",

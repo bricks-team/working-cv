@@ -456,6 +456,7 @@
   "insights_range_label": "Time range",
   "insights_range_today": "Today",
   "insights_range_custom_value": "{from} to {to}",
+  "insights_range_custom": "Custom range",
   "insights_range_picker_label": "Pick a date range",
   "insights_methodology_label": "How views are counted",
   "dashboard_actions_insights": "Insights",

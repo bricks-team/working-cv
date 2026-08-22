@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Box, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
+import { Box, ChipTab, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { fetchQuery } from "react-relay";
@@ -156,41 +156,43 @@ function InsightsRoute() {
   );
 }
 
+const CUSTOM_RANGE_VALUE = "custom";
+
 function RangeControls({
-  busy,
   onSelect,
   range,
   selectedPreset,
 }: {
-  readonly busy: boolean;
   readonly onSelect: (range: InsightsRange, preset: InsightsRangePreset | null) => void;
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
 }) {
   return (
-    <Flex as="fieldset" className="mt-dimension-3 flex-wrap gap-dimension-2 border-0 p-0">
-      <legend className="sr-only">{m.insights_range_label()}</legend>
-      {INSIGHTS_RANGE_PRESETS.map((preset) => (
-        <button
-          aria-pressed={selectedPreset === preset}
-          className="min-h-9 cursor-pointer rounded-pill border border-border px-dimension-3 text-body-small text-foreground-neutral transition-colors duration-fast aria-pressed:border-transparent aria-pressed:bg-background-neutral-inverted aria-pressed:text-foreground-neutral-inverted disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)]:hover:bg-background-transparent-hover"
-          disabled={busy}
-          key={preset}
-          onClick={() => onSelect(presetRange(preset, new Date()), preset)}
-          type="button"
-        >
-          {rangeLabel(preset)}
-        </button>
-      ))}
-      <Suspense fallback={null}>
-        <InsightsRangePicker
-          from={range.from}
-          maxDate={new Date()}
-          onChange={(next) => onSelect(next, null)}
-          to={range.to}
-        />
-      </Suspense>
-    </Flex>
+    <ChipTab.Root
+      onValueChange={(value) => {
+        const preset = INSIGHTS_RANGE_PRESETS.find((entry) => String(entry) === value);
+        if (preset) onSelect(presetRange(preset, new Date()), preset);
+      }}
+      value={selectedPreset === null ? CUSTOM_RANGE_VALUE : String(selectedPreset)}
+    >
+      <ChipTab.List aria-label={m.insights_range_label()}>
+        {INSIGHTS_RANGE_PRESETS.map((preset) => (
+          <ChipTab.Trigger key={preset} value={String(preset)}>
+            {rangeLabel(preset)}
+          </ChipTab.Trigger>
+        ))}
+        <Suspense fallback={null}>
+          <InsightsRangePicker
+            from={range.from}
+            maxDate={new Date()}
+            onChange={(next) => onSelect(next, null)}
+            selected={selectedPreset === null}
+            to={range.to}
+            value={CUSTOM_RANGE_VALUE}
+          />
+        </Suspense>
+      </ChipTab.List>
+    </ChipTab.Root>
   );
 }
 
@@ -225,38 +227,36 @@ function InsightsPanel({
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <Box className="border-border border-b px-dimension-5 py-dimension-4">
-        <Flex align="start" gap="x2" justify="between">
-          <Box className="min-w-0">
+      <Flex
+        align="start"
+        className="flex-col gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between"
+      >
+        <Box className="min-w-0">
+          <Flex align="center" gap="x1">
             <h2 className="font-medium text-label text-text-primary">{m.insights_heading()}</h2>
-            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-              {windowLabel}
-            </p>
-          </Box>
-          <HelpBubble.Root>
-            <HelpBubble.Trigger
-              closeDelay={100}
-              delay={200}
-              openOnHover
-              render={
-                <IconButton
-                  aria-label={m.insights_methodology_label()}
-                  className="shrink-0 text-foreground-muted"
-                  icon={<CircleQuestionMarkIcon />}
-                  size="xsmall"
-                />
-              }
-            />
-            <HelpBubble.Content align="end">{m.insights_methodology()}</HelpBubble.Content>
-          </HelpBubble.Root>
-        </Flex>
-        <RangeControls
-          busy={busy}
-          onSelect={selectRange}
-          range={range}
-          selectedPreset={selectedPreset}
-        />
-      </Box>
+            <HelpBubble.Root>
+              <HelpBubble.Trigger
+                closeDelay={100}
+                delay={200}
+                openOnHover
+                render={
+                  <IconButton
+                    aria-label={m.insights_methodology_label()}
+                    className="text-foreground-muted"
+                    icon={<CircleQuestionMarkIcon />}
+                    size="xsmall"
+                  />
+                }
+              />
+              <HelpBubble.Content>{m.insights_methodology()}</HelpBubble.Content>
+            </HelpBubble.Root>
+          </Flex>
+          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            {windowLabel}
+          </p>
+        </Box>
+        <RangeControls onSelect={selectRange} range={range} selectedPreset={selectedPreset} />
+      </Flex>
       <Box aria-busy={busy || undefined} className="p-dimension-5">
         <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
           <SummaryCard label={m.insights_total_views()} value={stats?.totalViews ?? 0} />

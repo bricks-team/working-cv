@@ -399,9 +399,9 @@ function CvPdfDocument({
       username,
     }),
     m.profile_form_website(),
+    m.cv_skills(),
     m.cv_experience(),
     m.cv_education(),
-    m.cv_skills(),
     m.cv_projects(),
     m.cv_certifications(),
     m.cv_no_expiration(),
@@ -461,6 +461,17 @@ function CvPdfDocument({
         </View>
 
         <View style={styles.sections}>
+          {skillGroups.length > 0 ? (
+            <PdfSection title={m.cv_skills()}>
+              {skillGroups.map((group) => (
+                <PdfEntry key={group.id}>
+                  <Text style={styles.entryTitle}>{group.name}</Text>
+                  <PdfTags values={group.skills} />
+                </PdfEntry>
+              ))}
+            </PdfSection>
+          ) : null}
+
           {positions.length > 0 ? (
             <PdfSection title={m.cv_experience()}>
               {positions.map((position) => (
@@ -500,17 +511,6 @@ function CvPdfDocument({
                   {education.description ? (
                     <PdfMarkdown style={styles.body}>{education.description}</PdfMarkdown>
                   ) : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
-          {skillGroups.length > 0 ? (
-            <PdfSection title={m.cv_skills()}>
-              {skillGroups.map((group) => (
-                <PdfEntry key={group.id}>
-                  <Text style={styles.entryTitle}>{group.name}</Text>
-                  <PdfTags values={group.skills} />
                 </PdfEntry>
               ))}
             </PdfSection>
@@ -670,9 +670,9 @@ function pdfRenderContextKey() {
   return [
     new Date().toISOString().slice(0, 7),
     m.profile_form_website(),
+    m.cv_skills(),
     m.cv_experience(),
     m.cv_education(),
-    m.cv_skills(),
     m.cv_projects(),
     m.cv_certifications(),
     m.cv_present(),

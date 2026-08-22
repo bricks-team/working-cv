@@ -1,4 +1,4 @@
-import { Button, DateRangePicker, type DateRange } from "@working-cv/design-system";
+import { ChipTab, DateRangePicker, type DateRange } from "@working-cv/design-system";
 import { type Locale as DateFnsLocale } from "date-fns";
 import { enUS, ja, ko, zhCN, zhTW } from "date-fns/locale";
 import { useState } from "react";
@@ -18,14 +18,18 @@ interface InsightsRangePickerProps {
   readonly from: string;
   readonly maxDate: Date;
   readonly onChange: (range: { from: string; to: string }) => void;
+  readonly selected: boolean;
   readonly to: string;
+  readonly value: string;
 }
 
 export default function InsightsRangePicker({
   from,
   maxDate,
   onChange,
+  selected,
   to,
+  value,
 }: InsightsRangePickerProps) {
   // The calendar reports the opening click as a half range, so it is held here
   // until the visitor closes the range and the panel can refetch once.
@@ -52,9 +56,9 @@ export default function InsightsRangePicker({
       previousLabel={m.date_picker_previous()}
       startDate={startDate}
       trigger={
-        <Button size="small" variant="secondary">
-          <Button.Label>{m.insights_range_custom_value({ from, to })}</Button.Label>
-        </Button>
+        <ChipTab.Trigger value={value}>
+          {selected ? m.insights_range_custom_value({ from, to }) : m.insights_range_custom()}
+        </ChipTab.Trigger>
       }
     />
   );

@@ -456,6 +456,7 @@
   "insights_range_label": "时间范围",
   "insights_range_today": "今天",
   "insights_range_custom_value": "{from} 至 {to}",
+  "insights_range_custom": "自定义时间段",
   "insights_range_picker_label": "选择日期范围",
   "insights_methodology_label": "浏览量的统计方式",
   "dashboard_actions_insights": "洞察",
