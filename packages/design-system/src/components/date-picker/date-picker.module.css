@@ -2,7 +2,8 @@
   display: inline-block;
 }
 .content {
-  min-width: calc(var(--dimension-16) * 4);
+  /* Seven day cells at their full circle size, plus the popover padding. */
+  min-width: calc(var(--dimension-9) * 7 + var(--dimension-3) * 2);
   overflow: hidden;
   border-color: var(--stroke-control);
   background: var(--background-layer-elevated);
@@ -25,7 +26,7 @@
   padding: var(--dimension-1) var(--dimension-2);
   margin-inline-start: calc(var(--dimension-2) * -1);
   border: 0;
-  border-radius: var(--radius-control-small);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--foreground-neutral);
   font: inherit;
@@ -76,6 +77,10 @@
   min-width: 0;
   height: var(--dimension-10);
 }
+/* A selected day paints above its neighbours so no range band clips its circle. */
+.dateCell:has(.dateButton[data-selected]) {
+  z-index: 1;
+}
 .emptyCell {
   height: var(--dimension-10);
 }
@@ -87,9 +92,10 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0;
+  top: 50%;
   inset-inline: 0;
-  height: 100%;
+  height: min(var(--dimension-9), 100%);
+  transform: translateY(-50%);
   background: var(--background-neutral-weak);
 }
 .dateCell[data-range-complete][data-range-start]:not([data-range-end])::before {
@@ -125,8 +131,8 @@
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: var(--dimension-9);
-  height: var(--dimension-9);
+  width: min(var(--dimension-9), 100%);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -162,8 +168,8 @@
   z-index: 1;
   top: 50%;
   left: 50%;
-  width: var(--dimension-9);
-  height: var(--dimension-9);
+  width: min(var(--dimension-9), 100%);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: var(--radius-pill);
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -267,7 +273,7 @@
   top: 50%;
   height: 44px;
   transform: translateY(-50%);
-  border-radius: var(--radius-item);
+  border-radius: var(--radius-container);
   background: var(--background-neutral-weak);
   pointer-events: none;
 }
@@ -289,7 +295,7 @@
 .wheelColumn:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--focus-ring-width) * -1);
-  border-radius: var(--radius-item);
+  border-radius: var(--radius-container);
 }
 .wheelItem {
   display: flex;
@@ -300,6 +306,7 @@
   min-height: 44px;
   padding-inline: var(--dimension-3);
   border: 0;
+  border-radius: var(--radius-container);
   background: transparent;
   color: var(--foreground-muted);
   font: inherit;
@@ -308,6 +315,9 @@
   cursor: pointer;
   user-select: none;
   transition: color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.wheelItem:not([data-wheel-selected]):hover {
+  color: var(--foreground-neutral);
 }
 .wheelItem[data-wheel-selected] {
   color: var(--foreground-neutral);
