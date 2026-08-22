@@ -38,7 +38,7 @@ function Content({
       >
         <BasePopover.Popup
           className={cn(
-            "z-overlay max-w-64 whitespace-pre-line break-keep text-pretty rounded-control-small bg-background-neutral-inverted px-dimension-3 py-dimension-2-5 text-caption text-foreground-neutral-inverted leading-normal shadow-elevation-raised outline-none",
+            "z-overlay max-w-64 break-keep text-pretty rounded-control-small bg-background-neutral-inverted px-dimension-3 py-dimension-2-5 text-caption text-foreground-neutral-inverted leading-normal shadow-elevation-raised outline-none",
             anchoredFloatingSurfaceMotionClassName,
             className,
           )}

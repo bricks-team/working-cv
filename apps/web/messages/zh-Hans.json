@@ -435,7 +435,7 @@
   "insights_column_visitors": "访客",
   "insights_table_caption": "公开简历在所选时段的浏览量与访客",
   "insights_empty": "暂无浏览记录。",
-  "insights_methodology": "机器人、预加载页面和本人访问不计入。\n发送 Do Not Track 或 Global Privacy Control 的浏览器也会排除。\n访客使用无法追溯到个人的标识符，每天只统计一次。",
+  "insights_methodology": "机器人、预加载页面、本人访问，以及发送 Do Not Track 或 Global Privacy Control 的浏览器都不计入。访客使用无法追溯到个人的标识符，每天只统计一次。",
   "insights_range_label": "时间范围",
   "insights_range_24h": "最近 24 小时",
   "insights_range_custom_value": "{from} 至 {to}",

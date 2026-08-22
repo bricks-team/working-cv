@@ -435,7 +435,7 @@
   "insights_column_visitors": "訪問者",
   "insights_table_caption": "公開履歴書の期間ごとの閲覧数と訪問者",
   "insights_empty": "まだ閲覧の記録がありません。",
-  "insights_methodology": "ボット、先読みされたページ、本人の閲覧はカウントしません。\nDo Not TrackやGlobal Privacy Controlを送るブラウザーも除きます。\n訪問者は個人を特定できない識別子で1日1回だけ数えます。",
+  "insights_methodology": "ボット、先読みされたページ、本人の閲覧、Do Not TrackやGlobal Privacy Controlを送るブラウザーは除きます。訪問者は個人を特定できない識別子で1日1回だけ数えます。",
   "insights_range_label": "期間",
   "insights_range_24h": "直近24時間",
   "insights_range_custom_value": "{from} ~ {to}",
