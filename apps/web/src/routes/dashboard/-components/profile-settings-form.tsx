@@ -29,7 +29,7 @@ const languageOptions = [
   ["zh-Hant", "繁體中文"],
 ] as const satisfies ReadonlyArray<readonly [LanguagePreference, string | null]>;
 
-export const cvVisibilities = ["private", "unlisted", "public"] as const;
+const cvVisibilities = ["private", "unlisted", "public"] as const;
 export type CvVisibility = (typeof cvVisibilities)[number];
 
 function shareOrigin(): string {

@@ -239,7 +239,12 @@ function DashboardEditorContent({
           create({ message: m.dashboard_snackbar_education_updated() }),
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
         onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
-        onPublishSuccess: () => create({ message: m.dashboard_snackbar_published() }),
+        onPublishSuccess: (reachableAtPublicUrl: boolean) =>
+          create({
+            message: reachableAtPublicUrl
+              ? m.dashboard_snackbar_published()
+              : m.dashboard_snackbar_unlisted(),
+          }),
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),

@@ -68,7 +68,7 @@ interface CvMutationCallbacks {
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
   onUpdateSkillGroupSuccess?: (id: string) => void;
-  onPublishSuccess?: () => void;
+  onPublishSuccess?: (publicUrlEnabled: boolean) => void;
   onPublicationError?: (message: string) => void;
   onUnpublishSuccess?: () => void;
 }
@@ -423,7 +423,7 @@ export function useCvMutations({
         document,
         () => {
           trackMutation("dashboard.publication.publish");
-          callbacks.onPublishSuccess?.();
+          callbacks.onPublishSuccess?.(publicUrlEnabled);
         },
         publicUrlEnabled,
       ),
