@@ -23,6 +23,7 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
+  SkillGroupData,
 } from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { downloadBlob } from "~/lib/download-blob";
@@ -155,6 +156,7 @@ export interface CvPdfData {
   readonly positions: PositionData[];
   readonly profile: ProfileData | null;
   readonly projects: ProjectData[];
+  readonly skillGroups: SkillGroupData[];
   readonly username: string;
 }
 
@@ -369,6 +371,7 @@ function CvPdfDocument({
   positions,
   profile,
   projects,
+  skillGroups,
   username,
 }: CvPdfDocumentData) {
   const presentLabel = m.cv_present();
@@ -386,12 +389,21 @@ function CvPdfDocument({
     };
   };
   const fontText = [
-    JSON.stringify({ certifications, educations, positions, profile, projects, username }),
+    JSON.stringify({
+      certifications,
+      educations,
+      positions,
+      profile,
+      projects,
+      skillGroups,
+      username,
+    }),
     m.profile_form_website(),
     m.cv_experience(),
     m.cv_education(),
     m.cv_projects(),
     m.cv_certifications(),
+    m.cv_skills(),
     m.cv_no_expiration(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
@@ -512,6 +524,17 @@ function CvPdfDocument({
                     <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
                   ) : null}
                   {project.tags?.length ? <PdfTags values={project.tags} /> : null}
+                </PdfEntry>
+              ))}
+            </PdfSection>
+          ) : null}
+
+          {skillGroups.length > 0 ? (
+            <PdfSection title={m.cv_skills()}>
+              {skillGroups.map((group) => (
+                <PdfEntry key={group.id}>
+                  <Text style={styles.entryTitle}>{group.name}</Text>
+                  <PdfTags values={group.skills} />
                 </PdfEntry>
               ))}
             </PdfSection>
@@ -651,6 +674,7 @@ function pdfRenderContextKey() {
     m.cv_education(),
     m.cv_projects(),
     m.cv_certifications(),
+    m.cv_skills(),
     m.cv_present(),
     m.cv_no_expiration(),
     m.cv_credential_id({ id: "id" }),
@@ -661,7 +685,15 @@ function pdfRenderContextKey() {
 }
 
 async function renderCvPdfBlob(data: CvPdfData) {
-  const { avatarUrl, certifications, educations, positions, projects, ...documentData } = data;
+  const {
+    avatarUrl,
+    certifications,
+    educations,
+    positions,
+    projects,
+    skillGroups,
+    ...documentData
+  } = data;
   const avatar = await resolvePdfAvatar(avatarUrl);
   return pdf(
     <CvPdfDocument
@@ -671,6 +703,7 @@ async function renderCvPdfBlob(data: CvPdfData) {
       educations={educations.filter((item) => item.showInCv)}
       positions={positions.filter((item) => item.showInCv)}
       projects={projects.filter((item) => item.showInCv)}
+      skillGroups={skillGroups.filter((item) => item.showInCv && item.skills.length > 0)}
     />,
   ).toBlob();
 }

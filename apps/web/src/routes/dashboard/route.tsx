@@ -11,6 +11,7 @@ const dashboardSections = [
   "positions",
   "educations",
   "projects",
+  "skills",
   "certifications",
   "settings",
 ] as const satisfies readonly DashboardSection[];

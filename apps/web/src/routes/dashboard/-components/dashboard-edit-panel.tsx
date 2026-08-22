@@ -7,12 +7,14 @@ import type {
   PositionData,
   ProfileData,
   ProjectData,
+  SkillGroupData,
 } from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import { formatCvDateRange } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
+import { skillCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardSection } from "./dashboard-sections";
@@ -24,12 +26,14 @@ import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 import { ProjectForm } from "./project-form";
+import { SkillGroupForm } from "./skill-group-form";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
 type EducationPayload = Omit<EducationData, "id">;
 type PositionPayload = Omit<PositionData, "id">;
 type ProjectPayload = Omit<ProjectData, "id">;
+type SkillGroupPayload = Omit<SkillGroupData, "id">;
 type SaveResult = Promise<boolean | void>;
 
 interface DashboardEditActions {
@@ -37,15 +41,18 @@ interface DashboardEditActions {
   readonly addEducation?: (data: EducationPayload) => SaveResult;
   readonly addPosition: (data: PositionPayload) => SaveResult;
   readonly addProject: (data: ProjectPayload) => SaveResult;
+  readonly addSkillGroup?: (data: SkillGroupPayload) => SaveResult;
   readonly importProfileData?: (data: ProfileImportData) => SaveResult;
   readonly deleteCertification?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
+  readonly deleteSkillGroup?: (id: string) => void;
   readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
   readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
+  readonly reorderSkillGroups?: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
   readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
   readonly updateCertification?: (args: {
@@ -64,6 +71,10 @@ interface DashboardEditActions {
     readonly data: ProjectPayload;
     readonly id: string;
   }) => SaveResult;
+  readonly updateSkillGroup?: (args: {
+    readonly data: SkillGroupPayload;
+    readonly id: string;
+  }) => SaveResult;
 }
 
 interface DashboardEditPanelProps {
@@ -72,6 +83,7 @@ interface DashboardEditPanelProps {
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
+  readonly skillGroups?: SkillGroupData[];
   readonly discoverable?: boolean;
   readonly educations?: EducationData[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
@@ -98,6 +110,7 @@ export function DashboardEditPanel({
   avatarFallback,
   avatarUrl,
   certifications = [],
+  skillGroups = [],
   discoverable = false,
   educations = [],
   onAvatarChange,
@@ -235,6 +248,40 @@ export function DashboardEditPanel({
                         : await actions.addCertification?.(data);
                       if (saved !== false) onDone();
                     }}
+                  />
+                )}
+              />
+            </PanelBody>
+          </section>
+        ))
+        .with("skills", () => (
+          <section aria-label={m.dashboard_skills()}>
+            <PanelTitle>{m.dashboard_skills()}</PanelTitle>
+            <PanelBody>
+              <ListSectionEditor
+                addLabel={m.dashboard_add_skill_group()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_skills()}
+                getDescription={(group) => group.skills.join(", ")}
+                getTitle={(group) => group.name}
+                items={skillGroups}
+                onReorder={actions.reorderSkillGroups ?? (() => undefined)}
+                onRequestDelete={actions.deleteSkillGroup ?? (() => undefined)}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <SkillGroupForm
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "skill-group-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updateSkillGroup?.({ data, id: item.id })
+                        : await actions.addSkillGroup?.(data);
+                      if (saved !== false) onDone();
+                    }}
+                    suggestions={skillCandidates}
                   />
                 )}
               />

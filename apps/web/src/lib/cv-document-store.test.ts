@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   addCertificationToDocument,
+  addSkillGroupToDocument,
+  deleteSkillGroupFromDocument,
+  updateSkillGroupInDocument,
   addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
@@ -24,6 +27,8 @@ describe("CV document state", () => {
       profile: null,
       projectOrder: [],
       projects: [],
+      skillGroupOrder: [],
+      skillGroups: [],
     });
   });
 
@@ -184,5 +189,65 @@ describe("CV document state", () => {
       "current-certification",
       "older-certification",
     ]);
+  });
+  it("appends skill groups in insertion order and keeps the order list in sync", () => {
+    const withLanguages = addSkillGroupToDocument(createEmptyCvDocument(), {
+      id: "languages",
+      name: "Languages",
+      showInCv: true,
+      skills: ["TypeScript", "Go"],
+    });
+    const withTooling = addSkillGroupToDocument(withLanguages, {
+      id: "tooling",
+      name: "Tooling",
+      showInCv: true,
+      skills: ["Docker"],
+    });
+
+    expect(withTooling.skillGroupOrder).toEqual(["languages", "tooling"]);
+
+    const renamed = updateSkillGroupInDocument(withTooling, "tooling", {
+      name: "Infrastructure",
+      showInCv: true,
+      skills: ["Docker", "Terraform"],
+    });
+    expect(renamed.skillGroups?.find((group) => group.id === "tooling")?.name).toBe(
+      "Infrastructure",
+    );
+    expect(renamed.skillGroupOrder).toEqual(["languages", "tooling"]);
+
+    const removed = deleteSkillGroupFromDocument(renamed, "languages");
+    expect(removed.skillGroupOrder).toEqual(["tooling"]);
+    expect(removed.skillGroups).toHaveLength(1);
+  });
+
+  it("omits hidden and empty skill groups from the published payload", () => {
+    let document = createEmptyCvDocument();
+    document = addSkillGroupToDocument(document, {
+      id: "visible",
+      name: "Languages",
+      showInCv: true,
+      skills: ["TypeScript"],
+    });
+    document = addSkillGroupToDocument(document, {
+      id: "hidden",
+      name: "Private",
+      showInCv: false,
+      skills: ["Rust"],
+    });
+    document = addSkillGroupToDocument(document, {
+      id: "empty",
+      name: "Empty",
+      showInCv: true,
+      skills: [],
+    });
+
+    const published = JSON.parse(serializePublicCv(document)) as {
+      skillGroupOrder: string[];
+      skillGroups: { id: string }[];
+    };
+
+    expect(published.skillGroups.map((group) => group.id)).toEqual(["visible"]);
+    expect(published.skillGroupOrder).toEqual(["visible"]);
   });
 });

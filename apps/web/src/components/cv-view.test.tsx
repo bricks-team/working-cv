@@ -462,4 +462,35 @@ describe("CvView", () => {
     expect(firstHeading?.closest("section")).toHaveAttribute("aria-labelledby", firstHeading?.id);
     expect(secondHeading?.closest("section")).toHaveAttribute("aria-labelledby", secondHeading?.id);
   });
+  it("renders skill groups as badges and offers an edit affordance when editable", async () => {
+    const user = userEvent.setup();
+    const onEditSection = vi.fn();
+
+    render(
+      <CvView
+        editable
+        onEditSection={onEditSection}
+        positions={[]}
+        profile={null}
+        projects={[]}
+        skillGroups={[
+          { id: "languages", name: "Languages", showInCv: true, skills: ["TypeScript", "Go"] },
+        ]}
+        username="ada"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Languages" })).toBeInTheDocument();
+    expect(screen.getByText("TypeScript")).toBeInTheDocument();
+    expect(screen.getByText("Go")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "manageSkills" }));
+    expect(onEditSection).toHaveBeenCalledWith("skills");
+  });
+
+  it("hides the skills section entirely for a read-only CV without skills", () => {
+    render(<CvView positions={[]} profile={null} projects={[]} username="ada" />);
+
+    expect(screen.queryByRole("heading", { name: "skills" })).not.toBeInTheDocument();
+  });
 });

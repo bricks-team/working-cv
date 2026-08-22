@@ -24,6 +24,11 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       section: "projects",
     },
     {
+      description: m.dashboard_actions_skills_description(),
+      label: m.dashboard_actions_skills(),
+      section: "skills",
+    },
+    {
       description: m.dashboard_actions_certifications_description(),
       label: m.dashboard_actions_certifications(),
       section: "certifications",

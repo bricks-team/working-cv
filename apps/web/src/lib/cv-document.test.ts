@@ -107,4 +107,43 @@ describe("CV documents", () => {
 
     expect(() => parseCvDocument(withImages)).toThrow("Malformed document payload");
   });
+  it("accepts skill groups and defaults their visibility", () => {
+    const withSkills = structuredClone(document);
+    withSkills.skillGroups = [{ id: "languages", name: "Languages", skills: ["Go"] }] as never;
+    withSkills.skillGroupOrder = ["languages"];
+
+    expect(parseCvDocument(withSkills).skillGroups?.[0]?.showInCv).toBe(true);
+  });
+
+  it("rejects skill groups with unknown keys, blank names, or non-string skills", () => {
+    const withUnknownKey = structuredClone(document);
+    withUnknownKey.skillGroups = [
+      { id: "languages", level: "expert", name: "Languages", showInCv: true, skills: [] },
+    ] as never;
+    expect(() => parseCvDocument(withUnknownKey)).toThrow("Malformed document payload");
+
+    const withBlankName = structuredClone(document);
+    withBlankName.skillGroups = [{ id: "languages", name: "", showInCv: true, skills: [] }];
+    expect(() => parseCvDocument(withBlankName)).toThrow("Malformed document payload");
+
+    const withInvalidSkill = structuredClone(document);
+    withInvalidSkill.skillGroups = [
+      { id: "languages", name: "Languages", showInCv: true, skills: [1] },
+    ] as never;
+    expect(() => parseCvDocument(withInvalidSkill)).toThrow("Malformed document payload");
+  });
+
+  it("rejects skill groups that exceed the per-group limit", () => {
+    const withTooManySkills = structuredClone(document);
+    withTooManySkills.skillGroups = [
+      {
+        id: "languages",
+        name: "Languages",
+        showInCv: true,
+        skills: Array.from({ length: 41 }, (_, index) => `skill-${index}`),
+      },
+    ];
+
+    expect(() => parseCvDocument(withTooManySkills)).toThrow("Malformed document payload");
+  });
 });

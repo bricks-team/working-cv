@@ -5,6 +5,7 @@ import type {
   CvPosition,
   CvProfile,
   CvProject,
+  CvSkillGroup,
 } from "./cv-document";
 import { match } from "ts-pattern";
 import { compareCvDateRanges } from "~/lib/cv-date";
@@ -34,6 +35,8 @@ export function createEmptyCvDocument(): CvDocument {
     profile: null,
     projectOrder: [],
     projects: [],
+    skillGroupOrder: [],
+    skillGroups: [],
   };
 }
 
@@ -110,6 +113,35 @@ export function deleteCertificationFromDocument(document: CvDocument, id: string
   };
 }
 
+export function addSkillGroupToDocument(document: CvDocument, group: CvSkillGroup): CvDocument {
+  return {
+    ...document,
+    skillGroupOrder: [...(document.skillGroupOrder ?? []), group.id],
+    skillGroups: [...(document.skillGroups ?? []), group],
+  };
+}
+
+export function updateSkillGroupInDocument(
+  document: CvDocument,
+  id: string,
+  group: Omit<CvSkillGroup, "id">,
+): CvDocument {
+  return {
+    ...document,
+    skillGroups: (document.skillGroups ?? []).map((item) =>
+      item.id === id ? { ...group, id } : item,
+    ),
+  };
+}
+
+export function deleteSkillGroupFromDocument(document: CvDocument, id: string): CvDocument {
+  return {
+    ...document,
+    skillGroupOrder: (document.skillGroupOrder ?? []).filter((item) => item !== id),
+    skillGroups: (document.skillGroups ?? []).filter((item) => item.id !== id),
+  };
+}
+
 export function updateProfileInDocument(
   document: CvDocument,
   profile: Partial<CvProfile>,
@@ -183,7 +215,7 @@ export function deleteProjectFromDocument(document: CvDocument, id: string): CvD
 
 export function reorderCvDocument(
   document: CvDocument,
-  section: "certifications" | "educations" | "positions" | "projects",
+  section: "certifications" | "educations" | "positions" | "projects" | "skills",
   order: string[],
 ): CvDocument {
   return match(section)
@@ -191,6 +223,7 @@ export function reorderCvDocument(
     .with("educations", () => ({ ...document, educationOrder: [...order] }))
     .with("positions", () => ({ ...document, positionOrder: [...order] }))
     .with("projects", () => ({ ...document, projectOrder: [...order] }))
+    .with("skills", () => ({ ...document, skillGroupOrder: [...order] }))
     .exhaustive();
 }
 
@@ -199,10 +232,14 @@ export function serializePublicCv(document: CvDocument): string {
   const educations = (document.educations ?? []).filter((item) => item.showInCv);
   const positions = document.positions.filter((item) => item.showInCv);
   const projects = document.projects.filter((item) => item.showInCv);
+  const skillGroups = (document.skillGroups ?? []).filter(
+    (item) => item.showInCv && item.skills.length > 0,
+  );
   const certificationIds = new Set(certifications.map((item) => item.id));
   const educationIds = new Set(educations.map((item) => item.id));
   const positionIds = new Set(positions.map((item) => item.id));
   const projectIds = new Set(projects.map((item) => item.id));
+  const skillGroupIds = new Set(skillGroups.map((item) => item.id));
 
   return JSON.stringify({
     ...document,
@@ -216,5 +253,7 @@ export function serializePublicCv(document: CvDocument): string {
     positions,
     projectOrder: document.projectOrder.filter((id) => projectIds.has(id)),
     projects,
+    skillGroupOrder: (document.skillGroupOrder ?? []).filter((id) => skillGroupIds.has(id)),
+    skillGroups,
   });
 }
