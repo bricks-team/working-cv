@@ -105,6 +105,22 @@
   inset-inline: 0 50%;
 }
 
+/* Each band segment ends in a pill so a week edge never looks sheared. */
+.weekRow > .dateCell:first-child::before,
+.emptyCell + .dateCell::before,
+.dateCell:not([data-in-range]):not([data-range-start]):not([data-range-end]) + .dateCell::before {
+  border-start-start-radius: var(--radius-pill);
+  border-end-start-radius: var(--radius-pill);
+}
+.weekRow > .dateCell:last-child::before,
+.dateCell:has(+ .emptyCell)::before,
+.dateCell:has(
+    + .dateCell:not([data-in-range]):not([data-range-start]):not([data-range-end])
+  )::before {
+  border-start-end-radius: var(--radius-pill);
+  border-end-end-radius: var(--radius-pill);
+}
+
 .dateButton {
   position: relative;
   isolation: isolate;
@@ -257,6 +273,7 @@
   position: relative;
   display: flex;
   gap: var(--dimension-4);
+  padding-inline: var(--dimension-2);
   overflow: hidden;
   mask-image: linear-gradient(
     to bottom,
@@ -269,7 +286,7 @@
 .wheelIndicator {
   position: absolute;
   z-index: 0;
-  inset-inline: calc(var(--dimension-2) * -1);
+  inset-inline: 0;
   top: 50%;
   height: 44px;
   transform: translateY(-50%);
