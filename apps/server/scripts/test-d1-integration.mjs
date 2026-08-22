@@ -488,6 +488,41 @@ try {
     documents: 0,
     public_cvs: 0,
   });
+  executeD1(
+    serverRoot,
+    persistTo,
+    `INSERT INTO user (id, name, email, email_verified, username) VALUES ('directory-grace', 'Grace Hopper', 'grace@example.com', 1, 'grace');
+     INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('directory-grace', '{}', 1, 1, 'Grace Hopper', 'Compiler engineer 100% remote', 'Busan');
+     INSERT INTO user (id, name, email, email_verified, username) VALUES ('directory-ada', 'Ada Lovelace', 'ada@example.com', 1, 'ada');
+     INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('directory-ada', '{}', 1, 1, 'Ada Lovelace', 'Engineer', 'Seoul');
+     INSERT INTO user (id, name, email, email_verified, username) VALUES ('directory-hidden', 'Hidden Person', 'hidden@example.com', 1, 'hidden');
+     INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location) VALUES ('directory-hidden', '{}', 1, 0, 'Hidden Person', 'Engineer', 'Seoul');
+    `,
+  );
+
+  const directoryMatch = (search, location) =>
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT user.username AS username
+       FROM public_cv
+       JOIN user ON user.id = public_cv.user_id
+       WHERE public_cv.discoverable = 1
+         AND public_cv.user_id LIKE 'directory-%'
+         AND (${search === null ? "1" : `(lower(user.username) LIKE lower('${search}') ESCAPE '\\' OR lower(public_cv.display_name) LIKE lower('${search}') ESCAPE '\\' OR lower(public_cv.headline) LIKE lower('${search}') ESCAPE '\\')`})
+         AND (${location === null ? "1" : `lower(public_cv.location) LIKE lower('${location}') ESCAPE '\\'`})
+       ORDER BY user.username;`,
+    ).map((row) => row.username);
+
+  assert.deepEqual(directoryMatch(null, null), ["ada", "grace"]);
+  assert.deepEqual(directoryMatch("%ENGINEER%", null), ["ada", "grace"]);
+  assert.deepEqual(directoryMatch("%compiler%", null), ["grace"]);
+  assert.deepEqual(directoryMatch("%lovelace%", null), ["ada"]);
+  assert.deepEqual(directoryMatch(null, "%seoul%"), ["ada"]);
+  assert.deepEqual(directoryMatch("%engineer%", "%busan%"), ["grace"]);
+  assert.deepEqual(directoryMatch("%100\\%%", null), ["grace"]);
+  assert.deepEqual(directoryMatch("%engineer\\_%", null), []);
+  assert.deepEqual(directoryMatch("%engineer_%", null), ["grace"]);
 } finally {
   rmSync(persistTo, { force: true, recursive: true });
 }

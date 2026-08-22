@@ -471,5 +471,14 @@
   "skill_group_form_skills_required": "Add at least one skill",
   "skill_group_form_add": "Add",
   "skill_group_form_update": "Update",
-  "skill_group_form_cancel": "Cancel"
+  "skill_group_form_cancel": "Cancel",
+  "explore_filters_label": "Filter profiles",
+  "explore_search_label": "Search",
+  "explore_search_placeholder": "Name, username, or role",
+  "explore_location_label": "Location",
+  "explore_location_placeholder": "Seoul",
+  "explore_search_submit": "Search",
+  "explore_filters_clear": "Clear",
+  "explore_no_results_title": "No matching profiles",
+  "explore_no_results_description": "Try a different keyword or clear the filters."
 }

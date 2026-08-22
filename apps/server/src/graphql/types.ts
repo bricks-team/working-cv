@@ -131,8 +131,11 @@ builder.queryType({
       args: {
         cursor: t.arg.string(),
         limit: t.arg.int({ defaultValue: 24 }),
+        location: t.arg.string(),
+        search: t.arg.string(),
       },
-      resolve: (_root, args, ctx) => loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24),
+      resolve: (_root, args, ctx) =>
+        loadDiscoverableCvs(ctx, args.cursor, args.limit ?? 24, args.search, args.location),
     }),
     companies: t.field({
       type: [CompanySearchResultRef],

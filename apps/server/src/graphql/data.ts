@@ -295,12 +295,39 @@ export async function loadPublicCvByUsername(
     : null;
 }
 
+const LIKE_ESCAPE_RE = /[\\%_]/g;
+
+/** Escapes LIKE wildcards so a literal `%` in a search term cannot widen the match. */
+export function likeContains(value: string) {
+  return `%${value.replace(LIKE_ESCAPE_RE, (character) => `\\${character}`)}%`;
+}
+
+export function normalizeDirectoryFilter(value: string | null | undefined) {
+  const normalized = value?.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) ?? "";
+  return normalized.length > 0 ? normalized : null;
+}
+
 export async function loadDiscoverableCvs(
   ctx: GraphQLContext,
   cursor: string | null | undefined,
   limit: number,
+  search?: string | null,
+  location?: string | null,
 ): Promise<PublicCvListingPageSource> {
   const safeLimit = Math.min(Math.max(limit, 1), 24);
+  const searchTerm = normalizeDirectoryFilter(search);
+  const locationTerm = normalizeDirectoryFilter(location);
+  // The discoverable index narrows the scan before these substring filters run.
+  const searchFilter = searchTerm
+    ? or(
+        sql`lower(${user.username}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
+        sql`lower(${publicCv.displayName}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
+        sql`lower(${publicCv.headline}) LIKE lower(${likeContains(searchTerm)}) ESCAPE '\\'`,
+      )
+    : undefined;
+  const locationFilter = locationTerm
+    ? sql`lower(${publicCv.location}) LIKE lower(${likeContains(locationTerm)}) ESCAPE '\\'`
+    : undefined;
   const rows = await ctx.db
     .select({
       avatarUrl: user.image,
@@ -311,7 +338,14 @@ export async function loadDiscoverableCvs(
     })
     .from(publicCv)
     .innerJoin(user, eq(user.id, publicCv.userId))
-    .where(and(eq(publicCv.discoverable, true), cursor ? gt(user.username, cursor) : undefined))
+    .where(
+      and(
+        eq(publicCv.discoverable, true),
+        cursor ? gt(user.username, cursor) : undefined,
+        searchFilter,
+        locationFilter,
+      ),
+    )
     .orderBy(asc(user.username))
     .limit(safeLimit + 1);
   const items = rows

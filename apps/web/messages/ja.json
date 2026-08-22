@@ -471,5 +471,14 @@
   "skill_group_form_skills_required": "スキルを1つ以上追加してください",
   "skill_group_form_add": "追加",
   "skill_group_form_update": "更新",
-  "skill_group_form_cancel": "キャンセル"
+  "skill_group_form_cancel": "キャンセル",
+  "explore_filters_label": "プロフィールを絞り込む",
+  "explore_search_label": "検索",
+  "explore_search_placeholder": "名前、ユーザー名、職種",
+  "explore_location_label": "地域",
+  "explore_location_placeholder": "東京",
+  "explore_search_submit": "検索",
+  "explore_filters_clear": "クリア",
+  "explore_no_results_title": "該当するプロフィールがありません",
+  "explore_no_results_description": "別のキーワードを試すか、絞り込みをクリアしてください。"
 }

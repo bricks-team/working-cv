@@ -471,5 +471,14 @@
   "skill_group_form_skills_required": "请至少添加一项技能",
   "skill_group_form_add": "添加",
   "skill_group_form_update": "更新",
-  "skill_group_form_cancel": "取消"
+  "skill_group_form_cancel": "取消",
+  "explore_filters_label": "筛选个人主页",
+  "explore_search_label": "搜索",
+  "explore_search_placeholder": "姓名、用户名或职位",
+  "explore_location_label": "地区",
+  "explore_location_placeholder": "上海",
+  "explore_search_submit": "搜索",
+  "explore_filters_clear": "清除",
+  "explore_no_results_title": "没有匹配的个人主页",
+  "explore_no_results_description": "换个关键词试试，或清除筛选条件。"
 }

@@ -471,5 +471,14 @@
   "skill_group_form_skills_required": "스킬을 하나 이상 추가해요",
   "skill_group_form_add": "추가",
   "skill_group_form_update": "수정",
-  "skill_group_form_cancel": "취소"
+  "skill_group_form_cancel": "취소",
+  "explore_filters_label": "프로필 필터",
+  "explore_search_label": "검색",
+  "explore_search_placeholder": "이름, 사용자명 또는 직무",
+  "explore_location_label": "지역",
+  "explore_location_placeholder": "서울",
+  "explore_search_submit": "검색",
+  "explore_filters_clear": "초기화",
+  "explore_no_results_title": "조건에 맞는 프로필이 없어요",
+  "explore_no_results_description": "다른 키워드를 입력하거나 필터를 초기화해요."
 }

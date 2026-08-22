@@ -72,7 +72,7 @@ type PublicCvListingPage {
 type Query {
   companies(limit: Int = 8, locale: String = "en", search: String!): [CompanySearchResult!]!
   cvByUsername(username: String!): Cv
-  discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
+  discoverableCvs(cursor: String, limit: Int = 24, location: String, search: String): PublicCvListingPage!
   node(id: ID!): Node
   nodes(ids: [ID!]!): [Node]!
   schools(limit: Int = 8, locale: String = "en", search: String!): [SchoolSearchResult!]!
