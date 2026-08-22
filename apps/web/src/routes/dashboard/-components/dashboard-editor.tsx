@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
+import { routes } from "~/constants/routes";
 import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
@@ -582,6 +583,7 @@ function DashboardEditorContent({
         }
         handle={currentHandle}
         onAction={handleSectionChange}
+        onInsights={() => void navigate({ to: routes.insights })}
         onSignOut={handleSignOut}
         profileHref={visibility === "public" ? `/${currentHandle}` : undefined}
         {...shellLabels}

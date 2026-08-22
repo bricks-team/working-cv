@@ -1,5 +1,5 @@
 import { Box, cn } from "@working-cv/design-system";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
@@ -18,13 +18,22 @@ interface DashboardRootProps {
 }
 
 const crossfadeDurationMs = 100;
+/** Below this the editor was served from cache, so a crossfade would only add noise. */
+const instantPaintMs = 50;
 
 export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
   const [loadSettled, setLoadSettled] = useState(false);
   const [skeletonMounted, setSkeletonMounted] = useState(true);
+  const mountedAt = useRef(0);
+  if (mountedAt.current === 0) {
+    mountedAt.current = performance.now();
+  }
   const handleLoadSettled = useCallback(() => {
     setLoadSettled(true);
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      performance.now() - mountedAt.current < instantPaintMs ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
       setSkeletonMounted(false);
     }
   }, []);
@@ -79,7 +88,9 @@ function DashboardContent({
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
-    { fetchPolicy: "network-only" },
+    // Cached data paints immediately when returning from another dashboard
+    // route, and the background refetch keeps the editor authoritative.
+    { fetchPolicy: "store-and-network" },
   );
 
   if (!data.viewer) {

@@ -1,12 +1,12 @@
 import { graphql } from "react-relay";
 
 export const insightsRouteQueryDocument = graphql`
-  query InsightsRouteQuery($days: Int!) {
+  query InsightsRouteQuery($from: String!, $to: String!) {
     viewer {
       publicSnapshot {
         publicUrlEnabled
       }
-      viewStats(days: $days) {
+      viewStats(from: $from, to: $to) {
         totalViews
         days {
           day

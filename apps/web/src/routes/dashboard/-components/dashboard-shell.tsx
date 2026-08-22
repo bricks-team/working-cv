@@ -29,6 +29,7 @@ interface DashboardShellProps {
   readonly expandNavigationLabel: string;
   readonly handle: string;
   readonly onAction: (section: DashboardEditorSection) => void;
+  readonly onInsights?: () => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
@@ -54,6 +55,7 @@ export function DashboardShell({
   expandNavigationLabel,
   handle,
   onAction,
+  onInsights,
   onSignOut,
   openNavigationLabel,
   profileHref,
@@ -91,6 +93,7 @@ export function DashboardShell({
     insightsHref,
     insightsLabel,
     onAction,
+    onInsights,
     sectionHref,
     sectionsLabel,
   };

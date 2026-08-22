@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const relayState = vi.hoisted(() => ({
   pending: true,
@@ -40,11 +40,19 @@ vi.mock("~/paraglide/messages", () => ({
 import { DashboardRoot } from "./dashboard-root";
 
 describe("DashboardRoot", () => {
+  let elapsedMs = 0;
+
   beforeEach(() => {
     const deferred = Promise.withResolvers<void>();
     relayState.pending = true;
     relayState.promise = deferred.promise;
     relayState.resolve = deferred.resolve;
+    elapsedMs = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => elapsedMs);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("shows the dashboard skeleton while the initial query is pending", () => {
@@ -55,6 +63,7 @@ describe("DashboardRoot", () => {
   });
 
   it("keeps one skeleton mounted until the document is ready", async () => {
+    elapsedMs = 0;
     render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
     const initialSkeleton = screen.getByRole("status", { name: "Loading dashboard" });
 
@@ -68,6 +77,7 @@ describe("DashboardRoot", () => {
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBe(initialSkeleton);
     expect(finishLoad.closest("[aria-hidden='true']")).toBeInTheDocument();
 
+    elapsedMs = 500;
     fireEvent.click(finishLoad);
 
     await waitFor(() =>
@@ -80,5 +90,19 @@ describe("DashboardRoot", () => {
     await waitFor(() =>
       expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument(),
     );
+  });
+
+  it("drops the crossfade when cached data paints the editor right away", async () => {
+    render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
+
+    await act(async () => {
+      relayState.pending = false;
+      relayState.resolve();
+      await relayState.promise;
+    });
+
+    fireEvent.click(screen.getByText("Finish document load"));
+
+    expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument();
   });
 });

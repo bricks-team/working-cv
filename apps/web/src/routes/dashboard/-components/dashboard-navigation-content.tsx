@@ -10,7 +10,7 @@ import {
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
@@ -27,10 +27,19 @@ interface DashboardNavigationContentProps {
   readonly insightsHref: string;
   readonly insightsLabel: string;
   readonly onAction: (section: DashboardEditorSection) => void;
+  readonly onInsights?: () => void;
   readonly onNavigate?: () => void;
   /** Set when the sidebar is shown outside the editor, where a section needs a real link. */
   readonly sectionHref?: (section: CvSection) => string;
   readonly sectionsLabel: string;
+}
+
+/**
+ * Sidebar entries stay real anchors so they keep href semantics, but a plain
+ * left click is handed to the router instead of reloading the whole document.
+ */
+function shouldHandleInApp(event: MouseEvent): boolean {
+  return !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) && event.button === 0;
 }
 
 interface DashboardUserMenuProps {
@@ -60,6 +69,7 @@ export function DashboardNavigationContent({
   insightsHref,
   insightsLabel,
   onAction,
+  onInsights,
   onNavigate,
   sectionHref,
   sectionsLabel,
@@ -73,8 +83,10 @@ export function DashboardNavigationContent({
             current={action.section === activeSection}
             data-telemetry-click={`dashboard.navigation.${action.section}`}
             key={action.section}
-            onClick={() => {
-              if (!sectionHref) onAction(action.section);
+            onClick={(event) => {
+              if (sectionHref && !shouldHandleInApp(event)) return;
+              event.preventDefault();
+              onAction(action.section);
               onNavigate?.();
             }}
             render={
@@ -93,7 +105,15 @@ export function DashboardNavigationContent({
         <SideNavigation.GroupLabel>{analyticsLabel}</SideNavigation.GroupLabel>
         <SideNavigation.Item
           current={activeSection === "insights"}
-          onClick={onNavigate}
+          onClick={(event) => {
+            if (!onInsights || !shouldHandleInApp(event)) {
+              onNavigate?.();
+              return;
+            }
+            event.preventDefault();
+            onInsights();
+            onNavigate?.();
+          }}
           render={
             <a
               aria-label={insightsLabel}

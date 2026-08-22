@@ -246,4 +246,45 @@ describe("DashboardShell", () => {
     );
     vi.unstubAllGlobals();
   });
+
+  it("hands a plain click on the insights link to the router instead of the browser", () => {
+    const onInsights = vi.fn();
+    render(
+      <main id="main-content">
+        <DashboardShell
+          actions={actions}
+          activeSection="profile"
+          analyticsLabel="Analytics"
+          closeNavigationLabel="Close navigation"
+          collapseNavigationLabel="Collapse navigation"
+          editorLabel="Editor"
+          editorPanel={<p>Editor panel</p>}
+          expandNavigationLabel="Expand navigation"
+          handle="haklee"
+          insightsHref="/insights"
+          insightsLabel="Insights"
+          onAction={vi.fn()}
+          onInsights={onInsights}
+          onSignOut={vi.fn()}
+          openNavigationLabel="Open navigation"
+          profileLabel="View profile"
+          profileSettingsLabel="Profile settings"
+          sectionsLabel="CV sections"
+          signOutLabel="Sign out"
+          title="CV editor"
+        />
+      </main>,
+    );
+
+    const insights = screen.getAllByRole("link", { name: "Insights" })[0] as HTMLAnchorElement;
+    expect(insights).toHaveAttribute("href", "/insights");
+
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    act(() => {
+      insights.dispatchEvent(click);
+    });
+
+    expect(onInsights).toHaveBeenCalledTimes(1);
+    expect(click.defaultPrevented).toBe(true);
+  });
 });

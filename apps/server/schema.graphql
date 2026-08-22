@@ -15,7 +15,7 @@ type Cv implements Node {
   publicSnapshot: PublicCv
   shareToken: String
   username: String
-  viewStats(days: Int = 30): CvViewStats
+  viewStats(days: Int = 30, from: String, to: String): CvViewStats
 }
 
 type CvDocument {

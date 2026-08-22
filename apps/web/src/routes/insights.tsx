@@ -1,6 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Box, Flex } from "@working-cv/design-system";
-import { useCallback } from "react";
+import { Box, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
+import { CircleQuestionMarkIcon } from "@working-cv/icon";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { fetchQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
@@ -11,6 +12,13 @@ import { getCurrentEnvironment } from "~/lib/relay/environment";
 import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
 import {
+  buildDailySeries,
+  INSIGHTS_RANGE_PRESETS,
+  presetRange,
+  type InsightsRange,
+  type InsightsRangePreset,
+} from "./-insights-range";
+import {
   getDashboardShellActions,
   getDashboardShellLabels,
 } from "./dashboard/-components/dashboard-shell-config";
@@ -20,7 +28,10 @@ import {
   InsightsPanelSkeleton,
 } from "./dashboard/-components/dashboard-skeleton";
 
-const WINDOW_DAYS = 30;
+/** Pulled in on demand so the calendar never weighs down the first insights paint. */
+const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
+
+const DEFAULT_PRESET: InsightsRangePreset = 30;
 
 interface DailyViews {
   day: string;
@@ -30,21 +41,32 @@ interface DailyViews {
 
 type InsightsStats = { readonly days: readonly DailyViews[]; readonly totalViews: number } | null;
 
+async function loadStats(range: InsightsRange): Promise<InsightsStats> {
+  const result = await fetchQuery<InsightsRouteQueryType>(
+    getCurrentEnvironment(),
+    InsightsRouteQueryRequest,
+    range,
+  ).toPromise();
+  return result?.viewer?.viewStats ?? null;
+}
+
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
   loader: async () => {
     const session = await getServerSession();
     if (!session) throw redirect({ to: routes.login });
     if (!session.user.username) throw redirect({ to: routes.onboarding });
+    const range = presetRange(DEFAULT_PRESET, new Date());
     const result = await fetchQuery<InsightsRouteQueryType>(
       getCurrentEnvironment(),
       InsightsRouteQueryRequest,
-      { days: WINDOW_DAYS },
+      range,
     ).toPromise();
     return {
       avatarUrl: session.user.image ?? undefined,
       handle: session.user.username,
       publicUrlEnabled: result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false,
+      range,
       stats: result?.viewer?.viewStats ?? null,
     };
   },
@@ -61,7 +83,7 @@ export const Route = createFileRoute("/insights")({
       panel={
         <InsightsPanelSkeleton
           heading={m.insights_heading()}
-          window={m.insights_window({ days: WINDOW_DAYS })}
+          window={m.insights_window({ days: DEFAULT_PRESET })}
         />
       }
       sectionsLabel={m.dashboard_sections()}
@@ -69,19 +91,8 @@ export const Route = createFileRoute("/insights")({
   ),
 });
 
-/** Fills gaps so a quiet day still reads as zero rather than disappearing. */
-export function buildDailySeries(
-  days: readonly DailyViews[],
-  windowDays: number,
-  today: Date,
-): DailyViews[] {
-  const byDay = new Map(days.map((entry) => [entry.day, entry]));
-  return Array.from({ length: windowDays }, (_, offset) => {
-    const date = new Date(today);
-    date.setUTCDate(date.getUTCDate() - (windowDays - 1 - offset));
-    const day = date.toISOString().slice(0, 10);
-    return byDay.get(day) ?? { day, uniques: 0, views: 0 };
-  });
+function rangeLabel(preset: InsightsRangePreset): string {
+  return preset === 1 ? m.insights_range_today() : m.insights_window({ days: preset });
 }
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
@@ -116,7 +127,7 @@ function ViewsChart({ series }: { series: readonly DailyViews[] }) {
 }
 
 function InsightsRoute() {
-  const { avatarUrl, handle, publicUrlEnabled, stats } = Route.useLoaderData();
+  const { avatarUrl, handle, publicUrlEnabled, range, stats } = Route.useLoaderData();
   const navigate = useNavigate();
   const handleSignOut = useCallback(async () => {
     await signOut({
@@ -134,7 +145,7 @@ function InsightsRoute() {
       actions={getDashboardShellActions()}
       activeSection="insights"
       avatarUrl={avatarUrl}
-      editorPanel={<InsightsPanel stats={stats} />}
+      editorPanel={<InsightsPanel initialRange={range} initialStats={stats} />}
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onSignOut={handleSignOut}
@@ -145,21 +156,108 @@ function InsightsRoute() {
   );
 }
 
-function InsightsPanel({ stats }: { stats: InsightsStats }) {
+function RangeControls({
+  busy,
+  onSelect,
+  range,
+  selectedPreset,
+}: {
+  readonly busy: boolean;
+  readonly onSelect: (range: InsightsRange, preset: InsightsRangePreset | null) => void;
+  readonly range: InsightsRange;
+  readonly selectedPreset: InsightsRangePreset | null;
+}) {
+  return (
+    <Flex as="fieldset" className="mt-dimension-3 flex-wrap gap-dimension-2 border-0 p-0">
+      <legend className="sr-only">{m.insights_range_label()}</legend>
+      {INSIGHTS_RANGE_PRESETS.map((preset) => (
+        <button
+          aria-pressed={selectedPreset === preset}
+          className="min-h-9 cursor-pointer rounded-pill border border-border px-dimension-3 text-body-small text-foreground-neutral transition-colors duration-fast aria-pressed:border-transparent aria-pressed:bg-background-neutral-inverted aria-pressed:text-foreground-neutral-inverted disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)]:hover:bg-background-transparent-hover"
+          disabled={busy}
+          key={preset}
+          onClick={() => onSelect(presetRange(preset, new Date()), preset)}
+          type="button"
+        >
+          {rangeLabel(preset)}
+        </button>
+      ))}
+      <Suspense fallback={null}>
+        <InsightsRangePicker
+          from={range.from}
+          maxDate={new Date()}
+          onChange={(next) => onSelect(next, null)}
+          to={range.to}
+        />
+      </Suspense>
+    </Flex>
+  );
+}
+
+function InsightsPanel({
+  initialRange,
+  initialStats,
+}: {
+  readonly initialRange: InsightsRange;
+  readonly initialStats: InsightsStats;
+}) {
+  const [range, setRange] = useState(initialRange);
+  const [selectedPreset, setSelectedPreset] = useState<InsightsRangePreset | null>(DEFAULT_PRESET);
+  const [stats, setStats] = useState(initialStats);
+  const [busy, setBusy] = useState(false);
+
+  const selectRange = useCallback((next: InsightsRange, preset: InsightsRangePreset | null) => {
+    setRange(next);
+    setSelectedPreset(preset);
+    setBusy(true);
+    void loadStats(next)
+      .then(setStats)
+      .finally(() => setBusy(false));
+  }, []);
+
   const days = stats?.days ?? [];
-  const series = buildDailySeries(days, WINDOW_DAYS, new Date());
+  const series = buildDailySeries(days, range);
   const windowViews = days.reduce((total, entry) => total + entry.views, 0);
   const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
+  const windowLabel = selectedPreset
+    ? rangeLabel(selectedPreset)
+    : m.insights_range_custom_value({ from: range.from, to: range.to });
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <Box className="border-border border-b px-dimension-5 py-dimension-4">
-        <h2 className="font-medium text-label text-text-primary">{m.insights_heading()}</h2>
-        <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-          {m.insights_window({ days: WINDOW_DAYS })}
-        </p>
+        <Flex align="start" gap="x2" justify="between">
+          <Box className="min-w-0">
+            <h2 className="font-medium text-label text-text-primary">{m.insights_heading()}</h2>
+            <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              {windowLabel}
+            </p>
+          </Box>
+          <HelpBubble.Root>
+            <HelpBubble.Trigger
+              closeDelay={100}
+              delay={200}
+              openOnHover
+              render={
+                <IconButton
+                  aria-label={m.insights_methodology_label()}
+                  className="shrink-0 text-foreground-muted"
+                  icon={<CircleQuestionMarkIcon />}
+                  size="xsmall"
+                />
+              }
+            />
+            <HelpBubble.Content align="end">{m.insights_methodology()}</HelpBubble.Content>
+          </HelpBubble.Root>
+        </Flex>
+        <RangeControls
+          busy={busy}
+          onSelect={selectRange}
+          range={range}
+          selectedPreset={selectedPreset}
+        />
       </Box>
-      <Box className="p-dimension-5">
+      <Box aria-busy={busy || undefined} className="p-dimension-5">
         <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
           <SummaryCard label={m.insights_total_views()} value={stats?.totalViews ?? 0} />
           <SummaryCard label={m.insights_window_views()} value={windowViews} />
@@ -205,8 +303,6 @@ function InsightsPanel({ stats }: { stats: InsightsStats }) {
             )}
           </tbody>
         </Box>
-
-        <p className="mt-6 text-text-secondary text-xs">{m.insights_methodology()}</p>
       </Box>
     </Box>
   );

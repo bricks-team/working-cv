@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f3e736bd894bb7fe221d4404c5e805b2>>
+ * @generated SignedSource<<1cfded5dfc36730bf67a3f84a6c76f91>>
  * @lightSyntaxTransform
  */
 
@@ -9,7 +9,8 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type InsightsRouteQuery$variables = {
-  days: number;
+  from: string;
+  to: string;
 };
 export type InsightsRouteQuery$data = {
   readonly viewer: {
@@ -36,7 +37,12 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "days"
+    "name": "from"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "to"
   }
 ],
 v1 = {
@@ -62,8 +68,13 @@ v2 = {
   "args": [
     {
       "kind": "Variable",
-      "name": "days",
-      "variableName": "days"
+      "name": "from",
+      "variableName": "from"
+    },
+    {
+      "kind": "Variable",
+      "name": "to",
+      "variableName": "to"
     }
   ],
   "concreteType": "CvViewStats",
@@ -166,16 +177,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "94e0fa5ed343315e674eb1b69c100e9a",
+    "cacheID": "f6ac3b03dae93b6934cb28f4a296e919",
     "id": null,
     "metadata": {},
     "name": "InsightsRouteQuery",
     "operationKind": "query",
-    "text": "query InsightsRouteQuery(\n  $days: Int!\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(days: $days) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query InsightsRouteQuery(\n  $from: String!\n  $to: String!\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(from: $from, to: $to) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eacf15d47b12ddb557f05ef1868e6eaf";
+(node as any).hash = "2a0af7473b762943df8d34113ee6457c";
 
 export default node;

@@ -1,9 +1,12 @@
-import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
 import { getDb, type Database } from "./db";
 import { cvViewDaily, cvViewVisitor, publicCv, user } from "./db/schema";
+
+export const MAX_VIEW_STATS_DAYS = 365;
+export const DEFAULT_VIEW_STATS_DAYS = 30;
 import { parseServerEnv, type ServerBindings } from "./env";
 
 const VIEW_ROUTE = "/api/cv-views";
@@ -173,11 +176,18 @@ export async function loadCvViewDays(
   db: Database,
   userId: string,
   since: string,
+  until?: string,
 ): Promise<CvViewDay[]> {
   return db
     .select({ day: cvViewDaily.day, uniques: cvViewDaily.uniques, views: cvViewDaily.views })
     .from(cvViewDaily)
-    .where(and(eq(cvViewDaily.userId, userId), gte(cvViewDaily.day, since)))
+    .where(
+      and(
+        eq(cvViewDaily.userId, userId),
+        gte(cvViewDaily.day, since),
+        until ? lte(cvViewDaily.day, until) : undefined,
+      ),
+    )
     .orderBy(desc(cvViewDaily.day));
 }
 
@@ -222,3 +232,42 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
 }
 
 export { VIEW_ROUTE, VISITOR_RETENTION_DAYS };
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseDay(value: string | null | undefined): string | null {
+  if (typeof value !== "string" || !DAY_PATTERN.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) ? null : utcDay(parsed);
+}
+
+function shiftDay(day: string, offset: number): string {
+  const date = new Date(`${day}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return utcDay(date);
+}
+
+/**
+ * Resolves the inclusive UTC day range a viewer asked for. An explicit
+ * from/to pair wins over the rolling day count, and either way the span is
+ * clamped so a single query can never scan more than a year of aggregates.
+ */
+export function resolveViewStatsRange(
+  input: { days?: number | null; from?: string | null; to?: string | null },
+  now: Date = new Date(),
+): { from: string; to: string } {
+  const today = utcDay(now);
+  const requestedFrom = parseDay(input.from);
+  const requestedTo = parseDay(input.to);
+
+  if (requestedFrom && requestedTo) {
+    const [start, end] =
+      requestedFrom <= requestedTo ? [requestedFrom, requestedTo] : [requestedTo, requestedFrom];
+    const to = end > today ? today : end;
+    const earliest = shiftDay(to, -(MAX_VIEW_STATS_DAYS - 1));
+    return { from: start < earliest ? earliest : start, to };
+  }
+
+  const span = Math.min(Math.max(input.days ?? DEFAULT_VIEW_STATS_DAYS, 1), MAX_VIEW_STATS_DAYS);
+  return { from: shiftDay(today, -(span - 1)), to: today };
+}

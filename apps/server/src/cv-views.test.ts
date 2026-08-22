@@ -5,6 +5,7 @@ import {
   isBotRequest,
   isPrefetch,
   readUsername,
+  resolveViewStatsRange,
   utcDay,
 } from "./cv-views";
 
@@ -208,5 +209,61 @@ describe("view ingest", () => {
     );
 
     expect(response.status).toBe(405);
+  });
+});
+
+describe("view stats range", () => {
+  const now = new Date("2026-03-10T05:00:00.000Z");
+
+  it("derives an inclusive window from a rolling day count", () => {
+    expect(resolveViewStatsRange({ days: 1 }, now)).toEqual({
+      from: "2026-03-10",
+      to: "2026-03-10",
+    });
+    expect(resolveViewStatsRange({ days: 7 }, now)).toEqual({
+      from: "2026-03-04",
+      to: "2026-03-10",
+    });
+  });
+
+  it("falls back to the default window when no argument is usable", () => {
+    expect(resolveViewStatsRange({}, now)).toEqual({ from: "2026-02-09", to: "2026-03-10" });
+    expect(resolveViewStatsRange({ days: 0 }, now)).toEqual({
+      from: "2026-03-10",
+      to: "2026-03-10",
+    });
+  });
+
+  it("prefers an explicit range and repairs a reversed one", () => {
+    expect(resolveViewStatsRange({ from: "2026-03-05", to: "2026-03-08" }, now)).toEqual({
+      from: "2026-03-05",
+      to: "2026-03-08",
+    });
+    expect(resolveViewStatsRange({ from: "2026-03-08", to: "2026-03-05" }, now)).toEqual({
+      from: "2026-03-05",
+      to: "2026-03-08",
+    });
+  });
+
+  it("never reports days that have not happened yet", () => {
+    expect(resolveViewStatsRange({ from: "2026-03-09", to: "2030-01-01" }, now)).toEqual({
+      from: "2026-03-09",
+      to: "2026-03-10",
+    });
+  });
+
+  it("clamps a range that would scan more than a year of aggregates", () => {
+    expect(resolveViewStatsRange({ from: "2000-01-01", to: "2026-03-10" }, now)).toEqual({
+      from: "2025-03-11",
+      to: "2026-03-10",
+    });
+    expect(resolveViewStatsRange({ days: 10_000 }, now).from).toBe("2025-03-11");
+  });
+
+  it("ignores a malformed boundary and uses the day count instead", () => {
+    expect(resolveViewStatsRange({ days: 7, from: "2026-3-5", to: "2026-03-08" }, now)).toEqual({
+      from: "2026-03-04",
+      to: "2026-03-10",
+    });
   });
 });
