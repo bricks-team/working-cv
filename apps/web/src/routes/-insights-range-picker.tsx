@@ -1,18 +1,8 @@
 import { ChipTab, DateRangePicker, type DateRange } from "@working-cv/design-system";
-import { type Locale as DateFnsLocale } from "date-fns";
-import { enUS, ja, ko, zhCN, zhTW } from "date-fns/locale";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
-import { getLocale, type Locale } from "~/paraglide/runtime";
+import { getLocale } from "~/paraglide/runtime";
 import { fromCalendarDate, toCalendarDate } from "./-insights-range";
-
-const dateLocales = {
-  en: enUS,
-  ja,
-  ko,
-  "zh-Hans": zhCN,
-  "zh-Hant": zhTW,
-} satisfies Record<Locale, DateFnsLocale>;
 
 interface InsightsRangePickerProps {
   readonly from: string;
@@ -49,7 +39,12 @@ export default function InsightsRangePicker({
     <DateRangePicker
       ariaLabel={m.insights_range_picker_label()}
       endDate={endDate}
-      locale={dateLocales[getLocale()]}
+      labels={{
+        monthWheel: m.date_picker_month(),
+        toggle: m.date_picker_month_year(),
+        yearWheel: m.date_picker_year(),
+      }}
+      locale={getLocale()}
       maxDate={maxDate}
       nextLabel={m.date_picker_next()}
       onChange={commit}

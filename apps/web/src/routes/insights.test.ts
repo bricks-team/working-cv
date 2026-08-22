@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildDailySeries, countDays, presetRange, toCalendarDate } from "./-insights-range";
+import {
+  buildDailySeries,
+  buildHourlySeries,
+  countDays,
+  presetRange,
+  toCalendarDate,
+  toLocalHourLabel,
+} from "./-insights-range";
 
 describe("daily view series", () => {
   it("fills quiet days with zero so the range keeps a stable length", () => {
@@ -26,14 +33,41 @@ describe("range presets", () => {
   it("anchors every preset to the current UTC day", () => {
     const now = new Date("2026-03-10T23:30:00.000Z");
 
-    expect(presetRange(1, now)).toEqual({ from: "2026-03-10", to: "2026-03-10" });
-    expect(presetRange(7, now)).toEqual({ from: "2026-03-04", to: "2026-03-10" });
-    expect(presetRange(30, now)).toEqual({ from: "2026-02-09", to: "2026-03-10" });
+    expect(presetRange("7d", now)).toEqual({ from: "2026-03-04", hours: null, to: "2026-03-10" });
+    expect(presetRange("30d", now)).toEqual({ from: "2026-02-09", hours: null, to: "2026-03-10" });
+  });
+
+  it("asks for a rolling window instead of day bounds", () => {
+    expect(presetRange("24h", new Date("2026-03-10T23:30:00.000Z"))).toEqual({
+      from: null,
+      hours: 24,
+      to: null,
+    });
   });
 
   it("counts inclusive days across a month boundary", () => {
     expect(countDays({ from: "2026-02-27", to: "2026-03-02" })).toBe(4);
     expect(countDays({ from: "2026-03-02", to: "2026-03-02" })).toBe(1);
+  });
+});
+
+describe("hourly view series", () => {
+  const now = new Date("2026-03-10T05:41:00.000Z");
+
+  it("ends on the hour in progress and pads the quiet hours", () => {
+    const series = buildHourlySeries([{ hour: "2026-03-10T04", uniques: 1, views: 3 }], 3, now);
+
+    expect(series).toEqual([
+      { hour: "2026-03-10T03", uniques: 0, views: 0 },
+      { hour: "2026-03-10T04", uniques: 1, views: 3 },
+      { hour: "2026-03-10T05", uniques: 0, views: 0 },
+    ]);
+  });
+
+  it("labels an hour bucket in the reader's own time zone", () => {
+    const local = new Date("2026-03-10T05:00:00.000Z").getHours();
+
+    expect(toLocalHourLabel("2026-03-10T05")).toBe(`${String(local).padStart(2, "0")}:00`);
   });
 });
 

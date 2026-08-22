@@ -5,9 +5,12 @@ import { user } from "~/db/schema";
 import {
   DEFAULT_VIEW_STATS_DAYS,
   loadCvViewDays,
+  loadCvViewHours,
   loadCvViewTotal,
+  resolveViewStatsHours,
   resolveViewStatsRange,
   type CvViewDay,
+  type CvViewHour,
 } from "~/cv-views";
 import {
   type CvDocumentSource,
@@ -29,6 +32,7 @@ import {
 
 interface CvViewStatsSource {
   days: CvViewDay[];
+  hours: CvViewHour[];
   totalViews: number;
 }
 
@@ -41,10 +45,20 @@ CvViewDayRef.implement({
   }),
 });
 
+const CvViewHourRef = builder.objectRef<CvViewHour>("CvViewHour");
+CvViewHourRef.implement({
+  fields: (t) => ({
+    hour: t.exposeString("hour", { nullable: false }),
+    uniques: t.exposeInt("uniques", { nullable: false }),
+    views: t.exposeInt("views", { nullable: false }),
+  }),
+});
+
 const CvViewStatsRef = builder.objectRef<CvViewStatsSource>("CvViewStats");
 CvViewStatsRef.implement({
   fields: (t) => ({
     days: t.field({ type: [CvViewDayRef], nullable: false, resolve: (source) => source.days }),
+    hours: t.field({ type: [CvViewHourRef], nullable: false, resolve: (source) => source.hours }),
     totalViews: t.exposeInt("totalViews", { nullable: false }),
   }),
 });
@@ -158,17 +172,22 @@ builder.node(CvRef, {
       args: {
         days: t.arg.int({ defaultValue: DEFAULT_VIEW_STATS_DAYS }),
         from: t.arg.string({ required: false }),
+        hours: t.arg.int({ required: false }),
         to: t.arg.string({ required: false }),
       },
       // View counts belong to the owner alone, so a public lookup never resolves them.
       resolve: async (parent, args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
+        const totalViews = await loadCvViewTotal(ctx.db, parent.userId);
+        // An hourly request reads the rolling window instead of whole UTC days.
+        if (args.hours != null) {
+          const { since } = resolveViewStatsHours(args.hours);
+          const hours = await loadCvViewHours(ctx.db, parent.userId, since);
+          return { days: [], hours, totalViews };
+        }
         const range = resolveViewStatsRange(args);
-        const [days, totalViews] = await Promise.all([
-          loadCvViewDays(ctx.db, parent.userId, range.from, range.to),
-          loadCvViewTotal(ctx.db, parent.userId),
-        ]);
-        return { days, totalViews };
+        const days = await loadCvViewDays(ctx.db, parent.userId, range.from, range.to);
+        return { days, hours: [], totalViews };
       },
     }),
   }),

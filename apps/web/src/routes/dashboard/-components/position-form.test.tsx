@@ -69,7 +69,7 @@ it("submits a selected month in yyyy-MM form", async () => {
   render(<PositionForm initial={initial} mode="edit" onSave={onSave} />);
 
   await user.click(screen.getByRole("button", { name: "startDate 2026-06" }));
-  await user.click(screen.getByRole("option", { name: /July 2026/i }));
+  await user.click(screen.getByRole("button", { name: /July 2026/i }));
   await user.click(screen.getByRole("button", { name: "updatePosition" }));
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startDate: "2026-07" }));

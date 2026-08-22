@@ -13,8 +13,14 @@ import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
 import {
   buildDailySeries,
+  buildHourlySeries,
+  dayRange,
   INSIGHTS_RANGE_PRESETS,
+  presetDays,
   presetRange,
+  ROLLING_WINDOW_HOURS,
+  toDayRange,
+  toLocalHourLabel,
   type InsightsRange,
   type InsightsRangePreset,
 } from "./-insights-range";
@@ -31,15 +37,19 @@ import {
 /** Pulled in on demand so the calendar never weighs down the first insights paint. */
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
-const DEFAULT_PRESET: InsightsRangePreset = 30;
+const DEFAULT_PRESET: InsightsRangePreset = "30d";
 
-interface DailyViews {
-  day: string;
+interface BucketViews {
+  label: string;
   uniques: number;
   views: number;
 }
 
-type InsightsStats = { readonly days: readonly DailyViews[]; readonly totalViews: number } | null;
+type InsightsStats = {
+  readonly days: readonly { day: string; uniques: number; views: number }[];
+  readonly hours: readonly { hour: string; uniques: number; views: number }[];
+  readonly totalViews: number;
+} | null;
 
 async function loadStats(range: InsightsRange): Promise<InsightsStats> {
   const result = await fetchQuery<InsightsRouteQueryType>(
@@ -83,7 +93,7 @@ export const Route = createFileRoute("/insights")({
       panel={
         <InsightsPanelSkeleton
           heading={m.insights_heading()}
-          window={m.insights_window({ days: DEFAULT_PRESET })}
+          window={m.insights_window({ days: presetDays(DEFAULT_PRESET) ?? 30 })}
         />
       }
       sectionsLabel={m.dashboard_sections()}
@@ -92,7 +102,8 @@ export const Route = createFileRoute("/insights")({
 });
 
 function rangeLabel(preset: InsightsRangePreset): string {
-  return preset === 1 ? m.insights_range_today() : m.insights_window({ days: preset });
+  const days = presetDays(preset);
+  return days === null ? m.insights_range_24h() : m.insights_window({ days });
 }
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
@@ -106,7 +117,7 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
   );
 }
 
-function ViewsChart({ series }: { series: readonly DailyViews[] }) {
+function ViewsChart({ series }: { series: readonly BucketViews[] }) {
   const peak = Math.max(1, ...series.map((entry) => entry.views));
 
   return (
@@ -118,7 +129,7 @@ function ViewsChart({ series }: { series: readonly DailyViews[] }) {
       {series.map((entry) => (
         <Box
           className="min-h-px flex-1 rounded-control-small bg-accent"
-          key={entry.day}
+          key={entry.label}
           style={{ height: `${(entry.views / peak) * 100}%` }}
         />
       ))}
@@ -167,27 +178,29 @@ function RangeControls({
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
 }) {
+  // The calendar always opens on a real day range, even while a rolling window is active.
+  const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", new Date()));
   return (
     <ChipTab.Root
       onValueChange={(value) => {
-        const preset = INSIGHTS_RANGE_PRESETS.find((entry) => String(entry) === value);
+        const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
         if (preset) onSelect(presetRange(preset, new Date()), preset);
       }}
-      value={selectedPreset === null ? CUSTOM_RANGE_VALUE : String(selectedPreset)}
+      value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
       <ChipTab.List aria-label={m.insights_range_label()}>
         {INSIGHTS_RANGE_PRESETS.map((preset) => (
-          <ChipTab.Trigger key={preset} value={String(preset)}>
+          <ChipTab.Trigger key={preset} value={preset}>
             {rangeLabel(preset)}
           </ChipTab.Trigger>
         ))}
         <Suspense fallback={null}>
           <InsightsRangePicker
-            from={range.from}
+            from={calendarRange?.from ?? ""}
             maxDate={new Date()}
-            onChange={(next) => onSelect(next, null)}
+            onChange={(next) => onSelect(dayRange(next.from, next.to), null)}
             selected={selectedPreset === null}
-            to={range.to}
+            to={calendarRange?.to ?? ""}
             value={CUSTOM_RANGE_VALUE}
           />
         </Suspense>
@@ -217,13 +230,30 @@ function InsightsPanel({
       .finally(() => setBusy(false));
   }, []);
 
-  const days = stats?.days ?? [];
-  const series = buildDailySeries(days, range);
-  const windowViews = days.reduce((total, entry) => total + entry.views, 0);
-  const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
+  const calendarRange = toDayRange(range);
+  const series: BucketViews[] = calendarRange
+    ? buildDailySeries(stats?.days ?? [], calendarRange).map((entry) => ({
+        label: entry.day,
+        uniques: entry.uniques,
+        views: entry.views,
+      }))
+    : buildHourlySeries(stats?.hours ?? [], range.hours ?? ROLLING_WINDOW_HOURS, new Date()).map(
+        (entry) => ({
+          label: toLocalHourLabel(entry.hour),
+          uniques: entry.uniques,
+          views: entry.views,
+        }),
+      );
+  // Empty buckets pad the chart, so the table only lists the ones that saw traffic.
+  const rows = series.filter((entry) => entry.views > 0 || entry.uniques > 0).toReversed();
+  const windowViews = series.reduce((total, entry) => total + entry.views, 0);
+  const windowUniques = series.reduce((total, entry) => total + entry.uniques, 0);
   const windowLabel = selectedPreset
     ? rangeLabel(selectedPreset)
-    : m.insights_range_custom_value({ from: range.from, to: range.to });
+    : m.insights_range_custom_value({
+        from: calendarRange?.from ?? "",
+        to: calendarRange?.to ?? "",
+      });
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
@@ -271,7 +301,7 @@ function InsightsPanel({
           <thead>
             <tr className="border-border border-b text-left text-text-secondary">
               <th className="py-2 font-medium" scope="col">
-                {m.insights_column_day()}
+                {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
               </th>
               <th className="py-2 text-right font-medium" scope="col">
                 {m.insights_column_views()}
@@ -282,17 +312,17 @@ function InsightsPanel({
             </tr>
           </thead>
           <tbody>
-            {days.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td className="py-4 text-text-secondary" colSpan={3}>
                   {m.insights_empty()}
                 </td>
               </tr>
             ) : (
-              days.map((entry) => (
-                <tr className="border-border border-b" key={entry.day}>
+              rows.map((entry) => (
+                <tr className="border-border border-b" key={entry.label}>
                   <th className="py-2 font-normal text-text-primary" scope="row">
-                    {entry.day}
+                    {entry.label}
                   </th>
                   <td className="py-2 text-right tabular-nums text-text-primary">{entry.views}</td>
                   <td className="py-2 text-right tabular-nums text-text-primary">

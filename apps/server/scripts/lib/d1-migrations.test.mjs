@@ -18,6 +18,7 @@ describe("D1 migrations", () => {
       "0003_share-links.sql",
       "0004_explore-recency.sql",
       "0005_remove-skills.sql",
+      "0006_hourly-view-buckets.sql",
     ]);
   });
 

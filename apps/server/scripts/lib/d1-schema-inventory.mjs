@@ -12,6 +12,7 @@ export const D1_SCHEMA_COLUMN_INVENTORY_QUERIES = [
   "company_name",
   "cv_document",
   "cv_view_daily",
+  "cv_view_hourly",
   "cv_view_visitor",
   "legal_acceptance",
   "public_cv",
@@ -32,6 +33,7 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "index", name: "company_name_normalized_name_idx", table: "company_name" },
   { type: "index", name: "company_name_primary_locale_idx", table: "company_name" },
   { type: "index", name: "company_normalized_domain_idx", table: "company" },
+  { type: "index", name: "cv_view_hourly_hour_idx", table: "cv_view_hourly" },
   { type: "index", name: "cv_view_visitor_day_idx", table: "cv_view_visitor" },
   {
     type: "index",
@@ -73,6 +75,7 @@ export const EXPECTED_D1_SCHEMA_INVENTORY = [
   { type: "table", name: "company_name", table: "company_name" },
   { type: "table", name: "cv_document", table: "cv_document" },
   { type: "table", name: "cv_view_daily", table: "cv_view_daily" },
+  { type: "table", name: "cv_view_hourly", table: "cv_view_hourly" },
   { type: "table", name: "cv_view_visitor", table: "cv_view_visitor" },
   { type: "table", name: "legal_acceptance", table: "legal_acceptance" },
   { type: "table", name: "public_cv", table: "public_cv" },
@@ -127,6 +130,7 @@ const EXPECTED_COLUMNS_BY_TABLE = {
   company_name: ["company_id", "locale", "name", "normalized_name", "kind", "is_primary"],
   cv_document: ["user_id", "payload", "version"],
   cv_view_daily: ["user_id", "day", "views", "uniques"],
+  cv_view_hourly: ["user_id", "hour", "views", "uniques"],
   cv_view_visitor: ["user_id", "day", "visitor_hash"],
   legal_acceptance: [
     "id",

@@ -1,26 +1,27 @@
 import { SelectorIcon } from "@working-cv/icon";
 import { Button, Field, Grid, MonthPicker } from "@working-cv/design-system";
-import { format, parse, type Locale as DateFnsLocale } from "date-fns";
-import { enUS, ja, ko, zhCN, zhTW } from "date-fns/locale";
 import { useId } from "react";
-import { getLocale, type Locale } from "~/paraglide/runtime";
+import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
-const DATE_FORMAT = "yyyy-MM";
 const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 function parseMonth(value: string) {
   if (!(value && DATE_PATTERN.test(value))) return undefined;
-  const date = parse(value, DATE_FORMAT, new Date());
+  const [year, month] = value.split("-").map(Number);
+  const date = new Date(year ?? 0, (month ?? 1) - 1, 1);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
-const dateLocales = {
-  en: enUS,
-  ja,
-  ko,
-  "zh-Hans": zhCN,
-  "zh-Hant": zhTW,
-} satisfies Record<Locale, DateFnsLocale>;
+function formatMonth(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+const pickerLabels = () => ({
+  monthWheel: m.date_picker_month(),
+  toggle: m.date_picker_month_year(),
+  yearWheel: m.date_picker_year(),
+});
 
 interface MonthRangeFieldsProps {
   readonly endDate: string;
@@ -45,7 +46,6 @@ export function MonthRangeFields({
   startDateLabel,
   startDatePlaceholder,
 }: MonthRangeFieldsProps) {
-  const dateLocale = dateLocales[getLocale()];
   const startDateId = useId();
   const endDateId = useId();
   return (
@@ -56,9 +56,10 @@ export function MonthRangeFields({
           ariaLabel={startDateLabel}
           className="w-full"
           defaultViewDate={parseMonth(startDatePlaceholder)}
-          locale={dateLocale}
+          labels={pickerLabels()}
+          locale={getLocale()}
           nextLabel={m.date_picker_next()}
-          onValueChange={(date) => onStartDateChange(date ? format(date, DATE_FORMAT) : "")}
+          onValueChange={(date) => onStartDateChange(date ? formatMonth(date) : "")}
           previousLabel={m.date_picker_previous()}
           trigger={
             <Button
@@ -84,9 +85,10 @@ export function MonthRangeFields({
           className="w-full"
           defaultViewDate={parseMonth(endDatePlaceholder)}
           disabled={endDateDisabled}
-          locale={dateLocale}
+          labels={pickerLabels()}
+          locale={getLocale()}
           nextLabel={m.date_picker_next()}
-          onValueChange={(date) => onEndDateChange(date ? format(date, DATE_FORMAT) : "")}
+          onValueChange={(date) => onEndDateChange(date ? formatMonth(date) : "")}
           previousLabel={m.date_picker_previous()}
           trigger={
             <Button

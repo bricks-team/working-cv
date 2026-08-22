@@ -71,10 +71,7 @@ async function chooseStartDate(
   year: number,
 ) {
   await dialog.getByRole("button", { name: new RegExp(`^${label} `) }).click();
-  await page
-    .getByRole("option", { name: new RegExp(`^Choose .+ ${year}$`) })
-    .first()
-    .click();
+  await page.locator(`[data-calendar-month^="${year}-"]`).first().click();
 }
 
 function expectMatchingRect(actual: ElementRect, expected: ElementRect) {

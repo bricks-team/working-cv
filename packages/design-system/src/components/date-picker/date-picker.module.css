@@ -8,219 +8,321 @@
   background: var(--background-layer-elevated);
   color-scheme: inherit;
 }
-:global(.react-datepicker) {
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dimension-2);
   width: 100%;
-  border: 0;
-  border-radius: var(--radius-none);
-  background: var(--background-layer-elevated);
   color: var(--foreground-neutral);
-  font-family: var(--font-family-sans);
   font-size: var(--font-size-caption);
 }
-:global(.react-datepicker__header) {
-  padding: 0 0 var(--dimension-2);
+
+/* The month label doubles as the toggle for the year and month panel. */
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dimension-1);
+  padding: var(--dimension-1) var(--dimension-2);
+  margin-inline-start: calc(var(--dimension-2) * -1);
   border: 0;
+  border-radius: var(--radius-control-small);
   background: transparent;
+  color: var(--foreground-neutral);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
-:global(.react-datepicker__header--custom) {
-  padding-bottom: var(--dimension-2);
+.headerButton:hover {
+  background: var(--background-transparent-pressed);
 }
-:global(.react-datepicker__day-names),
-:global(.react-datepicker__week) {
+.headerButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--dimension-0-5);
+}
+.headerChevron {
+  width: var(--dimension-4);
+  height: var(--dimension-4);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.headerButton[aria-expanded="true"] .headerChevron {
+  transform: rotate(180deg);
+}
+
+.grid {
+  display: grid;
+  min-width: 0;
+  border-collapse: collapse;
+}
+.grid thead,
+.grid tbody {
+  display: contents;
+}
+.weekRow {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-:global(.react-datepicker__day-names) {
-  margin-bottom: 0;
-}
-:global(.react-datepicker__day-name),
-:global(.react-datepicker__day) {
-  display: inline-flex;
+.weekDay {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
   height: var(--dimension-10);
-  margin: 0;
-  border-radius: var(--radius-none);
-  background: transparent;
-}
-:global(.react-datepicker__day-name) {
   color: var(--foreground-muted);
   font-weight: var(--font-weight-medium);
 }
-:global(.react-datepicker__day) {
+.dateCell {
   position: relative;
   isolation: isolate;
+  min-width: 0;
+  height: var(--dimension-10);
+}
+.emptyCell {
+  height: var(--dimension-10);
+}
+
+/* The band bleeds edge to edge so days inside a range join up seamlessly. */
+.dateCell[data-range-complete][data-in-range]::before,
+.dateCell[data-range-complete][data-range-start]:not([data-range-end])::before,
+.dateCell[data-range-complete][data-range-end]:not([data-range-start])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  inset-inline: 0;
+  height: 100%;
+  background: var(--background-neutral-weak);
+}
+.dateCell[data-range-complete][data-range-start]:not([data-range-end])::before {
+  inset-inline: 50% 0;
+}
+.dateCell[data-range-complete][data-range-end]:not([data-range-start])::before {
+  inset-inline: 0 50%;
+}
+
+.dateButton {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--foreground-neutral);
+  font: inherit;
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 /* The circular day visual sits behind the day number. */
-:global(.react-datepicker__day)::before {
+.dateButton::before {
   content: "";
   position: absolute;
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: var(--dimension-10);
-  height: var(--dimension-10);
+  width: var(--dimension-9);
+  height: var(--dimension-9);
   transform: translate(-50%, -50%);
   border-radius: var(--radius-pill);
   background: transparent;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
-
-/* The range band bleeds edge to edge so adjacent days join up. */
-:global(.react-datepicker__day--in-range)::after,
-:global(.react-datepicker__day--in-selecting-range)::after {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  top: 50%;
-  inset-inline: 0;
-  height: var(--dimension-10);
-  transform: translateY(-50%);
+.dateButton[data-today]::before {
   background: var(--background-neutral-weak);
 }
-:global(.react-datepicker__day--range-start):not(:global(.react-datepicker__day--range-end))::after,
-:global(.react-datepicker__day--selecting-range-start):not(
-    :global(.react-datepicker__day--selecting-range-end)
-  )::after {
-  inset-inline: 50% 0;
+.dateButton[data-in-range]::before {
+  background: transparent;
 }
-:global(.react-datepicker__day--range-end):not(:global(.react-datepicker__day--range-start))::after,
-:global(.react-datepicker__day--selecting-range-end):not(
-    :global(.react-datepicker__day--selecting-range-start)
-  )::after {
-  inset-inline: 0 50%;
-}
-:global(.react-datepicker__day--range-start):global(.react-datepicker__day--range-end)::after,
-:global(.react-datepicker__day--selecting-range-start):global(
-    .react-datepicker__day--selecting-range-end
-  )::after {
-  content: none;
-}
-
-:global(.react-datepicker__day--today)::before {
-  background: var(--background-neutral-weak);
-}
-:global(.react-datepicker__day:not([aria-disabled="true"]):hover)::before {
+.dateButton:not([aria-disabled="true"]):hover::before {
   background: var(--background-transparent-pressed);
 }
-:global(.react-datepicker__day:focus-visible),
-:global(.react-datepicker__month-text:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: calc(var(--focus-ring-width) * -1);
-  border-radius: var(--radius-pill);
-}
-:global(.react-datepicker__day--keyboard-selected) {
-  color: var(--foreground-neutral);
-}
-:global(.react-datepicker__day--selected),
-:global(.react-datepicker__day--range-start),
-:global(.react-datepicker__day--range-end),
-:global(.react-datepicker__day--selecting-range-start),
-:global(.react-datepicker__day--selecting-range-end) {
+.dateButton[data-selected] {
   color: var(--foreground-neutral-inverted);
 }
-:global(.react-datepicker__day--selected)::before,
-:global(.react-datepicker__day--range-start)::before,
-:global(.react-datepicker__day--range-end)::before,
-:global(.react-datepicker__day--selecting-range-start)::before,
-:global(.react-datepicker__day--selecting-range-end)::before {
+.dateButton[data-selected]:not([data-in-range])::before {
   background: var(--background-neutral-inverted);
 }
-:global(.react-datepicker__day--selected:not([aria-disabled="true"]):hover)::before,
-:global(.react-datepicker__day--range-start:not([aria-disabled="true"]):hover)::before,
-:global(.react-datepicker__day--range-end:not([aria-disabled="true"]):hover)::before,
-:global(.react-datepicker__day--selecting-range-start:not([aria-disabled="true"]):hover)::before,
-:global(.react-datepicker__day--selecting-range-end:not([aria-disabled="true"]):hover)::before {
+.dateButton[data-selected][data-in-range] {
+  color: var(--foreground-neutral);
+}
+.dateButton[data-selected]:not([data-in-range]):not([aria-disabled="true"]):hover::before {
   background: var(--background-neutral-inverted-pressed);
+}
+.dateButton:focus-visible {
+  outline: none;
+}
+.dateButton:focus-visible::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--dimension-9);
+  height: var(--dimension-9);
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-pill);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+  pointer-events: none;
 }
 
 /* Days blocked by min or max bounds stay readable but are struck through. */
-:global(.react-datepicker__day--disabled) {
+.dateButton[aria-disabled="true"] {
   cursor: not-allowed;
   color: var(--foreground-disabled);
   text-decoration: line-through;
 }
-:global(.react-datepicker__day--disabled)::before,
-:global(.react-datepicker__day--disabled)::after {
+.dateButton[aria-disabled="true"]::before {
   background: transparent;
 }
+.dateContent {
+  position: relative;
+  z-index: 1;
+}
 
-/* Neighbouring months render as empty cells so only the visible month reads. */
-:global(.react-datepicker__day--outside-month) {
-  visibility: hidden;
-  pointer-events: none;
-}
-:global(.react-datepicker__month) {
-  margin: 0;
-}
-:global(.react-datepicker__month-container) {
-  width: 100%;
-  float: none;
-}
-:global(.react-datepicker__month-wrapper) {
+.monthGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--dimension-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-:global(.react-datepicker__month-text) {
+.monthItem {
+  display: contents;
+}
+.monthCell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: var(--dimension-8);
+  min-height: var(--dimension-9);
   padding: var(--dimension-2);
-  margin: 0;
+  border: 0;
   border-radius: var(--radius-item);
+  background: transparent;
+  color: var(--foreground-neutral);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
   transition:
     color var(--motion-duration-fast) var(--motion-easing-standard),
     background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
-:global(.react-datepicker__month-text--keyboard-selected) {
-  color: var(--foreground-neutral);
-  background: var(--background-neutral-weak-hover);
-}
-:global(.react-datepicker__month-text:not([aria-disabled="true"]):hover) {
-  color: var(--foreground-neutral);
+.monthCell:not(:disabled):hover {
   background: var(--background-transparent-pressed);
 }
-:global(.react-datepicker__month-text--selected),
-:global(.react-datepicker__month-text--range-start),
-:global(.react-datepicker__month-text--range-end),
-:global(.react-datepicker__month-text--selecting-range-start),
-:global(.react-datepicker__month-text--selecting-range-end) {
+.monthCell:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+.monthCell[data-today] {
+  background: var(--background-neutral-weak);
+}
+.monthCell[data-in-range] {
+  background: var(--background-neutral-weak);
+  border-radius: var(--radius-none);
+}
+.monthCell[data-selected]:not([data-in-range]) {
   color: var(--foreground-neutral-inverted);
   background: var(--background-neutral-inverted);
 }
-:global(.react-datepicker__month-text--in-range),
-:global(.react-datepicker__month-text--in-selecting-range) {
-  color: var(--foreground-neutral);
-  background: var(--background-neutral-weak);
-}
-:global(.react-datepicker__month-text--selected:not([aria-disabled="true"]):hover),
-:global(.react-datepicker__month-text--range-start:not([aria-disabled="true"]):hover),
-:global(.react-datepicker__month-text--range-end:not([aria-disabled="true"]):hover),
-:global(.react-datepicker__month-text--selecting-range-start:not([aria-disabled="true"]):hover),
-:global(.react-datepicker__month-text--selecting-range-end:not([aria-disabled="true"]):hover) {
-  color: var(--foreground-neutral-inverted);
+.monthCell[data-selected]:not([data-in-range]):hover {
   background: var(--background-neutral-inverted-pressed);
 }
-:global(.react-datepicker__month-text--disabled),
-:global(.react-datepicker__month-text--disabled:hover) {
+.monthCell:disabled {
   cursor: not-allowed;
   color: var(--foreground-disabled);
   background: transparent;
   text-decoration: line-through;
 }
 
+/* The year and month panel takes the place of the grid while it is open. */
+.wheel {
+  display: flex;
+  justify-content: center;
+}
+.wheelColumns {
+  position: relative;
+  display: flex;
+  gap: var(--dimension-4);
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black var(--dimension-16),
+    black calc(100% - var(--dimension-16)),
+    transparent 100%
+  );
+}
+.wheelIndicator {
+  position: absolute;
+  z-index: 0;
+  inset-inline: calc(var(--dimension-2) * -1);
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-item);
+  background: var(--background-neutral-weak);
+  pointer-events: none;
+}
+.wheelColumn {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding-block: 132px;
+  touch-action: pan-y;
+}
+.wheelColumn::-webkit-scrollbar {
+  display: none;
+}
+.wheelColumn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+  border-radius: var(--radius-item);
+}
+.wheelItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding-inline: var(--dimension-3);
+  border: 0;
+  background: transparent;
+  color: var(--foreground-muted);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.wheelItem[data-wheel-selected] {
+  color: var(--foreground-neutral);
+  font-weight: var(--font-weight-semibold);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :global(.react-datepicker__day),
-  :global(.react-datepicker__day)::before,
-  :global(.react-datepicker__month-text) {
+  .dateButton,
+  .dateButton::before,
+  .headerChevron,
+  .monthCell,
+  .wheelItem {
     transition: none;
+  }
+  .wheelColumn {
+    scroll-behavior: auto;
   }
 }

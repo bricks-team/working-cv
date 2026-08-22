@@ -807,11 +807,9 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   const projectStartYear = 2024;
   const projectEndYear = new Date().getFullYear();
   await startDateTrigger.click();
-  await page
-    .getByRole("option", { name: `Choose January ${projectStartYear}`, exact: true })
-    .click();
+  await page.locator(`[data-calendar-month="${projectStartYear}-01"]`).click();
   await projectDialog.getByRole("button", { name: "End date Present" }).click();
-  await page.getByRole("option", { name: `Choose July ${projectEndYear}`, exact: true }).click();
+  await page.locator(`[data-calendar-month="${projectEndYear}-07"]`).click();
   const projectTitle = `D1 Harness ${Date.now()}`;
   const updatedProjectTitle = `${projectTitle} Integration`;
   await page.getByLabel("Title").fill(projectTitle);

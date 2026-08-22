@@ -1,90 +1,64 @@
-import type { Locale } from "date-fns";
-import { ChevronLeftIcon, ChevronRightIcon } from "@working-cv/icon";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@working-cv/icon";
 import { IconButton } from "../button";
 import { HStack } from "../../layout";
+import styles from "./date-picker.module.css";
 
-function NavigationButtons({
-  nextLabel,
-  nextDisabled,
-  onNext,
-  onPrevious,
-  previousLabel,
-  previousDisabled,
-}: {
-  nextLabel: string;
+export interface CalendarHeaderProps {
+  expanded: boolean;
+  label: string;
   nextDisabled: boolean;
+  nextLabel: string;
   onNext: () => void;
   onPrevious: () => void;
-  previousLabel: string;
+  onToggle: () => void;
   previousDisabled: boolean;
-}) {
-  return (
-    <HStack gap="x1">
-      <IconButton
-        aria-label={previousLabel}
-        disabled={previousDisabled}
-        icon={<ChevronLeftIcon />}
-        onClick={onPrevious}
-        size="small"
-      />
-      <IconButton
-        aria-label={nextLabel}
-        disabled={nextDisabled}
-        icon={<ChevronRightIcon />}
-        onClick={onNext}
-        size="small"
-      />
-    </HStack>
-  );
+  previousLabel: string;
+  toggleLabel: string;
+  wheelId: string;
 }
 
 export function CalendarHeader({
-  date,
-  decreaseMonth,
-  decreaseYear,
-  increaseMonth,
-  increaseYear,
-  locale,
-  mode = "month",
-  nextMonthButtonDisabled,
-  nextYearButtonDisabled,
+  expanded,
+  label,
+  nextDisabled,
   nextLabel,
-  prevMonthButtonDisabled,
+  onNext,
+  onPrevious,
+  onToggle,
+  previousDisabled,
   previousLabel,
-  prevYearButtonDisabled,
-}: {
-  date: Date;
-  decreaseMonth: () => void;
-  decreaseYear: () => void;
-  increaseMonth: () => void;
-  increaseYear: () => void;
-  locale: Locale;
-  mode?: "month" | "year";
-  nextLabel?: string;
-  nextMonthButtonDisabled: boolean;
-  nextYearButtonDisabled: boolean;
-  previousLabel?: string;
-  prevMonthButtonDisabled: boolean;
-  prevYearButtonDisabled: boolean;
-}) {
-  const yearMode = mode === "year";
-  const koreanLocale = locale.code?.startsWith("ko");
+  toggleLabel,
+  wheelId,
+}: CalendarHeaderProps) {
   return (
     <HStack align="center" justify="between">
-      <span className="text-body-small font-semibold">
-        {date.toLocaleDateString(locale.code ?? "ko-KR", {
-          year: "numeric",
-          ...(yearMode ? {} : { month: "long" }),
-        })}
-      </span>
-      <NavigationButtons
-        nextLabel={nextLabel ?? (koreanLocale ? "다음" : "Next")}
-        nextDisabled={yearMode ? nextYearButtonDisabled : nextMonthButtonDisabled}
-        onNext={yearMode ? increaseYear : increaseMonth}
-        onPrevious={yearMode ? decreaseYear : decreaseMonth}
-        previousLabel={previousLabel ?? (koreanLocale ? "이전" : "Previous")}
-        previousDisabled={yearMode ? prevYearButtonDisabled : prevMonthButtonDisabled}
-      />
+      <button
+        aria-controls={wheelId}
+        aria-expanded={expanded}
+        aria-label={toggleLabel}
+        className={styles.headerButton}
+        onClick={onToggle}
+        type="button"
+      >
+        <span>{label}</span>
+        <ChevronDownIcon className={styles.headerChevron} />
+      </button>
+      <HStack gap="x1">
+        <IconButton
+          aria-label={previousLabel}
+          disabled={previousDisabled}
+          icon={<ChevronLeftIcon />}
+          onClick={onPrevious}
+          size="small"
+        />
+        <IconButton
+          aria-label={nextLabel}
+          disabled={nextDisabled}
+          icon={<ChevronRightIcon />}
+          onClick={onNext}
+          size="small"
+        />
+      </HStack>
     </HStack>
   );
 }

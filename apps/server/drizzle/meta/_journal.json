@@ -43,6 +43,13 @@
       "when": 1787393118331,
       "tag": "0005_remove-skills",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1787397343503,
+      "tag": "0006_hourly-view-buckets",
+      "breakpoints": true
     }
   ]
 }

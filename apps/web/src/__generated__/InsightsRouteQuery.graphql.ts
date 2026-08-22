@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1cfded5dfc36730bf67a3f84a6c76f91>>
+ * @generated SignedSource<<a44b495a3e2c9afdb2e39dc7f11528bd>>
  * @lightSyntaxTransform
  */
 
@@ -9,8 +9,9 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type InsightsRouteQuery$variables = {
-  from: string;
-  to: string;
+  from?: string | null | undefined;
+  hours?: number | null | undefined;
+  to?: string | null | undefined;
 };
 export type InsightsRouteQuery$data = {
   readonly viewer: {
@@ -20,6 +21,11 @@ export type InsightsRouteQuery$data = {
     readonly viewStats: {
       readonly days: ReadonlyArray<{
         readonly day: string;
+        readonly uniques: number;
+        readonly views: number;
+      }>;
+      readonly hours: ReadonlyArray<{
+        readonly hour: string;
         readonly uniques: number;
         readonly views: number;
       }>;
@@ -38,6 +44,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "from"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "hours"
   },
   {
     "defaultValue": null,
@@ -65,11 +76,30 @@ v1 = {
 },
 v2 = {
   "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "uniques",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "views",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
   "args": [
     {
       "kind": "Variable",
       "name": "from",
       "variableName": "from"
+    },
+    {
+      "kind": "Variable",
+      "name": "hours",
+      "variableName": "hours"
     },
     {
       "kind": "Variable",
@@ -104,20 +134,28 @@ v2 = {
           "name": "day",
           "storageKey": null
         },
+        (v2/*:: as any*/),
+        (v3/*:: as any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "CvViewHour",
+      "kind": "LinkedField",
+      "name": "hours",
+      "plural": true,
+      "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "uniques",
+          "name": "hour",
           "storageKey": null
         },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "views",
-          "storageKey": null
-        }
+        (v2/*:: as any*/),
+        (v3/*:: as any*/)
       ],
       "storageKey": null
     }
@@ -140,7 +178,7 @@ return {
         "plural": false,
         "selections": [
           (v1/*:: as any*/),
-          (v2/*:: as any*/)
+          (v4/*:: as any*/)
         ],
         "storageKey": null
       }
@@ -163,7 +201,7 @@ return {
         "plural": false,
         "selections": [
           (v1/*:: as any*/),
-          (v2/*:: as any*/),
+          (v4/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -177,16 +215,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f6ac3b03dae93b6934cb28f4a296e919",
+    "cacheID": "29af8827568b9ddfd411dea2ce19f8d5",
     "id": null,
     "metadata": {},
     "name": "InsightsRouteQuery",
     "operationKind": "query",
-    "text": "query InsightsRouteQuery(\n  $from: String!\n  $to: String!\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(from: $from, to: $to) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query InsightsRouteQuery(\n  $from: String\n  $hours: Int\n  $to: String\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(from: $from, hours: $hours, to: $to) {\n      totalViews\n      days {\n        day\n        uniques\n        views\n      }\n      hours {\n        hour\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2a0af7473b762943df8d34113ee6457c";
+(node as any).hash = "05ae27ddc89efd95c51a63858f194aab";
 
 export default node;

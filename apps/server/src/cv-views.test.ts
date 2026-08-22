@@ -5,8 +5,10 @@ import {
   isBotRequest,
   isPrefetch,
   readUsername,
+  resolveViewStatsHours,
   resolveViewStatsRange,
   utcDay,
+  utcHour,
 } from "./cv-views";
 
 const ORIGIN = "https://www.working.cv";
@@ -132,6 +134,7 @@ describe("view ingest", () => {
     expect(response.status).toBe(204);
     expect(recordView).toHaveBeenCalledWith({
       day: "2026-08-22",
+      hour: "2026-08-22T09",
       userId: "user-ada",
       visitorHash: "hash-203.0.113.5",
     });
@@ -265,5 +268,24 @@ describe("view stats range", () => {
       from: "2026-03-04",
       to: "2026-03-10",
     });
+  });
+});
+
+describe("view stats rolling window", () => {
+  const now = new Date("2026-03-10T05:41:00.000Z");
+
+  it("keys the window by whole UTC hours", () => {
+    expect(utcHour(now)).toBe("2026-03-10T05");
+  });
+
+  it("includes the current hour so the window reads as the last 24 hours", () => {
+    expect(resolveViewStatsHours(24, now)).toEqual({ hours: 24, since: "2026-03-09T06" });
+    expect(resolveViewStatsHours(1, now)).toEqual({ hours: 1, since: "2026-03-10T05" });
+  });
+
+  it("falls back to a day of hours and clamps an unreasonable span", () => {
+    expect(resolveViewStatsHours(null, now).hours).toBe(24);
+    expect(resolveViewStatsHours(0, now).hours).toBe(1);
+    expect(resolveViewStatsHours(10_000, now).hours).toBe(48);
   });
 });

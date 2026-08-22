@@ -1,8 +1,11 @@
 import { Button, Field, MonthPicker } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import type { Meta, StoryObj } from "@storybook/react";
-import { format } from "date-fns";
 import { useState } from "react";
+
+function formatMonth(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
 
 function MonthPickerCatalog() {
   const [month, setMonth] = useState<Date | null>(new Date(2026, 6, 1));
@@ -20,7 +23,7 @@ function MonthPickerCatalog() {
             variant="control"
             weight="regular"
           >
-            {month ? format(month, "yyyy-MM") : "YYYY-MM"}
+            {month ? formatMonth(month) : "YYYY-MM"}
           </Button>
         }
         value={month}

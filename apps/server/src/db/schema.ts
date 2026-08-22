@@ -175,6 +175,26 @@ export const cvViewDaily = sqliteTable(
 );
 
 /**
+ * One aggregate row per profile per UTC hour, kept only for the last few days
+ * so the rolling recent window can be read without storing raw view events.
+ */
+export const cvViewHourly = sqliteTable(
+  "cv_view_hourly",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    hour: text("hour").notNull(),
+    views: integer("views").notNull().default(0),
+    uniques: integer("uniques").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.hour] }),
+    index("cv_view_hourly_hour_idx").on(table.hour),
+  ],
+);
+
+/**
  * Same-day de-duplication keys. Holds a salted hash whose salt is not
  * reproducible once the day rolls over, and rows are pruned shortly after.
  */

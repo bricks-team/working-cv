@@ -3,21 +3,32 @@ import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
 import { getDb, type Database } from "./db";
-import { cvViewDaily, cvViewVisitor, publicCv, user } from "./db/schema";
+import { cvViewDaily, cvViewHourly, cvViewVisitor, publicCv, user } from "./db/schema";
 
 export const MAX_VIEW_STATS_DAYS = 365;
 export const DEFAULT_VIEW_STATS_DAYS = 30;
+export const DEFAULT_VIEW_STATS_HOURS = 24;
+/** Hourly buckets only back the rolling recent window, so they expire quickly. */
+export const MAX_VIEW_STATS_HOURS = 48;
 import { parseServerEnv, type ServerBindings } from "./env";
 
 const VIEW_ROUTE = "/api/cv-views";
 const MAX_BODY_SIZE = 512;
 /** Visitor hashes only exist to de-duplicate a single day, plus a grace day for clock skew. */
 const VISITOR_RETENTION_DAYS = 2;
+/** Hourly buckets cover the rolling window plus a grace day, then they are pruned. */
+const HOURLY_RETENTION_DAYS = 3;
 /** Salted so that a hash cannot be brute-forced back to an IP across the 2^32 IPv4 space. */
 const SALT_PURPOSE = "working-cv:cv-view-visitor-salt:";
 
 export interface CvViewDay {
   day: string;
+  uniques: number;
+  views: number;
+}
+
+export interface CvViewHour {
+  hour: string;
   uniques: number;
   views: number;
 }
@@ -28,6 +39,7 @@ interface ViewSession {
 
 interface RecordViewInput {
   day: string;
+  hour: string;
   userId: string;
   visitorHash: string;
 }
@@ -49,6 +61,11 @@ interface CvViewHandlerDependencies {
 /** UTC keeps a day boundary that every visitor and the owner agree on. */
 export function utcDay(now: Date) {
   return now.toISOString().slice(0, 10);
+}
+
+/** The rolling window reads whole UTC hours, keyed as `YYYY-MM-DDTHH`. */
+export function utcHour(now: Date) {
+  return now.toISOString().slice(0, 13);
 }
 
 export function isPrefetch(headers: Headers) {
@@ -133,10 +150,12 @@ export function createCvViewHandler({
     const session = await getSession(request.headers);
     if (session?.user.id === ownerId) return accepted;
 
-    const day = utcDay(now());
+    const at = now();
+    const day = utcDay(at);
     const ip = request.headers.get("cf-connecting-ip") ?? "";
     await recordView({
       day,
+      hour: utcHour(at),
       userId: ownerId,
       visitorHash: await visitorHash({ day, ip, userAgent, userId: ownerId }),
     });
@@ -145,10 +164,13 @@ export function createCvViewHandler({
 }
 
 /**
- * Counts a view against the daily aggregate. A repeat visit on the same day
- * still counts as a view but not as a unique visitor.
+ * Counts a view against the daily and hourly aggregates. A repeat visit on the
+ * same day still counts as a view but not as a unique visitor.
  */
-export async function recordCvView(db: Database, { day, userId, visitorHash }: RecordViewInput) {
+export async function recordCvView(
+  db: Database,
+  { day, hour, userId, visitorHash }: RecordViewInput,
+) {
   const inserted = await db
     .insert(cvViewVisitor)
     .values({ day, userId, visitorHash })
@@ -167,9 +189,24 @@ export async function recordCvView(db: Database, { day, userId, visitorHash }: R
       },
     });
 
+  await db
+    .insert(cvViewHourly)
+    .values({ hour, uniques: isNewVisitor ? 1 : 0, userId, views: 1 })
+    .onConflictDoUpdate({
+      target: [cvViewHourly.userId, cvViewHourly.hour],
+      set: {
+        uniques: sql`${cvViewHourly.uniques} + ${isNewVisitor ? 1 : 0}`,
+        views: sql`${cvViewHourly.views} + 1`,
+      },
+    });
+
   const cutoff = new Date(`${day}T00:00:00.000Z`);
   cutoff.setUTCDate(cutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
   await db.delete(cvViewVisitor).where(lt(cvViewVisitor.day, utcDay(cutoff)));
+
+  const hourlyCutoff = new Date(`${day}T00:00:00.000Z`);
+  hourlyCutoff.setUTCDate(hourlyCutoff.getUTCDate() - HOURLY_RETENTION_DAYS);
+  await db.delete(cvViewHourly).where(lt(cvViewHourly.hour, utcHour(hourlyCutoff)));
 }
 
 export async function loadCvViewDays(
@@ -189,6 +226,18 @@ export async function loadCvViewDays(
       ),
     )
     .orderBy(desc(cvViewDaily.day));
+}
+
+export async function loadCvViewHours(
+  db: Database,
+  userId: string,
+  since: string,
+): Promise<CvViewHour[]> {
+  return db
+    .select({ hour: cvViewHourly.hour, uniques: cvViewHourly.uniques, views: cvViewHourly.views })
+    .from(cvViewHourly)
+    .where(and(eq(cvViewHourly.userId, userId), gte(cvViewHourly.hour, since)))
+    .orderBy(desc(cvViewHourly.hour));
 }
 
 export async function loadCvViewTotal(db: Database, userId: string) {
@@ -270,4 +319,19 @@ export function resolveViewStatsRange(
 
   const span = Math.min(Math.max(input.days ?? DEFAULT_VIEW_STATS_DAYS, 1), MAX_VIEW_STATS_DAYS);
   return { from: shiftDay(today, -(span - 1)), to: today };
+}
+
+/**
+ * Resolves the first UTC hour a rolling window covers. The window is inclusive
+ * of the current partial hour, so 24 hours spans the current hour plus 23 past
+ * ones, which is what a "last 24 hours" reading means to a visitor.
+ */
+export function resolveViewStatsHours(
+  hours: number | null | undefined,
+  now: Date = new Date(),
+): { hours: number; since: string } {
+  const span = Math.min(Math.max(hours ?? DEFAULT_VIEW_STATS_HOURS, 1), MAX_VIEW_STATS_HOURS);
+  const since = new Date(`${utcHour(now)}:00:00.000Z`);
+  since.setUTCHours(since.getUTCHours() - (span - 1));
+  return { hours: span, since: utcHour(since) };
 }
