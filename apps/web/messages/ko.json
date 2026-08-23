@@ -431,7 +431,7 @@
   "insights_column_visitors": "방문자",
   "insights_table_caption": "공개 이력서의 기간별 조회수와 방문자",
   "insights_empty": "아직 기록된 조회가 없어요.",
-  "insights_methodology": "봇, 미리 불러온 페이지, 본인 방문, Do Not Track이나 Global Privacy Control을 보내는 브라우저는 빼요. 방문자는 개인을 알아낼 수 없는 식별자로 하루에 한 번만 계산해요.",
+  "insights_methodology": "방문자는 개인을 알아낼 수 없는 식별자로 하루에 한 번만 계산해요.",
   "insights_range_label": "기간",
   "insights_range_24h": "최근 24시간",
   "insights_range_custom_value": "{from} ~ {to}",

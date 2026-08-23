@@ -431,7 +431,7 @@
   "insights_column_visitors": "訪客",
   "insights_table_caption": "公開履歷在所選期間的瀏覽量與訪客",
   "insights_empty": "尚未有瀏覽紀錄。",
-  "insights_methodology": "機器人、預先載入的頁面、本人瀏覽，以及傳送 Do Not Track 或 Global Privacy Control 的瀏覽器都不列入計算。訪客使用無法追溯到個人的識別碼，每天只計算一次。",
+  "insights_methodology": "訪客使用無法追溯到個人的識別碼，每天只計算一次。",
   "insights_range_label": "時間範圍",
   "insights_range_24h": "最近 24 小時",
   "insights_range_custom_value": "{from} 至 {to}",

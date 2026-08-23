@@ -431,7 +431,7 @@
   "insights_column_visitors": "Visitors",
   "insights_table_caption": "Views and visitors for your public CV over the selected period",
   "insights_empty": "No views recorded yet.",
-  "insights_methodology": "Bots, prefetched pages, your own visits and browsers sending Do Not Track or Global Privacy Control are left out. Visitors are counted once a day with an identifier that cannot be traced back to a person.",
+  "insights_methodology": "Visitors are counted once a day with an identifier that cannot be traced back to a person.",
   "insights_range_label": "Time range",
   "insights_range_24h": "Last 24 hours",
   "insights_range_custom_value": "{from} to {to}",

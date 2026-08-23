@@ -8,6 +8,7 @@ export const insightsRouteQueryDocument = graphql`
       }
       viewStats(from: $from, hours: $hours, to: $to) {
         totalViews
+        windowUniques
         days {
           day
           uniques

@@ -51,6 +51,7 @@ type InsightsStats = {
   readonly days: readonly { day: string; uniques: number; views: number }[];
   readonly hours: readonly { hour: string; uniques: number; views: number }[];
   readonly totalViews: number;
+  readonly windowUniques: number;
 } | null;
 
 export const Route = createFileRoute("/insights")({
@@ -277,7 +278,8 @@ function InsightsPanel({
   // Empty buckets pad the chart, so the table only lists the ones that saw traffic.
   const rows = series.filter((entry) => entry.views > 0 || entry.uniques > 0).toReversed();
   const windowViews = series.reduce((total, entry) => total + entry.views, 0);
-  const windowUniques = series.reduce((total, entry) => total + entry.uniques, 0);
+  // Buckets cannot be summed for visitors, so the server counts the window itself.
+  const windowUniques = stats?.windowUniques ?? 0;
   const windowLabel = selectedPreset
     ? rangeLabel(selectedPreset)
     : m.insights_range_custom_value({
