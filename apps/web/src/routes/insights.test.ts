@@ -116,6 +116,6 @@ describe("insights search parameters", () => {
     expect(parseInsightsSearch({ preset: "99d" })).toEqual({});
     expect(parseInsightsSearch({ from: "2026-08-10", to: "2026-08-01" })).toEqual({});
     expect(parseInsightsSearch({ from: "not-a-day", to: "2026-08-01" })).toEqual({});
-    expect(searchPreset({})).toBe("30d");
+    expect(searchPreset({})).toBe("24h");
   });
 });

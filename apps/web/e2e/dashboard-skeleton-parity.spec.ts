@@ -506,13 +506,19 @@ test("keeps the chosen insights window through a reload and the back button", as
   await page.waitForTimeout(1_000);
   expectMatchingRect(await readRect(chipRow), settledRow);
 
-  const rolling = chipRow.getByRole("tab", { name: "Last 24 hours" });
-  await rolling.click();
-  await expect(rolling).toHaveAttribute("aria-selected", "true");
-  await expect(page).toHaveURL(/[?&]preset=24h/);
+  // The rolling window is the default, so an address without a preset selects it.
+  await expect(chipRow.getByRole("tab", { name: "Last 24 hours" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  const weekly = chipRow.getByRole("tab", { name: "Last 7 days" });
+  await weekly.click();
+  await expect(weekly).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/[?&]preset=7d/);
 
   await page.reload();
-  await expect(chipRow.getByRole("tab", { name: "Last 24 hours" })).toHaveAttribute(
+  await expect(chipRow.getByRole("tab", { name: "Last 7 days" })).toHaveAttribute(
     "aria-selected",
     "true",
     { timeout: 20_000 },
@@ -521,7 +527,7 @@ test("keeps the chosen insights window through a reload and the back button", as
   await page.getByRole("link", { name: "Profile" }).filter({ visible: true }).first().click();
   await awaitDashboard(page);
   await page.goBack();
-  await expect(chipRow.getByRole("tab", { name: "Last 24 hours" })).toHaveAttribute(
+  await expect(chipRow.getByRole("tab", { name: "Last 7 days" })).toHaveAttribute(
     "aria-selected",
     "true",
     { timeout: 20_000 },

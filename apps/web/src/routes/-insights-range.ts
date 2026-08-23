@@ -5,7 +5,7 @@ export type InsightsRangePreset = (typeof INSIGHTS_RANGE_PRESETS)[number];
 /** The rolling window matches what the server keeps in hourly buckets. */
 export const ROLLING_WINDOW_HOURS = 24;
 
-export const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "30d";
+export const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "24h";
 
 /**
  * Query variables for one reading of the view stats. A rolling window sets
