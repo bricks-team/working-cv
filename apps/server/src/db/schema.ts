@@ -195,8 +195,8 @@ export const cvViewHourly = sqliteTable(
 );
 
 /**
- * Same-day de-duplication keys. Holds a salted hash whose salt is not
- * reproducible once the day rolls over, and rows are pruned shortly after.
+ * Same-day de-duplication keys. Holds a salted hash whose salt is deleted once
+ * the day rolls over, and rows are pruned shortly after.
  */
 export const cvViewVisitor = sqliteTable(
   "cv_view_visitor",
@@ -212,6 +212,36 @@ export const cvViewVisitor = sqliteTable(
     index("cv_view_visitor_day_idx").on(table.day),
   ],
 );
+
+/**
+ * The same keys bucketed by hour. Per-hour rows keep the rolling window honest:
+ * an hourly count means distinct visitors within that hour, and the window
+ * total is counted across the rows instead of summing buckets.
+ */
+export const cvViewVisitorHour = sqliteTable(
+  "cv_view_visitor_hour",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    hour: text("hour").notNull(),
+    visitorHash: text("visitor_hash").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.hour, table.visitorHash] }),
+    index("cv_view_visitor_hour_hour_idx").on(table.hour),
+  ],
+);
+
+/**
+ * One random salt per UTC day. The salt is generated on first use and deleted
+ * with the visitor rows it protects, so a past hash cannot be recomputed from
+ * an IP address even by someone holding every other secret.
+ */
+export const cvViewSalt = sqliteTable("cv_view_salt", {
+  day: text("day").primaryKey(),
+  salt: text("salt").notNull(),
+});
 
 export const legalAcceptance = sqliteTable(
   "legal_acceptance",

@@ -67,9 +67,18 @@ describe("view filters", () => {
   });
 });
 
+function testHasher() {
+  const salts = new Map<string, string>();
+  return createVisitorHasher((day) => {
+    const existing = salts.get(day) ?? `salt-${day}-${salts.size}`;
+    salts.set(day, existing);
+    return Promise.resolve(existing);
+  });
+}
+
 describe("visitor hashing", () => {
   it("produces a different identifier once the day rolls over", async () => {
-    const hash = await createVisitorHasher("secret-value-for-tests");
+    const hash = testHasher();
     const monday = await hash({
       day: "2026-08-22",
       ip: "203.0.113.5",
@@ -87,7 +96,7 @@ describe("visitor hashing", () => {
   });
 
   it("separates visitors and never echoes the raw address", async () => {
-    const hash = await createVisitorHasher("secret-value-for-tests");
+    const hash = testHasher();
     const first = await hash({
       day: "2026-08-22",
       ip: "203.0.113.5",
@@ -107,7 +116,7 @@ describe("visitor hashing", () => {
   });
 
   it("scopes the identifier to the viewed profile", async () => {
-    const hash = await createVisitorHasher("secret-value-for-tests");
+    const hash = testHasher();
     const onAda = await hash({
       day: "2026-08-22",
       ip: "203.0.113.5",

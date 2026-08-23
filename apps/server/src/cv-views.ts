@@ -3,7 +3,15 @@ import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
 import { getDb, type Database } from "./db";
-import { cvViewDaily, cvViewHourly, cvViewVisitor, publicCv, user } from "./db/schema";
+import {
+  cvViewDaily,
+  cvViewHourly,
+  cvViewSalt,
+  cvViewVisitor,
+  cvViewVisitorHour,
+  publicCv,
+  user,
+} from "./db/schema";
 
 export const MAX_VIEW_STATS_DAYS = 365;
 export const DEFAULT_VIEW_STATS_DAYS = 30;
@@ -19,7 +27,7 @@ const VISITOR_RETENTION_DAYS = 2;
 /** Hourly buckets cover the rolling window plus a grace day, then they are pruned. */
 const HOURLY_RETENTION_DAYS = 3;
 /** Salted so that a hash cannot be brute-forced back to an IP across the 2^32 IPv4 space. */
-const SALT_PURPOSE = "working-cv:cv-view-visitor-salt:";
+const SALT_BYTES = 32;
 
 export interface CvViewDay {
   day: string;
@@ -77,21 +85,68 @@ export function isBotRequest(userAgent: string) {
   return userAgent.trim().length === 0 || isbot(userAgent);
 }
 
+/**
+ * Cloudflare labels crawlers it has verified itself, which catches well-behaved
+ * agents that a user agent list has not caught up with yet.
+ */
+export function isVerifiedBot(request: Request) {
+  const cf = (request as Request & { cf?: Record<string, unknown> }).cf;
+  if (!cf) return false;
+  if (typeof cf.verifiedBotCategory === "string" && cf.verifiedBotCategory.trim().length > 0) {
+    return true;
+  }
+  const management = cf.botManagement as { verifiedBot?: unknown } | undefined;
+  return management?.verifiedBot === true;
+}
+
 export function readUsername(value: unknown) {
   if (typeof value !== "string" || !isValidUsername(value)) return null;
   return normalizeUsername(value);
 }
 
+function toHex(bytes: Uint8Array) {
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function sha256Hex(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return toHex(new Uint8Array(digest));
 }
 
 /**
- * Derives a per-day visitor identifier. The salt changes every day and is never
- * stored, so yesterday's hashes cannot be recomputed to follow a visitor over time.
+ * Reads the salt for a UTC day, creating it once on first use. The insert is
+ * conditional so concurrent requests agree on a single salt for the day.
  */
-export async function createVisitorHasher(secret: string) {
+export async function readDailySalt(db: Database, day: string): Promise<string> {
+  const candidate = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
+  const [created] = await db
+    .insert(cvViewSalt)
+    .values({ day, salt: candidate })
+    .onConflictDoNothing()
+    .returning({ salt: cvViewSalt.salt });
+  if (created) {
+    const cutoff = new Date(`${day}T00:00:00.000Z`);
+    cutoff.setUTCDate(cutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
+    await db.delete(cvViewSalt).where(lt(cvViewSalt.day, utcDay(cutoff)));
+    return created.salt;
+  }
+  const [row] = await db
+    .select({ salt: cvViewSalt.salt })
+    .from(cvViewSalt)
+    .where(eq(cvViewSalt.day, day))
+    .limit(1);
+  if (!row) throw new Error("Missing daily view salt");
+  return row.salt;
+}
+
+/**
+ * Derives a per-day visitor identifier. The salt is random, scoped to one day
+ * and deleted with the rows it protects, so a past hash cannot be recomputed
+ * from an IP address even by someone holding every other secret. Including the
+ * owner id keeps the same visitor from correlating across two CVs.
+ */
+export function createVisitorHasher(readSalt: (day: string) => Promise<string>) {
+  const cache = new Map<string, Promise<string>>();
   return async ({
     day,
     ip,
@@ -103,7 +158,16 @@ export async function createVisitorHasher(secret: string) {
     userAgent: string;
     userId: string;
   }) => {
-    const salt = await sha256Hex(`${SALT_PURPOSE}${secret}:${day}`);
+    let pending = cache.get(day);
+    if (!pending) {
+      pending = readSalt(day).catch((error: unknown) => {
+        cache.delete(day);
+        throw error;
+      });
+      cache.clear();
+      cache.set(day, pending);
+    }
+    const salt = await pending;
     return sha256Hex(`${salt}:${ip}:${userAgent}:${userId}`);
   };
 }
@@ -142,7 +206,7 @@ export function createCvViewHandler({
     if (isPrefetch(request.headers)) return accepted;
 
     const userAgent = request.headers.get("user-agent") ?? "";
-    if (isBotRequest(userAgent)) return accepted;
+    if (isBotRequest(userAgent) || isVerifiedBot(request)) return accepted;
 
     const ownerId = await resolveOwnerId(username);
     if (!ownerId) return accepted;
@@ -164,42 +228,52 @@ export function createCvViewHandler({
 }
 
 /**
- * Counts a view against the daily and hourly aggregates. A repeat visit on the
- * same day still counts as a view but not as a unique visitor.
+ * Counts a view against the daily and hourly aggregates. A repeat visit still
+ * counts as a view, but as a unique visitor only once per bucket: once a day
+ * for the daily row and once an hour for the hourly row.
  */
 export async function recordCvView(
   db: Database,
   { day, hour, userId, visitorHash }: RecordViewInput,
 ) {
-  const inserted = await db
+  const insertedDay = await db
     .insert(cvViewVisitor)
     .values({ day, userId, visitorHash })
     .onConflictDoNothing()
     .returning({ visitorHash: cvViewVisitor.visitorHash });
-  const isNewVisitor = inserted.length > 0;
+  const isNewToday = insertedDay.length > 0;
+
+  const insertedHour = await db
+    .insert(cvViewVisitorHour)
+    .values({ hour, userId, visitorHash })
+    .onConflictDoNothing()
+    .returning({ visitorHash: cvViewVisitorHour.visitorHash });
+  const isNewThisHour = insertedHour.length > 0;
 
   await db
     .insert(cvViewDaily)
-    .values({ day, uniques: isNewVisitor ? 1 : 0, userId, views: 1 })
+    .values({ day, uniques: isNewToday ? 1 : 0, userId, views: 1 })
     .onConflictDoUpdate({
       target: [cvViewDaily.userId, cvViewDaily.day],
       set: {
-        uniques: sql`${cvViewDaily.uniques} + ${isNewVisitor ? 1 : 0}`,
+        uniques: sql`${cvViewDaily.uniques} + ${isNewToday ? 1 : 0}`,
         views: sql`${cvViewDaily.views} + 1`,
       },
     });
 
   await db
     .insert(cvViewHourly)
-    .values({ hour, uniques: isNewVisitor ? 1 : 0, userId, views: 1 })
+    .values({ hour, uniques: isNewThisHour ? 1 : 0, userId, views: 1 })
     .onConflictDoUpdate({
       target: [cvViewHourly.userId, cvViewHourly.hour],
       set: {
-        uniques: sql`${cvViewHourly.uniques} + ${isNewVisitor ? 1 : 0}`,
+        uniques: sql`${cvViewHourly.uniques} + ${isNewThisHour ? 1 : 0}`,
         views: sql`${cvViewHourly.views} + 1`,
       },
     });
 
+  // Pruning follows the day boundary, so it only has to run when a day begins.
+  if (!isNewToday) return;
   const cutoff = new Date(`${day}T00:00:00.000Z`);
   cutoff.setUTCDate(cutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
   await db.delete(cvViewVisitor).where(lt(cvViewVisitor.day, utcDay(cutoff)));
@@ -207,6 +281,7 @@ export async function recordCvView(
   const hourlyCutoff = new Date(`${day}T00:00:00.000Z`);
   hourlyCutoff.setUTCDate(hourlyCutoff.getUTCDate() - HOURLY_RETENTION_DAYS);
   await db.delete(cvViewHourly).where(lt(cvViewHourly.hour, utcHour(hourlyCutoff)));
+  await db.delete(cvViewVisitorHour).where(lt(cvViewVisitorHour.hour, utcHour(hourlyCutoff)));
 }
 
 export async function loadCvViewDays(
@@ -240,6 +315,24 @@ export async function loadCvViewHours(
     .orderBy(desc(cvViewHourly.hour));
 }
 
+/**
+ * Distinct visitors across a rolling window. Hourly buckets cannot be summed
+ * because one visitor may appear in several of them, so the window is counted
+ * over the visitor rows themselves. Identifiers are re-salted every UTC day, so
+ * a window that spans midnight counts a returning visitor once per day.
+ */
+export async function loadCvViewWindowUniques(
+  db: Database,
+  userId: string,
+  since: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ uniques: sql<number>`count(distinct ${cvViewVisitorHour.visitorHash})` })
+    .from(cvViewVisitorHour)
+    .where(and(eq(cvViewVisitorHour.userId, userId), gte(cvViewVisitorHour.hour, since)));
+  return row?.uniques ?? 0;
+}
+
 export async function loadCvViewTotal(db: Database, userId: string) {
   const [row] = await db
     .select({ views: sql<number>`coalesce(sum(${cvViewDaily.views}), 0)` })
@@ -256,7 +349,7 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
       .map((origin) => origin.trim())
       .filter(Boolean),
   );
-  const hasherPromise = createVisitorHasher(env.BETTER_AUTH_SECRET);
+  const hasher = createVisitorHasher((day) => readDailySalt(db, day));
 
   return createCvViewHandler({
     getSession: async (headers) => {
@@ -276,7 +369,7 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
         .limit(1);
       return row?.id ?? null;
     },
-    visitorHash: async (parts) => (await hasherPromise)(parts),
+    visitorHash: (parts) => hasher(parts),
   });
 }
 

@@ -50,6 +50,13 @@
       "when": 1787397343503,
       "tag": "0006_hourly-view-buckets",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1787457231996,
+      "tag": "0007_visitor-hour-buckets",
+      "breakpoints": true
     }
   ]
 }

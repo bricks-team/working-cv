@@ -44,6 +44,7 @@ type CvViewStats {
   days: [CvViewDay!]!
   hours: [CvViewHour!]!
   totalViews: Int!
+  windowUniques: Int!
 }
 
 type Mutation {

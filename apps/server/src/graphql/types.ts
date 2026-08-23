@@ -6,6 +6,7 @@ import {
   DEFAULT_VIEW_STATS_DAYS,
   loadCvViewDays,
   loadCvViewHours,
+  loadCvViewWindowUniques,
   loadCvViewTotal,
   resolveViewStatsHours,
   resolveViewStatsRange,
@@ -34,6 +35,7 @@ interface CvViewStatsSource {
   days: CvViewDay[];
   hours: CvViewHour[];
   totalViews: number;
+  windowUniques: number;
 }
 
 const CvViewDayRef = builder.objectRef<CvViewDay>("CvViewDay");
@@ -60,6 +62,7 @@ CvViewStatsRef.implement({
     days: t.field({ type: [CvViewDayRef], nullable: false, resolve: (source) => source.days }),
     hours: t.field({ type: [CvViewHourRef], nullable: false, resolve: (source) => source.hours }),
     totalViews: t.exposeInt("totalViews", { nullable: false }),
+    windowUniques: t.exposeInt("windowUniques", { nullable: false }),
   }),
 });
 
@@ -182,12 +185,17 @@ builder.node(CvRef, {
         // An hourly request reads the rolling window instead of whole UTC days.
         if (args.hours != null) {
           const { since } = resolveViewStatsHours(args.hours);
-          const hours = await loadCvViewHours(ctx.db, parent.userId, since);
-          return { days: [], hours, totalViews };
+          const [hours, windowUniques] = await Promise.all([
+            loadCvViewHours(ctx.db, parent.userId, since),
+            loadCvViewWindowUniques(ctx.db, parent.userId, since),
+          ]);
+          return { days: [], hours, totalViews, windowUniques };
         }
         const range = resolveViewStatsRange(args);
         const days = await loadCvViewDays(ctx.db, parent.userId, range.from, range.to);
-        return { days, hours: [], totalViews };
+        // Identifiers are re-salted daily, so a multi-day window adds up its days.
+        const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
+        return { days, hours: [], totalViews, windowUniques };
       },
     }),
   }),

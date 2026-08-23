@@ -539,7 +539,8 @@ try {
   assert.deepEqual(directoryMatch("%engineer\\_%", null), []);
   assert.deepEqual(directoryMatch("%engineer_%", null), ["grace"]);
 
-  const countView = (userId, day, visitorHash) => {
+  const countView = (userId, hour, visitorHash) => {
+    const day = hour.slice(0, 10);
     const inserted = executeD1(
       serverRoot,
       persistTo,
@@ -547,11 +548,24 @@ try {
        ON CONFLICT DO NOTHING RETURNING visitor_hash;`,
     );
     const isNew = inserted.length > 0 ? 1 : 0;
+    const insertedHour = executeD1(
+      serverRoot,
+      persistTo,
+      `INSERT INTO cv_view_visitor_hour (user_id, hour, visitor_hash) VALUES ('${userId}', '${hour}', '${visitorHash}')
+       ON CONFLICT DO NOTHING RETURNING visitor_hash;`,
+    );
+    const isNewHour = insertedHour.length > 0 ? 1 : 0;
     executeD1(
       serverRoot,
       persistTo,
       `INSERT INTO cv_view_daily (user_id, day, views, uniques) VALUES ('${userId}', '${day}', 1, ${isNew})
        ON CONFLICT (user_id, day) DO UPDATE SET views = views + 1, uniques = uniques + ${isNew};`,
+    );
+    executeD1(
+      serverRoot,
+      persistTo,
+      `INSERT INTO cv_view_hourly (user_id, hour, views, uniques) VALUES ('${userId}', '${hour}', 1, ${isNewHour})
+       ON CONFLICT (user_id, hour) DO UPDATE SET views = views + 1, uniques = uniques + ${isNewHour};`,
     );
   };
 
@@ -562,10 +576,10 @@ try {
       `SELECT day, views, uniques FROM cv_view_daily WHERE user_id = '${userId}' ORDER BY day;`,
     );
 
-  countView("directory-ada", "2026-08-22", "visitor-a");
-  countView("directory-ada", "2026-08-22", "visitor-a");
-  countView("directory-ada", "2026-08-22", "visitor-b");
-  countView("directory-ada", "2026-08-23", "visitor-a");
+  countView("directory-ada", "2026-08-22T09", "visitor-a");
+  countView("directory-ada", "2026-08-22T09", "visitor-a");
+  countView("directory-ada", "2026-08-22T10", "visitor-b");
+  countView("directory-ada", "2026-08-23T01", "visitor-a");
 
   // A repeat visit on the same day still counts as a view but not as a unique visitor.
   assert.deepEqual(readDaily("directory-ada"), [
@@ -574,15 +588,59 @@ try {
   ]);
 
   // The same visitor is unique again once the day rolls over.
-  countView("directory-grace", "2026-08-22", "visitor-a");
+  countView("directory-grace", "2026-08-22T09", "visitor-a");
   assert.deepEqual(readDaily("directory-grace"), [{ day: "2026-08-22", views: 1, uniques: 1 }]);
+
+  // An hourly bucket counts a visitor once per hour, not once per day.
+  countView("directory-ada", "2026-08-22T11", "visitor-a");
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT hour, views, uniques FROM cv_view_hourly WHERE user_id = 'directory-ada' ORDER BY hour;`,
+    ),
+    [
+      { hour: "2026-08-22T09", views: 2, uniques: 1 },
+      { hour: "2026-08-22T10", views: 1, uniques: 1 },
+      { hour: "2026-08-22T11", views: 1, uniques: 1 },
+      { hour: "2026-08-23T01", views: 1, uniques: 1 },
+    ],
+  );
+
+  // Summing those buckets would double count visitor-a, so a window counts rows.
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT count(DISTINCT visitor_hash) AS uniques FROM cv_view_visitor_hour
+       WHERE user_id = 'directory-ada' AND hour >= '2026-08-22T09';`,
+    ),
+    [{ uniques: 2 }],
+  );
 
   // Pruning old de-duplication keys must not disturb the aggregates.
   executeD1(serverRoot, persistTo, `DELETE FROM cv_view_visitor WHERE day < '2026-08-23';`);
   assert.deepEqual(readDaily("directory-ada"), [
-    { day: "2026-08-22", views: 3, uniques: 2 },
+    { day: "2026-08-22", views: 4, uniques: 2 },
     { day: "2026-08-23", views: 1, uniques: 1 },
   ]);
+
+  // A salt exists once per day and is dropped with the rows it protected.
+  executeD1(
+    serverRoot,
+    persistTo,
+    `INSERT INTO cv_view_salt (day, salt) VALUES ('2026-08-22', 'salt-a') ON CONFLICT DO NOTHING;
+     INSERT INTO cv_view_salt (day, salt) VALUES ('2026-08-22', 'salt-b') ON CONFLICT DO NOTHING;`,
+  );
+  assert.deepEqual(
+    executeD1(serverRoot, persistTo, `SELECT day, salt FROM cv_view_salt ORDER BY day;`),
+    [{ day: "2026-08-22", salt: "salt-a" }],
+  );
+  executeD1(serverRoot, persistTo, `DELETE FROM cv_view_salt WHERE day < '2026-08-23';`);
+  assert.deepEqual(
+    executeD1(serverRoot, persistTo, `SELECT count(*) AS total FROM cv_view_salt;`),
+    [{ total: 0 }],
+  );
 
   // Deleting the account must take its view history with it.
   executeD1(serverRoot, persistTo, `DELETE FROM user WHERE id = 'directory-ada';`);
@@ -592,6 +650,14 @@ try {
       serverRoot,
       persistTo,
       `SELECT count(*) AS total FROM cv_view_visitor WHERE user_id = 'directory-ada';`,
+    ),
+    [{ total: 0 }],
+  );
+  assert.deepEqual(
+    executeD1(
+      serverRoot,
+      persistTo,
+      `SELECT count(*) AS total FROM cv_view_visitor_hour WHERE user_id = 'directory-ada';`,
     ),
     [{ total: 0 }],
   );
