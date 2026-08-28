@@ -31,6 +31,7 @@ import {
 } from "~/lib/browser-api/client";
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
+import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
@@ -38,6 +39,7 @@ import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-s
 import styles from "./dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
 import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal";
+import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 
@@ -150,6 +152,7 @@ function DashboardEditorContent({
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const [publicationNudgeOpen, setPublicationNudgeOpen] = useState(false);
+  const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -467,25 +470,33 @@ function DashboardEditorContent({
   );
 
   const handleExportPdf = useCallback(async () => {
-    try {
-      const { exportCvPdf } = await loadCvPdfExporter();
-      const result = await exportCvPdf(cvPdfData);
-      if (result === "cancelled") return;
-      create({
-        message:
-          result === "shared"
-            ? m.dashboard_snackbar_pdf_ready()
-            : m.dashboard_snackbar_pdf_exported(),
-      });
-    } catch {
-      create({ message: m.dashboard_snackbar_pdf_export_failed() });
-    }
-  }, [create, cvPdfData]);
+    setPdfExportOptionsOpen(true);
+  }, []);
+
+  const handleExportPdfSelection = useCallback(
+    async (selection: CvPdfExportSelection) => {
+      try {
+        const { exportCvPdf } = await loadCvPdfExporter();
+        const result = await exportCvPdf(applyCvPdfExportSelection(cvPdfData, selection));
+        if (result === "cancelled") return true;
+        create({
+          message:
+            result === "shared"
+              ? m.dashboard_snackbar_pdf_ready()
+              : m.dashboard_snackbar_pdf_exported(),
+        });
+        return true;
+      } catch {
+        create({ message: m.dashboard_snackbar_pdf_export_failed() });
+        return false;
+      }
+    },
+    [create, cvPdfData],
+  );
+
   const handleExportPdfIntent = useCallback(() => {
-    void loadCvPdfExporter()
-      .then(({ prepareCvPdfExport }) => prepareCvPdfExport(cvPdfData))
-      .catch(() => undefined);
-  }, [cvPdfData]);
+    void loadCvPdfExporter();
+  }, []);
 
   const handleExportData = useCallback(async () => {
     try {
@@ -592,6 +603,12 @@ function DashboardEditorContent({
         }}
         onOpenChange={setPublicationNudgeOpen}
         open={publicationNudgeOpen}
+      />
+      <PdfExportOptionsModal
+        data={cvPdfData}
+        onConfirm={handleExportPdfSelection}
+        onOpenChange={setPdfExportOptionsOpen}
+        open={pdfExportOptionsOpen}
       />
     </Box>
   );

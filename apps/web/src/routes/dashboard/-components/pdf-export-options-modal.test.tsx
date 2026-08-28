@@ -1,0 +1,67 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { CvPdfData } from "~/lib/export-cv-pdf";
+import { PdfExportOptionsModal } from "./pdf-export-options-modal";
+
+vi.mock("~/paraglide/messages", () => ({
+  m: new Proxy(
+    {},
+    {
+      get: (_, key) => () => String(key),
+    },
+  ),
+}));
+
+const data: CvPdfData = {
+  avatarUrl: "https://example.com/avatar.png",
+  certifications: [],
+  educations: [],
+  positions: [
+    {
+      company: "Analytical Engines",
+      employmentType: "full-time",
+      id: "position-1",
+      role: "Engineer",
+      showInCv: true,
+      startDate: "2020-01",
+    },
+  ],
+  profile: { displayName: "Ada Lovelace" },
+  projects: [{ id: "project-1", showInCv: true, title: "Private launch" }],
+  username: "ada",
+};
+
+describe("PdfExportOptionsModal", () => {
+  it("checks all available items and submits only the selected items", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn().mockResolvedValue(true);
+    const onOpenChange = vi.fn();
+
+    render(
+      <PdfExportOptionsModal data={data} onConfirm={onConfirm} onOpenChange={onOpenChange} open />,
+    );
+
+    expect(
+      screen.getByRole("checkbox", { name: "profile_form_export_pdf_options_profile_image" }),
+    ).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Analytical Engines · Engineer" })).toBeChecked();
+    const project = screen.getByRole("checkbox", { name: "Private launch" });
+    expect(project).toBeChecked();
+
+    await user.click(project);
+    await user.click(
+      screen.getByRole("button", { name: "profile_form_export_pdf_options_action" }),
+    );
+
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
+    expect(onConfirm).toHaveBeenCalledWith({
+      certificationIds: [],
+      educationIds: [],
+      includeAvatar: true,
+      positionIds: ["position-1"],
+      projectIds: [],
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
