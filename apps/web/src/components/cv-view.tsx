@@ -83,6 +83,11 @@ export function CvView({
   const profileLinks = profile?.website
     ? [{ label: m.profile_form_website(), url: profile.website }, ...links]
     : links;
+  const profileMetadata = [
+    { kind: "location" as const, value: profile?.location },
+    { kind: "phone" as const, value: profile?.phone },
+    { kind: "address" as const, value: profile?.address },
+  ].filter(({ value }) => Boolean(value));
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
@@ -141,7 +146,7 @@ export function CvView({
           </ResumeMarkdown>
         ) : null}
 
-        {profile?.location ? (
+        {profileMetadata.length > 0 ? (
           <Flex
             align="baseline"
             className="mt-dimension-4 w-full text-sm text-text-secondary leading-relaxed sm:mt-dimension-5"
@@ -150,9 +155,23 @@ export function CvView({
             justify="start"
             wrap="wrap"
           >
-            <span className="min-w-0 max-w-full break-words text-text-tertiary opacity-80">
-              {profile.location}
-            </span>
+            {profileMetadata.map(({ kind, value }) => (
+              <span
+                className="min-w-0 max-w-full break-words text-text-tertiary opacity-80"
+                key={kind}
+              >
+                {kind === "phone" ? (
+                  <a
+                    className="underline decoration-text-tertiary underline-offset-4"
+                    href={`tel:${value}`}
+                  >
+                    {value}
+                  </a>
+                ) : (
+                  value
+                )}
+              </span>
+            ))}
           </Flex>
         ) : null}
 

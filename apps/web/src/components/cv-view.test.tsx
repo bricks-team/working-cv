@@ -84,11 +84,13 @@ describe("CvView", () => {
       <CvView
         positions={[]}
         profile={{
+          address: "123 Main St, Seoul",
           displayName: "A very long display name that must remain within the profile column",
           headline: "A long professional headline that should wrap with balanced lines",
           bio: "A long profile biography that should keep balanced lines while remaining centered in the public profile header",
           links: [{ label: "A very long social profile label", url: "https://example.com/social" }],
           location: "A very long location name that must wrap inside the profile column",
+          phone: "+82 10-1234-5678",
           website: "https://example.com/a-very-long-profile-path",
         }}
         projects={[]}
@@ -133,6 +135,15 @@ describe("CvView", () => {
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column"),
     ).toHaveClass("min-w-0", "max-w-full", "break-words");
+    expect(screen.getByRole("link", { name: "+82 10-1234-5678" })).toHaveAttribute(
+      "href",
+      "tel:+82 10-1234-5678",
+    );
+    expect(screen.getByText("123 Main St, Seoul")).toHaveClass(
+      "min-w-0",
+      "max-w-full",
+      "break-words",
+    );
   });
 
   it("integrates the website with supporting links without a redundant heading", () => {

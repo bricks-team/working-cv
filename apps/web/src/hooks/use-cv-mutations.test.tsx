@@ -39,11 +39,21 @@ describe("useCvMutations", () => {
       }),
     );
 
-    await act(() => result.current.saveProfile({ displayName: "Updated public name" }));
+    await act(() =>
+      result.current.saveProfile({
+        address: "123 Main St, Seoul",
+        displayName: "Updated public name",
+        phone: "+82 10-1234-5678",
+      }),
+    );
 
     expect(state.save).toHaveBeenCalledOnce();
     expect(JSON.parse(state.save.mock.calls[0]?.[0].variables.input.payload)).toMatchObject({
-      profile: { displayName: "Updated public name" },
+      profile: {
+        address: "123 Main St, Seoul",
+        displayName: "Updated public name",
+        phone: "+82 10-1234-5678",
+      },
     });
     expect(setDocument).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -53,7 +63,11 @@ describe("useCvMutations", () => {
     expect(state.publish).toHaveBeenCalledOnce();
     const publishPayload = state.publish.mock.calls[0]?.[0].variables.input.payload;
     expect(JSON.parse(publishPayload)).toMatchObject({
-      profile: { displayName: "Updated public name" },
+      profile: {
+        address: "123 Main St, Seoul",
+        displayName: "Updated public name",
+        phone: "+82 10-1234-5678",
+      },
     });
   });
 

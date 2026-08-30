@@ -112,6 +112,28 @@ describe("exportCvPdf", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
+  it("renders profile phone and address in the PDF", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf({
+      certifications: [],
+      educations: [],
+      positions: [],
+      profile: {
+        address: "123 Main St, Seoul",
+        phone: "+82 10-1234-5678",
+      },
+      projects: [],
+      username: "ada",
+    });
+
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    expect(materializedText(document)).toContain("+82 10-1234-5678");
+    expect(materializedText(document)).toContain("123 Main St, Seoul");
+  });
+
   it("hands the same generated PDF file to the native save sheet on Apple touch devices", async () => {
     const canShare = vi.fn().mockReturnValue(true);
     const share = vi.fn().mockResolvedValue(undefined);

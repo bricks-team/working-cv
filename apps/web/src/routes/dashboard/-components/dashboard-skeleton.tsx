@@ -200,6 +200,10 @@ function ProfileSkeleton({ linkCount }: { readonly linkCount: number }) {
             <FieldControlSkeleton />
             <FieldControlSkeleton />
           </Grid>
+          <Grid className="sm:grid-cols-2" gap="x4">
+            <FieldControlSkeleton />
+            <FieldControlSkeleton />
+          </Grid>
         </VStack>
 
         <PanelSection>

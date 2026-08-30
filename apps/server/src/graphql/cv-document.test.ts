@@ -49,7 +49,8 @@ const SAVE_MUTATION = `
 `;
 
 const input = {
-  payload: '{"profile":{"displayName":"Ada"}}',
+  payload:
+    '{"profile":{"address":"123 Main St, London","displayName":"Ada","phone":"+44 20 1234 5678"}}',
   version: 1,
 };
 
