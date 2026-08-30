@@ -38,11 +38,13 @@ interface ProfileFormProps {
 }
 
 type ProfileFormValues = {
+  address: string;
   bio: string;
   displayName: string;
   headline: string;
   links: LinkWithId[];
   location: string;
+  phone: string;
   website: string;
 };
 
@@ -68,11 +70,13 @@ export function ProfileForm({
   const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const defaultValues: ProfileFormValues = {
+    address: initial?.address ?? "",
     bio: initial?.bio ?? "",
     displayName: initial?.displayName ?? "",
     headline: initial?.headline ?? "",
     links: (initial?.links ?? []).map((link) => ({ ...link, _id: nextLinkId.current++ })),
     location: initial?.location ?? "",
+    phone: initial?.phone ?? "",
     website: initial?.website ?? "",
   };
   const [values, setValues] = useState(defaultValues);
@@ -90,11 +94,13 @@ export function ProfileForm({
       setSaving(true);
       try {
         await onSave({
+          address: value.address || null,
           bio: value.bio || null,
           displayName: value.displayName || null,
           headline: value.headline || null,
           links: value.links.map((link) => omit(link, ["_id"])),
           location: value.location || null,
+          phone: value.phone || null,
           website: value.website || null,
         });
       } finally {
@@ -303,6 +309,29 @@ export function ProfileForm({
               value={values.bio}
             />
           </Field.Root>
+
+          <Grid className="sm:grid-cols-2" gap="x4">
+            <Field.Root controlId="phone">
+              <Field.Label>{m.profile_form_phone()}</Field.Label>
+              <TextField
+                onChange={(e) => setValue("phone", e.target.value)}
+                placeholder={m.profile_form_phone_placeholder()}
+                stretch
+                type="tel"
+                value={values.phone}
+              />
+            </Field.Root>
+            <Field.Root controlId="address">
+              <Field.Label>{m.profile_form_address()}</Field.Label>
+              <TextField
+                onChange={(e) => setValue("address", e.target.value)}
+                placeholder={m.profile_form_address_placeholder()}
+                stretch
+                type="text"
+                value={values.address}
+              />
+            </Field.Root>
+          </Grid>
 
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId="location">

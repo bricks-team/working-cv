@@ -94,7 +94,13 @@ const styles = StyleSheet.create({
   name: { fontSize: 20, fontWeight: 600, lineHeight: 1.2 },
   headline: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
   bio: { marginTop: 13 },
-  metadata: { color: colors.subtle, flexDirection: "row", gap: 5, marginTop: 12 },
+  metadata: {
+    color: colors.subtle,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 5,
+    marginTop: 12,
+  },
   supportingDetails: { gap: 6, marginTop: 9 },
   supportingContent: { flexDirection: "row", flexGrow: 1, flexShrink: 1, flexWrap: "wrap", gap: 5 },
   link: { color: colors.primary, textDecoration: "underline" },
@@ -376,6 +382,11 @@ function CvPdfDocument({
   const links = profile?.website
     ? [{ label: m.profile_form_website(), url: profile.website }, ...(profile.links ?? [])]
     : (profile?.links ?? []);
+  const profileMetadata = [
+    { key: "location", value: profile?.location },
+    { key: "phone", value: profile?.phone },
+    { key: "address", value: profile?.address },
+  ].filter(({ value }) => Boolean(value));
   const dateMetadata = (value: { startDate?: string | null; endDate?: string | null }) => {
     const parts = formatCvDateRangeParts(value, presentLabel, {
       durationLabel: formatCvDuration,
@@ -433,9 +444,11 @@ function CvPdfDocument({
               {profile.bio}
             </PdfMarkdown>
           ) : null}
-          {profile?.location ? (
+          {profileMetadata.length > 0 ? (
             <View style={styles.metadata}>
-              <Text>{profile.location}</Text>
+              {profileMetadata.map(({ key, value }) => (
+                <Text key={key}>{value}</Text>
+              ))}
             </View>
           ) : null}
           {links.length > 0 ? (

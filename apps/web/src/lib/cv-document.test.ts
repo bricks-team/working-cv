@@ -3,11 +3,13 @@ import { parseCvDocument, type CvDocument } from "./cv-document";
 
 const document: CvDocument = {
   profile: {
+    address: "123 Main St, London",
     bio: "Builds useful tools",
     displayName: "Ada Lovelace",
     headline: "Engineer",
     links: [{ label: "Website", url: "https://example.com" }],
     location: "London",
+    phone: "+44 20 1234 5678",
     website: "https://example.com",
   },
   positions: [

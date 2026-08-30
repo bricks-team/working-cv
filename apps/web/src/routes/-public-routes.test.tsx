@@ -40,8 +40,10 @@ describe("public route tree", () => {
           },
         ],
         profile: {
+          address: "123 Main St, London",
           displayName: "Ada",
           links: null,
+          phone: "+44 20 1234 5678",
           showExperienceTimeline: true,
         },
         projectOrder: [],
@@ -50,8 +52,10 @@ describe("public route tree", () => {
     );
 
     expect(data.profile).toMatchObject({
+      address: "123 Main St, London",
       displayName: "Ada",
       links: [],
+      phone: "+44 20 1234 5678",
       showExperienceTimeline: true,
     });
     expect(data.positions).toHaveLength(1);

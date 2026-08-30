@@ -166,11 +166,13 @@ export function useCvMutations({
     (data: ProfilePayload) =>
       persist(
         updateProfileInDocument(document, {
+          address: data.address ?? null,
           bio: data.bio ?? null,
           displayName: data.displayName ?? null,
           headline: data.headline ?? null,
           links: data.links ?? [],
           location: data.location ?? null,
+          phone: data.phone ?? null,
           website: data.website ?? null,
         }),
         callbacks.onSaveProfileSuccess,

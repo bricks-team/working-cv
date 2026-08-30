@@ -62,6 +62,8 @@ it("keeps publication and username controls out of profile editing", () => {
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: "username" })).not.toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "displayName" })).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "phone" })).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "address" })).toBeInTheDocument();
 });
 
 it("does not repeat field labels as placeholder copy", async () => {
@@ -114,11 +116,13 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   render(
     <ProfileForm
       initial={{
+        address: "123 Main St, Seoul",
         displayName: "Alex",
         links: [
           { label: "Personal", url: "https://example.com" },
           { label: "Archive", url: "https://archive.example.com" },
         ],
+        phone: "+82 10-1234-5678",
       }}
       onSave={onSave}
     />,
@@ -177,6 +181,7 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
 
   await waitFor(() =>
     expect(onSave).toHaveBeenCalledWith({
+      address: "123 Main St, Seoul",
       bio: null,
       displayName: "Alex",
       headline: null,
@@ -185,6 +190,7 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
         { label: "Portfolio", url: "https://github.com/alex" },
       ],
       location: null,
+      phone: "+82 10-1234-5678",
       website: null,
     }),
   );

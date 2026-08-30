@@ -6,11 +6,13 @@ interface CvLink {
 }
 
 export interface CvProfile {
+  address?: string | null;
   bio?: string | null;
   displayName?: string | null;
   headline?: string | null;
   links?: CvLink[];
   location?: string | null;
+  phone?: string | null;
   showExperienceTimeline?: boolean;
   website?: string | null;
 }
