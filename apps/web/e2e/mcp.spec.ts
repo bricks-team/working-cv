@@ -63,13 +63,17 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
         fontSize: getComputedStyle(node).fontSize,
         fontWeight: getComputedStyle(node).fontWeight,
       })),
-  ).toEqual({ fontSize: "24px", fontWeight: "600" });
+  ).toEqual({ fontSize: "20px", fontWeight: "600" });
   expect(
     await page
       .getByRole("heading", { name: "Connect working.cv Playwright?" })
       .evaluate((node) => getComputedStyle(node).fontFamily),
   ).toContain("Pretendard Variable");
   await expect(page.locator("main")).toHaveCSS("border-radius", "16px");
+  await expect(page.locator(".brand img")).toHaveCSS("height", "12px");
+  await expect(page.locator(".lede")).toHaveCSS("font-size", "14px");
+  await expect(page.locator(".check").first()).toHaveCSS("height", "18px");
+  await expect(page.locator(".check svg").first()).toHaveCSS("height", "14px");
   await expect(page.getByRole("button", { name: "Allow access" })).toHaveCSS("min-height", "40px");
   await expect(page.locator(".check svg").first()).toHaveAttribute("viewBox", "0 0 24 24");
   await expect(page.locator('.check path[d="M5 12l5 5l10 -10"]')).toHaveCount(2);
@@ -81,7 +85,7 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
         const icon = row.querySelector(".permission-icon")?.getBoundingClientRect();
         const label = row.querySelector("strong")?.getBoundingClientRect();
         if (!icon || !label) throw new Error("Permission row alignment targets are missing");
-        return Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2));
+        return Math.abs(icon.top - label.top);
       }),
   ).toBeLessThan(1);
 
