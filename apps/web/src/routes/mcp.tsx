@@ -15,6 +15,7 @@ import {
 const codexCommand = `codex mcp add working-cv --url https://api.working.cv/mcp
 codex mcp login working-cv`;
 const claudeCommand = "claude mcp add --transport http working-cv https://api.working.cv/mcp";
+const mcpEndpoint = "https://api.working.cv/mcp";
 
 export const Route = createFileRoute("/mcp")({
   ssr: "data-only",
@@ -72,7 +73,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
   return (
     <Box className="rounded-container bg-background-layer p-dimension-4">
       <Flex align="center" className="gap-dimension-3" justify="between">
-        <h3 className="font-medium text-label text-foreground-neutral">{title}</h3>
+        <p className="font-medium text-label text-foreground-neutral">{title}</p>
         <Button
           onClick={async () => {
             await navigator.clipboard.writeText(command);
@@ -103,6 +104,33 @@ export function McpPanel() {
       </Box>
 
       <Flex className="flex-col gap-dimension-6 p-dimension-5">
+        <section aria-labelledby="mcp-endpoint-heading">
+          <h3 className="font-medium text-label text-foreground-neutral" id="mcp-endpoint-heading">
+            {m.mcp_endpoint_heading()}
+          </h3>
+          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            {m.mcp_endpoint_description()}
+          </p>
+          <Box className="mt-dimension-4">
+            <CommandCard command={mcpEndpoint} title={m.mcp_endpoint_label()} />
+          </Box>
+          <h4 className="mt-dimension-4 font-medium text-body-small text-foreground-neutral">
+            {m.mcp_compatible_clients()}
+          </h4>
+          <ul className="mt-dimension-2 flex flex-wrap gap-dimension-2">
+            {["Codex", "Claude Code", "GitHub Copilot", "Paseo", m.mcp_other_clients()].map(
+              (client) => (
+                <li
+                  className="rounded-pill bg-background-neutral-weak px-dimension-3 py-dimension-1-5 text-caption text-foreground-neutral"
+                  key={client}
+                >
+                  {client}
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+
         <section aria-labelledby="mcp-connect-heading">
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-connect-heading">
             {m.mcp_connect_heading()}

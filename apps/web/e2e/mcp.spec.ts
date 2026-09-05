@@ -20,7 +20,7 @@ function eventData(body: string) {
   };
 }
 
-test("authenticates and updates the CV through remote MCP", async ({ request }) => {
+test("authenticates and updates the CV through remote MCP", async ({ page, request }) => {
   const registrationResponse = await request.post(`${serverUrl}/oauth/register`, {
     data: {
       client_name: "working.cv Playwright",
@@ -45,11 +45,31 @@ test("authenticates and updates the CV through remote MCP", async ({ request }) 
     state: "playwright-state",
   }).toString();
 
-  const consentResponse = await request.get(authorizeUrl.toString());
-  expect(consentResponse.status()).toBe(200);
-  expect(await consentResponse.text()).toContain(
-    "Allow working.cv Playwright to access working.cv?",
+  await page.goto(authorizeUrl.toString());
+  await expect(page.getByRole("heading", { name: "Connect working.cv Playwright?" })).toBeVisible();
+  await expect(page.locator(".brand img")).toHaveAttribute(
+    "src",
+    "https://www.working.cv/favicon.svg",
   );
+  await expect(page.getByText("Read your working.cv data")).toBeVisible();
+  await expect(page.getByText("Update your working.cv data")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Allow access" })).toBeVisible();
+  expect(
+    await page
+      .getByRole("heading", { name: "Connect working.cv Playwright?" })
+      .evaluate((node) => ({
+        fontSize: getComputedStyle(node).fontSize,
+        fontWeight: getComputedStyle(node).fontWeight,
+      })),
+  ).toEqual({ fontSize: "24px", fontWeight: "600" });
+  expect(
+    await page
+      .getByRole("heading", { name: "Connect working.cv Playwright?" })
+      .evaluate((node) => getComputedStyle(node).fontFamily),
+  ).toContain("Pretendard Variable");
+  await expect(page.locator("main")).toHaveCSS("border-radius", "16px");
+  await expect(page.getByRole("button", { name: "Allow access" })).toHaveCSS("height", "40px");
 
   const approvalResponse = await request.post(authorizeUrl.toString(), {
     form: { decision: "approve" },
@@ -130,8 +150,11 @@ test("opens MCP connection guidance from the account menu", async ({ context, pa
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
   await expect(page.getByText("working-cv:read", { exact: true })).toBeVisible();
   await expect(page.getByText("working-cv:write", { exact: true })).toBeVisible();
+  await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
+  await expect(page.getByText("GitHub Copilot", { exact: true })).toBeVisible();
+  await expect(page.getByText("Paseo", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Copy" }).first().click();
+  await page.getByRole("button", { name: "Copy" }).nth(1).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "codex mcp add working-cv",
