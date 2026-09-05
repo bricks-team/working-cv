@@ -5,6 +5,7 @@ export const routes = {
   explore: "/explore",
   faq: "/faq",
   insights: "/insights",
+  mcp: "/mcp",
   onboarding: "/onboarding/getting-started",
   support: "/support",
   legals: {

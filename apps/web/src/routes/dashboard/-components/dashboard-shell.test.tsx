@@ -23,6 +23,8 @@ function renderShell() {
         closeNavigationLabel="Close navigation"
         insightsHref="/insights"
         insightsLabel="Insights"
+        mcpHref="/mcp"
+        mcpLabel="MCP"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}
@@ -109,6 +111,15 @@ describe("DashboardShell", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
     expect(onAction).toHaveBeenCalledWith("settings");
+  });
+
+  it("links to MCP from the account menu", async () => {
+    const user = userEvent.setup();
+    renderShell();
+
+    await user.click(screen.getByRole("button", { name: "haklee" }));
+
+    expect(await screen.findByRole("menuitem", { name: "MCP" })).toHaveAttribute("href", "/mcp");
   });
 
   it("keeps the account avatar reachable in the collapsed rail", async () => {
@@ -263,6 +274,8 @@ describe("DashboardShell", () => {
           handle="haklee"
           insightsHref="/insights"
           insightsLabel="Insights"
+          mcpHref="/mcp"
+          mcpLabel="MCP"
           onAction={vi.fn()}
           onInsights={onInsights}
           onSignOut={vi.fn()}

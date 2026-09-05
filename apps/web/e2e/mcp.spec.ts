@@ -117,3 +117,23 @@ test("authenticates and updates the CV through remote MCP", async ({ request }) 
   const resetText = eventData(await resetResponse.text()).result?.content?.[0]?.text ?? "";
   expect(JSON.parse(resetText)).toEqual({ setPreferredLocale: { locale: "auto" } });
 });
+
+test("opens MCP connection guidance from the account menu", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/dashboard");
+
+  const navigation = page.getByRole("navigation", { name: "CV content" });
+  await navigation.getByRole("button", { name: "e2e-user" }).click();
+  await page.getByRole("menuitem", { name: "MCP connections" }).click();
+
+  await expect(page).toHaveURL("/mcp");
+  await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
+  await expect(page.getByText("working-cv:read", { exact: true })).toBeVisible();
+  await expect(page.getByText("working-cv:write", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Copy" }).first().click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    "codex mcp add working-cv",
+  );
+});

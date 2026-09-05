@@ -16,6 +16,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as LoginRouteRouteImport } from './routes/login/route'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as LegalsPrivacyRouteImport } from './routes/legals/privacy'
@@ -57,6 +58,11 @@ const InsightsRoute = InsightsRouteImport.update({
 const LoginRouteRoute = LoginRouteRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/insights': typeof InsightsRoute
+  '/mcp': typeof McpRoute
   '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/insights': typeof InsightsRoute
+  '/mcp': typeof McpRoute
   '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/insights': typeof InsightsRoute
+  '/mcp': typeof McpRoute
   '/support': typeof SupportRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/faq'
     | '/insights'
+    | '/mcp'
     | '/support'
     | '/legals/privacy'
     | '/legals/terms'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/faq'
     | '/insights'
+    | '/mcp'
     | '/support'
     | '/legals/privacy'
     | '/legals/terms'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/faq'
     | '/insights'
+    | '/mcp'
     | '/support'
     | '/legals/privacy'
     | '/legals/terms'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   FaqRoute: typeof FaqRoute
   InsightsRoute: typeof InsightsRoute
+  McpRoute: typeof McpRoute
   SupportRoute: typeof SupportRoute
   LegalsPrivacyRoute: typeof LegalsPrivacyRoute
   LegalsTermsRoute: typeof LegalsTermsRoute
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -335,6 +355,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   FaqRoute: FaqRoute,
   InsightsRoute: InsightsRoute,
+  McpRoute: McpRoute,
   SupportRoute: SupportRoute,
   LegalsPrivacyRoute: LegalsPrivacyRoute,
   LegalsTermsRoute: LegalsTermsRoute,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isReservedUsername, isValidUsername, normalizeUsername } from ".";
 
 describe("username policy", () => {
-  it.each(["dashboard", "explore", "faq", "legals", "login", "onboarding"])(
+  it.each(["dashboard", "explore", "faq", "legals", "login", "mcp", "onboarding"])(
     "reserves application route %s",
     (username) => expect(isReservedUsername(username)).toBe(true),
   );
