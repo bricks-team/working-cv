@@ -49,8 +49,9 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
   await expect(page.getByRole("heading", { name: "Connect working.cv Playwright?" })).toBeVisible();
   await expect(page.locator(".brand img")).toHaveAttribute(
     "src",
-    "https://www.working.cv/favicon.svg",
+    "https://www.working.cv/working-cv-wordmark.svg",
   );
+  await expect(page.locator(".brand img")).toHaveAttribute("alt", "working.cv");
   await expect(page.getByText("Read your working.cv data")).toBeVisible();
   await expect(page.getByText("Update your working.cv data")).toBeVisible();
   await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
@@ -69,7 +70,20 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
       .evaluate((node) => getComputedStyle(node).fontFamily),
   ).toContain("Pretendard Variable");
   await expect(page.locator("main")).toHaveCSS("border-radius", "16px");
-  await expect(page.getByRole("button", { name: "Allow access" })).toHaveCSS("height", "40px");
+  await expect(page.getByRole("button", { name: "Allow access" })).toHaveCSS("min-height", "40px");
+  await expect(page.locator(".check svg").first()).toHaveAttribute("viewBox", "0 0 24 24");
+  await expect(page.locator('.check path[d="M5 12l5 5l10 -10"]')).toHaveCount(2);
+  expect(
+    await page
+      .locator("li")
+      .first()
+      .evaluate((row) => {
+        const icon = row.querySelector(".permission-icon")?.getBoundingClientRect();
+        const label = row.querySelector("strong")?.getBoundingClientRect();
+        if (!icon || !label) throw new Error("Permission row alignment targets are missing");
+        return Math.abs(icon.top + icon.height / 2 - (label.top + label.height / 2));
+      }),
+  ).toBeLessThan(1);
 
   const approvalResponse = await request.post(authorizeUrl.toString(), {
     form: { decision: "approve" },

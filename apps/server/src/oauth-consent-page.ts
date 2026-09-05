@@ -12,9 +12,8 @@ const consentStyles = `
 *{box-sizing:border-box}
 body{align-items:center;background:var(--background-neutral);color:var(--foreground-neutral);display:flex;font-family:var(--font-sans);font-size:16px;font-synthesis:none;line-height:1.5;margin:0;min-height:100svh;padding:24px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 main{background:var(--background-layer);border:1px solid var(--stroke-neutral);border-radius:16px;box-shadow:var(--shadow);margin:auto;max-width:480px;padding:24px;width:100%}
-.brand{align-items:center;display:flex;gap:12px}
-.brand img{height:32px;width:32px}
-.brand span{font-size:16px;font-weight:600}
+.brand{display:flex}
+.brand img{display:block;height:16px;width:auto}
 h1{font-size:24px;font-weight:600;line-height:1.25;margin:32px 0 0;text-wrap:balance}
 .lede{color:var(--foreground-muted);line-height:1.625;margin:12px 0 0}
 .account{background:var(--background-neutral);border-radius:10px;font-size:14px;margin:24px 0 0;padding:12px 16px}
@@ -22,27 +21,32 @@ h1{font-size:24px;font-weight:600;line-height:1.25;margin:32px 0 0;text-wrap:bal
 h2{font-size:14px;font-weight:500;line-height:1.5;margin:24px 0 0}
 ul{display:grid;gap:8px;list-style:none;margin:12px 0 0;padding:0}
 li{align-items:flex-start;border:1px solid var(--stroke-neutral);border-radius:10px;display:flex;gap:12px;padding:12px}
-.check{align-items:center;background:var(--brand);border-radius:9999px;color:var(--on-brand);display:inline-flex;flex:0 0 auto;font-size:12px;height:20px;justify-content:center;margin-top:1px;width:20px}
-li strong{display:block;font-size:14px;font-weight:500}
+.permission-icon{align-items:center;display:flex;flex:0 0 20px;height:21px;justify-content:center}
+.check{align-items:center;background:var(--brand);border-radius:9999px;color:var(--on-brand);display:flex;height:20px;justify-content:center;width:20px}
+.check svg{display:block;height:16px;width:16px}
+.permission-copy{min-width:0}
+li strong{display:block;font-size:14px;font-weight:500;line-height:1.5}
 li small{color:var(--foreground-muted);display:block;font-size:12px;line-height:1.5;margin-top:2px}
 .security{color:var(--foreground-muted);font-size:12px;margin:12px 0 0}
 form{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:24px}
-button{border:1px solid transparent;border-radius:10px;cursor:pointer;font:600 14px/1 var(--font-sans);height:40px;padding:0 14px;transition:background-color 100ms cubic-bezier(.2,0,0,1),scale 100ms cubic-bezier(.2,0,0,1)}
+button{border:1px solid transparent;border-radius:10px;cursor:pointer;font:600 14px/1.25 var(--font-sans);min-height:40px;padding:10px 14px;transition:background-color 100ms cubic-bezier(.2,0,0,1),scale 100ms cubic-bezier(.2,0,0,1)}
 button:active{scale:.96}
 button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 .approve{background:var(--brand);color:var(--on-brand)}
-.approve:hover{background:oklch(.145 0 none)}
 .deny{background:var(--background-neutral);color:var(--foreground-neutral)}
-.deny:hover{background:oklch(.9389 0 none)}
+@media (hover:hover){.approve:hover{background:oklch(.145 0 none)}.deny:hover{background:oklch(.9389 0 none)}}
 @media (min-width:480px){main{padding:32px}}
 @media (max-width:359px){form{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--background-layer:oklch(.145 0 none);--background-neutral:oklch(.1 0 none);--foreground-neutral:oklch(.9619 0 none);--foreground-muted:oklch(.8373 0 none);--stroke-neutral:oklch(.2044 0 none);--stroke-focus:oklch(.9619 0 none);--brand:oklch(.9619 0 none);--on-brand:oklch(.2044 0 none);--shadow:0 12px 32px oklch(0 0 none / .32)}.approve:hover{background:oklch(.9001 0 none)}.deny:hover{background:oklch(.2044 0 none)}}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--background-layer:oklch(.145 0 none);--background-neutral:oklch(.1 0 none);--foreground-neutral:oklch(.9619 0 none);--foreground-muted:oklch(.8373 0 none);--stroke-neutral:oklch(.2044 0 none);--stroke-focus:oklch(.9619 0 none);--brand:oklch(.9619 0 none);--on-brand:oklch(.2044 0 none);--shadow:0 12px 32px oklch(0 0 none / .32)}}
+@media (prefers-color-scheme:dark) and (hover:hover){.approve:hover{background:oklch(.9001 0 none)}.deny:hover{background:oklch(.2044 0 none)}}
 `;
+
+const checkIcon = `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l5 5l10 -10"/></svg>`;
 
 export function renderOAuthPage(body: string, status = 200) {
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Connect to working.cv</title><style>${consentStyles}</style></head><body><main><header class="brand"><img alt="" src="https://www.working.cv/favicon.svg"><span>working.cv</span></header>${body}</main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Connect to working.cv</title><style>${consentStyles}</style></head><body><main><header class="brand"><img alt="working.cv" src="https://www.working.cv/working-cv-wordmark.svg"></header>${body}</main></body></html>`,
     {
       headers: {
         "cache-control": "private, no-store",
@@ -67,10 +71,10 @@ export function renderOAuthConsentPage({
 }) {
   const permissions = [
     scopes.includes("working-cv:read")
-      ? `<li><span class="check" aria-hidden="true">✓</span><span><strong>Read your working.cv data</strong><small>View your private CV, publication settings, analytics, and account export.</small></span></li>`
+      ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>Read your working.cv data</strong><small>View your private CV, publication settings, analytics, and account export.</small></span></li>`
       : "",
     scopes.includes("working-cv:write")
-      ? `<li><span class="check" aria-hidden="true">✓</span><span><strong>Update your working.cv data</strong><small>Edit and publish your CV, change your username, and manage images and account settings.</small></span></li>`
+      ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>Update your working.cv data</strong><small>Edit and publish your CV, change your username, and manage images and account settings.</small></span></li>`
       : "",
   ].join("");
 

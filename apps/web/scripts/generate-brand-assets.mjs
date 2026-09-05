@@ -34,7 +34,17 @@ const introWordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 9
   ${introWordmarkPaths.join("\n  ")}
 </svg>`;
 
+const siteWordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 9" role="img" aria-label="working.cv">
+  <style>
+    path { fill: #111111; }
+    @media (prefers-color-scheme: dark) { path { fill: #ffffff; } }
+  </style>
+  ${introWordmarkPaths.join("\n  ")}
+</svg>
+`;
+
 await writeFile(resolve(publicDir, "favicon.svg"), favicon);
+await writeFile(resolve(publicDir, "working-cv-wordmark.svg"), siteWordmark);
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

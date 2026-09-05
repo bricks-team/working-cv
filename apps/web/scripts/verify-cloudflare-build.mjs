@@ -12,6 +12,7 @@ const requiredAssets = [
   "favicon-32x32.png",
   "apple-touch-icon.png",
   "og-image.png",
+  "working-cv-wordmark.svg",
 ];
 
 if (!(existsSync(server) && existsSync(client))) {
