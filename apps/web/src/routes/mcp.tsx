@@ -86,7 +86,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
           {copied ? m.mcp_copied() : m.mcp_copy()}
         </Button>
       </Flex>
-      <pre className="mt-dimension-3 overflow-x-auto rounded-control-medium bg-background-neutral-inverted p-dimension-3 font-mono text-caption text-foreground-neutral-inverted">
+      <pre className="mt-dimension-3 overflow-x-auto rounded-control-medium bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
         <code>{command}</code>
       </pre>
     </Box>

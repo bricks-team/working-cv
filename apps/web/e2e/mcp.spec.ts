@@ -166,6 +166,7 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
 
 test("opens MCP connection guidance from the account menu", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
 
   const navigation = page.getByRole("navigation", { name: "CV content" });
@@ -179,6 +180,26 @@ test("opens MCP connection guidance from the account menu", async ({ context, pa
   await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
   await expect(page.getByText("GitHub Copilot", { exact: true })).toBeVisible();
   await expect(page.getByText("Paseo", { exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(
+    await page
+      .locator("pre")
+      .first()
+      .evaluate((command) => {
+        const probe = document.createElement("div");
+        probe.style.backgroundColor = "var(--background-neutral)";
+        probe.style.color = "var(--foreground-neutral)";
+        document.body.appendChild(probe);
+        const commandStyle = getComputedStyle(command);
+        const probeStyle = getComputedStyle(probe);
+        const matchesThemeTokens = {
+          background: commandStyle.backgroundColor === probeStyle.backgroundColor,
+          foreground: commandStyle.color === probeStyle.color,
+        };
+        probe.remove();
+        return matchesThemeTokens;
+      }),
+  ).toEqual({ background: true, foreground: true });
 
   await page.getByRole("button", { name: "Copy" }).nth(1).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
