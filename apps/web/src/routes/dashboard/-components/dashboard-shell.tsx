@@ -30,6 +30,7 @@ interface DashboardShellProps {
   readonly handle: string;
   readonly onAction: (section: DashboardEditorSection) => void;
   readonly onInsights?: () => void;
+  readonly onMcp?: () => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
@@ -58,6 +59,7 @@ export function DashboardShell({
   handle,
   onAction,
   onInsights,
+  onMcp,
   onSignOut,
   openNavigationLabel,
   profileHref,
@@ -107,6 +109,7 @@ export function DashboardShell({
     handle,
     mcpHref,
     mcpLabel,
+    onMcp,
     onProfileSettings: () => onAction("settings"),
     onSignOut,
     profileSettingsLabel,

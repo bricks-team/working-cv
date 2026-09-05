@@ -48,6 +48,7 @@ interface DashboardUserMenuProps {
   readonly handle: string;
   readonly mcpHref: string;
   readonly mcpLabel: string;
+  readonly onMcp?: () => void;
   readonly onNavigate?: () => void;
   readonly onProfileSettings: () => void;
   readonly onSignOut: () => void;
@@ -171,6 +172,7 @@ function DashboardUserMenu({
   handle,
   mcpHref,
   mcpLabel,
+  onMcp,
   onNavigate,
   onProfileSettings,
   onSignOut,
@@ -244,7 +246,15 @@ function DashboardUserMenu({
             {profileSettingsLabel}
           </Menu.Item>
           <Menu.Item
-            onClick={onNavigate}
+            onClick={(event) => {
+              if (!onMcp || !shouldHandleInApp(event)) {
+                onNavigate?.();
+                return;
+              }
+              event.preventDefault();
+              onMcp();
+              onNavigate?.();
+            }}
             prefix={<SparkleFilledIcon />}
             render={<a aria-label={mcpLabel} href={mcpHref} />}
           >
