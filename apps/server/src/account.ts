@@ -152,93 +152,95 @@ async function deleteObjectsByPrefix(
   }
 }
 
-export function createRuntimeAccountHandler(bindings: ServerBindings) {
+export async function deleteRuntimeUserData(bindings: ServerBindings, userId: string) {
+  const bucket = requireAvatarBucket(bindings.AVATARS);
+  await deleteObjectsByPrefix(bucket, `cv-images/${userId}/`);
+  await bucket.delete(avatarObjectKey(userId));
+  await getDb(bindings.DB).delete(user).where(eq(user.id, userId));
+}
+
+export async function loadRuntimeAccountExport(
+  bindings: ServerBindings,
+  userId: string,
+): Promise<AccountExport | null> {
   const database = getDb(bindings.DB);
   const env = parseServerEnv(bindings);
-  const bucket = requireAvatarBucket(bindings.AVATARS);
+  const [owner] = await database.select().from(user).where(eq(user.id, userId)).limit(1);
+  if (!owner) return null;
+
+  const [providers, storedDocument, snapshot, acceptances] = await Promise.all([
+    database
+      .select({
+        accountId: account.accountId,
+        createdAt: account.createdAt,
+        providerId: account.providerId,
+        scope: account.scope,
+      })
+      .from(account)
+      .where(eq(account.userId, userId)),
+    database
+      .select({ payload: cvDocument.payload, version: cvDocument.version })
+      .from(cvDocument)
+      .where(eq(cvDocument.userId, userId))
+      .limit(1),
+    database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
+    database
+      .select({
+        acceptedAt: legalAcceptance.acceptedAt,
+        age14Confirmed: legalAcceptance.age14Confirmed,
+        locale: legalAcceptance.locale,
+        privacyVersion: legalAcceptance.privacyVersion,
+        termsVersion: legalAcceptance.termsVersion,
+      })
+      .from(legalAcceptance)
+      .where(eq(legalAcceptance.userId, userId)),
+  ]);
+  const stored = storedDocument[0];
+  const publicSnapshot = snapshot[0];
+  const cipher = await createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
+  return {
+    account: {
+      createdAt: owner.createdAt,
+      email: owner.email,
+      emailVerified: owner.emailVerified,
+      image: owner.image,
+      name: owner.name,
+      preferredLocale: owner.preferredLocale,
+      updatedAt: owner.updatedAt,
+      username: owner.username,
+    },
+    authProviders: providers,
+    cvDocument: stored
+      ? { payload: parsePayload(await cipher.decrypt(stored.payload, userId, stored.version)) }
+      : null,
+    exportedAt: new Date().toISOString(),
+    format: EXPORT_FORMAT,
+    legalAcceptances: acceptances,
+    publicCv: publicSnapshot
+      ? {
+          discoverable: publicSnapshot.discoverable,
+          displayName: publicSnapshot.displayName,
+          headline: publicSnapshot.headline,
+          location: publicSnapshot.location,
+          payload: parsePayload(publicSnapshot.payload),
+        }
+      : null,
+    version: EXPORT_VERSION,
+  };
+}
+
+export function createRuntimeAccountHandler(bindings: ServerBindings) {
+  const env = parseServerEnv(bindings);
   const allowedOrigins = new Set(env.WEB_ORIGINS.split(",").map((origin) => origin.trim()));
-  const cipher = createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
 
   return createAccountHandler({
-    deleteUserData: async (userId) => {
-      // Stored objects go first so a failed deletion never orphans personal images.
-      await deleteObjectsByPrefix(bucket, `cv-images/${userId}/`);
-      await bucket.delete(avatarObjectKey(userId));
-      await database.delete(user).where(eq(user.id, userId));
-    },
+    deleteUserData: (userId) => deleteRuntimeUserData(bindings, userId),
     getSession: async (headers) => {
       const session = await (await getAuth(bindings)).api.getSession({ headers });
       return session ? { user: { id: session.user.id } } : null;
     },
     isAllowedOrigin: (origin) => Boolean(origin && allowedOrigins.has(origin)),
-    loadAccountExport: async (userId) => {
-      const [owner] = await database.select().from(user).where(eq(user.id, userId)).limit(1);
-      if (!owner) return null;
-
-      const [providers, storedDocument, snapshot, acceptances] = await Promise.all([
-        database
-          .select({
-            accountId: account.accountId,
-            createdAt: account.createdAt,
-            providerId: account.providerId,
-            scope: account.scope,
-          })
-          .from(account)
-          .where(eq(account.userId, userId)),
-        database
-          .select({ payload: cvDocument.payload, version: cvDocument.version })
-          .from(cvDocument)
-          .where(eq(cvDocument.userId, userId))
-          .limit(1),
-        database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
-        database
-          .select({
-            acceptedAt: legalAcceptance.acceptedAt,
-            age14Confirmed: legalAcceptance.age14Confirmed,
-            locale: legalAcceptance.locale,
-            privacyVersion: legalAcceptance.privacyVersion,
-            termsVersion: legalAcceptance.termsVersion,
-          })
-          .from(legalAcceptance)
-          .where(eq(legalAcceptance.userId, userId)),
-      ]);
-
-      const stored = storedDocument[0];
-      const publicSnapshot = snapshot[0];
-      return {
-        account: {
-          createdAt: owner.createdAt,
-          email: owner.email,
-          emailVerified: owner.emailVerified,
-          image: owner.image,
-          name: owner.name,
-          preferredLocale: owner.preferredLocale,
-          updatedAt: owner.updatedAt,
-          username: owner.username,
-        },
-        authProviders: providers,
-        cvDocument: stored
-          ? {
-              payload: parsePayload(
-                await (await cipher).decrypt(stored.payload, userId, stored.version),
-              ),
-            }
-          : null,
-        exportedAt: new Date().toISOString(),
-        format: EXPORT_FORMAT,
-        legalAcceptances: acceptances,
-        publicCv: publicSnapshot
-          ? {
-              discoverable: publicSnapshot.discoverable,
-              displayName: publicSnapshot.displayName,
-              headline: publicSnapshot.headline,
-              location: publicSnapshot.location,
-              payload: parsePayload(publicSnapshot.payload),
-            }
-          : null,
-        version: EXPORT_VERSION,
-      };
-    },
+    loadAccountExport: (userId) => loadRuntimeAccountExport(bindings, userId),
     revokeSessions: async (headers) => {
       const auth = await getAuth(bindings);
       const { headers: responseHeaders } = await auth.api.revokeSessions({

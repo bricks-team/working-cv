@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signIn } from "~/lib/auth-client";
-import { AuthForms } from "./auth-forms";
+import { AuthForms, getPostAuthCallbackURL } from "./auth-forms";
 
 vi.mock("~/lib/auth-client", () => ({
   signIn: { social: vi.fn() },
@@ -36,6 +36,25 @@ describe("login authentication form", () => {
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:8787/api/legal-acceptance",
       expect.objectContaining({ credentials: "include", method: "POST" }),
+    );
+  });
+
+  it("returns to a working.cv OAuth authorization request after login", async () => {
+    const user = userEvent.setup();
+    const callbackUrl = "http://localhost:8787/oauth/authorize?client_id=codex&state=authenticated";
+
+    render(<AuthForms callbackUrl={callbackUrl} />);
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
+
+    expect(signIn.social).toHaveBeenCalledWith(
+      expect.objectContaining({ callbackURL: callbackUrl }),
+    );
+  });
+
+  it("rejects an OAuth callback on another origin", () => {
+    expect(getPostAuthCallbackURL("https://attacker.example/oauth/authorize")).toBe(
+      "https://www.working.cv/dashboard",
     );
   });
 

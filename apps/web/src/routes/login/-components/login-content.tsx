@@ -4,7 +4,7 @@ import { FocusedPageShell } from "~/components/focused-page-shell";
 import { fadeIn } from "~/lib/animations";
 import { AuthForms } from "./auth-forms";
 
-export function LoginContent() {
+export function LoginContent({ callbackUrl }: { callbackUrl?: string }) {
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
@@ -18,7 +18,7 @@ export function LoginContent() {
       </motion.h1>
 
       <motion.div className="mt-7" {...fadeIn(0.1, reducedMotion)}>
-        <AuthForms />
+        <AuthForms callbackUrl={callbackUrl} />
       </motion.div>
 
       <motion.p

@@ -588,6 +588,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cloudflare/workers-oauth-provider@npm:^0.10.3":
+  version: 0.10.3
+  resolution: "@cloudflare/workers-oauth-provider@npm:0.10.3"
+  checksum: 10c0/98938b5638e9119485770098bb41c5d6f6f0835277995f5408b0c883ffb28590e90c2d8b5ce67f5567d71e66dcd4bf24a948529277ecd528197a30ffd5ebbe88
+  languageName: node
+  linkType: hard
+
 "@cloudflare/workers-types@npm:^5.20260808.1":
   version: 5.20260808.1
   resolution: "@cloudflare/workers-types@npm:5.20260808.1"
@@ -2323,6 +2330,25 @@ __metadata:
   version: 0.1.1
   resolution: "@lix-js/server-protocol-schema@npm:0.1.1"
   checksum: 10c0/b6d5f557b3fd0764d0ad17312fbbfc379472dce48e6ba36a4aa1171d691b4f19eb43193f46db6ec57af50ee9dbf5be5b1f4c5c4603cc504d640cf19e4633214b
+  languageName: node
+  linkType: hard
+
+"@modelcontextprotocol/core@npm:2.0.0":
+  version: 2.0.0
+  resolution: "@modelcontextprotocol/core@npm:2.0.0"
+  dependencies:
+    zod: "npm:^4.2.0"
+  checksum: 10c0/1cb96fcebfb60651775bcaa3b1e92b47b9317239e9e0352a2d6a404f77d1abfb68ce5b462becd073cddc4db08f2f0024cd3c7dd2582e3463ddb958f65b73fbe3
+  languageName: node
+  linkType: hard
+
+"@modelcontextprotocol/server@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "@modelcontextprotocol/server@npm:2.0.0"
+  dependencies:
+    "@modelcontextprotocol/core": "npm:2.0.0"
+    zod: "npm:^4.2.0"
+  checksum: 10c0/18f5dbb4c533eda392a66565d8177d792c8018d3455d2cb241102917f660c0c73181e80cbf2b76b1c0e8efae22e7ee0fbb1c27e667d439ba596f1c6059c1d8af
   languageName: node
   linkType: hard
 
@@ -5627,7 +5653,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@working-cv/server@workspace:apps/server"
   dependencies:
+    "@cloudflare/workers-oauth-provider": "npm:^0.10.3"
     "@cloudflare/workers-types": "npm:^5.20260808.1"
+    "@modelcontextprotocol/server": "npm:^2.0.0"
     "@pothos/core": "npm:^4.13.1"
     "@pothos/plugin-relay": "npm:^4.7.1"
     "@types/node": "npm:^26.2.0"
@@ -5645,6 +5673,7 @@ __metadata:
     vite: "npm:^8.2.1"
     vitest: "npm:^4.1.10"
     wrangler: "npm:^4.120.0"
+    zod: "npm:^4.5.4"
   languageName: unknown
   linkType: soft
 
@@ -14107,6 +14136,13 @@ __metadata:
     cookie: "npm:^1.0.2"
     youch-core: "npm:^0.3.3"
   checksum: 10c0/588d65aa5837a46c8473cf57a9129115383f57aad5899915d37005950decfefc66bec85b8a1262dbefd623a122c279095074655889317311a554f9c2e290a5b3
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.2.0, zod@npm:^4.5.4":
+  version: 4.5.4
+  resolution: "zod@npm:4.5.4"
+  checksum: 10c0/511a2a4d1a6f875dfdd70a1586989a8b14ef126776cd6218a2c760b9f65f14ef389ec20d92ee1aa4fcb4566d4ff3fa012956044f9dc503510d82e4c756a8ba92
   languageName: node
   linkType: hard
 
