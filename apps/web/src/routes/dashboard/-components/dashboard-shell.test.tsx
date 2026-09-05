@@ -11,6 +11,7 @@ const actions = [
 
 function renderShell() {
   const onAction = vi.fn();
+  const onMcp = vi.fn();
   const onSignOut = vi.fn();
 
   const rendered = render(
@@ -23,12 +24,15 @@ function renderShell() {
         closeNavigationLabel="Close navigation"
         insightsHref="/insights"
         insightsLabel="Insights"
+        mcpHref="/mcp"
+        mcpLabel="MCP"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}
         expandNavigationLabel="Expand navigation"
         handle="haklee"
         onAction={onAction}
+        onMcp={onMcp}
         onSignOut={onSignOut}
         openNavigationLabel="Open navigation"
         profileHref="/haklee"
@@ -41,7 +45,7 @@ function renderShell() {
     </main>,
   );
 
-  return { ...rendered, onAction, onSignOut };
+  return { ...rendered, onAction, onMcp, onSignOut };
 }
 
 describe("DashboardShell", () => {
@@ -109,6 +113,18 @@ describe("DashboardShell", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
     expect(onAction).toHaveBeenCalledWith("settings");
+  });
+
+  it("links to MCP from the account menu", async () => {
+    const user = userEvent.setup();
+    const { onMcp } = renderShell();
+
+    await user.click(screen.getByRole("button", { name: "haklee" }));
+
+    expect(await screen.findByRole("menuitem", { name: "MCP" })).toHaveAttribute("href", "/mcp");
+    await user.click(screen.getByRole("menuitem", { name: "MCP" }));
+
+    expect(onMcp).toHaveBeenCalledOnce();
   });
 
   it("keeps the account avatar reachable in the collapsed rail", async () => {
@@ -263,6 +279,8 @@ describe("DashboardShell", () => {
           handle="haklee"
           insightsHref="/insights"
           insightsLabel="Insights"
+          mcpHref="/mcp"
+          mcpLabel="MCP"
           onAction={vi.fn()}
           onInsights={onInsights}
           onSignOut={vi.fn()}

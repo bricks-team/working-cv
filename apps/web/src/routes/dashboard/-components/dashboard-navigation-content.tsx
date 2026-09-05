@@ -6,6 +6,7 @@ import {
   ExternalLinkFilledIcon,
   FolderFilledIcon,
   SchoolFilledIcon,
+  SparkleFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
@@ -45,6 +46,9 @@ interface DashboardUserMenuProps {
   readonly active: boolean;
   readonly avatarUrl?: string;
   readonly handle: string;
+  readonly mcpHref: string;
+  readonly mcpLabel: string;
+  readonly onMcp?: () => void;
   readonly onNavigate?: () => void;
   readonly onProfileSettings: () => void;
   readonly onSignOut: () => void;
@@ -166,6 +170,9 @@ function DashboardUserMenu({
   active,
   avatarUrl,
   handle,
+  mcpHref,
+  mcpLabel,
+  onMcp,
   onNavigate,
   onProfileSettings,
   onSignOut,
@@ -237,6 +244,21 @@ function DashboardUserMenu({
             prefix={<UserFilledIcon />}
           >
             {profileSettingsLabel}
+          </Menu.Item>
+          <Menu.Item
+            onClick={(event) => {
+              if (!onMcp || !shouldHandleInApp(event)) {
+                onNavigate?.();
+                return;
+              }
+              event.preventDefault();
+              onMcp();
+              onNavigate?.();
+            }}
+            prefix={<SparkleFilledIcon />}
+            render={<a aria-label={mcpLabel} href={mcpHref} />}
+          >
+            {mcpLabel}
           </Menu.Item>
           <Menu.Separator />
           <Menu.Item
