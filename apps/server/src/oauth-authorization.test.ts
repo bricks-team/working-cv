@@ -13,7 +13,10 @@ describe("renderOAuthConsentPage", () => {
     expect(response.headers.get("content-security-policy")).toContain(
       "img-src https://www.working.cv",
     );
-    expect(body).toContain('src="https://www.working.cv/favicon.svg"');
+    expect(body).toContain('alt="working.cv"');
+    expect(body).toContain('src="https://www.working.cv/working-cv-wordmark.svg"');
+    expect(body.match(/<path d="M5 12l5 5l10 -10"\/>/g)).toHaveLength(2);
+    expect(body).not.toContain("✓");
     expect(body).toContain("Connect Universal MCP client?");
     expect(body).toContain("Read your working.cv data");
     expect(body).toContain("Update your working.cv data");

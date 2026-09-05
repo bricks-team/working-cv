@@ -22,6 +22,7 @@ describe("web brand metadata", () => {
       "favicon-32x32.png",
       "apple-touch-icon.png",
       "og-image.png",
+      "working-cv-wordmark.svg",
     ]) {
       expect(existsSync(resolve(publicDir, name))).toBe(true);
     }
@@ -56,6 +57,13 @@ describe("web brand metadata", () => {
     expect(faviconSvg).toContain("fill: #ffffff");
     expect(faviconSvg).not.toContain("<rect");
     expect(faviconSvg).not.toContain("<text");
+
+    const wordmarkSvg = readFileSync(resolve(publicDir, "working-cv-wordmark.svg"), "utf8");
+    expect(wordmarkSvg).toContain('viewBox="0 0 86 9"');
+    expect(wordmarkSvg).toContain('aria-label="working.cv"');
+    expect(wordmarkSvg).toContain("prefers-color-scheme: dark");
+    expect(wordmarkSvg.match(/<path\b/g)).toHaveLength(10);
+    expect(wordmarkSvg).not.toContain("<text");
 
     const faviconIco = readFileSync(resolve(publicDir, "favicon.ico"));
     const faviconView = new DataView(
