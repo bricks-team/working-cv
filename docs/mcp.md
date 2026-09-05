@@ -1,6 +1,6 @@
 # MCP 연결
 
-원격 MCP 서버는 `https://api.working.cv/mcp`에서 Streamable HTTP로 제공해요. OAuth 2.1 승인 과정에서 기존 working.cv 계정으로 로그인하고 읽기와 쓰기 권한을 승인해요. MCP 클라이언트에는 웹 세션이나 소셜 로그인 토큰 대신 working.cv 전용 액세스 토큰을 발급해요.
+원격 MCP 서버는 `https://api.working.cv/mcp`에서 Streamable HTTP로 제공해요. 특정 AI 도구에 종속되지 않으며 원격 Streamable HTTP와 OAuth를 지원하는 MCP 클라이언트에서 같은 URL을 사용해요. OAuth 2.1 승인 과정에서 기존 working.cv 계정으로 로그인하고 읽기와 쓰기 권한을 승인해요. MCP 클라이언트에는 웹 세션이나 소셜 로그인 토큰 대신 working.cv 전용 액세스 토큰을 발급해요.
 
 ## 클라이언트 연결
 
@@ -16,6 +16,8 @@ Claude Code에서는 다음 명령으로 서버를 추가한 뒤 대화형 `/mcp
 ```sh
 claude mcp add --transport http working-cv https://api.working.cv/mcp
 ```
+
+GitHub Copilot, Paseo처럼 MCP 설정 화면을 제공하는 클라이언트에서는 전송 방식을 Streamable HTTP로 선택하고 서버 URL `https://api.working.cv/mcp`를 입력해요. 클라이언트가 OAuth를 지원하면 브라우저에서 같은 working.cv 동의 화면으로 연결돼요.
 
 로컬 서버는 URL을 `http://localhost:8787/mcp`로 바꿔서 연결해요. 로컬 웹 앱도 함께 실행해야 로그인과 승인 후 복귀가 가능해요.
 
