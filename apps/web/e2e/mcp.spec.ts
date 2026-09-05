@@ -83,11 +83,19 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
       .first()
       .evaluate((row) => {
         const icon = row.querySelector(".permission-icon")?.getBoundingClientRect();
-        const label = row.querySelector("strong")?.getBoundingClientRect();
-        if (!icon || !label) throw new Error("Permission row alignment targets are missing");
-        return Math.abs(icon.top - label.top);
+        const labelElement = row.querySelector("strong");
+        const label = labelElement?.getBoundingClientRect();
+        if (!icon || !label || !labelElement) {
+          throw new Error("Permission row alignment targets are missing");
+        }
+        return {
+          lineHeightDelta: Math.abs(
+            icon.height - Number.parseFloat(getComputedStyle(labelElement).lineHeight),
+          ),
+          topDelta: Math.abs(icon.top - label.top),
+        };
       }),
-  ).toBeLessThan(1);
+  ).toEqual({ lineHeightDelta: 0, topDelta: 0 });
 
   const approvalResponse = await request.post(authorizeUrl.toString(), {
     form: { decision: "approve" },
