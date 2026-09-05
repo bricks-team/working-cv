@@ -508,16 +508,16 @@ function ListSkeleton({
  */
 export function InsightsPanelSkeleton({
   columns,
+  details,
   emptyLabel,
   heading,
   ranges,
-  window: windowLabel,
 }: {
   readonly columns: readonly string[];
+  readonly details: readonly string[];
   readonly emptyLabel: string;
   readonly heading: string;
   readonly ranges: readonly string[];
-  readonly window: string;
 }) {
   return (
     <Box
@@ -537,12 +537,8 @@ export function InsightsPanelSkeleton({
             </Box>
             <Skeleton className="size-dimension-7 shrink-0" radius="full" />
           </Flex>
-          <Box className="relative mt-dimension-1">
-            <p className="invisible text-body-small">{windowLabel}</p>
-            <Skeleton className="absolute inset-0" radius="8" />
-          </Box>
         </Box>
-        <Flex className="flex-wrap gap-between-chips">
+        <Flex className="w-full flex-wrap gap-between-chips md:w-auto md:justify-end">
           {ranges.map((range) => (
             <Box
               className="relative inline-flex min-h-dimension-9 min-w-dimension-12 items-center justify-center px-dimension-3-5"
@@ -567,13 +563,52 @@ export function InsightsPanelSkeleton({
             </Box>
           ))}
         </Flex>
+        <Box
+          as="dl"
+          className="mt-dimension-3 overflow-hidden rounded-container border border-border bg-background sm:grid sm:grid-cols-3"
+          data-insights-details=""
+        >
+          {details.map((detail, index) => (
+            <Box
+              className="border-border border-t px-4 py-3 first:border-t-0 sm:border-t-0 sm:border-s sm:first:border-s-0"
+              data-insights-detail-metric=""
+              key={detail}
+            >
+              <Box className="relative">
+                <span className="invisible block text-body-small">{detail}</span>
+                <Skeleton className="absolute inset-0" radius="8" />
+              </Box>
+              <Box className="relative mt-dimension-1">
+                <span className="invisible block font-semibold text-label">0.0</span>
+                <Skeleton className="absolute inset-0" radius="8" />
+              </Box>
+              {index === details.length - 1 ? (
+                <Box className="relative mt-dimension-0-5">
+                  <span className="invisible block text-caption">0 views</span>
+                  <Skeleton className="absolute inset-0" radius="8" />
+                </Box>
+              ) : null}
+            </Box>
+          ))}
+        </Box>
         <Skeleton className="mt-4 block h-40 w-full" radius="16" />
-        <Box as="table" className="mt-6 w-full text-sm">
+        <Box as="table" className="mt-6 w-full table-fixed text-sm">
+          <colgroup>
+            <col className="w-[40%]" />
+            <col className="w-[30%] sm:w-[20%]" />
+            <col className="w-[30%] sm:w-[20%]" />
+            <col className="hidden sm:table-column sm:w-[20%]" />
+          </colgroup>
           <thead>
-            <tr className="border-border border-b text-left">
+            <tr className="border-border border-b">
               {columns.map((column, index) => (
                 <th
-                  className={cn("py-2 font-medium", index > 0 && "text-right")}
+                  className={cn(
+                    "py-2 font-medium",
+                    index === 0 && "pe-dimension-3 text-start",
+                    index > 0 && index < columns.length - 1 && "px-dimension-2 text-end",
+                    index === columns.length - 1 && "hidden ps-dimension-2 text-end sm:table-cell",
+                  )}
                   key={column}
                   scope="col"
                 >

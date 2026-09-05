@@ -470,17 +470,27 @@ async function expectInsightsSkeletonParity(
   const skeletonPanel = await readRect(skeleton);
   const skeletonHeader = await readRect(skeleton.locator("> div").first());
   const skeletonCards = await readRects(skeleton.locator("[data-insights-summary-card]"));
+  const skeletonDetails = await readRects(skeleton.locator("[data-insights-detail-metric]"));
   const skeletonRows = await readRects(skeleton.locator("tr"));
 
   await graphQL.release();
 
   const panel = page.locator("[data-insights-panel]");
   await expect(panel).toBeVisible({ timeout: 20_000 });
+  await expect(panel.locator("[data-insights-detail-metric]")).toHaveCount(3);
+  const tableHeaders = panel.locator("[data-insights-table] thead th");
+  await expect(tableHeaders).toHaveCount(4);
+  await expect(tableHeaders.first()).toHaveCSS("text-align", "start");
+  await expect(tableHeaders.nth(1)).toHaveCSS("text-align", "end");
   expectMatchingRect(skeletonPanel, await readRect(panel));
   expectMatchingRect(skeletonHeader, await readRect(panel.locator("> div").first()));
   expectMatchingRects(
     skeletonCards,
     await readRects(panel.locator("[data-insights-summary-card]")),
+  );
+  expectMatchingRects(
+    skeletonDetails,
+    await readRects(panel.locator("[data-insights-detail-metric]")),
   );
   expectMatchingRects(skeletonRows, await readRects(panel.locator("tr")));
 }
