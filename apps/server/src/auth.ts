@@ -301,4 +301,9 @@ export function getAuth(bindings: ServerBindings): Promise<Auth> {
   return pending;
 }
 
+export async function revokeUserSessions(bindings: ServerBindings, userId: string): Promise<void> {
+  const context = await (await getAuth(bindings)).$context;
+  await context.internalAdapter.deleteUserSessions(userId);
+}
+
 export type Auth = Awaited<ReturnType<typeof createAuth>>;

@@ -24,6 +24,8 @@
     "company-logos:upload": "node scripts/upload-company-logos.mjs"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^0.10.3",
+    "@modelcontextprotocol/server": "^2.0.0",
     "@pothos/core": "^4.13.1",
     "@pothos/plugin-relay": "^4.7.1",
     "@working-cv/username": "workspace:^",
@@ -32,7 +34,8 @@
     "graphql": "^16.14.2",
     "graphql-yoga": "^5.21.2",
     "isbot": "^5.2.1",
-    "valibot": "^1.4.2"
+    "valibot": "^1.4.2",
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260808.1",

@@ -28,3 +28,16 @@ export async function createContext(
     userId: session?.user.id ?? null,
   };
 }
+
+export async function createAuthenticatedContext(
+  bindings: ServerBindings,
+  userId: string,
+): Promise<GraphQLContext> {
+  const env = parseServerEnv(bindings);
+  return {
+    db: getDb(bindings.DB),
+    documentCipher: await createCvDocumentCipher(cvDocumentKeyringFromEnv(env)),
+    session: null,
+    userId,
+  };
+}

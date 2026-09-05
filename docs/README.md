@@ -13,5 +13,6 @@
 | 외부 사례를 채택한 이유 | [`research/README.md`](../research/README.md)                                                        |
 | 실제 검증 명령          | 루트와 각 워크스페이스의 `package.json`                                                              |
 | 테스트 계층과 QA 증거   | [`QUALITY.md`](QUALITY.md)                                                                           |
+| MCP 연결과 도구 계약    | [`mcp.md`](mcp.md), `apps/server/src/mcp.ts`, `apps/server/src/oauth-authorization.ts`               |
 
 새 문서를 만들기 전에 소스, 테스트, 가까운 `AGENTS.md` 또는 기존 연구 노트로 설명할 수 있는지 확인해요. 완료된 계획, 시점별 리뷰, 현재 구현과 중복되는 설명은 Git 기록에 맡기고 저장소에서는 제거해요.

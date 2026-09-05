@@ -7,6 +7,7 @@ import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 import { ParaglideMessage } from "~/components/paraglide-message";
 import { routes } from "~/constants/routes";
+import { parseLoginCallbackUrl } from "./login-callback";
 
 const authenticationProviders = [
   { id: "google", Icon: LogoGoogle, label: m.auth_continue_with_google },
@@ -15,11 +16,12 @@ const authenticationProviders = [
   { id: "twitter", Icon: LogoX, label: m.auth_continue_with_x },
 ] as const;
 
-function getPostAuthCallbackURL() {
-  return new URL("/dashboard", window.location.origin).toString();
+export function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
+  const dashboardUrl = new URL("/dashboard", window.location.origin).toString();
+  return parseLoginCallbackUrl(requestedCallbackUrl) ?? dashboardUrl;
 }
 
-export function AuthForms() {
+export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
@@ -45,7 +47,7 @@ export function AuthForms() {
     setError(null);
     try {
       await requestBrowser("/api/dev/login", { method: "POST" });
-      window.location.assign("/dashboard");
+      window.location.assign(getPostAuthCallbackURL(callbackUrl));
     } catch {
       setError(m.auth_error());
       setIsDevLoginPending(false);
@@ -68,7 +70,7 @@ export function AuthForms() {
       });
       await signIn.social({
         provider: id,
-        callbackURL: getPostAuthCallbackURL(),
+        callbackURL: getPostAuthCallbackURL(callbackUrl),
         fetchOptions: {
           onError: () => {
             setError(m.auth_error());

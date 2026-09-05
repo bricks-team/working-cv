@@ -75,6 +75,8 @@ export interface ServerEnv {
 
 export interface ServerBindings {
   AUTH_SESSIONS?: KVNamespace;
+  OAUTH_KV?: KVNamespace;
+  OAUTH_PROVIDER?: import("@cloudflare/workers-oauth-provider").OAuthHelpers;
   EVENTS?: AnalyticsEngineDataset;
   AVATARS?: R2Bucket;
   DB?: D1Database;
