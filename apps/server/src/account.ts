@@ -8,6 +8,7 @@ import {
   cvDocumentKeyringFromEnv,
   parseServerEnv,
   requireAvatarBucket,
+  requireDbBinding,
   type ServerBindings,
 } from "./env";
 
@@ -152,6 +153,21 @@ async function deleteObjectsByPrefix(
   }
 }
 
+const accountCipherByDatabase = new WeakMap<
+  D1Database,
+  ReturnType<typeof createCvDocumentCipher>
+>();
+
+function getAccountCipher(bindings: ServerBindings) {
+  const database = requireDbBinding(bindings.DB);
+  const cached = accountCipherByDatabase.get(database);
+  if (cached) return cached;
+  const env = parseServerEnv(bindings);
+  const cipher = createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
+  accountCipherByDatabase.set(database, cipher);
+  return cipher;
+}
+
 export async function deleteRuntimeUserData(bindings: ServerBindings, userId: string) {
   const bucket = requireAvatarBucket(bindings.AVATARS);
   await deleteObjectsByPrefix(bucket, `cv-images/${userId}/`);
@@ -164,7 +180,6 @@ export async function loadRuntimeAccountExport(
   userId: string,
 ): Promise<AccountExport | null> {
   const database = getDb(bindings.DB);
-  const env = parseServerEnv(bindings);
   const [owner] = await database.select().from(user).where(eq(user.id, userId)).limit(1);
   if (!owner) return null;
 
@@ -197,7 +212,6 @@ export async function loadRuntimeAccountExport(
   ]);
   const stored = storedDocument[0];
   const publicSnapshot = snapshot[0];
-  const cipher = await createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
   return {
     account: {
       createdAt: owner.createdAt,
@@ -211,7 +225,13 @@ export async function loadRuntimeAccountExport(
     },
     authProviders: providers,
     cvDocument: stored
-      ? { payload: parsePayload(await cipher.decrypt(stored.payload, userId, stored.version)) }
+      ? {
+          payload: parsePayload(
+            await (
+              await getAccountCipher(bindings)
+            ).decrypt(stored.payload, userId, stored.version),
+          ),
+        }
       : null,
     exportedAt: new Date().toISOString(),
     format: EXPORT_FORMAT,

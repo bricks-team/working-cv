@@ -47,7 +47,7 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
     setError(null);
     try {
       await requestBrowser("/api/dev/login", { method: "POST" });
-      window.location.assign("/dashboard");
+      window.location.assign(getPostAuthCallbackURL(callbackUrl));
     } catch {
       setError(m.auth_error());
       setIsDevLoginPending(false);

@@ -104,7 +104,7 @@ test("authenticates and updates the CV through remote MCP", async ({ request }) 
   const updateText = eventData(await updateResponse.text()).result?.content?.[0]?.text ?? "";
   expect(JSON.parse(updateText)).toEqual({ setPreferredLocale: { locale: "ko" } });
 
-  await request.post(`${serverUrl}/mcp`, {
+  const resetResponse = await request.post(`${serverUrl}/mcp`, {
     data: {
       id: 3,
       jsonrpc: "2.0",
@@ -113,4 +113,7 @@ test("authenticates and updates the CV through remote MCP", async ({ request }) 
     },
     headers,
   });
+  expect(resetResponse.status()).toBe(200);
+  const resetText = eventData(await resetResponse.text()).result?.content?.[0]?.text ?? "";
+  expect(JSON.parse(resetText)).toEqual({ setPreferredLocale: { locale: "auto" } });
 });

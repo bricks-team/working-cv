@@ -3,6 +3,7 @@ import { graphql } from "graphql";
 import { z } from "zod";
 import { deleteRuntimeUserData, loadRuntimeAccountExport } from "./account";
 import { createAvatarHandler } from "./avatar";
+import { revokeUserSessions } from "./auth";
 import { createCvImageHandler } from "./cv-image";
 import { getDb } from "./db";
 import { user } from "./db/schema";
@@ -478,6 +479,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     },
     () =>
       run(MCP_WRITE_SCOPE, async () => {
+        await revokeUserSessions(bindings, principal.userId);
         await revokeOAuthGrants(bindings, principal.userId);
         await deleteRuntimeUserData(bindings, principal.userId);
         return { deleted: true };
