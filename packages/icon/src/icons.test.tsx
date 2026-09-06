@@ -42,6 +42,7 @@ describe("icon package", () => {
         <icons.CircleQuestionMarkIcon aria-label="Help" />
         <icons.SchoolFilledIcon aria-label="Education" />
         <icons.AwardFilledIcon aria-label="Certifications" />
+        <icons.PlugConnectedIcon aria-label="MCP connection" />
         <icons.WorkingCvWordmark aria-label="working.cv" />
       </>,
     );
@@ -52,6 +53,7 @@ describe("icon package", () => {
     expect(screen.getByLabelText("Help")).toHaveAttribute("viewBox", "0 0 24 24");
     expect(screen.getByLabelText("Education")).toHaveAttribute("viewBox", "0 0 24 24");
     expect(screen.getByLabelText("Certifications")).toHaveAttribute("viewBox", "0 0 24 24");
+    expect(screen.getByLabelText("MCP connection")).toHaveAttribute("viewBox", "0 0 24 24");
     expect(screen.getByLabelText("working.cv")).toHaveAttribute("viewBox", "0 0 86 9");
   });
 });

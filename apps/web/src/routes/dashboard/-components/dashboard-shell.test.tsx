@@ -11,7 +11,7 @@ const actions = [
 
 function renderShell() {
   const onAction = vi.fn();
-  const onAi = vi.fn();
+  const onMcp = vi.fn();
   const onSignOut = vi.fn();
 
   const rendered = render(
@@ -20,19 +20,20 @@ function renderShell() {
         actions={actions}
         activeSection="profile"
         analyticsLabel="Analytics"
-        aiHref="/mcp"
-        aiLabel="AI integration"
+        aiLabel="AI Integration"
         avatarUrl="https://example.com/avatar.png"
         closeNavigationLabel="Close navigation"
         insightsHref="/insights"
         insightsLabel="Insights"
+        mcpHref="/mcp"
+        mcpLabel="MCP connection"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}
         expandNavigationLabel="Expand navigation"
         handle="haklee"
         onAction={onAction}
-        onAi={onAi}
+        onMcp={onMcp}
         onSignOut={onSignOut}
         openNavigationLabel="Open navigation"
         profileHref="/haklee"
@@ -45,7 +46,7 @@ function renderShell() {
     </main>,
   );
 
-  return { ...rendered, onAction, onAi, onSignOut };
+  return { ...rendered, onAction, onMcp, onSignOut };
 }
 
 describe("DashboardShell", () => {
@@ -115,17 +116,18 @@ describe("DashboardShell", () => {
     expect(onAction).toHaveBeenCalledWith("settings");
   });
 
-  it("links to AI integration from the analytics group", async () => {
+  it("links to MCP from the AI Integration group", async () => {
     const user = userEvent.setup();
-    const { onAi } = renderShell();
+    const { onMcp } = renderShell();
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
-    const ai = within(navigation).getByRole("link", { name: "AI integration" });
+    expect(within(navigation).getByText("AI Integration")).toBeVisible();
+    const mcp = within(navigation).getByRole("link", { name: "MCP connection" });
 
-    expect(ai).toHaveAttribute("href", "/mcp");
-    await user.click(ai);
+    expect(mcp).toHaveAttribute("href", "/mcp");
+    await user.click(mcp);
 
-    expect(onAi).toHaveBeenCalledOnce();
+    expect(onMcp).toHaveBeenCalledOnce();
   });
 
   it("keeps the account avatar reachable in the collapsed rail", async () => {
@@ -272,8 +274,7 @@ describe("DashboardShell", () => {
           actions={actions}
           activeSection="profile"
           analyticsLabel="Analytics"
-          aiHref="/mcp"
-          aiLabel="AI integration"
+          aiLabel="AI Integration"
           closeNavigationLabel="Close navigation"
           collapseNavigationLabel="Collapse navigation"
           editorLabel="Editor"
@@ -282,6 +283,8 @@ describe("DashboardShell", () => {
           handle="haklee"
           insightsHref="/insights"
           insightsLabel="Insights"
+          mcpHref="/mcp"
+          mcpLabel="MCP connection"
           onAction={vi.fn()}
           onInsights={onInsights}
           onSignOut={vi.fn()}

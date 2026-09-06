@@ -21,6 +21,7 @@ export * from "./components/logo-x";
 export * from "./components/minus-icon";
 export * from "./components/panel-left-icon";
 export * from "./components/pencil-icon";
+export * from "./components/plug-connected-icon";
 export * from "./components/plus-icon";
 export * from "./components/selector-icon";
 export * from "./components/school-icon";
