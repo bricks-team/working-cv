@@ -230,6 +230,7 @@ test("keeps sidebar rows and profile action skeletons aligned with loaded contro
       ),
     )),
     await readRect(navigation.getByRole("link", { name: "Insights", exact: true })),
+    await readRect(navigation.getByRole("link", { name: "AI integration", exact: true })),
   ];
   const loadedAccount = await readRect(navigation.locator("[data-dashboard-account-menu-trigger]"));
   const loadedActions = await Promise.all(

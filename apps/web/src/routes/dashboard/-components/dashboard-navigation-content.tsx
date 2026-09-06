@@ -24,9 +24,12 @@ interface DashboardNavigationContentProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
+  readonly aiHref: string;
+  readonly aiLabel: string;
   readonly insightsHref: string;
   readonly insightsLabel: string;
   readonly onAction: (section: DashboardEditorSection) => void;
+  readonly onAi?: () => void;
   readonly onInsights?: () => void;
   readonly onNavigate?: () => void;
   /** Set when the sidebar is shown outside the editor, where a section needs a real link. */
@@ -46,9 +49,6 @@ interface DashboardUserMenuProps {
   readonly active: boolean;
   readonly avatarUrl?: string;
   readonly handle: string;
-  readonly mcpHref: string;
-  readonly mcpLabel: string;
-  readonly onMcp?: () => void;
   readonly onNavigate?: () => void;
   readonly onProfileSettings: () => void;
   readonly onSignOut: () => void;
@@ -68,9 +68,12 @@ export function DashboardNavigationContent({
   actions,
   activeSection,
   analyticsLabel,
+  aiHref,
+  aiLabel,
   insightsHref,
   insightsLabel,
   onAction,
+  onAi,
   onInsights,
   onNavigate,
   sectionHref,
@@ -127,6 +130,22 @@ export function DashboardNavigationContent({
           <SideNavigation.ItemPrefixIcon svg={<ChartBarFilledIcon />} />
           <SideNavigation.ItemLabel>{insightsLabel}</SideNavigation.ItemLabel>
         </SideNavigation.Item>
+        <SideNavigation.Item
+          current={activeSection === "mcp"}
+          onClick={(event) => {
+            if (!onAi || !shouldHandleInApp(event)) {
+              onNavigate?.();
+              return;
+            }
+            event.preventDefault();
+            onAi();
+            onNavigate?.();
+          }}
+          render={<a aria-label={aiLabel} data-telemetry-click="dashboard.ai" href={aiHref} />}
+        >
+          <SideNavigation.ItemPrefixIcon svg={<SparkleFilledIcon />} />
+          <SideNavigation.ItemLabel>{aiLabel}</SideNavigation.ItemLabel>
+        </SideNavigation.Item>
       </SideNavigation.Group>
     </SideNavigation.Content>
   );
@@ -170,9 +189,6 @@ function DashboardUserMenu({
   active,
   avatarUrl,
   handle,
-  mcpHref,
-  mcpLabel,
-  onMcp,
   onNavigate,
   onProfileSettings,
   onSignOut,
@@ -244,21 +260,6 @@ function DashboardUserMenu({
             prefix={<UserFilledIcon />}
           >
             {profileSettingsLabel}
-          </Menu.Item>
-          <Menu.Item
-            onClick={(event) => {
-              if (!onMcp || !shouldHandleInApp(event)) {
-                onNavigate?.();
-                return;
-              }
-              event.preventDefault();
-              onMcp();
-              onNavigate?.();
-            }}
-            prefix={<SparkleFilledIcon />}
-            render={<a aria-label={mcpLabel} href={mcpHref} />}
-          >
-            {mcpLabel}
           </Menu.Item>
           <Menu.Separator />
           <Menu.Item

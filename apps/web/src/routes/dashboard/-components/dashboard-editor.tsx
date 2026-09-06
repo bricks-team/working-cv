@@ -583,7 +583,7 @@ function DashboardEditorContent({
         handle={currentHandle}
         onAction={handleSectionChange}
         onInsights={() => void navigate({ to: routes.insights })}
-        onMcp={() => void navigate({ to: routes.mcp })}
+        onAi={() => void navigate({ to: routes.mcp })}
         onSignOut={handleSignOut}
         profileHref={visibility === "public" ? `/${currentHandle}` : undefined}
         {...shellLabels}

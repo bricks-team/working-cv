@@ -42,7 +42,7 @@ it("gives the side navigation one placeholder per real link", () => {
   );
 
   expect(document.querySelectorAll("[data-dashboard-skeleton-navigation-item]")).toHaveLength(
-    getDashboardShellActions().length + 2,
+    getDashboardShellActions().length + 3,
   );
   expect(document.querySelectorAll("[data-dashboard-skeleton-account]")).toHaveLength(1);
 });

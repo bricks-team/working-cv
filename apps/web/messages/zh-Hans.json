@@ -30,7 +30,7 @@
   "dashboard_loading": "正在加载控制台",
   "dashboard_view_public_cv": "查看公开简历",
   "dashboard_profile_settings": "个人资料设置",
-  "dashboard_mcp": "MCP 连接",
+  "dashboard_ai": "AI 集成",
   "dashboard_username_change_failed": "无法更改该用户名，请尝试其他用户名。",
   "dashboard_language_change_failed": "无法更改显示语言，请重试。",
   "dashboard_sign_out": "退出登录",

@@ -90,6 +90,7 @@ export function DashboardSkeleton({
           <VStack gap="x1">
             <SideNavigationGroupLabelSkeleton label={m.dashboard_analytics()} />
             <SideNavigationItemSkeleton label={m.dashboard_actions_insights()} />
+            <SideNavigationItemSkeleton label={m.dashboard_ai()} />
           </VStack>
         </VStack>
 
