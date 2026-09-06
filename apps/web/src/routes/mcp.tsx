@@ -98,7 +98,7 @@ export function McpPanel() {
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <Box className="border-border border-b px-dimension-5 py-dimension-4">
         <h2 className="font-medium text-label text-foreground-neutral">{m.mcp_heading()}</h2>
-        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-neutral-subtle">
+        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-muted">
           {m.mcp_description()}
         </p>
       </Box>
@@ -108,7 +108,7 @@ export function McpPanel() {
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-endpoint-heading">
             {m.mcp_endpoint_heading()}
           </h3>
-          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+          <p className="mt-dimension-1 text-body-small text-foreground-muted">
             {m.mcp_endpoint_description()}
           </p>
           <Box className="mt-dimension-4">
@@ -135,7 +135,7 @@ export function McpPanel() {
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-connect-heading">
             {m.mcp_connect_heading()}
           </h3>
-          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+          <p className="mt-dimension-1 text-body-small text-foreground-muted">
             {m.mcp_connect_description()}
           </p>
           <Flex className="mt-dimension-4 flex-col gap-dimension-3">
@@ -148,14 +148,17 @@ export function McpPanel() {
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-auth-heading">
             {m.mcp_auth_heading()}
           </h3>
-          <ol className="mt-dimension-3 grid gap-dimension-3 text-body-small text-foreground-neutral-subtle sm:grid-cols-3">
+          <ol className="mt-dimension-3 grid gap-dimension-3 sm:grid-cols-3">
             {[m.mcp_auth_step_login(), m.mcp_auth_step_consent(), m.mcp_auth_step_return()].map(
               (step, index) => (
-                <li className="rounded-container bg-background-layer p-dimension-4" key={step}>
-                  <span className="mb-dimension-2 flex size-dimension-6 items-center justify-center rounded-pill bg-background-transparent-selected font-medium text-foreground-neutral">
+                <li
+                  className="flex h-full flex-col rounded-container border border-border bg-background-neutral-weak p-dimension-4"
+                  key={step}
+                >
+                  <span className="flex size-dimension-7 shrink-0 items-center justify-center rounded-control-small bg-background-brand font-semibold text-label text-foreground-on-brand">
                     {index + 1}
                   </span>
-                  {step}
+                  <p className="mt-dimension-3 text-body-small text-foreground-neutral">{step}</p>
                 </li>
               ),
             )}
@@ -174,7 +177,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:read
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_read_permission()}
               </dd>
             </Box>
@@ -182,7 +185,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:write
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_write_permission()}
               </dd>
             </Box>

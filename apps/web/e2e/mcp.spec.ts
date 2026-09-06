@@ -183,6 +183,20 @@ test("opens MCP connection guidance from the AI Integration sidebar group", asyn
   await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
   await expect(page.getByText("GitHub Copilot", { exact: true })).toBeVisible();
   await expect(page.getByText("Paseo", { exact: true })).toBeVisible();
+  const authCards = page.locator('[aria-labelledby="mcp-auth-heading"] li');
+  await expect(authCards).toHaveCount(3);
+  const authCardStyles = await authCards.first().evaluate((card) => {
+    const cardStyle = getComputedStyle(card);
+    const textStyle = getComputedStyle(card.querySelector("p") as HTMLElement);
+    return {
+      background: cardStyle.backgroundColor,
+      borderStyle: cardStyle.borderTopStyle,
+      textColor: textStyle.color,
+    };
+  });
+  expect(authCardStyles.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(authCardStyles.borderStyle).toBe("solid");
+  expect(authCardStyles.textColor).not.toBe(authCardStyles.background);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(
     await page
