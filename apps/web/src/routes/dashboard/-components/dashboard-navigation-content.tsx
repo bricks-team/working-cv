@@ -5,8 +5,8 @@ import {
   ChevronDownIcon,
   ExternalLinkFilledIcon,
   FolderFilledIcon,
+  PlugConnectedIcon,
   SchoolFilledIcon,
-  SparkleFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
 import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
@@ -24,13 +24,14 @@ interface DashboardNavigationContentProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
-  readonly aiHref: string;
   readonly aiLabel: string;
   readonly insightsHref: string;
   readonly insightsLabel: string;
+  readonly mcpHref: string;
+  readonly mcpLabel: string;
   readonly onAction: (section: DashboardEditorSection) => void;
-  readonly onAi?: () => void;
   readonly onInsights?: () => void;
+  readonly onMcp?: () => void;
   readonly onNavigate?: () => void;
   /** Set when the sidebar is shown outside the editor, where a section needs a real link. */
   readonly sectionHref?: (section: CvSection) => string;
@@ -68,13 +69,14 @@ export function DashboardNavigationContent({
   actions,
   activeSection,
   analyticsLabel,
-  aiHref,
   aiLabel,
   insightsHref,
   insightsLabel,
+  mcpHref,
+  mcpLabel,
   onAction,
-  onAi,
   onInsights,
+  onMcp,
   onNavigate,
   sectionHref,
   sectionsLabel,
@@ -130,21 +132,24 @@ export function DashboardNavigationContent({
           <SideNavigation.ItemPrefixIcon svg={<ChartBarFilledIcon />} />
           <SideNavigation.ItemLabel>{insightsLabel}</SideNavigation.ItemLabel>
         </SideNavigation.Item>
+      </SideNavigation.Group>
+      <SideNavigation.Group>
+        <SideNavigation.GroupLabel>{aiLabel}</SideNavigation.GroupLabel>
         <SideNavigation.Item
           current={activeSection === "mcp"}
           onClick={(event) => {
-            if (!onAi || !shouldHandleInApp(event)) {
+            if (!onMcp || !shouldHandleInApp(event)) {
               onNavigate?.();
               return;
             }
             event.preventDefault();
-            onAi();
+            onMcp();
             onNavigate?.();
           }}
-          render={<a aria-label={aiLabel} data-telemetry-click="dashboard.ai" href={aiHref} />}
+          render={<a aria-label={mcpLabel} data-telemetry-click="dashboard.mcp" href={mcpHref} />}
         >
-          <SideNavigation.ItemPrefixIcon svg={<SparkleFilledIcon />} />
-          <SideNavigation.ItemLabel>{aiLabel}</SideNavigation.ItemLabel>
+          <SideNavigation.ItemPrefixIcon svg={<PlugConnectedIcon />} />
+          <SideNavigation.ItemLabel>{mcpLabel}</SideNavigation.ItemLabel>
         </SideNavigation.Item>
       </SideNavigation.Group>
     </SideNavigation.Content>

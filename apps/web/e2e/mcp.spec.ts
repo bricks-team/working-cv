@@ -164,13 +164,17 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
   expect(JSON.parse(resetText)).toEqual({ setPreferredLocale: { locale: "auto" } });
 });
 
-test("opens MCP connection guidance from the AI sidebar item", async ({ context, page }) => {
+test("opens MCP connection guidance from the AI Integration sidebar group", async ({
+  context,
+  page,
+}) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
 
   const navigation = page.getByRole("navigation", { name: "CV content" });
-  await navigation.getByRole("link", { name: "AI integration" }).click();
+  await expect(navigation.getByText("AI Integration", { exact: true })).toBeVisible();
+  await navigation.getByRole("link", { name: "MCP connection" }).click();
 
   await expect(page).toHaveURL("/mcp");
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
@@ -199,6 +203,7 @@ test("opens MCP connection guidance from the AI sidebar item", async ({ context,
         return matchesThemeTokens;
       }),
   ).toEqual({ background: true, foreground: true });
+  await expect(page.locator("pre").first()).toHaveCSS("border-radius", "8px");
 
   await page.getByRole("button", { name: "Copy" }).nth(1).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();

@@ -59,7 +59,7 @@ function McpRoute() {
       editorPanel={<McpPanel />}
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
-      onAi={() => void navigate({ to: routes.mcp })}
+      onMcp={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}
       title={m.mcp_heading()}
@@ -86,7 +86,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
           {copied ? m.mcp_copied() : m.mcp_copy()}
         </Button>
       </Flex>
-      <pre className="mt-dimension-3 overflow-x-auto rounded-control-medium bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
+      <pre className="mt-dimension-3 overflow-x-auto rounded-control-small bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
         <code>{command}</code>
       </pre>
     </Box>
