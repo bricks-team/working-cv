@@ -21,6 +21,8 @@ interface DashboardShellProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
+  readonly aiHref: string;
+  readonly aiLabel: string;
   readonly avatarUrl?: string;
   readonly closeNavigationLabel: string;
   readonly collapseNavigationLabel: string;
@@ -29,15 +31,13 @@ interface DashboardShellProps {
   readonly expandNavigationLabel: string;
   readonly handle: string;
   readonly onAction: (section: DashboardEditorSection) => void;
+  readonly onAi?: () => void;
   readonly onInsights?: () => void;
-  readonly onMcp?: () => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
   readonly profileHref?: string;
   readonly insightsHref: string;
   readonly insightsLabel: string;
-  readonly mcpHref: string;
-  readonly mcpLabel: string;
   readonly profileLabel: string;
   readonly profileSettingsLabel: string;
   readonly sectionHref?: (section: CvSection) => string;
@@ -50,6 +50,8 @@ export function DashboardShell({
   activeSection,
   actions,
   analyticsLabel,
+  aiHref,
+  aiLabel,
   avatarUrl,
   closeNavigationLabel,
   collapseNavigationLabel,
@@ -58,15 +60,13 @@ export function DashboardShell({
   expandNavigationLabel,
   handle,
   onAction,
+  onAi,
   onInsights,
-  onMcp,
   onSignOut,
   openNavigationLabel,
   profileHref,
   insightsHref,
   insightsLabel,
-  mcpHref,
-  mcpLabel,
   profileLabel,
   profileSettingsLabel,
   sectionHref,
@@ -96,20 +96,20 @@ export function DashboardShell({
     actions,
     activeSection,
     analyticsLabel,
+    aiHref,
+    aiLabel,
     insightsHref,
     insightsLabel,
     onAction,
+    onAi,
     onInsights,
     sectionHref,
     sectionsLabel,
   };
   const userMenuProps = {
-    active: activeSection === "settings" || activeSection === "mcp",
+    active: activeSection === "settings",
     avatarUrl,
     handle,
-    mcpHref,
-    mcpLabel,
-    onMcp,
     onProfileSettings: () => onAction("settings"),
     onSignOut,
     profileSettingsLabel,

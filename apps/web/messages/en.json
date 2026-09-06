@@ -30,7 +30,7 @@
   "dashboard_loading": "Loading dashboard",
   "dashboard_view_public_cv": "View public CV",
   "dashboard_profile_settings": "Profile settings",
-  "dashboard_mcp": "MCP connections",
+  "dashboard_ai": "AI integration",
   "dashboard_username_change_failed": "Couldn't change that username. Please try another.",
   "dashboard_language_change_failed": "Couldn't change the display language. Try again.",
   "dashboard_sign_out": "Sign out",

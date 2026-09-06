@@ -59,7 +59,7 @@ function McpRoute() {
       editorPanel={<McpPanel />}
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
-      onMcp={() => void navigate({ to: routes.mcp })}
+      onAi={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}
       title={m.mcp_heading()}

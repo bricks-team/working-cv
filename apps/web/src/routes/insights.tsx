@@ -206,7 +206,7 @@ function InsightsRoute() {
       editorPanel={<InsightsPanel range={range} selectedPreset={preset} stats={stats} />}
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
-      onMcp={() => void navigate({ to: routes.mcp })}
+      onAi={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
       profileHref={publicUrlEnabled ? `/${handle}` : undefined}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}

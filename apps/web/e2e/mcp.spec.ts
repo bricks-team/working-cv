@@ -164,14 +164,13 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
   expect(JSON.parse(resetText)).toEqual({ setPreferredLocale: { locale: "auto" } });
 });
 
-test("opens MCP connection guidance from the account menu", async ({ context, page }) => {
+test("opens MCP connection guidance from the AI sidebar item", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
 
   const navigation = page.getByRole("navigation", { name: "CV content" });
-  await navigation.getByRole("button", { name: "e2e-user" }).click();
-  await page.getByRole("menuitem", { name: "MCP connections" }).click();
+  await navigation.getByRole("link", { name: "AI integration" }).click();
 
   await expect(page).toHaveURL("/mcp");
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
