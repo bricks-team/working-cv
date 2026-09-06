@@ -79,7 +79,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
             await navigator.clipboard.writeText(command);
             setCopied(true);
           }}
-          size="small"
+          size="xsmall"
           type="button"
           variant="secondary"
         >

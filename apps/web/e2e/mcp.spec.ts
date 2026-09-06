@@ -204,6 +204,7 @@ test("opens MCP connection guidance from the AI Integration sidebar group", asyn
       }),
   ).toEqual({ background: true, foreground: true });
   await expect(page.locator("pre").first()).toHaveCSS("border-radius", "8px");
+  await expect(page.getByRole("button", { name: "Copy" }).first()).toHaveCSS("height", "28px");
 
   await page.getByRole("button", { name: "Copy" }).nth(1).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
