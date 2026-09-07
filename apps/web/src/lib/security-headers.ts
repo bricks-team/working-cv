@@ -34,6 +34,13 @@ function isRevocableDocument(requestUrl?: string): boolean {
   return !CACHEABLE_PATHS.has(pathname) && !pathname.startsWith("/assets/");
 }
 
+function preventHtmlTransforms(headers: Headers) {
+  if (!headers.get("content-type")?.toLowerCase().startsWith("text/html")) return;
+  const cacheControl = headers.get("cache-control");
+  if (cacheControl?.split(",").some((directive) => directive.trim() === "no-transform")) return;
+  headers.set("cache-control", cacheControl ? `${cacheControl}, no-transform` : "no-transform");
+}
+
 export function applyWebSecurityHeaders(response: Response, requestUrl?: string): Response {
   const secured = new Response(response.body, response);
   secured.headers.set("content-security-policy", contentSecurityPolicy(requestUrl));
@@ -43,5 +50,6 @@ export function applyWebSecurityHeaders(response: Response, requestUrl?: string)
   secured.headers.set("x-content-type-options", "nosniff");
   secured.headers.set("x-frame-options", "DENY");
   if (isRevocableDocument(requestUrl)) secured.headers.set("cache-control", "no-store");
+  preventHtmlTransforms(secured.headers);
   return secured;
 }
