@@ -1,8 +1,9 @@
 import { useForm } from "@tanstack/react-form";
-import { Box, Button, Field, TextField, VStack } from "@working-cv/design-system";
+import { Box, Button, Callout, Field, TextField, VStack } from "@working-cv/design-system";
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
@@ -14,9 +15,22 @@ import { authClient } from "~/lib/auth-client";
 export function UsernameSetup() {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion() ?? false;
+  const [isInteractive, setIsInteractive] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const usernameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setIsInteractive(true);
+  }, []);
+
+  useEffect(() => {
+    if (isInteractive) usernameInputRef.current?.focus();
+  }, [isInteractive]);
+
   const form = useForm({
     defaultValues: { username: "" },
     onSubmit: async ({ value }) => {
+      setSubmitError(null);
       try {
         const { error } = await authClient.updateUser({
           username: normalizeUsername(value.username),
@@ -24,7 +38,7 @@ export function UsernameSetup() {
         if (error) throw new Error(error.message ?? m.username_errors_failed());
         await navigate({ replace: true, to: routes.dashboard });
       } catch {
-        throw new Error(m.username_errors_failed());
+        setSubmitError(m.username_errors_failed());
       }
     },
   });
@@ -73,9 +87,11 @@ export function UsernameSetup() {
                 </Field.Header>
                 <TextField
                   autoFocus
+                  disabled={!isInteractive}
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.username_placeholder()}
+                  ref={usernameInputRef}
                   stretch
                   type="text"
                   value={field.state.value}
@@ -94,11 +110,16 @@ export function UsernameSetup() {
           }}
         </form.Field>
         <Box className="h-dimension-5" />
+        {submitError ? (
+          <Callout className="mb-dimension-3" tone="critical">
+            {submitError}
+          </Callout>
+        ) : null}
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(loading) => (
             <Button
               className="w-full"
-              disabled={loading}
+              disabled={!isInteractive || loading}
               loading={loading}
               size="large"
               type="submit"
