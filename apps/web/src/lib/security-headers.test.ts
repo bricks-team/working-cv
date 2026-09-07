@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { applyWebSecurityHeaders } from "./security-headers";
 
 describe("web security headers", () => {
+  const htmlResponse = () =>
+    new Response("<!doctype html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+
   it("prevents framing, MIME sniffing, and accidental permission access", () => {
     const response = applyWebSecurityHeaders(new Response("ok"));
 
@@ -22,35 +25,34 @@ describe("web security headers", () => {
 
   it("keeps revocable and signed-in pages out of every cache", () => {
     const shareLink = applyWebSecurityHeaders(
-      new Response("ok"),
+      htmlResponse(),
       "https://www.working.cv/s/aaaaaaaaaaaaaaaaaaaaaa",
     );
-    const profile = applyWebSecurityHeaders(new Response("ok"), "https://www.working.cv/alex");
-    const dashboard = applyWebSecurityHeaders(
-      new Response("ok"),
-      "https://www.working.cv/dashboard",
-    );
+    const profile = applyWebSecurityHeaders(htmlResponse(), "https://www.working.cv/alex");
+    const dashboard = applyWebSecurityHeaders(htmlResponse(), "https://www.working.cv/dashboard");
 
-    expect(shareLink.headers.get("cache-control")).toBe("no-store");
-    expect(profile.headers.get("cache-control")).toBe("no-store");
-    expect(dashboard.headers.get("cache-control")).toBe("no-store");
+    expect(shareLink.headers.get("cache-control")).toBe("no-store, no-transform");
+    expect(profile.headers.get("cache-control")).toBe("no-store, no-transform");
+    expect(dashboard.headers.get("cache-control")).toBe("no-store, no-transform");
   });
 
-  it("leaves shared public pages cacheable", () => {
-    for (const path of [
-      "/",
-      "/explore",
-      "/faq",
-      "/legals/privacy",
-      "/robots.txt",
-      "/sitemap.xml",
-    ]) {
+  it("prevents intermediaries from transforming shared public pages without disabling caching", () => {
+    for (const path of ["/", "/explore", "/faq", "/legals/privacy"]) {
       expect(
-        applyWebSecurityHeaders(new Response("ok"), `https://www.working.cv${path}`).headers.get(
+        applyWebSecurityHeaders(htmlResponse(), `https://www.working.cv${path}`).headers.get(
           "cache-control",
         ),
-      ).toBeNull();
+      ).toBe("no-transform");
     }
+  });
+
+  it("does not disable transformations for non-HTML responses", () => {
+    const response = applyWebSecurityHeaders(
+      new Response("body {}", { headers: { "content-type": "text/css" } }),
+      "https://www.working.cv/assets/app.css",
+    );
+
+    expect(response.headers.get("cache-control")).toBeNull();
   });
 
   it("allows the separate local API origin only for local development", () => {

@@ -1,6 +1,6 @@
 # 공개 이력서 조회수 집계
 
-- Reviewed: 2026-08-23
+- Reviewed: 2026-09-08
 
 ### Sources
 
@@ -8,6 +8,8 @@
 - [Workers Analytics Engine pricing](https://developers.cloudflare.com/analytics/analytics-engine/pricing/)
 - [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 - [Cloudflare Web Analytics limits](https://developers.cloudflare.com/web-analytics/limits/)
+- [Cloudflare Web Analytics FAQ](https://developers.cloudflare.com/web-analytics/faq/)
+- [Cloudflare Cache-Control 처리](https://developers.cloudflare.com/cache/concepts/cache-control/)
 - [Sec-Purpose 헤더](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Purpose)
 - [CJEU C-582/14 Breyer](https://curia.europa.eu/jcms/upload/docs/application/pdf/2016-10/cp160112en.pdf)
 - [EDPB Guidelines 2/2023, ePrivacy 제5조 3항의 기술적 범위](https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf)
@@ -34,6 +36,7 @@
 - 봇 판별은 User-Agent 목록과 Cloudflare가 검증한 봇 표시(`verifiedBotCategory`, `botManagement.verifiedBot`)를 함께 봐요. 점수(`botManagement.score`)는 Enterprise 요금제에서만 채워지므로 의존하지 않고, 표시가 없으면 제외하지 않는 방향으로 동작해요.
 - Do Not Track과 Global Privacy Control이 켜진 브라우저는 집계하지 않아요. 기존 제품 텔레메트리와 같은 기준을 유지해요.
 - 소유자에게 보여주는 값은 집계된 수치뿐이에요. 개별 방문자를 지목할 수 있는 값은 노출하지 않아요.
+- HTML 응답에는 `Cache-Control: no-transform`을 적용해 Cloudflare가 Web Analytics 스크립트를 자동 삽입하지 못하게 해요. 브라우저에서 실행하는 제3자 분석 스크립트는 사용하지 않아요.
 
 ### Do Not Adopt
 
@@ -55,3 +58,4 @@
 - `apps/server/src/cv-views.test.ts`
 - `apps/server/src/db/schema.ts`
 - `apps/web/src/lib/cv-view-beacon.ts`
+- `apps/web/src/lib/security-headers.ts`
