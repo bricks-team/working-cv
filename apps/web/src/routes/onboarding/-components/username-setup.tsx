@@ -35,11 +35,15 @@ export function UsernameSetup() {
         const { error } = await authClient.updateUser({
           username: normalizeUsername(value.username),
         });
-        if (error) throw new Error(error.message ?? m.username_errors_failed());
-        await navigate({ replace: true, to: routes.dashboard });
+        if (error) {
+          setSubmitError(m.username_errors_failed());
+          return;
+        }
       } catch {
         setSubmitError(m.username_errors_failed());
+        return;
       }
+      await navigate({ replace: true, to: routes.dashboard });
     },
   });
 
