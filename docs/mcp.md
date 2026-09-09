@@ -28,3 +28,5 @@ GitHub Copilot, Paseo처럼 MCP 설정 화면을 제공하는 클라이언트에
 - `delete_account`는 `DELETE MY WORKING.CV ACCOUNT` 확인 문자열이 있어야 실행되고 계정의 기존 MCP 승인을 먼저 폐기해요.
 
 비공개 편집 문서와 공개 스냅샷은 서로 다른 저장 계약이에요. `save_cv`는 편집 문서만 저장하고 `publish_cv`가 공개 스냅샷을 갱신해요.
+
+에이전트가 먼저 읽을 공개 진입점은 `https://working.cv/llms.txt`예요. 연결 정보, 도구 분류, 권장 작업 순서와 안전 규칙을 제공하며 정확한 입력 계약은 MCP `tools/list` 응답을 최종 근거로 사용해요.

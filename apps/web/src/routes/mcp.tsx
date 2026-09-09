@@ -105,97 +105,45 @@ export function McpPanel() {
         </p>
       </Box>
 
-      <Flex className="flex-col gap-dimension-6 p-dimension-5">
-        <section aria-labelledby="mcp-endpoint-heading">
-          <h3 className="font-medium text-label text-foreground-neutral" id="mcp-endpoint-heading">
-            {m.mcp_endpoint_heading()}
-          </h3>
-          <p className="mt-dimension-1 text-body-small text-foreground-muted">
-            {m.mcp_endpoint_description()}
-          </p>
-          <Box className="mt-dimension-4">
-            <CommandCard command={mcpEndpoint} title={m.mcp_endpoint_label()} />
-          </Box>
-          <h4 className="mt-dimension-4 font-medium text-body-small text-foreground-neutral">
-            {m.mcp_compatible_clients()}
-          </h4>
-          <ul className="mt-dimension-2 flex flex-wrap gap-dimension-2">
-            {["Codex", "Claude Code", "GitHub Copilot", "Paseo", m.mcp_other_clients()].map(
-              (client) => (
-                <li
-                  className="rounded-pill bg-background-neutral-weak px-dimension-3 py-dimension-1-5 text-caption text-foreground-neutral"
-                  key={client}
-                >
-                  {client}
-                </li>
-              ),
-            )}
-          </ul>
-        </section>
-
+      <Flex className="flex-col gap-dimension-5 p-dimension-5">
         <section aria-labelledby="mcp-connect-heading">
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-connect-heading">
             {m.mcp_connect_heading()}
           </h3>
-          <p className="mt-dimension-1 text-body-small text-foreground-muted">
+          <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-muted">
             {m.mcp_connect_description()}
           </p>
           <Flex className="mt-dimension-4 flex-col gap-dimension-3">
+            <CommandCard command={mcpEndpoint} title={m.mcp_endpoint_label()} />
             <CommandCard command={codexCommand} title="Codex" />
             <CommandCard command={claudeCommand} title="Claude Code" />
           </Flex>
         </section>
 
-        <section aria-labelledby="mcp-auth-heading">
-          <h3 className="font-medium text-label text-foreground-neutral" id="mcp-auth-heading">
-            {m.mcp_auth_heading()}
-          </h3>
-          <ol className="mt-dimension-3 grid gap-dimension-3 sm:grid-cols-3">
-            {[m.mcp_auth_step_login(), m.mcp_auth_step_consent(), m.mcp_auth_step_return()].map(
-              (step, index) => (
-                <li
-                  className="flex h-full flex-col rounded-container border border-border bg-background-neutral-weak p-dimension-4"
-                  key={step}
-                >
-                  <span className="flex size-dimension-7 shrink-0 items-center justify-center rounded-control-small bg-background-brand font-semibold text-label text-foreground-on-brand">
-                    {index + 1}
-                  </span>
-                  <p className="mt-dimension-3 text-body-small text-foreground-neutral">{step}</p>
-                </li>
-              ),
-            )}
-          </ol>
-        </section>
-
-        <section aria-labelledby="mcp-permissions-heading">
-          <h3
-            className="font-medium text-label text-foreground-neutral"
-            id="mcp-permissions-heading"
+        <div className="flex items-center justify-between gap-dimension-4 rounded-container bg-background-neutral-weak p-dimension-4 max-sm:flex-col max-sm:items-start">
+          <Box className="min-w-0">
+            <p className="font-medium text-body-small text-foreground-neutral">
+              {m.mcp_agent_reference_heading()}
+            </p>
+            <p className="mt-dimension-1 text-body-small text-foreground-muted">
+              {m.mcp_agent_reference_description()}
+            </p>
+          </Box>
+          <Button.Link
+            render={
+              <a
+                aria-label={m.mcp_agent_reference_action()}
+                href="/llms.txt"
+                rel="noopener noreferrer"
+                target="_blank"
+              />
+            }
+            size="small"
+            variant="secondary"
           >
-            {m.mcp_permissions_heading()}
-          </h3>
-          <dl className="mt-dimension-3 grid gap-dimension-3 sm:grid-cols-2">
-            <Box className="rounded-container border border-border p-dimension-4">
-              <dt className="font-medium text-body-small text-foreground-neutral">
-                working-cv:read
-              </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
-                {m.mcp_read_permission()}
-              </dd>
-            </Box>
-            <Box className="rounded-container border border-border p-dimension-4">
-              <dt className="font-medium text-body-small text-foreground-neutral">
-                working-cv:write
-              </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
-                {m.mcp_write_permission()}
-              </dd>
-            </Box>
-          </dl>
-          <p className="mt-dimension-3 text-caption text-foreground-muted">
-            {m.mcp_security_note()}
-          </p>
-        </section>
+            {m.mcp_agent_reference_action()}
+          </Button.Link>
+        </div>
       </Flex>
     </Box>
   );
