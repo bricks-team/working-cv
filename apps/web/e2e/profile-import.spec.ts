@@ -36,7 +36,7 @@ test("selects public GitHub repositories in settings on desktop and mobile", asy
       `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs}</w:body></w:document>`,
     ),
   });
-  const resumeFileInput = page.locator('input[type="file"]');
+  const resumeFileInput = page.locator("[data-resume-file-input]");
   await expect(resumeFileInput).toHaveAttribute("aria-hidden", "true");
   await expect(resumeFileInput).toHaveAttribute("tabindex", "-1");
   await resumeFileInput.setInputFiles({

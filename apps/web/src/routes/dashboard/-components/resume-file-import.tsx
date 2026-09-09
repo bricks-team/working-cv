@@ -118,6 +118,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         aria-hidden="true"
         className="sr-only"
+        data-resume-file-input=""
         onChange={(event) => void parseFile(event.currentTarget.files?.[0])}
         tabIndex={-1}
         type="file"
