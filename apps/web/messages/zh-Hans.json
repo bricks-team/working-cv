@@ -45,6 +45,7 @@
   "mcp_connect_heading": "设置示例",
   "mcp_connect_description": "以下命令只是可选示例。带有 MCP 设置界面的客户端只需使用上面的服务器 URL。",
   "mcp_copy": "复制",
+  "mcp_copy_command": "复制{title}",
   "mcp_copied": "已复制",
   "mcp_auth_heading": "身份验证流程",
   "mcp_auth_step_login": "在浏览器中登录现有的 working.cv 账户。",

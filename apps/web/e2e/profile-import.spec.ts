@@ -36,7 +36,10 @@ test("selects public GitHub repositories in settings on desktop and mobile", asy
       `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs}</w:body></w:document>`,
     ),
   });
-  await page.getByLabel("Choose a PDF or DOCX resume").setInputFiles({
+  const resumeFileInput = page.locator("[data-resume-file-input]");
+  await expect(resumeFileInput).toHaveAttribute("aria-hidden", "true");
+  await expect(resumeFileInput).toHaveAttribute("tabindex", "-1");
+  await resumeFileInput.setInputFiles({
     buffer: Buffer.from(docx),
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     name: "resume.docx",

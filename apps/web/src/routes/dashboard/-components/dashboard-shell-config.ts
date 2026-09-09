@@ -44,6 +44,7 @@ export function getDashboardShellLabels() {
     mcpHref: routes.mcp,
     mcpLabel: m.dashboard_mcp(),
     expandNavigationLabel: m.dashboard_navigation_expand(),
+    homeLabel: m.explore_home(),
     openNavigationLabel: m.dashboard_navigation_open(),
     profileLabel: m.dashboard_view_public_cv(),
     profileSettingsLabel: m.dashboard_profile_settings(),

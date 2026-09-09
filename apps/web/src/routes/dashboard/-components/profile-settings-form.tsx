@@ -1,14 +1,4 @@
-import {
-  Box,
-  Button,
-  Field,
-  Flex,
-  HStack,
-  Select,
-  Switch,
-  TextField,
-  VStack,
-} from "@working-cv/design-system";
+import { Box, Button, Field, Select, Switch, TextField, VStack } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
@@ -62,7 +52,10 @@ function SettingsRow({
   title: string;
 }) {
   return (
-    <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
+    <div
+      className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
+      data-dashboard-settings-row=""
+    >
       <Box className="min-w-0 flex-1">
         <p className="text-label font-medium">{title}</p>
         <p
@@ -73,7 +66,7 @@ function SettingsRow({
         </p>
       </Box>
       {children}
-    </Flex>
+    </div>
   );
 }
 
@@ -252,7 +245,7 @@ export function ProfileSettingsForm({
         <SettingsSection title={m.profile_form_section_publishing()}>
           <Field.Root controlId="username" data-dashboard-settings-row="">
             <Field.Label>{m.profile_form_username()}</Field.Label>
-            <HStack gap="x2">
+            <div className="flex flex-row gap-dimension-2 max-sm:flex-col max-sm:items-stretch">
               <TextField
                 onChange={(event) => setUsername(event.target.value)}
                 stretch
@@ -267,7 +260,7 @@ export function ProfileSettingsForm({
               >
                 {m.profile_form_save_username()}
               </Button>
-            </HStack>
+            </div>
             <Field.Footer>
               <Field.Description>
                 {publicUrlDescription(username || "username", visibility)}
@@ -292,6 +285,7 @@ export function ProfileSettingsForm({
                 aria-label={m.profile_form_visibility()}
                 render={
                   <Button
+                    className="max-w-full"
                     suffix={<SelectorIcon />}
                     type="button"
                     variant="outline"
@@ -323,7 +317,10 @@ export function ProfileSettingsForm({
               {m.profile_form_share_link_description()}
             </p>
           </Box>
-          <HStack className="-mt-dimension-2" data-dashboard-settings-row="" gap="x2">
+          <div
+            className="-mt-dimension-2 flex flex-row gap-dimension-2 max-sm:flex-col max-sm:items-stretch"
+            data-dashboard-settings-row=""
+          >
             <TextField
               aria-label={m.profile_form_share_link()}
               readOnly
@@ -349,7 +346,7 @@ export function ProfileSettingsForm({
             >
               {m.profile_form_share_link_rotate()}
             </Button>
-          </HStack>
+          </div>
           <SectionDivider />
           <SettingsRow
             description={exploreVisibilityDescription(visibility)}
@@ -430,6 +427,7 @@ export function ProfileSettingsForm({
                 aria-label={m.profile_form_language()}
                 render={
                   <Button
+                    className="max-w-full"
                     suffix={<SelectorIcon />}
                     type="button"
                     variant="outline"

@@ -317,6 +317,34 @@ test("@smoke establishes and consumes a development session across localhost ori
   await context.close();
 });
 
+test("falls back to the profile editor for malformed dashboard sections", async ({ page }) => {
+  await page.goto("/dashboard?section=anything-else");
+
+  await expect(page.getByRole("region", { name: "Edit profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "CV editor" })).toBeAttached();
+  await expect(page.getByRole("main")).toBeVisible();
+});
+
+test("keeps profile settings usable at a narrow mobile width", async ({ page }) => {
+  await page.setViewportSize({ height: 700, width: 320 });
+  await page.goto("/dashboard?section=settings");
+
+  await expect(
+    page.locator('p[aria-hidden="true"]', { hasText: "Profile settings" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose file" })).toHaveCount(1);
+  await expect(page.locator('input[type="file"]')).toHaveAttribute("aria-hidden", "true");
+  expect(
+    await page.evaluate(() => ({
+      documentOverflows:
+        document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      overflowingRows: [...document.querySelectorAll("[data-dashboard-settings-row]")].filter(
+        (row) => row.scrollWidth > row.clientWidth,
+      ).length,
+    })),
+  ).toEqual({ documentOverflows: false, overflowingRows: 0 });
+});
+
 test("keeps localized experience controls aligned with the design system", async ({
   browser,
 }, testInfo) => {
@@ -625,8 +653,11 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   await setVisibility(page, "Only me");
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-  const pdfDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as PDF" }).click();
+  const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
+  await expect(pdfOptions).toBeVisible();
+  const pdfDownloadPromise = page.waitForEvent("download");
+  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   const pdfStream = await pdfDownload.createReadStream();
@@ -659,6 +690,8 @@ test("loads a server-managed document and manages a project", async ({ page }) =
     });
   });
   await page.getByRole("button", { name: "Save as PDF" }).click();
+  await expect(pdfOptions).toBeVisible();
+  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -699,6 +732,8 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   });
   const androidDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as PDF" }).click();
+  await expect(pdfOptions).toBeVisible();
+  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
   const androidDownload = await androidDownloadPromise;
   expect(androidDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(await page.evaluate(() => Reflect.get(window, "__androidShareAttempted"))).toBeUndefined();
@@ -779,6 +814,8 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   expect(dialogLayout.overflowY).toBe("auto");
   expect(dialogLayout.bodyScrollHeight).toBeGreaterThan(dialogLayout.bodyClientHeight);
   expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
+  await page.mouse.move(0, 0);
+  await projectDialog.getByLabel("Title").blur();
   const startDateTrigger = projectDialog.getByRole("button", { name: "Start date 2024-01" });
   const dateTriggerGeometry = await startDateTrigger.evaluate((trigger) => {
     const icon = trigger.querySelector<HTMLElement>("[data-button-icon]");
@@ -795,11 +832,16 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   });
   const titleControlGeometry = await projectDialog.getByLabel("Title").evaluate((control) => ({
     backgroundColor: getComputedStyle(control).backgroundColor,
-    borderColor: getComputedStyle(control).borderColor,
     height: control.getBoundingClientRect().height,
   }));
   expect(dateTriggerGeometry.backgroundColor).toBe(titleControlGeometry.backgroundColor);
-  expect(dateTriggerGeometry.borderColor).toBe(titleControlGeometry.borderColor);
+  await expect
+    .poll(() =>
+      projectDialog
+        .getByLabel("Title")
+        .evaluate((control) => getComputedStyle(control).borderColor),
+    )
+    .toBe(dateTriggerGeometry.borderColor);
   expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(1);
   expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
   await expectDialogTransitionAfter(page, "enter", projectEnterCount);
@@ -1047,8 +1089,11 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
     avatarRequestsDuringExport += 1;
     await route.continue();
   });
-  const pdfDownloadPromise = page.waitForEvent("download");
   await exportPdfButton.click();
+  const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
+  await expect(pdfOptions).toBeVisible();
+  const pdfDownloadPromise = page.waitForEvent("download");
+  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(avatarRequestsDuringExport).toBe(1);

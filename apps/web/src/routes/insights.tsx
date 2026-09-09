@@ -94,6 +94,7 @@ function InsightsPending() {
     <DashboardSkeleton
       handle={shape?.username}
       loadingLabel={m.dashboard_loading()}
+      mobileEditorTitle={m.insights_heading()}
       panel={
         <InsightsPanelSkeleton
           columns={[
@@ -205,6 +206,7 @@ function InsightsRoute() {
       avatarUrl={avatarUrl}
       editorPanel={<InsightsPanel range={range} selectedPreset={preset} stats={stats} />}
       handle={handle}
+      mobileEditorTitle={m.insights_heading()}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onMcp={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}

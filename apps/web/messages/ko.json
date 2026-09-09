@@ -45,6 +45,7 @@
   "mcp_connect_heading": "설정 예시",
   "mcp_connect_description": "아래 명령은 선택할 수 있는 예시예요. MCP 설정 화면이 있는 클라이언트에는 위 서버 URL만 입력하면 돼요.",
   "mcp_copy": "복사",
+  "mcp_copy_command": "{title} 복사",
   "mcp_copied": "복사됨",
   "mcp_auth_heading": "인증 과정",
   "mcp_auth_step_login": "브라우저에서 기존 working.cv 계정으로 로그인해요.",

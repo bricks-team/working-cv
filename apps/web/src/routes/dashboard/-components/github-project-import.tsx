@@ -81,7 +81,10 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
 
   return (
     <>
-      <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
+      <div
+        className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
+        data-dashboard-settings-row=""
+      >
         <Box className="min-w-0 flex-1">
           <p className="text-label font-medium">{m.profile_form_github_title()}</p>
           <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
@@ -91,7 +94,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
         <Button disabled={!onImport} onClick={() => setOpen(true)} type="button" variant="outline">
           {m.profile_form_github_action()}
         </Button>
-      </Flex>
+      </div>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Content size="large">
           <Dialog.Header>

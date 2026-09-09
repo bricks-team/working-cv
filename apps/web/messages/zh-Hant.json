@@ -45,6 +45,7 @@
   "mcp_connect_heading": "設定範例",
   "mcp_connect_description": "以下指令只是可選範例。具有 MCP 設定畫面的用戶端只需使用上方的伺服器 URL。",
   "mcp_copy": "複製",
+  "mcp_copy_command": "複製{title}",
   "mcp_copied": "已複製",
   "mcp_auth_heading": "驗證流程",
   "mcp_auth_step_login": "在瀏覽器中登入現有的 working.cv 帳戶。",

@@ -58,6 +58,7 @@ function McpRoute() {
       avatarUrl={avatarUrl}
       editorPanel={<McpPanel />}
       handle={handle}
+      mobileEditorTitle={m.mcp_heading()}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onMcp={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
@@ -75,6 +76,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
       <Flex align="center" className="gap-dimension-3" justify="between">
         <p className="font-medium text-label text-foreground-neutral">{title}</p>
         <Button
+          aria-label={m.mcp_copy_command({ title })}
           onClick={async () => {
             await navigator.clipboard.writeText(command);
             setCopied(true);
@@ -86,7 +88,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
           {copied ? m.mcp_copied() : m.mcp_copy()}
         </Button>
       </Flex>
-      <pre className="mt-dimension-3 overflow-x-auto rounded-control-small bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
+      <pre className="mt-dimension-3 whitespace-pre-wrap break-words rounded-control-small bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral [overflow-wrap:anywhere]">
         <code>{command}</code>
       </pre>
     </Box>
