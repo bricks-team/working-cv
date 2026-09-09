@@ -16,7 +16,7 @@ const dashboardSections = [
 ] as const satisfies readonly DashboardEditorSection[];
 type DashboardSearch = { section?: DashboardEditorSection };
 
-function getActiveSection(value: unknown): DashboardEditorSection | undefined {
+export function getActiveSection(value: unknown): DashboardEditorSection | undefined {
   return dashboardSections.includes(value as DashboardEditorSection)
     ? (value as DashboardEditorSection)
     : undefined;
@@ -48,7 +48,8 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardRoute() {
   const { session } = Route.useLoaderData();
-  const { section = "profile" } = Route.useSearch();
+  const search = Route.useSearch();
+  const section = getActiveSection(search.section) ?? "profile";
 
   return (
     <DashboardRoot

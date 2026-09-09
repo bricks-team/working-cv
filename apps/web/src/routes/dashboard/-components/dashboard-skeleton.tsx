@@ -38,6 +38,7 @@ interface DashboardSkeletonProps {
   linkCount?: number;
   listItemCount?: number;
   loadingLabel: string;
+  mobileEditorTitle?: string;
   preferredLocale?: LanguagePreference;
   /** Replaces the editor panel when the shell hosts something other than a CV section. */
   panel?: ReactNode;
@@ -52,12 +53,18 @@ export function DashboardSkeleton({
   linkCount = 0,
   listItemCount = 3,
   loadingLabel,
+  mobileEditorTitle,
   panel,
   preferredLocale = "auto",
   published = false,
   sectionsLabel,
   visibility = "private",
 }: DashboardSkeletonProps) {
+  const resolvedMobileEditorTitle =
+    mobileEditorTitle ??
+    getDashboardShellActions().find(({ section }) => section === activeSection)?.label ??
+    m.dashboard_profile_settings();
+
   return (
     <Flex
       className="min-h-dvh w-full bg-background-layer text-foreground-neutral"
@@ -119,6 +126,13 @@ export function DashboardSkeleton({
           data-dashboard-content=""
         >
           <Box className="mx-auto w-full max-w-4xl">
+            <div
+              aria-hidden="true"
+              className="relative mb-dimension-3 px-dimension-1 font-semibold text-heading md:hidden"
+            >
+              <span className="invisible">{resolvedMobileEditorTitle}</span>
+              <Skeleton className="absolute top-1/2 left-dimension-1 h-5 w-40 -translate-y-1/2" />
+            </div>
             <Box {...{ [DASHBOARD_SKELETON_PANEL]: "" }}>
               {panel ?? (
                 <DashboardPanelSkeleton

@@ -75,8 +75,8 @@ function ExploreRoute() {
                     params={{ username: item.username }}
                     to="/$username"
                   >
-                    <Avatar size="40">
-                      {item.avatarUrl ? <Avatar.Image alt={name} src={item.avatarUrl} /> : null}
+                    <Avatar aria-hidden="true" size="40">
+                      {item.avatarUrl ? <Avatar.Image alt="" src={item.avatarUrl} /> : null}
                       <Avatar.Fallback>{name.charAt(0).toUpperCase()}</Avatar.Fallback>
                     </Avatar>
                     <Box className="mt-4">

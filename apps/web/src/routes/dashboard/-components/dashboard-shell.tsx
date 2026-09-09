@@ -29,6 +29,7 @@ interface DashboardShellProps {
   readonly editorPanel: ReactNode;
   readonly expandNavigationLabel: string;
   readonly handle: string;
+  readonly homeLabel: string;
   readonly onAction: (section: DashboardEditorSection) => void;
   readonly onInsights?: () => void;
   readonly onMcp?: () => void;
@@ -39,6 +40,7 @@ interface DashboardShellProps {
   readonly insightsLabel: string;
   readonly mcpHref: string;
   readonly mcpLabel: string;
+  readonly mobileEditorTitle?: string;
   readonly profileLabel: string;
   readonly profileSettingsLabel: string;
   readonly sectionHref?: (section: CvSection) => string;
@@ -59,6 +61,7 @@ export function DashboardShell({
   editorPanel,
   expandNavigationLabel,
   handle,
+  homeLabel,
   onAction,
   onInsights,
   onMcp,
@@ -69,6 +72,7 @@ export function DashboardShell({
   insightsLabel,
   mcpHref,
   mcpLabel,
+  mobileEditorTitle,
   profileLabel,
   profileSettingsLabel,
   sectionHref,
@@ -139,7 +143,7 @@ export function DashboardShell({
               )}
               inert={navigationCollapsed || undefined}
             >
-              <HStack align="center" as="a" href="/">
+              <HStack align="center" aria-label={homeLabel} as="a" href="/">
                 <WorkingCvWordmark className="relative top-px h-3 w-auto shrink-0" />
               </HStack>
             </Flex>
@@ -165,7 +169,7 @@ export function DashboardShell({
             className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"
             data-dashboard-mobile-header=""
           >
-            <HStack align="center" as="a" href="/">
+            <HStack align="center" aria-label={homeLabel} as="a" href="/">
               <WorkingCvWordmark className="h-3 w-auto" />
             </HStack>
 
@@ -214,6 +218,14 @@ export function DashboardShell({
             data-dashboard-content=""
           >
             <Box className="mx-auto w-full max-w-4xl">
+              {mobileEditorTitle ? (
+                <p
+                  aria-hidden="true"
+                  className="mb-dimension-3 px-dimension-1 font-semibold text-heading text-foreground-neutral md:hidden"
+                >
+                  {mobileEditorTitle}
+                </p>
+              ) : null}
               <section>
                 <h2 className="sr-only">{editorLabel}</h2>
                 {editorPanel}

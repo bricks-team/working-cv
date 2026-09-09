@@ -45,6 +45,7 @@
   "mcp_connect_heading": "Setup examples",
   "mcp_connect_description": "These commands are optional examples. Clients with an MCP settings screen only need the server URL above.",
   "mcp_copy": "Copy",
+  "mcp_copy_command": "Copy {title}",
   "mcp_copied": "Copied",
   "mcp_auth_heading": "How authentication works",
   "mcp_auth_step_login": "Sign in to your existing working.cv account in the browser.",

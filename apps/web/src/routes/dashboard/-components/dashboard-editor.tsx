@@ -157,6 +157,10 @@ function DashboardEditorContent({
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const shellLabels = getDashboardShellLabels();
+  const shellActions = getDashboardShellActions();
+  const mobileEditorTitle =
+    shellActions.find(({ section }) => section === displayedSection)?.label ??
+    shellLabels.profileSettingsLabel;
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
@@ -527,7 +531,7 @@ function DashboardEditorContent({
   return (
     <Box className={styles.ready} data-dashboard-ready="">
       <DashboardShell
-        actions={getDashboardShellActions()}
+        actions={shellActions}
         activeSection={displayedSection}
         avatarUrl={currentAvatarUrl}
         editorPanel={
@@ -581,6 +585,7 @@ function DashboardEditorContent({
           />
         }
         handle={currentHandle}
+        mobileEditorTitle={mobileEditorTitle}
         onAction={handleSectionChange}
         onInsights={() => void navigate({ to: routes.insights })}
         onMcp={() => void navigate({ to: routes.mcp })}

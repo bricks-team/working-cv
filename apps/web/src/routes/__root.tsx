@@ -61,13 +61,23 @@ function RootRoute() {
     <ThemeProvider>
       <TelemetryProvider>
         <RelayProvider>
-          <SkipLink />
-          <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
+          <MainContent>
             <Outlet />
-          </Flex>
+          </MainContent>
         </RelayProvider>
       </TelemetryProvider>
     </ThemeProvider>
+  );
+}
+
+export function MainContent({ children }: { readonly children: ReactNode }) {
+  return (
+    <>
+      <SkipLink />
+      <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
+        {children}
+      </Flex>
+    </>
   );
 }
 
@@ -101,22 +111,26 @@ function SkipLink() {
 
 function RootError({ reset }: { reset: () => void }) {
   return (
-    <ErrorContent
-      description={m.error_description()}
-      goHome={m.error_go_home()}
-      retry={reset}
-      title={m.error_title()}
-      tryAgain={m.error_try_again()}
-    />
+    <MainContent>
+      <ErrorContent
+        description={m.error_description()}
+        goHome={m.error_go_home()}
+        retry={reset}
+        title={m.error_title()}
+        tryAgain={m.error_try_again()}
+      />
+    </MainContent>
   );
 }
 
 function RootNotFound() {
   return (
-    <NotFoundContent
-      description={m.not_found_description()}
-      goHome={m.not_found_go_home()}
-      title={m.not_found_title()}
-    />
+    <MainContent>
+      <NotFoundContent
+        description={m.not_found_description()}
+        goHome={m.not_found_go_home()}
+        title={m.not_found_title()}
+      />
+    </MainContent>
   );
 }

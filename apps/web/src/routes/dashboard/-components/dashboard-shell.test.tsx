@@ -27,11 +27,13 @@ function renderShell() {
         insightsLabel="Insights"
         mcpHref="/mcp"
         mcpLabel="MCP connection"
+        mobileEditorTitle="Profile"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}
         expandNavigationLabel="Expand navigation"
         handle="haklee"
+        homeLabel="working.cv home"
         onAction={onAction}
         onMcp={onMcp}
         onSignOut={onSignOut}
@@ -61,6 +63,12 @@ describe("DashboardShell", () => {
       "top-dimension-1-5",
     );
     expect(screen.getByRole("heading", { level: 1, name: "CV editor" })).toBeInTheDocument();
+    const mobileTitle = within(
+      container.querySelector("[data-dashboard-content]") as HTMLElement,
+    ).getByText("Profile");
+    expect(mobileTitle).toHaveClass("md:hidden");
+    expect(mobileTitle).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getAllByRole("link", { name: "working.cv home" })).toHaveLength(2);
     expect(screen.getAllByRole("main")).toHaveLength(1);
     const content = container.querySelector("[data-dashboard-content]");
     expect(content).toBeInTheDocument();
@@ -281,6 +289,7 @@ describe("DashboardShell", () => {
           editorPanel={<p>Editor panel</p>}
           expandNavigationLabel="Expand navigation"
           handle="haklee"
+          homeLabel="working.cv home"
           insightsHref="/insights"
           insightsLabel="Insights"
           mcpHref="/mcp"

@@ -41,8 +41,12 @@ describe("ResumeFileImport", () => {
     });
 
     render(<ResumeFileImport onImport={onImport} />);
+    const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(fileInput).not.toBeNull();
+    expect(fileInput).toHaveAttribute("aria-hidden", "true");
+    expect(fileInput).toHaveAttribute("tabindex", "-1");
     await user.upload(
-      screen.getByLabelText("profile_form_resume_file_input"),
+      fileInput as HTMLInputElement,
       new File(["resume"], "resume.pdf", { type: "application/pdf" }),
     );
     expect(await screen.findByText("profile_form_resume_review_title")).toBeInTheDocument();
@@ -79,8 +83,10 @@ describe("ResumeFileImport", () => {
     });
 
     render(<ResumeFileImport onImport={onImport} />);
+    const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(fileInput).not.toBeNull();
     await user.upload(
-      screen.getByLabelText("profile_form_resume_file_input"),
+      fileInput as HTMLInputElement,
       new File(["resume"], "Profile.pdf", { type: "application/pdf" }),
     );
 

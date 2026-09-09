@@ -1,12 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { getRouter } from "~/router";
 import { parsePublicCvPayload } from "~/lib/public-cv";
+import { getActiveSection } from "~/routes/dashboard/route";
 
 vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
   DashboardRoot: () => null,
 }));
 
 describe("public route tree", () => {
+  it("rejects malformed dashboard sections", () => {
+    expect(getActiveSection("profile")).toBe("profile");
+    expect(getActiveSection("education")).toBeUndefined();
+    expect(getActiveSection("experience")).toBeUndefined();
+    expect(getActiveSection("anything-else")).toBeUndefined();
+  });
+
   it("builds the public and legal URLs through TanStack Router", () => {
     const router = getRouter();
     expect(router.buildLocation({ to: "/" }).pathname).toBe("/");

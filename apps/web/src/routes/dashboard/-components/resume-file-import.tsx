@@ -1,4 +1,4 @@
-import { Box, Button, Callout, Dialog, Flex, Select, VStack } from "@working-cv/design-system";
+import { Box, Button, Callout, Dialog, Select, VStack } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { formatEmploymentType } from "~/lib/employment-type";
@@ -93,7 +93,10 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
 
   return (
     <>
-      <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
+      <div
+        className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
+        data-dashboard-settings-row=""
+      >
         <Box className="min-w-0 flex-1">
           <p className="text-label font-medium">{m.profile_form_resume_import_title()}</p>
           <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
@@ -109,13 +112,14 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         >
           {m.profile_form_resume_import_action()}
         </Button>
-      </Flex>
+      </div>
       <input
         ref={fileInputRef}
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        aria-label={m.profile_form_resume_file_input()}
+        aria-hidden="true"
         className="sr-only"
         onChange={(event) => void parseFile(event.currentTarget.files?.[0])}
+        tabIndex={-1}
         type="file"
       />
       {error ? (
