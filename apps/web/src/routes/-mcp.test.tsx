@@ -24,5 +24,13 @@ describe("McpPanel", () => {
       expect(command).toHaveClass("whitespace-pre-wrap", "break-words", "[overflow-wrap:anywhere]");
       expect(command).not.toHaveClass("overflow-x-auto");
     }
+
+    expect(container.querySelectorAll("section")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "mcp_agent_reference_action" })).toHaveAttribute(
+      "href",
+      "/llms.txt",
+    );
+    expect(screen.queryByText("mcp_auth_heading")).not.toBeInTheDocument();
+    expect(screen.queryByText("mcp_permissions_heading")).not.toBeInTheDocument();
   });
 });
