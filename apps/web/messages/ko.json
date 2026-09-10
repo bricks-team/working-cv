@@ -475,7 +475,7 @@
   "share_link_not_found_title": "더 이상 유효하지 않은 링크예요",
   "share_link_not_found_description": "공유 링크가 새로 발급되었거나 이력서가 더 이상 공개되어 있지 않아요.",
   "profile_form_share_link": "공유 링크",
-  "profile_form_share_link_description": "공개 주소를 꺼도 이 링크를 가진 사람은 이력서를 볼 수 있어요. 새로 발급하면 이전 링크는 막혀요.",
+  "profile_form_share_link_description": "공개 주소를 꺼도 이 링크를 가진 사람은 이력서를 볼 수 있어요. 새로 발급하면 이전 링크는 만료돼요.",
   "profile_form_share_link_copy": "복사",
   "profile_form_share_link_copied": "복사했어요",
   "profile_form_share_link_rotate": "새로 발급",
