@@ -68,13 +68,13 @@ describe("public route tree", () => {
     });
     expect(data.positions).toHaveLength(1);
     expect(data.positions[0]?.employmentType).toBe("full-time");
-    expect(data.appearance).toEqual({ background: "white", decoration: "none" });
+    expect(data.appearance).toEqual({ backgroundColor: "#FFFFFF" });
   });
 
-  it("keeps a saved appearance in the public CV payload", () => {
+  it("keeps a saved theme in the public CV payload", () => {
     const data = parsePublicCvPayload(
       JSON.stringify({
-        appearance: { background: "lavender", decoration: "frame" },
+        appearance: { backgroundColor: "#123456" },
         positionOrder: [],
         positions: [],
         profile: null,
@@ -83,7 +83,7 @@ describe("public route tree", () => {
       }),
     );
 
-    expect(data.appearance).toEqual({ background: "lavender", decoration: "frame" });
+    expect(data.appearance).toEqual({ backgroundColor: "#123456" });
   });
 
   it("renders every list section in the dashboard-configured order", () => {

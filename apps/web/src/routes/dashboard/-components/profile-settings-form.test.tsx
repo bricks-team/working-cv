@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ProfileSettingsForm } from "./profile-settings-form";
@@ -24,31 +24,38 @@ vi.mock("./github-project-import", () => ({
 }));
 
 describe("ProfileSettingsForm", () => {
-  it("saves the selected web CV appearance and previews it", async () => {
+  it("separates profile and theme settings and saves presets or custom colors", async () => {
     const user = userEvent.setup();
     const onAppearanceChange = vi.fn().mockResolvedValue(true);
 
     render(
       <ProfileSettingsForm
-        appearance={{ background: "white", decoration: "none" }}
+        appearance={{ backgroundColor: "#FFFFFF" }}
         onAppearanceChange={onAppearanceChange}
         username="alex"
         visibility="private"
       />,
     );
 
-    expect(screen.getByRole("figure", { name: "appearancePreview" })).toBeVisible();
-    await user.click(screen.getByRole("radio", { name: "exportPdfBackgroundSand" }));
-    await waitFor(() =>
-      expect(onAppearanceChange).toHaveBeenCalledWith({ background: "sand", decoration: "none" }),
+    expect(screen.getByRole("tab", { name: "profileSettings" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
-    expect(screen.getByRole("radio", { name: "exportPdfBackgroundSand" })).toBeChecked();
+    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+    expect(screen.getByRole("figure", { name: "themePreview" })).toBeVisible();
 
-    await user.click(screen.getByRole("radio", { name: "exportPdfDecorationDots" }));
+    await user.click(screen.getByRole("radio", { name: "themePresetSand" }));
     await waitFor(() =>
-      expect(onAppearanceChange).toHaveBeenCalledWith({ background: "sand", decoration: "dots" }),
+      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
     );
-    expect(screen.getByRole("radio", { name: "exportPdfDecorationDots" })).toBeChecked();
+
+    fireEvent.change(screen.getByLabelText("themeCustomColor"), {
+      target: { value: "#123456" },
+    });
+    await waitFor(() =>
+      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
+    );
+    expect(screen.getByText("#123456")).toBeVisible();
   });
 
   it("restores the previous appearance when saving fails", async () => {
@@ -57,16 +64,17 @@ describe("ProfileSettingsForm", () => {
 
     render(
       <ProfileSettingsForm
-        appearance={{ background: "white", decoration: "none" }}
+        appearance={{ backgroundColor: "#FFFFFF" }}
         onAppearanceChange={onAppearanceChange}
         username="alex"
         visibility="private"
       />,
     );
 
-    await user.click(screen.getByRole("radio", { name: "exportPdfBackgroundMist" }));
+    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+    await user.click(screen.getByRole("radio", { name: "themePresetMist" }));
     await waitFor(() => expect(onAppearanceChange).toHaveBeenCalled());
-    expect(screen.getByRole("radio", { name: "exportPdfBackgroundWhite" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "themePresetWhite" })).toBeChecked();
   });
 
   it("updates the saved language preference", async () => {

@@ -31,18 +31,18 @@ const document: CvDocument = {
 };
 
 describe("CV documents", () => {
-  it("accepts a supported web appearance and rejects unknown values", () => {
+  it("accepts a custom theme background and rejects invalid values", () => {
     expect(
       parseCvDocument({
         ...structuredClone(document),
-        appearance: { background: "sand", decoration: "dots" },
+        appearance: { backgroundColor: "#123456" },
       }).appearance,
-    ).toEqual({ background: "sand", decoration: "dots" });
+    ).toEqual({ backgroundColor: "#123456" });
 
     expect(() =>
       parseCvDocument({
         ...structuredClone(document),
-        appearance: { background: "black", decoration: "sparkles" },
+        appearance: { backgroundColor: "navy" },
       }),
     ).toThrow("Malformed document payload");
   });
