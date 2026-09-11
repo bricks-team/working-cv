@@ -107,10 +107,13 @@ const styles = StyleSheet.create({
   tag: {
     backgroundColor: colors.tagBackground,
     borderRadius: 3,
-    color: colors.muted,
-    fontSize: 7.5,
     paddingHorizontal: 5,
     paddingVertical: 2,
+  },
+  tagLabel: {
+    color: colors.muted,
+    fontSize: 7.5,
+    lineHeight: 1.2,
   },
   sections: { gap: 25, marginTop: 28 },
   section: { gap: 14 },
@@ -320,9 +323,9 @@ function PdfTags({ values }: { readonly values: string[] }) {
   return (
     <View style={styles.tags}>
       {values.map((value) => (
-        <Text key={value} style={styles.tag}>
-          {value}
-        </Text>
+        <View key={value} style={styles.tag}>
+          <Text style={styles.tagLabel}>{value}</Text>
+        </View>
       ))}
     </View>
   );
