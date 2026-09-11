@@ -43,10 +43,10 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("CvView", () => {
-  it("applies the saved background and decoration to the complete web CV surface", () => {
+  it("applies the saved theme to the complete web CV surface without decoration", () => {
     const { container } = render(
       <CvView
-        appearance={{ background: "sand", decoration: "dots" }}
+        appearance={{ backgroundColor: "#101820" }}
         positions={[]}
         profile={{ displayName: "Ada" }}
         projects={[]}
@@ -54,12 +54,11 @@ describe("CvView", () => {
       />,
     );
 
-    const surface = container.querySelector("[data-cv-appearance]");
-    expect(surface).toHaveAttribute("data-cv-appearance", "sand");
-    expect(surface).toHaveStyle({ backgroundColor: "#FFF8ED" });
-    expect(
-      container.querySelector('[data-cv-appearance-decoration="dots"]')?.children,
-    ).toHaveLength(9);
+    const surface = container.querySelector("[data-cv-theme]");
+    expect(surface).toHaveAttribute("data-cv-theme", "#101820");
+    expect(surface).toHaveStyle({ backgroundColor: "#101820" });
+    expect(surface).toHaveStyle({ "--color-text-primary": "#FFFFFF" });
+    expect(container.querySelector("[data-cv-appearance-decoration]")).not.toBeInTheDocument();
   });
 
   it("shows a public profile image without adding redundant alt text", () => {

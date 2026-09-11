@@ -50,12 +50,11 @@ describe("CV document state", () => {
   it("stores the web CV appearance without mutating the previous document", () => {
     const initial = createEmptyCvDocument();
     const updated = updateAppearanceInDocument(initial, {
-      background: "mist",
-      decoration: "frame",
+      backgroundColor: "#F3F8FA",
     });
 
     expect(initial.appearance).toBeUndefined();
-    expect(updated.appearance).toEqual({ background: "mist", decoration: "frame" });
+    expect(updated.appearance).toEqual({ backgroundColor: "#F3F8FA" });
   });
 
   it("serializes the decrypted document for an explicit public publication", () => {
