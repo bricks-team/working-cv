@@ -63,6 +63,11 @@ function findMaterializedNodes(node: unknown, predicate: (node: MaterializedNode
   return matches;
 }
 
+function materializedStyle(node: MaterializedNode) {
+  const styles = Array.isArray(node.props.style) ? node.props.style : [node.props.style];
+  return Object.assign({}, ...styles.filter(Boolean));
+}
+
 describe("exportCvPdf", () => {
   afterEach(() => {
     setLocale("en", { reload: false });
@@ -258,20 +263,21 @@ describe("exportCvPdf", () => {
       (node) =>
         node.type === "View" &&
         materializedText(node) === "TypeScript" &&
-        (node.props.style as { backgroundColor?: unknown }).backgroundColor === "#F2F3F4",
+        materializedStyle(node).backgroundColor === "#F2F3F4",
     );
     const badgeLabels = findMaterializedNodes(
       document,
       (node) => node.type === "Text" && materializedText(node) === "TypeScript",
     );
 
-    expect(badgeSurfaces).toEqual([
-      expect.objectContaining({
-        props: expect.objectContaining({
-          style: expect.objectContaining({ paddingHorizontal: 5, paddingVertical: 2 }),
-        }),
-      }),
-    ]);
+    expect(badgeSurfaces).toHaveLength(1);
+    const badgeSurface = badgeSurfaces[0];
+    expect(badgeSurface).toBeDefined();
+    if (!badgeSurface) return;
+    expect(materializedStyle(badgeSurface)).toMatchObject({
+      paddingHorizontal: 5,
+      paddingVertical: 2,
+    });
     expect(badgeLabels).toEqual([
       expect.objectContaining({
         props: expect.objectContaining({
@@ -279,6 +285,51 @@ describe("exportCvPdf", () => {
         }),
       }),
     ]);
+  });
+
+  it("applies the selected paper theme and decorative dots to the PDF", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    await exportCvPdf({
+      appearance: { background: "sand", decoration: "dots" },
+      certifications: [],
+      educations: [],
+      positions: [],
+      profile: { displayName: "Ada Lovelace" },
+      projects: [
+        {
+          id: "project-1",
+          showInCv: true,
+          tags: ["TypeScript"],
+          title: "Analytical Engine",
+        },
+      ],
+      username: "ada",
+    });
+
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    const pages = findMaterializedNodes(document, (node) => node.type === "Page");
+    const dots = findMaterializedNodes(
+      document,
+      (node) =>
+        node.type === "View" &&
+        materializedStyle(node).backgroundColor === "#D99A66" &&
+        materializedStyle(node).height === 3,
+    );
+    const themedTags = findMaterializedNodes(
+      document,
+      (node) => node.type === "View" && materializedStyle(node).backgroundColor === "#F7E8D8",
+    );
+
+    expect(pages).toHaveLength(1);
+    const page = pages[0];
+    expect(page).toBeDefined();
+    if (!page) return;
+    expect(materializedStyle(page)).toMatchObject({ backgroundColor: "#FFF8ED" });
+    expect(dots).toHaveLength(9);
+    expect(themedTags).toHaveLength(1);
   });
 
   it("registers the Markdown emphasis font variant used by the PDF renderer", () => {

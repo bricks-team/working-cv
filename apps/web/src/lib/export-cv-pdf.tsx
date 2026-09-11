@@ -28,6 +28,12 @@ import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { downloadBlob } from "~/lib/download-blob";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
+import {
+  cvPdfBackgrounds,
+  defaultCvPdfAppearance,
+  type CvPdfAppearance,
+  type CvPdfDecoration,
+} from "~/lib/pdf-appearance";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
@@ -70,16 +76,13 @@ registerPdfFont(pdfFontFamilies["zh-Hant"], notoSansTcRegularUrl, notoSansTcSemi
 Font.registerHyphenationCallback((word) => [word]);
 
 const colors = {
-  border: "#D8DADC",
   muted: "#6B7075",
   primary: "#17191C",
   subtle: "#8B9095",
-  tagBackground: "#F2F3F4",
 };
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: "#FFFFFF",
     color: colors.primary,
     fontSize: 9,
     lineHeight: 1.55,
@@ -105,7 +108,6 @@ const styles = StyleSheet.create({
   supportingContent: { flexDirection: "row", flexGrow: 1, flexShrink: 1, flexWrap: "wrap", gap: 5 },
   link: { color: colors.primary, textDecoration: "underline" },
   tag: {
-    backgroundColor: colors.tagBackground,
     borderRadius: 3,
     paddingHorizontal: 5,
     paddingVertical: 2,
@@ -118,7 +120,6 @@ const styles = StyleSheet.create({
   sections: { gap: 25, marginTop: 28 },
   section: { gap: 14 },
   sectionHeader: {
-    borderBottomColor: colors.border,
     borderBottomWidth: 0.7,
     fontSize: 9,
     fontWeight: 600,
@@ -155,9 +156,30 @@ const styles = StyleSheet.create({
   markdownEmphasis: { fontStyle: "italic" },
   credential: { color: colors.subtle, fontSize: 7.5, marginTop: 5 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 7 },
+  decorationDots: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 5,
+    height: 27,
+    position: "absolute",
+    right: 26,
+    top: 26,
+    width: 27,
+  },
+  decorationDot: { borderRadius: 1.5, height: 3, width: 3 },
+  decorationFrame: {
+    borderRadius: 6,
+    borderWidth: 0.7,
+    bottom: 24,
+    left: 24,
+    position: "absolute",
+    right: 24,
+    top: 24,
+  },
 });
 
 export interface CvPdfData {
+  readonly appearance?: CvPdfAppearance;
   readonly avatarUrl?: string;
   readonly certifications: CertificationData[];
   readonly educations: EducationData[];
@@ -319,11 +341,17 @@ function PdfMarkdown({
   );
 }
 
-function PdfTags({ values }: { readonly values: string[] }) {
+function PdfTags({
+  backgroundColor,
+  values,
+}: {
+  readonly backgroundColor: string;
+  readonly values: string[];
+}) {
   return (
     <View style={styles.tags}>
       {values.map((value) => (
-        <View key={value} style={styles.tag}>
+        <View key={value} style={[styles.tag, { backgroundColor }]}>
           <Text style={styles.tagLabel}>{value}</Text>
         </View>
       ))}
@@ -355,15 +383,20 @@ function PdfEntry({
 }
 
 function PdfSection({
+  borderColor,
   children,
   title,
 }: {
+  readonly borderColor: string;
   readonly children: React.ReactNode;
   readonly title: string;
 }) {
   return (
     <View style={styles.section}>
-      <Text minPresenceAhead={50} style={styles.sectionHeader}>
+      <Text
+        minPresenceAhead={50}
+        style={[styles.sectionHeader, { borderBottomColor: borderColor }]}
+      >
         {title}
       </Text>
       <View style={styles.entries}>{children}</View>
@@ -371,7 +404,28 @@ function PdfSection({
   );
 }
 
+function PdfDecoration({
+  color,
+  decoration,
+}: {
+  readonly color: string;
+  readonly decoration: CvPdfDecoration;
+}) {
+  if (decoration === "none") return null;
+  if (decoration === "frame") {
+    return <View fixed style={[styles.decorationFrame, { borderColor: color }]} />;
+  }
+  return (
+    <View fixed style={styles.decorationDots}>
+      {Array.from({ length: 9 }, (_, index) => (
+        <View key={index} style={[styles.decorationDot, { backgroundColor: color }]} />
+      ))}
+    </View>
+  );
+}
+
 function CvPdfDocument({
+  appearance = defaultCvPdfAppearance,
   avatar,
   certifications,
   educations,
@@ -380,6 +434,7 @@ function CvPdfDocument({
   projects,
   username,
 }: CvPdfDocumentData) {
+  const pdfTheme = cvPdfBackgrounds[appearance.background];
   const presentLabel = m.cv_present();
   const displayName = profile?.displayName?.trim() || username;
   const links = profile?.website
@@ -433,7 +488,11 @@ function CvPdfDocument({
 
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
-      <Page size="A4" style={[styles.page, { fontFamily }]}>
+      <Page
+        size="A4"
+        style={[styles.page, { backgroundColor: pdfTheme.backgroundColor }, { fontFamily }]}
+      >
+        <PdfDecoration color={pdfTheme.decorationColor} decoration={appearance.decoration} />
         <View>
           <View style={styles.identity}>
             {avatar ? <Image src={avatar} style={styles.identityAvatar} /> : null}
@@ -473,7 +532,7 @@ function CvPdfDocument({
 
         <View style={styles.sections}>
           {positions.length > 0 ? (
-            <PdfSection title={m.cv_experience()}>
+            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_experience()}>
               {positions.map((position) => (
                 <PdfEntry
                   key={position.id}
@@ -495,7 +554,7 @@ function CvPdfDocument({
           ) : null}
 
           {educations.length > 0 ? (
-            <PdfSection title={m.cv_education()}>
+            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_education()}>
               {educations.map((education) => (
                 <PdfEntry
                   key={education.id}
@@ -517,7 +576,7 @@ function CvPdfDocument({
           ) : null}
 
           {projects.length > 0 ? (
-            <PdfSection title={m.cv_projects()}>
+            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_projects()}>
               {projects.map((project) => (
                 <PdfEntry
                   key={project.id}
@@ -534,14 +593,16 @@ function CvPdfDocument({
                   {project.description ? (
                     <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
                   ) : null}
-                  {project.tags?.length ? <PdfTags values={project.tags} /> : null}
+                  {project.tags?.length ? (
+                    <PdfTags backgroundColor={pdfTheme.tagBackgroundColor} values={project.tags} />
+                  ) : null}
                 </PdfEntry>
               ))}
             </PdfSection>
           ) : null}
 
           {certifications.length > 0 ? (
-            <PdfSection title={m.cv_certifications()}>
+            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_certifications()}>
               {certifications.map((certification) => (
                 <PdfEntry
                   key={certification.id}

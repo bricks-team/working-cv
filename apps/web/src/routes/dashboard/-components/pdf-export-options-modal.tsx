@@ -1,5 +1,11 @@
-import { Box, Button, Checkbox, Dialog, VStack } from "@working-cv/design-system";
+import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
+import {
+  cvPdfBackgrounds,
+  type CvPdfAppearance,
+  type CvPdfBackground,
+  type CvPdfDecoration,
+} from "~/lib/pdf-appearance";
 import type { CertificationData, EducationData, PositionData, ProjectData } from "~/lib/types";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import {
@@ -8,7 +14,7 @@ import {
 } from "~/lib/pdf-export-options";
 import { m } from "~/paraglide/messages";
 
-type SelectionIdsKey = Exclude<keyof CvPdfExportSelection, "includeAvatar">;
+type SelectionIdsKey = "certificationIds" | "educationIds" | "positionIds" | "projectIds";
 
 interface PdfExportOptionsModalProps {
   readonly data: CvPdfData;
@@ -57,6 +63,136 @@ function certificationOptions(items: readonly CertificationData[]): OptionItem[]
     id: item.id,
     label: item.name,
   }));
+}
+
+function AppearancePreview({ appearance }: { readonly appearance: CvPdfAppearance }) {
+  const theme = cvPdfBackgrounds[appearance.background];
+  return (
+    <figure
+      className="relative h-32 overflow-hidden rounded-container border border-stroke-neutral p-dimension-4"
+      style={{ backgroundColor: theme.backgroundColor }}
+    >
+      <figcaption className="sr-only">{m.profile_form_export_pdf_appearance_preview()}</figcaption>
+      {appearance.decoration === "frame" ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-dimension-2 rounded-control-small border"
+          style={{ borderColor: theme.decorationColor }}
+        />
+      ) : null}
+      {appearance.decoration === "dots" ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-dimension-3 right-dimension-3 grid grid-cols-3 gap-dimension-1"
+        >
+          {Array.from({ length: 9 }, (_, index) => (
+            <span
+              className="size-dimension-1 rounded-pill"
+              key={index}
+              style={{ backgroundColor: theme.decorationColor }}
+            />
+          ))}
+        </span>
+      ) : null}
+      <span className="relative block h-dimension-3 w-2/5 rounded-pill bg-foreground-neutral" />
+      <span
+        className="relative mt-dimension-5 block h-px w-full"
+        style={{ backgroundColor: theme.decorationColor }}
+      />
+      <span className="relative mt-dimension-3 block h-dimension-1 w-4/5 rounded-pill bg-foreground-muted opacity-55" />
+      <span className="relative mt-dimension-2 block h-dimension-1 w-3/5 rounded-pill bg-foreground-muted opacity-35" />
+    </figure>
+  );
+}
+
+function AppearanceOptions({
+  appearance,
+  onChange,
+}: {
+  readonly appearance: CvPdfAppearance;
+  readonly onChange: (appearance: CvPdfAppearance) => void;
+}) {
+  const backgroundOptions: ReadonlyArray<{ label: string; value: CvPdfBackground }> = [
+    { label: m.profile_form_export_pdf_background_white(), value: "white" },
+    { label: m.profile_form_export_pdf_background_sand(), value: "sand" },
+    { label: m.profile_form_export_pdf_background_mist(), value: "mist" },
+    { label: m.profile_form_export_pdf_background_blush(), value: "blush" },
+    { label: m.profile_form_export_pdf_background_lavender(), value: "lavender" },
+  ];
+  const decorationOptions: ReadonlyArray<{ label: string; value: CvPdfDecoration }> = [
+    { label: m.profile_form_export_pdf_decoration_none(), value: "none" },
+    { label: m.profile_form_export_pdf_decoration_dots(), value: "dots" },
+    { label: m.profile_form_export_pdf_decoration_frame(), value: "frame" },
+  ];
+
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-label font-semibold text-foreground-neutral">
+        {m.profile_form_export_pdf_appearance()}
+      </legend>
+      <p className="mt-dimension-1 text-body-small text-foreground-muted">
+        {m.profile_form_export_pdf_appearance_description()}
+      </p>
+      <div className="mt-dimension-3 grid gap-dimension-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)]">
+        <VStack gap="x3">
+          <div>
+            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
+              {m.profile_form_export_pdf_background()}
+            </p>
+            <RadioGroup.Root
+              aria-label={m.profile_form_export_pdf_background()}
+              className="grid grid-cols-2 gap-dimension-2"
+              onValueChange={(value) =>
+                onChange({ ...appearance, background: value as CvPdfBackground })
+              }
+              value={appearance.background}
+            >
+              {backgroundOptions.map((option) => (
+                <RadioGroup.Item
+                  className="min-w-0 rounded-container border border-stroke-neutral bg-background-layer px-dimension-2 py-dimension-2 has-[[data-checked]]:border-border-brand"
+                  key={option.value}
+                  label={
+                    <span className="inline-flex min-w-0 items-center gap-dimension-1-5">
+                      <span
+                        aria-hidden="true"
+                        className="size-dimension-5 shrink-0 rounded-control-small border border-stroke-neutral"
+                        style={{ backgroundColor: cvPdfBackgrounds[option.value].backgroundColor }}
+                      />
+                      <span className="truncate">{option.label}</span>
+                    </span>
+                  }
+                  value={option.value}
+                />
+              ))}
+            </RadioGroup.Root>
+          </div>
+          <div>
+            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
+              {m.profile_form_export_pdf_decoration()}
+            </p>
+            <RadioGroup.Root
+              aria-label={m.profile_form_export_pdf_decoration()}
+              className="flex-row flex-wrap gap-dimension-2"
+              onValueChange={(value) =>
+                onChange({ ...appearance, decoration: value as CvPdfDecoration })
+              }
+              value={appearance.decoration}
+            >
+              {decorationOptions.map((option) => (
+                <RadioGroup.Item
+                  className="rounded-pill border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-2 has-[[data-checked]]:border-border-brand"
+                  key={option.value}
+                  label={option.label}
+                  value={option.value}
+                />
+              ))}
+            </RadioGroup.Root>
+          </div>
+        </VStack>
+        <AppearancePreview appearance={appearance} />
+      </div>
+    </fieldset>
+  );
 }
 
 function OptionGroup({
@@ -143,6 +279,10 @@ export function PdfExportOptionsModal({
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="x4">
+            <AppearanceOptions
+              appearance={selection.appearance}
+              onChange={(appearance) => setSelection((current) => ({ ...current, appearance }))}
+            />
             {data.avatarUrl ? (
               <fieldset>
                 <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">

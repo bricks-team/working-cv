@@ -48,14 +48,27 @@ describe("PdfExportOptionsModal", () => {
     expect(screen.getByRole("checkbox", { name: "Analytical Engines · Engineer" })).toBeChecked();
     const project = screen.getByRole("checkbox", { name: "Private launch" });
     expect(project).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "profile_form_export_pdf_background_white" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "profile_form_export_pdf_decoration_none" }),
+    ).toBeChecked();
 
     await user.click(project);
+    await user.click(
+      screen.getByRole("radio", { name: "profile_form_export_pdf_background_sand" }),
+    );
+    await user.click(
+      screen.getByRole("radio", { name: "profile_form_export_pdf_decoration_dots" }),
+    );
     await user.click(
       screen.getByRole("button", { name: "profile_form_export_pdf_options_action" }),
     );
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
     expect(onConfirm).toHaveBeenCalledWith({
+      appearance: { background: "sand", decoration: "dots" },
       certificationIds: [],
       educationIds: [],
       includeAvatar: true,
