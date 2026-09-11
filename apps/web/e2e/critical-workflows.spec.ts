@@ -656,6 +656,11 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.getByRole("button", { name: "Save as PDF" }).click();
   const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
   await expect(pdfOptions).toBeVisible();
+  await expect(pdfOptions.getByRole("figure", { name: "PDF appearance preview" })).toBeVisible();
+  await pdfOptions.getByRole("radio", { name: "Sand" }).click();
+  await pdfOptions.getByRole("radio", { name: "Dots" }).click();
+  await expect(pdfOptions.getByRole("radio", { name: "Sand" })).toBeChecked();
+  await expect(pdfOptions.getByRole("radio", { name: "Dots" })).toBeChecked();
   const pdfDownloadPromise = page.waitForEvent("download");
   await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
   const pdfDownload = await pdfDownloadPromise;

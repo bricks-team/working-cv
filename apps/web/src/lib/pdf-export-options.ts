@@ -1,6 +1,8 @@
 import type { CvPdfData } from "./export-cv-pdf";
+import { defaultCvPdfAppearance, type CvPdfAppearance } from "./pdf-appearance";
 
 export interface CvPdfExportSelection {
+  readonly appearance: CvPdfAppearance;
   readonly certificationIds: readonly string[];
   readonly educationIds: readonly string[];
   readonly includeAvatar: boolean;
@@ -18,6 +20,7 @@ function selectedItems<T extends { readonly id: string }>(
 
 export function createDefaultCvPdfExportSelection(data: CvPdfData): CvPdfExportSelection {
   return {
+    appearance: defaultCvPdfAppearance,
     certificationIds: data.certifications.map((item) => item.id),
     educationIds: data.educations.map((item) => item.id),
     includeAvatar: Boolean(data.avatarUrl),
@@ -32,6 +35,7 @@ export function applyCvPdfExportSelection(
 ): CvPdfData {
   return {
     ...data,
+    appearance: selection.appearance,
     avatarUrl: selection.includeAvatar ? data.avatarUrl : undefined,
     certifications: selectedItems(data.certifications, selection.certificationIds),
     educations: selectedItems(data.educations, selection.educationIds),
