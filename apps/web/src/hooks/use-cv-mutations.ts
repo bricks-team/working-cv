@@ -25,6 +25,7 @@ import {
   deleteProjectFromDocument,
   reorderCvDocument,
   serializePublicCv,
+  updateAppearanceInDocument,
   updateCertificationInDocument,
   updateEducationInDocument,
   updatePositionInDocument,
@@ -32,6 +33,7 @@ import {
   updateProjectInDocument,
 } from "~/lib/cv-document-store";
 import type { CvDocument } from "~/lib/cv-document";
+import type { CvAppearance } from "~/lib/cv-appearance";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
 import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
@@ -56,6 +58,8 @@ interface CvMutationCallbacks {
   onSaveProfileSuccess?: () => void;
   onSetExperienceTimelineVisibilityError?: () => void;
   onSetExperienceTimelineVisibilitySuccess?: (visible: boolean) => void;
+  onSetAppearanceError?: () => void;
+  onSetAppearanceSuccess?: () => void;
   onUpdateCertificationSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
@@ -195,6 +199,17 @@ export function useCvMutations({
       onSetExperienceTimelineVisibilitySuccess,
       persist,
     ],
+  );
+
+  const setAppearance = useCallback(
+    (appearance: CvAppearance) =>
+      persist(
+        updateAppearanceInDocument(document, appearance),
+        callbacks.onSetAppearanceSuccess,
+        "dashboard.appearance.update",
+        callbacks.onSetAppearanceError,
+      ),
+    [callbacks.onSetAppearanceError, callbacks.onSetAppearanceSuccess, document, persist],
   );
 
   const addPosition = useCallback(
@@ -510,6 +525,7 @@ export function useCvMutations({
     requestDeletePosition,
     requestDeleteProject,
     saveProfile,
+    setAppearance,
     setExperienceTimelineVisibility,
     unpublish,
     updateCertification,

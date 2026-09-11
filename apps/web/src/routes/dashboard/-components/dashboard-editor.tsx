@@ -42,6 +42,7 @@ import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal"
 import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+import { defaultCvAppearance } from "~/lib/cv-appearance";
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
 
@@ -245,6 +246,10 @@ function DashboardEditorContent({
               ? m.dashboard_snackbar_experience_timeline_shown()
               : m.dashboard_snackbar_experience_timeline_hidden(),
           }),
+        onSetAppearanceError: () =>
+          create({ message: m.dashboard_errors_appearance_update_failed(), variant: "danger" }),
+        onSetAppearanceSuccess: () =>
+          create({ message: m.dashboard_snackbar_appearance_updated() }),
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
         onUpdateEducationSuccess: () =>
@@ -552,12 +557,14 @@ function DashboardEditorContent({
               reorderProjects: handleReorderProjects,
               saveProfile: actions.saveProfile,
               setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
+              setAppearance: actions.setAppearance,
               updateCertification: actions.updateCertification,
               updateEducation: actions.updateEducation,
               updatePosition: actions.updatePosition,
               updateProject: actions.updateProject,
             }}
             activeSection={displayedSection}
+            appearance={document.appearance ?? defaultCvAppearance}
             avatarFallback={currentHandle}
             avatarUrl={currentAvatarUrl}
             certifications={certifications}

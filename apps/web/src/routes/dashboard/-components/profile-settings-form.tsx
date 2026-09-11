@@ -1,4 +1,13 @@
-import { Box, Button, Field, Select, Switch, TextField, VStack } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Field,
+  RadioGroup,
+  Select,
+  Switch,
+  TextField,
+  VStack,
+} from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
@@ -16,6 +25,13 @@ import {
   visibilityLabel,
   type CvVisibility,
 } from "./profile-settings-copy";
+import {
+  cvAppearanceBackgrounds,
+  defaultCvAppearance,
+  type CvAppearance,
+  type CvAppearanceBackground,
+  type CvAppearanceDecoration,
+} from "~/lib/cv-appearance";
 
 const AccountDeletionDialog = lazy(async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
@@ -74,9 +90,145 @@ function SectionDivider() {
   return <Box className="border-border border-t" />;
 }
 
+function AppearancePreview({ appearance }: { readonly appearance: CvAppearance }) {
+  const theme = cvAppearanceBackgrounds[appearance.background];
+  return (
+    <figure
+      aria-label={m.profile_form_appearance_preview()}
+      className="relative h-36 overflow-hidden rounded-container border border-stroke-neutral p-dimension-4"
+      style={{ backgroundColor: theme.backgroundColor }}
+    >
+      <figcaption className="sr-only">{m.profile_form_appearance_preview()}</figcaption>
+      {appearance.decoration === "frame" ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-dimension-2 rounded-control-small border"
+          style={{ borderColor: theme.decorationColor }}
+        />
+      ) : null}
+      {appearance.decoration === "dots" ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-dimension-3 end-dimension-3 grid grid-cols-3 gap-dimension-1"
+        >
+          {Array.from({ length: 9 }, (_, index) => (
+            <span
+              className="size-dimension-1 rounded-pill"
+              key={index}
+              style={{ backgroundColor: theme.decorationColor }}
+            />
+          ))}
+        </span>
+      ) : null}
+      <span className="relative block h-dimension-3 w-2/5 rounded-pill bg-[#242321]" />
+      <span
+        className="relative mt-dimension-5 block h-px w-full"
+        style={{ backgroundColor: theme.decorationColor }}
+      />
+      <span className="relative mt-dimension-3 block h-dimension-1 w-4/5 rounded-pill bg-[#625f5a] opacity-55" />
+      <span className="relative mt-dimension-2 block h-dimension-1 w-3/5 rounded-pill bg-[#625f5a] opacity-35" />
+    </figure>
+  );
+}
+
+function AppearanceSettings({
+  appearance,
+  disabled,
+  onChange,
+}: {
+  readonly appearance: CvAppearance;
+  readonly disabled: boolean;
+  readonly onChange: (appearance: CvAppearance) => void;
+}) {
+  const backgrounds: ReadonlyArray<{ label: string; value: CvAppearanceBackground }> = [
+    { label: m.profile_form_export_pdf_background_white(), value: "white" },
+    { label: m.profile_form_export_pdf_background_sand(), value: "sand" },
+    { label: m.profile_form_export_pdf_background_mist(), value: "mist" },
+    { label: m.profile_form_export_pdf_background_blush(), value: "blush" },
+    { label: m.profile_form_export_pdf_background_lavender(), value: "lavender" },
+  ];
+  const decorations: ReadonlyArray<{ label: string; value: CvAppearanceDecoration }> = [
+    { label: m.profile_form_export_pdf_decoration_none(), value: "none" },
+    { label: m.profile_form_export_pdf_decoration_dots(), value: "dots" },
+    { label: m.profile_form_export_pdf_decoration_frame(), value: "frame" },
+  ];
+
+  return (
+    <fieldset className="min-w-0" disabled={disabled}>
+      <legend className="sr-only">{m.profile_form_section_appearance()}</legend>
+      <p className="text-body-small text-foreground-neutral-subtle" id="cv-appearance-description">
+        {m.profile_form_appearance_description()}
+      </p>
+      <div className="mt-dimension-4 grid gap-dimension-5 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.8fr)]">
+        <VStack gap="x4">
+          <div>
+            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
+              {m.profile_form_appearance_background()}
+            </p>
+            <RadioGroup.Root
+              aria-describedby="cv-appearance-description"
+              aria-label={m.profile_form_appearance_background()}
+              className="grid grid-cols-2 gap-dimension-2"
+              onValueChange={(value) =>
+                onChange({ ...appearance, background: value as CvAppearanceBackground })
+              }
+              value={appearance.background}
+            >
+              {backgrounds.map((option) => (
+                <RadioGroup.Item
+                  className="min-w-0 rounded-container border border-stroke-neutral bg-background-layer px-dimension-2 py-dimension-2 has-[[data-checked]]:border-border-brand"
+                  key={option.value}
+                  label={
+                    <span className="inline-flex min-w-0 items-center gap-dimension-1-5">
+                      <span
+                        aria-hidden="true"
+                        className="size-dimension-5 shrink-0 rounded-control-small border border-stroke-neutral"
+                        style={{
+                          backgroundColor: cvAppearanceBackgrounds[option.value].backgroundColor,
+                        }}
+                      />
+                      <span className="truncate">{option.label}</span>
+                    </span>
+                  }
+                  value={option.value}
+                />
+              ))}
+            </RadioGroup.Root>
+          </div>
+          <div>
+            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
+              {m.profile_form_appearance_decoration()}
+            </p>
+            <RadioGroup.Root
+              aria-label={m.profile_form_appearance_decoration()}
+              className="flex-row flex-wrap gap-dimension-2"
+              onValueChange={(value) =>
+                onChange({ ...appearance, decoration: value as CvAppearanceDecoration })
+              }
+              value={appearance.decoration}
+            >
+              {decorations.map((option) => (
+                <RadioGroup.Item
+                  className="rounded-pill border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-2 has-[[data-checked]]:border-border-brand"
+                  key={option.value}
+                  label={option.label}
+                  value={option.value}
+                />
+              ))}
+            </RadioGroup.Root>
+          </div>
+        </VStack>
+        <AppearancePreview appearance={appearance} />
+      </div>
+    </fieldset>
+  );
+}
+
 interface ProfileSettingsFormProps {
+  readonly appearance?: CvAppearance;
   readonly discoverable?: boolean;
   readonly onDeleteAccount?: () => Promise<void>;
+  readonly onAppearanceChange?: (appearance: CvAppearance) => Promise<boolean | void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
@@ -93,8 +245,10 @@ interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm({
+  appearance: initialAppearance = defaultCvAppearance,
   discoverable = false,
   onDeleteAccount,
+  onAppearanceChange,
   onDiscoverabilityChange,
   onExportData,
   onExportPdf,
@@ -110,6 +264,8 @@ export function ProfileSettingsForm({
   visibility: initialVisibility = "private",
 }: ProfileSettingsFormProps) {
   const [changingUsername, setChangingUsername] = useState(false);
+  const [appearance, setAppearance] = useState(initialAppearance);
+  const [changingAppearance, setChangingAppearance] = useState(false);
   const [changingVisibility, setChangingVisibility] = useState(false);
   const [changingDiscoverability, setChangingDiscoverability] = useState(false);
   const [exportingData, setExportingData] = useState(false);
@@ -126,6 +282,24 @@ export function ProfileSettingsForm({
   const published = visibility !== "private";
   const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const selectedLanguageLabel = languageLabel(preferredLocale);
+
+  const updateAppearance = useCallback(
+    async (nextAppearance: CvAppearance) => {
+      if (!onAppearanceChange) return;
+      const previousAppearance = appearance;
+      setAppearance(nextAppearance);
+      setChangingAppearance(true);
+      try {
+        const updated = await onAppearanceChange(nextAppearance);
+        if (updated === false) setAppearance(previousAppearance);
+      } catch {
+        setAppearance(previousAppearance);
+      } finally {
+        setChangingAppearance(false);
+      }
+    },
+    [appearance, onAppearanceChange],
+  );
 
   const updateUsername = useCallback(async () => {
     if (!onUsernameChange) return;
@@ -242,6 +416,14 @@ export function ProfileSettingsForm({
   return (
     <Box>
       <VStack gap="x6">
+        <SettingsSection title={m.profile_form_section_appearance()}>
+          <AppearanceSettings
+            appearance={appearance}
+            disabled={!onAppearanceChange || changingAppearance}
+            onChange={(nextAppearance) => void updateAppearance(nextAppearance)}
+          />
+        </SettingsSection>
+
         <SettingsSection title={m.profile_form_section_publishing()}>
           <Field.Root controlId="username" data-dashboard-settings-row="">
             <Field.Label>{m.profile_form_username()}</Field.Label>

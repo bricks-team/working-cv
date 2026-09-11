@@ -193,6 +193,10 @@
   "profile_form_export_pdf_decoration_none": "无",
   "profile_form_export_pdf_decoration_dots": "圆点",
   "profile_form_export_pdf_decoration_frame": "边框",
+  "profile_form_appearance_description": "选择公开简历和分享链接中显示的背景颜色与装饰。",
+  "profile_form_appearance_preview": "网页版简历外观预览",
+  "profile_form_appearance_background": "背景颜色",
+  "profile_form_appearance_decoration": "装饰",
   "profile_form_resume_import_title": "导入简历文件",
   "profile_form_resume_import_description": "检查并导入从 PDF 或 DOCX 中识别的项目。",
   "profile_form_resume_import_action": "选择文件",
@@ -497,6 +501,7 @@
   "dashboard_snackbar_share_link_rotated": "已重新生成共享链接，旧链接不再有效。",
   "dashboard_analytics": "分析",
   "profile_form_section_publishing": "公开设置",
+  "profile_form_section_appearance": "网页版简历外观",
   "profile_form_section_import": "导入",
   "profile_form_section_export": "导出",
   "profile_form_section_preferences": "偏好设置",
@@ -509,5 +514,7 @@
   "profile_form_visibility_unlisted_description": "只有收到共享链接的人才能查看，搜索引擎不会收录。",
   "profile_form_visibility_public_description": "知道地址的人都能查看，搜索引擎也可能收录。",
   "dashboard_snackbar_unlisted": "现在只能通过共享链接打开你的简历。",
+  "dashboard_snackbar_appearance_updated": "简历外观已更新。",
+  "dashboard_errors_appearance_update_failed": "无法更新简历外观，请重试。",
   "cv_loading": "正在加载简历"
 }

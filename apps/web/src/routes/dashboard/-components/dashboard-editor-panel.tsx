@@ -11,6 +11,7 @@ import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 import type { CvVisibility } from "./profile-settings-copy";
+import type { CvAppearance } from "~/lib/cv-appearance";
 
 interface DashboardEditorPanelActions {
   readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;
@@ -28,6 +29,7 @@ interface DashboardEditorPanelActions {
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfileData) => Promise<boolean | void>;
   readonly setExperienceTimelineVisibility: (visible: boolean) => Promise<boolean | void>;
+  readonly setAppearance?: (appearance: CvAppearance) => Promise<boolean | void>;
   readonly updateCertification?: (args: {
     readonly data: Omit<CertificationData, "id">;
     readonly id: string;
@@ -49,6 +51,7 @@ interface DashboardEditorPanelActions {
 interface DashboardEditorPanelProps {
   readonly actions: DashboardEditorPanelActions;
   readonly activeSection: DashboardEditorSection;
+  readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
@@ -78,6 +81,7 @@ interface DashboardEditorPanelProps {
 export function DashboardEditorPanel({
   actions,
   activeSection,
+  appearance,
   avatarFallback,
   avatarUrl,
   certifications,
@@ -117,6 +121,7 @@ export function DashboardEditorPanel({
       <DashboardEditPanel
         actions={actions}
         activeSection={activeSection}
+        appearance={appearance}
         avatarFallback={avatarFallback}
         avatarUrl={avatarUrl}
         certifications={certifications}

@@ -13,7 +13,7 @@ import {
   Tooltip,
   VStack,
 } from "@working-cv/design-system";
-import { lazy, Suspense, useId, useState, type ReactNode } from "react";
+import { lazy, Suspense, useId, useState, type CSSProperties, type ReactNode } from "react";
 import type {
   CertificationData,
   CvGalleryImage,
@@ -30,6 +30,11 @@ import { ExperienceTimeline } from "~/components/experience-timeline";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { cvImageUrl } from "~/lib/browser-api/client";
+import {
+  cvAppearanceBackgrounds,
+  defaultCvAppearance,
+  type CvAppearance,
+} from "~/lib/cv-appearance";
 
 const PROTOCOL_RE = /^https?:\/\//;
 const CvImageLightbox = lazy(async () => ({
@@ -56,6 +61,7 @@ function EditButton({ label, onClick }: EditButtonProps) {
 }
 
 interface CvViewProps {
+  appearance?: CvAppearance;
   avatarUrl?: string;
   certifications?: CertificationData[];
   editable?: boolean;
@@ -68,6 +74,7 @@ interface CvViewProps {
 }
 
 export function CvView({
+  appearance = defaultCvAppearance,
   avatarUrl,
   certifications = [],
   educations = [],
@@ -96,14 +103,39 @@ export function CvView({
   const showEducations = hasEducations || editable;
   const showProjects = hasProjects || editable;
   const showCertifications = hasCertifications || editable;
+  const appearanceTheme = cvAppearanceBackgrounds[appearance.background];
+  const appearanceStyle = {
+    "--cv-background": appearanceTheme.backgroundColor,
+    "--background-layer": appearanceTheme.backgroundColor,
+    "--background-layer-elevated": appearanceTheme.backgroundColor,
+    "--background-neutral": appearanceTheme.tagBackgroundColor,
+    "--background-neutral-hover": appearanceTheme.tagBackgroundColor,
+    "--background-neutral-weak": appearanceTheme.tagBackgroundColor,
+    "--background-neutral-weak-hover": appearanceTheme.tagBackgroundColor,
+    "--color-border": `color-mix(in srgb, ${appearanceTheme.decorationColor} 38%, transparent)`,
+    "--color-divider": `color-mix(in srgb, ${appearanceTheme.decorationColor} 58%, transparent)`,
+    "--color-surface-subtle": appearanceTheme.tagBackgroundColor,
+    "--color-text-primary": "#242321",
+    "--color-text-secondary": "#625F5A",
+    "--color-text-tertiary": "#7A756F",
+    "--foreground-muted": "#625F5A",
+    "--foreground-neutral": "#242321",
+    "--foreground-placeholder": "#7A756F",
+    "--stroke-neutral": `color-mix(in srgb, ${appearanceTheme.decorationColor} 38%, transparent)`,
+    "--stroke-neutral-muted": `color-mix(in srgb, ${appearanceTheme.decorationColor} 58%, transparent)`,
+    backgroundColor: appearanceTheme.backgroundColor,
+  } as CSSProperties;
   return (
     <Flex
       className={cn(
-        "mx-auto w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "relative isolate mx-auto min-h-svh w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 before:pointer-events-none before:fixed before:inset-0 before:-z-[1] before:bg-[var(--cv-background)] before:content-[''] sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
       )}
+      data-cv-appearance={appearance.background}
       data-public-cv=""
       direction="column"
+      style={appearanceStyle}
     >
+      <CvViewDecoration appearance={appearance} />
       <Flex
         aria-labelledby={profileHeadingId}
         align="start"
@@ -388,6 +420,38 @@ export function CvView({
         </VStack>
       </Box>
     </Flex>
+  );
+}
+
+function CvViewDecoration({ appearance }: { readonly appearance: CvAppearance }) {
+  if (appearance.decoration === "none") return null;
+  const color = cvAppearanceBackgrounds[appearance.background].decorationColor;
+
+  if (appearance.decoration === "frame") {
+    return (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-dimension-2 rounded-overlay border sm:inset-dimension-4"
+        data-cv-appearance-decoration="frame"
+        style={{ borderColor: color }}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none fixed top-dimension-5 end-dimension-5 grid grid-cols-3 gap-dimension-1 opacity-80 sm:top-dimension-8 sm:end-dimension-8"
+      data-cv-appearance-decoration="dots"
+    >
+      {Array.from({ length: 9 }, (_, index) => (
+        <span
+          className="size-dimension-1 rounded-pill"
+          key={index}
+          style={{ backgroundColor: color }}
+        />
+      ))}
+    </span>
   );
 }
 

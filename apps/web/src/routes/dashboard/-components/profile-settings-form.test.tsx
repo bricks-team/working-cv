@@ -24,6 +24,51 @@ vi.mock("./github-project-import", () => ({
 }));
 
 describe("ProfileSettingsForm", () => {
+  it("saves the selected web CV appearance and previews it", async () => {
+    const user = userEvent.setup();
+    const onAppearanceChange = vi.fn().mockResolvedValue(true);
+
+    render(
+      <ProfileSettingsForm
+        appearance={{ background: "white", decoration: "none" }}
+        onAppearanceChange={onAppearanceChange}
+        username="alex"
+        visibility="private"
+      />,
+    );
+
+    expect(screen.getByRole("figure", { name: "appearancePreview" })).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "exportPdfBackgroundSand" }));
+    await waitFor(() =>
+      expect(onAppearanceChange).toHaveBeenCalledWith({ background: "sand", decoration: "none" }),
+    );
+    expect(screen.getByRole("radio", { name: "exportPdfBackgroundSand" })).toBeChecked();
+
+    await user.click(screen.getByRole("radio", { name: "exportPdfDecorationDots" }));
+    await waitFor(() =>
+      expect(onAppearanceChange).toHaveBeenCalledWith({ background: "sand", decoration: "dots" }),
+    );
+    expect(screen.getByRole("radio", { name: "exportPdfDecorationDots" })).toBeChecked();
+  });
+
+  it("restores the previous appearance when saving fails", async () => {
+    const user = userEvent.setup();
+    const onAppearanceChange = vi.fn().mockResolvedValue(false);
+
+    render(
+      <ProfileSettingsForm
+        appearance={{ background: "white", decoration: "none" }}
+        onAppearanceChange={onAppearanceChange}
+        username="alex"
+        visibility="private"
+      />,
+    );
+
+    await user.click(screen.getByRole("radio", { name: "exportPdfBackgroundMist" }));
+    await waitFor(() => expect(onAppearanceChange).toHaveBeenCalled());
+    expect(screen.getByRole("radio", { name: "exportPdfBackgroundWhite" })).toBeChecked();
+  });
+
   it("updates the saved language preference", async () => {
     const user = userEvent.setup();
     const onPreferredLocaleChange = vi.fn().mockResolvedValue(true);

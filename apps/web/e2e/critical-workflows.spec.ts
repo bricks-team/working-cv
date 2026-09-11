@@ -653,6 +653,18 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   await setVisibility(page, "Only me");
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const webAppearancePreview = page.getByRole("figure", { name: "Web CV appearance preview" });
+  await expect(webAppearancePreview).toBeVisible();
+  await page.getByRole("radio", { name: "Sand", exact: true }).first().click();
+  await expect(page.getByRole("radio", { name: "Sand", exact: true }).first()).toBeChecked();
+  await expect(
+    page.getByRole("status").filter({ hasText: "CV appearance updated." }).last(),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Dots", exact: true }).first().click();
+  await expect(page.getByRole("radio", { name: "Dots", exact: true }).first()).toBeChecked();
+  await expect(
+    page.getByRole("status").filter({ hasText: "CV appearance updated." }).last(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Save as PDF" }).click();
   const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
   await expect(pdfOptions).toBeVisible();
@@ -944,6 +956,12 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.goto(publicHref);
   await expect(page).toHaveTitle("E2E Engineer | working.cv");
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
+  const publicCvSurface = page.locator('[data-cv-appearance="sand"]');
+  await expect(publicCvSurface).toBeVisible();
+  await expect(publicCvSurface).toHaveCSS("background-color", "rgb(255, 248, 237)");
+  await expect(
+    publicCvSurface.locator('[data-cv-appearance-decoration="dots"] > span'),
+  ).toHaveCount(9);
   const publicProject = page
     .getByText(updatedProjectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-public-cv-entry]");
