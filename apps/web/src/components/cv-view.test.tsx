@@ -43,6 +43,25 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("CvView", () => {
+  it("applies the saved background and decoration to the complete web CV surface", () => {
+    const { container } = render(
+      <CvView
+        appearance={{ background: "sand", decoration: "dots" }}
+        positions={[]}
+        profile={{ displayName: "Ada" }}
+        projects={[]}
+        username="ada"
+      />,
+    );
+
+    const surface = container.querySelector("[data-cv-appearance]");
+    expect(surface).toHaveAttribute("data-cv-appearance", "sand");
+    expect(surface).toHaveStyle({ backgroundColor: "#FFF8ED" });
+    expect(
+      container.querySelector('[data-cv-appearance-decoration="dots"]')?.children,
+    ).toHaveLength(9);
+  });
+
   it("shows a public profile image without adding redundant alt text", () => {
     const { container } = render(
       <CvView

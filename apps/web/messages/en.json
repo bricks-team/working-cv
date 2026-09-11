@@ -193,6 +193,10 @@
   "profile_form_export_pdf_decoration_none": "None",
   "profile_form_export_pdf_decoration_dots": "Dots",
   "profile_form_export_pdf_decoration_frame": "Frame",
+  "profile_form_appearance_description": "Choose the background and decoration shown on your public CV and share link.",
+  "profile_form_appearance_preview": "Web CV appearance preview",
+  "profile_form_appearance_background": "Background color",
+  "profile_form_appearance_decoration": "Decoration",
   "profile_form_resume_import_title": "Import resume file",
   "profile_form_resume_import_description": "Review and import items recognized from a PDF or DOCX.",
   "profile_form_resume_import_action": "Choose file",
@@ -497,6 +501,7 @@
   "dashboard_snackbar_share_link_rotated": "The share link was regenerated. The old link no longer works.",
   "dashboard_analytics": "Analytics",
   "profile_form_section_publishing": "Publishing",
+  "profile_form_section_appearance": "Web CV appearance",
   "profile_form_section_import": "Import",
   "profile_form_section_export": "Export",
   "profile_form_section_preferences": "Preferences",
@@ -509,5 +514,7 @@
   "profile_form_visibility_unlisted_description": "Only people you send the share link to can read it. Search engines never list it.",
   "profile_form_visibility_public_description": "Anyone who knows your address can read it, and search engines may list it.",
   "dashboard_snackbar_unlisted": "Your CV now opens only through the share link.",
+  "dashboard_snackbar_appearance_updated": "CV appearance updated.",
+  "dashboard_errors_appearance_update_failed": "Could not update the CV appearance. Please try again.",
   "cv_loading": "Loading CV"
 }

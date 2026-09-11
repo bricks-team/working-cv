@@ -31,6 +31,22 @@ const document: CvDocument = {
 };
 
 describe("CV documents", () => {
+  it("accepts a supported web appearance and rejects unknown values", () => {
+    expect(
+      parseCvDocument({
+        ...structuredClone(document),
+        appearance: { background: "sand", decoration: "dots" },
+      }).appearance,
+    ).toEqual({ background: "sand", decoration: "dots" });
+
+    expect(() =>
+      parseCvDocument({
+        ...structuredClone(document),
+        appearance: { background: "black", decoration: "sparkles" },
+      }),
+    ).toThrow("Malformed document payload");
+  });
+
   it("rejects a position without the required employment type", () => {
     const invalidDocument: CvDocument = structuredClone(document);
     Reflect.deleteProperty(invalidDocument.positions[0] ?? {}, "employmentType");

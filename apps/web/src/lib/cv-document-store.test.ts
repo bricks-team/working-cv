@@ -8,6 +8,7 @@ import {
   deletePositionFromDocument,
   reorderCvDocument,
   serializePublicCv,
+  updateAppearanceInDocument,
   updateProfileInDocument,
 } from "./cv-document-store";
 import type { CvDocument } from "./cv-document";
@@ -44,6 +45,17 @@ describe("CV document state", () => {
     expect(initial).toEqual(createEmptyCvDocument());
     expect(withoutPosition).toMatchObject({ profile: { displayName: "Ada" }, positions: [] });
     expect(withoutPosition.positionOrder).toEqual([]);
+  });
+
+  it("stores the web CV appearance without mutating the previous document", () => {
+    const initial = createEmptyCvDocument();
+    const updated = updateAppearanceInDocument(initial, {
+      background: "mist",
+      decoration: "frame",
+    });
+
+    expect(initial.appearance).toBeUndefined();
+    expect(updated.appearance).toEqual({ background: "mist", decoration: "frame" });
   });
 
   it("serializes the decrypted document for an explicit public publication", () => {

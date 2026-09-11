@@ -1,4 +1,5 @@
 import { parseCvDocument } from "~/lib/cv-document";
+import { defaultCvAppearance, type CvAppearance } from "~/lib/cv-appearance";
 import { orderItems } from "~/lib/order-items";
 import type {
   CertificationData,
@@ -9,6 +10,7 @@ import type {
 } from "~/lib/types";
 
 export interface PublicCvData {
+  appearance: CvAppearance;
   certifications: CertificationData[];
   educations: EducationData[];
   positions: PositionData[];
@@ -26,6 +28,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
   }
 
   return {
+    appearance: document.appearance ?? defaultCvAppearance,
     certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? [])
       .filter((certification) => certification.showInCv)
       .map((certification) => ({ ...certification })),

@@ -1,4 +1,5 @@
 import { isEmploymentType, type CvGalleryImage, type EmploymentType } from "~/lib/types";
+import { isCvAppearance, type CvAppearance } from "~/lib/cv-appearance";
 
 interface CvLink {
   label: string;
@@ -69,6 +70,7 @@ export interface CvProject {
 }
 
 export interface CvDocument {
+  appearance?: CvAppearance;
   certificationOrder?: string[];
   certifications?: CvCertification[];
   educationOrder?: string[];
@@ -175,6 +177,10 @@ function assertDocument(value: unknown): asserts value is CvDocument {
     throw new Error("Malformed document payload");
   }
 
+  if (value.appearance !== undefined && !isCvAppearance(value.appearance)) {
+    throw new Error("Malformed document payload");
+  }
+
   if (
     !Array.isArray(value.positions) ||
     !Array.isArray(value.projects) ||
@@ -259,6 +265,7 @@ function assertDocument(value: unknown): asserts value is CvDocument {
 
 /** The document is the whole stored contract, so anything outside these keys is dropped. */
 const documentKeys = [
+  "appearance",
   "certificationOrder",
   "certifications",
   "educationOrder",

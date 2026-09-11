@@ -193,6 +193,10 @@
   "profile_form_export_pdf_decoration_none": "없음",
   "profile_form_export_pdf_decoration_dots": "도트",
   "profile_form_export_pdf_decoration_frame": "프레임",
+  "profile_form_appearance_description": "공개 이력서와 공유 링크에 표시할 배경색과 장식을 선택해요.",
+  "profile_form_appearance_preview": "웹 이력서 꾸미기 미리보기",
+  "profile_form_appearance_background": "배경색",
+  "profile_form_appearance_decoration": "장식",
   "profile_form_resume_import_title": "이력서 파일 가져오기",
   "profile_form_resume_import_description": "PDF 또는 DOCX에서 인식한 항목을 검토해 가져와요.",
   "profile_form_resume_import_action": "파일 선택",
@@ -497,6 +501,7 @@
   "dashboard_snackbar_share_link_rotated": "공유 링크를 새로 발급했어요. 이전 링크는 더 이상 열리지 않아요.",
   "dashboard_analytics": "분석",
   "profile_form_section_publishing": "공개 설정",
+  "profile_form_section_appearance": "웹 이력서 꾸미기",
   "profile_form_section_import": "가져오기",
   "profile_form_section_export": "내보내기",
   "profile_form_section_preferences": "환경 설정",
@@ -509,5 +514,7 @@
   "profile_form_visibility_unlisted_description": "공유 링크를 보낸 사람만 볼 수 있어요. 검색 결과에는 나오지 않아요.",
   "profile_form_visibility_public_description": "주소를 아는 누구나 볼 수 있고 검색 결과에도 나올 수 있어요.",
   "dashboard_snackbar_unlisted": "이제 공유 링크로만 이력서를 열 수 있어요.",
+  "dashboard_snackbar_appearance_updated": "웹 이력서 꾸미기를 저장했어요.",
+  "dashboard_errors_appearance_update_failed": "웹 이력서 꾸미기를 저장하지 못했어요. 다시 시도해 주세요.",
   "cv_loading": "이력서를 불러오는 중"
 }

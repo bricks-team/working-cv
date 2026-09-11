@@ -64,6 +64,7 @@ function PublicCvRoute() {
   return (
     <>
       <CvView
+        appearance={data.appearance}
         avatarUrl={avatarUrl}
         certifications={data.certifications}
         educations={data.educations}

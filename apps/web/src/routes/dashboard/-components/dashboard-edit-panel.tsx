@@ -26,6 +26,7 @@ import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ProjectForm } from "./project-form";
+import type { CvAppearance } from "~/lib/cv-appearance";
 
 type ProfilePayload = ProfileData;
 type CertificationPayload = Omit<CertificationData, "id">;
@@ -50,6 +51,7 @@ interface DashboardEditActions {
   readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
   readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
+  readonly setAppearance?: (appearance: CvAppearance) => SaveResult;
   readonly updateCertification?: (args: {
     readonly data: CertificationPayload;
     readonly id: string;
@@ -71,6 +73,7 @@ interface DashboardEditActions {
 interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
   readonly activeSection: DashboardEditorSection;
+  readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CertificationData[];
@@ -99,6 +102,7 @@ interface DashboardEditPanelProps {
 export function DashboardEditPanel({
   activeSection,
   actions,
+  appearance,
   avatarFallback,
   avatarUrl,
   certifications = [],
@@ -149,6 +153,7 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
+                appearance={appearance}
                 onDeleteAccount={onDeleteAccount}
                 onExportData={onExportData}
                 onExportPdf={onExportPdf}
@@ -159,6 +164,7 @@ export function DashboardEditPanel({
                 onVisibilityChange={onVisibilityChange}
                 shareToken={shareToken}
                 onImportProfileData={actions.importProfileData}
+                onAppearanceChange={actions.setAppearance}
                 onPreferredLocaleChange={onPreferredLocaleChange}
                 onUsernameChange={onUsernameChange}
                 preferredLocale={preferredLocale}

@@ -6,6 +6,7 @@ import type {
   CvProfile,
   CvProject,
 } from "./cv-document";
+import type { CvAppearance } from "./cv-appearance";
 import { match } from "ts-pattern";
 import { compareCvDateRanges } from "~/lib/cv-date";
 import { orderItems } from "~/lib/order-items";
@@ -115,6 +116,13 @@ export function updateProfileInDocument(
   profile: Partial<CvProfile>,
 ): CvDocument {
   return { ...document, profile: { ...(document.profile ?? {}), ...profile } };
+}
+
+export function updateAppearanceInDocument(
+  document: CvDocument,
+  appearance: CvAppearance,
+): CvDocument {
+  return { ...document, appearance };
 }
 
 export function addPositionToDocument(document: CvDocument, position: CvPosition): CvDocument {
