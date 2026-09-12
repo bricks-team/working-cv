@@ -26,12 +26,12 @@ vi.mock("./github-project-import", () => ({
 describe("ProfileSettingsForm", () => {
   it("separates profile and theme settings and saves presets or custom colors", async () => {
     const user = userEvent.setup();
-    const onThemeChange = vi.fn().mockResolvedValue(true);
+    const onAppearanceChange = vi.fn().mockResolvedValue(true);
 
     render(
       <ProfileSettingsForm
-        onThemeChange={onThemeChange}
-        theme={{ backgroundColor: "#FFFFFF" }}
+        appearance={{ backgroundColor: "#FFFFFF" }}
+        onAppearanceChange={onAppearanceChange}
         username="alex"
       />,
     );
@@ -45,14 +45,14 @@ describe("ProfileSettingsForm", () => {
 
     await user.click(screen.getByRole("radio", { name: "themePresetSand" }));
     await waitFor(() =>
-      expect(onThemeChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
+      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
     );
 
     fireEvent.change(screen.getByLabelText("themeCustomColor"), {
       target: { value: "#123456" },
     });
     await waitFor(() =>
-      expect(onThemeChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
+      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
     );
     expect(screen.getByText("#123456")).toBeVisible();
   });

@@ -21,7 +21,7 @@ interface DashboardShellProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
-  readonly aiLabel: string;
+  readonly connectionsLabel: string;
   readonly avatarUrl?: string;
   readonly closeNavigationLabel: string;
   readonly collapseNavigationLabel: string;
@@ -40,7 +40,6 @@ interface DashboardShellProps {
   readonly insightsLabel: string;
   readonly mcpHref: string;
   readonly mcpLabel: string;
-  readonly mobileEditorTitle?: string;
   readonly profileLabel: string;
   readonly profileSettingsLabel: string;
   readonly sectionHref?: (section: CvSection) => string;
@@ -53,7 +52,7 @@ export function DashboardShell({
   activeSection,
   actions,
   analyticsLabel,
-  aiLabel,
+  connectionsLabel,
   avatarUrl,
   closeNavigationLabel,
   collapseNavigationLabel,
@@ -72,7 +71,6 @@ export function DashboardShell({
   insightsLabel,
   mcpHref,
   mcpLabel,
-  mobileEditorTitle,
   profileLabel,
   profileSettingsLabel,
   sectionHref,
@@ -102,7 +100,7 @@ export function DashboardShell({
     actions,
     activeSection,
     analyticsLabel,
-    aiLabel,
+    connectionsLabel,
     insightsHref,
     insightsLabel,
     mcpHref,
@@ -218,14 +216,6 @@ export function DashboardShell({
             data-dashboard-content=""
           >
             <Box className="mx-auto w-full max-w-4xl">
-              {mobileEditorTitle ? (
-                <p
-                  aria-hidden="true"
-                  className="mb-dimension-3 px-dimension-1 font-semibold text-heading text-foreground-neutral md:hidden"
-                >
-                  {mobileEditorTitle}
-                </p>
-              ) : null}
               <section>
                 <h2 className="sr-only">{editorLabel}</h2>
                 {editorPanel}

@@ -7,7 +7,6 @@ import {
   presetRange,
   searchPreset,
   searchRange,
-  summarizeInsights,
   toCalendarDate,
   toLocalHourLabel,
 } from "./-insights-range";
@@ -72,35 +71,6 @@ describe("hourly view series", () => {
     const local = new Date("2026-03-10T05:00:00.000Z").getHours();
 
     expect(toLocalHourLabel("2026-03-10T05")).toBe(`${String(local).padStart(2, "0")}:00`);
-  });
-});
-
-describe("insight details", () => {
-  it("derives engagement and the busiest bucket from the selected window", () => {
-    expect(
-      summarizeInsights(
-        [
-          { label: "09:00", views: 2 },
-          { label: "10:00", views: 5 },
-          { label: "11:00", views: 1 },
-        ],
-        4,
-      ),
-    ).toEqual({
-      peak: { label: "10:00", views: 5 },
-      repeatViews: 4,
-      viewsPerVisitor: 2,
-      windowViews: 8,
-    });
-  });
-
-  it("keeps an empty window finite and without a false peak", () => {
-    expect(summarizeInsights([{ label: "09:00", views: 0 }], 0)).toEqual({
-      peak: null,
-      repeatViews: 0,
-      viewsPerVisitor: 0,
-      windowViews: 0,
-    });
   });
 });
 

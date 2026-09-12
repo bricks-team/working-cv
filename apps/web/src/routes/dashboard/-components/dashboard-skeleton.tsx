@@ -51,6 +51,7 @@ export function DashboardSkeleton({
         <VStack className="min-h-0 flex-1 px-2 pt-2" gap="x2">
           <NavigationGroup rows={getDashboardShellActions().length} />
           <NavigationGroup rows={1} />
+          <NavigationGroup rows={1} />
         </VStack>
 
         <VStack className="shrink-0 p-2" gap="x1">

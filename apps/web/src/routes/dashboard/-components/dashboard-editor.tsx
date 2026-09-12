@@ -203,7 +203,8 @@ function DashboardEditorContent({
           }),
         onSetAppearanceError: () =>
           create({ message: m.dashboard_errors_appearance_update_failed(), variant: "danger" }),
-        onSetAppearanceSuccess: () => create({ message: m.dashboard_snackbar_appearance_updated() }),
+        onSetAppearanceSuccess: () =>
+          create({ message: m.dashboard_snackbar_appearance_updated() }),
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
         onUpdateEducationSuccess: () =>

@@ -30,7 +30,7 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
 export function getDashboardShellLabels() {
   return {
     analyticsLabel: m.dashboard_analytics(),
-    aiLabel: m.dashboard_ai(),
+    connectionsLabel: m.dashboard_connections(),
     closeNavigationLabel: m.dashboard_navigation_close(),
     collapseNavigationLabel: m.dashboard_navigation_collapse(),
     editorLabel: m.dashboard_editor(),

@@ -20,14 +20,13 @@ function renderShell() {
         actions={actions}
         activeSection="profile"
         analyticsLabel="Analytics"
-        aiLabel="AI Integration"
+        connectionsLabel="Connections"
         avatarUrl="https://example.com/avatar.png"
         closeNavigationLabel="Close navigation"
         insightsHref="/insights"
         insightsLabel="Insights"
         mcpHref="/mcp"
         mcpLabel="MCP connection"
-        mobileEditorTitle="Profile"
         collapseNavigationLabel="Collapse navigation"
         editorLabel="Editor"
         editorPanel={<p>Editor panel</p>}
@@ -59,11 +58,6 @@ describe("DashboardShell", () => {
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
     expect(navigation).toBeVisible();
     expect(screen.getByRole("heading", { level: 1, name: "CV editor" })).toBeInTheDocument();
-    const mobileTitle = within(
-      container.querySelector("[data-dashboard-content]") as HTMLElement,
-    ).getByText("Profile");
-    expect(mobileTitle).toHaveClass("md:hidden");
-    expect(mobileTitle).toHaveAttribute("aria-hidden", "true");
     expect(screen.getAllByRole("link", { name: "working.cv home" })).toHaveLength(2);
     expect(screen.getAllByRole("main")).toHaveLength(1);
     const content = container.querySelector("[data-dashboard-content]");
@@ -105,12 +99,12 @@ describe("DashboardShell", () => {
     expect(onAction).toHaveBeenCalledWith("settings");
   });
 
-  it("links to MCP from the AI Integration group", async () => {
+  it("links to MCP from the connections group", async () => {
     const user = userEvent.setup();
     const { onMcp } = renderShell();
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
-    expect(within(navigation).getByText("AI Integration")).toBeVisible();
+    expect(within(navigation).getByText("Connections")).toBeVisible();
     const mcp = within(navigation).getByRole("link", { name: "MCP connection" });
 
     expect(mcp).toHaveAttribute("href", "/mcp");
@@ -232,7 +226,7 @@ describe("DashboardShell", () => {
           actions={actions}
           activeSection="profile"
           analyticsLabel="Analytics"
-          aiLabel="AI Integration"
+          connectionsLabel="Connections"
           closeNavigationLabel="Close navigation"
           collapseNavigationLabel="Collapse navigation"
           editorLabel="Editor"

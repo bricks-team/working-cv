@@ -546,14 +546,13 @@ test("requires confirmation and deletes an isolated account through MCP", async 
   await context.close();
 });
 
-test("opens MCP connection guidance from the account menu", async ({ context, page }) => {
+test("opens MCP connection guidance from the connections group", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
 
   const navigation = page.getByRole("navigation", { name: "CV content" });
-  await navigation.getByRole("button", { name: "e2e-user" }).click();
-  await page.getByRole("menuitem", { name: "MCP connections" }).click();
+  await navigation.getByRole("link", { name: "MCP connections" }).click();
 
   await expect(page).toHaveURL("/mcp");
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
@@ -562,8 +561,9 @@ test("opens MCP connection guidance from the account menu", async ({ context, pa
   await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-  await page.getByRole("button", { name: "Copy" }).nth(1).click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const copyCodex = page.getByRole("button", { name: "Copy Codex" });
+  await copyCodex.click();
+  await expect(copyCodex).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "codex mcp add working-cv",
   );

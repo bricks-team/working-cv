@@ -442,7 +442,7 @@ export function ProfileSettingsForm({
             <SettingsSection title={m.profile_form_section_publishing()}>
               <Field.Root controlId="username" data-dashboard-settings-row="">
                 <Field.Label>{m.profile_form_username()}</Field.Label>
-                <HStack gap="x2">
+                <HStack className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                   <TextField
                     onChange={(event) => setUsername(event.target.value)}
                     stretch
@@ -513,7 +513,11 @@ export function ProfileSettingsForm({
                   {m.profile_form_share_link_description()}
                 </p>
               </Box>
-              <HStack className="-mt-dimension-2" data-dashboard-settings-row="" gap="x2">
+              <HStack
+                className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
+                data-dashboard-settings-row=""
+                gap="x2"
+              >
                 <TextField
                   aria-label={m.profile_form_share_link()}
                   readOnly

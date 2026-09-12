@@ -75,6 +75,7 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
       <Flex align="center" className="gap-dimension-3" justify="between">
         <p className="font-medium text-label text-foreground-neutral">{title}</p>
         <Button
+          aria-label={`${m.mcp_copy()} ${title}`}
           onClick={async () => {
             await navigator.clipboard.writeText(command);
             setCopied(true);
