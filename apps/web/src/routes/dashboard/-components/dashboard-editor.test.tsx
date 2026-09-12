@@ -119,4 +119,18 @@ describe("DashboardEditor", () => {
       "projects",
     );
   });
+
+  it("does not replace a malformed stored document with an empty editable document", () => {
+    expect(() =>
+      render(
+        <DashboardEditor
+          activeSection="profile"
+          documentPayload='{"appearance":{"backgroundColor":"invalid"}}'
+          handle="alex"
+          published={false}
+          userId="user-1"
+        />,
+      ),
+    ).toThrow("Malformed document payload");
+  });
 });

@@ -67,11 +67,7 @@ interface DashboardEditorProps {
 
 function loadDocument(payload: string | null | undefined): CvDocument {
   if (!payload) return createEmptyCvDocument();
-  try {
-    return parseCvDocument(JSON.parse(payload));
-  } catch {
-    return createEmptyCvDocument();
-  }
+  return parseCvDocument(JSON.parse(payload));
 }
 
 export function DashboardEditor({

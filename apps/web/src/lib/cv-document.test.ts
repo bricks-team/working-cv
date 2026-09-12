@@ -47,6 +47,21 @@ describe("CV documents", () => {
     ).toThrow("Malformed document payload");
   });
 
+  it.each([
+    ["white", "none", "#FFFFFF"],
+    ["sand", "dots", "#FFF8ED"],
+    ["mist", "frame", "#F3F8FA"],
+    ["blush", "none", "#FFF5F5"],
+    ["lavender", "dots", "#F8F5FF"],
+  ])("migrates the previous %s theme", (background, decoration, backgroundColor) => {
+    expect(
+      parseCvDocument({
+        ...structuredClone(document),
+        appearance: { background, decoration },
+      }).appearance,
+    ).toEqual({ backgroundColor });
+  });
+
   it("rejects a position without the required employment type", () => {
     const invalidDocument: CvDocument = structuredClone(document);
     Reflect.deleteProperty(invalidDocument.positions[0] ?? {}, "employmentType");
