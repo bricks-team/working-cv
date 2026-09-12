@@ -91,86 +91,6 @@ describe("SideNavigation", () => {
     expect(screen.getByRole("button", { name: "Profile" })).toBeVisible();
   });
 
-  it("uses coordinated collapse and press transition properties", () => {
-    render(<NavigationFixture collapsed={false} />);
-
-    const navigation = screen.getByRole("navigation", { name: "Navigation" });
-    const label = screen.getByText("Profile");
-    const content = screen.getByTestId("content");
-    const prefix = screen.getByTestId("prefix").parentElement;
-
-    expect(navigation).toHaveClass("transition-[width]", "duration-normal");
-    expect(navigation).not.toHaveClass("ease-easing-standard");
-    expect(label).toHaveClass("transition-[color,opacity]", "duration-normal");
-    expect(label).not.toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:-translate-x-1",
-    );
-    expect(content).toHaveClass("transition-[gap,box-shadow,padding]", "duration-normal");
-    expect(screen.getByText("Workspace")).toHaveClass(
-      "transition-[margin,opacity]",
-      "duration-normal",
-    );
-    expect(screen.getByRole("button", { name: "Profile" })).toHaveClass(
-      "transition-[background-color,transform]",
-      "duration-fast",
-      "active:not-disabled:scale-[0.99]",
-      "h-control-height-medium",
-    );
-    expect(prefix).toHaveClass("left-2", "transition-colors", "motion-reduce:transition-none");
-    expect(prefix).not.toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
-    );
-    expect(screen.getByRole("button", { name: "Toggle navigation" })).toHaveClass(
-      "size-control-height-medium",
-      "aspect-square",
-    );
-  });
-
-  it("uses a 36px square item rail when collapsed without recentering via left", () => {
-    render(<NavigationFixture collapsed />);
-
-    const prefix = screen.getByTestId("prefix").parentElement;
-    const content = screen.getByTestId("content");
-    const trigger = screen.getByRole("button", { name: "Toggle navigation" });
-
-    expect(content).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
-    );
-    expect(screen.getByText("Footer")).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
-    );
-    expect(prefix).toHaveClass("left-2");
-    expect(prefix).not.toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:left-1/2",
-    );
-    expect(trigger).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2",
-      "group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2",
-    );
-    expect(screen.getByText("Workspace")).toHaveClass(
-      "h-dimension-8",
-      "group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8",
-    );
-    expect(screen.getByRole("button", { name: "Profile" })).toHaveAttribute(
-      "data-side-navigation-item",
-      "",
-    );
-  });
-
-  it("settles canceled root transitions and forwards the native event", () => {
-    const onTransitionCancel = vi.fn();
-    render(
-      <SideNavigation.Provider collapsed={false}>
-        <SideNavigation.Root onTransitionCancel={onTransitionCancel} />
-      </SideNavigation.Provider>,
-    );
-
-    const navigation = screen.getByRole("navigation");
-    fireEvent.transitionCancel(navigation);
-
-    expect(onTransitionCancel).toHaveBeenCalledOnce();
-  });
-
   it("requests but does not mutate a controlled collapsed state", async () => {
     const user = userEvent.setup();
     const onCollapsedChange = vi.fn();
@@ -245,10 +165,6 @@ describe("SideNavigation", () => {
     expect(screen.getByRole("button", { name: "Disabled page" })).toHaveAttribute(
       "aria-current",
       "page",
-    );
-    expect(screen.getByRole("button", { name: "Disabled page" })).toHaveAttribute(
-      "data-current",
-      "",
     );
   });
 

@@ -124,12 +124,7 @@ export async function readDailySalt(db: Database, day: string): Promise<string> 
     .values({ day, salt: candidate })
     .onConflictDoNothing()
     .returning({ salt: cvViewSalt.salt });
-  if (created) {
-    const cutoff = new Date(`${day}T00:00:00.000Z`);
-    cutoff.setUTCDate(cutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
-    await db.delete(cvViewSalt).where(lt(cvViewSalt.day, utcDay(cutoff)));
-    return created.salt;
-  }
+  if (created) return created.salt;
   const [row] = await db
     .select({ salt: cvViewSalt.salt })
     .from(cvViewSalt)
@@ -271,14 +266,22 @@ export async function recordCvView(
         views: sql`${cvViewHourly.views} + 1`,
       },
     });
+}
 
-  // Pruning follows the day boundary, so it only has to run when a day begins.
-  if (!isNewToday) return;
-  const cutoff = new Date(`${day}T00:00:00.000Z`);
-  cutoff.setUTCDate(cutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
-  await db.delete(cvViewVisitor).where(lt(cvViewVisitor.day, utcDay(cutoff)));
+/**
+ * Deletes the short lived de-duplication rows once their retention window has
+ * passed. A scheduled trigger owns this so the published retention holds even
+ * while no CV is being viewed.
+ */
+export async function pruneCvViewRetention(db: Database, now: Date): Promise<void> {
+  const midnight = new Date(`${utcDay(now)}T00:00:00.000Z`);
 
-  const hourlyCutoff = new Date(`${day}T00:00:00.000Z`);
+  const visitorCutoff = new Date(midnight);
+  visitorCutoff.setUTCDate(visitorCutoff.getUTCDate() - VISITOR_RETENTION_DAYS);
+  await db.delete(cvViewVisitor).where(lt(cvViewVisitor.day, utcDay(visitorCutoff)));
+  await db.delete(cvViewSalt).where(lt(cvViewSalt.day, utcDay(visitorCutoff)));
+
+  const hourlyCutoff = new Date(midnight);
   hourlyCutoff.setUTCDate(hourlyCutoff.getUTCDate() - HOURLY_RETENTION_DAYS);
   await db.delete(cvViewHourly).where(lt(cvViewHourly.hour, utcHour(hourlyCutoff)));
   await db.delete(cvViewVisitorHour).where(lt(cvViewVisitorHour.hour, utcHour(hourlyCutoff)));

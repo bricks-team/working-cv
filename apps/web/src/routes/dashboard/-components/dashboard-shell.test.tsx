@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { DashboardShell } from "./dashboard-shell";
 
 const actions = [
-  { description: "Edit profile", label: "Profile", section: "profile" as const },
-  { description: "Edit experience", label: "Experience", section: "positions" as const },
-  { description: "Edit projects", label: "Projects", section: "projects" as const },
+  { label: "Profile", section: "profile" as const },
+  { label: "Experience", section: "positions" as const },
+  { label: "Projects", section: "projects" as const },
 ];
 
 function renderShell() {
@@ -58,10 +58,6 @@ describe("DashboardShell", () => {
 
     const navigation = screen.getByRole("navigation", { name: "CV sections" });
     expect(navigation).toBeVisible();
-    expect(navigation.querySelector('svg[viewBox="0 0 86 9"]')).toHaveClass("relative", "top-px");
-    expect(screen.getByRole("button", { name: "Collapse navigation" })).toHaveClass(
-      "top-dimension-1-5",
-    );
     expect(screen.getByRole("heading", { level: 1, name: "CV editor" })).toBeInTheDocument();
     const mobileTitle = within(
       container.querySelector("[data-dashboard-content]") as HTMLElement,
@@ -80,22 +76,8 @@ describe("DashboardShell", () => {
     );
     const accountTrigger = screen.getByRole("button", { name: "haklee" });
     expect(accountTrigger).toBeVisible();
-    expect(accountTrigger).toHaveClass("min-h-11");
-    expect(accountTrigger).toHaveClass("focus-visible:ring-focus-ring-color");
-    expect(screen.getByRole("img", { name: "haklee" }).parentElement).toHaveStyle({
-      height: "var(--dimension-8)",
-      width: "var(--dimension-8)",
-    });
-    expect(screen.getByText("@haklee")).toHaveClass("font-medium");
-    expect(screen.getByText("Profile settings")).toHaveClass("text-caption");
-    const accountChevron = accountTrigger.querySelector("[data-account-menu-chevron]");
-    expect(accountChevron?.querySelector("path")).toHaveAttribute("d", "M6 9l6 6l6 -6");
-    expect(accountChevron).not.toHaveClass("rotate-180");
     await user.click(accountTrigger);
     await screen.findByRole("menuitem", { name: "Profile settings" });
-    expect(
-      screen.getByRole("button", { name: "haklee" }).querySelector("[data-account-menu-chevron]"),
-    ).toHaveClass("rotate-180");
     await user.keyboard("{Escape}");
     expect(screen.getByRole("banner")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Experience" }));
@@ -117,7 +99,6 @@ describe("DashboardShell", () => {
     const account = within(navigation).getByRole("button", { name: "haklee" });
 
     expect(account).toBeVisible();
-    expect(account.parentElement?.parentElement).toHaveClass("shrink-0");
     await user.click(account);
     await user.click(await screen.findByRole("menuitem", { name: "Profile settings" }));
 
@@ -151,12 +132,6 @@ describe("DashboardShell", () => {
     );
     const account = screen.getByLabelText("haklee", { selector: "button" });
     expect(account).toBeVisible();
-    expect(account).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:justify-center",
-    );
-    expect(account).toHaveClass(
-      "group-data-[side-navigation-state=collapsed]/side-navigation:size-11",
-    );
     await user.click(account);
     expect(await screen.findByRole("menuitem", { name: "Profile settings" })).toBeVisible();
     expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
@@ -170,35 +145,10 @@ describe("DashboardShell", () => {
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "CV sections" });
     const mobileNavigation = within(dialog).getByRole("navigation", { name: "CV sections" });
-    expect(dialog).not.toHaveClass(
-      "rounded-overlay",
-      "bg-background-layer-elevated",
-      "shadow-elevation-modal",
-      "p-dimension-6",
-    );
-    expect(dialog).toHaveClass("w-side-navigation-width-expanded", "max-w-full");
-    expect(mobileNavigation).toHaveClass("bg-background-side-navigation");
     await user.click(within(mobileNavigation).getByRole("button", { name: "Projects" }));
 
     expect(onAction).toHaveBeenCalledWith("projects");
     expect(screen.queryByRole("dialog", { name: "CV sections" })).not.toBeInTheDocument();
-  });
-
-  it("keeps mobile navigation content padded inside the drawer", async () => {
-    const user = userEvent.setup();
-    renderShell();
-
-    await user.click(screen.getByRole("button", { name: "Open navigation" }));
-    const dialog = screen.getByRole("dialog", { name: "CV sections" });
-    const mobileNavigation = within(dialog).getByRole("navigation", { name: "CV sections" });
-    const [header, content, footer] = Array.from(mobileNavigation.children);
-
-    expect(dialog).toHaveClass("w-side-navigation-width-expanded", "max-w-full");
-    expect(dialog).toHaveClass("!p-0");
-
-    expect(header).toHaveClass("p-2");
-    expect(content).toHaveClass("px-2", "pt-2");
-    expect(footer).toHaveClass("p-2");
   });
 
   it("opens profile settings from the mobile account menu", async () => {

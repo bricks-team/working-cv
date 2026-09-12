@@ -58,7 +58,6 @@ function McpRoute() {
       avatarUrl={avatarUrl}
       editorPanel={<McpPanel />}
       handle={handle}
-      mobileEditorTitle={m.mcp_heading()}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onMcp={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
@@ -76,19 +75,18 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
       <Flex align="center" className="gap-dimension-3" justify="between">
         <p className="font-medium text-label text-foreground-neutral">{title}</p>
         <Button
-          aria-label={m.mcp_copy_command({ title })}
           onClick={async () => {
             await navigator.clipboard.writeText(command);
             setCopied(true);
           }}
-          size="xsmall"
+          size="small"
           type="button"
           variant="secondary"
         >
           {copied ? m.mcp_copied() : m.mcp_copy()}
         </Button>
       </Flex>
-      <pre className="mt-dimension-3 whitespace-pre-wrap break-words rounded-control-small bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral [overflow-wrap:anywhere]">
+      <pre className="mt-dimension-3 overflow-x-auto rounded-control-medium bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
         <code>{command}</code>
       </pre>
     </Box>
@@ -100,50 +98,60 @@ export function McpPanel() {
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <Box className="border-border border-b px-dimension-5 py-dimension-4">
         <h2 className="font-medium text-label text-foreground-neutral">{m.mcp_heading()}</h2>
-        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-muted">
+        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-neutral-subtle">
           {m.mcp_description()}
         </p>
       </Box>
 
-      <Flex className="flex-col gap-dimension-5 p-dimension-5">
+      <Flex className="flex-col gap-dimension-6 p-dimension-5">
+        <section aria-labelledby="mcp-endpoint-heading">
+          <h3 className="font-medium text-label text-foreground-neutral" id="mcp-endpoint-heading">
+            {m.mcp_endpoint_heading()}
+          </h3>
+          <Box className="mt-dimension-4">
+            <CommandCard command={mcpEndpoint} title={m.mcp_endpoint_label()} />
+          </Box>
+        </section>
+
         <section aria-labelledby="mcp-connect-heading">
           <h3 className="font-medium text-label text-foreground-neutral" id="mcp-connect-heading">
             {m.mcp_connect_heading()}
           </h3>
-          <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-muted">
-            {m.mcp_connect_description()}
-          </p>
           <Flex className="mt-dimension-4 flex-col gap-dimension-3">
-            <CommandCard command={mcpEndpoint} title={m.mcp_endpoint_label()} />
             <CommandCard command={codexCommand} title="Codex" />
             <CommandCard command={claudeCommand} title="Claude Code" />
           </Flex>
         </section>
 
-        <div className="flex items-center justify-between gap-dimension-4 rounded-container bg-background-neutral-weak p-dimension-4 max-sm:flex-col max-sm:items-start">
-          <Box className="min-w-0">
-            <p className="font-medium text-body-small text-foreground-neutral">
-              {m.mcp_agent_reference_heading()}
-            </p>
-            <p className="mt-dimension-1 text-body-small text-foreground-muted">
-              {m.mcp_agent_reference_description()}
-            </p>
-          </Box>
-          <Button.Link
-            render={
-              <a
-                aria-label={m.mcp_agent_reference_action()}
-                href="/llms.txt"
-                rel="noopener noreferrer"
-                target="_blank"
-              />
-            }
-            size="small"
-            variant="secondary"
+        <section aria-labelledby="mcp-permissions-heading">
+          <h3
+            className="font-medium text-label text-foreground-neutral"
+            id="mcp-permissions-heading"
           >
-            {m.mcp_agent_reference_action()}
-          </Button.Link>
-        </div>
+            {m.mcp_permissions_heading()}
+          </h3>
+          <dl className="mt-dimension-3 grid gap-dimension-3 sm:grid-cols-2">
+            <Box className="rounded-container border border-border p-dimension-4">
+              <dt className="font-medium text-body-small text-foreground-neutral">
+                working-cv:read
+              </dt>
+              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.mcp_read_permission()}
+              </dd>
+            </Box>
+            <Box className="rounded-container border border-border p-dimension-4">
+              <dt className="font-medium text-body-small text-foreground-neutral">
+                working-cv:write
+              </dt>
+              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.mcp_write_permission()}
+              </dd>
+            </Box>
+          </dl>
+          <p className="mt-dimension-3 text-caption text-foreground-muted">
+            {m.mcp_security_note()}
+          </p>
+        </section>
       </Flex>
     </Box>
   );

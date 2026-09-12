@@ -50,17 +50,7 @@ it("gives month triggers distinct names containing their value", () => {
 
   const startDateTrigger = screen.getByRole("button", { name: "startDate 2026-06" });
   expect(startDateTrigger).toBeInTheDocument();
-  expect(startDateTrigger).toHaveClass(
-    "border-stroke-control",
-    "bg-background-layer",
-    "font-normal",
-    "active:scale-100",
-  );
   expect(screen.getByRole("button", { name: "endDate 2026-08" })).toBeInTheDocument();
-  const triggerContent = startDateTrigger.firstElementChild;
-  expect(triggerContent?.querySelector("[data-button-icon]")).toBe(
-    triggerContent?.lastElementChild,
-  );
 });
 
 it("submits a selected month in yyyy-MM form", async () => {

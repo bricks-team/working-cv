@@ -1,27 +1,147 @@
 import { createHash } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { makeSignature } from "better-auth/crypto";
 
 const serverUrl = `http://localhost:${process.env.E2E_SERVER_PORT ?? "8787"}`;
 const redirectUri = "http://127.0.0.1:43123/callback";
 const verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~abcdefgh";
+const scopes = "working-cv:read working-cv:write";
+const pngBase64 = "iVBORw0KGgoA";
+const webpBase64 = "UklGRgQAAABXRUJQ";
+const toolNames = [
+  "get_cv",
+  "get_public_cv",
+  "list_discoverable_cvs",
+  "list_recent_cvs",
+  "save_cv",
+  "publish_cv",
+  "unpublish_cv",
+  "set_cv_discoverability",
+  "change_username",
+  "set_preferred_locale",
+  "rotate_cv_share_token",
+  "export_account",
+  "upload_avatar",
+  "remove_avatar",
+  "upload_cv_image",
+  "get_cv_image",
+  "remove_cv_image",
+  "delete_account",
+  "search_companies",
+  "search_schools",
+] as const;
+
+interface McpEnvelope {
+  error?: { message?: string };
+  result?: {
+    content?: Array<{ text?: string }>;
+    isError?: boolean;
+    tools?: Array<{ name: string }>;
+  };
+}
+
+interface McpToken {
+  access_token: string;
+  refresh_token: string;
+  scope: string;
+}
+
+interface CvState {
+  viewer: {
+    avatarUrl: string | null;
+    document: { payload: string; version: number } | null;
+    preferredLocale: string;
+    publicSnapshot: {
+      discoverable: boolean;
+      payload: string;
+      publicUrlEnabled: boolean;
+      version: number;
+    } | null;
+    shareToken: string | null;
+    username: string;
+    viewStats: {
+      days: unknown[];
+      hours: unknown[];
+      totalViews: number;
+      windowUniques: number;
+    };
+  };
+}
+
+interface AccountExport {
+  account: {
+    image: string | null;
+    preferredLocale: string;
+    username: string;
+  };
+  cvDocument: { payload: Record<string, unknown> } | null;
+  format: string;
+  publicCv: {
+    discoverable: boolean;
+    displayName: string | null;
+    headline: string | null;
+    location: string | null;
+    payload: Record<string, unknown>;
+  } | null;
+  version: number;
+}
+
+let requestId = 1;
 
 function challenge() {
   return createHash("sha256").update(verifier).digest("base64url");
 }
 
-function eventData(body: string) {
+function eventData(body: string): McpEnvelope {
   const serialized = body
     .split("\n")
     .find((line) => line.startsWith("data: "))
     ?.slice(6);
   if (!serialized) throw new Error("MCP response did not contain an SSE data event");
-  return JSON.parse(serialized) as {
-    result?: { content?: Array<{ text?: string }>; tools?: Array<{ name: string }> };
+  return JSON.parse(serialized) as McpEnvelope;
+}
+
+function authorizationHeaders(accessToken: string) {
+  return {
+    accept: "application/json, text/event-stream",
+    authorization: `Bearer ${accessToken}`,
+    "content-type": "application/json",
   };
 }
 
-test("authenticates and updates the CV through remote MCP", async ({ page, request }) => {
-  const registrationResponse = await request.post(`${serverUrl}/oauth/register`, {
+async function sendMcp(
+  request: APIRequestContext,
+  accessToken: string,
+  method: string,
+  params?: Record<string, unknown>,
+) {
+  const response = await request.post(`${serverUrl}/mcp`, {
+    data: { id: requestId++, jsonrpc: "2.0", method, params },
+    headers: authorizationHeaders(accessToken),
+  });
+  expect(response.status()).toBe(200);
+  return eventData(await response.text());
+}
+
+async function callTool<T>(
+  request: APIRequestContext,
+  accessToken: string,
+  name: string,
+  args: Record<string, unknown> = {},
+) {
+  const envelope = await sendMcp(request, accessToken, "tools/call", {
+    arguments: args,
+    name,
+  });
+  expect(envelope.error).toBeUndefined();
+  expect(envelope.result?.isError).not.toBe(true);
+  const text = envelope.result?.content?.[0]?.text;
+  expect(text).toBeDefined();
+  return JSON.parse(text ?? "null") as T;
+}
+
+async function authorizeMcp(page: Page, verifyConsent = false) {
+  const registrationResponse = await page.request.post(`${serverUrl}/oauth/register`, {
     data: {
       client_name: "working.cv Playwright",
       grant_types: ["authorization_code", "refresh_token"],
@@ -41,63 +161,27 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
     redirect_uri: redirectUri,
     resource: `${serverUrl}/mcp`,
     response_type: "code",
-    scope: "working-cv:read working-cv:write",
+    scope: scopes,
     state: "playwright-state",
   }).toString();
 
   await page.goto(authorizeUrl.toString());
-  await expect(page.getByRole("heading", { name: "Connect working.cv Playwright?" })).toBeVisible();
-  await expect(page.locator(".brand img")).toHaveAttribute(
-    "src",
-    "https://www.working.cv/working-cv-wordmark.svg",
-  );
-  await expect(page.locator(".brand img")).toHaveAttribute("alt", "working.cv");
-  await expect(page.getByText("Read your working.cv data")).toBeVisible();
-  await expect(page.getByText("Update your working.cv data")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Allow access" })).toBeVisible();
-  expect(
-    await page
-      .getByRole("heading", { name: "Connect working.cv Playwright?" })
-      .evaluate((node) => ({
-        fontSize: getComputedStyle(node).fontSize,
-        fontWeight: getComputedStyle(node).fontWeight,
-      })),
-  ).toEqual({ fontSize: "20px", fontWeight: "600" });
-  expect(
-    await page
-      .getByRole("heading", { name: "Connect working.cv Playwright?" })
-      .evaluate((node) => getComputedStyle(node).fontFamily),
-  ).toContain("Pretendard Variable");
-  await expect(page.locator("main")).toHaveCSS("border-radius", "16px");
-  await expect(page.locator(".brand img")).toHaveCSS("height", "12px");
-  await expect(page.locator(".lede")).toHaveCSS("font-size", "14px");
-  await expect(page.locator(".check").first()).toHaveCSS("height", "18px");
-  await expect(page.locator(".check svg").first()).toHaveCSS("height", "14px");
-  await expect(page.getByRole("button", { name: "Allow access" })).toHaveCSS("min-height", "40px");
-  await expect(page.locator(".check svg").first()).toHaveAttribute("viewBox", "0 0 24 24");
-  await expect(page.locator('.check path[d="M5 12l5 5l10 -10"]')).toHaveCount(2);
-  expect(
-    await page
-      .locator("li")
-      .first()
-      .evaluate((row) => {
-        const icon = row.querySelector(".permission-icon")?.getBoundingClientRect();
-        const labelElement = row.querySelector("strong");
-        const label = labelElement?.getBoundingClientRect();
-        if (!icon || !label || !labelElement) {
-          throw new Error("Permission row alignment targets are missing");
-        }
-        return {
-          lineHeightDelta: Math.abs(
-            icon.height - Number.parseFloat(getComputedStyle(labelElement).lineHeight),
-          ),
-          topDelta: Math.abs(icon.top - label.top),
-        };
-      }),
-  ).toEqual({ lineHeightDelta: 0, topDelta: 0 });
+  if (verifyConsent) {
+    await expect(
+      page.getByRole("heading", { name: "Connect working.cv Playwright?" }),
+    ).toBeVisible();
+    await expect(page.locator(".brand img")).toHaveAttribute(
+      "src",
+      "https://www.working.cv/working-cv-wordmark.svg",
+    );
+    await expect(page.locator(".brand img")).toHaveAttribute("alt", "working.cv");
+    await expect(page.getByText("Read your working.cv data")).toBeVisible();
+    await expect(page.getByText("Update your working.cv data")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Allow access" })).toBeVisible();
+  }
 
-  const approvalResponse = await request.post(authorizeUrl.toString(), {
+  const approvalResponse = await page.request.post(authorizeUrl.toString(), {
     form: { decision: "approve" },
     headers: { origin: serverUrl },
     maxRedirects: 0,
@@ -110,7 +194,7 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
   expect(callback.searchParams.get("state")).toBe("playwright-state");
   expect(callback.searchParams.get("iss")).toBe(serverUrl);
 
-  const tokenResponse = await request.post(`${serverUrl}/oauth/token`, {
+  const tokenResponse = await page.request.post(`${serverUrl}/oauth/token`, {
     form: {
       client_id: registration.client_id,
       code: callback.searchParams.get("code") ?? "",
@@ -121,105 +205,365 @@ test("authenticates and updates the CV through remote MCP", async ({ page, reque
     },
   });
   expect(tokenResponse.status()).toBe(200);
-  const token = (await tokenResponse.json()) as { access_token: string; scope: string };
-  expect(token.scope).toBe("working-cv:read working-cv:write");
+  const token = (await tokenResponse.json()) as McpToken;
+  expect(token.scope).toBe(scopes);
+  expect(token.refresh_token).toBeTruthy();
+  return { clientId: registration.client_id, token };
+}
 
-  const headers = {
-    accept: "application/json, text/event-stream",
-    authorization: `Bearer ${token.access_token}`,
-    "content-type": "application/json",
-  };
-  const toolsResponse = await request.post(`${serverUrl}/mcp`, {
-    data: { id: 1, jsonrpc: "2.0", method: "tools/list" },
-    headers,
+async function refreshMcpToken(request: APIRequestContext, clientId: string, refreshToken: string) {
+  const response = await request.post(`${serverUrl}/oauth/token`, {
+    form: {
+      client_id: clientId,
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+      resource: `${serverUrl}/mcp`,
+    },
   });
-  expect(toolsResponse.status()).toBe(200);
-  expect(eventData(await toolsResponse.text()).result?.tools?.map(({ name }) => name)).toContain(
-    "publish_cv",
+  expect(response.status()).toBe(200);
+  const token = (await response.json()) as McpToken;
+  expect(token.access_token).toBeTruthy();
+  expect(token.scope).toBe(scopes);
+  return token;
+}
+
+function revision(document: Record<string, unknown>, value: string) {
+  return { ...document, mcpVerification: { revision: value } };
+}
+
+function parsedPayload(payload: string) {
+  return JSON.parse(payload) as Record<string, unknown>;
+}
+
+async function saveAndExpectRevision(
+  request: APIRequestContext,
+  accessToken: string,
+  document: Record<string, unknown>,
+  value: string,
+) {
+  await callTool(request, accessToken, "save_cv", { document: revision(document, value) });
+  const edited = await callTool<CvState>(request, accessToken, "get_cv");
+  expect(parsedPayload(edited.viewer.document?.payload ?? "{}")).toMatchObject({
+    mcpVerification: { revision: value },
+  });
+}
+
+async function setLocale(request: APIRequestContext, accessToken: string, locale: string) {
+  const updated = await callTool<{ setPreferredLocale: { locale: string } }>(
+    request,
+    accessToken,
+    "set_preferred_locale",
+    { locale },
+  );
+  expect(updated.setPreferredLocale.locale).toBe(locale);
+}
+
+test("authenticates and exercises every reversible MCP tool", async ({ page }) => {
+  const { clientId, token: initialToken } = await authorizeMcp(page, true);
+  let accessToken = initialToken.access_token;
+
+  const tools = await sendMcp(page.request, accessToken, "tools/list");
+  expect(tools.error).toBeUndefined();
+  expect(tools.result?.tools?.map(({ name }) => name)).toEqual(toolNames);
+
+  const initialCv = await callTool<CvState>(page.request, accessToken, "get_cv", {
+    analyticsDays: 7,
+    analyticsHours: 24,
+  });
+  expect(initialCv.viewer).toMatchObject({ avatarUrl: null, username: "e2e-user" });
+  expect(initialCv.viewer.viewStats).toMatchObject({
+    days: expect.any(Array),
+    hours: expect.any(Array),
+    totalViews: expect.any(Number),
+    windowUniques: expect.any(Number),
+  });
+
+  const initialExport = await callTool<AccountExport>(page.request, accessToken, "export_account");
+  expect(initialExport).toMatchObject({ format: "working-cv-account-export", version: 1 });
+  expect(initialExport.account.image).toBeNull();
+
+  const rollbackDocument = initialExport.cvDocument?.payload ?? {
+    certificationOrder: [],
+    certifications: [],
+    educationOrder: [],
+    educations: [],
+    positionOrder: [],
+    positions: [],
+    profile: { displayName: "MCP rollback baseline" },
+    projectOrder: [],
+    projects: [],
+  };
+  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+
+  await saveAndExpectRevision(page.request, accessToken, rollbackDocument, "first edit");
+  await saveAndExpectRevision(page.request, accessToken, rollbackDocument, "second edit");
+  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+  const rolledBack = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(parsedPayload(rolledBack.viewer.document?.payload ?? "{}")).toEqual(rollbackDocument);
+
+  await setLocale(page.request, accessToken, "ko");
+  await setLocale(page.request, accessToken, "ja");
+  await setLocale(page.request, accessToken, initialCv.viewer.preferredLocale);
+
+  const temporaryUsername = "mcp-e2e-user";
+  const changedUsername = await callTool<{ changeUsername: { username: string } }>(
+    page.request,
+    accessToken,
+    "change_username",
+    { username: temporaryUsername },
+  );
+  expect(changedUsername.changeUsername.username).toBe(temporaryUsername);
+
+  const publishedFirst = revision(rollbackDocument, "published first");
+  await callTool(page.request, accessToken, "publish_cv", {
+    displayName: "MCP Verification",
+    document: publishedFirst,
+    headline: "First published revision",
+    location: "Seoul",
+    publicUrlEnabled: true,
+  });
+  const byUsername = await callTool<{
+    cvByUsername: { id: string; publicSnapshot: { payload: string } };
+  }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
+  expect(parsedPayload(byUsername.cvByUsername.publicSnapshot.payload)).toEqual(publishedFirst);
+
+  const publishedSecond = revision(rollbackDocument, "published second");
+  await callTool(page.request, accessToken, "publish_cv", {
+    displayName: "MCP Verification",
+    document: publishedSecond,
+    headline: "Second published revision",
+    location: "Seoul",
+    publicUrlEnabled: true,
+  });
+  const secondRead = await callTool<{
+    cvByUsername: { publicSnapshot: { payload: string } };
+  }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
+  expect(parsedPayload(secondRead.cvByUsername.publicSnapshot.payload)).toEqual(publishedSecond);
+
+  await callTool(page.request, accessToken, "publish_cv", {
+    displayName: "MCP Verification",
+    document: rollbackDocument,
+    headline: "Rolled back revision",
+    location: "Seoul",
+    publicUrlEnabled: true,
+  });
+  const publicRollback = await callTool<{
+    cvByUsername: { publicSnapshot: { payload: string } };
+  }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
+  expect(parsedPayload(publicRollback.cvByUsername.publicSnapshot.payload)).toEqual(
+    rollbackDocument,
   );
 
-  const updateResponse = await request.post(`${serverUrl}/mcp`, {
-    data: {
-      id: 2,
-      jsonrpc: "2.0",
-      method: "tools/call",
-      params: { arguments: { locale: "ko" }, name: "set_preferred_locale" },
-    },
-    headers,
-  });
-  const updateText = eventData(await updateResponse.text()).result?.content?.[0]?.text ?? "";
-  expect(JSON.parse(updateText)).toEqual({ setPreferredLocale: { locale: "ko" } });
+  const discoverable = await callTool<{
+    setCvDiscoverability: { publicSnapshot: { discoverable: boolean } };
+  }>(page.request, accessToken, "set_cv_discoverability", { discoverable: true });
+  expect(discoverable.setCvDiscoverability.publicSnapshot.discoverable).toBe(true);
 
-  const resetResponse = await request.post(`${serverUrl}/mcp`, {
-    data: {
-      id: 3,
-      jsonrpc: "2.0",
-      method: "tools/call",
-      params: { arguments: { locale: "auto" }, name: "set_preferred_locale" },
-    },
-    headers,
+  const directory = await callTool<{
+    discoverableCvs: { items: Array<{ username: string }>; nextCursor: string | null };
+  }>(page.request, accessToken, "list_discoverable_cvs", { limit: 24 });
+  expect(directory.discoverableCvs.items).toContainEqual(
+    expect.objectContaining({ username: temporaryUsername }),
+  );
+  const recent = await callTool<{ recentCvs: Array<{ username: string }> }>(
+    page.request,
+    accessToken,
+    "list_recent_cvs",
+    { limit: 15 },
+  );
+  expect(recent.recentCvs).toContainEqual(expect.objectContaining({ username: temporaryUsername }));
+
+  const beforeRotation = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(beforeRotation.viewer.shareToken).toBeTruthy();
+  const rotated = await callTool<{ rotateCvShareToken: { shareToken: string } }>(
+    page.request,
+    accessToken,
+    "rotate_cv_share_token",
+  );
+  expect(rotated.rotateCvShareToken.shareToken).not.toBe(beforeRotation.viewer.shareToken);
+  const oldShareLink = await callTool<{ cvByShareToken: null }>(
+    page.request,
+    accessToken,
+    "get_public_cv",
+    { shareToken: beforeRotation.viewer.shareToken },
+  );
+  expect(oldShareLink.cvByShareToken).toBeNull();
+  const newShareLink = await callTool<{ cvByShareToken: { id: string } }>(
+    page.request,
+    accessToken,
+    "get_public_cv",
+    { shareToken: rotated.rotateCvShareToken.shareToken },
+  );
+  expect(newShareLink.cvByShareToken.id).toBe(byUsername.cvByUsername.id);
+
+  const hidden = await callTool<{
+    setCvDiscoverability: { publicSnapshot: { discoverable: boolean } };
+  }>(page.request, accessToken, "set_cv_discoverability", { discoverable: false });
+  expect(hidden.setCvDiscoverability.publicSnapshot.discoverable).toBe(false);
+
+  const companies = await callTool<{ companies: Array<{ id: string }> }>(
+    page.request,
+    accessToken,
+    "search_companies",
+    { locale: "en", search: "Canva" },
+  );
+  expect(companies.companies).toContainEqual(expect.objectContaining({ id: "canva" }));
+  const schools = await callTool<{ schools: Array<{ id: string }> }>(
+    page.request,
+    accessToken,
+    "search_schools",
+    { locale: "en", search: "Oxford" },
+  );
+  expect(schools.schools).toContainEqual(expect.objectContaining({ id: "university-of-oxford" }));
+
+  const uploadedAvatar = await callTool<{ url: string }>(
+    page.request,
+    accessToken,
+    "upload_avatar",
+    { base64: pngBase64, contentType: "image/png" },
+  );
+  expect(uploadedAvatar.url).toContain("/avatars/e2e-user?v=");
+  const withAvatar = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(withAvatar.viewer.avatarUrl).toBe(uploadedAvatar.url);
+  expect(await callTool(page.request, accessToken, "remove_avatar")).toEqual({ removed: true });
+  const withoutAvatar = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(withoutAvatar.viewer.avatarUrl).toBeNull();
+
+  const uploadedImage = await callTool<{ id: string }>(
+    page.request,
+    accessToken,
+    "upload_cv_image",
+    { base64: webpBase64 },
+  );
+  expect(uploadedImage.id).toMatch(/^[0-9a-f-]{36}$/);
+  const downloadedImage = await callTool<{ base64: string; contentType: string }>(
+    page.request,
+    accessToken,
+    "get_cv_image",
+    { imageId: uploadedImage.id },
+  );
+  expect(downloadedImage).toEqual({ base64: webpBase64, contentType: "image/webp" });
+  expect(
+    await callTool(page.request, accessToken, "remove_cv_image", { imageId: uploadedImage.id }),
+  ).toEqual({ removed: true });
+  const removedImage = await sendMcp(page.request, accessToken, "tools/call", {
+    arguments: { imageId: uploadedImage.id },
+    name: "get_cv_image",
   });
-  expect(resetResponse.status()).toBe(200);
-  const resetText = eventData(await resetResponse.text()).result?.content?.[0]?.text ?? "";
-  expect(JSON.parse(resetText)).toEqual({ setPreferredLocale: { locale: "auto" } });
+  expect(removedImage.result).toMatchObject({ isError: true });
+  expect(removedImage.result?.content?.[0]?.text).toContain("Not Found");
+
+  const refreshedToken = await refreshMcpToken(page.request, clientId, initialToken.refresh_token);
+  accessToken = refreshedToken.access_token;
+  const refreshedRead = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(refreshedRead.viewer.username).toBe(temporaryUsername);
+
+  await callTool(page.request, accessToken, "unpublish_cv");
+  expect(
+    (await callTool<CvState>(page.request, accessToken, "get_cv")).viewer.publicSnapshot,
+  ).toBeNull();
+  if (initialExport.publicCv && initialCv.viewer.publicSnapshot) {
+    await callTool(page.request, accessToken, "publish_cv", {
+      displayName: initialExport.publicCv.displayName ?? undefined,
+      document: initialExport.publicCv.payload,
+      headline: initialExport.publicCv.headline ?? undefined,
+      location: initialExport.publicCv.location ?? undefined,
+      publicUrlEnabled: initialCv.viewer.publicSnapshot.publicUrlEnabled,
+    });
+    await callTool(page.request, accessToken, "set_cv_discoverability", {
+      discoverable: initialExport.publicCv.discoverable,
+    });
+  }
+  await callTool(page.request, accessToken, "change_username", {
+    username: initialCv.viewer.username,
+  });
+  await callTool(page.request, accessToken, "set_preferred_locale", {
+    locale: initialCv.viewer.preferredLocale,
+  });
+  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+
+  const restored = await callTool<CvState>(page.request, accessToken, "get_cv");
+  expect(restored.viewer).toMatchObject({
+    avatarUrl: null,
+    preferredLocale: initialCv.viewer.preferredLocale,
+    username: initialCv.viewer.username,
+  });
+  expect(parsedPayload(restored.viewer.document?.payload ?? "{}")).toEqual(rollbackDocument);
+  expect(restored.viewer.publicSnapshot).toEqual(initialCv.viewer.publicSnapshot);
 });
 
-test("opens MCP connection guidance from the AI Integration sidebar group", async ({
-  context,
-  page,
-}) => {
+test("requires confirmation and deletes an isolated account through MCP", async ({ browser }) => {
+  const sessionToken = "working-cv-mcp-delete-session";
+  const signature = await makeSignature(sessionToken, "working-cv-e2e-secret-with-32-characters");
+  const context = await browser.newContext({
+    storageState: {
+      cookies: [
+        {
+          domain: "localhost",
+          expires: 4_102_444_800,
+          httpOnly: true,
+          name: "better-auth.session_token",
+          path: "/",
+          sameSite: "Lax",
+          secure: false,
+          value: `${sessionToken}.${signature}`,
+        },
+      ],
+      origins: [],
+    },
+  });
+  const page = await context.newPage();
+  const { token } = await authorizeMcp(page);
+
+  const beforeDeletion = await callTool<CvState>(page.request, token.access_token, "get_cv");
+  expect(beforeDeletion.viewer.username).toBe("mcp-delete-user");
+  await callTool(page.request, token.access_token, "save_cv", {
+    document: { profile: { displayName: "Delete through MCP" } },
+  });
+
+  const refused = await sendMcp(page.request, token.access_token, "tools/call", {
+    arguments: { confirmation: "DELETE" },
+    name: "delete_account",
+  });
+  expect(Boolean(refused.error) || refused.result?.isError === true).toBe(true);
+  expect(
+    (await callTool<CvState>(page.request, token.access_token, "get_cv")).viewer.username,
+  ).toBe("mcp-delete-user");
+
+  expect(
+    await callTool(page.request, token.access_token, "delete_account", {
+      confirmation: "DELETE MY WORKING.CV ACCOUNT",
+    }),
+  ).toEqual({ deleted: true });
+
+  const revoked = await page.request.post(`${serverUrl}/mcp`, {
+    data: { id: requestId++, jsonrpc: "2.0", method: "tools/list" },
+    headers: authorizationHeaders(token.access_token),
+  });
+  expect(revoked.status()).toBe(401);
+  const session = await page.request.get(`${serverUrl}/api/auth/get-session`);
+  expect(await session.json()).toBeNull();
+  await context.close();
+});
+
+test("opens MCP connection guidance from the account menu", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   await page.goto("/dashboard");
 
   const navigation = page.getByRole("navigation", { name: "CV content" });
-  await expect(navigation.getByText("AI Integration", { exact: true })).toBeVisible();
-  await navigation.getByRole("link", { name: "MCP connection" }).click();
+  await navigation.getByRole("button", { name: "e2e-user" }).click();
+  await page.getByRole("menuitem", { name: "MCP connections" }).click();
 
   await expect(page).toHaveURL("/mcp");
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Connect a client", level: 3 })).toBeVisible();
+  await expect(page.getByText("working-cv:read", { exact: true })).toBeVisible();
+  await expect(page.getByText("working-cv:write", { exact: true })).toBeVisible();
   await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How authentication works" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Permissions" })).toHaveCount(0);
-  const agentReference = page.getByRole("link", { name: "Open llms.txt" });
-  await expect(agentReference).toHaveAttribute("href", "/llms.txt");
-  const llmsResponse = await page.request.get(new URL("/llms.txt", page.url()).toString());
-  expect(llmsResponse.ok()).toBe(true);
-  expect(llmsResponse.headers()["content-type"]).toContain("text/plain");
-  const llmsText = await llmsResponse.text();
-  expect(llmsText).toContain("# working.cv");
-  expect(llmsText).toContain("`get_cv`");
-  expect(llmsText).toContain("`delete_account`");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(
-    await page
-      .locator("pre")
-      .first()
-      .evaluate((command) => {
-        const probe = document.createElement("div");
-        probe.style.backgroundColor = "var(--background-neutral)";
-        probe.style.color = "var(--foreground-neutral)";
-        document.body.appendChild(probe);
-        const commandStyle = getComputedStyle(command);
-        const probeStyle = getComputedStyle(probe);
-        const matchesThemeTokens = {
-          background: commandStyle.backgroundColor === probeStyle.backgroundColor,
-          foreground: commandStyle.color === probeStyle.color,
-        };
-        probe.remove();
-        return matchesThemeTokens;
-      }),
-  ).toEqual({ background: true, foreground: true });
-  await expect(page.locator("pre").first()).toHaveCSS("border-radius", "8px");
-  await expect(page.getByRole("button", { name: "Copy Streamable HTTP endpoint" })).toHaveCSS(
-    "height",
-    "28px",
-  );
 
-  const copyCodex = page.getByRole("button", { name: "Copy Codex" });
-  await copyCodex.click();
-  await expect(copyCodex).toHaveText("Copied");
+  await page.getByRole("button", { name: "Copy" }).nth(1).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "codex mcp add working-cv",
   );

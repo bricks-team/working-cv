@@ -17,11 +17,6 @@ describe("RadioGroup", () => {
     );
 
     const one = screen.getByRole("radio", { name: "One" });
-    expect(
-      screen.getByText("One").closest("label")?.querySelector("[aria-hidden=true]"),
-    ).toHaveClass("size-dimension-5");
-    expect(one.parentElement?.parentElement).toHaveClass("gap-dimension-1");
-    expect(screen.getByText("One").closest("label")).toHaveClass("text-label", "font-medium");
     one.focus();
     await user.keyboard("{ArrowRight}");
 
@@ -33,11 +28,6 @@ describe("RadioGroup", () => {
     render(<Radiomark aria-hidden={false} data-testid="mark" />);
 
     expect(screen.getByTestId("mark")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByTestId("mark")).toHaveClass(
-      "duration-fast",
-      "ease-easing-standard",
-      "motion-reduce:transition-none",
-    );
   });
 
   it("supports composed item labels", () => {

@@ -61,7 +61,7 @@ describe("DashboardEditPanel", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "editProfile" })).toHaveClass("sr-only");
+    expect(screen.getByRole("heading", { name: "editProfile" })).toBeInTheDocument();
     expect(screen.queryByText("actionsProfileDescription")).not.toBeInTheDocument();
     expect(screen.getByText("Profile form")).toBeInTheDocument();
   });
@@ -91,7 +91,7 @@ describe("DashboardEditPanel", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "profileSettings" })).toHaveClass("sr-only");
+    expect(screen.getByRole("heading", { name: "profileSettings" })).toBeInTheDocument();
     expect(await screen.findByText("Profile settings form")).toBeInTheDocument();
   });
 

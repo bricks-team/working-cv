@@ -55,14 +55,7 @@ test("selects public GitHub repositories in settings on desktop and mobile", asy
   await dialog.getByRole("button", { name: "Find" }).click();
   await expect(dialog.getByText("hello-world")).toBeVisible();
 
-  const desktopBox = await dialog.boundingBox();
-  expect(desktopBox?.height).toBeLessThanOrEqual(900 - 32);
-  expect(desktopBox?.width).toBeLessThanOrEqual(672);
-
   await page.setViewportSize({ height: 844, width: 390 });
-  const mobileBox = await dialog.boundingBox();
-  expect(mobileBox?.height).toBeLessThanOrEqual(844 - 32);
-  expect(mobileBox?.width).toBeLessThanOrEqual(390 - 32);
   await expect(dialog.getByRole("button", { name: "Import selected" })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

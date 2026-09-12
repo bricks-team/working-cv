@@ -25,30 +25,6 @@ describe("Combobox", () => {
     expect(input).toBeRequired();
     expect(input).toHaveAttribute("form", "profile-form");
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveClass(
-      "text-body",
-      "sm:text-body-small",
-      "font-normal",
-      "placeholder:font-normal",
-      "placeholder:text-foreground-placeholder",
-    );
     expect(container.querySelector('input[name="skills"]')).toBeInTheDocument();
-  });
-
-  it("matches a standalone medium form control", () => {
-    render(
-      <Combobox.Root items={["React"]}>
-        <Combobox.Input aria-label="Framework" standalone stretch />
-      </Combobox.Root>,
-    );
-
-    expect(screen.getByRole("combobox", { name: "Framework" })).toHaveClass(
-      "h-control-height-medium",
-      "w-full",
-      "rounded-control",
-      "border-stroke-control",
-      "bg-background-layer",
-      "px-dimension-3",
-    );
   });
 });

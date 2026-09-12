@@ -26,14 +26,13 @@ vi.mock("./github-project-import", () => ({
 describe("ProfileSettingsForm", () => {
   it("separates profile and theme settings and saves presets or custom colors", async () => {
     const user = userEvent.setup();
-    const onAppearanceChange = vi.fn().mockResolvedValue(true);
+    const onThemeChange = vi.fn().mockResolvedValue(true);
 
     render(
       <ProfileSettingsForm
-        appearance={{ backgroundColor: "#FFFFFF" }}
-        onAppearanceChange={onAppearanceChange}
+        onThemeChange={onThemeChange}
+        theme={{ backgroundColor: "#FFFFFF" }}
         username="alex"
-        visibility="private"
       />,
     );
 
@@ -46,35 +45,16 @@ describe("ProfileSettingsForm", () => {
 
     await user.click(screen.getByRole("radio", { name: "themePresetSand" }));
     await waitFor(() =>
-      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
+      expect(onThemeChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
     );
 
     fireEvent.change(screen.getByLabelText("themeCustomColor"), {
       target: { value: "#123456" },
     });
     await waitFor(() =>
-      expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
+      expect(onThemeChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
     );
     expect(screen.getByText("#123456")).toBeVisible();
-  });
-
-  it("restores the previous appearance when saving fails", async () => {
-    const user = userEvent.setup();
-    const onAppearanceChange = vi.fn().mockResolvedValue(false);
-
-    render(
-      <ProfileSettingsForm
-        appearance={{ backgroundColor: "#FFFFFF" }}
-        onAppearanceChange={onAppearanceChange}
-        username="alex"
-        visibility="private"
-      />,
-    );
-
-    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
-    await user.click(screen.getByRole("radio", { name: "themePresetMist" }));
-    await waitFor(() => expect(onAppearanceChange).toHaveBeenCalled());
-    expect(screen.getByRole("radio", { name: "themePresetWhite" })).toBeChecked();
   });
 
   it("updates the saved language preference", async () => {

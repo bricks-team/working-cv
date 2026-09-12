@@ -63,16 +63,15 @@ describe("DashboardRoot", () => {
   });
 
   it("shows the dashboard skeleton while the initial query is pending", () => {
-    render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
+    render(<DashboardRoot activeSection="profile" handle="alex" />);
 
     expect(screen.getByRole("status", { name: "Loading dashboard" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "CV content" })).toBeInTheDocument();
   });
 
-  it("keeps one skeleton mounted until the document is ready", async () => {
+  it("reveals the editor after the document is ready", async () => {
     elapsedMs = 0;
-    render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
-    const initialSkeleton = screen.getByRole("status", { name: "Loading dashboard" });
+    render(<DashboardRoot activeSection="profile" handle="alex" />);
 
     await act(async () => {
       relayState.pending = false;
@@ -81,7 +80,6 @@ describe("DashboardRoot", () => {
     });
 
     const finishLoad = screen.getByText("Finish document load");
-    expect(screen.getByRole("status", { name: "Loading dashboard" })).toBe(initialSkeleton);
     expect(finishLoad.closest("[aria-hidden='true']")).toBeInTheDocument();
 
     elapsedMs = 500;
@@ -90,26 +88,6 @@ describe("DashboardRoot", () => {
     await waitFor(() =>
       expect(screen.queryByRole("status", { name: "Loading dashboard" })).not.toBeInTheDocument(),
     );
-    const leavingSkeleton = document.querySelector("[data-dashboard-skeleton-layer]");
-    expect(leavingSkeleton).toHaveAttribute("aria-hidden", "true");
     expect(finishLoad.closest("[aria-hidden='true']")).not.toBeInTheDocument();
-
-    await waitFor(() =>
-      expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument(),
-    );
-  });
-
-  it("drops the crossfade when cached data paints the editor right away", async () => {
-    render(<DashboardRoot activeSection="profile" handle="alex" userId="user-1" />);
-
-    await act(async () => {
-      relayState.pending = false;
-      relayState.resolve();
-      await relayState.promise;
-    });
-
-    fireEvent.click(screen.getByText("Finish document load"));
-
-    expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument();
   });
 });

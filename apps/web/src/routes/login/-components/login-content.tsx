@@ -20,13 +20,6 @@ export function LoginContent({ callbackUrl }: { callbackUrl?: string }) {
       <motion.div className="mt-7" {...fadeIn(0.1, reducedMotion)}>
         <AuthForms callbackUrl={callbackUrl} />
       </motion.div>
-
-      <motion.p
-        className="mt-7 text-center text-text-secondary text-xs"
-        {...fadeIn(0.2, reducedMotion)}
-      >
-        {m.login_create_account()}
-      </motion.p>
     </FocusedPageShell>
   );
 }

@@ -4,7 +4,6 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
-import { ParaglideMessage } from "~/components/paraglide-message";
 import { fadeIn } from "~/lib/animations";
 import { m } from "~/paraglide/messages";
 
@@ -24,25 +23,14 @@ export function HomeContent() {
           {m.home_title()}
         </motion.h1>
 
-        <motion.div
-          className="mt-8 flex flex-col text-balance break-keep text-center text-md text-text-secondary leading-[1.4] md:text-[17px]"
+        <motion.p
+          className="mt-6 text-balance break-keep text-center text-md text-text-secondary leading-[1.4] md:text-[17px]"
           {...fadeIn(0.3, reducedMotion)}
         >
-          <p>{m.home_subtitle()}</p>
+          {m.home_subtitle()}
+        </motion.p>
 
-          <p className="mt-4">
-            <ParaglideMessage
-              markup={{
-                logo: () => (
-                  <WorkingCvWordmark className="inline-block h-[0.6em] w-auto align-baseline" />
-                ),
-              }}
-              message={m.home_tagline}
-            />
-          </p>
-        </motion.div>
-
-        <motion.div className="mt-12 flex items-center gap-4" {...fadeIn(0.45, reducedMotion)}>
+        <motion.div className="mt-10 flex items-center gap-4" {...fadeIn(0.4, reducedMotion)}>
           <Button.Link
             className="min-w-28"
             render={<Link to={routes.dashboard} />}

@@ -11,7 +11,8 @@ import { createEventsHandler } from "./events";
 import { createLegalAcceptanceHandler } from "./legal-acceptance";
 import { createRuntimeCompanyLogoHandler } from "./company-logo";
 import { createRuntimeCvImageHandler } from "./cv-image";
-import { createRuntimeCvViewHandler, VIEW_ROUTE } from "./cv-views";
+import { getDb } from "./db";
+import { createRuntimeCvViewHandler, pruneCvViewRetention, VIEW_ROUTE } from "./cv-views";
 
 interface ServerDependencies {
   allowedOrigins?: string;
@@ -120,8 +121,16 @@ function getRuntime(bindings: ServerBindings) {
   return server;
 }
 
-export default {
+const application = {
   fetch(request: Request, bindings: ServerBindings): Promise<Response> {
     return Promise.resolve(getRuntime(bindings).fetch(request));
   },
-} satisfies ExportedHandler<ServerBindings>;
+  scheduled(event: ScheduledController, bindings: ServerBindings): Promise<void> {
+    return pruneCvViewRetention(
+      getDb(requireDbBinding(bindings.DB)),
+      new Date(event.scheduledTime),
+    );
+  },
+} satisfies Pick<Required<ExportedHandler<ServerBindings>>, "fetch" | "scheduled">;
+
+export default application;

@@ -45,5 +45,8 @@
       "dataset": "working_cv_product_events",
     },
   ],
+  "triggers": {
+    "crons": ["0 3 * * *"],
+  },
   "keep_vars": true,
 }

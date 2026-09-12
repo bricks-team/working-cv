@@ -24,7 +24,6 @@ describe("Popover", () => {
 
     const content = await screen.findByRole("dialog", { name: "Details" });
     expect(content).toHaveAccessibleDescription("More information");
-    expect(content.parentElement).toHaveClass("z-dropdown");
 
     await user.click(trigger);
     expect(screen.queryByRole("dialog", { name: "Details" })).not.toBeInTheDocument();

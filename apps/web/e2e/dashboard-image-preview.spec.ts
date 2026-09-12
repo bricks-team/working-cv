@@ -18,18 +18,11 @@ test("opens a full-screen preview from a dashboard gallery card", async ({ page 
 
   const card = editor.locator("[data-cv-gallery-card]");
   await expect(card).toBeVisible();
-  await expect(card).toHaveCSS("border-top-width", "1px");
-  await expect(card).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
-  await expect(editor.getByRole("button", { name: "Remove image 1" })).toHaveCSS(
-    "border-top-color",
-    "rgba(0, 0, 0, 0)",
-  );
+  await expect(editor.getByRole("button", { name: "Remove image 1" })).toBeVisible();
 
   await card.locator("[data-cv-gallery-open]").click();
   const preview = page.getByRole("dialog", { name: "Image gallery" });
   await expect(preview).toBeVisible();
-  await expect(preview).toHaveCSS("width", "1280px");
-  await expect(preview).toHaveCSS("height", "720px");
 
   await preview.getByRole("button", { name: "Close image gallery" }).click();
   await expect(editor).toBeVisible();

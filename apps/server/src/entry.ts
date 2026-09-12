@@ -20,4 +20,7 @@ export default {
   fetch(request: Request, bindings: ServerBindings, context: ExecutionContext) {
     return oauthProvider.fetch(request, bindings, context);
   },
+  scheduled(event, bindings) {
+    return application.scheduled(event, bindings);
+  },
 } satisfies ExportedHandler<ServerBindings>;

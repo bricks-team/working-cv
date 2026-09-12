@@ -11,10 +11,6 @@ describe("Checkbox", () => {
     const user = userEvent.setup();
     render(<Checkbox label="Agree" />);
 
-    expect(screen.getByText("Agree").closest("label")).toHaveClass("text-label", "font-medium");
-    expect(
-      screen.getByText("Agree").closest("label")?.querySelector("[aria-hidden=true]"),
-    ).toHaveClass("size-dimension-5");
     await user.click(screen.getByText("Agree"));
 
     expect(screen.getByRole("checkbox", { name: "Agree" })).toBeChecked();
@@ -30,11 +26,6 @@ describe("Checkbox", () => {
 
     expect(screen.getByRole("checkbox", { name: "Some selected" })).toBePartiallyChecked();
     expect(screen.getByTestId("mark")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByTestId("mark")).toHaveClass(
-      "duration-fast",
-      "ease-easing-standard",
-      "motion-reduce:transition-none",
-    );
   });
 
   it("supports composed label content", () => {

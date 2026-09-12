@@ -26,13 +26,12 @@
     "verify:generated": "yarn lint && yarn workspace @working-cv/web relay:check:generated && yarn workspace @working-cv/server schema:check:generated && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn typecheck:generated",
     "typecheck": "yarn codegen && yarn typecheck:generated",
     "typecheck:generated": "lerna run typecheck",
-    "test": "yarn codegen && yarn test:generated",
-    "test:generated": "yarn test:repository && yarn test:workspaces",
+    "test": "yarn test:repository && yarn test:workspaces",
     "test:repository": "node --test scripts/*.test.mjs",
     "test:workspaces": "lerna run test",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
     "test:e2e:smoke": "yarn test:e2e --grep @smoke",
-    "verify:local": "yarn codegen && yarn verify:generated && yarn test:generated && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
+    "verify:local": "yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
     "prepare": "husky"
   },
   "devDependencies": {

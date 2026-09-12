@@ -5,7 +5,6 @@ import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
 import { m } from "~/paraglide/messages";
 import { DashboardSkeleton } from "./dashboard-skeleton";
-import { readDashboardSkeletonShape, skeletonListItemCount } from "./dashboard-skeleton-shape";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
@@ -15,16 +14,14 @@ interface DashboardRootProps {
   activeSection: DashboardEditorSection;
   avatarUrl?: string;
   handle: string;
-  userId: string;
 }
 
 const crossfadeDurationMs = 100;
 /** Below this the editor was served from cache, so a crossfade would only add noise. */
 const instantPaintMs = 50;
 
-export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: DashboardRootProps) {
+export function DashboardRoot({ activeSection, avatarUrl, handle }: DashboardRootProps) {
   const [loadSettled, setLoadSettled] = useState(false);
-  const [skeletonShape] = useState(readDashboardSkeletonShape);
   const [skeletonMounted, setSkeletonMounted] = useState(true);
   const mountedAt = useRef(0);
   if (mountedAt.current === 0) {
@@ -57,14 +54,8 @@ export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: Dash
         >
           <DashboardSkeleton
             activeSection={activeSection}
-            handle={handle}
-            linkCount={skeletonShape?.linkCount ?? 0}
-            listItemCount={skeletonListItemCount(activeSection, skeletonShape, 3)}
             loadingLabel={m.dashboard_loading()}
-            preferredLocale={skeletonShape?.preferredLocale ?? "auto"}
-            published={(skeletonShape?.visibility ?? "private") !== "private"}
             sectionsLabel={m.dashboard_sections()}
-            visibility={skeletonShape?.visibility ?? "private"}
           />
         </Box>
       ) : null}
@@ -78,7 +69,6 @@ export function DashboardRoot({ activeSection, avatarUrl, handle, userId }: Dash
             avatarUrl={avatarUrl}
             handle={handle}
             onLoadSettled={handleLoadSettled}
-            userId={userId}
           />
         </Suspense>
       </Box>
@@ -91,7 +81,6 @@ function DashboardContent({
   avatarUrl,
   handle,
   onLoadSettled,
-  userId,
 }: DashboardRootProps & { readonly onLoadSettled: () => void }) {
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
@@ -121,7 +110,6 @@ function DashboardContent({
           ? (data.viewer.preferredLocale as LanguagePreference)
           : "auto"
       }
-      userId={userId}
     />
   );
 }

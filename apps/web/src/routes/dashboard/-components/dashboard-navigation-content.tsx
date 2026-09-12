@@ -15,7 +15,6 @@ import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
 export interface DashboardAction {
-  readonly description: string;
   readonly label: string;
   readonly section: CvSection;
 }
@@ -101,7 +100,6 @@ export function DashboardNavigationContent({
                 <a aria-label={action.label} href={sectionHref(action.section)} />
               ) : undefined
             }
-            title={action.description}
           >
             <SideNavigation.ItemPrefixIcon svg={sectionIcons[action.section]} />
             <SideNavigation.ItemLabel>{action.label}</SideNavigation.ItemLabel>

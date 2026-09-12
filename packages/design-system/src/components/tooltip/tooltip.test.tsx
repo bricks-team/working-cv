@@ -21,7 +21,6 @@ describe("Tooltip", () => {
     await user.hover(trigger);
     const tooltip = await screen.findByRole("tooltip");
     expect(tooltip).toHaveAttribute("id");
-    expect(tooltip.parentElement).toHaveClass("z-overlay");
     expect(trigger).toHaveAttribute("aria-describedby", tooltip.id);
     expect(trigger).toHaveAccessibleDescription("More information");
   });

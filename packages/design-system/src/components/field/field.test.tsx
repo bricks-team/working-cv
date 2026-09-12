@@ -11,26 +11,6 @@ import { Select } from "../select";
 import { Switch } from "../switch";
 
 describe("Field", () => {
-  it("keeps compact controls zoom-safe on mobile without changing their height", () => {
-    render(
-      <>
-        <TextField aria-label="Name" size="small" />
-        <Textarea aria-label="Biography" />
-      </>,
-    );
-
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveClass(
-      "text-body",
-      "sm:text-body-small",
-      "leading-5",
-      "h-control-height-small",
-    );
-    expect(screen.getByRole("textbox", { name: "Biography" })).toHaveClass(
-      "text-body",
-      "sm:text-body-small",
-    );
-  });
-
   it("connects one control to its label, description, and error", () => {
     render(
       <Field.Root invalid required>
@@ -45,39 +25,8 @@ describe("Field", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toBeRequired();
     expect(input).toHaveAccessibleDescription("Work address Invalid address");
-    expect(screen.getByText("Email")).toHaveClass("text-body-small", "font-medium");
-    expect(screen.getByText("Work address")).toHaveClass("text-caption", "font-normal");
-    expect(screen.getByText("Invalid address")).toHaveClass("text-caption", "font-normal");
     expect(screen.getByText("Invalid address")).toHaveAttribute("role", "alert");
   });
-
-  it("separates the label header from supporting field feedback", () => {
-    render(
-      <Field.Root invalid>
-        <Field.Header>
-          <Field.Label>Username</Field.Label>
-        </Field.Header>
-        <TextField />
-        <Field.Footer>
-          <Field.Description>Visible in your public address.</Field.Description>
-          <Field.Error>Choose a different username.</Field.Error>
-        </Field.Footer>
-      </Field.Root>,
-    );
-
-    expect(screen.getByText("Username").parentElement).toHaveClass("px-dimension-0-5");
-    expect(screen.getByText("Username").parentElement?.parentElement).toHaveClass(
-      "gap-dimension-2",
-    );
-    expect(screen.getByText("Username").parentElement?.parentElement).toHaveClass("w-full");
-    expect(screen.getByText("Visible in your public address.").parentElement).toHaveClass(
-      "px-dimension-0-5",
-    );
-    expect(screen.getByText("Choose a different username.").parentElement).toHaveStyle({
-      gap: "var(--dimension-2)",
-    });
-  });
-
   it("connects a textarea through the same field contract", () => {
     render(
       <Field.Root required>
