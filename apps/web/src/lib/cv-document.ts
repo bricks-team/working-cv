@@ -1,5 +1,5 @@
 import { isEmploymentType, type CvGalleryImage, type EmploymentType } from "~/lib/types";
-import { isCvAppearance, type CvAppearance } from "~/lib/cv-appearance";
+import { isCvAppearance, parseCvAppearance, type CvAppearance } from "~/lib/cv-appearance";
 
 interface CvLink {
   label: string;
@@ -282,6 +282,12 @@ export function parseCvDocument(value: unknown): CvDocument {
     throw new Error("Malformed document payload");
   }
 
+  const appearance =
+    value.appearance === undefined ? undefined : parseCvAppearance(value.appearance);
+  if (value.appearance !== undefined && appearance === null) {
+    throw new Error("Malformed document payload");
+  }
+
   const normalizeItems = (items: unknown) =>
     Array.isArray(items)
       ? items.map((item) =>
@@ -290,8 +296,11 @@ export function parseCvDocument(value: unknown): CvDocument {
       : items;
   const normalized = {
     ...Object.fromEntries(
-      documentKeys.filter((key) => value[key] !== undefined).map((key) => [key, value[key]]),
+      documentKeys
+        .filter((key) => key !== "appearance" && value[key] !== undefined)
+        .map((key) => [key, value[key]]),
     ),
+    ...(appearance ? { appearance } : {}),
     certifications: normalizeItems(value.certifications),
     educations: normalizeItems(value.educations),
     positions: normalizeItems(value.positions),
