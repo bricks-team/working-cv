@@ -6,14 +6,13 @@ vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
     {},
     {
-      get: (_, key) => (values?: { title?: string }) =>
-        key === "mcp_copy_command" ? `Copy ${values?.title}` : String(key),
+      get: (_, key) => () => (key === "mcp_copy" ? "Copy" : String(key)),
     },
   ),
 }));
 
 describe("McpPanel", () => {
-  it("names each copy action and keeps commands readable without horizontal scrolling", () => {
+  it("names each copy action and keeps long commands scrollable", () => {
     const { container } = render(<McpPanel />);
 
     expect(screen.getByRole("button", { name: "Copy mcp_endpoint_label" })).toBeVisible();
@@ -21,16 +20,15 @@ describe("McpPanel", () => {
     expect(screen.getByRole("button", { name: "Copy Claude Code" })).toBeVisible();
 
     for (const command of container.querySelectorAll("pre")) {
-      expect(command).toHaveClass("whitespace-pre-wrap", "break-words", "[overflow-wrap:anywhere]");
-      expect(command).not.toHaveClass("overflow-x-auto");
+      expect(command).toHaveClass("overflow-x-auto");
+      expect(command).not.toHaveClass("whitespace-pre-wrap");
     }
 
-    expect(container.querySelectorAll("section")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "mcp_agent_reference_action" })).toHaveAttribute(
-      "href",
-      "/llms.txt",
-    );
-    expect(screen.queryByText("mcp_auth_heading")).not.toBeInTheDocument();
-    expect(screen.queryByText("mcp_permissions_heading")).not.toBeInTheDocument();
+    expect(container.querySelectorAll("section")).toHaveLength(3);
+    expect(screen.getByText("working-cv:read")).toBeVisible();
+    expect(screen.getByText("working-cv:write")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "mcp_agent_reference_action" }),
+    ).not.toBeInTheDocument();
   });
 });

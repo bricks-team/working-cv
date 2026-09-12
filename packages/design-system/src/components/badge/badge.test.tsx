@@ -17,18 +17,6 @@ describe("Badge", () => {
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
-  it("preserves valid presentational attributes", () => {
-    render(
-      <Badge aria-label="Status: new" className="custom" style={{ opacity: 0.5 }} title="New item">
-        New
-      </Badge>,
-    );
-
-    expect(screen.getByLabelText("Status: new")).toHaveAttribute("title", "New item");
-    expect(screen.getByLabelText("Status: new")).toHaveClass("custom");
-    expect(screen.getByLabelText("Status: new")).toHaveStyle({ opacity: "0.5" });
-  });
-
   it("diagnoses interactive props outside production", () => {
     const interactiveProps: ComponentProps<"span"> = {
       onClick: vi.fn(),

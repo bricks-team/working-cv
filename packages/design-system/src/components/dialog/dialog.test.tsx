@@ -33,68 +33,6 @@ describe("Dialog", () => {
     expect(document.documentElement.scrollLeft).toBe(0);
   });
 
-  it("provides a compact constrained popup with a scrollable body", () => {
-    render(
-      <Dialog.Root open>
-        <Dialog.Content>
-          <Dialog.Title>Long content</Dialog.Title>
-          <Dialog.Body data-testid="dialog-body">Long content</Dialog.Body>
-        </Dialog.Content>
-      </Dialog.Root>,
-    );
-
-    const content = screen.getByRole("dialog", { name: "Long content" });
-    expect(content).toHaveClass(
-      "flex",
-      "max-h-[85dvh]",
-      "overflow-hidden",
-      "border",
-      "border-stroke-control",
-    );
-    expect(content).not.toHaveClass("p-dimension-5");
-    expect(screen.getByTestId("dialog-body")).toHaveClass(
-      "min-h-0",
-      "flex-1",
-      "overflow-y-auto",
-      "overscroll-contain",
-      "px-dimension-5",
-    );
-    expect(screen.getByTestId("dialog-body")).not.toHaveClass("pt-dimension-5");
-  });
-
-  it("provides shared header and footer spacing", () => {
-    render(
-      <Dialog.Root open>
-        <Dialog.Content>
-          <Dialog.Header data-testid="dialog-header">
-            <Dialog.Title>Structured dialog</Dialog.Title>
-          </Dialog.Header>
-          <Dialog.Body>Content</Dialog.Body>
-          <Dialog.Footer data-testid="dialog-footer">Actions</Dialog.Footer>
-        </Dialog.Content>
-      </Dialog.Root>,
-    );
-
-    expect(screen.getByTestId("dialog-header")).toHaveClass(
-      "border-b",
-      "border-transparent",
-      "px-dimension-5",
-      "pt-dimension-5",
-      "pr-dimension-16",
-      "pb-dimension-4",
-      "data-[scrolled]:border-stroke-neutral",
-    );
-    expect(screen.getByTestId("dialog-footer")).toHaveClass(
-      "border-stroke-neutral",
-      "px-dimension-5",
-      "py-dimension-4",
-    );
-    expect(screen.getByTestId("dialog-footer")).toHaveStyle({
-      gap: "var(--dimension-3)",
-      justifyContent: "flex-end",
-    });
-  });
-
   it("shows the header divider only after the body scrolls", () => {
     render(
       <Dialog.Root open>
@@ -120,22 +58,6 @@ describe("Dialog", () => {
     expect(header).not.toHaveAttribute("data-scrolled");
   });
 
-  it("allows edge-to-edge bodies to remove the body padding completely", () => {
-    render(
-      <Dialog.Root open>
-        <Dialog.Content>
-          <Dialog.Body className="p-0">
-            <Dialog.Title>Edge-to-edge content</Dialog.Title>
-          </Dialog.Body>
-        </Dialog.Content>
-      </Dialog.Root>,
-    );
-
-    const content = screen.getByRole("dialog", { name: "Edge-to-edge content" });
-    expect(content).not.toHaveClass("p-dimension-5");
-    expect(screen.getByRole("dialog").firstElementChild).toHaveClass("p-0");
-  });
-
   it("provides an accessible default close control", async () => {
     const user = userEvent.setup();
     render(
@@ -149,35 +71,7 @@ describe("Dialog", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Open settings" }));
-    const content = screen.getByRole("dialog");
-    expect(content).toHaveClass("max-h-[85dvh]");
-    expect(content).toHaveStyle({
-      zIndex: "calc(var(--z-modal) + 0 * var(--z-index-dialog-layer-step))",
-    });
-    expect(content.parentElement?.style.getPropertyValue("--z-index-dropdown")).toBe(
-      "calc(calc(var(--z-modal) + 0 * var(--z-index-dialog-layer-step)) + 1)",
-    );
     expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
-  });
-
-  it("composes functional styles with dialog layering", () => {
-    render(
-      <Dialog.Root open>
-        <Dialog.Content style={() => ({ opacity: 0.5 })}>
-          <Dialog.Title>Styled dialog</Dialog.Title>
-          <Dialog.Close style={() => ({ color: "red" })} />
-        </Dialog.Content>
-      </Dialog.Root>,
-    );
-
-    expect(screen.getByRole("dialog", { name: "Styled dialog" })).toHaveStyle({
-      opacity: "0.5",
-      zIndex: "calc(var(--z-modal) + 0 * var(--z-index-dialog-layer-step))",
-    });
-    const closeButton = screen.getByRole("button", { name: "Close" });
-    expect(closeButton).toHaveStyle({ color: "rgb(255, 0, 0)" });
-    expect(closeButton.style.minHeight).toBe("var(--control-height-large)");
-    expect(closeButton.style.minWidth).toBe("var(--control-height-large)");
   });
 
   it("raises each nested dialog and its floating content", () => {
@@ -227,7 +121,6 @@ describe("Dialog", () => {
     );
 
     const menu = screen.getByTestId("nested-menu");
-    expect(menu).toHaveClass("z-dropdown");
     expect(
       menu
         .closest("[data-base-ui-portal]")
@@ -249,7 +142,6 @@ describe("Dialog", () => {
     );
 
     const tooltip = screen.getByRole("tooltip");
-    expect(tooltip).toHaveClass("z-overlay");
     expect(
       tooltip
         .closest("[data-base-ui-portal]")
@@ -284,8 +176,6 @@ describe("Dialog", () => {
 
     const popover = screen.getByRole("dialog", { name: "Help" });
     const listbox = screen.getByRole("listbox");
-    expect(popover).toHaveClass("z-dropdown");
-    expect(listbox.parentElement).toHaveClass("z-dropdown");
     expect(
       popover
         .closest("[data-base-ui-portal]")

@@ -262,6 +262,14 @@ export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
   };
 }
 
+export async function loadCv(ctx: GraphQLContext, userId: string): Promise<CvSource | null> {
+  const owner = await ctx.db.query.user.findFirst({
+    columns: { id: true, image: true, username: true },
+    where: eq(user.id, userId),
+  });
+  return owner ? { avatarUrl: owner.image, userId: owner.id, username: owner.username } : null;
+}
+
 export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
   return ctx.db.query.publicCv.findFirst({
     columns: {

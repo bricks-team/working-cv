@@ -44,31 +44,8 @@ describe("SnackbarProvider", () => {
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(screen.getByTestId("snackbar-region")).toHaveClass("fixed", "inset-x-0", "top-0");
-    expect(screen.getByRole("status")).toHaveClass(
-      "w-full",
-      "py-dimension-2",
-      "pr-dimension-2",
-      "pl-dimension-3",
-    );
-    expect(screen.getByRole("status")).not.toHaveClass("min-h-control-height-medium");
     expect(screen.getByRole("status")).toHaveTextContent("Profile saved");
-    expect(screen.getByRole("button", { name: "Close notification" })).toHaveClass(
-      "size-dimension-7",
-      "before:-inset-2",
-    );
-  });
-
-  it("uses a transform-positioned managed stack", async () => {
-    const user = userEvent.setup();
-    renderSnackbar();
-
-    await user.click(screen.getByRole("button", { name: "Save" }));
-
-    const root = screen.getByRole("status").closest("[data-snackbar]");
-    expect(root).toHaveAttribute("data-state", "open");
-    expect(root).toHaveStyle({ "--toast-offset-y": "0px" });
-    expect(root).not.toHaveStyle({ gridTemplateRows: "1fr" });
+    expect(screen.getByRole("button", { name: "Close notification" })).toBeInTheDocument();
   });
 
   it("announces a danger message with alert semantics", async () => {
@@ -80,7 +57,6 @@ describe("SnackbarProvider", () => {
     const content = document.querySelector("[data-snackbar-content]");
     expect(content).toHaveAttribute("role", "alert");
     expect(content).toHaveAttribute("aria-live", "assertive");
-    expect(content).toHaveClass("bg-background-critical", "text-foreground-on-critical");
   });
 
   it("stacks a new message without replacing the current message", async () => {

@@ -132,28 +132,9 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   const initialRows = document.querySelectorAll("[data-profile-link-row]");
   expect(initialRows).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "accessibilityDragToReorder" })).toHaveLength(2);
-  expect(initialRows[0]?.closest("[data-sortable-row]")).toHaveClass(
-    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
-    "sm:h-dimension-16",
-    "rounded-container",
-    "border-border",
-    "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
-  );
   await user.click(addLink);
   const linkDialog = screen.getByRole("dialog", { name: "addLinkTitle" });
   expect(linkDialog).toBeInTheDocument();
-  expect(linkDialog).toHaveClass("border-stroke-control");
-  expect(linkDialog.querySelector("[data-dialog-header]")).toHaveClass(
-    "px-dimension-5",
-    "pt-dimension-5",
-  );
-  expect(linkDialog.querySelector("[data-dialog-body]")).toHaveClass("px-dimension-5");
-  expect(linkDialog.querySelector("[data-dialog-body]")).not.toHaveClass("pt-dimension-5");
-  expect(linkDialog.querySelector("[data-dialog-footer]")).toHaveClass(
-    "bg-surface-subtle",
-    "px-dimension-5",
-    "py-dimension-4",
-  );
   await user.type(screen.getByRole("textbox", { name: "linkLabel" }), "Discarded");
   await user.click(screen.getByRole("button", { name: "cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

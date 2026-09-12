@@ -15,7 +15,6 @@ import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
 export interface DashboardAction {
-  readonly description: string;
   readonly label: string;
   readonly section: CvSection;
 }
@@ -24,7 +23,7 @@ interface DashboardNavigationContentProps {
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
-  readonly aiLabel: string;
+  readonly connectionsLabel: string;
   readonly insightsHref: string;
   readonly insightsLabel: string;
   readonly mcpHref: string;
@@ -69,7 +68,7 @@ export function DashboardNavigationContent({
   actions,
   activeSection,
   analyticsLabel,
-  aiLabel,
+  connectionsLabel,
   insightsHref,
   insightsLabel,
   mcpHref,
@@ -101,7 +100,6 @@ export function DashboardNavigationContent({
                 <a aria-label={action.label} href={sectionHref(action.section)} />
               ) : undefined
             }
-            title={action.description}
           >
             <SideNavigation.ItemPrefixIcon svg={sectionIcons[action.section]} />
             <SideNavigation.ItemLabel>{action.label}</SideNavigation.ItemLabel>
@@ -134,7 +132,7 @@ export function DashboardNavigationContent({
         </SideNavigation.Item>
       </SideNavigation.Group>
       <SideNavigation.Group>
-        <SideNavigation.GroupLabel>{aiLabel}</SideNavigation.GroupLabel>
+        <SideNavigation.GroupLabel>{connectionsLabel}</SideNavigation.GroupLabel>
         <SideNavigation.Item
           current={activeSection === "mcp"}
           onClick={(event) => {

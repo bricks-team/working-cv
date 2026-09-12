@@ -17,7 +17,7 @@ Claude Code에서는 다음 명령으로 서버를 추가한 뒤 대화형 `/mcp
 claude mcp add --transport http working-cv https://api.working.cv/mcp
 ```
 
-GitHub Copilot, Paseo처럼 MCP 설정 화면을 제공하는 클라이언트에서는 전송 방식을 Streamable HTTP로 선택하고 서버 URL `https://api.working.cv/mcp`를 입력해요. 클라이언트가 OAuth를 지원하면 브라우저에서 같은 working.cv 동의 화면으로 연결돼요.
+설정 화면을 제공하는 다른 클라이언트에서는 전송 방식을 Streamable HTTP로 선택하고 서버 URL `https://api.working.cv/mcp`를 입력해요. 클라이언트가 OAuth를 지원하면 브라우저에서 같은 working.cv 동의 화면으로 연결돼요.
 
 로컬 서버는 URL을 `http://localhost:8787/mcp`로 바꿔서 연결해요. 로컬 웹 앱도 함께 실행해야 로그인과 승인 후 복귀가 가능해요.
 

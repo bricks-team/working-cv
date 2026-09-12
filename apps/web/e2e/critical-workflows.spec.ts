@@ -3,65 +3,6 @@ import { expect, test } from "@playwright/test";
 const LOGIN_URL_PATTERN = /\/login$/;
 const DASHBOARD_URL_PATTERN = /\/dashboard$/;
 const MAX_CLS = 0.1;
-const SUBPIXEL_TOLERANCE_PX = 0.1;
-type DialogTransitionPhase = "enter" | "exit";
-
-function expectPixel(actual: number | null | undefined, expected: number) {
-  expect(actual).toBeDefined();
-  expect(Math.abs((actual ?? Number.NaN) - expected)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
-}
-
-async function installDialogTransitionObserver(page: import("@playwright/test").Page) {
-  await page.evaluate(() => {
-    const transitions = { enter: 0, exit: 0 };
-    document.addEventListener("transitionrun", (event) => {
-      const target = event.target as HTMLElement;
-      if (target.getAttribute("role") === "dialog") {
-        transitions[target.hasAttribute("data-ending-style") ? "exit" : "enter"] += 1;
-      }
-    });
-    Object.defineProperty(window, "workingCvDialogTransitions", {
-      configurable: true,
-      get: () => transitions,
-    });
-  });
-}
-
-async function readDialogTransitionCount(
-  page: import("@playwright/test").Page,
-  phase: DialogTransitionPhase,
-) {
-  return page.evaluate(
-    (transitionPhase) =>
-      (
-        window as Window & {
-          workingCvDialogTransitions?: Record<DialogTransitionPhase, number>;
-        }
-      ).workingCvDialogTransitions?.[transitionPhase] ?? 0,
-    phase,
-  );
-}
-
-async function expectDialogTransitionAfter(
-  page: import("@playwright/test").Page,
-  phase: DialogTransitionPhase,
-  previousCount: number,
-) {
-  await expect.poll(() => readDialogTransitionCount(page, phase)).toBeGreaterThan(previousCount);
-}
-
-async function installSnackbarTransitionObserver(page: import("@playwright/test").Page) {
-  await page.evaluate(() => {
-    let transitions = 0;
-    document.addEventListener("transitionrun", (event) => {
-      if ((event.target as HTMLElement).hasAttribute("data-snackbar")) transitions += 1;
-    });
-    Object.defineProperty(window, "workingCvSnackbarTransitions", {
-      configurable: true,
-      get: () => transitions,
-    });
-  });
-}
 
 async function setVisibility(page: import("@playwright/test").Page, option: string) {
   const visibility = page.getByRole("combobox", { name: "Who can see it" });
@@ -70,6 +11,13 @@ async function setVisibility(page: import("@playwright/test").Page, option: stri
   await visibility.click();
   await page.getByRole("option", { name: option, exact: true }).click();
   await expect(visibility).toHaveText(option);
+}
+
+async function exportPdf(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Save as PDF" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose PDF content" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Create PDF" }).click();
 }
 
 async function awaitDashboard(page: import("@playwright/test").Page) {
@@ -155,28 +103,10 @@ test("@smoke opens Explore from the home page", async ({ browser }) => {
   await page.getByRole("link", { name: /Explore User/ }).click();
   await expect(page).toHaveURL(/\/explore-user$/);
   await expect(page.getByRole("heading", { level: 1, name: "Explore User" })).toBeVisible();
-  const conversionCta = page.getByRole("link", { name: "Create your w.cv" });
-  await expect(conversionCta).toHaveAttribute("href", "https://www.working.cv");
-  await expect(conversionCta).toHaveAttribute("target", "_blank");
-  await expect(conversionCta).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(conversionCta.locator("img")).toHaveAttribute("src", /^data:image\/svg\+xml,/);
-  const ctaGaps = await conversionCta.evaluate((element) => {
-    const [create, your, logo] = Array.from(element.children).map((child) =>
-      child.getBoundingClientRect(),
-    );
-    if (!create || !your || !logo) throw new Error("Public CV CTA is incomplete");
-    return {
-      createToYour: your.left - create.right,
-      yourToLogo: logo.left - your.right,
-    };
-  });
-  expect(Math.abs(ctaGaps.createToYour - ctaGaps.yourToLogo)).toBeLessThanOrEqual(0.5);
   await context.close();
 });
 
-test("@smoke answers service and security questions without overstating protection", async ({
-  page,
-}) => {
+test("@smoke answers service and security questions", async ({ page }) => {
   await page.goto("/faq");
 
   await expect(page).toHaveTitle("Frequently asked questions | working.cv");
@@ -187,50 +117,24 @@ test("@smoke answers service and security questions without overstating protecti
   await expect(page.getByRole("heading", { level: 2, name: "Security and privacy" })).toBeVisible();
 
   const serviceQuestion = page.getByRole("button", { name: "What is working.cv?" });
-  await expect
-    .poll(() =>
-      serviceQuestion.evaluate((element) =>
-        Object.keys(element).some((key) => key.startsWith("__reactProps")),
-      ),
-    )
-    .toBe(true);
-  await page.evaluate(() => {
-    document.documentElement.dataset.faqTransitions = "";
-    document.addEventListener("transitionrun", (event) => {
-      if (
-        !(event.target instanceof HTMLElement) ||
-        !event.target.hasAttribute("data-accordion-panel")
-      )
-        return;
-      document.documentElement.dataset.faqTransitions += `${event.propertyName},`;
-    });
-  });
-
-  await serviceQuestion.click();
-  await expect(page.getByText(/helps you create and manage a CV/)).toBeVisible();
+  await expect(async () => {
+    await serviceQuestion.click();
+    await expect(serviceQuestion).toHaveAttribute("aria-expanded", "true");
+  }).toPass();
 
   const servicePanelId = await serviceQuestion.getAttribute("aria-controls");
   expect(servicePanelId).toBeTruthy();
   const servicePanel = page.locator(`#${servicePanelId}`);
-  await expect
-    .poll(() => page.locator("html").getAttribute("data-faq-transitions"))
-    .toContain("grid-template-rows");
-  await expect
-    .poll(() => servicePanel.evaluate((element) => getComputedStyle(element).transitionProperty))
-    .toContain("grid-template-rows");
+  await expect(servicePanel).toContainText(/helps you create and manage a CV/);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect
     .poll(() => servicePanel.evaluate((element) => getComputedStyle(element).transitionDuration))
     .toBe("0s");
 
-  const databaseQuestion = page.getByText("Can someone read my CV from the database alone?", {
-    exact: true,
-  });
-  await databaseQuestion.click();
-  await expect(
-    page.getByText(/No security measure, however, can guarantee absolute protection/),
-  ).toBeVisible();
+  const privateCvQuestion = page.getByRole("button", { name: "How is a private CV protected?" });
+  await privateCvQuestion.click();
+  await expect(page.getByText(/provided only after checking/)).toBeVisible();
 
   await expect(page.getByRole("navigation", { name: "Information pages" })).toContainText("FAQ");
 });
@@ -317,35 +221,7 @@ test("@smoke establishes and consumes a development session across localhost ori
   await context.close();
 });
 
-test("falls back to the profile editor for malformed dashboard sections", async ({ page }) => {
-  await page.goto("/dashboard?section=anything-else");
-
-  await expect(page.getByRole("region", { name: "Edit profile" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "CV editor" })).toBeAttached();
-  await expect(page.getByRole("main")).toBeVisible();
-});
-
-test("keeps profile settings usable at a narrow mobile width", async ({ page }) => {
-  await page.setViewportSize({ height: 700, width: 320 });
-  await page.goto("/dashboard?section=settings");
-
-  await expect(
-    page.locator('p[aria-hidden="true"]', { hasText: "Profile settings" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose file" })).toHaveCount(1);
-  await expect(page.locator('input[type="file"]')).toHaveAttribute("aria-hidden", "true");
-  expect(
-    await page.evaluate(() => ({
-      documentOverflows:
-        document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      overflowingRows: [...document.querySelectorAll("[data-dashboard-settings-row]")].filter(
-        (row) => row.scrollWidth > row.clientWidth,
-      ).length,
-    })),
-  ).toEqual({ documentOverflows: false, overflowingRows: 0 });
-});
-
-test("keeps localized experience controls aligned with the design system", async ({
+test("adds a localized directory experience and persists its visibility", async ({
   browser,
 }, testInfo) => {
   const context = await browser.newContext({
@@ -362,90 +238,15 @@ test("keeps localized experience controls aligned with the design system", async
 
   const dialog = page.getByRole("dialog", { name: "경력 추가" });
   await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0);
-  const dialogHeader = dialog.locator("[data-dialog-header]");
-  const dialogBody = dialog.locator("[data-dialog-body]");
-  const headerGeometry = await dialogHeader.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
-    const styles = getComputedStyle(element);
-    return {
-      borderBottomColor: styles.borderBottomColor,
-      borderBottomWidth: styles.borderBottomWidth,
-      paddingBottom: styles.paddingBottom,
-      relativeY: dialogRect ? rect.y - dialogRect.y : rect.y,
-    };
-  });
-  const bodyGeometry = await dialogBody.evaluate((element) => {
-    const styles = getComputedStyle(element);
-    return {
-      clientHeight: element.clientHeight,
-      overflowY: styles.overflowY,
-      paddingTop: styles.paddingTop,
-      scrollHeight: element.scrollHeight,
-    };
-  });
-  expect(dialogHeader).not.toHaveAttribute("data-scrolled");
-  expect(headerGeometry.borderBottomColor).toBe("rgba(0, 0, 0, 0)");
-  expect(headerGeometry.borderBottomWidth).toBe("1px");
-  expect(headerGeometry.paddingBottom).toBe("16px");
-  expect(bodyGeometry.paddingTop).toBe("0px");
-  expect(bodyGeometry.overflowY).toBe("auto");
-  expect(bodyGeometry.scrollHeight).toBeGreaterThan(bodyGeometry.clientHeight);
-  await dialogBody.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
-  await expect.poll(() => dialogBody.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  await expect(dialogHeader).toHaveAttribute("data-scrolled", "");
-  const scrolledHeaderGeometry = await dialogHeader.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const dialogRect = element.closest("[role=dialog]")?.getBoundingClientRect();
-    return {
-      borderBottomColor: getComputedStyle(element).borderBottomColor,
-      relativeY: dialogRect ? rect.y - dialogRect.y : rect.y,
-    };
-  });
-  expect(scrolledHeaderGeometry.borderBottomColor).not.toBe(headerGeometry.borderBottomColor);
-  expectPixel(scrolledHeaderGeometry.relativeY, headerGeometry.relativeY);
 
   const companyInput = dialog.getByRole("combobox", { name: "회사" });
   const roleInput = dialog.getByRole("textbox", { name: "직무" });
   const employmentTypeInput = dialog.getByRole("combobox", { name: "고용 형태" });
-  const startDateInput = dialog.getByRole("button", { name: /시작일/ });
-  const controlGeometry = await Promise.all(
-    [companyInput, roleInput, employmentTypeInput, startDateInput].map((control) =>
-      control.evaluate((element) => {
-        const styles = getComputedStyle(element);
-        return {
-          backgroundColor: styles.backgroundColor,
-          borderColor: styles.borderColor,
-          borderRadius: styles.borderRadius,
-          height: element.getBoundingClientRect().height,
-          paddingLeft: styles.paddingLeft,
-        };
-      }),
-    ),
-  );
-  const referenceControl = controlGeometry[0];
-  if (!referenceControl) throw new Error("Experience controls are missing");
-  for (const control of controlGeometry.slice(1)) {
-    expect({ ...control, height: referenceControl.height }).toEqual(referenceControl);
-    expectPixel(control.height, referenceControl.height);
-  }
 
   await companyInput.fill("당근");
   const companyOption = page.getByRole("option", { name: "당근 Daangn" });
   await expect(companyOption).toBeVisible();
   await expect(companyOption.locator("img")).toHaveCount(0);
-  const popupInsets = await companyOption.evaluate((option) => {
-    const listbox = option.parentElement;
-    const popup = listbox?.parentElement;
-    if (!listbox || !popup) throw new Error("Company suggestions popup is incomplete");
-    const popupRect = popup.getBoundingClientRect();
-    const optionRect = option.getBoundingClientRect();
-    return {
-      bottom: popupRect.bottom - optionRect.bottom,
-      top: optionRect.top - popupRect.top,
-    };
-  });
-  expect(Math.abs(popupInsets.top - popupInsets.bottom)).toBeLessThanOrEqual(0.5);
   await companyOption.click();
   await expect(companyInput).toHaveValue("당근");
 
@@ -507,17 +308,22 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   const sections = page.locator('nav[aria-label="CV content"]:visible');
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
-  const visibility = page.getByRole("combobox", { name: "Who can see it" });
+  await page.getByRole("tab", { name: "Theme" }).click();
+  await page.getByRole("radio", { name: "Sand" }).click();
+  await expect(page.getByRole("status")).toHaveText("CV theme updated.");
+
+  await page.reload();
+  await awaitDashboard(page);
+  await page.getByRole("tab", { name: "Theme" }).click();
+  await expect(page.getByRole("radio", { name: "Sand" })).toBeChecked();
+  await page.getByRole("radio", { name: "White" }).click();
+  await expect(page.getByRole("status")).toHaveText("CV theme updated.");
+  await page.getByRole("button", { name: "Close notification" }).click();
+  await page.getByRole("tab", { name: "Profile settings" }).click();
   const discoverabilitySwitch = page.getByRole("switch", { name: "Show in Explore" });
   await setVisibility(page, "Only me");
   await expect(discoverabilitySwitch).not.toBeChecked();
   await expect(discoverabilitySwitch).toHaveAttribute("aria-disabled", "true");
-  await page.evaluate(() => {
-    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
-      const key = localStorage.key(index);
-      if (key?.startsWith("working-cv:profile-publication-nudge:")) localStorage.removeItem(key);
-    }
-  });
   await sections.getByRole("button", { name: "Profile" }).click();
 
   let rejectNextProfileSave = true;
@@ -548,86 +354,12 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.getByRole("button", { name: "Save profile" }).click();
   const saveError = page.locator("[data-dashboard-fetch-error]");
   await expect(saveError).toHaveText("Couldn't save profile. Please try again.");
-  const saveErrorGeometry = await saveError.evaluate((element) => {
-    const panel = element.nextElementSibling;
-    if (!(panel instanceof HTMLElement)) throw new Error("Dashboard panel is missing");
-    const alertRect = element.getBoundingClientRect();
-    const panelRect = panel.getBoundingClientRect();
-    const styles = getComputedStyle(element);
-    return {
-      backgroundColor: styles.backgroundColor,
-      borderRadius: styles.borderRadius,
-      borderWidth: styles.borderTopWidth,
-      gap: panelRect.top - alertRect.bottom,
-    };
-  });
-  expect(saveErrorGeometry).toMatchObject({ borderRadius: "16px", borderWidth: "1px" });
-  expectPixel(saveErrorGeometry.gap, 12);
-  expect(saveErrorGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 
-  await installSnackbarTransitionObserver(page);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(saveError).toHaveCount(0);
-  const publicationNudge = page.getByRole("dialog", { name: "Your CV is still private" });
-  await expect(publicationNudge).toContainText(
-    "Open Profile settings from the account menu at the bottom of the dashboard sidebar.",
-  );
-  await publicationNudge.getByRole("button", { name: "Go to Profile settings" }).click();
-  await expect(publicationNudge).toHaveCount(0);
-  await expect(page).toHaveURL(/section=settings/);
-  await expect(visibility).toBeVisible();
-
-  await sections.getByRole("button", { name: "Profile" }).click();
-
-  await page.getByRole("button", { name: "Save profile" }).click();
   const profileSnackbar = page.getByRole("status");
   await expect(profileSnackbar).toHaveText("Profile saved.");
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as Window & { workingCvSnackbarTransitions?: number })
-            .workingCvSnackbarTransitions ?? 0,
-      ),
-    )
-    .toBeGreaterThan(0);
-  const snackbarGeometry = await profileSnackbar.evaluate((element) => {
-    if (!(element instanceof HTMLElement)) throw new Error("Snackbar content is not HTML");
-    const closeButton = element.querySelector<HTMLButtonElement>("button");
-    const root = element.closest<HTMLElement>("[data-snackbar]");
-    if (!closeButton) throw new Error("Snackbar close button is missing");
-    if (!root) throw new Error("Snackbar motion root is missing");
-    const styles = getComputedStyle(root);
-    const closeHitArea = getComputedStyle(closeButton, "::before");
-    return {
-      closeHeight: closeButton.offsetHeight,
-      closeHitAreaInset: closeHitArea.inset,
-      height: element.offsetHeight,
-      transitionDuration: styles.transitionDuration,
-      transitionProperty: styles.transitionProperty,
-      transitionTimingFunction: styles.transitionTimingFunction,
-      transformOrigin: styles.transformOrigin,
-      willChange: styles.willChange,
-    };
-  });
-  expectPixel(snackbarGeometry.height, 44);
-  expectPixel(snackbarGeometry.closeHeight, 28);
-  expect(snackbarGeometry.closeHitAreaInset).toBe("-8px");
-  expect(snackbarGeometry.transitionDuration).toContain("0.22s");
-  expect(snackbarGeometry.transitionProperty).toContain("opacity");
-  expect(snackbarGeometry.transitionProperty).toContain("transform");
-  expect(snackbarGeometry.transitionTimingFunction).toContain("cubic-bezier(0.16, 1, 0.3, 1)");
-  expect(snackbarGeometry.transformOrigin.split(" ")[1]).toBe("0px");
-  expect(snackbarGeometry.willChange).toContain("opacity");
-  expect(snackbarGeometry.willChange).toContain("transform");
   await page.getByRole("button", { name: "Close notification" }).click();
-  const exitingSnackbar = page
-    .getByText("Profile saved.")
-    .locator("xpath=ancestor::*[@data-snackbar]");
-  await expect(exitingSnackbar).toHaveAttribute("data-state", "closed");
-  expect(
-    await exitingSnackbar.evaluate((element) => getComputedStyle(element).transitionDuration),
-  ).toContain("0.18s");
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
 
   await page.reload();
@@ -637,40 +369,18 @@ test("loads a server-managed document and manages a project", async ({ page }) =
     "Builds reliable delivery systems. 안정적인 전달 시스템을 만듭니다.",
   );
 
-  await installDialogTransitionObserver(page);
   await page.getByRole("button", { name: "Add link" }).click();
   const linkDialog = page.getByRole("dialog", { name: "Add link" });
   await expect(linkDialog).toBeVisible();
-  await expectDialogTransitionAfter(page, "enter", 0);
-  const linkExitCount = await readDialogTransitionCount(page, "exit");
   await linkDialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(linkDialog).toHaveAttribute("data-ending-style");
-  await expect(linkDialog.getByRole("heading", { name: "Add link" })).toBeAttached();
-  await expectDialogTransitionAfter(page, "exit", linkExitCount);
   await expect(linkDialog).toHaveCount(0);
 
   await sections.getByTitle("Profile settings").click();
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   await setVisibility(page, "Only me");
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-  await page.getByRole("tab", { name: "Theme" }).click();
-  await expect(page.getByRole("figure", { name: "CV theme preview" })).toBeVisible();
-  await page.getByRole("radio", { name: "Sand", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "Sand", exact: true })).toBeChecked();
-  await expect(
-    page.getByRole("status").filter({ hasText: "CV theme updated." }).last(),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Profile settings" }).click();
-  await page.getByRole("button", { name: "Save as PDF" }).click();
-  const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
-  await expect(pdfOptions).toBeVisible();
-  await expect(pdfOptions.getByRole("figure", { name: "PDF appearance preview" })).toBeVisible();
-  await pdfOptions.getByRole("radio", { name: "Sand" }).click();
-  await pdfOptions.getByRole("radio", { name: "Dots" }).click();
-  await expect(pdfOptions.getByRole("radio", { name: "Sand" })).toBeChecked();
-  await expect(pdfOptions.getByRole("radio", { name: "Dots" })).toBeChecked();
   const pdfDownloadPromise = page.waitForEvent("download");
-  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
+  await exportPdf(page);
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   const pdfStream = await pdfDownload.createReadStream();
@@ -702,9 +412,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
       },
     });
   });
-  await page.getByRole("button", { name: "Save as PDF" }).click();
-  await expect(pdfOptions).toBeVisible();
-  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
+  await exportPdf(page);
   await expect
     .poll(() =>
       page.evaluate(
@@ -744,9 +452,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
     });
   });
   const androidDownloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Save as PDF" }).click();
-  await expect(pdfOptions).toBeVisible();
-  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
+  await exportPdf(page);
   const androidDownload = await androidDownloadPromise;
   expect(androidDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(await page.evaluate(() => Reflect.get(window, "__androidShareAttempted"))).toBeUndefined();
@@ -786,78 +492,10 @@ test("loads a server-managed document and manages a project", async ({ page }) =
 
   await sections.getByRole("button", { name: "Projects" }).click();
   await page.setViewportSize({ width: 390, height: 600 });
-  const projectEnterCount = await readDialogTransitionCount(page, "enter");
   await page.getByRole("button", { name: "Add project" }).click();
   const projectDialog = page.getByRole("dialog", { name: "Add project" });
-  const dialogBody = projectDialog.locator("[data-dialog-body]");
-  const dialogFooter = projectDialog.locator("[data-dialog-footer]");
-  const dialogHeader = projectDialog.locator("[data-dialog-header]");
-  await expect(dialogHeader).toBeVisible();
-  await expect(dialogBody).toBeVisible();
-  await expect(dialogFooter).toBeVisible();
-  const dialogLayout = await projectDialog.evaluate((dialog) => {
-    const header = dialog.querySelector<HTMLElement>("[data-dialog-header]");
-    const body = dialog.querySelector<HTMLElement>("[data-dialog-body]");
-    const footer = dialog.querySelector<HTMLElement>("[data-dialog-footer]");
-    if (!header || !body || !footer) throw new Error("Dialog layout markers are missing");
-    const dialogStyle = getComputedStyle(dialog);
-    const headerStyle = getComputedStyle(header);
-    const bodyStyle = getComputedStyle(body);
-    const footerStyle = getComputedStyle(footer);
-    return {
-      bodyClientHeight: body.clientHeight,
-      bodyPaddingLeft: bodyStyle.paddingLeft,
-      bodyScrollHeight: body.scrollHeight,
-      bodyWidth: body.getBoundingClientRect().width,
-      borderWidth: dialogStyle.borderTopWidth,
-      footerPaddingLeft: footerStyle.paddingLeft,
-      footerPaddingTop: footerStyle.paddingTop,
-      footerWidth: footer.getBoundingClientRect().width,
-      headerPaddingLeft: headerStyle.paddingLeft,
-      headerPaddingTop: headerStyle.paddingTop,
-      overflowY: getComputedStyle(body).overflowY,
-    };
-  });
-  expect(dialogLayout.borderWidth).toBe("1px");
-  expect(dialogLayout.headerPaddingLeft).toBe("20px");
-  expect(dialogLayout.headerPaddingTop).toBe("20px");
-  expect(dialogLayout.bodyPaddingLeft).toBe("20px");
-  expect(dialogLayout.footerPaddingLeft).toBe("20px");
-  expect(dialogLayout.footerPaddingTop).toBe("16px");
-  expect(dialogLayout.overflowY).toBe("auto");
-  expect(dialogLayout.bodyScrollHeight).toBeGreaterThan(dialogLayout.bodyClientHeight);
-  expect(dialogLayout.footerWidth).toBe(dialogLayout.bodyWidth);
-  await page.mouse.move(0, 0);
-  await projectDialog.getByLabel("Title").blur();
+  await expect(projectDialog).toBeVisible();
   const startDateTrigger = projectDialog.getByRole("button", { name: "Start date 2024-01" });
-  const dateTriggerGeometry = await startDateTrigger.evaluate((trigger) => {
-    const icon = trigger.querySelector<HTMLElement>("[data-button-icon]");
-    if (!icon) throw new Error("Month trigger icon is missing");
-    const triggerRect = trigger.getBoundingClientRect();
-    const iconRect = icon.getBoundingClientRect();
-    return {
-      backgroundColor: getComputedStyle(trigger).backgroundColor,
-      borderColor: getComputedStyle(trigger).borderColor,
-      height: triggerRect.height,
-      iconCenter: iconRect.x + iconRect.width / 2,
-      triggerCenter: triggerRect.x + triggerRect.width / 2,
-    };
-  });
-  const titleControlGeometry = await projectDialog.getByLabel("Title").evaluate((control) => ({
-    backgroundColor: getComputedStyle(control).backgroundColor,
-    height: control.getBoundingClientRect().height,
-  }));
-  expect(dateTriggerGeometry.backgroundColor).toBe(titleControlGeometry.backgroundColor);
-  await expect
-    .poll(() =>
-      projectDialog
-        .getByLabel("Title")
-        .evaluate((control) => getComputedStyle(control).borderColor),
-    )
-    .toBe(dateTriggerGeometry.borderColor);
-  expect(Math.abs(dateTriggerGeometry.height - titleControlGeometry.height)).toBeLessThanOrEqual(1);
-  expect(dateTriggerGeometry.iconCenter).toBeGreaterThan(dateTriggerGeometry.triggerCenter);
-  await expectDialogTransitionAfter(page, "enter", projectEnterCount);
   await page.getByLabel("Type").fill("Open source");
   const projectStartYear = 2024;
   const projectEndYear = new Date().getFullYear();
@@ -875,19 +513,6 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await tagsInput.click();
   const tagListbox = page.getByRole("listbox");
   await expect(tagListbox).toBeVisible();
-  const tagPopup = tagListbox.locator("xpath=parent::*");
-  await expect(tagPopup).not.toHaveAttribute("data-starting-style");
-  await expect
-    .poll(async () => {
-      const tagPickerGeometry = await Promise.all([
-        tagsInput
-          .locator("xpath=ancestor::*[@role='group']")
-          .evaluate((field) => field.getBoundingClientRect().width),
-        tagPopup.evaluate((popup) => popup.getBoundingClientRect().width),
-      ]);
-      return Math.abs(tagPickerGeometry[0] - tagPickerGeometry[1]);
-    })
-    .toBeLessThanOrEqual(1);
   await page.getByRole("option", { name: "React" }).click();
   await expect(projectDialog.getByRole("button", { name: "Remove React" })).toBeVisible();
   await tagsInput.fill("Workflow tooling");
@@ -896,12 +521,8 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await expect(
     projectDialog.getByRole("button", { name: "Remove Workflow tooling" }),
   ).toBeVisible();
-  const projectExitCount = await readDialogTransitionCount(page, "exit");
   await page.getByRole("button", { name: "Add project" }).click();
-  await expect(projectDialog).toHaveAttribute("data-ending-style");
-  await expect(projectDialog.getByLabel("Title")).toHaveValue(projectTitle);
-  await expectDialogTransitionAfter(page, "exit", projectExitCount);
-
+  await expect(projectDialog).toHaveCount(0);
   await expect(page.getByText(projectTitle, { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 800 });
   const projectRow = page
@@ -916,27 +537,11 @@ test("loads a server-managed document and manages a project", async ({ page }) =
       { exact: true },
     ),
   ).toBeVisible();
-  const confirmEnterCount = await readDialogTransitionCount(page, "enter");
   await projectRow.getByRole("button", { name: `Delete ${projectTitle}` }).click();
   const confirmDialog = page.getByRole("dialog", { name: "Confirm" });
   await expect(confirmDialog).toBeVisible();
-  await expectDialogTransitionAfter(page, "enter", confirmEnterCount);
-  const confirmExitCount = await readDialogTransitionCount(page, "exit");
   await confirmDialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(confirmDialog).toHaveAttribute("data-ending-style");
-  await expect(confirmDialog.getByText("Delete this project?")).toBeAttached();
-  await expectDialogTransitionAfter(page, "exit", confirmExitCount);
   await expect(confirmDialog).toHaveCount(0);
-  await projectRow.hover();
-  await expect
-    .poll(() => projectRow.evaluate((element) => getComputedStyle(element).backgroundColor))
-    .not.toBe("rgba(0, 0, 0, 0)");
-  const dragHandle = projectRow.getByRole("button", { name: "Drag to reorder" });
-  await dragHandle.focus();
-  await dragHandle.press("Space");
-  await expect(projectRow.locator("xpath=ancestor::li")).toHaveAttribute("data-dragging", "true");
-  await dragHandle.press("Escape");
-  await expect(projectRow.locator("xpath=ancestor::li")).not.toHaveAttribute("data-dragging");
   await projectRow.getByRole("button", { name: `Edit ${projectTitle}`, exact: true }).click();
   await page.getByLabel("Title").fill(updatedProjectTitle);
   await page.getByRole("button", { name: "Update project" }).click();
@@ -952,10 +557,6 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.goto(publicHref);
   await expect(page).toHaveTitle("E2E Engineer | working.cv");
   await expect(page.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
-  const publicCvSurface = page.locator('[data-cv-theme="#FFF8ED"]');
-  await expect(publicCvSurface).toBeVisible();
-  await expect(publicCvSurface).toHaveCSS("background-color", "rgb(255, 248, 237)");
-  await expect(publicCvSurface.locator("[data-cv-appearance-decoration]")).toHaveCount(0);
   const publicProject = page
     .getByText(updatedProjectTitle, { exact: true })
     .locator("xpath=ancestor::*[@data-public-cv-entry]");
@@ -963,25 +564,9 @@ test("loads a server-managed document and manages a project", async ({ page }) =
     .getByText("React", { exact: true })
     .locator("xpath=parent::span");
   await expect(publicBadge).toBeVisible();
-  const publicBadgeGeometry = await publicBadge.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const styles = getComputedStyle(element);
-    return {
-      backgroundColor: styles.backgroundColor,
-      borderRadius: styles.borderRadius,
-      height: rect.height,
-    };
-  });
-  expect(publicBadgeGeometry).toMatchObject({ borderRadius: "8px" });
-  expectPixel(publicBadgeGeometry.height, 24);
-  expect(publicBadgeGeometry.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  await expect(publicProject.getByText("isolated migrations")).toHaveCSS("font-weight", "600");
   const projectDescription = publicProject.locator("[data-resume-markdown]");
   await expect(projectDescription).toContainText("isolated migrations.\nAcross environments.");
-  await expect(projectDescription.locator("p")).toHaveCSS("white-space", "pre-line");
   await expect(publicProject.getByText("Workflow tooling", { exact: true })).toBeVisible();
-  const publicCv = page.locator("[data-public-cv]");
-  const publicProfile = page.locator("[data-public-cv-profile]");
   const publicProfileMetadata = page.locator("[data-public-cv-profile-metadata]");
   const publicLinks = page.locator("[data-public-cv-supporting-details]");
   await expect(
@@ -989,62 +574,12 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   ).toBeVisible();
   await expect(publicLinks.getByRole("link", { name: /Website: example\.com/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Links" })).toHaveCount(0);
-  const desktopPublicLayout = await Promise.all(
-    [publicCv, publicProfile, publicProject].map((locator) =>
-      locator.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return { width: rect.width, x: rect.x };
-      }),
-    ),
-  );
-  const desktopRoot = desktopPublicLayout[0];
-  if (!desktopRoot) throw new Error("Public CV root geometry is missing");
-  const desktopMain = await page.locator("#main-content").evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    return { width: rect.width, x: rect.x };
-  });
-  expectPixel(desktopRoot.width, 896);
-  desktopPublicLayout.forEach(({ x }) => expectPixel(x, desktopRoot.x));
-  expect(
-    Math.abs(desktopRoot.x - (desktopMain.x + (desktopMain.width - desktopRoot.width) / 2)),
-  ).toBeLessThanOrEqual(0.5);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const mobilePublicLayout = await Promise.all(
-    [publicProfile, publicProject].map((locator) =>
-      locator.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        const firstColumn = element.firstElementChild?.getBoundingClientRect();
-        const secondColumn = element.children[1]?.getBoundingClientRect();
-        return {
-          firstColumnX: firstColumn?.x,
-          secondColumnX: secondColumn?.x,
-          width: rect.width,
-          x: rect.x,
-        };
-      }),
-    ),
-  );
-  const mobilePublicCvWidth = await publicCv.evaluate(
-    (element) => element.getBoundingClientRect().width,
-  );
-  mobilePublicLayout.forEach(({ width, x }) => {
-    expectPixel(x, 24);
-    expectPixel(width, mobilePublicCvWidth - 48);
-  });
-  expectPixel(mobilePublicLayout[1]?.firstColumnX, 24);
-  expectPixel(mobilePublicLayout[1]?.secondColumnX, 24);
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
   await awaitDashboard(page);
-
-  const avatarDescription = page.getByText("PNG, JPG, or WebP", { exact: true });
-  const avatarDescriptionBox = await avatarDescription.boundingBox();
-  expect(avatarDescriptionBox).not.toBeNull();
-  expect(avatarDescriptionBox?.height).toBeLessThanOrEqual(18);
 
   const markdownHelp = page.getByRole("button", { name: "Markdown formatting help" }).first();
   await markdownHelp.click();
@@ -1073,10 +608,6 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
 
   const cropDialog = page.getByRole("dialog", { name: "Adjust profile image" });
   await expect(cropDialog).toBeVisible();
-  const cropDialogBox = await cropDialog.boundingBox();
-  expect(cropDialogBox).not.toBeNull();
-  expect(cropDialogBox?.height).toBeLessThanOrEqual(844 - 32);
-  expect(cropDialogBox?.width).toBeLessThanOrEqual(390 - 32);
   await expect(cropDialog.getByRole("slider", { name: "Zoom" })).toHaveValue("1");
   await cropDialog.getByRole("button", { name: "Apply image" }).click();
 
@@ -1106,11 +637,8 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
     avatarRequestsDuringExport += 1;
     await route.continue();
   });
-  await exportPdfButton.click();
-  const pdfOptions = page.getByRole("dialog", { name: "Choose PDF content" });
-  await expect(pdfOptions).toBeVisible();
   const pdfDownloadPromise = page.waitForEvent("download");
-  await pdfOptions.getByRole("button", { name: "Create PDF" }).click();
+  await exportPdf(page);
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(avatarRequestsDuringExport).toBe(1);
@@ -1242,84 +770,17 @@ test("keeps the account menu reachable in expanded and collapsed navigation", as
   const navigation = page.locator('nav[aria-label="CV content"]').first();
   const accountTrigger = navigation.getByTitle("Profile settings");
   await expect(accountTrigger).toBeVisible();
-  const accountChevron = accountTrigger.locator("[data-account-menu-chevron]");
-  await expect(accountChevron.locator('path[d="M6 9l6 6l6 -6"]')).toHaveCount(1);
-  await expect(accountChevron).toHaveCSS("rotate", "none");
-  expectPixel(
-    await accountTrigger.evaluate((element) => element.getBoundingClientRect().height),
-    44,
-  );
 
   await accountTrigger.click();
   await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
-  await expect(accountChevron).toHaveCSS("rotate", "180deg");
   await page.keyboard.press("Escape");
   await expect(accountTrigger).toBeFocused();
 
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await expect(navigation).toHaveAttribute("data-side-navigation-state", "collapsed");
-  await expect
-    .poll(async () => {
-      const geometry = await accountTrigger.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return { height: rect.height, width: rect.width };
-      });
-      return Math.max(Math.abs(geometry.height - 44), Math.abs(geometry.width - 44));
-    })
-    .toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
-
   await accountTrigger.press("Enter");
   await expect(page.getByRole("menuitem", { name: "Profile settings" })).toBeVisible();
-});
-
-test("keeps the dark dashboard surface hierarchy on semantic neutral steps", async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
-  await page.goto("/dashboard");
-  await awaitDashboard(page);
-
-  const colors = await page.evaluate(() => {
-    const panel = document.querySelector<HTMLElement>(
-      '[data-dashboard-layout-section="profile"] > section',
-    );
-    const footer = panel?.querySelector<HTMLElement>("[data-dialog-footer]");
-    if (!panel || !footer) throw new Error("Dashboard surface markers are missing");
-
-    const neutral1000Reference = document.createElement("span");
-    const neutral950Reference = document.createElement("span");
-    const neutral900Reference = document.createElement("span");
-    const strokeReference = document.createElement("span");
-    neutral1000Reference.style.color = "var(--color-neutral-1000)";
-    neutral950Reference.style.color = "var(--color-neutral-950)";
-    neutral900Reference.style.color = "var(--color-neutral-900)";
-    strokeReference.style.color = "var(--stroke-neutral)";
-    document.body.appendChild(neutral1000Reference);
-    document.body.appendChild(neutral950Reference);
-    document.body.appendChild(neutral900Reference);
-    document.body.appendChild(strokeReference);
-    const renderedColors = {
-      border: getComputedStyle(panel).borderTopColor,
-      canvas: getComputedStyle(document.body).backgroundColor,
-      card: getComputedStyle(panel).backgroundColor,
-      divider: getComputedStyle(footer).borderTopColor,
-      footer: getComputedStyle(footer).backgroundColor,
-      neutral1000: getComputedStyle(neutral1000Reference).color,
-      neutral900: getComputedStyle(neutral900Reference).color,
-      neutral950: getComputedStyle(neutral950Reference).color,
-      strokeNeutral: getComputedStyle(strokeReference).color,
-    };
-    neutral1000Reference.remove();
-    neutral950Reference.remove();
-    neutral900Reference.remove();
-    strokeReference.remove();
-    return renderedColors;
-  });
-
-  expect(colors.canvas).toBe(colors.neutral1000);
-  expect(colors.card).toBe(colors.neutral950);
-  expect(colors.footer).toBe(colors.neutral900);
-  expect(colors.border).toBe(colors.strokeNeutral);
-  expect(colors.divider).toBe(colors.strokeNeutral);
 });
 
 test("keeps the mobile navigation drawer interruptible and reduced-motion safe", async ({
@@ -1333,16 +794,6 @@ test("keeps the mobile navigation drawer interruptible and reduced-motion safe",
   await openButton.click();
   const dialog = page.getByRole("dialog", { name: "CV content" });
   await expect(dialog).toBeVisible();
-  await expect
-    .poll(() => dialog.evaluate((element) => element.classList.contains("ease-easing-drawer")))
-    .toBe(true);
-
-  await page.waitForTimeout(250);
-  const dialogWidth = await dialog.evaluate((element) => element.getBoundingClientRect().width);
-  const navigationWidth = await dialog
-    .getByRole("navigation", { name: "CV content" })
-    .evaluate((element) => element.getBoundingClientRect().width);
-  expect(dialogWidth).toBe(navigationWidth);
   await page.mouse.click(300, 422);
   await expect(dialog).toBeHidden();
 

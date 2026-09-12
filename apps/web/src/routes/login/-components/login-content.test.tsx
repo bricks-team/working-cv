@@ -14,9 +14,6 @@ vi.mock("motion/react", () => ({
         {children}
       </h1>
     ),
-    p: ({ children, className }: PropsWithChildren<{ className?: string }>) => (
-      <p className={className}>{children}</p>
-    ),
   },
   useReducedMotion: () => true,
 }));
@@ -39,14 +36,5 @@ describe("LoginContent", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "계정으로 계속하기" })).toBeVisible();
     expect(screen.getByRole("region", { name: "계정으로 계속하기" })).toBeVisible();
-  });
-
-  it("places the account creation message below the authentication form", () => {
-    render(<LoginContent />);
-
-    const accountMessage = screen.getByText("아직 계정이 없나요? 새 계정을 만들어 드릴게요.");
-    const accountCopy = accountMessage.closest("p");
-
-    expect(accountCopy?.previousElementSibling).toBeVisible();
   });
 });

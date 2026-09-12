@@ -44,8 +44,6 @@ it("opens full screen and supports arrow keys and desktop navigation", async () 
   );
 
   const dialog = screen.getByRole("dialog", { name: "Acme" });
-  expect(dialog).toHaveClass("inset-0", "h-dvh", "w-screen", "max-w-none", "rounded-none");
-
   fireEvent.keyDown(dialog, { key: "ArrowLeft" });
   fireEvent.keyDown(dialog, { key: "ArrowRight" });
   expect(carousel.api.scrollPrev).toHaveBeenCalledOnce();

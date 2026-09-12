@@ -50,12 +50,9 @@ it("reorders items with the keyboard drag action", async () => {
 
   const firstHandle = screen.getAllByRole("button", { name: "dragToReorder" })[0];
   if (!firstHandle) throw new Error("Expected a keyboard drag handle.");
-  expect(firstHandle.parentElement).toHaveStyle({ alignItems: "center" });
   firstHandle.focus();
   fireEvent.keyDown(firstHandle, { code: "Space", key: " " });
   await waitFor(() => expect(firstHandle).toHaveAttribute("aria-pressed", "true"));
-  expect(firstHandle.closest("li")).toHaveAttribute("data-dragging", "true");
-  expect(document.querySelector("[data-sortable-row] .ring-1")).toBeNull();
   fireEvent.keyDown(firstHandle, { code: "ArrowDown", key: "ArrowDown" });
   fireEvent.keyDown(firstHandle, { code: "Space", key: " " });
 

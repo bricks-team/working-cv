@@ -155,27 +155,3 @@ export function buildHourlySeries(
     return byHour.get(hour) ?? { hour, uniques: 0, views: 0 };
   });
 }
-
-export function summarizeInsights<T extends { readonly views: number }>(
-  series: readonly T[],
-  windowUniques: number,
-): {
-  peak: T | null;
-  repeatViews: number;
-  viewsPerVisitor: number;
-  windowViews: number;
-} {
-  let peak: T | null = null;
-  let windowViews = 0;
-  for (const entry of series) {
-    windowViews += entry.views;
-    if (entry.views > (peak?.views ?? 0)) peak = entry;
-  }
-  const uniques = Math.max(0, windowUniques);
-  return {
-    peak,
-    repeatViews: Math.max(0, windowViews - uniques),
-    viewsPerVisitor: uniques === 0 ? 0 : windowViews / uniques,
-    windowViews,
-  };
-}

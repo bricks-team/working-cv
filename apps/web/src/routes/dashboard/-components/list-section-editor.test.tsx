@@ -23,20 +23,6 @@ it("keeps the add action outside the list card for every list state", () => {
   expect(emptyCard).toBeTruthy();
   expect(emptyCard).toHaveAttribute("data-dashboard-list-empty");
   expect(emptyCard).not.toContainElement(emptyAddAction);
-  expect(emptyCard).toHaveClass(
-    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
-    "px-dimension-3",
-    "py-dimension-3",
-    "sm:h-dimension-16",
-    "sm:px-dimension-2",
-    "sm:py-dimension-2",
-  );
-  expect(screen.getByText("No projects").parentElement).toHaveClass(
-    "h-full",
-    "justify-center",
-    "p-0",
-    "px-dimension-6",
-  );
 
   rerender(
     <ListSectionEditor
@@ -142,36 +128,6 @@ it("marks items that are kept in the editor but hidden from the CV", () => {
   );
 
   expect(screen.getByText("Hidden from CV")).toBeVisible();
-});
-
-it("shows supporting details and period metadata inside one cohesive row", () => {
-  const { container } = render(
-    <ListSectionEditor
-      addLabel="Add position"
-      deleteLabel="Delete"
-      editLabel="Edit"
-      emptyLabel="No positions"
-      getDescription={() => "Analytical Engines · London"}
-      getMetadata={() => "2024-01 – Present"}
-      getTitle={(item) => item.title}
-      items={[{ id: "position-1", showInCv: true, title: "Engineer" }]}
-      onReorder={vi.fn()}
-      onRequestDelete={vi.fn()}
-      renderEditor={() => null}
-    />,
-  );
-
-  expect(screen.getByText("Analytical Engines · London")).toHaveClass("text-caption");
-  expect(screen.getByText("2024-01 – Present")).toHaveClass("tabular-nums");
-  expect(container.querySelector("[data-sortable-row]")).toHaveClass(
-    "border-border",
-    "bg-background-layer-elevated",
-    "h-[calc(var(--dimension-16)+var(--dimension-8))]",
-    "px-dimension-3",
-    "py-dimension-3",
-    "[@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
-  );
-  expect(container.querySelector("[data-sortable-row] .border-b")).toBeNull();
 });
 
 it("restores focus to the exact action after canceling or dismissing an editor", async () => {

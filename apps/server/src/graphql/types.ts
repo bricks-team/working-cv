@@ -21,6 +21,7 @@ import {
   type PublicCvSource,
   type PublicCvListingPageSource,
   type PublicCvListingSource,
+  loadCv,
   loadCvDocument,
   loadPublicCv,
   loadPublicCvByShareToken,
@@ -206,7 +207,7 @@ builder.queryType({
     viewer: t.field({
       type: CvRef,
       nullable: true,
-      resolve: (_root, _args, ctx) => (ctx.userId ? { userId: ctx.userId } : null),
+      resolve: (_root, _args, ctx) => (ctx.userId ? loadCv(ctx, ctx.userId) : null),
     }),
     cvByUsername: t.field({
       type: CvRef,

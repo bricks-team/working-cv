@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, type ReactNode, Suspense, useCallback } from "react";
+import { lazy, Suspense, useCallback } from "react";
 import { fetchQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
@@ -21,7 +21,6 @@ import {
   ROLLING_WINDOW_HOURS,
   searchPreset,
   searchRange,
-  summarizeInsights,
   toDayRange,
   toLocalHourLabel,
   type InsightsRange,
@@ -37,9 +36,7 @@ import {
   DashboardSkeleton,
   InsightsPanelSkeleton,
 } from "./dashboard/-components/dashboard-skeleton";
-import { readDashboardSkeletonShape } from "./dashboard/-components/dashboard-skeleton-shape";
 
-/** Pulled in on demand so the calendar never weighs down the first insights paint. */
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
 interface BucketViews {
@@ -89,31 +86,10 @@ export const Route = createFileRoute("/insights")({
 });
 
 function InsightsPending() {
-  const shape = readDashboardSkeletonShape();
   return (
     <DashboardSkeleton
-      handle={shape?.username}
       loadingLabel={m.dashboard_loading()}
-      mobileEditorTitle={m.insights_heading()}
-      panel={
-        <InsightsPanelSkeleton
-          columns={[
-            m.insights_column_day(),
-            m.insights_column_views(),
-            m.insights_column_visitors(),
-            m.insights_column_views_per_visitor(),
-          ]}
-          details={[
-            m.insights_views_per_visitor(),
-            m.insights_repeat_views(),
-            m.insights_peak_hour(),
-          ]}
-          emptyLabel={m.insights_empty()}
-          heading={m.insights_heading()}
-          ranges={[...INSIGHTS_RANGE_PRESETS.map(rangeLabel), m.insights_range_custom()]}
-        />
-      }
-      published={(shape?.visibility ?? "private") !== "private"}
+      panel={<InsightsPanelSkeleton />}
       sectionsLabel={m.dashboard_sections()}
     />
   );
@@ -134,33 +110,6 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
       <p className="mt-1 font-semibold text-2xl text-text-primary tabular-nums">
         {value.toLocaleString()}
       </p>
-    </Box>
-  );
-}
-
-function DetailMetric({
-  description,
-  label,
-  value,
-}: {
-  readonly description?: string;
-  readonly label: string;
-  readonly value: ReactNode;
-}) {
-  return (
-    <Box
-      className="border-border border-t px-4 py-3 first:border-t-0 sm:border-t-0 sm:border-s sm:first:border-s-0"
-      data-insights-detail-metric=""
-    >
-      <dt className="text-body-small text-foreground-neutral-subtle">{label}</dt>
-      <dd className="mt-dimension-1 font-semibold text-label text-foreground-neutral tabular-nums">
-        {value}
-      </dd>
-      {description ? (
-        <p className="mt-dimension-0-5 text-caption text-foreground-neutral-subtle">
-          {description}
-        </p>
-      ) : null}
     </Box>
   );
 }
@@ -206,7 +155,6 @@ function InsightsRoute() {
       avatarUrl={avatarUrl}
       editorPanel={<InsightsPanel range={range} selectedPreset={preset} stats={stats} />}
       handle={handle}
-      mobileEditorTitle={m.insights_heading()}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onMcp={() => void navigate({ to: routes.mcp })}
       onSignOut={handleSignOut}
@@ -228,7 +176,6 @@ function RangeControls({
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
 }) {
-  // The calendar always opens on a real day range, even while a rolling window is active.
   const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", new Date()));
   const customLabel =
     selectedPreset === null && calendarRange
@@ -237,23 +184,18 @@ function RangeControls({
 
   return (
     <ChipTab.Root
-      className="w-full md:w-auto"
       onValueChange={(value) => {
         const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
         if (preset) onSelect({ preset });
       }}
       value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
-      <ChipTab.List
-        aria-label={m.insights_range_label()}
-        className="w-full md:w-auto md:justify-end"
-      >
+      <ChipTab.List aria-label={m.insights_range_label()}>
         {INSIGHTS_RANGE_PRESETS.map((preset) => (
           <ChipTab.Trigger key={preset} value={preset}>
             {rangeLabel(preset)}
           </ChipTab.Trigger>
         ))}
-        {/* The fallback carries the same label so the chip row never resizes. */}
         <Suspense
           fallback={
             <ChipTab.Trigger disabled value={CUSTOM_RANGE_VALUE}>
@@ -285,8 +227,6 @@ function InsightsPanel({
   readonly stats: InsightsStats;
 }) {
   const navigate = useNavigate();
-  // The address owns the window, so the loader refetches and the choice
-  // survives a reload or the back button.
   const busy = useRouterState({ select: (state) => state.isLoading });
   const selectRange = useCallback(
     (search: InsightsSearch) => {
@@ -309,14 +249,16 @@ function InsightsPanel({
           views: entry.views,
         }),
       );
-  // Empty buckets pad the chart, so the table only lists the ones that saw traffic.
   const rows = series.filter((entry) => entry.views > 0 || entry.uniques > 0).toReversed();
-  // Buckets cannot be summed for visitors, so the server counts the window itself.
+  const windowViews = series.reduce((total, entry) => total + entry.views, 0);
   const windowUniques = stats?.windowUniques ?? 0;
-  const { peak, repeatViews, viewsPerVisitor, windowViews } = summarizeInsights(
-    series,
-    windowUniques,
-  );
+  const windowLabel = selectedPreset
+    ? rangeLabel(selectedPreset)
+    : m.insights_range_custom_value({
+        from: calendarRange?.from ?? "",
+        to: calendarRange?.to ?? "",
+      });
+
   return (
     <Box
       className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
@@ -346,6 +288,9 @@ function InsightsPanel({
               <HelpBubble.Content>{m.insights_methodology()}</HelpBubble.Content>
             </HelpBubble.Root>
           </Flex>
+          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+            {windowLabel}
+          </p>
         </Box>
         <RangeControls onSelect={selectRange} range={range} selectedPreset={selectedPreset} />
       </Flex>
@@ -356,89 +301,46 @@ function InsightsPanel({
           <SummaryCard label={m.insights_window_visitors()} value={windowUniques} />
         </Flex>
 
-        <Box
-          as="dl"
-          className="mt-dimension-3 overflow-hidden rounded-container border border-border bg-background sm:grid sm:grid-cols-3"
-          data-insights-details=""
-        >
-          <DetailMetric
-            label={m.insights_views_per_visitor()}
-            value={viewsPerVisitor.toLocaleString(undefined, {
-              maximumFractionDigits: 1,
-              minimumFractionDigits: 1,
-            })}
-          />
-          <DetailMetric label={m.insights_repeat_views()} value={repeatViews.toLocaleString()} />
-          <DetailMetric
-            description={
-              peak
-                ? m.insights_peak_views({ views: peak.views.toLocaleString() })
-                : m.insights_peak_empty()
-            }
-            label={calendarRange ? m.insights_peak_day() : m.insights_peak_hour()}
-            value={peak?.label ?? m.insights_no_activity()}
-          />
-        </Box>
-
-        <ViewsChart series={series} />
-
-        <Box as="table" className="mt-6 w-full table-fixed text-sm" data-insights-table="">
-          <caption className="sr-only">{m.insights_table_caption()}</caption>
-          <colgroup>
-            <col className="w-[40%]" />
-            <col className="w-[30%] sm:w-[20%]" />
-            <col className="w-[30%] sm:w-[20%]" />
-            <col className="hidden sm:table-column sm:w-[20%]" />
-          </colgroup>
-          <thead>
-            <tr className="border-border border-b text-text-secondary">
-              <th className="py-2 pe-dimension-3 text-start font-medium" scope="col">
-                {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
-              </th>
-              <th className="px-dimension-2 py-2 text-end font-medium" scope="col">
-                {m.insights_column_views()}
-              </th>
-              <th className="px-dimension-2 py-2 text-end font-medium" scope="col">
-                {m.insights_column_visitors()}
-              </th>
-              <th
-                className="hidden py-2 ps-dimension-2 text-end font-medium sm:table-cell"
-                scope="col"
-              >
-                {m.insights_column_views_per_visitor()}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td className="py-4 text-text-secondary" colSpan={4}>
-                  {m.insights_empty()}
-                </td>
-              </tr>
-            ) : (
-              rows.map((entry) => (
-                <tr className="border-border border-b" key={entry.label}>
-                  <th
-                    className="whitespace-nowrap py-2 pe-dimension-3 text-start font-normal text-text-primary tabular-nums"
-                    scope="row"
-                  >
-                    {entry.label}
+        {rows.length === 0 ? (
+          <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
+            {m.insights_empty()}
+          </p>
+        ) : (
+          <>
+            <ViewsChart series={series} />
+            <Box as="table" className="mt-6 w-full text-sm">
+              <caption className="sr-only">{m.insights_table_caption()}</caption>
+              <thead>
+                <tr className="border-border border-b text-left text-text-secondary">
+                  <th className="py-2 font-medium" scope="col">
+                    {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
                   </th>
-                  <td className="px-dimension-2 py-2 text-end tabular-nums text-text-primary">
-                    {entry.views}
-                  </td>
-                  <td className="px-dimension-2 py-2 text-end tabular-nums text-text-primary">
-                    {entry.uniques}
-                  </td>
-                  <td className="hidden py-2 ps-dimension-2 text-end tabular-nums text-text-primary sm:table-cell">
-                    {entry.uniques === 0 ? "—" : (entry.views / entry.uniques).toFixed(1)}
-                  </td>
+                  <th className="py-2 text-right font-medium" scope="col">
+                    {m.insights_column_views()}
+                  </th>
+                  <th className="py-2 text-right font-medium" scope="col">
+                    {m.insights_column_visitors()}
+                  </th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </Box>
+              </thead>
+              <tbody>
+                {rows.map((entry) => (
+                  <tr className="border-border border-b" key={entry.label}>
+                    <th className="py-2 font-normal text-text-primary" scope="row">
+                      {entry.label}
+                    </th>
+                    <td className="py-2 text-right tabular-nums text-text-primary">
+                      {entry.views}
+                    </td>
+                    <td className="py-2 text-right tabular-nums text-text-primary">
+                      {entry.uniques}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Box>
+          </>
+        )}
       </Box>
     </Box>
   );

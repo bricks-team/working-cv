@@ -14,14 +14,12 @@ import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSection } from "./dashboard-sections";
-import { writeDashboardSkeletonShape } from "./dashboard-skeleton-shape";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations } from "~/hooks/use-cv-mutations";
 import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
 import { createEmptyCvDocument } from "~/lib/cv-document-store";
 import { orderItems } from "~/lib/order-items";
-import { consumeProfilePublicationNudge } from "~/lib/profile-publication-nudge";
 import { signOut } from "~/lib/auth-client";
 import {
   deleteAccount,
@@ -38,7 +36,6 @@ import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
 import styles from "./dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
-import { ProfilePublicationNudgeModal } from "./profile-publication-nudge-modal";
 import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
@@ -62,7 +59,6 @@ interface DashboardEditorProps {
   readonly onLoadSettled?: () => void;
   readonly published: boolean;
   readonly preferredLocale?: LanguagePreference;
-  readonly userId: string;
 }
 
 function loadDocument(payload: string | null | undefined): CvDocument {
@@ -112,7 +108,6 @@ interface DashboardEditorContentProps {
   readonly publicUrlEnabled: boolean;
   readonly shareToken: string | null;
   readonly handle: string;
-  readonly userId: string;
   readonly published: boolean;
   readonly preferredLocale: LanguagePreference;
   readonly setDocument: React.Dispatch<React.SetStateAction<CvDocument>>;
@@ -126,7 +121,6 @@ function DashboardEditorContent({
   publicUrlEnabled,
   shareToken,
   handle,
-  userId,
   published,
   preferredLocale,
   setDocument,
@@ -148,16 +142,11 @@ function DashboardEditorContent({
   );
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
-  const [publicationNudgeOpen, setPublicationNudgeOpen] = useState(false);
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const shellLabels = getDashboardShellLabels();
-  const shellActions = getDashboardShellActions();
-  const mobileEditorTitle =
-    shellActions.find(({ section }) => section === displayedSection)?.label ??
-    shellLabels.profileSettingsLabel;
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
@@ -172,28 +161,6 @@ function DashboardEditorContent({
     [document],
   );
   const profile = document.profile as ProfileData | null;
-  const linkCount = profile?.links?.length ?? 0;
-  useEffect(() => {
-    writeDashboardSkeletonShape({
-      certifications: certifications.length,
-      educations: educations.length,
-      linkCount,
-      positions: positions.length,
-      preferredLocale,
-      projects: projects.length,
-      username: currentHandle,
-      visibility,
-    });
-  }, [
-    certifications.length,
-    currentHandle,
-    educations.length,
-    linkCount,
-    positions.length,
-    preferredLocale,
-    projects.length,
-    visibility,
-  ]);
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
       avatarUrl: currentAvatarUrl,
@@ -222,15 +189,7 @@ function DashboardEditorContent({
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
         onImportProfileDataSuccess: () =>
           create({ message: m.dashboard_snackbar_profile_data_imported() }),
-        onSaveProfileSuccess: () => {
-          const showPublicationNudge =
-            visibility === "private" && consumeProfilePublicationNudge(userId);
-          if (showPublicationNudge) {
-            setPublicationNudgeOpen(true);
-            return;
-          }
-          create({ message: m.dashboard_snackbar_profile_saved() });
-        },
+        onSaveProfileSuccess: () => create({ message: m.dashboard_snackbar_profile_saved() }),
         onSetExperienceTimelineVisibilityError: () =>
           create({
             message: m.dashboard_errors_experience_timeline_update_failed(),
@@ -261,7 +220,7 @@ function DashboardEditorContent({
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create, userId, visibility],
+      [create],
     ),
     document,
     published: visibility !== "private",
@@ -532,7 +491,7 @@ function DashboardEditorContent({
   return (
     <Box className={styles.ready} data-dashboard-ready="">
       <DashboardShell
-        actions={shellActions}
+        actions={getDashboardShellActions()}
         activeSection={displayedSection}
         avatarUrl={currentAvatarUrl}
         editorPanel={
@@ -560,7 +519,6 @@ function DashboardEditorContent({
               updateProject: actions.updateProject,
             }}
             activeSection={displayedSection}
-            appearance={document.appearance ?? defaultCvAppearance}
             avatarFallback={currentHandle}
             avatarUrl={currentAvatarUrl}
             certifications={certifications}
@@ -584,11 +542,11 @@ function DashboardEditorContent({
             preferredLocale={preferredLocale}
             visibility={visibility}
             projects={projects}
+            appearance={document.appearance ?? defaultCvAppearance}
             username={currentHandle}
           />
         }
         handle={currentHandle}
-        mobileEditorTitle={mobileEditorTitle}
         onAction={handleSectionChange}
         onInsights={() => void navigate({ to: routes.insights })}
         onMcp={() => void navigate({ to: routes.mcp })}
@@ -604,14 +562,6 @@ function DashboardEditorContent({
         onConfirm={actions.confirmDelete}
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
-      />
-      <ProfilePublicationNudgeModal
-        onGoToSettings={() => {
-          setPublicationNudgeOpen(false);
-          handleSectionChange("settings");
-        }}
-        onOpenChange={setPublicationNudgeOpen}
-        open={publicationNudgeOpen}
       />
       <PdfExportOptionsModal
         data={cvPdfData}

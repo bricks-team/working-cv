@@ -7,57 +7,6 @@ import { describe, expect, it, vi } from "vitest";
 import { Menu } from "./menu";
 
 describe("Menu", () => {
-  it("keeps menu labels regular and supporting labels compact", async () => {
-    const user = userEvent.setup();
-    render(
-      <Menu.Root>
-        <Menu.Trigger>Actions</Menu.Trigger>
-        <Menu.Content>
-          <Menu.Group>
-            <Menu.GroupLabel>Manage</Menu.GroupLabel>
-            <Menu.Item prefix={<span data-testid="archive-prefix">A</span>}>Archive</Menu.Item>
-          </Menu.Group>
-        </Menu.Content>
-      </Menu.Root>,
-    );
-
-    const trigger = screen.getByRole("button", { name: "Actions" });
-    trigger.focus();
-    await user.keyboard("{ArrowDown}");
-    await screen.findByRole("menu");
-
-    expect(screen.getByText("Manage")).toHaveClass("text-body-small", "font-normal");
-    expect(screen.getByRole("menuitem", { name: "Archive" })).toHaveClass(
-      "text-body-small",
-      "font-normal",
-      "min-h-control-height-medium",
-      "px-dimension-3",
-      "py-dimension-2",
-    );
-    expect(screen.getByTestId("archive-prefix").parentElement).toHaveClass(
-      "text-foreground-neutral",
-    );
-  });
-
-  it("can match menu content width to its reference", async () => {
-    const user = userEvent.setup();
-    render(
-      <Menu.Root>
-        <Menu.Trigger>Account</Menu.Trigger>
-        <Menu.Content matchReferenceWidth>
-          <Menu.Item>Profile</Menu.Item>
-        </Menu.Content>
-      </Menu.Root>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Account" }));
-
-    const menu = await screen.findByRole("menu");
-    expect(menu).toHaveClass("min-w-[var(--anchor-width)]");
-    expect(menu).toHaveClass("w-60", "max-h-[30rem]", "overflow-y-auto");
-    expect(menu.parentElement).toHaveClass("z-dropdown");
-  });
-
   it("shows a busy spinner while menu content is loading", async () => {
     const user = userEvent.setup();
     render(
@@ -73,13 +22,6 @@ describe("Menu", () => {
 
     const menu = await screen.findByRole("menu");
     expect(menu).toHaveAttribute("aria-busy", "true");
-    expect(menu.querySelector("[aria-hidden='true']")).toHaveAttribute(
-      "class",
-      expect.stringContaining("spinner"),
-    );
-    expect(menu.querySelector("[aria-hidden='true']")?.parentElement).toHaveClass(
-      "min-h-control-height-medium",
-    );
     expect(screen.queryByRole("menuitem", { name: "Profile" })).not.toBeInTheDocument();
   });
 

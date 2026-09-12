@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { executeD1 } from "../apps/server/scripts/lib/d1-test-harness.mjs";
 
 const root = process.cwd();
-const serverPort = process.env.QA_SERVER_PORT ?? "8877";
+const serverPort = process.env.QA_SERVER_PORT ?? "8878";
 const webPort = process.env.QA_WEB_PORT ?? "3077";
 const serverUrl = `http://localhost:${serverPort}`;
 const webUrl = `http://localhost:${webPort}`;
@@ -111,22 +111,62 @@ async function run() {
 
   browser(["set", "viewport", "390", "844"]);
   browser(["open", `${webUrl}/explore-user`]);
-  browser(["wait", "500"]);
+  browser(["wait", "--load", "networkidle"]);
+  browser([
+    "eval",
+    `(() => {
+      if (!document.querySelector("[data-public-cv]")) {
+        throw new Error("The public CV did not finish rendering on mobile");
+      }
+      return true;
+    })()`,
+  ]);
+  browser(["eval", "window.scrollTo(0, 0)"]);
   browser(["eval", "document.documentElement.setAttribute('data-theme', 'light')"]);
-  browser(["screenshot", resolve(outputDirectory, "03-public-cv-mobile.png"), "--full"]);
+  browser(["screenshot", resolve(outputDirectory, "03-public-cv-mobile.png")]);
   browser(["open", `${webUrl}/explore`]);
   browser(["wait", "500"]);
   browser(["screenshot", resolve(outputDirectory, "04-explore-mobile.png"), "--full"]);
 
   browser(["set", "viewport", "1280", "900"]);
+  browser(["open", `${webUrl}/faq`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "04-faq.png"), "--full"]);
+  browser(["snapshot", "-i"], "04-faq.snapshot.txt");
+  browser(["a11y", "--json"], "04-faq.a11y.json");
+  browser(["open", `${webUrl}/support`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "04-support.png"), "--full"]);
+  browser(["snapshot", "-i"], "04-support.snapshot.txt");
+  browser(["open", `${webUrl}/legals/privacy`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "04-privacy.png"), "--full"]);
+  browser(["open", `${webUrl}/legals/terms`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "04-terms.png"), "--full"]);
   browser(["open", `${webUrl}/login`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "05-login.png"), "--full"]);
+  browser(["snapshot", "-i"], "05-login.snapshot.txt");
   browser(["find", "role", "checkbox", "click"]);
   browser(["find", "role", "button", "click", "--name", "Dev login"]);
   browser(["wait", "1500"]);
   browser(["screenshot", resolve(outputDirectory, "05-dashboard.png"), "--full"]);
   browser(["snapshot", "-i"], "05-dashboard.snapshot.txt");
-  browser(["open", `${webUrl}/dashboard?section=settings`]);
+  browser(["open", `${webUrl}/insights`]);
   browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "05-insights.png"), "--full"]);
+  browser(["snapshot", "-i"], "05-insights.snapshot.txt");
+  browser(["open", `${webUrl}/mcp`]);
+  browser(["wait", "500"]);
+  browser(["screenshot", resolve(outputDirectory, "05-mcp.png"), "--full"]);
+  browser(["snapshot", "-i"], "05-mcp.snapshot.txt");
+  browser(["open", `${webUrl}/dashboard?section=settings`]);
+  browser(["wait", "--load", "networkidle"]);
+  browser(["eval", "window.scrollTo(0, 0)"]);
+  browser(["screenshot", resolve(outputDirectory, "05-settings.png"), "--full"]);
+  browser(["screenshot", resolve(outputDirectory, "05-settings-viewport.png")]);
+  browser(["snapshot", "-i"], "05-settings.snapshot.txt");
   browser(["set", "viewport", "390", "844"]);
   browser([
     "eval",
@@ -151,6 +191,11 @@ async function run() {
           throw new DOMException("Share should not run", "NotAllowedError");
         },
       });
+      const originalCreateObjectUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = function (blob) {
+        window.__androidPdfBlob = blob;
+        return originalCreateObjectUrl(blob);
+      };
       const originalClick = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () {
         window.__androidPdfDownload = {
@@ -163,19 +208,21 @@ async function run() {
       return true;
     })()`,
   ]);
-  browser(["find", "role", "button", "click", "--name", "PDF로 저장"]);
-  browser(["wait", "1000"]);
+  browser(["find", "role", "button", "click", "--name", "Save as PDF"]);
+  browser(["find", "role", "button", "click", "--name", "Create PDF"]);
+  browser(["wait", "10000"]);
   browser(
     [
       "eval",
       `(async () => {
         const result = window.__androidPdfDownload;
+        const file = window.__androidPdfBlob;
         if (!result?.connected) throw new Error("The Android download link was not connected");
         if (window.__androidShareAttempted) throw new Error("Android entered the native share path");
         if (!/^dev-user-working\\.cv-\\d{14}\\.pdf$/.test(result?.name ?? "")) {
           throw new Error("The Android PDF filename is invalid");
         }
-        const file = await fetch(result.href).then((response) => response.blob());
+        if (!(file instanceof Blob)) throw new Error("The Android PDF blob is missing");
         const header = await file.slice(0, 5).text();
         if (header !== "%PDF-") throw new Error("The Android download is not a PDF");
         return { connected: result.connected, header, name: result.name, type: file.type };
@@ -206,24 +253,25 @@ async function run() {
       return true;
     })()`,
   ]);
-  browser(["find", "role", "switch", "click", "--name", "이력서 공개"]);
+  browser(["find", "role", "combobox", "click", "--name", "Who can see it"]);
+  browser(["find", "role", "option", "click", "--name", "Anyone"]);
   browser(["wait", "500"]);
   browser(
     [
       "eval",
       `(() => {
-        const publicationSwitch = document.querySelector('[role="switch"][aria-label="이력서 공개"]');
+        const visibilityControl = document.querySelector('[role="combobox"][aria-label="Who can see it"]');
         const alert = document.querySelector('[data-snackbar-content][role="alert"]');
         const callout = document.querySelector('[data-dashboard-fetch-error]');
-        if (publicationSwitch?.getAttribute("aria-checked") !== "false") {
-          throw new Error("The publication switch did not roll back after failure");
+        if (!visibilityControl?.textContent?.includes("Only me")) {
+          throw new Error("Visibility did not roll back after publication failure");
         }
         if (!alert) throw new Error("The danger snackbar was not shown");
         if (callout) throw new Error("A publication failure rendered the dashboard callout");
         return {
           calloutVisible: false,
           message: alert.textContent?.trim(),
-          publicationChecked: false,
+          visibility: visibilityControl.textContent?.trim(),
           role: alert.getAttribute("role"),
         };
       })()`,

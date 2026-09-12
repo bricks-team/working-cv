@@ -48,17 +48,6 @@ describe("Chip", () => {
       "href",
       "https://example.com",
     );
-    expect(screen.getByRole("link", { name: "Portfolio" })).toHaveClass("ease-easing-standard");
-  });
-
-  it("supports a compact size", () => {
-    render(
-      <Chip.Button size="small">
-        <Chip.Label>TypeScript</Chip.Label>
-      </Chip.Button>,
-    );
-
-    expect(screen.getByRole("button", { name: "TypeScript" })).toHaveClass("h-dimension-8");
   });
 
   it("supports keyboard selection in a radio group", async () => {

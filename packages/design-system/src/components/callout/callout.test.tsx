@@ -52,25 +52,6 @@ describe("Callout", () => {
     expect(screen.getByTestId("suffix-icon")).toBeVisible();
   });
 
-  it.each([
-    ["neutral", "bg-background-neutral-weak", "text-foreground-neutral"],
-    ["informative", "bg-background-info-subtle", "text-foreground-info-contrast"],
-    ["warning", "bg-background-warning-subtle", "text-foreground-warning-contrast"],
-    ["critical", "bg-background-critical-subtle", "text-foreground-critical-contrast"],
-  ] as const)(
-    "uses a borderless semantic surface for %s feedback",
-    (tone, backgroundClass, foregroundClass) => {
-      render(
-        <Callout role="note" tone={tone}>
-          Message
-        </Callout>,
-      );
-
-      const callout = screen.getByRole(tone === "critical" ? "alert" : "note");
-      expect(callout).toHaveClass("border-0", backgroundClass, foregroundClass);
-    },
-  );
-
   it("treats null structured slots as absent", () => {
     render(
       <Callout

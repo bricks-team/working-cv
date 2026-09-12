@@ -3,6 +3,8 @@ import {
   Button,
   ChipTab,
   Field,
+  Flex,
+  HStack,
   RadioGroup,
   Select,
   Switch,
@@ -17,6 +19,14 @@ import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import {
+  createCvAppearancePalette,
+  cvAppearancePresets,
+  defaultCvAppearance,
+  normalizeCvAppearanceColor,
+  type CvAppearance,
+  type CvAppearancePreset,
+} from "~/lib/cv-appearance";
+import {
   cvVisibilities,
   exploreVisibilityDescription,
   languageLabel,
@@ -26,14 +36,6 @@ import {
   visibilityLabel,
   type CvVisibility,
 } from "./profile-settings-copy";
-import {
-  createCvAppearancePalette,
-  cvAppearancePresets,
-  defaultCvAppearance,
-  normalizeCvAppearanceColor,
-  type CvAppearance,
-  type CvAppearancePreset,
-} from "~/lib/cv-appearance";
 
 const AccountDeletionDialog = lazy(async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
@@ -70,10 +72,7 @@ function SettingsRow({
   title: string;
 }) {
   return (
-    <div
-      className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
-      data-dashboard-settings-row=""
-    >
+    <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
       <Box className="min-w-0 flex-1">
         <p className="text-label font-medium">{title}</p>
         <p
@@ -84,7 +83,7 @@ function SettingsRow({
         </p>
       </Box>
       {children}
-    </div>
+    </Flex>
   );
 }
 
@@ -113,11 +112,15 @@ function appearancePresetLabel(preset: CvAppearancePreset): string {
 
 function ThemePreview({ appearance }: { readonly appearance: CvAppearance }) {
   const palette = createCvAppearancePalette(appearance.backgroundColor);
+
   return (
     <figure
       aria-label={m.profile_form_theme_preview()}
       className="h-40 overflow-hidden rounded-container border p-dimension-5"
-      style={{ backgroundColor: appearance.backgroundColor, borderColor: palette.borderColor }}
+      style={{
+        backgroundColor: appearance.backgroundColor,
+        borderColor: palette.borderColor,
+      }}
     >
       <figcaption className="sr-only">{m.profile_form_theme_preview()}</figcaption>
       <span
@@ -145,20 +148,20 @@ function ThemePreview({ appearance }: { readonly appearance: CvAppearance }) {
 }
 
 function ThemeSettings({
-  appearance,
   disabled,
   onChange,
+  appearance,
 }: {
-  readonly appearance: CvAppearance;
   readonly disabled: boolean;
   readonly onChange: (appearance: CvAppearance) => void;
+  readonly appearance: CvAppearance;
 }) {
   const selectedPreset = appearancePresets.find(
     ([, color]) => color === appearance.backgroundColor,
   )?.[0];
 
   return (
-    <fieldset className="min-w-0" disabled={disabled}>
+    <fieldset disabled={disabled}>
       <legend className="sr-only">{m.profile_form_theme_settings()}</legend>
       <p className="text-body-small text-foreground-neutral-subtle" id="cv-theme-description">
         {m.profile_form_theme_description()}
@@ -230,10 +233,8 @@ function ThemeSettings({
 }
 
 interface ProfileSettingsFormProps {
-  readonly appearance?: CvAppearance;
   readonly discoverable?: boolean;
   readonly onDeleteAccount?: () => Promise<void>;
-  readonly onAppearanceChange?: (appearance: CvAppearance) => Promise<boolean | void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
@@ -241,6 +242,8 @@ interface ProfileSettingsFormProps {
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;
+  readonly appearance?: CvAppearance;
+  readonly onAppearanceChange?: (appearance: CvAppearance) => Promise<boolean | void>;
   readonly onUsernameChange?: (username: string) => Promise<boolean | void>;
   readonly onVisibilityChange?: (visibility: CvVisibility) => Promise<boolean | void>;
   readonly preferredLocale?: LanguagePreference;
@@ -250,10 +253,8 @@ interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm({
-  appearance: initialAppearance = defaultCvAppearance,
   discoverable = false,
   onDeleteAccount,
-  onAppearanceChange,
   onDiscoverabilityChange,
   onExportData,
   onExportPdf,
@@ -261,16 +262,18 @@ export function ProfileSettingsForm({
   onImportProfileData,
   onPreferredLocaleChange,
   onRotateShareToken,
+  onAppearanceChange,
   onUsernameChange,
   onVisibilityChange,
   preferredLocale: initialPreferredLocale = "auto",
   shareToken = null,
+  appearance: initialAppearance = defaultCvAppearance,
   username: initialUsername = "",
   visibility: initialVisibility = "private",
 }: ProfileSettingsFormProps) {
-  const [changingUsername, setChangingUsername] = useState(false);
   const [appearance, setAppearance] = useState(initialAppearance);
   const [changingAppearance, setChangingAppearance] = useState(false);
+  const [changingUsername, setChangingUsername] = useState(false);
   const [changingVisibility, setChangingVisibility] = useState(false);
   const [changingDiscoverability, setChangingDiscoverability] = useState(false);
   const [exportingData, setExportingData] = useState(false);
@@ -439,7 +442,7 @@ export function ProfileSettingsForm({
             <SettingsSection title={m.profile_form_section_publishing()}>
               <Field.Root controlId="username" data-dashboard-settings-row="">
                 <Field.Label>{m.profile_form_username()}</Field.Label>
-                <div className="flex flex-row gap-dimension-2 max-sm:flex-col max-sm:items-stretch">
+                <HStack className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                   <TextField
                     onChange={(event) => setUsername(event.target.value)}
                     stretch
@@ -454,7 +457,7 @@ export function ProfileSettingsForm({
                   >
                     {m.profile_form_save_username()}
                   </Button>
-                </div>
+                </HStack>
                 <Field.Footer>
                   <Field.Description>
                     {publicUrlDescription(username || "username", visibility)}
@@ -479,7 +482,6 @@ export function ProfileSettingsForm({
                     aria-label={m.profile_form_visibility()}
                     render={
                       <Button
-                        className="max-w-full"
                         suffix={<SelectorIcon />}
                         type="button"
                         variant="outline"
@@ -511,9 +513,10 @@ export function ProfileSettingsForm({
                   {m.profile_form_share_link_description()}
                 </p>
               </Box>
-              <div
-                className="-mt-dimension-2 flex flex-row gap-dimension-2 max-sm:flex-col max-sm:items-stretch"
+              <HStack
+                className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
                 data-dashboard-settings-row=""
+                gap="x2"
               >
                 <TextField
                   aria-label={m.profile_form_share_link()}
@@ -540,7 +543,7 @@ export function ProfileSettingsForm({
                 >
                   {m.profile_form_share_link_rotate()}
                 </Button>
-              </div>
+              </HStack>
               <SectionDivider />
               <SettingsRow
                 description={exploreVisibilityDescription(visibility)}
@@ -621,7 +624,6 @@ export function ProfileSettingsForm({
                     aria-label={m.profile_form_language()}
                     render={
                       <Button
-                        className="max-w-full"
                         suffix={<SelectorIcon />}
                         type="button"
                         variant="outline"

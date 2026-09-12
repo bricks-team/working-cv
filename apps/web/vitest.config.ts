@@ -12,6 +12,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    pool: "threads",
     projects: [
       {
         resolve: { tsconfigPaths: true },

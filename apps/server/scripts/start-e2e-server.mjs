@@ -25,6 +25,8 @@ executeD1(
    VALUES ('e2e-user', 'E2E User', 'e2e@example.com', 1, 'e2e-user');
    INSERT INTO user (id, name, email, email_verified, username)
    VALUES ('explore-user', 'Explore User', 'explore@example.com', 1, 'explore-user');
+   INSERT INTO user (id, name, email, email_verified, username)
+   VALUES ('mcp-delete-user', 'MCP Delete User', 'mcp-delete@example.com', 1, 'mcp-delete-user');
    INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location)
    VALUES (
      'explore-user',
@@ -36,7 +38,14 @@ executeD1(
      'Seoul'
    );
    INSERT INTO session (id, expires_at, token, user_id)
-   VALUES ('e2e-session', 4102444800, 'working-cv-e2e-session', 'e2e-user');`,
+   VALUES ('e2e-session', 4102444800, 'working-cv-e2e-session', 'e2e-user');
+   INSERT INTO session (id, expires_at, token, user_id)
+   VALUES (
+     'mcp-delete-session',
+     4102444800,
+     'working-cv-mcp-delete-session',
+     'mcp-delete-user'
+   );`,
 );
 
 const child = spawn(

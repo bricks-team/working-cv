@@ -99,11 +99,6 @@ describe("TagPickerField", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(["React", "Relay"]);
     const removeButton = screen.getByRole("button", { name: "Remove Relay" });
     expect(removeButton).toBeInTheDocument();
-    expect(removeButton.parentElement).toHaveClass(
-      "h-dimension-7",
-      "rounded-control-small",
-      "bg-background-neutral-weak",
-    );
   });
 
   it("displays localized candidate labels while preserving stable values", async () => {

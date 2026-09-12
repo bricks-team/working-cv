@@ -9,6 +9,7 @@ const {
   mockEncrypt,
   mockInsert,
   mockPublicFindFirst,
+  mockUserFindFirst,
   mockValues,
 } = vi.hoisted(() => {
   const mockConflict = vi.fn().mockResolvedValue(undefined);
@@ -21,6 +22,7 @@ const {
     mockEncrypt: vi.fn(),
     mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
     mockPublicFindFirst: vi.fn(),
+    mockUserFindFirst: vi.fn(),
     mockValues,
   };
 });
@@ -61,6 +63,7 @@ function makeContext(userId: string | null) {
       query: {
         cvDocument: { findFirst: mockCvDocumentFindFirst },
         publicCv: { findFirst: mockPublicFindFirst },
+        user: { findFirst: mockUserFindFirst },
       },
     },
     documentCipher: { decrypt: mockDecrypt, encrypt: mockEncrypt },
@@ -76,6 +79,7 @@ describe("CV document GraphQL contract", () => {
     mockConflict.mockResolvedValue(undefined);
     mockDecrypt.mockResolvedValue(input.payload);
     mockEncrypt.mockResolvedValue('{"ciphertext":"encrypted"}');
+    mockUserFindFirst.mockResolvedValue({ id: "user-1", image: null, username: "user-1" });
   });
 
   it("returns only the authenticated user's document", async () => {

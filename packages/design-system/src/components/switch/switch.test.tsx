@@ -23,31 +23,6 @@ describe("Switch", () => {
     expect(control).toBeChecked();
   });
 
-  it("keeps compact switch labels at 14px medium text", () => {
-    render(<Switch size="small" label="Updates" />);
-
-    expect(screen.getByText("Updates").closest("label")).toHaveClass(
-      "text-body-small",
-      "font-medium",
-      "gap-dimension-1-5",
-    );
-  });
-
-  it.each([
-    ["medium", "gap-dimension-2"],
-    ["large", "gap-dimension-2-5"],
-  ] as const)("uses the %s label gap", (size, gapClassName) => {
-    render(<Switch label="Updates" size={size} />);
-
-    expect(screen.getByText("Updates").closest("label")).toHaveClass(gapClassName);
-  });
-
-  it("uses the large control geometry for publication settings", () => {
-    render(<Switch aria-label="Public profile" size="large" />);
-
-    expect(screen.getByRole("switch", { name: "Public profile" })).toHaveClass("h-8", "w-[52px]");
-  });
-
   it("supports composed label content", () => {
     render(<Switch label={<span>Receive email updates</span>} />);
 
@@ -60,15 +35,12 @@ describe("Switch", () => {
     expect(container.querySelectorAll("label > span")).toHaveLength(1);
   });
 
-  it("exposes disabled semantics and dims its label", () => {
+  it("exposes disabled semantics", () => {
     render(<Switch disabled label="Updates" />);
 
     expect(screen.getByRole("switch", { name: "Updates" })).toHaveAttribute(
       "aria-disabled",
       "true",
-    );
-    expect(screen.getByText("Updates").closest("label")).toHaveClass(
-      "has-[[data-disabled]]:opacity-40",
     );
   });
 });

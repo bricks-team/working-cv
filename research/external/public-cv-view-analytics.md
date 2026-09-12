@@ -32,6 +32,7 @@
 - 창 전체의 방문자 수는 시간대별 수치를 더하지 않고 중복 제거 키를 `count(distinct)`로 세요. 합집합의 원소 수는 부분집합 원소 수의 합과 다르기 때문이에요. 다만 salt가 매일 바뀌므로 하루 경계를 넘는 재방문은 하루에 한 번씩 세요. Plausible도 같은 한계를 가져요.
 - 원시 IP와 User-Agent는 저장하지 않아요. 해시하지 않은 IP는 물론이고 salt 없는 IP 해시도 IPv4 공간이 2^32라 사실상 되돌릴 수 있으므로 salt를 반드시 섞어요.
 - 방문자 해시 행은 중복 제거에 필요한 기간만 남기고 지나면 지워요. 집계 행만 계속 보존해요.
+- 삭제는 Cron Trigger가 하루 한 번 실행해요. 조회 요청이 삭제를 겸하면 트래픽이 없는 동안 처리방침에 적은 보존 기간을 지키지 못하고, 첫 방문 요청에만 삭제 부하가 몰려요.
 - 조회수에서 제외하는 신호를 명시해요. `Sec-Purpose`와 `Purpose` 헤더의 prefetch, 봇 User-Agent, 이력서 소유자 본인, 같은 날 같은 방문자의 재방문이에요.
 - 봇 판별은 User-Agent 목록과 Cloudflare가 검증한 봇 표시(`verifiedBotCategory`, `botManagement.verifiedBot`)를 함께 봐요. 점수(`botManagement.score`)는 Enterprise 요금제에서만 채워지므로 의존하지 않고, 표시가 없으면 제외하지 않는 방향으로 동작해요.
 - Do Not Track과 Global Privacy Control이 켜진 브라우저는 집계하지 않아요. 기존 제품 텔레메트리와 같은 기준을 유지해요.

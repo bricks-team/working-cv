@@ -24,11 +24,7 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
       <h1 className="text-balance font-semibold text-2xl text-text-primary" id="support-heading">
         {m.support_title({}, { locale })}
       </h1>
-      <p className="mt-3 max-w-xl text-base text-text-secondary leading-relaxed">
-        {m.support_description({}, { locale })}
-      </p>
-
-      <section aria-labelledby="support-contact-heading" className="mt-10">
+      <section aria-labelledby="support-contact-heading" className="mt-8">
         <h2 className="text-label font-semibold text-text-primary" id="support-contact-heading">
           {m.support_contact_title({}, { locale })}
         </h2>

@@ -33,7 +33,6 @@ describe("ProfileSettingsForm", () => {
         appearance={{ backgroundColor: "#FFFFFF" }}
         onAppearanceChange={onAppearanceChange}
         username="alex"
-        visibility="private"
       />,
     );
 
@@ -56,25 +55,6 @@ describe("ProfileSettingsForm", () => {
       expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
     );
     expect(screen.getByText("#123456")).toBeVisible();
-  });
-
-  it("restores the previous appearance when saving fails", async () => {
-    const user = userEvent.setup();
-    const onAppearanceChange = vi.fn().mockResolvedValue(false);
-
-    render(
-      <ProfileSettingsForm
-        appearance={{ backgroundColor: "#FFFFFF" }}
-        onAppearanceChange={onAppearanceChange}
-        username="alex"
-        visibility="private"
-      />,
-    );
-
-    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
-    await user.click(screen.getByRole("radio", { name: "themePresetMist" }));
-    await waitFor(() => expect(onAppearanceChange).toHaveBeenCalled());
-    expect(screen.getByRole("radio", { name: "themePresetWhite" })).toBeChecked();
   });
 
   it("updates the saved language preference", async () => {

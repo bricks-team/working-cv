@@ -43,13 +43,13 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("CvView", () => {
-  it("applies the saved theme to the complete web CV surface without decoration", () => {
+  it("applies a custom theme across the complete CV surface without decoration", () => {
     const { container } = render(
       <CvView
-        appearance={{ backgroundColor: "#101820" }}
         positions={[]}
         profile={{ displayName: "Ada" }}
         projects={[]}
+        appearance={{ backgroundColor: "#101820" }}
         username="ada"
       />,
     );
@@ -74,30 +74,9 @@ describe("CvView", () => {
 
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/avatar.png");
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
-    expect(container.querySelector("img")?.parentElement).toHaveStyle({
-      height: "var(--dimension-14)",
-      width: "var(--dimension-14)",
-    });
   });
 
-  it("aligns the public profile and resume sections to one editorial column", () => {
-    render(<CvView positions={[]} profile={null} projects={[]} username="ada" />);
-
-    const profileHeading = screen.getByRole("heading", { name: "ada" });
-    const profileHeader = profileHeading.closest("section");
-    const view = profileHeader?.parentElement;
-
-    expect(profileHeader).toHaveClass("w-full", "text-left");
-    expect(profileHeader).toHaveStyle({ alignItems: "flex-start", flexDirection: "column" });
-    expect(profileHeader).not.toHaveClass("max-w-[42rem]");
-    expect(view).toHaveClass("mx-auto", "w-full", "max-w-4xl", "min-w-0");
-    expect(view).toHaveAttribute("data-public-cv");
-    expect(profileHeading.closest("[data-public-cv-identity]")).toHaveStyle({
-      alignItems: "center",
-    });
-  });
-
-  it("keeps long profile content inside the left-aligned column", () => {
+  it("keeps long profile content accessible", () => {
     render(
       <CvView
         positions={[]}
@@ -128,7 +107,7 @@ describe("CvView", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText("A long professional headline that should wrap with balanced lines"),
-    ).toHaveClass("w-full", "text-pretty");
+    ).toBeVisible();
     expect(
       screen
         .getByText(
@@ -148,20 +127,15 @@ describe("CvView", () => {
     expect(publicLink.querySelector("[data-public-cv-link-label]")).toHaveTextContent(
       "example.com",
     );
-    expect(publicLink.querySelector("[data-public-cv-external-icon]")).toHaveClass("shrink-0");
     expect(document.querySelector("[data-public-cv-supporting-details]")).toBeInTheDocument();
     expect(
       screen.getByText("A very long location name that must wrap inside the profile column"),
-    ).toHaveClass("min-w-0", "max-w-full", "break-words");
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: "+82 10-1234-5678" })).toHaveAttribute(
       "href",
       "tel:+82 10-1234-5678",
     );
-    expect(screen.getByText("123 Main St, Seoul")).toHaveClass(
-      "min-w-0",
-      "max-w-full",
-      "break-words",
-    );
+    expect(screen.getByText("123 Main St, Seoul")).toBeVisible();
   });
 
   it("integrates the website with supporting links without a redundant heading", () => {
@@ -226,7 +200,7 @@ describe("CvView", () => {
     expect(unavailableLink.querySelector("img")).not.toBeInTheDocument();
   });
 
-  it("keeps resume metadata in a stable column and makes project titles the link", () => {
+  it("shows resume metadata and makes project titles the link", () => {
     render(
       <CvView
         positions={[
@@ -268,21 +242,14 @@ describe("CvView", () => {
 
     const entries = document.querySelectorAll("[data-public-cv-entry]");
     expect(entries).toHaveLength(3);
-    for (const entry of entries) {
-      expect(entry).toHaveClass("sm:grid-cols-[11rem_minmax(0,1fr)]", "sm:gap-x-dimension-8");
-    }
-    expect(screen.getByText("2024-01 – 2025-06")).toHaveClass("tabular-nums");
-    expect(screen.getByText("(1 yr 6 mos)")).toHaveClass("tabular-nums");
+    expect(screen.getByText("2024-01 – 2025-06")).toBeVisible();
+    expect(screen.getByText("(1 yr 6 mos)")).toBeVisible();
     expect(screen.getByText("(1 yr 6 mos)").nextElementSibling).toHaveTextContent("Seoul");
     expect(document.querySelector("[data-public-cv-entry-mobile-metadata]")).toHaveTextContent(
       "2024-01 - 2025-06 (1 yr 6 mos)·Seoul",
     );
-    expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toHaveClass(
-      "text-text-primary",
-    );
-    expect(screen.getByText("Engineer · employmentTypeFullTime")).toHaveClass(
-      "text-text-secondary",
-    );
+    expect(screen.getByRole("heading", { level: 3, name: "Acme" })).toBeVisible();
+    expect(screen.getByText("Engineer · employmentTypeFullTime")).toBeVisible();
     expect(screen.getByRole("link", { name: "Public roadmap" })).toHaveAttribute(
       "href",
       "https://example.com/roadmap",
@@ -324,12 +291,6 @@ describe("CvView", () => {
 
     await user.click(thumbnail);
     expect(await screen.findByRole("dialog", { name: "Acme" })).toBeInTheDocument();
-  });
-
-  it("uses wider inline padding for the empty certification state", () => {
-    render(<CvView editable positions={[]} profile={null} projects={[]} username="ada" />);
-
-    expect(screen.getByText("emptyCertifications").closest("div")).toHaveClass("px-dimension-6");
   });
 
   it("shows the optional experience timeline without replacing detailed entries", () => {

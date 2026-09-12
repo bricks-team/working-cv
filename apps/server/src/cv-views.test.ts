@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { getDb } from "./db";
 import {
   createCvViewHandler,
   createVisitorHasher,
+  pruneCvViewRetention,
   isBotRequest,
   isPrefetch,
   readUsername,
@@ -296,5 +298,52 @@ describe("view stats rolling window", () => {
     expect(resolveViewStatsHours(null, now).hours).toBe(24);
     expect(resolveViewStatsHours(0, now).hours).toBe(1);
     expect(resolveViewStatsHours(10_000, now).hours).toBe(48);
+  });
+});
+
+describe("retention pruning", () => {
+  function recordingDb() {
+    const statements: { params: unknown[]; sql: string }[] = [];
+    const binding: D1Database = Object.assign(Object.create(null), {
+      prepare(sql: string) {
+        const statement = {
+          bind(...params: unknown[]) {
+            statements.push({ params, sql });
+            return statement;
+          },
+          async run() {
+            return { meta: {}, results: [], success: true };
+          },
+        };
+        return statement;
+      },
+    });
+    return { db: getDb(binding), statements };
+  }
+
+  it("drops visitor keys and their salt together, and hourly rows a day later", async () => {
+    const { db, statements } = recordingDb();
+    await pruneCvViewRetention(db, new Date("2026-03-10T03:00:00.000Z"));
+
+    const cutoffs = statements.map((statement) => ({
+      cutoff: statement.params[0],
+      table: /from "([a-z_]+)"/.exec(statement.sql)?.[1],
+    }));
+    expect(cutoffs).toEqual([
+      { cutoff: "2026-03-08", table: "cv_view_visitor" },
+      { cutoff: "2026-03-08", table: "cv_view_salt" },
+      { cutoff: "2026-03-07T00", table: "cv_view_hourly" },
+      { cutoff: "2026-03-07T00", table: "cv_view_visitor_hour" },
+    ]);
+  });
+
+  it("cuts on the UTC day boundary rather than the run time", async () => {
+    const early = recordingDb();
+    await pruneCvViewRetention(early.db, new Date("2026-03-10T00:05:00.000Z"));
+    const late = recordingDb();
+    await pruneCvViewRetention(late.db, new Date("2026-03-10T23:55:00.000Z"));
+    expect(early.statements.map((item) => item.params)).toEqual(
+      late.statements.map((item) => item.params),
+    );
   });
 });

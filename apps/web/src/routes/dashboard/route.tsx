@@ -29,7 +29,7 @@ export const Route = createFileRoute("/dashboard")({
     if (!session) {
       throw redirect({ to: routes.login });
     }
-    if (!session.user.username || !session.user.id) {
+    if (!session.user.username) {
       throw redirect({ to: routes.onboarding });
     }
     return { session };
@@ -56,7 +56,6 @@ function DashboardRoute() {
       activeSection={section}
       avatarUrl={session.user.image ?? undefined}
       handle={session.user.username ?? ""}
-      userId={session.user.id}
     />
   );
 }
