@@ -1,14 +1,13 @@
 import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, use, useDeferredValue } from "react";
-import { fetchQuery } from "react-relay";
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useLazyLoadQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
 import { routes } from "~/constants/routes";
 import { createPageHead } from "~/lib/page-metadata";
-import { getCurrentEnvironment } from "~/lib/relay/environment";
 import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
 import {
@@ -47,24 +46,14 @@ type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
   validateSearch: (search: Record<string, unknown>): InsightsSearch => parseInsightsSearch(search),
-  loaderDeps: ({ search }) => search,
-  loader: async ({ deps }) => {
+  shouldReload: ({ cause }) => cause !== "stay",
+  loader: async () => {
     const session = await getServerSession();
     if (!session) throw redirect({ to: routes.login });
     if (!session.user.username) throw redirect({ to: routes.onboarding });
-    const range = searchRange(deps, new Date());
-    const result = fetchQuery<InsightsRouteQueryType>(
-      getCurrentEnvironment(),
-      InsightsRouteQueryRequest,
-      range,
-      { networkCacheConfig: { force: true } },
-    ).toPromise();
     return {
       avatarUrl: session.user.image ?? undefined,
       handle: session.user.username,
-      preset: searchPreset(deps),
-      result,
-      range,
     };
   },
   component: InsightsRoute,
@@ -115,72 +104,53 @@ function SummaryCard({
       data-insights-summary-card=""
     >
       <p className="text-sm text-text-secondary">{label}</p>
-      <Box className="mt-1 flex h-[1lh] items-center font-semibold text-2xl text-text-primary tabular-nums">
-        {loading ? <Skeleton className="block h-[1em] w-12" /> : value.toLocaleString()}
+      <Box
+        className="mt-1 flex h-[1lh] items-center font-semibold text-2xl text-text-primary tabular-nums"
+        data-insights-value=""
+      >
+        {loading ? <Skeleton className="block h-[1em] w-[3ch]" /> : value.toLocaleString()}
       </Box>
     </Box>
   );
 }
 
-function ViewsChart({ series }: { series: readonly BucketViews[] }) {
+function ViewsChart({ series, loading }: { series: readonly BucketViews[]; loading: boolean }) {
   const peak = Math.max(1, ...series.map((entry) => entry.views));
-
-  if (series.every((entry) => entry.views === 0)) {
-    return (
-      <Flex
-        align="center"
-        justify="center"
-        className="mt-4 h-40 rounded-container border border-border bg-background p-4"
-      >
-        <p className="text-center text-body-small text-text-secondary">{m.insights_empty()}</p>
-      </Flex>
-    );
-  }
+  const empty = !loading && series.every((entry) => entry.views === 0);
   return (
     <Flex
-      align="end"
-      aria-hidden="true"
+      align={empty ? "center" : "end"}
+      justify={empty ? "center" : undefined}
+      aria-hidden={empty ? undefined : true}
       className="mt-4 h-40 w-full gap-1 rounded-container border border-border bg-background p-4"
+      data-insights-chart=""
     >
-      {series.map((entry) => (
-        <Box
-          className="min-h-px flex-1 rounded-control-small bg-accent"
-          key={entry.label}
-          style={{ height: `${(entry.views / peak) * 100}%` }}
-        />
-      ))}
+      {empty ? (
+        <p className="text-center text-body-small text-text-secondary">{m.insights_empty()}</p>
+      ) : (
+        series.map((entry) =>
+          loading ? (
+            <Skeleton className="h-full min-w-0 flex-1" key={entry.label} radius="8" />
+          ) : (
+            <Box
+              className="min-h-px flex-1 rounded-control-small bg-background-brand"
+              key={entry.label}
+              style={{ height: `${(entry.views / peak) * 100}%` }}
+            />
+          ),
+        )
+      )}
     </Flex>
   );
 }
 
 function InsightsRoute() {
-  const data = Route.useLoaderData();
-  const deferred = useDeferredValue(data);
-  return (
-    <Suspense fallback={<InsightsPending />}>
-      <InsightsResolved data={deferred} search={Route.useSearch()} busy={data !== deferred} />
-    </Suspense>
-  );
-}
-
-function InsightsResolved({
-  data,
-  search,
-  busy,
-}: {
-  data: {
-    avatarUrl?: string;
-    handle: string;
-    range: InsightsRange;
-    result: Promise<InsightsRouteQueryType["response"] | undefined>;
-  };
-  search: InsightsSearch;
-  busy: boolean;
-}) {
-  const { avatarUrl, handle, range } = data;
-  const result = use(data.result);
-  const stats = result?.viewer?.viewStats ?? null;
-  const publicUrlEnabled = result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false;
+  const { avatarUrl, handle } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const { preset, from, to } = search;
+  const range = useMemo(() => searchRange({ preset, from, to }, new Date()), [preset, from, to]);
+  const deferredRange = useDeferredValue(range);
+  const [publicUrlEnabled, setPublicUrlEnabled] = useState(false);
   const navigate = useNavigate();
   const handleSignOut = useCallback(async () => {
     await signOut({
@@ -199,12 +169,23 @@ function InsightsResolved({
       activeSection="insights"
       avatarUrl={avatarUrl}
       editorPanel={
-        <InsightsPanel
-          range={range}
-          selectedPreset={searchPreset(search)}
-          stats={stats}
-          busy={busy}
-        />
+        <Suspense
+          fallback={
+            <InsightsPanel
+              range={range}
+              selectedPreset={searchPreset(search)}
+              stats={null}
+              loading
+            />
+          }
+        >
+          <InsightsResolved
+            range={deferredRange}
+            search={search}
+            busy={range !== deferredRange}
+            onPublicUrlEnabled={setPublicUrlEnabled}
+          />
+        </Suspense>
       }
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
@@ -213,6 +194,33 @@ function InsightsResolved({
       profileHref={publicUrlEnabled ? `/${handle}` : undefined}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}
       title={m.insights_heading()}
+    />
+  );
+}
+
+function InsightsResolved({
+  range,
+  search,
+  busy,
+  onPublicUrlEnabled,
+}: {
+  range: InsightsRange;
+  search: InsightsSearch;
+  busy: boolean;
+  onPublicUrlEnabled: (enabled: boolean) => void;
+}) {
+  const result = useLazyLoadQuery<InsightsRouteQueryType>(InsightsRouteQueryRequest, range, {
+    fetchPolicy: "network-only",
+    networkCacheConfig: { force: true },
+  });
+  const publicUrlEnabled = result.viewer?.publicSnapshot?.publicUrlEnabled ?? false;
+  useEffect(() => onPublicUrlEnabled(publicUrlEnabled), [onPublicUrlEnabled, publicUrlEnabled]);
+  return (
+    <InsightsPanel
+      range={range}
+      selectedPreset={searchPreset(search)}
+      stats={result.viewer?.viewStats ?? null}
+      busy={busy}
     />
   );
 }
@@ -383,12 +391,8 @@ function InsightsPanel({
           {m.insights_period_note()}
           {busy || loading ? <span className="sr-only">{m.insights_loading()}</span> : null}
         </output>
-        {loading ? (
-          <Skeleton className="mt-4 block h-40 w-full" radius="16" />
-        ) : (
-          <ViewsChart series={series} />
-        )}
-        <details className="mt-4" data-insights-history="">
+        <ViewsChart series={series} loading={loading} />
+        <details className="mt-4" data-insights-history="" inert={loading || undefined}>
           <summary className="cursor-pointer text-body-small text-text-secondary focus-visible:outline-2 focus-visible:outline-focus">
             {m.insights_table_caption()}
           </summary>
@@ -472,9 +476,19 @@ function InsightsBreakdowns({
           return (
             <section className="min-w-0 rounded-container border border-border p-4" key={dimension}>
               <h3 className="text-body-small font-medium">{title}</h3>
-              <div className="mt-3 h-24 overflow-auto">
+              <div className="mt-3 h-24 overflow-auto" data-insights-breakdown="">
                 {loading ? (
-                  <Skeleton className="block h-full w-full" />
+                  <ul className="space-y-2" aria-hidden="true">
+                    {["first", "second", "third"].map((row) => (
+                      <li
+                        className="flex h-[1lh] items-center justify-between gap-3 text-body-small"
+                        key={row}
+                      >
+                        <Skeleton className="h-[1em] w-1/2" />
+                        <Skeleton className="h-[1em] w-[2ch]" />
+                      </li>
+                    ))}
+                  </ul>
                 ) : entries.length ? (
                   <ul className="space-y-2">
                     {entries.map((entry) => (

@@ -21,15 +21,31 @@ test("keeps the selected insights window through navigation", async ({ page }) =
   await expect(last7Days).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
 });
 
-for (const width of [390, 1280]) {
-  test(`keeps insights geometry through loading and empty responses at ${width}px`, async ({
+for (const { width, empty, locale } of [
+  ...[390, 768, 1280].flatMap((viewportWidth) =>
+    [false, true].map((emptyResponse) => ({
+      width: viewportWidth,
+      empty: emptyResponse,
+      locale: "en",
+    })),
+  ),
+  { width: 390, empty: false, locale: "ko" },
+  { width: 1280, empty: false, locale: "ko" },
+]) {
+  test(`matches ${empty ? "empty" : "populated"} insights geometry through loading at ${width}px in ${locale}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/dashboard");
-    await expect(page.getByRole("textbox", { name: "Display name", exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await page.context().addCookies(
+      ["PARAGLIDE_LOCALE", "WORKING_CV_LANGUAGE_PREFERENCE"].map((name) => ({
+        name,
+        value: locale,
+        url: `http://localhost:${process.env.E2E_WEB_PORT ?? "3000"}`,
+      })),
+    );
+    await page.goto("/explore");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
       release = resolve;
@@ -45,11 +61,19 @@ for (const width of [390, 1280]) {
               publicSnapshot: null,
               viewStats: {
                 asOf: new Date().toISOString(),
-                totalViews: 0,
-                windowUniques: 0,
+                totalViews: empty ? 0 : 1234,
+                windowUniques: empty ? 0 : 12,
                 days: [],
-                hours: [],
-                breakdown: [],
+                hours: empty
+                  ? []
+                  : [{ hour: new Date().toISOString().slice(0, 13), views: 1234, uniques: 12 }],
+                breakdown: empty
+                  ? []
+                  : [
+                      { dimension: "source", value: "linkedin.com", views: 12 },
+                      { dimension: "device", value: "desktop", views: 12 },
+                      { dimension: "browser", value: "Chrome", views: 12 },
+                    ],
               },
             },
           },
@@ -66,6 +90,25 @@ for (const width of [390, 1280]) {
     const cards = await page
       .locator("[data-insights-summary-card]")
       .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()));
+    const chart = page.locator("[data-insights-chart]");
+    const chartBefore = await chart.boundingBox();
+    const barsBefore = await chart
+      .locator(":scope > div")
+      .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()));
+    const valuesBefore = await panel
+      .locator("[data-insights-value]")
+      .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()));
+    const breakdowns = page.locator("[data-insights-breakdown]");
+    const rowsBefore = await breakdowns.evaluateAll((elements) =>
+      elements.map((el) => el.querySelector("li")?.getBoundingClientRect().toJSON()),
+    );
+    if (width >= 768)
+      await expect(
+        page.getByRole("button", {
+          name: locale === "ko" ? "내비게이션 접기" : "Collapse navigation",
+          exact: true,
+        }),
+      ).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("pending.png"), fullPage: true });
     release();
     await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
@@ -76,7 +119,51 @@ for (const width of [390, 1280]) {
         .locator("[data-insights-summary-card]")
         .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON())),
     ).toEqual(cards);
-    await expect(page.getByText("No views recorded yet.").filter({ visible: true })).toBeVisible();
+    expect(await chart.boundingBox()).toEqual(chartBefore);
+    expect(
+      await panel
+        .locator("[data-insights-value]")
+        .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON())),
+    ).toEqual(valuesBefore);
+    if (!empty) {
+      const barsAfter = await chart.locator(":scope > div").evaluateAll((elements) =>
+        elements.map((el) => ({
+          ...el.getBoundingClientRect().toJSON(),
+          background: getComputedStyle(el).backgroundColor,
+        })),
+      );
+      expect(barsAfter.map(({ x, width: barWidth }) => ({ x, width: barWidth }))).toEqual(
+        barsBefore.map(({ x, width: barWidth }) => ({ x, width: barWidth })),
+      );
+      expect(Math.max(...barsAfter.map((bar) => bar.height))).toBe(barsBefore[0]?.height);
+      expect(
+        barsAfter.every((bar) => !["rgba(0, 0, 0, 0)", "transparent"].includes(bar.background)),
+      ).toBe(true);
+    }
+    const rowsAfter = empty
+      ? []
+      : await breakdowns.evaluateAll((elements) =>
+          elements.map((el) => el.querySelector("li")?.getBoundingClientRect().toJSON()),
+        );
+    if (!empty) expect(rowsAfter).toEqual(rowsBefore);
+    else
+      await expect(page.getByText("No views recorded yet.", { exact: true }).first()).toBeVisible();
+    await test.info().attach("geometry.json", {
+      body: JSON.stringify(
+        {
+          width,
+          panelBefore: before,
+          panelAfter: after,
+          chartBefore,
+          chartAfter: await chart.boundingBox(),
+          rowsBefore,
+          rowsAfter,
+        },
+        null,
+        2,
+      ),
+      contentType: "application/json",
+    });
     await page.screenshot({ path: test.info().outputPath("loaded.png"), fullPage: true });
   });
 }
@@ -134,4 +221,39 @@ test("refetches filter data, keeps content during slow requests, and handles rap
   await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
   expect(variables.some((input) => input.hours === 24 && input.from === null)).toBe(true);
   expect(variables.filter((input) => input.hours === null).length).toBeGreaterThanOrEqual(2);
+});
+
+test("keeps the collapsed navigation mounted while a filter changes with slow authentication", async ({
+  page,
+}) => {
+  await page.goto("/insights");
+  await expect(page.locator("[data-insights-summary-card]").first()).toContainText("Total views");
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
+  const toggle = page.getByRole("button", { name: "Expand navigation", exact: true });
+  await expect(toggle).toBeVisible();
+  const original = await toggle.elementHandle();
+  let sessionRequests = 0;
+  await page.route("**/*", async (route) => {
+    if (
+      route.request().url().includes("/_serverFn/") ||
+      route.request().url().includes("/api/auth/get-session")
+    ) {
+      sessionRequests += 1;
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+    }
+    if (route.request().postData()?.includes("InsightsRouteQuery"))
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.continue();
+  });
+  await page.getByRole("tab", { name: "Last 7 days", exact: true }).click();
+  await expect(page.locator("[data-insights-busy]")).toBeAttached();
+  await expect(page.locator("nav [data-skeleton-tone]")).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Last 7 days", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(toggle).toBeVisible();
+  expect(await original?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(sessionRequests).toBe(0);
 });
