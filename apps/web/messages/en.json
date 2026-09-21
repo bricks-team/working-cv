@@ -444,7 +444,7 @@
   "insights_column_hour": "Time",
   "insights_column_views": "Views",
   "insights_column_visitors": "Visitors",
-  "insights_table_caption": "Views and visitors for your public CV over the selected period",
+  "insights_table_caption": "Detailed statistics by period",
   "insights_empty": "No views recorded yet.",
   "insights_methodology": "Visitor estimates use IP and User-Agent with a daily random salt. Returning visitors count once per UTC day, so totals across days are not distinct people. Raw IP, User-Agent and individual visitor records are not shown.",
   "insights_range_label": "Time range",
@@ -507,5 +507,6 @@
   "insights_device_mobile": "Mobile",
   "insights_device_tablet": "Tablet",
   "insights_breakdown_note": "View counts by category. Older views have no breakdown; referrers may be hidden and device/browser detection is approximate.",
-  "insights_breakdown_empty": "No breakdown recorded in this period."
+  "insights_breakdown_empty": "No breakdown recorded in this period.",
+  "insights_breakdown_help_label": "About {category} counts"
 }

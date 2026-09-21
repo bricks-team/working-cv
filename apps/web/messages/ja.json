@@ -444,7 +444,7 @@
   "insights_column_hour": "時間",
   "insights_column_views": "閲覧数",
   "insights_column_visitors": "訪問者",
-  "insights_table_caption": "公開履歴書の期間ごとの閲覧数と訪問者",
+  "insights_table_caption": "期間別の詳細統計",
   "insights_empty": "まだ閲覧の記録がありません。",
   "insights_methodology": "訪問者はIPとUser-Agentに日替わりの乱数を加えて推定します。同じ訪問者もUTC日付ごとに数えるため、複数日の合計は実人数ではありません。元のIP、User-Agent、個別の訪問記録は表示しません。",
   "insights_range_label": "期間",
@@ -507,5 +507,6 @@
   "insights_device_mobile": "モバイル",
   "insights_device_tablet": "タブレット",
   "insights_breakdown_note": "項目別の閲覧数です。以前の閲覧には内訳がなく、参照元は非表示の場合があり、デバイスとブラウザーは推定です。",
-  "insights_breakdown_empty": "この期間の内訳は記録されていません。"
+  "insights_breakdown_empty": "この期間の内訳は記録されていません。",
+  "insights_breakdown_help_label": "{category}の集計について"
 }

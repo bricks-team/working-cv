@@ -444,7 +444,7 @@
   "insights_column_hour": "시간",
   "insights_column_views": "조회수",
   "insights_column_visitors": "방문자",
-  "insights_table_caption": "공개 이력서의 기간별 조회수와 방문자",
+  "insights_table_caption": "기간별 상세 통계",
   "insights_empty": "아직 기록된 조회가 없어요.",
   "insights_methodology": "방문자 추정치는 IP와 User-Agent에 매일 바뀌는 난수를 섞어 계산해요. 같은 방문자도 UTC 날짜가 바뀌면 다시 계산하므로 여러 날의 합계는 순 방문자 수가 아니에요. 원본 IP·User-Agent와 개별 방문 기록은 보여주지 않아요.",
   "insights_range_label": "기간",
@@ -507,5 +507,6 @@
   "insights_device_mobile": "모바일",
   "insights_device_tablet": "태블릿",
   "insights_breakdown_note": "항목별 조회수예요. 이전 조회에는 상세 집계가 없고, 유입 정보는 숨겨질 수 있으며 기기·브라우저 분류는 추정치예요.",
-  "insights_breakdown_empty": "이 기간에 기록된 상세 집계가 없어요."
+  "insights_breakdown_empty": "이 기간에 기록된 상세 집계가 없어요.",
+  "insights_breakdown_help_label": "{category} 집계 안내"
 }

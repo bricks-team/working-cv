@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
-import { CircleQuestionMarkIcon } from "@working-cv/icon";
+import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
@@ -392,9 +392,17 @@ function InsightsPanel({
           {busy || loading ? <span className="sr-only">{m.insights_loading()}</span> : null}
         </output>
         <ViewsChart series={series} loading={loading} />
-        <details className="mt-4" data-insights-history="" inert={loading || undefined}>
-          <summary className="cursor-pointer text-body-small text-text-secondary focus-visible:outline-2 focus-visible:outline-focus">
+        <details
+          className="group/history mt-4"
+          data-insights-history=""
+          inert={loading || undefined}
+        >
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-150 hover:bg-background hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
             {m.insights_table_caption()}
+            <ChevronDownIcon
+              size={16}
+              className="shrink-0 transition-transform duration-150 ease-out group-open/history:rotate-180 motion-reduce:transition-none"
+            />
           </summary>
           <Box className="mt-3 max-h-56 overflow-auto">
             {loading ? (
@@ -463,8 +471,7 @@ function InsightsBreakdowns({
   };
   return (
     <>
-      <p className="mt-6 text-caption text-text-secondary">{m.insights_breakdown_note()}</p>
-      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-3">
         {(
           [
             ["source", m.insights_sources()],
@@ -475,7 +482,25 @@ function InsightsBreakdowns({
           const entries = rows.filter((row) => row.dimension === dimension);
           return (
             <section className="min-w-0 rounded-container border border-border p-4" key={dimension}>
-              <h3 className="text-body-small font-medium">{title}</h3>
+              <Flex align="center" gap="x1">
+                <h3 className="text-body-small font-medium">{title}</h3>
+                <HelpBubble.Root>
+                  <HelpBubble.Trigger
+                    closeDelay={100}
+                    delay={200}
+                    openOnHover
+                    render={
+                      <IconButton
+                        aria-label={m.insights_breakdown_help_label({ category: title })}
+                        className="text-foreground-muted"
+                        icon={<CircleQuestionMarkIcon />}
+                        size="xsmall"
+                      />
+                    }
+                  />
+                  <HelpBubble.Content>{m.insights_breakdown_note()}</HelpBubble.Content>
+                </HelpBubble.Root>
+              </Flex>
               <div className="mt-3 h-24 overflow-auto" data-insights-breakdown="">
                 {loading ? (
                   <ul className="space-y-2" aria-hidden="true">
