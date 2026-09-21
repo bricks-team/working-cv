@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Box, ChipTab, Flex, HelpBubble, IconButton } from "@working-cv/design-system";
+import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback } from "react";
+import { lazy, Suspense, useCallback, use, useDeferredValue } from "react";
 import { fetchQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
@@ -32,10 +32,7 @@ import {
   getDashboardShellLabels,
 } from "./dashboard/-components/dashboard-shell-config";
 import { DashboardShell } from "./dashboard/-components/dashboard-shell";
-import {
-  DashboardSkeleton,
-  InsightsPanelSkeleton,
-} from "./dashboard/-components/dashboard-skeleton";
+import { DashboardSkeleton } from "./dashboard/-components/dashboard-skeleton";
 
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
@@ -45,12 +42,7 @@ interface BucketViews {
   views: number;
 }
 
-type InsightsStats = {
-  readonly days: readonly { day: string; uniques: number; views: number }[];
-  readonly hours: readonly { hour: string; uniques: number; views: number }[];
-  readonly totalViews: number;
-  readonly windowUniques: number;
-} | null;
+type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["viewStats"];
 
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
@@ -61,18 +53,18 @@ export const Route = createFileRoute("/insights")({
     if (!session) throw redirect({ to: routes.login });
     if (!session.user.username) throw redirect({ to: routes.onboarding });
     const range = searchRange(deps, new Date());
-    const result = await fetchQuery<InsightsRouteQueryType>(
+    const result = fetchQuery<InsightsRouteQueryType>(
       getCurrentEnvironment(),
       InsightsRouteQueryRequest,
       range,
+      { networkCacheConfig: { force: true } },
     ).toPromise();
     return {
       avatarUrl: session.user.image ?? undefined,
       handle: session.user.username,
       preset: searchPreset(deps),
-      publicUrlEnabled: result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false,
+      result,
       range,
-      stats: result?.viewer?.viewStats ?? null,
     };
   },
   component: InsightsRoute,
@@ -86,10 +78,18 @@ export const Route = createFileRoute("/insights")({
 });
 
 function InsightsPending() {
+  const search = parseInsightsSearch(useRouterState({ select: (state) => state.location.search }));
   return (
     <DashboardSkeleton
       loadingLabel={m.dashboard_loading()}
-      panel={<InsightsPanelSkeleton />}
+      panel={
+        <InsightsPanel
+          range={searchRange(search, new Date())}
+          selectedPreset={searchPreset(search)}
+          stats={null}
+          loading
+        />
+      }
       sectionsLabel={m.dashboard_sections()}
     />
   );
@@ -100,16 +100,24 @@ function rangeLabel(preset: InsightsRangePreset): string {
   return days === null ? m.insights_range_24h() : m.insights_window({ days });
 }
 
-function SummaryCard({ label, value }: { label: string; value: number }) {
+function SummaryCard({
+  label,
+  value,
+  loading,
+}: {
+  label: string;
+  value: number;
+  loading?: boolean;
+}) {
   return (
     <Box
       className="flex-1 rounded-container border border-border bg-background p-4"
       data-insights-summary-card=""
     >
       <p className="text-sm text-text-secondary">{label}</p>
-      <p className="mt-1 font-semibold text-2xl text-text-primary tabular-nums">
-        {value.toLocaleString()}
-      </p>
+      <Box className="mt-1 flex h-[1lh] items-center font-semibold text-2xl text-text-primary tabular-nums">
+        {loading ? <Skeleton className="block h-[1em] w-12" /> : value.toLocaleString()}
+      </Box>
     </Box>
   );
 }
@@ -117,6 +125,17 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
 function ViewsChart({ series }: { series: readonly BucketViews[] }) {
   const peak = Math.max(1, ...series.map((entry) => entry.views));
 
+  if (series.every((entry) => entry.views === 0)) {
+    return (
+      <Flex
+        align="center"
+        justify="center"
+        className="mt-4 h-40 rounded-container border border-border bg-background p-4"
+      >
+        <p className="text-center text-body-small text-text-secondary">{m.insights_empty()}</p>
+      </Flex>
+    );
+  }
   return (
     <Flex
       align="end"
@@ -135,7 +154,33 @@ function ViewsChart({ series }: { series: readonly BucketViews[] }) {
 }
 
 function InsightsRoute() {
-  const { avatarUrl, handle, preset, publicUrlEnabled, range, stats } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  const deferred = useDeferredValue(data);
+  return (
+    <Suspense fallback={<InsightsPending />}>
+      <InsightsResolved data={deferred} search={Route.useSearch()} busy={data !== deferred} />
+    </Suspense>
+  );
+}
+
+function InsightsResolved({
+  data,
+  search,
+  busy,
+}: {
+  data: {
+    avatarUrl?: string;
+    handle: string;
+    range: InsightsRange;
+    result: Promise<InsightsRouteQueryType["response"] | undefined>;
+  };
+  search: InsightsSearch;
+  busy: boolean;
+}) {
+  const { avatarUrl, handle, range } = data;
+  const result = use(data.result);
+  const stats = result?.viewer?.viewStats ?? null;
+  const publicUrlEnabled = result?.viewer?.publicSnapshot?.publicUrlEnabled ?? false;
   const navigate = useNavigate();
   const handleSignOut = useCallback(async () => {
     await signOut({
@@ -153,7 +198,14 @@ function InsightsRoute() {
       actions={getDashboardShellActions()}
       activeSection="insights"
       avatarUrl={avatarUrl}
-      editorPanel={<InsightsPanel range={range} selectedPreset={preset} stats={stats} />}
+      editorPanel={
+        <InsightsPanel
+          range={range}
+          selectedPreset={searchPreset(search)}
+          stats={stats}
+          busy={busy}
+        />
+      }
       handle={handle}
       onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
       onMcp={() => void navigate({ to: routes.mcp })}
@@ -171,7 +223,9 @@ function RangeControls({
   onSelect,
   range,
   selectedPreset,
+  disabled = false,
 }: {
+  readonly disabled?: boolean;
   readonly onSelect: (search: InsightsSearch) => void;
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
@@ -192,7 +246,7 @@ function RangeControls({
     >
       <ChipTab.List aria-label={m.insights_range_label()}>
         {INSIGHTS_RANGE_PRESETS.map((preset) => (
-          <ChipTab.Trigger key={preset} value={preset}>
+          <ChipTab.Trigger disabled={disabled} key={preset} value={preset}>
             {rangeLabel(preset)}
           </ChipTab.Trigger>
         ))}
@@ -204,6 +258,7 @@ function RangeControls({
           }
         >
           <InsightsRangePicker
+            disabled={disabled}
             from={calendarRange?.from ?? ""}
             maxDate={new Date()}
             onChange={onSelect}
@@ -221,13 +276,17 @@ function InsightsPanel({
   range,
   selectedPreset,
   stats,
+  loading = false,
+  busy = false,
 }: {
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
   readonly stats: InsightsStats;
+  readonly loading?: boolean;
+  readonly busy?: boolean;
 }) {
   const navigate = useNavigate();
-  const busy = useRouterState({ select: (state) => state.isLoading });
+
   const selectRange = useCallback(
     (search: InsightsSearch) => {
       void navigate({ replace: true, search, to: routes.insights });
@@ -242,13 +301,15 @@ function InsightsPanel({
         uniques: entry.uniques,
         views: entry.views,
       }))
-    : buildHourlySeries(stats?.hours ?? [], range.hours ?? ROLLING_WINDOW_HOURS, new Date()).map(
-        (entry) => ({
-          label: toLocalHourLabel(entry.hour),
-          uniques: entry.uniques,
-          views: entry.views,
-        }),
-      );
+    : buildHourlySeries(
+        stats?.hours ?? [],
+        range.hours ?? ROLLING_WINDOW_HOURS,
+        new Date(stats?.asOf ?? Date.now()),
+      ).map((entry) => ({
+        label: toLocalHourLabel(entry.hour),
+        uniques: entry.uniques,
+        views: entry.views,
+      }));
   const rows = series.filter((entry) => entry.views > 0 || entry.uniques > 0).toReversed();
   const windowViews = series.reduce((total, entry) => total + entry.views, 0);
   const windowUniques = stats?.windowUniques ?? 0;
@@ -292,56 +353,149 @@ function InsightsPanel({
             {windowLabel}
           </p>
         </Box>
-        <RangeControls onSelect={selectRange} range={range} selectedPreset={selectedPreset} />
+        <RangeControls
+          disabled={loading}
+          onSelect={selectRange}
+          range={range}
+          selectedPreset={selectedPreset}
+        />
       </Flex>
-      <Box aria-busy={busy || undefined} className="p-dimension-5">
+      <Box
+        aria-busy={busy || loading || undefined}
+        className="p-dimension-5"
+        data-insights-busy={busy || loading || undefined}
+      >
         <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
-          <SummaryCard label={m.insights_total_views()} value={stats?.totalViews ?? 0} />
-          <SummaryCard label={m.insights_window_views()} value={windowViews} />
-          <SummaryCard label={m.insights_window_visitors()} value={windowUniques} />
+          <SummaryCard
+            loading={loading}
+            label={m.insights_total_views()}
+            value={stats?.totalViews ?? 0}
+          />
+          <SummaryCard loading={loading} label={m.insights_window_views()} value={windowViews} />
+          <SummaryCard
+            loading={loading}
+            label={m.insights_window_visitors()}
+            value={windowUniques}
+          />
         </Flex>
 
-        {rows.length === 0 ? (
-          <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
-            {m.insights_empty()}
-          </p>
+        <output className="mt-3 block min-h-5 text-caption text-text-secondary">
+          {m.insights_period_note()}
+          {busy || loading ? <span className="sr-only">{m.insights_loading()}</span> : null}
+        </output>
+        {loading ? (
+          <Skeleton className="mt-4 block h-40 w-full" radius="16" />
         ) : (
-          <>
-            <ViewsChart series={series} />
-            <Box as="table" className="mt-6 w-full text-sm">
-              <caption className="sr-only">{m.insights_table_caption()}</caption>
-              <thead>
-                <tr className="border-border border-b text-left text-text-secondary">
-                  <th className="py-2 font-medium" scope="col">
-                    {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
-                  </th>
-                  <th className="py-2 text-right font-medium" scope="col">
-                    {m.insights_column_views()}
-                  </th>
-                  <th className="py-2 text-right font-medium" scope="col">
-                    {m.insights_column_visitors()}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((entry) => (
-                  <tr className="border-border border-b" key={entry.label}>
-                    <th className="py-2 font-normal text-text-primary" scope="row">
-                      {entry.label}
-                    </th>
-                    <td className="py-2 text-right tabular-nums text-text-primary">
-                      {entry.views}
-                    </td>
-                    <td className="py-2 text-right tabular-nums text-text-primary">
-                      {entry.uniques}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Box>
-          </>
+          <ViewsChart series={series} />
         )}
+        <details className="mt-4" data-insights-history="">
+          <summary className="cursor-pointer text-body-small text-text-secondary focus-visible:outline-2 focus-visible:outline-focus">
+            {m.insights_table_caption()}
+          </summary>
+          <Box className="mt-3 max-h-56 overflow-auto">
+            {loading ? (
+              <Skeleton className="block h-full w-full" radius="8" />
+            ) : rows.length === 0 ? (
+              <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
+                {m.insights_empty()}
+              </p>
+            ) : (
+              <>
+                <Box as="table" className="w-full text-sm">
+                  <caption className="sr-only">{m.insights_table_caption()}</caption>
+                  <thead>
+                    <tr className="border-border border-b text-left text-text-secondary">
+                      <th className="py-2 font-medium" scope="col">
+                        {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
+                      </th>
+                      <th className="py-2 text-right font-medium" scope="col">
+                        {m.insights_column_views()}
+                      </th>
+                      <th className="py-2 text-right font-medium" scope="col">
+                        {m.insights_column_visitors()}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((entry) => (
+                      <tr className="border-border border-b" key={entry.label}>
+                        <th className="py-2 font-normal text-text-primary" scope="row">
+                          {entry.label}
+                        </th>
+                        <td className="py-2 text-right tabular-nums text-text-primary">
+                          {entry.views}
+                        </td>
+                        <td className="py-2 text-right tabular-nums text-text-primary">
+                          {entry.uniques}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Box>
+              </>
+            )}
+          </Box>
+        </details>
+        <InsightsBreakdowns rows={stats?.breakdown ?? []} loading={loading} />
       </Box>
     </Box>
+  );
+}
+
+function InsightsBreakdowns({
+  rows,
+  loading,
+}: {
+  rows: readonly { dimension: string; value: string; views: number }[];
+  loading: boolean;
+}) {
+  const labels: Record<string, string> = {
+    direct: m.insights_source_direct(),
+    internal: m.insights_source_internal(),
+    other: m.insights_other(),
+    desktop: m.insights_device_desktop(),
+    mobile: m.insights_device_mobile(),
+    tablet: m.insights_device_tablet(),
+  };
+  return (
+    <>
+      <p className="mt-6 text-caption text-text-secondary">{m.insights_breakdown_note()}</p>
+      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
+        {(
+          [
+            ["source", m.insights_sources()],
+            ["device", m.insights_devices()],
+            ["browser", m.insights_browsers()],
+          ] as const
+        ).map(([dimension, title]) => {
+          const entries = rows.filter((row) => row.dimension === dimension);
+          return (
+            <section className="min-w-0 rounded-container border border-border p-4" key={dimension}>
+              <h3 className="text-body-small font-medium">{title}</h3>
+              <div className="mt-3 h-24 overflow-auto">
+                {loading ? (
+                  <Skeleton className="block h-full w-full" />
+                ) : entries.length ? (
+                  <ul className="space-y-2">
+                    {entries.map((entry) => (
+                      <li className="flex justify-between gap-3 text-body-small" key={entry.value}>
+                        <span className="min-w-0 break-all">
+                          {labels[entry.value] ?? entry.value}
+                        </span>
+                        <span className="tabular-nums">{entry.views.toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-body-small text-text-secondary">
+                    {m.insights_breakdown_empty()}
+                  </p>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }

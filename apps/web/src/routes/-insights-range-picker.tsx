@@ -5,6 +5,7 @@ import { getLocale } from "~/paraglide/runtime";
 import { fromCalendarDate, toCalendarDate } from "./-insights-range";
 
 interface InsightsRangePickerProps {
+  readonly disabled?: boolean;
   readonly from: string;
   readonly maxDate: Date;
   readonly onChange: (range: { from: string; to: string }) => void;
@@ -14,6 +15,7 @@ interface InsightsRangePickerProps {
 }
 
 export default function InsightsRangePicker({
+  disabled = false,
   from,
   maxDate,
   onChange,
@@ -51,7 +53,7 @@ export default function InsightsRangePicker({
       previousLabel={m.date_picker_previous()}
       startDate={startDate}
       trigger={
-        <ChipTab.Trigger value={value}>
+        <ChipTab.Trigger disabled={disabled} value={value}>
           {selected ? m.insights_range_custom_value({ from, to }) : m.insights_range_custom()}
         </ChipTab.Trigger>
       }

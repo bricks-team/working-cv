@@ -446,7 +446,7 @@
   "insights_column_visitors": "Visitors",
   "insights_table_caption": "Views and visitors for your public CV over the selected period",
   "insights_empty": "No views recorded yet.",
-  "insights_methodology": "Visitors are counted once a day with an identifier that cannot be traced back to a person.",
+  "insights_methodology": "Visitor estimates use IP and User-Agent with a daily random salt. Returning visitors count once per UTC day, so totals across days are not distinct people. Raw IP, User-Agent and individual visitor records are not shown.",
   "insights_range_label": "Time range",
   "insights_range_24h": "Last 24 hours",
   "insights_range_custom_value": "{from} to {to}",
@@ -494,5 +494,18 @@
   "dashboard_snackbar_unlisted": "Your CV now opens only through the share link.",
   "dashboard_snackbar_appearance_updated": "CV theme updated.",
   "dashboard_errors_appearance_update_failed": "Could not update the CV theme. Please try again.",
-  "cv_loading": "Loading CV"
+  "cv_loading": "Loading CV",
+  "insights_loading": "Updating insights…",
+  "insights_period_note": "Hourly counts include the current partial hour; day ranges use UTC. Total views are all-time.",
+  "insights_sources": "Referring sites",
+  "insights_devices": "Devices",
+  "insights_browsers": "Browsers",
+  "insights_source_direct": "Direct / unknown",
+  "insights_source_internal": "Within working.cv",
+  "insights_other": "Other / unknown",
+  "insights_device_desktop": "Desktop",
+  "insights_device_mobile": "Mobile",
+  "insights_device_tablet": "Tablet",
+  "insights_breakdown_note": "View counts by category. Older views have no breakdown; referrers may be hidden and device/browser detection is approximate.",
+  "insights_breakdown_empty": "No breakdown recorded in this period."
 }

@@ -37,6 +37,12 @@ executeD1(
      'Product designer',
      'Seoul'
    );
+   INSERT INTO user (id, name, email, email_verified, username)
+   VALUES ('insights-owner', 'Insights Owner', 'insights@example.com', 1, 'insights-owner');
+   INSERT INTO public_cv (user_id, payload, version, discoverable, display_name)
+   VALUES ('insights-owner', '{"profile":{"displayName":"Insights Owner"},"positions":[],"educations":[],"projects":[],"certifications":[],"positionOrder":[],"projectOrder":[]}', 1, 0, 'Insights Owner');
+   INSERT INTO session (id, expires_at, token, user_id)
+   VALUES ('insights-session', 4102444800, 'working-cv-insights-session', 'insights-owner');
    INSERT INTO session (id, expires_at, token, user_id)
    VALUES ('e2e-session', 4102444800, 'working-cv-e2e-session', 'e2e-user');
    INSERT INTO session (id, expires_at, token, user_id)

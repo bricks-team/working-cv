@@ -20,6 +20,7 @@ describe("D1 migrations", () => {
       "0005_remove-skills.sql",
       "0006_hourly-view-buckets.sql",
       "0007_visitor-hour-buckets.sql",
+      "0008_cv-view-breakdowns.sql",
     ]);
   });
 

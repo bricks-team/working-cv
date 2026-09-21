@@ -446,7 +446,7 @@
   "insights_column_visitors": "방문자",
   "insights_table_caption": "공개 이력서의 기간별 조회수와 방문자",
   "insights_empty": "아직 기록된 조회가 없어요.",
-  "insights_methodology": "방문자는 개인을 알아낼 수 없는 식별자로 하루에 한 번만 계산해요.",
+  "insights_methodology": "방문자 추정치는 IP와 User-Agent에 매일 바뀌는 난수를 섞어 계산해요. 같은 방문자도 UTC 날짜가 바뀌면 다시 계산하므로 여러 날의 합계는 순 방문자 수가 아니에요. 원본 IP·User-Agent와 개별 방문 기록은 보여주지 않아요.",
   "insights_range_label": "기간",
   "insights_range_24h": "최근 24시간",
   "insights_range_custom_value": "{from} ~ {to}",
@@ -494,5 +494,18 @@
   "dashboard_snackbar_unlisted": "이제 공유 링크로만 이력서를 열 수 있어요.",
   "dashboard_snackbar_appearance_updated": "이력서 테마를 저장했어요.",
   "dashboard_errors_appearance_update_failed": "이력서 테마를 저장하지 못했어요. 다시 시도해 주세요.",
-  "cv_loading": "이력서를 불러오는 중"
+  "cv_loading": "이력서를 불러오는 중",
+  "insights_loading": "인사이트를 업데이트하고 있어요…",
+  "insights_period_note": "시간별 통계는 현재 진행 중인 시간을 포함하고, 일별 기간은 UTC 기준이에요. 전체 조회수는 누적 값이에요.",
+  "insights_sources": "유입 사이트",
+  "insights_devices": "기기",
+  "insights_browsers": "브라우저",
+  "insights_source_direct": "직접 방문 / 알 수 없음",
+  "insights_source_internal": "working.cv 내부",
+  "insights_other": "기타 / 알 수 없음",
+  "insights_device_desktop": "데스크톱",
+  "insights_device_mobile": "모바일",
+  "insights_device_tablet": "태블릿",
+  "insights_breakdown_note": "항목별 조회수예요. 이전 조회에는 상세 집계가 없고, 유입 정보는 숨겨질 수 있으며 기기·브라우저 분류는 추정치예요.",
+  "insights_breakdown_empty": "이 기간에 기록된 상세 집계가 없어요."
 }

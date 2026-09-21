@@ -50,7 +50,7 @@ export function toCalendarDate(value: string): Date | null {
   if (!DAY_PATTERN.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
   const parsed = new Date(year ?? 0, (month ?? 1) - 1, day ?? 1);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) || fromCalendarDate(parsed) !== value ? null : parsed;
 }
 
 /** An hour bucket is shown in the reader's own time zone, as `HH:00`. */
@@ -71,8 +71,16 @@ export function presetRange(preset: InsightsRangePreset, now: Date): InsightsRan
   return { from: toUtcDay(start), hours: null, to: toUtcDay(now) };
 }
 
-export function dayRange(from: string, to: string): InsightsRange {
-  return { from, hours: null, to };
+export function dayRange(from: string, to: string, now = new Date()): InsightsRange {
+  const today = toUtcDay(now);
+  const end = to > today ? today : to;
+  const earliest = new Date(`${end}T00:00:00.000Z`);
+  earliest.setUTCDate(earliest.getUTCDate() - 364);
+  return {
+    from: from > end ? end : from < toUtcDay(earliest) ? toUtcDay(earliest) : from,
+    hours: null,
+    to: end,
+  };
 }
 
 export interface InsightsSearch {
@@ -86,7 +94,7 @@ function readPreset(value: unknown): InsightsRangePreset | undefined {
 }
 
 function readDay(value: unknown): string | undefined {
-  return typeof value === "string" && DAY_PATTERN.test(value) ? value : undefined;
+  return typeof value === "string" && toCalendarDate(value) ? value : undefined;
 }
 
 /**
@@ -103,7 +111,7 @@ export function parseInsightsSearch(search: Record<string, unknown>): InsightsSe
 
 export function searchRange(search: InsightsSearch, now: Date): InsightsRange {
   return search.from && search.to
-    ? dayRange(search.from, search.to)
+    ? dayRange(search.from, search.to, now)
     : presetRange(search.preset ?? DEFAULT_INSIGHTS_PRESET, now);
 }
 
@@ -122,7 +130,7 @@ export function countDays(range: InsightsDayRange): number {
   const from = Date.parse(`${range.from}T00:00:00.000Z`);
   const to = Date.parse(`${range.to}T00:00:00.000Z`);
   if (Number.isNaN(from) || Number.isNaN(to)) return 0;
-  return Math.max(1, Math.round((to - from) / DAY_MS) + 1);
+  return Math.min(365, Math.max(1, Math.round((to - from) / DAY_MS) + 1));
 }
 
 /** Fills gaps so a quiet day still reads as zero rather than disappearing. */

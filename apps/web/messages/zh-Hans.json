@@ -446,7 +446,7 @@
   "insights_column_visitors": "访客",
   "insights_table_caption": "公开简历在所选时段的浏览量与访客",
   "insights_empty": "暂无浏览记录。",
-  "insights_methodology": "访客使用无法追溯到个人的标识符，每天只统计一次。",
+  "insights_methodology": "访客数通过IP、User-Agent和每日随机值估算。同一访客在不同UTC日期会重复计数，因此多日总数不代表独立人数。不展示原始IP、User-Agent或个人访问记录。",
   "insights_range_label": "时间范围",
   "insights_range_24h": "最近 24 小时",
   "insights_range_custom_value": "{from} 至 {to}",
@@ -494,5 +494,18 @@
   "dashboard_snackbar_unlisted": "现在只能通过共享链接打开你的简历。",
   "dashboard_snackbar_appearance_updated": "简历主题已更新。",
   "dashboard_errors_appearance_update_failed": "无法更新简历主题，请重试。",
-  "cv_loading": "正在加载简历"
+  "cv_loading": "正在加载简历",
+  "insights_loading": "正在更新洞察…",
+  "insights_period_note": "小时统计包含当前未结束的小时，日期范围以UTC为准。总浏览量为累计值。",
+  "insights_sources": "来源网站",
+  "insights_devices": "设备",
+  "insights_browsers": "浏览器",
+  "insights_source_direct": "直接访问 / 未知",
+  "insights_source_internal": "working.cv 内部",
+  "insights_other": "其他 / 未知",
+  "insights_device_desktop": "桌面",
+  "insights_device_mobile": "手机",
+  "insights_device_tablet": "平板",
+  "insights_breakdown_note": "按类别统计浏览量。历史浏览没有明细，来源可能被隐藏，设备和浏览器分类为估计值。",
+  "insights_breakdown_empty": "此期间没有记录明细。"
 }

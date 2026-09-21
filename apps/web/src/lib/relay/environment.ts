@@ -21,12 +21,13 @@ function cacheKey(params: { id?: string | null; cacheID?: string }) {
   return params.id ?? params.cacheID ?? null;
 }
 
-const fetchFn: FetchFunction = (params, variables) =>
+const fetchFn: FetchFunction = (params, variables, cacheConfig) =>
   Observable.create((sink) => {
     const isQuery = params.operationKind === "query";
+    const cacheable = isQuery && typeof window !== "undefined";
     const key = cacheKey(params);
 
-    if (isQuery && key) {
+    if (cacheable && key && !cacheConfig.force) {
       const cached = responseCache.get(key, variables);
       if (cached) {
         sink.next(cached);
@@ -45,7 +46,7 @@ const fetchFn: FetchFunction = (params, variables) =>
     })
       .then((response) => response.json() as Promise<GraphQLResponse>)
       .then((json) => {
-        if (isQuery && key) {
+        if (cacheable && key) {
           responseCache.set(key, variables, json);
         }
         sink.next(json);

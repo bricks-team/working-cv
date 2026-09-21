@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import "~/lib/i18n/locale-strategy";
 import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
+import { CvViewReferrerProvider } from "~/lib/cv-view-beacon";
 import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { TelemetryProvider } from "~/lib/telemetry";
@@ -62,7 +63,9 @@ function RootRoute() {
       <TelemetryProvider>
         <RelayProvider>
           <MainContent>
-            <Outlet />
+            <CvViewReferrerProvider>
+              <Outlet />
+            </CvViewReferrerProvider>
           </MainContent>
         </RelayProvider>
       </TelemetryProvider>

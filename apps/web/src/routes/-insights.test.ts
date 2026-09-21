@@ -119,3 +119,11 @@ describe("insights search parameters", () => {
     expect(searchPreset({})).toBe("24h");
   });
 });
+
+it("rejects impossible calendar dates and bounds custom ranges to one year", () => {
+  expect(toCalendarDate("2026-02-30")).toBeNull();
+  expect(parseInsightsSearch({ from: "2026-02-30", to: "2026-03-02" })).toEqual({});
+  expect(
+    searchRange({ from: "2000-01-01", to: "2026-03-10" }, new Date("2026-03-10T12:00:00Z")),
+  ).toEqual({ from: "2025-03-11", to: "2026-03-10", hours: null });
+});

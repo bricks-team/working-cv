@@ -1,7 +1,7 @@
 import { constantTimeEqual, makeSignature } from "better-auth/crypto";
 import { parseServerEnv, type ServerBindings } from "./env";
 
-export const CURRENT_PRIVACY_VERSION = "2026-08-23";
+export const CURRENT_PRIVACY_VERSION = "2026-09-21";
 export const CURRENT_TERMS_VERSION = "2026-08-23";
 
 const ACCEPTANCE_MAX_AGE_SECONDS = 10 * 60;
