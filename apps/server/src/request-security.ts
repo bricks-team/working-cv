@@ -30,7 +30,7 @@ export async function checkRequestSecurity(
   if (url.pathname === "/api/dev/login" && !local)
     return new Response("Not Found", { status: 404 });
   const origin = request.headers.get("origin");
-  if (url.pathname === "/api/graphql" && origin && !origins.origins.has(origin)) {
+  if (url.pathname.startsWith("/api/") && origin && !origins.origins.has(origin)) {
     return finish(rejection(403, "Forbidden"));
   }
   const limiters = [bindings.API_RATE_LIMITER];

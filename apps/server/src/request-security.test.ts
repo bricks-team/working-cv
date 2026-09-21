@@ -54,14 +54,17 @@ describe("Worker request security", () => {
     env.API_RATE_LIMITER.limit.mockRejectedValue(new Error("unavailable"));
     expect((await checkRequestSecurity(request("/api/graphql"), env))?.status).toBe(503);
   });
-  it("rejects an untrusted GraphQL origin before quota or database work", async () => {
-    const env = bindings();
-    expect(
-      (await checkRequestSecurity(request("/api/graphql", { origin: "https://evil.example" }), env))
-        ?.status,
-    ).toBe(403);
-    expect(env.API_RATE_LIMITER.limit).not.toHaveBeenCalled();
-  });
+  it.each(["/api/graphql", "/api/account", "/api/avatar", "/api/cv-images", "/api/events"])(
+    "rejects an untrusted origin on %s before quota or database work",
+    async (path) => {
+      const env = bindings();
+      expect(
+        (await checkRequestSecurity(request(path, { origin: "https://evil.example" }), env))
+          ?.status,
+      ).toBe(403);
+      expect(env.API_RATE_LIMITER.limit).not.toHaveBeenCalled();
+    },
+  );
   it("never exposes development login on a public host", async () => {
     expect(
       (
