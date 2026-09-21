@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const publicCvPayload = JSON.stringify({
   certificationOrder: ["certification-1"],
@@ -91,10 +91,7 @@ async function openPublicCv(
   payload = publicCvPayload,
 ) {
   await page.setViewportSize(viewport);
-  await page.goto("/dashboard");
-  await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible({
-    timeout: 20_000,
-  });
+  await page.goto("/");
   await page.route("**/api/graphql", async (route) => {
     await route.fulfill({
       contentType: "application/json",

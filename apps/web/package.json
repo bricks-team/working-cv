@@ -6,10 +6,8 @@
   "scripts": {
     "relay:schema": "yarn workspace @working-cv/server schema",
     "relay": "yarn relay:schema && relay-compiler",
-    "relay:validate": "yarn relay:schema && relay-compiler --validate",
-    "relay:validate:generated": "relay-compiler --validate",
-    "relay:check": "yarn relay:validate && git diff --exit-code -- ../server/schema.graphql src/__generated__",
-    "relay:check:generated": "yarn relay:validate:generated && git diff --exit-code -- ../server/schema.graphql src/__generated__",
+    "relay:check": "yarn relay:schema && yarn relay:check:generated",
+    "relay:check:generated": "relay-compiler --validate && git diff --exit-code -- ../server/schema.graphql src/__generated__",
     "relay:watch": "yarn relay:schema && relay-compiler --watch",
     "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie custom-browser-language preferredLanguage baseLocale",
     "dev": "vite --host 0.0.0.0 --port 3000",

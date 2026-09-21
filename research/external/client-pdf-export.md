@@ -37,6 +37,5 @@
 - `apps/web/src/lib/export-cv-pdf.test.tsx`
 - `apps/web/src/routes/dashboard/-components/dashboard-editor.tsx`
 - `apps/web/e2e/critical-workflows.spec.ts`
-- `scripts/run-browser-qa.mjs`
 - `apps/server/src/avatar-ingest.ts`
 - `research/internal/oauth-avatar-r2-ingest.md`

@@ -10,7 +10,7 @@ export interface GitHubRepository {
   topics: string[];
 }
 
-export type GitHubRepositoryErrorCode =
+type GitHubRepositoryErrorCode =
   | "invalid_username"
   | "not_found"
   | "rate_limited"

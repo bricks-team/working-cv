@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "./fixtures";
 import { makeSignature } from "better-auth/crypto";
 
 const serverUrl = `http://localhost:${process.env.E2E_SERVER_PORT ?? "8787"}`;

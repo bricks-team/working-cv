@@ -93,7 +93,6 @@ export function startOfWeek(date: CalendarDate, weekStartsOn: WeekDay): Calendar
   return addDays(date, -((weekDayOf(date) - weekStartsOn + 7) % 7));
 }
 
-/** Resolves the first weekday of a locale, falling back to Sunday where unknown. */
 export function resolveWeekStartsOn(locale: string): WeekDay {
   const info = new Intl.Locale(locale) as Intl.Locale & {
     getWeekInfo?: () => { firstDay: number };
@@ -125,7 +124,6 @@ export function buildMonthWeeks(
   );
 }
 
-/** Weekday header labels for a locale, ordered from that locale's first day. */
 export function weekDayLabels(
   locale: string,
   weekStartsOn: WeekDay,

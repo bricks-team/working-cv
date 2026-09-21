@@ -1,7 +1,7 @@
 const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const DEFAULT_ALLOWED_HEADERS = "Content-Type, Authorization";
 
-export interface CorsPolicy {
+interface CorsPolicy {
   origins: ReadonlySet<string>;
 }
 

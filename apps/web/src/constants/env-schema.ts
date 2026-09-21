@@ -16,7 +16,7 @@ const webEnvSchema = object({
   ),
 });
 
-export interface WebEnv {
+interface WebEnv {
   SERVER_URL: string;
 }
 

@@ -18,7 +18,7 @@ const ALLOWED_REMOTE_AVATAR_HOST_SUFFIXES = [
   "twimg.com",
 ] as const;
 
-export interface IngestRemoteAvatarOptions {
+interface IngestRemoteAvatarOptions {
   readonly authOrigin: string;
   readonly bucket: Pick<R2Bucket, "put">;
   readonly fetch?: typeof fetch;

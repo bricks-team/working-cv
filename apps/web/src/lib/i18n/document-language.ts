@@ -1,6 +1,6 @@
 import { isLocale, type Locale } from "~/paraglide/runtime";
 
-export interface DocumentLanguageSearch {
+interface DocumentLanguageSearch {
   readonly lang?: Locale;
 }
 

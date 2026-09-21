@@ -45,4 +45,4 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | yarn commitlint --verbose
       - run: yarn commitlint --from origin/main --to HEAD --verbose
-      - run: yarn ci:quality
+      - run: yarn verify

@@ -1,57 +1,68 @@
 import { Combobox } from "@working-cv/design-system";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useCompanySearch, type CompanySearchResult } from "~/hooks/use-company-search";
+import { useCompanySearch } from "~/hooks/use-company-search";
+import { useSchoolSearch } from "~/hooks/use-school-search";
 import { m } from "~/paraglide/messages";
 
-interface CompanyComboboxProps {
+interface DirectoryItem {
+  readonly id: string;
+  readonly name: string;
+  readonly englishName: string;
+  readonly logoUrl?: string | null;
+}
+
+interface DirectoryComboboxProps {
   readonly ariaDescribedBy?: string;
   readonly ariaLabel: string;
-  readonly companyId?: string;
+  readonly directoryId?: string;
   readonly invalid?: boolean;
-  readonly onChange: (name: string, companyId?: string) => void;
+  readonly items: readonly DirectoryItem[];
+  readonly isSearching: boolean;
+  readonly searchingLabel: string;
+  readonly onChange: (name: string, directoryId?: string) => void;
   readonly placeholder: string;
   readonly value: string;
 }
 
-export function CompanyCombobox({
+function DirectoryCombobox({
   ariaDescribedBy,
   ariaLabel,
-  companyId,
+  directoryId,
   invalid,
+  items,
+  isSearching,
+  searchingLabel,
   onChange,
   placeholder,
   value,
-}: CompanyComboboxProps) {
+}: DirectoryComboboxProps) {
   const [open, setOpen] = useState(false);
-  const selectedReference = useRef({ id: companyId, name: value });
-  const { companies, isSearching } = useCompanySearch(value);
-  const selectedCompany = useMemo<CompanySearchResult | null>(() => {
-    const directoryCompany = companies.find((company) => company.id === companyId);
-    if (directoryCompany) return directoryCompany;
+  const selectedReference = useRef({ id: directoryId, name: value });
+  const selectedItem = useMemo<DirectoryItem | null>(() => {
+    const directoryItem = items.find((item) => item.id === directoryId);
+    if (directoryItem) return directoryItem;
     if (!value) return null;
     return {
       englishName: value,
-      id: companyId ?? "",
-      localName: value,
+      id: directoryId ?? "",
       logoUrl: null,
       name: value,
-      websiteUrl: "",
     };
-  }, [companies, companyId, value]);
-  const canShowPopup = open && value.trim().length >= 2 && (isSearching || companies.length > 0);
+  }, [items, directoryId, value]);
+  const canShowPopup = open && value.trim().length >= 2 && (isSearching || items.length > 0);
 
   useEffect(() => {
-    if (companyId) selectedReference.current = { id: companyId, name: value };
-  }, [companyId, value]);
+    if (directoryId) selectedReference.current = { id: directoryId, name: value };
+  }, [directoryId, value]);
 
   return (
     <Combobox.Root
       autoHighlight
       filter={() => true}
       inputValue={value}
-      itemToStringLabel={(company: CompanySearchResult) => company.name}
-      itemToStringValue={(company: CompanySearchResult) => company.id}
-      items={companies}
+      itemToStringLabel={(item: DirectoryItem) => item.name}
+      itemToStringValue={(item: DirectoryItem) => item.id}
+      items={items}
       modal={false}
       onInputValueChange={(nextValue, { reason }) => {
         if (reason === "item-press") return;
@@ -62,15 +73,15 @@ export function CompanyCombobox({
         setOpen(true);
       }}
       onOpenChange={setOpen}
-      onValueChange={(company: CompanySearchResult | null) => {
-        if (!company) return;
-        selectedReference.current = { id: company.id, name: company.name };
-        onChange(company.name, company.id);
+      onValueChange={(item: DirectoryItem | null) => {
+        if (!item) return;
+        selectedReference.current = { id: item.id, name: item.name };
+        onChange(item.name, item.id);
         setOpen(false);
       }}
       open={canShowPopup}
       required={false}
-      value={selectedCompany}
+      value={selectedItem}
     >
       <Combobox.Input
         aria-busy={isSearching}
@@ -85,24 +96,24 @@ export function CompanyCombobox({
         stretch
       />
       <span aria-live="polite" className="sr-only">
-        {isSearching ? m.position_form_company_searching() : null}
+        {isSearching ? searchingLabel : null}
       </span>
       <Combobox.Portal>
         <Combobox.Positioner className="z-dropdown" sideOffset={8}>
           <Combobox.Popup className="box-border w-[var(--anchor-width)] max-h-[min(var(--available-height),20rem)] overflow-y-auto overscroll-contain">
             {isSearching ? (
               <p className="px-dimension-3 py-dimension-2 text-body-small text-text-tertiary">
-                {m.position_form_company_searching()}
+                {searchingLabel}
               </p>
             ) : (
               <Combobox.List>
-                {(company: CompanySearchResult) => (
+                {(item: DirectoryItem) => (
                   <Combobox.Item
                     className="flex min-h-control-height-medium cursor-default items-center gap-dimension-3 rounded-item px-dimension-3 py-dimension-2 outline-none transition-colors duration-fast ease-easing-standard data-[highlighted]:bg-background-transparent-pressed motion-reduce:transition-none"
-                    key={company.id}
-                    value={company}
+                    key={item.id}
+                    value={item}
                   >
-                    {company.logoUrl ? (
+                    {item.logoUrl ? (
                       <img
                         alt=""
                         className="size-dimension-6 shrink-0 object-contain"
@@ -111,17 +122,17 @@ export function CompanyCombobox({
                         onError={(event) => {
                           event.currentTarget.hidden = true;
                         }}
-                        src={company.logoUrl}
+                        src={item.logoUrl}
                         width={24}
                       />
                     ) : null}
                     <span className="min-w-0">
                       <span className="block truncate text-body-small text-text-primary">
-                        {company.name}
+                        {item.name}
                       </span>
-                      {company.englishName !== company.name ? (
+                      {item.englishName !== item.name ? (
                         <span className="block truncate text-caption text-text-tertiary">
-                          {company.englishName}
+                          {item.englishName}
                         </span>
                       ) : null}
                     </span>
@@ -133,5 +144,42 @@ export function CompanyCombobox({
         </Combobox.Positioner>
       </Combobox.Portal>
     </Combobox.Root>
+  );
+}
+
+type SearchComboboxProps = Omit<
+  DirectoryComboboxProps,
+  "directoryId" | "items" | "isSearching" | "searchingLabel"
+>;
+
+export function CompanyCombobox({
+  companyId,
+  ...props
+}: SearchComboboxProps & { readonly companyId?: string }) {
+  const { companies, isSearching } = useCompanySearch(props.value);
+  return (
+    <DirectoryCombobox
+      {...props}
+      directoryId={companyId}
+      items={companies}
+      isSearching={isSearching}
+      searchingLabel={m.position_form_company_searching()}
+    />
+  );
+}
+
+export function SchoolCombobox({
+  institutionId,
+  ...props
+}: SearchComboboxProps & { readonly institutionId?: string }) {
+  const { schools, isSearching } = useSchoolSearch(props.value);
+  return (
+    <DirectoryCombobox
+      {...props}
+      directoryId={institutionId}
+      items={schools}
+      isSearching={isSearching}
+      searchingLabel={m.education_form_institution_searching()}
+    />
   );
 }

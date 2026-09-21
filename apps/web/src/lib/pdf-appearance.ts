@@ -26,7 +26,7 @@ export const cvPdfBackgrounds = {
   },
 } as const;
 
-export const cvPdfDecorations = ["none", "dots", "frame"] as const;
+const cvPdfDecorations = ["none", "dots", "frame"] as const;
 
 export type CvPdfBackground = keyof typeof cvPdfBackgrounds;
 export type CvPdfDecoration = (typeof cvPdfDecorations)[number];

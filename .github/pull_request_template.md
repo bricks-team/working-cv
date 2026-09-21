@@ -16,13 +16,13 @@
 
 ## Validation evidence
 
-| Validation                 | Result and evidence |
-| -------------------------- | ------------------- |
-| Static checks and types    |                     |
-| Unit tests                 |                     |
-| D1 integration tests       |                     |
-| Browser smoke or full E2E  |                     |
-| Manual or agent-browser QA |                     |
+| Validation                | Result and evidence |
+| ------------------------- | ------------------- |
+| Static checks and types   |                     |
+| Unit tests                |                     |
+| D1 integration tests      |                     |
+| Browser smoke or full E2E |                     |
+| Manual browser QA         |                     |
 
 ## Visual changes
 

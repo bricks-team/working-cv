@@ -4,8 +4,8 @@ import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { Locale } from "~/paraglide/runtime";
 
-export const SUPPORT_EMAIL = "support@working.cv";
-export const SUPPORT_PHONE = "+82-10-6454-9806";
+const SUPPORT_EMAIL = "support@working.cv";
+const SUPPORT_PHONE = "+82-10-6454-9806";
 
 /** Registered identifiers must match the business registration, so they stay untranslated. */
 const OPERATOR_NAME = "나일론브릭스";

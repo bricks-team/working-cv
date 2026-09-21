@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("keeps the selected insights window through navigation", async ({ page }) => {
   await page.goto("/insights");

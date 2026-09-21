@@ -7,7 +7,6 @@ import type {
   GridCellProps,
   GridProps,
   HStackProps,
-  SpacerProps,
   StackProps,
   TextProps,
   VStackProps,
@@ -68,12 +67,6 @@ type VStackRejectsAnchorDisabled = Expect<Not<HasKey<VStackProps<"a">, "disabled
 type VStackHasAnchorRef = Expect<Equal<RefOf<VStackProps<"a">>, AnchorRef>>;
 type VStackRejectsButtonRef = Expect<Not<IsAssignable<ButtonRef, RefOf<VStackProps<"a">>>>>;
 
-type DefaultSpacerRef = Expect<Equal<RefOf<SpacerProps>, ComponentPropsWithRef<"div">["ref"]>>;
-type SpacerHasAnchorHref = Expect<HasKey<SpacerProps<"a">, "href">>;
-type SpacerRejectsAnchorDisabled = Expect<Not<HasKey<SpacerProps<"a">, "disabled">>>;
-type SpacerHasAnchorRef = Expect<Equal<RefOf<SpacerProps<"a">>, AnchorRef>>;
-type SpacerRejectsButtonRef = Expect<Not<IsAssignable<ButtonRef, RefOf<SpacerProps<"a">>>>>;
-
 type DefaultDividerRef = Expect<Equal<RefOf<DividerProps>, ComponentPropsWithRef<"hr">["ref"]>>;
 type DividerHasAnchorHref = Expect<HasKey<DividerProps<"a">, "href">>;
 type DividerRejectsAnchorDisabled = Expect<Not<HasKey<DividerProps<"a">, "disabled">>>;
@@ -89,7 +82,6 @@ type TextRejectsButtonRef = Expect<Not<IsAssignable<ButtonRef, RefOf<TextProps<"
 type AcceptsDeclaredDimension = Expect<IsAssignable<"x2", DimensionToken>>;
 type RejectsUndeclaredDimension = Expect<Not<IsAssignable<"x11", DimensionToken>>>;
 type FlexGapUsesDimension = Expect<Equal<FlexProps["gap"], DimensionToken | undefined>>;
-type SpacerSizeUsesDimension = Expect<Equal<SpacerProps["size"], DimensionToken>>;
 
 export type LayoutTypeContracts = [
   DefaultBoxRef,
@@ -127,11 +119,6 @@ export type LayoutTypeContracts = [
   VStackRejectsAnchorDisabled,
   VStackHasAnchorRef,
   VStackRejectsButtonRef,
-  DefaultSpacerRef,
-  SpacerHasAnchorHref,
-  SpacerRejectsAnchorDisabled,
-  SpacerHasAnchorRef,
-  SpacerRejectsButtonRef,
   DefaultDividerRef,
   DividerHasAnchorHref,
   DividerRejectsAnchorDisabled,
@@ -145,5 +132,4 @@ export type LayoutTypeContracts = [
   AcceptsDeclaredDimension,
   RejectsUndeclaredDimension,
   FlexGapUsesDimension,
-  SpacerSizeUsesDimension,
 ];

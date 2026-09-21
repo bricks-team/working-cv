@@ -13,10 +13,6 @@ export const languageOptions = [
   ["zh-Hant", "繁體中文"],
 ] as const satisfies ReadonlyArray<readonly [LanguagePreference, string | null]>;
 
-export function isCvVisibility(value: string): value is CvVisibility {
-  return (cvVisibilities as readonly string[]).includes(value);
-}
-
 export function visibilityLabel(visibility: CvVisibility): string {
   if (visibility === "public") return m.profile_form_visibility_public();
   if (visibility === "unlisted") return m.profile_form_visibility_unlisted();

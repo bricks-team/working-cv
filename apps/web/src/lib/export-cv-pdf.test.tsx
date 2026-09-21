@@ -20,7 +20,7 @@ vi.mock("@react-pdf/renderer", () => ({
   pdf: renderer.pdf,
 }));
 
-import { exportCvPdf, prepareCvPdfExport } from "./export-cv-pdf";
+import { exportCvPdf } from "./export-cv-pdf";
 
 interface MaterializedNode {
   readonly props: Record<string, unknown>;
@@ -409,26 +409,6 @@ describe("exportCvPdf", () => {
 
     expect(compactPage?.props.style).toContainEqual({ fontFamily: "Pretendard PDF Subset" });
     expect(fullPage?.props.style).toContainEqual({ fontFamily: "Pretendard PDF Full" });
-  });
-
-  it("reuses a PDF prepared from the same immutable resume data", async () => {
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    const data = {
-      certifications: [],
-      educations: [],
-      positions: [],
-      profile: { displayName: "Prepared PDF" },
-      projects: [],
-      username: "prepared-pdf",
-    };
-    const renderCount = renderer.pdf.mock.calls.length;
-
-    await prepareCvPdfExport(data);
-    await exportCvPdf(data);
-
-    expect(renderer.pdf.mock.calls).toHaveLength(renderCount + 1);
   });
 
   it("preserves authored Markdown emphasis, links, paragraphs, and lists in PDF descriptions", async () => {
