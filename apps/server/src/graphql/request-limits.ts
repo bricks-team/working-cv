@@ -1,6 +1,7 @@
 import {
   GraphQLError,
   Kind,
+  OperationTypeNode,
   parse,
   visit,
   type DocumentNode,
@@ -91,7 +92,13 @@ export function checkGraphQLRequest(payload: unknown): DocumentNode {
   };
   for (const definition of document.definitions) {
     if (definition.kind === Kind.OPERATION_DEFINITION)
-      walk(definition.selectionSet, 1, 1, new Set(), definition.operation === "mutation");
+      walk(
+        definition.selectionSet,
+        1,
+        1,
+        new Set(),
+        definition.operation === OperationTypeNode.MUTATION,
+      );
   }
   return document;
 }
