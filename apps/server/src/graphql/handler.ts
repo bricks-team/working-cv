@@ -1,8 +1,15 @@
-import { GraphQLError, type ASTVisitor, type ValidationContext } from "graphql";
+import {
+  GraphQLError,
+  NoSchemaIntrospectionCustomRule,
+  type ASTVisitor,
+  type ValidationContext,
+} from "graphql";
 import { createYoga, type Plugin } from "graphql-yoga";
 import type { ServerBindings } from "~/env";
+import { readBoundedBody, RequestBodyTooLargeError } from "../request-body";
 import { createContext } from "./context";
 import { schema } from "./schema";
+import { checkGraphQLRequest } from "./request-limits";
 
 const ALLOWED_METHODS = "POST, OPTIONS";
 const MAX_GRAPHQL_ALIASES = 20;
@@ -25,7 +32,10 @@ function secureResponse(response: Response): Response {
 }
 
 function isJsonRequest(request: Request): boolean {
-  return request.headers.get("content-type")?.toLowerCase().includes("application/json") ?? false;
+  return (
+    request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ===
+    "application/json"
+  );
 }
 
 export function operationLimitRule(context: ValidationContext): ASTVisitor {
@@ -61,12 +71,14 @@ export function operationLimitRule(context: ValidationContext): ASTVisitor {
 const operationLimitPlugin = {
   onValidate({ addValidationRule }) {
     addValidationRule(operationLimitRule);
+    addValidationRule(NoSchemaIntrospectionCustomRule);
   },
 } satisfies Plugin;
 
 export function createGraphQLHandler(bindings: ServerBindings) {
   const { handleRequest } = createYoga({
     schema,
+    cors: false,
     context: ({ request }) => createContext(bindings, request.headers),
     graphqlEndpoint: "/api/graphql",
     graphiql: false,
@@ -98,13 +110,24 @@ export function createGraphQLHandler(bindings: ServerBindings) {
         }),
       );
     }
-    const contentLength = Number(request.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > MAX_GRAPHQL_REQUEST_BYTES) {
-      return secureResponse(new Response("Payload Too Large", { status: 413 }));
+    let body: string;
+    try {
+      body = await readBoundedBody(request, MAX_GRAPHQL_REQUEST_BYTES);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return secureResponse(new Response("Payload Too Large", { status: 413 }));
+      }
+      return secureResponse(new Response("Bad Request", { status: 400 }));
     }
-    const body = await request.text();
-    if (new TextEncoder().encode(body).byteLength > MAX_GRAPHQL_REQUEST_BYTES) {
-      return secureResponse(new Response("Payload Too Large", { status: 413 }));
+    try {
+      checkGraphQLRequest(JSON.parse(body));
+    } catch {
+      return secureResponse(
+        Response.json(
+          { errors: [{ message: "Invalid or excessive GraphQL request" }] },
+          { status: 400 },
+        ),
+      );
     }
     const response = await handleRequest(new Request(request, { body, method: "POST" }), {});
     return secureResponse(response);

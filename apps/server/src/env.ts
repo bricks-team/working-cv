@@ -74,6 +74,9 @@ export interface ServerEnv {
 }
 
 export interface ServerBindings {
+  API_RATE_LIMITER?: RateLimit;
+  TELEMETRY_RATE_LIMITER?: RateLimit;
+  AUTH_RATE_LIMITER?: RateLimit;
   AUTH_SESSIONS?: KVNamespace;
   OAUTH_KV?: KVNamespace;
   OAUTH_PROVIDER?: import("@cloudflare/workers-oauth-provider").OAuthHelpers;

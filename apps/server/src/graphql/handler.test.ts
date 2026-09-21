@@ -34,3 +34,32 @@ describe("GraphQL request limits", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   });
 });
+
+describe("GraphQL media type boundary", () => {
+  it.each([
+    "application/x-www-form-urlencoded; x=application/json",
+    "text/plain; x=application/json",
+    "application/json, text/plain",
+  ])("rejects non-JSON media type %s", async (contentType) => {
+    const response = await createGraphQLHandler({})(
+      new Request("https://api.working.cv/api/graphql", {
+        method: "POST",
+        headers: { "content-type": contentType },
+        body: "query={__typename}",
+      }),
+    );
+    expect(response.status).toBe(415);
+  });
+
+  it("rejects introspection before creating database context", async () => {
+    const response = await createGraphQLHandler({})(
+      new Request("https://api.working.cv/api/graphql", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: "{ __schema { queryType { name } } }" }),
+      }),
+    );
+    const result = (await response.json()) as { errors: { message: string }[] };
+    expect(result.errors.some((error) => error.message.includes("introspection"))).toBe(true);
+  });
+});
