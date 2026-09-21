@@ -10,7 +10,7 @@ function getImageResizer() {
   return imageResizerPromise;
 }
 
-export interface ProcessedCvGalleryImage {
+interface ProcessedCvGalleryImage {
   file: File;
   height: number;
   width: number;

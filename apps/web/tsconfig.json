@@ -1,7 +1,6 @@
 {
-  "extends": "@working-cv/typescript-config/base.json",
+  "extends": "@working-cv/typescript-config/react-library.json",
   "compilerOptions": {
-    "allowJs": true,
     "types": ["@cloudflare/workers-types"],
     "paths": {
       "~/*": ["./src/*"]

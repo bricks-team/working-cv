@@ -5,7 +5,7 @@ export type InsightsRangePreset = (typeof INSIGHTS_RANGE_PRESETS)[number];
 /** The rolling window matches what the server keeps in hourly buckets. */
 export const ROLLING_WINDOW_HOURS = 24;
 
-export const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "24h";
+const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "24h";
 
 /**
  * Query variables for one reading of the view stats. A rolling window sets
@@ -71,7 +71,7 @@ export function presetRange(preset: InsightsRangePreset, now: Date): InsightsRan
   return { from: toUtcDay(start), hours: null, to: toUtcDay(now) };
 }
 
-export function dayRange(from: string, to: string, now = new Date()): InsightsRange {
+function dayRange(from: string, to: string, now = new Date()): InsightsRange {
   const today = toUtcDay(now);
   const end = to > today ? today : to;
   const earliest = new Date(`${end}T00:00:00.000Z`);
@@ -115,13 +115,11 @@ export function searchRange(search: InsightsSearch, now: Date): InsightsRange {
     : presetRange(search.preset ?? DEFAULT_INSIGHTS_PRESET, now);
 }
 
-/** The preset the chips highlight, or null while a calendar range is active. */
 export function searchPreset(search: InsightsSearch): InsightsRangePreset | null {
   if (search.from && search.to) return null;
   return search.preset ?? DEFAULT_INSIGHTS_PRESET;
 }
 
-/** Narrows a range to its calendar bounds, which only a day range carries. */
 export function toDayRange(range: InsightsRange): InsightsDayRange | null {
   return range.from && range.to ? { from: range.from, to: range.to } : null;
 }

@@ -1,7 +1,7 @@
 export const THEME_STORAGE_KEY = "theme";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+type ThemePreference = "light" | "dark" | "system";
+type ResolvedTheme = "light" | "dark";
 
 export const THEME_BOOTSTRAP_BACKGROUNDS = {
   dark: "oklch(0.1 0 none)",

@@ -9,9 +9,9 @@ import type {
 import type { CvDocument } from "~/lib/cv-document";
 import { defaultEmploymentType } from "~/lib/types";
 
-export type ImportedPosition = Omit<PositionData, "id">;
-export type ImportedEducation = Omit<EducationData, "id">;
-export type ImportedCertification = Omit<CertificationData, "id">;
+type ImportedPosition = Omit<PositionData, "id">;
+type ImportedEducation = Omit<EducationData, "id">;
+type ImportedCertification = Omit<CertificationData, "id">;
 export type ImportedProject = Omit<ProjectData, "id">;
 
 export interface ProfileImportData {
@@ -26,7 +26,7 @@ export interface ProfileImportDraft extends ProfileImportData {
   warnings: { skippedSections: number };
 }
 
-export type ProfileImportErrorCode = "file_too_large" | "invalid_file" | "no_supported_data";
+type ProfileImportErrorCode = "file_too_large" | "invalid_file" | "no_supported_data";
 
 export class ProfileImportError extends Error {
   constructor(readonly code: ProfileImportErrorCode) {

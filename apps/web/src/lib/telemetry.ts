@@ -46,7 +46,7 @@ function scheduleFlush() {
   flushTimer = setTimeout(() => void flushEvents(), FLUSH_DELAY);
 }
 
-export function trackEvent(action: ProductEventAction, name: string) {
+function trackEvent(action: ProductEventAction, name: string) {
   const event = createEvent(action, name);
   if (!event) return;
   queue.push(event);

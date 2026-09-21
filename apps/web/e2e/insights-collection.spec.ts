@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { makeSignature } from "better-auth/crypto";
 
 const serverUrl = `http://localhost:${process.env.E2E_SERVER_PORT ?? "8787"}`;

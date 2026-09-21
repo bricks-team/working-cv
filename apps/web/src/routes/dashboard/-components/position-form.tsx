@@ -23,7 +23,7 @@ import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
-import { CompanyCombobox } from "./company-combobox";
+import { CompanyCombobox } from "./directory-combobox";
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface PositionFormProps {

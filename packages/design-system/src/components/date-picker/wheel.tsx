@@ -44,7 +44,6 @@ function WheelColumn({
     const column = columnRef.current;
     if (!column) return;
     const top = next * ITEM_SIZE;
-    // Not every runtime implements the scroll API, so fall back to the offset.
     if (typeof column.scrollTo === "function") {
       column.scrollTo({ behavior: smooth ? "smooth" : "auto", top });
       return;
@@ -52,7 +51,6 @@ function WheelColumn({
     column.scrollTop = top;
   }, []);
 
-  // Opening the panel, or a value changed elsewhere, parks the column on its row.
   useEffect(() => {
     scrollToIndex(index, false);
   }, [index, scrollToIndex]);
@@ -137,7 +135,6 @@ export interface WheelPanelProps {
   year: WheelColumnSpec;
 }
 
-/** The scrollable year, and optionally month, panel that replaces the grid. */
 export function WheelPanel({ id, label, month, year }: WheelPanelProps) {
   return (
     <section aria-label={label} className={styles.wheel} id={id}>

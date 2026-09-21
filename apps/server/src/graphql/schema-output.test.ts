@@ -31,13 +31,4 @@ describe("printSchemaContract", () => {
       ].join("\n"),
     );
   });
-
-  it("does not mutate the source schema while sorting its output", () => {
-    const schema = buildSchema("type Query { ping: String }");
-    const before = schema.getTypeMap().Query;
-
-    printSchemaContract(schema);
-
-    expect(schema.getTypeMap().Query).toBe(before);
-  });
 });

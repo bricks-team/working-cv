@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { strToU8, zipSync } from "fflate";
 
 test("selects public GitHub repositories in settings on desktop and mobile", async ({ page }) => {

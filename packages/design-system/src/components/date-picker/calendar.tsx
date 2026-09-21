@@ -74,7 +74,6 @@ function monthOptions(locale: string) {
   })) satisfies WheelOption[];
 }
 
-/** The day calendar: a month grid with a header that opens the year and month panel. */
 export function Calendar({
   defaultViewDate,
   getState,
@@ -175,7 +174,6 @@ export function Calendar({
   );
 }
 
-/** The month calendar: twelve month cells with a header that scrolls the year. */
 export function YearCalendar({
   defaultViewDate,
   getState,

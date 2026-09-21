@@ -1,8 +1,5 @@
 {
   "extends": "@working-cv/typescript-config/react-library.json",
-  "compilerOptions": {
-    "outDir": "dist"
-  },
   "include": ["stories/**/*.ts", "stories/**/*.tsx", ".storybook/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

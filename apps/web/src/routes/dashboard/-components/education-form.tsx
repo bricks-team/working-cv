@@ -14,7 +14,7 @@ import type { EducationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
-import { SchoolCombobox } from "./school-combobox";
+import { SchoolCombobox } from "./directory-combobox";
 
 interface EducationFormProps {
   readonly inDialog?: boolean;

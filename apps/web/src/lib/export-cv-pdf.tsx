@@ -718,31 +718,7 @@ async function resolvePdfAvatar(avatarUrl: string | undefined) {
   return promise;
 }
 
-export type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
-
-interface PreparedCvPdf {
-  readonly contextKey: string;
-  readonly promise: Promise<Blob>;
-}
-
-const preparedCvPdfs = new WeakMap<CvPdfData, PreparedCvPdf>();
-
-function pdfRenderContextKey() {
-  return [
-    new Date().toISOString().slice(0, 7),
-    m.profile_form_website(),
-    m.cv_experience(),
-    m.cv_education(),
-    m.cv_projects(),
-    m.cv_certifications(),
-    m.cv_present(),
-    m.cv_no_expiration(),
-    m.cv_credential_id({ id: "id" }),
-    formatCvDuration(1),
-    formatCvDuration(12),
-    formatCvDuration(13),
-  ].join("\n");
-}
+type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
 
 async function renderCvPdfBlob(data: CvPdfData) {
   const { avatarUrl, certifications, educations, positions, projects, ...documentData } = data;
@@ -757,23 +733,6 @@ async function renderCvPdfBlob(data: CvPdfData) {
       projects={projects.filter((item) => item.showInCv)}
     />,
   ).toBlob();
-}
-
-function getCvPdfBlob(data: CvPdfData) {
-  const contextKey = pdfRenderContextKey();
-  const prepared = preparedCvPdfs.get(data);
-  if (prepared?.contextKey === contextKey) return prepared.promise;
-
-  const promise = renderCvPdfBlob(data).catch((error: unknown) => {
-    if (preparedCvPdfs.get(data)?.promise === promise) preparedCvPdfs.delete(data);
-    throw error;
-  });
-  preparedCvPdfs.set(data, { contextKey, promise });
-  return promise;
-}
-
-export async function prepareCvPdfExport(data: CvPdfData) {
-  await getCvPdfBlob(data);
 }
 
 function isAppleTouchDevice() {
@@ -798,7 +757,7 @@ async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult
 }
 
 export async function exportCvPdf(data: CvPdfData, now = new Date()) {
-  const blob = await getCvPdfBlob(data);
+  const blob = await renderCvPdfBlob(data);
   const filename = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;
   const shareResult = await sharePdf(blob, filename);
   if (shareResult) return shareResult;

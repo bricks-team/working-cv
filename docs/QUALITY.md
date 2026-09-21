@@ -26,7 +26,7 @@ GitHub Fast quality gate는 의존성 설치 후 커밋 형식, codegen 결과, 
 
 ## 브라우저 QA 증거
 
-`yarn qa:browser`는 격리된 로컬 D1과 웹 서버를 실행하고 agent-browser로 공개·인증·온보딩·편집·분석·MCP 화면을 확인해요. 결과는 `.artifacts/browser-qa/<timestamp>/`에 스크린샷, 접근 가능한 DOM 스냅샷과 실행 manifest로 저장해요. 이 디렉터리는 커밋하지 않고 PR의 검증 표에서 필요한 파일만 설명해요.
+`yarn test:e2e`는 격리된 로컬 D1과 웹 서버로 핵심 흐름을 검증하고 실패 시 Playwright trace를 남겨요. 추가 화면 검증은 같은 실행 환경을 사용하고 PR에 필요한 스크린샷과 상호작용 결과를 첨부해요.
 
 화면 변경은 같은 뷰포트와 상태의 변경 전후 이미지를 비교해요. 스크린샷만으로 통과시키지 않고 링크, 버튼, 폼과 키보드 흐름을 실제로 조작해요.
 

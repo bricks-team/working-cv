@@ -50,7 +50,7 @@ const serverEnvSchema = object({
   LINKEDIN_CLIENT_SECRET: optionalCredential,
 });
 
-export interface ServerEnv {
+interface ServerEnv {
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   CV_DOCUMENT_ACTIVE_KEY_ID: string;

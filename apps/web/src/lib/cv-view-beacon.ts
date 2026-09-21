@@ -55,7 +55,6 @@ function reportCvView(username: string, referrer: string) {
   }).catch(() => undefined);
 }
 
-/** Counts one view per mounted public profile page. */
 export function useCvViewBeacon(username: string, enabled: boolean) {
   const referrer = useContext(ReferrerContext);
   const reportedUsername = useRef<string | null>(null);

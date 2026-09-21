@@ -13,7 +13,6 @@
     "./tokens.css": "./tokens.css"
   },
   "scripts": {
-    "build": "tsc --project tsconfig.build.json --noEmit",
     "test": "vitest run",
     "typecheck": "tsc --project tsconfig.build.json --noEmit"
   },

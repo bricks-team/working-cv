@@ -12,7 +12,7 @@ export interface TagPickerFieldProps {
   value: string[];
 }
 
-export interface TagPickerCandidate {
+interface TagPickerCandidate {
   readonly label: string;
   readonly value: string;
 }

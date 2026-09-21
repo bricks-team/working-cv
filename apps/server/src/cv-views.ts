@@ -15,11 +15,11 @@ import {
   user,
 } from "./db/schema";
 
-export const MAX_VIEW_STATS_DAYS = 365;
+const MAX_VIEW_STATS_DAYS = 365;
 export const DEFAULT_VIEW_STATS_DAYS = 30;
-export const DEFAULT_VIEW_STATS_HOURS = 24;
+const DEFAULT_VIEW_STATS_HOURS = 24;
 /** Hourly buckets only back the rolling recent window, so they expire quickly. */
-export const MAX_VIEW_STATS_HOURS = 48;
+const MAX_VIEW_STATS_HOURS = 48;
 import { parseServerEnv, type ServerBindings } from "./env";
 
 const VIEW_ROUTE = "/api/cv-views";
@@ -92,7 +92,7 @@ export function isBotRequest(userAgent: string) {
  * Cloudflare labels crawlers it has verified itself, which catches well-behaved
  * agents that a user agent list has not caught up with yet.
  */
-export function isVerifiedBot(request: Request) {
+function isVerifiedBot(request: Request) {
   const cf = (request as Request & { cf?: Record<string, unknown> }).cf;
   if (!cf) return false;
   if (typeof cf.verifiedBotCategory === "string" && cf.verifiedBotCategory.trim().length > 0) {
@@ -120,7 +120,7 @@ async function sha256Hex(value: string) {
  * Reads the salt for a UTC day, creating it once on first use. The insert is
  * conditional so concurrent requests agree on a single salt for the day.
  */
-export async function readDailySalt(db: Database, day: string): Promise<string> {
+async function readDailySalt(db: Database, day: string): Promise<string> {
   const candidate = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
   const [created] = await db
     .insert(cvViewSalt)

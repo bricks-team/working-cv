@@ -43,7 +43,19 @@
     "typescript/no-unnecessary-type-conversion": "off",
     "typescript/no-unnecessary-type-parameters": "off",
     "typescript/no-unsafe-type-assertion": "off",
-    "unicorn/no-useless-fallback-in-spread": "off"
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-ignore": true,
+        "ts-expect-error": true
+      }
+    ],
+    "import/no-mutable-exports": "error",
+    "eslint/no-throw-literal": "error",
+    "eslint/no-empty": "error"
   },
   "overrides": [
     {

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const SETTINGS_URL = "/dashboard?section=settings";
 const E2E_USERNAME = "e2e-user";

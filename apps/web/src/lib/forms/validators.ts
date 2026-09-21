@@ -1,6 +1,6 @@
 import { isReservedUsername, USERNAME_PATTERN } from "@working-cv/username";
 
-export type UsernameErrorKey = "required" | "minLength" | "invalidChars" | "reserved";
+type UsernameErrorKey = "required" | "minLength" | "invalidChars" | "reserved";
 
 export function getUsernameError(value: string): UsernameErrorKey | undefined {
   const username = value.trim().toLowerCase();

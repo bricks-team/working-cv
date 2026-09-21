@@ -9,7 +9,7 @@ import type {
   ProjectData,
 } from "~/lib/types";
 
-export interface PublicCvData {
+interface PublicCvData {
   appearance: CvAppearance;
   certifications: CertificationData[];
   educations: EducationData[];

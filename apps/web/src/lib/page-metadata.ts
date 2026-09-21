@@ -36,7 +36,6 @@ interface CvPageMetadataOptions {
   readonly pathname: string;
 }
 
-/** Keeps every route that renders a CV on one title and description shape. */
 export function createCvPageHead({
   displayName,
   headline,

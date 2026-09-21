@@ -133,17 +133,9 @@ describe("server router", () => {
     expect(handleAccount).toHaveBeenNthCalledWith(2, dataExport);
   });
 
-  it("redirects dashboard fallbacks to the primary web origin", async () => {
-    const { server } = createTestServer("https://www.working.cv, http://localhost:3000");
-    const response = await server.fetch(new Request("https://api.working.cv/dashboard"));
-
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://www.working.cv/dashboard");
-  });
-
-  it("rejects unknown routes", async () => {
+  it.each(["/missing", "/dashboard"])("rejects non-API route %s", async (path) => {
     const { server } = createTestServer();
-    const response = await server.fetch(new Request("https://server.test/missing"));
+    const response = await server.fetch(new Request(`https://server.test${path}`));
 
     expect(response.status).toBe(404);
   });
