@@ -446,7 +446,7 @@
   "insights_column_visitors": "訪問者",
   "insights_table_caption": "公開履歴書の期間ごとの閲覧数と訪問者",
   "insights_empty": "まだ閲覧の記録がありません。",
-  "insights_methodology": "訪問者は個人を特定できない識別子で1日1回だけ数えます。",
+  "insights_methodology": "訪問者はIPとUser-Agentに日替わりの乱数を加えて推定します。同じ訪問者もUTC日付ごとに数えるため、複数日の合計は実人数ではありません。元のIP、User-Agent、個別の訪問記録は表示しません。",
   "insights_range_label": "期間",
   "insights_range_24h": "直近24時間",
   "insights_range_custom_value": "{from} ~ {to}",
@@ -494,5 +494,18 @@
   "dashboard_snackbar_unlisted": "共有リンクからのみ履歴書を開けるようになりました。",
   "dashboard_snackbar_appearance_updated": "履歴書のテーマを更新しました。",
   "dashboard_errors_appearance_update_failed": "履歴書のテーマを更新できませんでした。もう一度お試しください。",
-  "cv_loading": "履歴書を読み込み中"
+  "cv_loading": "履歴書を読み込み中",
+  "insights_loading": "インサイトを更新中…",
+  "insights_period_note": "時間別統計は現在の時間帯を含み、日別期間はUTC基準です。総閲覧数は累計です。",
+  "insights_sources": "参照元サイト",
+  "insights_devices": "デバイス",
+  "insights_browsers": "ブラウザー",
+  "insights_source_direct": "直接 / 不明",
+  "insights_source_internal": "working.cv 内部",
+  "insights_other": "その他 / 不明",
+  "insights_device_desktop": "デスクトップ",
+  "insights_device_mobile": "モバイル",
+  "insights_device_tablet": "タブレット",
+  "insights_breakdown_note": "項目別の閲覧数です。以前の閲覧には内訳がなく、参照元は非表示の場合があり、デバイスとブラウザーは推定です。",
+  "insights_breakdown_empty": "この期間の内訳は記録されていません。"
 }

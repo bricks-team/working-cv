@@ -64,6 +64,9 @@ for (const width of [390, 768, 1280]) {
     expect(after).toEqual(before);
     expect(await page.getByRole("heading", { level: 1 }).boundingBox()).toEqual(heading);
     const content = page.locator("[data-explore-content]");
+    await expect
+      .poll(() => content.evaluate((el) => Number(getComputedStyle(el).opacity)))
+      .toBeGreaterThan(0);
     const opacity = await content.evaluate((el) => Number(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0);
     expect(opacity).toBeLessThan(1);

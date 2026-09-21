@@ -13,8 +13,6 @@ const settingsSections = [
 ] as const;
 const editorRows = ["first", "second", "third"];
 const profileFields = ["display-name", "headline", "bio", "phone", "address", "location"];
-const insightRanges = ["day", "week", "month", "custom"];
-const insightCards = ["total", "views", "visitors"];
 
 interface DashboardSkeletonProps {
   readonly activeSection?: DashboardEditorSection;
@@ -188,38 +186,6 @@ function DashboardPanelSkeleton({
       >
         <Skeleton className="h-control-height-medium w-24" radius="10" />
       </Flex>
-    </Box>
-  );
-}
-
-export function InsightsPanelSkeleton() {
-  return (
-    <Box
-      aria-hidden="true"
-      className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
-    >
-      <Flex className="flex-col gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between">
-        <VStack gap="x1">
-          <Skeleton className="h-4 w-24" radius="8" />
-          <Skeleton className="h-4 w-20" radius="8" />
-        </VStack>
-        <HStack className="flex-wrap" gap="x2">
-          {insightRanges.map((range) => (
-            <Skeleton className="h-dimension-9 w-24" key={range} radius="full" />
-          ))}
-        </HStack>
-      </Flex>
-      <Box className="p-dimension-5">
-        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
-          {insightCards.map((card) => (
-            <Box className="flex-1 rounded-container border border-border p-4" key={card}>
-              <Skeleton className="h-5 w-2/5" radius="8" />
-              <Skeleton className="mt-dimension-1 h-8 w-1/4" radius="8" />
-            </Box>
-          ))}
-        </Flex>
-        <Skeleton className="mt-dimension-4 h-40 w-full" radius="16" />
-      </Box>
     </Box>
   );
 }

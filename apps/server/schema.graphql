@@ -28,6 +28,12 @@ input CvDocumentInput {
   version: Int!
 }
 
+type CvViewBreakdown {
+  dimension: String!
+  value: String!
+  views: Int!
+}
+
 type CvViewDay {
   day: String!
   uniques: Int!
@@ -41,6 +47,8 @@ type CvViewHour {
 }
 
 type CvViewStats {
+  asOf: String!
+  breakdown: [CvViewBreakdown!]!
   days: [CvViewDay!]!
   hours: [CvViewHour!]!
   totalViews: Int!

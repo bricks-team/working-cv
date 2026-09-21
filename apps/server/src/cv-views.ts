@@ -1,9 +1,11 @@
+import { viewDimensions, type ViewDimensions } from "./cv-view-dimensions";
 import { and, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
 import { getDb, type Database } from "./db";
 import {
+  cvViewBreakdown,
   cvViewDaily,
   cvViewHourly,
   cvViewSalt,
@@ -50,6 +52,7 @@ interface RecordViewInput {
   hour: string;
   userId: string;
   visitorHash: string;
+  dimensions: ViewDimensions;
 }
 
 interface CvViewHandlerDependencies {
@@ -198,7 +201,12 @@ export function createCvViewHandler({
 
     // Accepted but not counted, so a caller cannot probe which filter rejected it.
     const accepted = new Response(null, { status: 204 });
-    if (isPrefetch(request.headers)) return accepted;
+    if (
+      isPrefetch(request.headers) ||
+      request.headers.get("dnt") === "1" ||
+      request.headers.get("sec-gpc") === "1"
+    )
+      return accepted;
 
     const userAgent = request.headers.get("user-agent") ?? "";
     if (isBotRequest(userAgent) || isVerifiedBot(request)) return accepted;
@@ -214,6 +222,11 @@ export function createCvViewHandler({
     const ip = request.headers.get("cf-connecting-ip") ?? "";
     await recordView({
       day,
+      dimensions: viewDimensions(
+        userAgent,
+        (payload as { referrer?: unknown }).referrer,
+        request.headers.get("origin"),
+      ),
       hour: utcHour(at),
       userId: ownerId,
       visitorHash: await visitorHash({ day, ip, userAgent, userId: ownerId }),
@@ -229,43 +242,81 @@ export function createCvViewHandler({
  */
 export async function recordCvView(
   db: Database,
-  { day, hour, userId, visitorHash }: RecordViewInput,
+  { day, hour, userId, visitorHash, dimensions }: RecordViewInput,
 ) {
-  const insertedDay = await db
-    .insert(cvViewVisitor)
-    .values({ day, userId, visitorHash })
-    .onConflictDoNothing()
-    .returning({ visitorHash: cvViewVisitor.visitorHash });
-  const isNewToday = insertedDay.length > 0;
+  const newDay = sql<number>`not exists (select 1 from ${cvViewVisitor} where ${cvViewVisitor.userId} = ${userId} and ${cvViewVisitor.day} = ${day} and ${cvViewVisitor.visitorHash} = ${visitorHash})`;
+  const newHour = sql<number>`not exists (select 1 from ${cvViewVisitorHour} where ${cvViewVisitorHour.userId} = ${userId} and ${cvViewVisitorHour.hour} = ${hour} and ${cvViewVisitorHour.visitorHash} = ${visitorHash})`;
+  await db.batch([
+    db
+      .insert(cvViewDaily)
+      .values({ day, userId, views: 1, uniques: newDay })
+      .onConflictDoUpdate({
+        target: [cvViewDaily.userId, cvViewDaily.day],
+        set: {
+          views: sql`${cvViewDaily.views} + 1`,
+          uniques: sql`${cvViewDaily.uniques} + ${newDay}`,
+        },
+      }),
+    db
+      .insert(cvViewHourly)
+      .values({ hour, userId, views: 1, uniques: newHour })
+      .onConflictDoUpdate({
+        target: [cvViewHourly.userId, cvViewHourly.hour],
+        set: {
+          views: sql`${cvViewHourly.views} + 1`,
+          uniques: sql`${cvViewHourly.uniques} + ${newHour}`,
+        },
+      }),
+    db.insert(cvViewVisitor).values({ day, userId, visitorHash }).onConflictDoNothing(),
+    db.insert(cvViewVisitorHour).values({ hour, userId, visitorHash }).onConflictDoNothing(),
+    ...(["source", "device", "browser"] as const).flatMap((dimension) =>
+      [day, hour].map((bucket) =>
+        db
+          .insert(cvViewBreakdown)
+          .values({ bucket, dimension, value: dimensions[dimension], userId, views: 1 })
+          .onConflictDoUpdate({
+            target: [
+              cvViewBreakdown.userId,
+              cvViewBreakdown.bucket,
+              cvViewBreakdown.dimension,
+              cvViewBreakdown.value,
+            ],
+            set: { views: sql`${cvViewBreakdown.views} + 1` },
+          }),
+      ),
+    ),
+  ]);
+}
 
-  const insertedHour = await db
-    .insert(cvViewVisitorHour)
-    .values({ hour, userId, visitorHash })
-    .onConflictDoNothing()
-    .returning({ visitorHash: cvViewVisitorHour.visitorHash });
-  const isNewThisHour = insertedHour.length > 0;
+export interface CvViewBreakdownRow {
+  dimension: "source" | "device" | "browser";
+  value: string;
+  views: number;
+}
 
-  await db
-    .insert(cvViewDaily)
-    .values({ day, uniques: isNewToday ? 1 : 0, userId, views: 1 })
-    .onConflictDoUpdate({
-      target: [cvViewDaily.userId, cvViewDaily.day],
-      set: {
-        uniques: sql`${cvViewDaily.uniques} + ${isNewToday ? 1 : 0}`,
-        views: sql`${cvViewDaily.views} + 1`,
-      },
-    });
-
-  await db
-    .insert(cvViewHourly)
-    .values({ hour, uniques: isNewThisHour ? 1 : 0, userId, views: 1 })
-    .onConflictDoUpdate({
-      target: [cvViewHourly.userId, cvViewHourly.hour],
-      set: {
-        uniques: sql`${cvViewHourly.uniques} + ${isNewThisHour ? 1 : 0}`,
-        views: sql`${cvViewHourly.views} + 1`,
-      },
-    });
+export async function loadCvViewBreakdown(
+  db: Database,
+  userId: string,
+  from: string,
+  to: string,
+): Promise<CvViewBreakdownRow[]> {
+  return db
+    .select({
+      dimension: cvViewBreakdown.dimension,
+      value: cvViewBreakdown.value,
+      views: sql<number>`sum(${cvViewBreakdown.views})`,
+    })
+    .from(cvViewBreakdown)
+    .where(
+      and(
+        eq(cvViewBreakdown.userId, userId),
+        gte(cvViewBreakdown.bucket, from),
+        lte(cvViewBreakdown.bucket, to),
+        sql`length(${cvViewBreakdown.bucket}) = ${from.length}`,
+      ),
+    )
+    .groupBy(cvViewBreakdown.dimension, cvViewBreakdown.value)
+    .orderBy(desc(sql`sum(${cvViewBreakdown.views})`), cvViewBreakdown.value);
 }
 
 /**
@@ -284,7 +335,18 @@ export async function pruneCvViewRetention(db: Database, now: Date): Promise<voi
   const hourlyCutoff = new Date(midnight);
   hourlyCutoff.setUTCDate(hourlyCutoff.getUTCDate() - HOURLY_RETENTION_DAYS);
   await db.delete(cvViewHourly).where(lt(cvViewHourly.hour, utcHour(hourlyCutoff)));
-  await db.delete(cvViewVisitorHour).where(lt(cvViewVisitorHour.hour, utcHour(hourlyCutoff)));
+  await db.delete(cvViewVisitorHour).where(lt(cvViewVisitorHour.hour, utcHour(visitorCutoff)));
+  await db
+    .delete(cvViewBreakdown)
+    .where(
+      and(
+        sql`length(${cvViewBreakdown.bucket}) = 13`,
+        lt(cvViewBreakdown.bucket, utcHour(hourlyCutoff)),
+      ),
+    );
+  const breakdownCutoff = new Date(midnight);
+  breakdownCutoff.setUTCDate(breakdownCutoff.getUTCDate() - MAX_VIEW_STATS_DAYS);
+  await db.delete(cvViewBreakdown).where(lt(cvViewBreakdown.bucket, utcDay(breakdownCutoff)));
 }
 
 export async function loadCvViewDays(
@@ -383,7 +445,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 function parseDay(value: string | null | undefined): string | null {
   if (typeof value !== "string" || !DAY_PATTERN.test(value)) return null;
   const parsed = new Date(`${value}T00:00:00.000Z`);
-  return Number.isNaN(parsed.getTime()) ? null : utcDay(parsed);
+  return Number.isNaN(parsed.getTime()) || utcDay(parsed) !== value ? null : value;
 }
 
 function shiftDay(day: string, offset: number): string {
@@ -410,7 +472,7 @@ export function resolveViewStatsRange(
       requestedFrom <= requestedTo ? [requestedFrom, requestedTo] : [requestedTo, requestedFrom];
     const to = end > today ? today : end;
     const earliest = shiftDay(to, -(MAX_VIEW_STATS_DAYS - 1));
-    return { from: start < earliest ? earliest : start, to };
+    return { from: start > to ? to : start < earliest ? earliest : start, to };
   }
 
   const span = Math.min(Math.max(input.days ?? DEFAULT_VIEW_STATS_DAYS, 1), MAX_VIEW_STATS_DAYS);

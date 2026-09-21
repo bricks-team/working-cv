@@ -4,6 +4,9 @@ import { eq } from "drizzle-orm";
 import { user } from "~/db/schema";
 import {
   DEFAULT_VIEW_STATS_DAYS,
+  loadCvViewBreakdown,
+  utcHour,
+  type CvViewBreakdownRow,
   loadCvViewDays,
   loadCvViewHours,
   loadCvViewWindowUniques,
@@ -33,6 +36,8 @@ import {
 } from "./data";
 
 interface CvViewStatsSource {
+  breakdown: CvViewBreakdownRow[];
+  asOf: string;
   days: CvViewDay[];
   hours: CvViewHour[];
   totalViews: number;
@@ -57,9 +62,24 @@ CvViewHourRef.implement({
   }),
 });
 
+const CvViewBreakdownRef = builder.objectRef<CvViewBreakdownRow>("CvViewBreakdown");
+CvViewBreakdownRef.implement({
+  fields: (t) => ({
+    dimension: t.exposeString("dimension", { nullable: false }),
+    value: t.exposeString("value", { nullable: false }),
+    views: t.exposeInt("views", { nullable: false }),
+  }),
+});
+
 const CvViewStatsRef = builder.objectRef<CvViewStatsSource>("CvViewStats");
 CvViewStatsRef.implement({
   fields: (t) => ({
+    asOf: t.exposeString("asOf", { nullable: false }),
+    breakdown: t.field({
+      type: [CvViewBreakdownRef],
+      nullable: false,
+      resolve: (source) => source.breakdown,
+    }),
     days: t.field({ type: [CvViewDayRef], nullable: false, resolve: (source) => source.days }),
     hours: t.field({ type: [CvViewHourRef], nullable: false, resolve: (source) => source.hours }),
     totalViews: t.exposeInt("totalViews", { nullable: false }),
@@ -182,21 +202,25 @@ builder.node(CvRef, {
       // View counts belong to the owner alone, so a public lookup never resolves them.
       resolve: async (parent, args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
+        const now = new Date();
+        const asOf = now.toISOString();
         const totalViews = await loadCvViewTotal(ctx.db, parent.userId);
         // An hourly request reads the rolling window instead of whole UTC days.
         if (args.hours != null) {
-          const { since } = resolveViewStatsHours(args.hours);
-          const [hours, windowUniques] = await Promise.all([
+          const { since } = resolveViewStatsHours(args.hours, now);
+          const [hours, windowUniques, breakdown] = await Promise.all([
             loadCvViewHours(ctx.db, parent.userId, since),
             loadCvViewWindowUniques(ctx.db, parent.userId, since),
+            loadCvViewBreakdown(ctx.db, parent.userId, since, utcHour(now)),
           ]);
-          return { days: [], hours, totalViews, windowUniques };
+          return { asOf, breakdown, days: [], hours, totalViews, windowUniques };
         }
-        const range = resolveViewStatsRange(args);
+        const range = resolveViewStatsRange(args, now);
         const days = await loadCvViewDays(ctx.db, parent.userId, range.from, range.to);
         // Identifiers are re-salted daily, so a multi-day window adds up its days.
         const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
-        return { days, hours: [], totalViews, windowUniques };
+        const breakdown = await loadCvViewBreakdown(ctx.db, parent.userId, range.from, range.to);
+        return { asOf, breakdown, days, hours: [], totalViews, windowUniques };
       },
     }),
   }),

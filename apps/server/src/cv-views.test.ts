@@ -18,7 +18,7 @@ const BROWSER_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
 function createHandler(overrides: Partial<Parameters<typeof createCvViewHandler>[0]> = {}) {
-  const recordView = vi.fn(async () => {});
+  const recordView = vi.fn<Parameters<typeof createCvViewHandler>[0]["recordView"]>(async () => {});
   const handler = createCvViewHandler({
     getSession: async () => null,
     isAllowedOrigin: (origin) => origin === ORIGIN,
@@ -144,6 +144,7 @@ describe("view ingest", () => {
 
     expect(response.status).toBe(204);
     expect(recordView).toHaveBeenCalledWith({
+      dimensions: { source: "direct", device: "desktop", browser: "Chrome" },
       day: "2026-08-22",
       hour: "2026-08-22T09",
       userId: "user-ada",
@@ -333,7 +334,9 @@ describe("retention pruning", () => {
       { cutoff: "2026-03-08", table: "cv_view_visitor" },
       { cutoff: "2026-03-08", table: "cv_view_salt" },
       { cutoff: "2026-03-07T00", table: "cv_view_hourly" },
-      { cutoff: "2026-03-07T00", table: "cv_view_visitor_hour" },
+      { cutoff: "2026-03-08T00", table: "cv_view_visitor_hour" },
+      { cutoff: "2026-03-07T00", table: "cv_view_breakdown" },
+      { cutoff: "2025-03-10", table: "cv_view_breakdown" },
     ]);
   });
 
@@ -345,5 +348,31 @@ describe("retention pruning", () => {
     expect(early.statements.map((item) => item.params)).toEqual(
       late.statements.map((item) => item.params),
     );
+  });
+});
+
+describe("ingest privacy boundary", () => {
+  it.each<Record<string, string>>([{ dnt: "1" }, { "sec-gpc": "1" }])(
+    "honors refusal on the server: %j",
+    async (headers) => {
+      const { handler, recordView } = createHandler();
+      expect((await handler(viewRequest({ username: "ada" }, headers))).status).toBe(204);
+      expect(recordView).not.toHaveBeenCalled();
+    },
+  );
+  it("uses the page referrer, not the beacon's HTTP Referer", async () => {
+    const { handler, recordView } = createHandler();
+    await handler(
+      viewRequest(
+        { username: "ada", referrer: "https://www.linkedin.com" },
+        { referer: "https://www.working.cv/ada", authorization: "Bearer private-token" },
+      ),
+    );
+    expect(recordView.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        dimensions: { source: "linkedin.com", device: "desktop", browser: "Chrome" },
+      }),
+    );
+    expect(JSON.stringify(recordView.mock.calls)).not.toContain("private-token");
   });
 });

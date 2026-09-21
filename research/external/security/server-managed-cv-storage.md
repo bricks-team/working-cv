@@ -43,5 +43,5 @@
 - `apps/server/src/graphql/types.ts`
 - `apps/web/src/lib/cv-document.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.tsx`
-- `apps/web/src/content/legals/privacy.2026-08-23.ko.md`
+- `apps/web/src/content/legals/privacy.2026-09-21.ko.md`
 - `apps/web/src/routes/faq.tsx`

@@ -446,7 +446,7 @@
   "insights_column_visitors": "訪客",
   "insights_table_caption": "公開履歷在所選期間的瀏覽量與訪客",
   "insights_empty": "尚未有瀏覽紀錄。",
-  "insights_methodology": "訪客使用無法追溯到個人的識別碼，每天只計算一次。",
+  "insights_methodology": "訪客數透過IP、User-Agent及每日隨機值估算。同一訪客在不同UTC日期會重複計數，因此多日總數不代表獨立人數。不展示原始IP、User-Agent或個人造訪記錄。",
   "insights_range_label": "時間範圍",
   "insights_range_24h": "最近 24 小時",
   "insights_range_custom_value": "{from} 至 {to}",
@@ -494,5 +494,18 @@
   "dashboard_snackbar_unlisted": "現在只能透過分享連結開啟你的履歷。",
   "dashboard_snackbar_appearance_updated": "履歷主題已更新。",
   "dashboard_errors_appearance_update_failed": "無法更新履歷主題，請再試一次。",
-  "cv_loading": "正在載入履歷"
+  "cv_loading": "正在載入履歷",
+  "insights_loading": "正在更新洞察…",
+  "insights_period_note": "小時統計包含目前尚未結束的小時，日期範圍以UTC為準。總瀏覽量為累計值。",
+  "insights_sources": "來源網站",
+  "insights_devices": "裝置",
+  "insights_browsers": "瀏覽器",
+  "insights_source_direct": "直接造訪 / 未知",
+  "insights_source_internal": "working.cv 內部",
+  "insights_other": "其他 / 未知",
+  "insights_device_desktop": "桌面",
+  "insights_device_mobile": "手機",
+  "insights_device_tablet": "平板",
+  "insights_breakdown_note": "按類別統計瀏覽量。歷史瀏覽沒有明細，來源可能被隱藏，裝置和瀏覽器分類為估計值。",
+  "insights_breakdown_empty": "此期間沒有記錄明細。"
 }

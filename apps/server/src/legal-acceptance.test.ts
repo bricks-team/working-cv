@@ -41,7 +41,7 @@ describe("legal acceptance", () => {
     expect(acceptance).toMatchObject({
       age14Confirmed: true,
       locale: "ko",
-      privacyVersion: "2026-08-23",
+      privacyVersion: "2026-09-21",
       termsVersion: "2026-08-23",
     });
   });

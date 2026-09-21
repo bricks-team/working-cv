@@ -418,3 +418,20 @@ export const schoolName = sqliteTable(
     check("school_name_primary_check", sql`${table.isPrimary} IN (0, 1)`),
   ],
 );
+
+export const cvViewBreakdown = sqliteTable(
+  "cv_view_breakdown",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bucket: text("bucket").notNull(),
+    dimension: text("dimension", { enum: ["source", "device", "browser"] }).notNull(),
+    value: text("value").notNull(),
+    views: integer("views").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.bucket, table.dimension, table.value] }),
+    index("cv_view_breakdown_bucket_idx").on(table.bucket),
+  ],
+);

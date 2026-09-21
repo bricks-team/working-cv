@@ -7,6 +7,12 @@ export const insightsRouteQueryDocument = graphql`
         publicUrlEnabled
       }
       viewStats(from: $from, hours: $hours, to: $to) {
+        asOf
+        breakdown {
+          dimension
+          value
+          views
+        }
         totalViews
         windowUniques
         days {
