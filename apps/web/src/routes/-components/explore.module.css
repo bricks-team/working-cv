@@ -1,0 +1,19 @@
+@keyframes explore-content-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.content {
+  animation: explore-content-enter var(--motion-duration-normal) var(--easing-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+  }
+}

@@ -88,9 +88,10 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
     <VStack gap="x4">
       {error ? <Callout tone="critical">{error}</Callout> : null}
       <Checkbox
+        className="mb-2 items-start"
         checked={hasAcceptedTerms}
         label={
-          <Text as="span" lineHeight="relaxed" size="caption">
+          <Text as="span" lineHeight="relaxed" size="body-small">
             <ParaglideMessage
               markup={{
                 privacy_link: ({ children }) => (
