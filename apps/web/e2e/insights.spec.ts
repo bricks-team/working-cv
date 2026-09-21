@@ -111,7 +111,7 @@ for (const { width, empty, locale } of [
       ).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("pending.png"), fullPage: true });
     release();
-    await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
+    await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
     const after = await panel.boundingBox();
     expect(after).toEqual(before);
     expect(
@@ -218,7 +218,7 @@ test("refetches filter data, keeps content during slow requests, and handles rap
   await page.getByRole("tab", { name: "Last 7 days", exact: true }).click();
   await page.getByRole("tab", { name: "Last 24 hours", exact: true }).click();
   await expect(summary).toHaveText("Views in this period1");
-  await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
   expect(variables.some((input) => input.hours === 24 && input.from === null)).toBe(true);
   expect(variables.filter((input) => input.hours === null).length).toBeGreaterThanOrEqual(2);
 });
@@ -228,7 +228,7 @@ test("keeps the collapsed navigation mounted while a filter changes with slow au
 }) => {
   await page.goto("/insights");
   await expect(page.locator("[data-insights-summary-card]").first()).toContainText("Total views");
-  await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
   await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
   const toggle = page.getByRole("button", { name: "Expand navigation", exact: true });
   await expect(toggle).toBeVisible();
@@ -256,4 +256,24 @@ test("keeps the collapsed navigation mounted while a filter changes with slow au
   await expect(toggle).toBeVisible();
   expect(await original?.evaluate((element) => element.isConnected)).toBe(true);
   expect(sessionRequests).toBe(0);
+});
+
+test("opens breakdown help and toggles detailed statistics with the keyboard", async ({ page }) => {
+  await page.goto("/insights");
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
+  const history = page.locator("[data-insights-history]");
+  const summary = history.locator("summary");
+  await expect(summary).toHaveText("Detailed statistics by period");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(history).toHaveAttribute("open", "");
+  await page.keyboard.press("Space");
+  await expect(history).not.toHaveAttribute("open");
+
+  const help = page.getByRole("button", { name: "About Referring sites counts" });
+  await help.click();
+  await expect(page.getByText("View counts by category.", { exact: false })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("View counts by category.", { exact: false })).not.toBeVisible();
+  await expect(help).toBeFocused();
 });

@@ -444,7 +444,7 @@
   "insights_column_hour": "时间",
   "insights_column_views": "浏览量",
   "insights_column_visitors": "访客",
-  "insights_table_caption": "公开简历在所选时段的浏览量与访客",
+  "insights_table_caption": "分时段详细统计",
   "insights_empty": "暂无浏览记录。",
   "insights_methodology": "访客数通过IP、User-Agent和每日随机值估算。同一访客在不同UTC日期会重复计数，因此多日总数不代表独立人数。不展示原始IP、User-Agent或个人访问记录。",
   "insights_range_label": "时间范围",
@@ -507,5 +507,6 @@
   "insights_device_mobile": "手机",
   "insights_device_tablet": "平板",
   "insights_breakdown_note": "按类别统计浏览量。历史浏览没有明细，来源可能被隐藏，设备和浏览器分类为估计值。",
-  "insights_breakdown_empty": "此期间没有记录明细。"
+  "insights_breakdown_empty": "此期间没有记录明细。",
+  "insights_breakdown_help_label": "关于{category}统计"
 }

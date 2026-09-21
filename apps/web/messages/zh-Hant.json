@@ -444,7 +444,7 @@
   "insights_column_hour": "時間",
   "insights_column_views": "瀏覽量",
   "insights_column_visitors": "訪客",
-  "insights_table_caption": "公開履歷在所選期間的瀏覽量與訪客",
+  "insights_table_caption": "分時段詳細統計",
   "insights_empty": "尚未有瀏覽紀錄。",
   "insights_methodology": "訪客數透過IP、User-Agent及每日隨機值估算。同一訪客在不同UTC日期會重複計數，因此多日總數不代表獨立人數。不展示原始IP、User-Agent或個人造訪記錄。",
   "insights_range_label": "時間範圍",
@@ -507,5 +507,6 @@
   "insights_device_mobile": "手機",
   "insights_device_tablet": "平板",
   "insights_breakdown_note": "按類別統計瀏覽量。歷史瀏覽沒有明細，來源可能被隱藏，裝置和瀏覽器分類為估計值。",
-  "insights_breakdown_empty": "此期間沒有記錄明細。"
+  "insights_breakdown_empty": "此期間沒有記錄明細。",
+  "insights_breakdown_help_label": "關於{category}統計"
 }
