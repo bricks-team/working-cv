@@ -49,7 +49,15 @@ describe("server CORS boundary", () => {
   });
 
   it("does not grant CORS access to an unconfigured origin", async () => {
-    const { server } = createTestServer();
+    const { server, handleGraphQL } = createTestServer();
+    handleGraphQL.mockReturnValue(
+      new Response("graphql", {
+        headers: {
+          "access-control-allow-origin": "https://evil.example",
+          "access-control-allow-credentials": "true",
+        },
+      }),
+    );
     const response = await server.fetch(
       new Request("https://server.test/api/graphql", {
         headers: { origin: "https://evil.example" },

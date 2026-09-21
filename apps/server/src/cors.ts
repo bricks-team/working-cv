@@ -17,15 +17,28 @@ export function createCorsPolicy(origins: string): CorsPolicy {
 }
 
 function responseWithCors(request: Request, response: Response, policy: CorsPolicy): Response {
-  if (response.headers.has("access-control-allow-origin")) {
+  const { pathname } = new URL(request.url);
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    ["/avatars/", "/cv-images/", "/company-logos/"].some((prefix) => pathname.startsWith(prefix)) &&
+    response.headers.get("access-control-allow-origin") === "*" &&
+    !response.headers.has("access-control-allow-credentials")
+  )
     return response;
-  }
+  const headers = new Headers(response.headers);
+  const corsHeaders = Array.from(headers.keys()).filter((name) =>
+    name.startsWith("access-control-"),
+  );
+  for (const name of corsHeaders) headers.delete(name);
   const origin = request.headers.get("origin");
   if (!origin || !policy.origins.has(origin)) {
-    return response;
+    return new Response(response.body, {
+      headers,
+      status: response.status,
+      statusText: response.statusText,
+    });
   }
 
-  const headers = new Headers(response.headers);
   headers.set("access-control-allow-origin", origin);
   headers.set("access-control-allow-credentials", "true");
   headers.append("vary", "Origin");

@@ -316,7 +316,8 @@ export async function loadCvViewBreakdown(
       ),
     )
     .groupBy(cvViewBreakdown.dimension, cvViewBreakdown.value)
-    .orderBy(desc(sql`sum(${cvViewBreakdown.views})`), cvViewBreakdown.value);
+    .orderBy(desc(sql`sum(${cvViewBreakdown.views})`), cvViewBreakdown.value)
+    .limit(100);
 }
 
 /**
