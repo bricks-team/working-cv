@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Avatar, Box, Button, cn, Flex, Skeleton } from "@working-cv/design-system";
 import { WorkingCvWordmark } from "@working-cv/icon";
+import type { ReactNode } from "react";
+import styles from "./-components/explore.module.css";
 import { fetchQuery } from "react-relay";
 import ExploreRouteQueryRequest from "~/__generated__/ExploreRouteQuery.graphql";
 import type { ExploreRouteQuery as ExploreRouteQueryType } from "~/__generated__/ExploreRouteQuery.graphql";
@@ -31,10 +33,7 @@ export const Route = createFileRoute("/explore")({
   pendingComponent: () => <ExploreSkeleton />,
 });
 
-function ExploreRoute() {
-  const data = Route.useLoaderData();
-  const items = data?.recentCvs ?? [];
-
+function ExploreShell({ children }: { children: ReactNode }) {
   return (
     <Box className="min-h-dvh w-full bg-background-layer">
       <Box as="header" className="h-14 border-border border-b">
@@ -61,6 +60,19 @@ function ExploreRoute() {
           {m.explore_eyebrow()}
         </h1>
 
+        {children}
+      </Box>
+    </Box>
+  );
+}
+
+function ExploreRoute() {
+  const data = Route.useLoaderData();
+  const items = data?.recentCvs ?? [];
+
+  return (
+    <ExploreShell>
+      <div className={styles.content} data-explore-content="">
         {items.length ? (
           <ul className="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
@@ -99,64 +111,40 @@ function ExploreRoute() {
             <h2 className="font-medium text-base text-text-primary">{m.explore_empty_title()}</h2>
           </Box>
         )}
-      </Box>
-    </Box>
+      </div>
+    </ExploreShell>
   );
 }
 
 function TextLineSkeleton({ className, width }: { className: string; width: string }) {
   return (
-    <span className={cn("relative block", className)}>
-      <span aria-hidden="true" className="invisible">
-        &nbsp;
-      </span>
-      <Skeleton className={cn("absolute inset-y-0 left-0", width)} radius="8" />
-    </span>
+    <Box aria-hidden="true" className={className}>
+      <Box className="flex h-[1lh] items-center">
+        <Skeleton className={cn("h-[1em] max-w-full", width)} radius="8" />
+      </Box>
+    </Box>
   );
 }
 
 function ExploreSkeleton() {
   return (
-    <Box className="min-h-dvh w-full bg-background-layer">
+    <ExploreShell>
       <output aria-busy="true" aria-label={m.explore_eyebrow()} className="sr-only">
         {m.explore_eyebrow()}
       </output>
-      <Box as="header" className="h-14 border-border border-b">
-        <Flex
-          align="center"
-          className="mx-auto h-full w-full max-w-4xl px-global-gutter"
-          justify="between"
-        >
-          <WorkingCvWordmark className="h-3 w-auto" />
-          <span className="relative inline-flex">
-            <Button aria-hidden="true" className="invisible" shape="rounded" tabIndex={-1}>
-              {m.explore_create_cv()}
-            </Button>
-            <Skeleton className="absolute inset-0" radius="full" />
-          </span>
-        </Flex>
-      </Box>
-      <Box className="mx-auto w-full max-w-4xl px-global-gutter py-6 lg:py-8">
-        <p className="relative font-semibold text-lg text-text-primary leading-snug">
-          <span aria-hidden="true" className="invisible">
-            {m.explore_eyebrow()}
-          </span>
-          <Skeleton className="absolute inset-0" radius="8" />
-        </p>
-        <Box className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: RECENT_LIMIT }, (_, index) => index).map((card) => (
-            <Box className={cardClassName} key={card}>
-              <Skeleton className="size-10 shrink-0" radius="full" />
-              <Box className="mt-4">
-                <TextLineSkeleton className={cardNameClassName} width="w-32" />
-                <TextLineSkeleton className={cardHandleClassName} width="w-24" />
-              </Box>
-              <TextLineSkeleton className={cardHeadlineClassName} width="w-full" />
-              <TextLineSkeleton className={cardLocationClassName} width="w-20" />
+      <Box className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: RECENT_LIMIT }, (_, index) => index).map((card) => (
+          <Box className={cardClassName} data-explore-skeleton-card="" key={card}>
+            <Skeleton className="size-10 shrink-0" radius="full" />
+            <Box className="mt-4">
+              <TextLineSkeleton className={cardNameClassName} width="w-32" />
+              <TextLineSkeleton className={cardHandleClassName} width="w-24" />
             </Box>
-          ))}
-        </Box>
+            <TextLineSkeleton className={cardHeadlineClassName} width="w-full" />
+            <TextLineSkeleton className={cardLocationClassName} width="w-20" />
+          </Box>
+        ))}
       </Box>
-    </Box>
+    </ExploreShell>
   );
 }
