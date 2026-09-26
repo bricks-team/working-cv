@@ -1,7 +1,6 @@
+import { type CvDocument, parseCvDocument } from "@working-cv/cv-document";
 import { useState } from "react";
 import { Button, Callout, Dialog, VStack } from "@working-cv/design-system";
-import type { CvDocument } from "~/lib/cv-document";
-import { parseCvDocument } from "~/lib/cv-document";
 import { reviewCvPublication, type CvReviewSection } from "~/lib/cv-review";
 import { orderItems } from "~/lib/order-items";
 import { CvView } from "~/components/cv-view";

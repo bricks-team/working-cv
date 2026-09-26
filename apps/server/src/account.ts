@@ -1,4 +1,6 @@
 import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
+import type { CvDocument } from "@working-cv/cv-document";
+import { parseDocumentPayload } from "./cv-documents";
 import { getActiveSession, getAuth, revokeUserSessions } from "./auth";
 import { avatarObjectKey } from "./avatar-shared";
 import { createCvDocumentCipher } from "./cv-document-crypto";
@@ -52,7 +54,7 @@ export interface AccountExport {
     providerId: string;
     scope: string | null;
   }>;
-  cvDocument: { payload: unknown; revision: number; version: number } | null;
+  cvDocument: { payload: CvDocument; revision: number; version: number } | null;
   exportedAt: string;
   format: typeof EXPORT_FORMAT;
   history: Array<{ revision: number; version: number; createdAt: Date; source: string }>;
@@ -69,7 +71,7 @@ export interface AccountExport {
     displayName: string | null;
     headline: string | null;
     location: string | null;
-    payload: unknown;
+    payload: CvDocument;
     version: number;
     documentRevision: number;
     publicUrlEnabled: boolean;
@@ -90,13 +92,13 @@ interface AccountSession {
 }
 
 interface AccountHandlerDependencies {
-  createExportBody?: (userId: string, data: AccountExport) => ReadableStream<Uint8Array>;
+  createExportBody: (userId: string, data: AccountExport) => ReadableStream<Uint8Array>;
   deleteUserData: (userId: string) => Promise<AccountDeletionResult>;
   getSession: (headers: Headers) => Promise<AccountSession | null>;
   isAllowedOrigin: (origin: string | null) => boolean;
   loadAccountExport: (userId: string) => Promise<AccountExport | null>;
   clearSession: (headers: Headers) => Promise<Headers | null>;
-  handleImageImport?: (request: Request) => Promise<Response>;
+  handleImageImport: (request: Request) => Promise<Response>;
 }
 
 export interface AccountDeletionResult {
@@ -161,9 +163,7 @@ export function createAccountHandler({
     if (pathname.startsWith("/api/account/import/images/")) {
       if (!isAllowedOrigin(request.headers.get("origin")))
         return new Response("Forbidden", { status: 403 });
-      return handleImageImport
-        ? handleImageImport(request)
-        : new Response("Not Found", { status: 404 });
+      return handleImageImport(request);
     }
 
     if (pathname === EXPORT_ROUTE) {
@@ -172,15 +172,12 @@ export function createAccountHandler({
       if (!session) return jsonError("Authentication required", 401);
       const data = await loadAccountExport(session.user.id);
       if (!data) return jsonError("Account not found", 404);
-      return new Response(
-        createExportBody?.(session.user.id, data) ?? JSON.stringify(data, null, 2),
-        {
-          headers: privateHeaders({
-            "content-disposition": `attachment; filename="${EXPORT_FILENAME}"`,
-            "content-type": "application/json; charset=utf-8",
-          }),
-        },
-      );
+      return new Response(createExportBody(session.user.id, data), {
+        headers: privateHeaders({
+          "content-disposition": `attachment; filename="${EXPORT_FILENAME}"`,
+          "content-type": "application/json; charset=utf-8",
+        }),
+      });
     }
 
     if (pathname !== ACCOUNT_ROUTE) return new Response("Not Found", { status: 404 });
@@ -203,14 +200,6 @@ export function createAccountHandler({
       ? Response.json({ status: "pending" }, { headers, status: 202 })
       : new Response(null, { headers, status: 204 });
   };
-}
-
-function parsePayload(payload: string): unknown {
-  try {
-    return JSON.parse(payload);
-  } catch {
-    return payload;
-  }
 }
 
 async function deleteObjectsByPrefix(
@@ -370,10 +359,11 @@ export async function loadRuntimeAccountExport(
       ? {
           revision: stored.revision,
           version: stored.version,
-          payload: parsePayload(
+          payload: parseDocumentPayload(
             await (
               await getAccountCipher(bindings)
             ).decrypt(stored.payload, userId, stored.version),
+            stored.version,
           ),
         }
       : null,
@@ -388,7 +378,7 @@ export async function loadRuntimeAccountExport(
           displayName: publicSnapshot.displayName,
           headline: publicSnapshot.headline,
           location: publicSnapshot.location,
-          payload: parsePayload(publicSnapshot.payload),
+          payload: parseDocumentPayload(publicSnapshot.payload, publicSnapshot.version),
           version: publicSnapshot.version,
           documentRevision: publicSnapshot.documentRevision,
           publicUrlEnabled: publicSnapshot.publicUrlEnabled,

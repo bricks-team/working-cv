@@ -1,3 +1,4 @@
+import { cvPdfOptionsSchema, parseCvDocument, type CvDocument } from "@working-cv/cv-document";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   Button,
@@ -11,7 +12,6 @@ import {
 } from "@working-cv/design-system";
 import { fetchQuery, useFragment, useMutation, useRelayEnvironment } from "react-relay";
 import type { MutationParameters } from "relay-runtime";
-import { cvPdfOptionsSchema } from "@working-cv/cv-document";
 import CareerFragment from "~/__generated__/CareerWorkflows_viewer.graphql";
 import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
 import RevisionQuery from "~/__generated__/CareerWorkflowsRevisionQuery.graphql";
@@ -30,7 +30,6 @@ import RevokeMutation from "~/__generated__/CareerWorkflowsRevokeConnectionMutat
 import type { CareerWorkflowsRevokeConnectionMutation } from "~/__generated__/CareerWorkflowsRevokeConnectionMutation.graphql";
 import ImportMutation from "~/__generated__/CareerWorkflowsImportBackupMutation.graphql";
 import type { CareerWorkflowsImportBackupMutation } from "~/__generated__/CareerWorkflowsImportBackupMutation.graphql";
-import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
 import {
   parseAccountBackup,
   restoreBackupImages,

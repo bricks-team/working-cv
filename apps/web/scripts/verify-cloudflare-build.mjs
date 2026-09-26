@@ -58,6 +58,10 @@ globalThis.fetch = async (input, init) => {
           id: "test-cv",
           publicSnapshot: {
             payload: JSON.stringify({
+              certificationOrder: [],
+              certifications: [],
+              educationOrder: [],
+              educations: [],
               positionOrder: [],
               positions: [],
               profile: { displayName: "Server Rendered Person", links: [] },

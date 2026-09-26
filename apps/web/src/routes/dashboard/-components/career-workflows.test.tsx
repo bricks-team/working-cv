@@ -1,8 +1,8 @@
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
-import { createEmptyCvDocument } from "~/lib/cv-document-store";
 import { CareerWorkflows } from "./career-workflows";
 
 const state = vi.hoisted(() => ({

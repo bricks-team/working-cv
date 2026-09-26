@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { createAccountDeletionService, createAccountHandler, type AccountExport } from "./account";
 
 function createExport(): AccountExport {
@@ -16,7 +17,7 @@ function createExport(): AccountExport {
     authProviders: [
       { accountId: "google-1", createdAt: new Date(0), providerId: "google", scope: "openid" },
     ],
-    cvDocument: { payload: { positions: [] }, revision: 1, version: 1 },
+    cvDocument: { payload: createEmptyCvDocument(), revision: 1, version: 1 },
     exportedAt: new Date(0).toISOString(),
     format: "working-cv-account-export",
     history: [],
@@ -30,6 +31,16 @@ function createExport(): AccountExport {
 
 function createDependencies() {
   return {
+    createExportBody: vi.fn(
+      (_userId: string, data: AccountExport) =>
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(JSON.stringify(data)));
+            controller.close();
+          },
+        }),
+    ),
+    handleImageImport: vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
     deleteUserData: vi.fn().mockResolvedValue({ status: "deleted" }),
     getSession: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
     isAllowedOrigin: vi.fn().mockReturnValue(true),
@@ -71,7 +82,7 @@ describe("account export", () => {
     expect(dependencies.loadAccountExport).toHaveBeenCalledWith("user-1");
     const body = (await response.json()) as AccountExport;
     expect(body.account.email).toBe("owner@example.com");
-    expect(body.cvDocument?.payload).toEqual({ positions: [] });
+    expect(body.cvDocument?.payload).toEqual(createEmptyCvDocument());
   });
 
   it("never exposes stored OAuth tokens or internal record identifiers", async () => {

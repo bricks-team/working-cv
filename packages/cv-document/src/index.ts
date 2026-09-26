@@ -12,9 +12,6 @@ export const employmentTypes = [
 ] as const;
 export type EmploymentType = (typeof employmentTypes)[number];
 export const defaultEmploymentType: EmploymentType = "full-time";
-export function isEmploymentType(value: unknown): value is EmploymentType {
-  return employmentTypes.some((type) => type === value);
-}
 
 const identifier = z.string().min(1).max(128);
 const shortText = z.string().max(500).nullish();

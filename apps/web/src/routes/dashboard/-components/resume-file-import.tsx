@@ -1,9 +1,9 @@
+import { employmentTypes, type EmploymentType } from "@working-cv/cv-document";
 import { Box, Button, Callout, Dialog, Select, VStack } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { formatEmploymentType } from "~/lib/employment-type";
 import type { ProfileImportData, ProfileImportDraft } from "~/lib/profile-import";
-import { employmentTypes, type EmploymentType } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { ImportSelectionItem } from "./import-selection-item";
 

@@ -1,7 +1,7 @@
+import type { CvDocument } from "@working-cv/cv-document";
 import { CheckIcon } from "@working-cv/icon";
 import { useId } from "react";
 import { Box, Button, HStack } from "@working-cv/design-system";
-import type { CvDocument } from "~/lib/cv-document";
 import { cvCompletionSteps } from "~/lib/cv-review";
 import { m } from "~/paraglide/messages";
 import type { DashboardEditorSection } from "./dashboard-sections";

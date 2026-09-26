@@ -1,3 +1,4 @@
+import type { CvEducation } from "@working-cv/cv-document";
 import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -11,7 +12,6 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import type { EducationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
@@ -19,10 +19,10 @@ import { SchoolCombobox } from "./directory-combobox";
 
 interface EducationFormProps {
   readonly inDialog?: boolean;
-  readonly initial?: EducationData;
+  readonly initial?: CvEducation;
   readonly mode?: "edit";
   readonly onCancel?: () => void;
-  readonly onSave: (data: Omit<EducationData, "id">) => Promise<boolean | void>;
+  readonly onSave: (data: Omit<CvEducation, "id">) => Promise<boolean | void>;
 }
 
 export function EducationForm({

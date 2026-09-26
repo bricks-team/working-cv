@@ -1,7 +1,7 @@
+import type { CvGalleryImage } from "@working-cv/cv-document";
 import { useUnsavedWork } from "./editor-draft";
 import { Button, Field, HStack, VStack } from "@working-cv/design-system";
 import { lazy, Suspense, useCallback, useId, useEffect, useRef, useState } from "react";
-import type { CvGalleryImage } from "~/lib/types";
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
 import { processCvGalleryImage } from "./cv-gallery-image";

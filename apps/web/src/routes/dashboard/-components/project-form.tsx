@@ -1,3 +1,4 @@
+import type { CvProject } from "@working-cv/cv-document";
 import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -11,7 +12,6 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import type { ProjectData } from "~/lib/types";
 import { projectTagCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
@@ -21,10 +21,10 @@ import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface ProjectFormProps {
   readonly inDialog?: boolean;
-  initial?: ProjectData;
+  initial?: CvProject;
   mode?: "edit";
   onCancel?: () => void;
-  onSave: (data: Omit<ProjectData, "id">) => Promise<boolean>;
+  onSave: (data: Omit<CvProject, "id">) => Promise<boolean>;
 }
 
 export function ProjectForm({

@@ -5,10 +5,6 @@ import { fileURLToPath } from "node:url";
 
 const drizzleDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../drizzle");
 
-/**
- * Read from disk so a new migration cannot leave the deployment guard behind.
- * `d1-migrations.test.mjs` owns the allow list that decides which files may exist.
- */
 export const CURRENT_D1_MIGRATIONS = readdirSync(drizzleDirectory)
   .filter((file) => file.endsWith(".sql"))
   .toSorted();
@@ -18,6 +14,6 @@ export function assertCurrentD1MigrationBaseline(appliedMigrations) {
   assert.deepEqual(
     appliedMigrations,
     expectedPrefix,
-    "D1 migration records do not match the current baseline. Complete the controlled D1 baseline cutover before deploying.",
+    "D1 migration records do not match the checked-in migration sequence.",
   );
 }

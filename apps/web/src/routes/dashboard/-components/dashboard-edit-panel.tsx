@@ -1,14 +1,15 @@
+import type {
+  CvCertification,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { Box } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { match } from "ts-pattern";
-import type {
-  CertificationData,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import { formatCvDateRange } from "~/lib/cv-date";
@@ -23,17 +24,15 @@ import { ExperienceTimelineSetting } from "./experience-timeline-setting";
 import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
-
 import { ProfileSettingsForm } from "./profile-settings-form";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ProjectForm } from "./project-form";
-import type { CvAppearance } from "~/lib/cv-appearance";
 
-type ProfilePayload = ProfileData;
-type CertificationPayload = Omit<CertificationData, "id">;
-type EducationPayload = Omit<EducationData, "id">;
-type PositionPayload = Omit<PositionData, "id">;
-type ProjectPayload = Omit<ProjectData, "id">;
+type ProfilePayload = CvProfile;
+type CertificationPayload = Omit<CvCertification, "id">;
+type EducationPayload = Omit<CvEducation, "id">;
+type PositionPayload = Omit<CvPosition, "id">;
+type ProjectPayload = Omit<CvProject, "id">;
 type SaveResult = Promise<CvSaveResult>;
 
 interface DashboardEditActions {
@@ -78,11 +77,11 @@ interface DashboardEditPanelProps {
   readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
-  readonly certifications?: CertificationData[];
+  readonly certifications?: CvCertification[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
-  readonly educations?: EducationData[];
+  readonly educations?: CvEducation[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onDeleteAccount?: () => Promise<void>;
@@ -92,12 +91,12 @@ interface DashboardEditPanelProps {
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;
   readonly onVisibilityChange?: (visibility: CvVisibility) => Promise<boolean | void>;
-  readonly positions: PositionData[];
+  readonly positions: CvPosition[];
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
   readonly onUsernameChange: (username: string) => Promise<boolean | void>;
-  readonly profile: ProfileData | null;
+  readonly profile: CvProfile | null;
   readonly preferredLocale?: LanguagePreference;
-  readonly projects: ProjectData[];
+  readonly projects: CvProject[];
   readonly username: string;
 }
 

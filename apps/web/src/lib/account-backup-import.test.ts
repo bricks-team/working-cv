@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseAccountBackup, restoreBackupImages } from "./account-backup-import";
 
 const api = vi.hoisted(() => ({ request: vi.fn(), remove: vi.fn() }));

@@ -1,3 +1,4 @@
+import type { CvCertification } from "@working-cv/cv-document";
 import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -10,16 +11,15 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import type { CertificationData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 
 interface CertificationFormProps {
   readonly inDialog?: boolean;
-  readonly initial?: CertificationData;
+  readonly initial?: CvCertification;
   readonly mode?: "edit";
   readonly onCancel?: () => void;
-  readonly onSave: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;
+  readonly onSave: (data: Omit<CvCertification, "id">) => Promise<boolean | void>;
 }
 
 export function CertificationForm({

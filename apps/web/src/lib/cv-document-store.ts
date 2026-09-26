@@ -1,4 +1,3 @@
-import { createPublicCvDocument } from "@working-cv/cv-document";
 import type {
   CvCertification,
   CvDocument,
@@ -6,8 +5,8 @@ import type {
   CvPosition,
   CvProfile,
   CvProject,
-} from "./cv-document";
-import type { CvAppearance } from "./cv-appearance";
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { match } from "ts-pattern";
 import { compareCvDateRanges } from "~/lib/cv-date";
 import { orderItems } from "~/lib/order-items";
@@ -24,8 +23,6 @@ function insertByDate<T extends { id: string }>(
   nextOrder.splice(insertionIndex === -1 ? nextOrder.length : insertionIndex, 0, nextItem.id);
   return nextOrder;
 }
-
-export { createEmptyCvDocument } from "@working-cv/cv-document";
 
 export function addEducationToDocument(document: CvDocument, education: CvEducation): CvDocument {
   const educations = document.educations ?? [];
@@ -189,8 +186,4 @@ export function reorderCvDocument(
     .with("positions", () => ({ ...document, positionOrder: [...order] }))
     .with("projects", () => ({ ...document, projectOrder: [...order] }))
     .exhaustive();
-}
-
-export function serializePublicCv(document: CvDocument): string {
-  return JSON.stringify(createPublicCvDocument(document));
 }

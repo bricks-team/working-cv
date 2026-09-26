@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
+import { describe, expect, it } from "vitest";
 import { cvCompletionSteps, reviewCvPublication } from "./cv-review";
 
 describe("publication review", () => {

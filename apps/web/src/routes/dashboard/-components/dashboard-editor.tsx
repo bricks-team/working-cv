@@ -1,3 +1,9 @@
+import {
+  parseCvDocument,
+  type CvDocument,
+  createEmptyCvDocument,
+  type CvProfile,
+} from "@working-cv/cv-document";
 import { arrayMove } from "@dnd-kit/sortable";
 import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
@@ -17,8 +23,6 @@ import type { DashboardEditorSection } from "./dashboard-sections";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations } from "~/hooks/use-cv-mutations";
-import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
-import { createEmptyCvDocument } from "~/lib/cv-document-store";
 import { orderItems } from "~/lib/order-items";
 import { signOut } from "~/lib/auth-client";
 import {
@@ -34,7 +38,6 @@ import {
   createDefaultCvPdfExportSelection,
   type CvPdfExportSelection,
 } from "~/lib/pdf-export-options";
-import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
@@ -44,7 +47,6 @@ import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { EditorDraftProvider, useDraftGuard, useDraftReset } from "./editor-draft";
-
 import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
 import { DashboardPreviewTools } from "./dashboard-preview-tools";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
@@ -205,7 +207,7 @@ function DashboardEditorContent({
     () => orderItems(document.certifications ?? [], document.certificationOrder ?? []),
     [document],
   );
-  const profile = document.profile as ProfileData | null;
+  const profile = document.profile as CvProfile | null;
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
       avatarUrl: currentAvatarUrl,

@@ -1,3 +1,4 @@
+import type { CvCertification, CvEducation, CvPosition, CvProject } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   type CvPdfBackground,
   type CvPdfDecoration,
 } from "~/lib/pdf-appearance";
-import type { CertificationData, EducationData, PositionData, ProjectData } from "~/lib/types";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import {
   createDefaultCvPdfExportSelection,
@@ -34,7 +34,7 @@ function optionLabel(primary: string, secondary?: string | null) {
   return secondary ? `${primary} · ${secondary}` : primary;
 }
 
-function positionOptions(items: readonly PositionData[]): OptionItem[] {
+function positionOptions(items: readonly CvPosition[]): OptionItem[] {
   return items.map((item) => ({
     description: item.location,
     id: item.id,
@@ -42,7 +42,7 @@ function positionOptions(items: readonly PositionData[]): OptionItem[] {
   }));
 }
 
-function educationOptions(items: readonly EducationData[]): OptionItem[] {
+function educationOptions(items: readonly CvEducation[]): OptionItem[] {
   return items.map((item) => ({
     description: [item.degree, item.fieldOfStudy].filter(Boolean).join(" · ") || item.location,
     id: item.id,
@@ -50,7 +50,7 @@ function educationOptions(items: readonly EducationData[]): OptionItem[] {
   }));
 }
 
-function projectOptions(items: readonly ProjectData[]): OptionItem[] {
+function projectOptions(items: readonly CvProject[]): OptionItem[] {
   return items.map((item) => ({
     description: item.kind,
     id: item.id,
@@ -58,7 +58,7 @@ function projectOptions(items: readonly ProjectData[]): OptionItem[] {
   }));
 }
 
-function certificationOptions(items: readonly CertificationData[]): OptionItem[] {
+function certificationOptions(items: readonly CvCertification[]): OptionItem[] {
   return items.map((item) => ({
     description: item.issuer,
     id: item.id,

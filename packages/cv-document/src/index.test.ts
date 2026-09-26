@@ -20,19 +20,63 @@ describe("CV document trust boundary", () => {
       profile: { links: [{ label: "Unsafe", url: "javascript:alert(1)" }] },
     },
     { ...createEmptyCvDocument(), secret: "not a document field" },
+    { ...createEmptyCvDocument(), profile: { skills: ["TypeScript"] } },
+    { ...createEmptyCvDocument(), skillGroups: [], skillGroupOrder: [] },
+    { ...createEmptyCvDocument(), appearance: { background: "sand", decoration: "dots" } },
   ])("rejects malformed or unsupported data", (value) => {
     expect(() => parseCvDocument(value)).toThrow("Malformed document payload");
   });
 
   it.each([
     { ...position, employmentType: "other" },
+    { ...position, employmentType: undefined },
     { ...position, startDate: "2024-13" },
     { ...position, endDate: "2023-12" },
     { ...position, role: 5 },
     { ...position, showInCv: undefined },
+    { ...position, showInCv: null },
+    { ...position, companyId: "" },
     { ...position, images: [{ id: "not-a-uuid", width: 2000, height: 0 }] },
   ])("rejects invalid section values", (item) => {
     expect(() => parseCvDocument({ ...createEmptyCvDocument(), positions: [item] })).toThrow(
+      "Malformed document payload",
+    );
+  });
+
+  it("accepts a custom theme color and rejects invalid color values", () => {
+    const document = { ...createEmptyCvDocument(), appearance: { backgroundColor: "#123456" } };
+    expect(parseCvDocument(document)).toEqual(document);
+    expect(() => parseCvDocument({ ...document, appearance: { backgroundColor: "navy" } })).toThrow(
+      "Malformed document payload",
+    );
+  });
+
+  it("accepts a linked school and rejects an empty school identifier", () => {
+    const education = {
+      id: "education-1",
+      institution: "서울대학교",
+      institutionId: "seoul-national-university",
+      showInCv: true,
+    };
+    const document = { ...createEmptyCvDocument(), educations: [education] };
+    expect(parseCvDocument(document)).toEqual(document);
+    expect(() =>
+      parseCvDocument({ ...document, educations: [{ ...education, institutionId: "" }] }),
+    ).toThrow("Malformed document payload");
+  });
+
+  it("accepts three gallery images and rejects more than three", () => {
+    const images = Array.from({ length: 4 }, (_, index) => ({
+      height: 900,
+      id: `00000000-0000-4000-8000-00000000000${index + 1}`,
+      width: 1600,
+    }));
+    const document = {
+      ...createEmptyCvDocument(),
+      positions: [{ ...position, images: images.slice(0, 3) }],
+    };
+    expect(parseCvDocument(document)).toEqual(document);
+    expect(() => parseCvDocument({ ...document, positions: [{ ...position, images }] })).toThrow(
       "Malformed document payload",
     );
   });

@@ -164,7 +164,10 @@ export function createRuntimeAccountBackupStream(
       if (!stored) throw new Error("A backup revision is missing");
       return {
         ...entry,
-        payload: JSON.parse(await (await cipher).decrypt(stored.payload, userId, stored.version)),
+        payload: parseDocumentPayload(
+          await (await cipher).decrypt(stored.payload, userId, stored.version),
+          stored.version,
+        ),
       };
     },
     loadVersion: async (entry) => {
@@ -176,7 +179,10 @@ export function createRuntimeAccountBackupStream(
       if (!stored) throw new Error("A saved backup version is missing");
       return {
         ...entry,
-        payload: JSON.parse(await (await cipher).decrypt(stored.payload, userId, stored.version)),
+        payload: parseDocumentPayload(
+          await (await cipher).decrypt(stored.payload, userId, stored.version),
+          stored.version,
+        ),
       };
     },
   });

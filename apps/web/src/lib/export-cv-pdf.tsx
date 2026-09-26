@@ -1,3 +1,10 @@
+import type {
+  CvCertification,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+} from "@working-cv/cv-document";
 import {
   Document,
   Font,
@@ -17,13 +24,6 @@ import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-al
 import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-700-normal.woff?url";
 import type { Definition, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type {
-  CertificationData,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { downloadBlob } from "~/lib/download-blob";
 import { formatEmploymentType } from "~/lib/employment-type";
@@ -181,11 +181,11 @@ const styles = StyleSheet.create({
 export interface CvPdfData {
   readonly appearance?: CvPdfAppearance;
   readonly avatarUrl?: string;
-  readonly certifications: CertificationData[];
-  readonly educations: EducationData[];
-  readonly positions: PositionData[];
-  readonly profile: ProfileData | null;
-  readonly projects: ProjectData[];
+  readonly certifications: CvCertification[];
+  readonly educations: CvEducation[];
+  readonly positions: CvPosition[];
+  readonly profile: CvProfile | null;
+  readonly projects: CvProject[];
   readonly username: string;
 }
 

@@ -1,3 +1,9 @@
+import {
+  defaultEmploymentType,
+  employmentTypes,
+  type EmploymentType,
+  type CvPosition,
+} from "@working-cv/cv-document";
 import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -14,12 +20,6 @@ import {
 } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { formatEmploymentType } from "~/lib/employment-type";
-import {
-  defaultEmploymentType,
-  employmentTypes,
-  type EmploymentType,
-  type PositionData,
-} from "~/lib/types";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
@@ -29,10 +29,10 @@ import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface PositionFormProps {
   readonly inDialog?: boolean;
-  initial?: PositionData;
+  initial?: CvPosition;
   mode?: "edit";
   onCancel?: () => void;
-  onSave: (data: Omit<PositionData, "id">) => Promise<boolean>;
+  onSave: (data: Omit<CvPosition, "id">) => Promise<boolean>;
 }
 
 export function PositionForm({

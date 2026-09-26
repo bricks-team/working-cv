@@ -1,12 +1,12 @@
+import type { CvPosition } from "@working-cv/cv-document";
 import { Box, Button, Dialog, HStack, Switch, VStack } from "@working-cv/design-system";
 import { useCallback, useState } from "react";
 import { ExperienceTimeline } from "~/components/experience-timeline";
-import type { PositionData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
 interface ExperienceTimelineSettingProps {
   readonly onChange: (visible: boolean) => Promise<boolean | void>;
-  readonly positions: PositionData[];
+  readonly positions: CvPosition[];
   readonly visible: boolean;
 }
 

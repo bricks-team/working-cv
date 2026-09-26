@@ -1,7 +1,7 @@
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { useState } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEmptyCvDocument } from "~/lib/cv-document-store";
 
 const state = vi.hoisted(() => ({
   publish: vi.fn(),

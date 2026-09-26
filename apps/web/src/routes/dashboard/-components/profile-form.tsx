@@ -1,3 +1,4 @@
+import type { CvLink, CvProfile } from "@working-cv/cv-document";
 import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -16,8 +17,6 @@ import {
 } from "@working-cv/design-system";
 import { omit } from "es-toolkit";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-
-import type { CvLink, ProfileData } from "~/lib/types";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
@@ -32,10 +31,10 @@ type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
 interface ProfileFormProps {
   avatarFallback?: string;
   avatarUrl?: string;
-  initial: ProfileData | null;
+  initial: CvProfile | null;
   onAvatarChange?: (file: File) => Promise<boolean>;
   onAvatarRemove?: () => Promise<boolean>;
-  onSave: (data: ProfileData) => Promise<boolean | void>;
+  onSave: (data: CvProfile) => Promise<boolean | void>;
 }
 
 type ProfileFormValues = {

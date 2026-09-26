@@ -1,3 +1,12 @@
+import type {
+  CvCertification,
+  CvGalleryImage,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { ExternalLinkIcon, PencilIcon } from "@working-cv/icon";
 import {
   Avatar,
@@ -14,14 +23,6 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { lazy, Suspense, useId, useState, type CSSProperties, type ReactNode } from "react";
-import type {
-  CertificationData,
-  CvGalleryImage,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
@@ -30,11 +31,7 @@ import { ExperienceTimeline } from "~/components/experience-timeline";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { cvImageUrl } from "~/lib/browser-api/client";
-import {
-  createCvAppearancePalette,
-  defaultCvAppearance,
-  type CvAppearance,
-} from "~/lib/cv-appearance";
+import { createCvAppearancePalette, defaultCvAppearance } from "~/lib/cv-appearance";
 
 const PROTOCOL_RE = /^https?:\/\//;
 const CvImageLightbox = lazy(async () => ({
@@ -63,16 +60,16 @@ function EditButton({ label, onClick }: EditButtonProps) {
 interface CvViewProps {
   appearance?: CvAppearance;
   avatarUrl?: string;
-  certifications?: CertificationData[];
+  certifications?: CvCertification[];
   editable?: boolean;
   embedded?: boolean;
   privateImages?: boolean;
   localImageUrls?: Readonly<Record<string, string>>;
-  educations?: EducationData[];
+  educations?: CvEducation[];
   onEditSection?: (section: CvSection) => void;
-  positions: PositionData[];
-  profile: ProfileData | null;
-  projects: ProjectData[];
+  positions: CvPosition[];
+  profile: CvProfile | null;
+  projects: CvProject[];
   username: string;
   shareToken?: string;
 }

@@ -1,8 +1,8 @@
+import type { CvGalleryImage } from "@working-cv/cv-document";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@working-cv/icon";
 import { Dialog, IconButton } from "@working-cv/design-system";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState, type KeyboardEvent } from "react";
-import type { CvGalleryImage } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
 interface CvImageLightboxProps {

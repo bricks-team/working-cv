@@ -1,3 +1,13 @@
+import {
+  type CvCertification,
+  type CvEducation,
+  type CvPosition,
+  type CvProfile,
+  type CvProject,
+  parseCvDocument,
+  type CvDocument,
+  type CvAppearance,
+} from "@working-cv/cv-document";
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
@@ -7,13 +17,6 @@ import UnpublishMutation from "~/__generated__/useCvMutationsUnpublishMutation.g
 import type { useCvMutationsPublishMutation } from "~/__generated__/useCvMutationsPublishMutation.graphql";
 import type { useCvMutationsSaveMutation } from "~/__generated__/useCvMutationsSaveMutation.graphql";
 import type { useCvMutationsUnpublishMutation } from "~/__generated__/useCvMutationsUnpublishMutation.graphql";
-import type {
-  CertificationData,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import {
   addCertificationToDocument,
   addEducationToDocument,
@@ -31,18 +34,16 @@ import {
   updateProfileInDocument,
   updateProjectInDocument,
 } from "~/lib/cv-document-store";
-import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
-import type { CvAppearance } from "~/lib/cv-appearance";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
 import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
 import { removeCvImage } from "~/lib/browser-api/client";
 
-type ProfilePayload = ProfileData;
-type CertificationPayload = Omit<CertificationData, "id">;
-type EducationPayload = Omit<EducationData, "id">;
-type PositionPayload = Omit<PositionData, "id">;
-type ProjectPayload = Omit<ProjectData, "id">;
+type ProfilePayload = CvProfile;
+type CertificationPayload = Omit<CvCertification, "id">;
+type EducationPayload = Omit<CvEducation, "id">;
+type PositionPayload = Omit<CvPosition, "id">;
+type ProjectPayload = Omit<CvProject, "id">;
 
 interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;

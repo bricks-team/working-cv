@@ -15,11 +15,11 @@ describe("D1 migration baseline", () => {
   it("rejects migration records outside the current baseline", () => {
     assert.throws(
       () => assertCurrentD1MigrationBaseline(["0000_unknown.sql"]),
-      /controlled D1 baseline cutover/,
+      /D1 migration records do not match the checked-in migration sequence/,
     );
     assert.throws(
       () => assertCurrentD1MigrationBaseline([...CURRENT_D1_MIGRATIONS, "0002_unknown.sql"]),
-      /controlled D1 baseline cutover/,
+      /D1 migration records do not match the checked-in migration sequence/,
     );
   });
 });

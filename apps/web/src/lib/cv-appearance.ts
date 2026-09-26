@@ -1,3 +1,5 @@
+import type { CvAppearance } from "@working-cv/cv-document";
+
 export const cvAppearancePresets = {
   white: "#FFFFFF",
   sand: "#FFF8ED",
@@ -8,19 +10,12 @@ export const cvAppearancePresets = {
 
 export type CvAppearancePreset = keyof typeof cvAppearancePresets;
 
-export type { CvAppearance } from "@working-cv/cv-document";
-import { cvAppearanceSchema, type CvAppearance } from "@working-cv/cv-document";
-
 export const defaultCvAppearance: CvAppearance = {
   backgroundColor: cvAppearancePresets.white,
 };
 
 export function normalizeCvAppearanceColor(color: string): string {
   return color.toUpperCase();
-}
-
-export function isCvAppearance(value: unknown): value is CvAppearance {
-  return cvAppearanceSchema.safeParse(value).success;
 }
 
 function linearizeColorChannel(channel: number): number {

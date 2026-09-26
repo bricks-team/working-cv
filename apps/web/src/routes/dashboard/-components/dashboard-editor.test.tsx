@@ -1,7 +1,7 @@
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
-import { createEmptyCvDocument } from "~/lib/cv-document-store";
 
 const state = vi.hoisted(() => ({ mutations: vi.fn(), applyLanguage: vi.fn() }));
 vi.mock("react-relay", () => ({ useMutation: () => [vi.fn()] }));

@@ -1,7 +1,7 @@
+import type { CvLink } from "@working-cv/cv-document";
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
 import { useEffect } from "react";
-import type { CvLink } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
 interface ProfileLinkDialogProps {
