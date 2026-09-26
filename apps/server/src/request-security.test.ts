@@ -54,6 +54,26 @@ describe("Worker request security", () => {
     env.API_RATE_LIMITER.limit.mockRejectedValue(new Error("unavailable"));
     expect((await checkRequestSecurity(request("/api/graphql"), env))?.status).toBe(503);
   });
+  it("limits session reads as API traffic without consuming the credential-attempt bucket", async () => {
+    const env = bindings();
+    env.AUTH_RATE_LIMITER.limit.mockResolvedValue({ success: false });
+    expect(await checkRequestSecurity(request("/api/auth/get-session"), env)).toBeNull();
+    expect(env.API_RATE_LIMITER.limit).toHaveBeenCalledExactlyOnceWith({ key: "192.0.2.1" });
+    expect(env.AUTH_RATE_LIMITER.limit).not.toHaveBeenCalled();
+    env.API_RATE_LIMITER.limit.mockResolvedValue({ success: false });
+    expect((await checkRequestSecurity(request("/api/auth/get-session"), env))?.status).toBe(429);
+  });
+  it.each([
+    { path: "/api/auth/sign-in/email", method: "POST" },
+    { path: "/oauth/authorize", method: "GET" },
+    { path: "/api/auth/get-session", method: "POST" },
+  ])("preserves the stricter authentication bucket for $method $path", async ({ path, method }) => {
+    const env = bindings();
+    env.AUTH_RATE_LIMITER.limit.mockResolvedValue({ success: false });
+    const response = await checkRequestSecurity(new Request(request(path), { method }), env);
+    expect(response?.status).toBe(429);
+    expect(env.AUTH_RATE_LIMITER.limit).toHaveBeenCalledExactlyOnceWith({ key: "192.0.2.1" });
+  });
   it.each(["/api/graphql", "/api/account", "/api/avatar", "/api/cv-images", "/api/events"])(
     "rejects an untrusted origin on %s before quota or database work",
     async (path) => {

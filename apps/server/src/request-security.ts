@@ -36,7 +36,8 @@ export async function checkRequestSecurity(
   const limiters = [bindings.API_RATE_LIMITER];
   if (["/api/cv-views", "/api/events"].includes(url.pathname))
     limiters.push(bindings.TELEMETRY_RATE_LIMITER);
-  if (url.pathname.startsWith("/oauth/") || url.pathname.startsWith("/api/auth/"))
+  const sessionRead = request.method === "GET" && url.pathname === "/api/auth/get-session";
+  if (url.pathname.startsWith("/oauth/") || (url.pathname.startsWith("/api/auth/") && !sessionRead))
     limiters.push(bindings.AUTH_RATE_LIMITER);
   try {
     if (limiters.some((limiter) => !limiter)) return finish(rejection(503, "Service Unavailable"));

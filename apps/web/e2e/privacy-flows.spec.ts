@@ -29,6 +29,13 @@ function shareLinkField(page: Page) {
   return page.getByRole("textbox", { name: "Share link" });
 }
 
+test("keeps session navigation reads outside the credential-attempt limit", async ({ request }) => {
+  const responses = await Promise.all(Array.from({ length: 32 }, () => request.get(SETTINGS_URL)));
+  expect(responses.map((response) => response.status())).toEqual(
+    Array.from({ length: 32 }, () => 200),
+  );
+});
+
 /** The visibility control updates optimistically, so only the served page proves the change landed. */
 async function expectPageServes(page: Page, url: string, text: string) {
   await expect(async () => {
