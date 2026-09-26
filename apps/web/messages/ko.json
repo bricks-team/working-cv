@@ -578,7 +578,7 @@
   "career_revoke": "연결 해제",
   "career_revoke_confirm": "“{name}” 연결을 해제할까요? 다시 연결하려면 권한을 허용해야 해요.",
   "career_revoked": "연결을 해제했어요.",
-  "career_backup_description": "버전 2 계정 백업 JSON 파일을 선택해 주세요(최대 128MB). 문서와 이미지 무결성을 확인한 뒤 복원할 내용을 미리 볼 수 있어요.",
+  "career_backup_description": "버전 2 계정 백업 JSON 파일을 선택해 주세요(최대 160MB). 문서와 이미지 무결성을 확인한 뒤 복원할 내용을 미리 볼 수 있어요.",
   "career_backup_scope": "백업의 현재 이력서와 갤러리 이미지를 비공개 초안으로 복원해요. 계정 설정, 아바타, 저장 버전, 과거 이력은 가져오지 않으며 공개 상태는 유지돼요.",
   "career_backup_choose": "백업 JSON 파일",
   "career_backup_invalid": "백업을 검증하지 못했어요. 참조 이미지가 모두 포함된 온전한 버전 2 백업을 선택해 주세요.",

@@ -1,7 +1,11 @@
-import { cvDocumentImageIds, parseCvDocument, type CvDocument } from "@working-cv/cv-document";
+import {
+  accountBackupMaxBytes,
+  cvDocumentImageIds,
+  parseCvDocument,
+  type CvDocument,
+} from "@working-cv/cv-document";
 import { removeCvImage, requestBrowser } from "~/lib/browser-api/client";
 
-const maxBackupBytes = 128 * 1024 * 1024;
 const maxImageBytes = 750 * 1024;
 const imageIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -16,9 +20,14 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+function restoreFields(value: unknown) {
+  const { format, version, cvDocument, images } = object(value);
+  return { format, version, cvDocument, images };
+}
+
 export async function parseAccountBackup(file: Pick<File, "size" | "text">): Promise<BackupImport> {
-  if (file.size > maxBackupBytes) throw new Error("Backup is too large");
-  const backup = object(JSON.parse(await file.text()));
+  if (file.size > accountBackupMaxBytes) throw new Error("Backup is too large");
+  const backup = restoreFields(JSON.parse(await file.text()));
   const stored = object(backup.cvDocument);
   if (
     backup.format !== "working-cv-account-export" ||

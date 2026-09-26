@@ -3,6 +3,7 @@ type RequestHandler = (request: Request) => Response | Promise<Response>;
 import { createRuntimeAccountHandler, resumePendingAccountDeletions } from "./account";
 import { getAuth, isActiveUser } from "./auth";
 import { createRuntimeAvatarHandler } from "./avatar";
+import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { createCorsPolicy, handleCors, withCors } from "./cors";
 import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
 import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
@@ -10,10 +11,11 @@ import { createGraphQLHandler } from "./graphql/handler";
 import { createEventsHandler } from "./events";
 import { createLegalAcceptanceHandler } from "./legal-acceptance";
 import { createRuntimeCompanyLogoHandler } from "./company-logo";
-import { createRuntimeCvImageHandler } from "./cv-image";
+import { createRuntimeCvImageHandler, createRuntimeCvImageLifecycle } from "./cv-image";
 import { getDb } from "./db";
 import { createRuntimeCvViewHandler, pruneCvViewRetention, VIEW_ROUTE } from "./cv-views";
 import { observeOperation } from "./operation-logging";
+import { resumeOrphanedOAuthState } from "./oauth-connections";
 import { createRuntimeMediaWriteService } from "./media-write";
 
 interface ServerDependencies {
@@ -132,6 +134,11 @@ const application = {
       observeOperation("cron.deletion_cleanup", async () => {
         const cleanup = await Promise.allSettled([
           resumePendingAccountDeletions(bindings),
+          resumeOrphanedOAuthState(bindings),
+          createRuntimeCvImageLifecycle(bindings).resume(),
+          createRuntimeAvatarLifecycle(bindings, (userId) =>
+            isActiveUser(bindings, userId),
+          ).resume(),
           createRuntimeMediaWriteService(bindings, (userId) =>
             isActiveUser(bindings, userId),
           ).resume(),

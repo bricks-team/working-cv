@@ -264,6 +264,13 @@ async function publishDocument(
   const current = await callTool<CvState>(request, accessToken, "get_cv");
   await callTool(request, accessToken, "publish_cv", {
     expectedRevision: current.viewer.document?.revision,
+    expectedPublication:
+      current.viewer.publicSnapshot && current.viewer.shareToken
+        ? {
+            shareToken: current.viewer.shareToken,
+            publicUrlEnabled: current.viewer.publicSnapshot.publicUrlEnabled,
+          }
+        : null,
     publicUrlEnabled,
   });
 }

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ad2fe7933fc823a0e2e84cf2576f34bf>>
+ * @generated SignedSource<<b4e41a1b82e9861191032456ab2c1173>>
  * @lightSyntaxTransform
  */
 
@@ -9,8 +9,13 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PublicCvInput = {
+  expectedPublication?: PublicationStateInput | null | undefined;
   expectedRevision: number;
-  publicUrlEnabled?: boolean | null | undefined;
+  publicUrlEnabled: boolean;
+};
+export type PublicationStateInput = {
+  publicUrlEnabled: boolean;
+  shareToken: string;
 };
 export type useCvMutationsPublishMutation$variables = {
   input: PublicCvInput;

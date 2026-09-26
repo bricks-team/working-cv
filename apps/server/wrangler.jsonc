@@ -43,10 +43,6 @@
   ],
   "kv_namespaces": [
     {
-      "binding": "AUTH_SESSIONS",
-      "id": "42524e601e9144f58e92f01383637bd5",
-    },
-    {
       "binding": "OAUTH_KV",
       "id": "42524e601e9144f58e92f01383637bd5",
     },

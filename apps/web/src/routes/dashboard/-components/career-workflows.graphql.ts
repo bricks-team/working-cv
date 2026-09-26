@@ -34,6 +34,18 @@ export const revisionQuery = graphql`
   }
 `;
 
+export const currentDocumentQuery = graphql`
+  query CareerWorkflowsCurrentDocumentQuery {
+    viewer {
+      document {
+        payload
+        revision
+      }
+      ...CareerWorkflows_viewer
+    }
+  }
+`;
+
 export const variantQuery = graphql`
   query CareerWorkflowsVariantQuery($id: ID!) {
     cvVariant(id: $id) {

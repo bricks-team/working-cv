@@ -1,11 +1,17 @@
-import { publishCvDocument, saveCvDocument } from "~/cv-documents";
+import { publishCvDocument, saveCvDocument, syncPublishedCvDocument } from "~/cv-documents";
 import { and, eq } from "drizzle-orm";
 import { GraphQLError } from "graphql";
 import { publicCv, user } from "~/db/schema";
 import { createShareToken } from "~/share-token";
 import { builder } from "./builder";
 import type { GraphQLContext } from "./context";
-import { CvDocumentInput, PublicCvInput, UsernameInput, validationError } from "./inputs";
+import {
+  CvDocumentInput,
+  PublicCvInput,
+  SyncPublishedCvInput,
+  UsernameInput,
+  validationError,
+} from "./inputs";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
 import { isLanguagePreference } from "~/language-preference";
@@ -79,6 +85,11 @@ builder.mutationType({
       type: CvRef,
       args: { input: t.arg({ type: PublicCvInput, required: true }) },
       resolve: (_root, { input }, ctx) => publishCvDocument(ctx, input),
+    }),
+    syncPublishedCv: t.field({
+      type: CvRef,
+      args: { input: t.arg({ type: SyncPublishedCvInput, required: true }) },
+      resolve: (_root, { input }, ctx) => syncPublishedCvDocument(ctx, input),
     }),
     setCvDiscoverability: t.field({
       type: CvRef,

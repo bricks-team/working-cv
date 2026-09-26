@@ -1,9 +1,15 @@
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
 import { CareerWorkflows } from "./career-workflows";
+
+const api = vi.hoisted(() => ({ request: vi.fn(), remove: vi.fn() }));
+vi.mock("~/lib/browser-api/client", () => ({
+  requestBrowser: api.request,
+  removeCvImage: api.remove,
+}));
 
 const state = vi.hoisted(() => ({
   commit: vi.fn(),
@@ -112,6 +118,7 @@ function setup() {
 }
 
 describe("CareerWorkflows", () => {
+  afterEach(() => vi.unstubAllGlobals());
   beforeEach(() => {
     state.commit.mockReset();
     state.query.mockReset();
@@ -219,6 +226,96 @@ describe("CareerWorkflows", () => {
       "CareerWorkflowsRevokeConnectionMutation",
       expect.objectContaining({ variables: { id: "connection-1" } }),
     );
+  });
+
+  it("recovers a committed backup after a lost response without deleting its uploaded image", async () => {
+    const actual = await vi.importActual<typeof import("~/lib/account-backup-import")>(
+      "~/lib/account-backup-import",
+    );
+    state.restoreImages.mockImplementation(actual.restoreBackupImages);
+    const imageId = "11111111-1111-4111-8111-111111111111";
+    state.parseBackup.mockResolvedValue({
+      document: restored,
+      images: [{ id: imageId, blob: new Blob(["image"]) }],
+    });
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL() {
+          return "blob:restored";
+        }
+        static revokeObjectURL() {
+          return undefined;
+        }
+      },
+    );
+    api.request.mockResolvedValue(new Response(null, { status: 201 }));
+    api.remove.mockReset();
+    state.commit.mockImplementation((_name, { onError }) => onError(new Error("Response lost")));
+    state.query.mockResolvedValue({
+      viewer: { document: { payload: JSON.stringify(restored), revision: 7 } },
+    });
+    const { user, onDocument } = setup();
+    await user.click(screen.getByRole("tab", { name: "career_backup" }));
+    fireEvent.change(screen.getByLabelText("career_backup_choose"), {
+      target: { files: [new File(["{}"], "backup.json", { type: "application/json" })] },
+    });
+    await user.click(await screen.findByRole("button", { name: "Restore reviewed draft" }));
+    expect(state.query).toHaveBeenCalledWith("CareerWorkflowsCurrentDocumentQuery", {});
+    expect(onDocument).toHaveBeenCalledWith({ payload: JSON.stringify(restored), revision: 7 });
+    expect(api.remove).not.toHaveBeenCalled();
+    expect(state.commit).toHaveBeenCalledOnce();
+    expect(screen.getByRole("status")).toHaveTextContent("career_restored");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("recovers on retry when the first restoration response and recovery read are both unavailable", async () => {
+    state.parseBackup.mockResolvedValue({ document: restored, images: [] });
+    state.restoreImages.mockImplementation(async (_backup, restore) => restore());
+    state.commit
+      .mockImplementationOnce((_name, { onError }) => onError(new Error("Offline after commit")))
+      .mockImplementationOnce((_name, { onCompleted }) =>
+        onCompleted({}, [{ message: "Changed", extensions: { code: "CONFLICT" } }]),
+      );
+    state.query.mockRejectedValueOnce(new Error("Still offline")).mockResolvedValueOnce({
+      viewer: { document: { payload: JSON.stringify(restored), revision: 7 } },
+    });
+    const { user, onDocument } = setup();
+    await user.click(screen.getByRole("tab", { name: "career_backup" }));
+    fireEvent.change(screen.getByLabelText("career_backup_choose"), {
+      target: { files: [new File(["{}"], "backup.json", { type: "application/json" })] },
+    });
+    await user.click(await screen.findByRole("button", { name: "Restore reviewed draft" }));
+    expect(onDocument).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("career_failed");
+    await user.click(screen.getByRole("button", { name: "Restore reviewed draft" }));
+    expect(onDocument).toHaveBeenCalledWith({ payload: JSON.stringify(restored), revision: 7 });
+    expect(state.commit.mock.calls.map((call) => call[1].variables.input.expectedRevision)).toEqual(
+      [6, 6],
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it.each([
+    {
+      revision: 7,
+      payload: JSON.stringify({ ...restored, profile: { displayName: "Another writer" } }),
+    },
+    { revision: 8, payload: JSON.stringify(restored) },
+  ])("preserves the conflict when recovery finds a different write: %j", async (document) => {
+    state.query
+      .mockResolvedValueOnce({ cvRevision: { payload: JSON.stringify(restored), revision: 2 } })
+      .mockResolvedValueOnce({ viewer: { document } });
+    state.commit.mockImplementation((_name, { onCompleted }) =>
+      onCompleted({}, [{ message: "Changed", extensions: { code: "CONFLICT" } }]),
+    );
+    const { user, onDocument } = setup();
+    await user.click(screen.getByRole("tab", { name: "career_history" }));
+    await user.click(screen.getByRole("button", { name: "career_preview_restore" }));
+    await user.click(await screen.findByRole("button", { name: "Restore reviewed draft" }));
+    expect(onDocument).not.toHaveBeenCalled();
+    expect(state.resetDrafts).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("dashboard_save_conflict");
   });
 
   it("validates a backup locally and uploads only after the replacement is reviewed", async () => {

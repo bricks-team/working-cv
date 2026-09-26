@@ -4,15 +4,15 @@ import { z } from "zod";
 import { cvDocumentSchema } from "@working-cv/cv-document";
 import { deleteRuntimeUserData, loadRuntimeAccountExport } from "./account";
 import { createAvatarHandler } from "./avatar";
+import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { isActiveUser } from "./auth";
-import { createCvImageHandler, isRuntimeCvImageReferenced } from "./cv-image";
+import { createCvImageHandler, createRuntimeCvImageLifecycle } from "./cv-image";
+import { getReadableCvImage } from "./cv-image-lifecycle";
 import { getDb } from "./db";
-import { user } from "./db/schema";
 import type { ServerBindings } from "./env";
 import { createGuardedMediaBucket } from "./media-write";
 import { createAuthenticatedContext } from "./graphql/context";
 import { schema } from "./graphql/schema";
-import { eq } from "drizzle-orm";
 import { recordRuntimeOAuthUsage } from "./oauth-connections";
 import {
   MCP_ACCOUNT_DELETE_SCOPE,
@@ -232,10 +232,13 @@ function registerTools(
     "publish_cv",
     {
       description:
-        "Publish the saved private document at expectedRevision. Hidden sections are excluded by the server. publicUrlEnabled controls whether the username URL is online.",
+        "Publish the saved private document at expectedRevision. Supply expectedPublication from get_cv (shareToken and publicUrlEnabled), or null when private. Hidden sections are excluded. publicUrlEnabled controls whether the username URL is online.",
       inputSchema: z.object({
         expectedRevision: z.number().int().min(1),
-        publicUrlEnabled: z.boolean().optional(),
+        publicUrlEnabled: z.boolean(),
+        expectedPublication: z
+          .object({ shareToken: z.string(), publicUrlEnabled: z.boolean() })
+          .nullable(),
       }),
     },
     (input) =>
@@ -340,7 +343,11 @@ function registerTools(
       description:
         "Export the account manifest, current CV, revision summaries, saved-version summaries, and image IDs. Download image bytes with get_cv_image; the web account export includes the full portable backup.",
     },
-    () => run(MCP_READ_SCOPE, () => loadRuntimeAccountExport(bindings, principal.userId)),
+    () =>
+      run(
+        MCP_READ_SCOPE,
+        async () => (await loadRuntimeAccountExport(bindings, principal.userId))?.data ?? null,
+      ),
   );
 
   server.registerTool(
@@ -355,17 +362,11 @@ function registerTools(
     ({ base64, contentType }) =>
       run(MCP_EDIT_SCOPE, async () => {
         const body = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-        const database = getDb(bindings.DB);
         const handler = createAvatarHandler({
           accountIsActive,
           bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getSession: async () => ({ user: { id: principal.userId } }),
-          updateAvatarUrl: async (userId, avatarUrl) => {
-            await database
-              .update(user)
-              .set({ image: avatarUrl, updatedAt: new Date() })
-              .where(eq(user.id, userId));
-          },
+          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
         });
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", {
@@ -384,17 +385,11 @@ function registerTools(
     { description: "Remove the authenticated user's profile avatar." },
     () =>
       run(MCP_MEDIA_DELETE_SCOPE, async () => {
-        const database = getDb(bindings.DB);
         const handler = createAvatarHandler({
           accountIsActive,
           bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getSession: async () => ({ user: { id: principal.userId } }),
-          updateAvatarUrl: async (userId, avatarUrl) => {
-            await database
-              .update(user)
-              .set({ image: avatarUrl, updatedAt: new Date() })
-              .where(eq(user.id, userId));
-          },
+          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
         });
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", { method: "DELETE" }),
@@ -418,8 +413,9 @@ function registerTools(
           bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
           getSharedCv: async () => null,
-          isImageReferenced: (userId, referencedImageId) =>
-            isRuntimeCvImageReferenced(bindings, userId, referencedImageId),
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(
@@ -447,8 +443,9 @@ function registerTools(
           bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
           getSharedCv: async () => null,
-          isImageReferenced: (userId, referencedImageId) =>
-            isRuntimeCvImageReferenced(bindings, userId, referencedImageId),
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(
@@ -475,8 +472,9 @@ function registerTools(
           bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
           getSharedCv: async () => null,
-          isImageReferenced: (userId, referencedImageId) =>
-            isRuntimeCvImageReferenced(bindings, userId, referencedImageId),
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(

@@ -1,4 +1,4 @@
-import { createEmptyCvDocument } from "@working-cv/cv-document";
+import { accountBackupMaxBytes, createEmptyCvDocument } from "@working-cv/cv-document";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseAccountBackup, restoreBackupImages } from "./account-backup-import";
 
@@ -48,6 +48,17 @@ async function backup() {
 }
 
 describe("account backup import", () => {
+  it("accepts the full archive size supported by the server and rejects anything larger", async () => {
+    const input = file(await backup());
+    const restored = await parseAccountBackup({ ...input, size: accountBackupMaxBytes });
+    expect(restored.images.map(({ id }) => id)).toEqual([imageId]);
+    const text = vi.fn();
+    await expect(parseAccountBackup({ size: accountBackupMaxBytes + 1, text })).rejects.toThrow(
+      "large",
+    );
+    expect(text).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
     api.request.mockReset();
     api.remove.mockReset().mockResolvedValue(undefined);
@@ -86,7 +97,7 @@ describe("account backup import", () => {
       ),
     ).rejects.toThrow("Malformed");
     const text = vi.fn();
-    await expect(parseAccountBackup({ size: 129 * 1024 * 1024, text })).rejects.toThrow("large");
+    await expect(parseAccountBackup({ size: 161 * 1024 * 1024, text })).rejects.toThrow("large");
     expect(text).not.toHaveBeenCalled();
   });
 

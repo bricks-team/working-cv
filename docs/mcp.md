@@ -35,6 +35,6 @@ claude mcp add --transport http working-cv https://api.working.cv/mcp
 
 비공개 편집 문서와 공개 스냅샷은 서로 다른 저장 계약이에요. 먼저 `get_cv`로 문서와 `revision`을 읽고 `save_cv`에 문서와 `expectedRevision`을 전달해요. 최초 저장은 `expectedRevision: 0`을 사용해요. `CONFLICT` 오류가 나면 최신 문서를 다시 읽고 사용자의 변경과 합친 뒤 재시도해요.
 
-`save_cv`는 편집 문서만 저장해요. `publish_cv`에는 공개할 저장본의 `expectedRevision`과 필요한 경우 `publicUrlEnabled`만 전달해요. 서버가 해당 저장본에서 공개 가능한 내용을 추출하므로 별도 공개 본문을 직접 전송하지 않아요.
+`save_cv`는 편집 문서만 저장해요. `publish_cv`에는 공개할 저장본의 `expectedRevision`, 명시적인 `publicUrlEnabled`, 마지막 `get_cv`의 공개 상태인 `expectedPublication`을 전달해요. `expectedPublication`은 공개 상태의 `shareToken`과 `publicUrlEnabled`이며, 비공개라면 `null`이에요. 공개 상태나 공유 링크가 바뀌면 최신 상태를 확인한 뒤 다시 승인받아요. 서버가 해당 저장본에서 공개 가능한 내용을 추출하므로 별도 공개 본문을 직접 전송하지 않아요.
 
 에이전트가 먼저 읽을 공개 진입점은 `https://working.cv/llms.txt`예요. 연결 정보, 도구 분류, 권장 작업 순서와 안전 규칙을 제공하며 정확한 입력 계약은 MCP `tools/list` 응답을 최종 근거로 사용해요.

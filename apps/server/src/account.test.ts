@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { createAccountDeletionService, createAccountHandler, type AccountExport } from "./account";
+import {
+  createAccountDeletionService,
+  createAccountHandler,
+  type AccountExport,
+  type AccountExportSnapshot,
+} from "./account";
 
 function createExport(): AccountExport {
   return {
@@ -32,7 +37,7 @@ function createExport(): AccountExport {
 function createDependencies() {
   return {
     createExportBody: vi.fn(
-      (_userId: string, data: AccountExport) =>
+      (_userId: string, { data }: AccountExportSnapshot) =>
         new ReadableStream<Uint8Array>({
           start(controller) {
             controller.enqueue(new TextEncoder().encode(JSON.stringify(data)));
@@ -44,7 +49,9 @@ function createDependencies() {
     deleteUserData: vi.fn().mockResolvedValue({ status: "deleted" }),
     getSession: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
     isAllowedOrigin: vi.fn().mockReturnValue(true),
-    loadAccountExport: vi.fn().mockResolvedValue(createExport()),
+    loadAccountExport: vi
+      .fn()
+      .mockResolvedValue({ data: createExport(), imageKeys: new Map(), payloadNonces: new Map() }),
     clearSession: vi.fn().mockResolvedValue(null),
   };
 }

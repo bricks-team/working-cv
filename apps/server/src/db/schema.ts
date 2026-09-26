@@ -35,6 +35,26 @@ export const user = sqliteTable(
   ],
 );
 
+export const avatarObject = sqliteTable(
+  "avatar_object",
+  {
+    objectKey: text("object_key").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    avatarUrl: text("avatar_url").notNull().unique(),
+    state: text("state", { enum: ["uploading", "ready", "deleting"] }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    index("avatar_object_user_id_idx").on(table.userId),
+    index("avatar_object_state_updated_at_idx").on(table.state, table.updatedAt),
+    check("avatar_object_state_check", sql`${table.state} IN ('uploading', 'ready', 'deleting')`),
+  ],
+);
+
 export const session = sqliteTable(
   "session",
   {
@@ -101,6 +121,32 @@ export const verification = sqliteTable(
   (table) => [
     index("verification_expires_at_idx").on(table.expiresAt),
     index("verification_identifier_created_at_idx").on(table.identifier, table.createdAt),
+  ],
+);
+
+export const cvImage = sqliteTable(
+  "cv_image",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    imageId: text("image_id").notNull(),
+    objectKey: text("object_key").notNull(),
+    state: text("state", { enum: ["uploading", "ready", "checking", "deleting"] }).notNull(),
+    operationId: text("operation_id").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    deleteRequestedAt: integer("delete_requested_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.imageId] }),
+    uniqueIndex("cv_image_object_key_idx").on(table.objectKey),
+    index("cv_image_state_updated_at_idx").on(table.state, table.updatedAt),
+    check(
+      "cv_image_state_check",
+      sql`${table.state} IN ('uploading', 'ready', 'checking', 'deleting')`,
+    ),
   ],
 );
 

@@ -71,6 +71,27 @@
       "when": 1790405699721,
       "tag": "0009_mean_impossible_man",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1790421605936,
+      "tag": "0010_perpetual_wild_pack",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1790422624419,
+      "tag": "0011_wandering_adam_destine",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1790423337144,
+      "tag": "0012_windy_hiroim",
+      "breakpoints": true
     }
   ]
 }

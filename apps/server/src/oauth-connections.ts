@@ -1,6 +1,10 @@
+import { eq } from "drizzle-orm";
+import { getDb } from "./db";
+import { user } from "./db/schema";
 import type { GrantSummary, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import type { ServerBindings } from "./env";
 import { isActiveUser } from "./auth";
+import { createCleanupProgress } from "./cleanup-progress";
 import { createRuntimeMediaWriteService } from "./media-write";
 
 const USAGE_PREFIX = "working-cv:oauth-usage:";
@@ -94,16 +98,81 @@ export async function revokeRuntimeOAuthConnection(
   return true;
 }
 
-export async function revokeRuntimeOAuthGrants(bindings: ServerBindings, userId: string) {
-  const oauth = requireOAuth(bindings);
-  const grants = await listGrants(bindings, userId);
-  await Promise.all(grants.map((grant) => oauth.revokeGrant(grant.id, userId)));
+/** Account deletion drains bounded pages; its durable marker already blocks token use. */
+export async function revokeRuntimeOAuthGrants(
+  bindings: ServerBindings,
+  userId: string,
+): Promise<boolean> {
   const namespace = bindings.OAUTH_KV;
   if (!namespace) throw new Error("OAuth storage is unavailable");
-  const deleteUsage = async (cursor?: string): Promise<void> => {
-    const page = await namespace.list({ cursor, prefix: `${USAGE_PREFIX}${userId}:` });
-    await Promise.all(page.keys.map(({ name }) => namespace.delete(name)));
-    if (!page.list_complete) await deleteUsage(page.cursor);
-  };
-  await deleteUsage();
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(userId)),
+  );
+  const ownerHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const progress = createCleanupProgress(bindings, `working-cv:oauth-cleanup:${ownerHash}`);
+  const stored = await progress.get();
+  const parsed = stored ? (JSON.parse(stored) as { stage: number; cursor: string }) : null;
+  let stage =
+    parsed && Number.isInteger(parsed.stage) && parsed.stage >= 0 && parsed.stage < 3
+      ? parsed.stage
+      : 0;
+  let cursor = parsed && typeof parsed.cursor === "string" ? parsed.cursor : undefined;
+  const prefixes = [`token:${userId}:`, `grant:${userId}:`, `${USAGE_PREFIX}${userId}:`];
+  for (; stage < prefixes.length; stage += 1) {
+    // eslint-disable-next-line no-await-in-loop -- Reuse the provider cursor, including empty pages caused by KV tombstones.
+    const page = await namespace.list({ prefix: prefixes[stage], limit: 5, cursor });
+    // eslint-disable-next-line no-await-in-loop -- Preserve the account marker until every deletion in this page succeeds.
+    await page.keys.reduce<Promise<void>>(async (previous, { name }) => {
+      await previous;
+      await namespace.delete(name);
+    }, Promise.resolve());
+    if (!page.list_complete) {
+      // eslint-disable-next-line no-await-in-loop -- Persist continuation only after every listed key was deleted.
+      await progress.set(JSON.stringify({ stage, cursor: page.cursor }));
+      return false;
+    }
+    cursor = undefined;
+  }
+  await progress.delete();
+  return true;
+}
+
+/** A repeated sweep removes account-owned KV records that become visible after account cleanup. */
+export async function resumeOrphanedOAuthState(bindings: ServerBindings): Promise<void> {
+  const namespace = bindings.OAUTH_KV;
+  if (!namespace) throw new Error("OAuth storage is unavailable");
+  const progress = createCleanupProgress(bindings, "working-cv:oauth-orphan-cursor");
+  const stored = await progress.get();
+  const parsed = stored ? (JSON.parse(stored) as { stage: number; cursor?: string }) : null;
+  const stage =
+    parsed && Number.isInteger(parsed.stage) && parsed.stage >= 0 && parsed.stage < 3
+      ? parsed.stage
+      : 0;
+  const cursor = parsed && typeof parsed.cursor === "string" ? parsed.cursor : undefined;
+  const prefix = ["token:", "grant:", USAGE_PREFIX][stage];
+  if (!prefix) throw new Error("Invalid OAuth cleanup target");
+  const page = await namespace.list({ prefix, limit: 5, cursor });
+  const database = getDb(bindings.DB);
+  let failed = false;
+  await page.keys.reduce<Promise<void>>(async (previous, { name }) => {
+    await previous;
+    try {
+      const userId = name.slice(prefix.length).split(":", 1)[0];
+      if (!name.startsWith(prefix) || !userId) throw new Error("Invalid OAuth storage key");
+      const [owner] = await database
+        .select({ deletionRequestedAt: user.deletionRequestedAt })
+        .from(user)
+        .where(eq(user.id, userId))
+        .limit(1);
+      if (!owner || owner.deletionRequestedAt !== null) await namespace.delete(name);
+    } catch {
+      failed = true;
+    }
+  }, Promise.resolve());
+  await progress.set(
+    JSON.stringify(
+      page.list_complete ? { stage: (stage + 1) % 3 } : { stage, cursor: page.cursor },
+    ),
+  );
+  if (failed) throw new Error("OAuth cleanup is incomplete");
 }

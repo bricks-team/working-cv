@@ -1,8 +1,8 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import {
   assertStandaloneDatabase,
+  listRecoveryAssetKeys,
   readRecoveryAsset,
   requiredArgument,
 } from "./lib/recovery-files";
@@ -18,16 +18,9 @@ const checkpoint = JSON.parse(await readFile(requiredArgument("--checkpoint"), "
   recordedAt?: unknown;
 };
 const assets: Array<{ key: string; sha256: string }> = [];
-async function inventory(directory: string, prefix = "") {
-  await forEachBatch(await readdir(directory, { withFileTypes: true }), async (entry) => {
-    const key = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) await inventory(join(directory, entry.name), key);
-    else if (entry.isFile())
-      assets.push({ key, sha256: sha256(await readRecoveryAsset(assetDirectory, key)) });
-    else throw new Error("Recovery archives must contain regular files and directories only");
-  });
-}
-await inventory(assetDirectory);
+await forEachBatch(await listRecoveryAssetKeys(assetDirectory), async (key) => {
+  assets.push({ key, sha256: sha256(await readRecoveryAsset(assetDirectory, key)) });
+});
 const database = new DatabaseSync(databasePath, { readOnly: true });
 try {
   const requiredKeyIds = [

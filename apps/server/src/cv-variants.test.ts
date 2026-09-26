@@ -20,7 +20,7 @@ describe("saved CV versions", () => {
   afterEach(() => fixture.sqlite.close());
 
   it("stores encrypted content and restores as a new private revision", async () => {
-    await publishCvDocument(fixture.context, { expectedRevision: 1 });
+    await publishCvDocument(fixture.context, { expectedRevision: 1, publicUrlEnabled: true });
     const { id } = await saveCvVariant(fixture.context, {
       name: "  Engineering  ",
       locale: "en",

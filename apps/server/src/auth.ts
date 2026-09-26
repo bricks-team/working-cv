@@ -3,10 +3,10 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { and, eq, isNull } from "drizzle-orm";
 import { check, maxLength, minLength, optional, pipe, regex, string, transform } from "valibot";
 import { ingestRemoteAvatar } from "./avatar-ingest";
-import { createGuardedMediaBucket } from "./media-write";
 import { isManagedAvatarUrl } from "./avatar-shared";
+import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { getDb } from "./db";
-import { legalAcceptance, user } from "./db/schema";
+import { legalAcceptance, session as authSession, user } from "./db/schema";
 import { isAccountDeletionRecorded } from "./account-deletion-ledger";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { parseLegalAcceptance } from "./legal-acceptance";
@@ -47,15 +47,6 @@ export function removeStoredOAuthTokens<T extends Record<string, unknown>>(accou
   };
 }
 
-export function createSessionStorage(namespace: Pick<KVNamespace, "delete" | "get" | "put">) {
-  return {
-    delete: (key: string) => namespace.delete(key),
-    get: (key: string) => namespace.get(key),
-    set: (key: string, value: string, ttl?: number) =>
-      namespace.put(key, value, ttl ? { expirationTtl: ttl } : undefined),
-  };
-}
-
 export function createProductionCookieOptions(authUrl: string) {
   if (new URL(authUrl).origin !== PRODUCTION_AUTH_ORIGIN) {
     return undefined;
@@ -76,17 +67,11 @@ export function createAuthDatabaseHooks(
   authOrigin: string,
   authSecret: string,
 ) {
-  const bucket = bindings.AVATARS
-    ? createGuardedMediaBucket(bindings, (userId) => isActiveUser(bindings, userId))
+  const avatarLifecycle = bindings.AVATARS
+    ? createRuntimeAvatarLifecycle(bindings, (userId) => isActiveUser(bindings, userId))
     : undefined;
 
   const database = getDb(bindings.DB);
-  const updateAvatarUrl = async (userId: string, avatarUrl: string) => {
-    await database
-      .update(user)
-      .set({ image: avatarUrl, updatedAt: new Date() })
-      .where(and(eq(user.id, userId), isNull(user.deletionRequestedAt)));
-  };
   const getLegalAcceptance = (context: { request?: Request } | null) =>
     context?.request ? parseLegalAcceptance(context.request.headers, authSecret) : null;
 
@@ -95,34 +80,17 @@ export function createAuthDatabaseHooks(
     image?: string | null;
     userId?: string;
   }) => {
-    if (!bucket || typeof bucket.put !== "function") return;
+    if (!avatarLifecycle) return;
     const userId = record.userId ?? record.id;
     if (!userId) return;
-
-    if (record.image) {
-      if (isManagedAvatarUrl(record.image, authOrigin)) return;
-      await ingestRemoteAvatar({
-        authOrigin,
-        bucket,
-        imageUrl: record.image,
-        updateAvatarUrl,
-        userId,
-      }).catch(() => undefined);
-      return;
-    }
-
-    const [existing] = await database
-      .select({ id: user.id, image: user.image })
-      .from(user)
-      .where(eq(user.id, userId))
-      .limit(1);
+    const existing = await avatarLifecycle.getCurrent(userId);
     if (!existing?.image || isManagedAvatarUrl(existing.image, authOrigin)) return;
+    const expectedImage = existing.image;
     await ingestRemoteAvatar({
       authOrigin,
-      bucket,
-      imageUrl: existing.image,
-      updateAvatarUrl,
-      userId: existing.id,
+      imageUrl: expectedImage,
+      storeAvatar: (body, contentType) =>
+        avatarLifecycle.replace(userId, expectedImage, body, contentType),
     }).catch(() => undefined);
   };
 
@@ -178,6 +146,9 @@ export function createAuthDatabaseHooks(
         },
       },
       update: {
+        before: async (updated: Record<string, unknown>) => {
+          return "image" in updated ? false : { data: updated };
+        },
         after: async (updated: { id: string; image?: string | null }) => {
           await backfillExternalImage(updated);
         },
@@ -190,10 +161,6 @@ async function createAuth(bindings: ServerBindings) {
   const env = parseServerEnv(bindings);
   const db = getDb(bindings.DB);
   const authOrigin = new URL(env.BETTER_AUTH_URL).origin;
-  const sessionStorage =
-    bindings.AUTH_SESSIONS && bindings.DEV_AUTH_ENABLED !== "true"
-      ? createSessionStorage(bindings.AUTH_SESSIONS)
-      : undefined;
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "sqlite" }),
@@ -201,12 +168,10 @@ async function createAuth(bindings: ServerBindings) {
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
     advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
     databaseHooks: createAuthDatabaseHooks(bindings, authOrigin, env.BETTER_AUTH_SECRET),
-    secondaryStorage: sessionStorage,
     session: {
       freshAge: 5 * 60,
-      storeSessionInDatabase: false,
     },
-    verification: { storeInDatabase: false, storeIdentifier: "hashed" },
+    verification: { storeIdentifier: "hashed" },
     socialProviders: {
       ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? {
@@ -291,8 +256,7 @@ export function getAuth(bindings: ServerBindings): Promise<Auth> {
 }
 
 export async function revokeUserSessions(bindings: ServerBindings, userId: string): Promise<void> {
-  const context = await (await getAuth(bindings)).$context;
-  await context.internalAdapter.deleteUserSessions(userId);
+  await getDb(bindings.DB).delete(authSession).where(eq(authSession.userId, userId));
 }
 
 export async function isActiveUser(bindings: ServerBindings, userId: string): Promise<boolean> {

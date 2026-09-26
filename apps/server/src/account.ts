@@ -1,14 +1,14 @@
-import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import type { CvDocument } from "@working-cv/cv-document";
 import { parseDocumentPayload } from "./cv-documents";
 import { getActiveSession, getAuth, revokeUserSessions } from "./auth";
-import { avatarObjectKey } from "./avatar-shared";
 import { createCvDocumentCipher } from "./cv-document-crypto";
 import { getDb } from "./db";
 import {
   account,
   cvDocument,
   cvDocumentRevision,
+  cvImage,
   cvVariant,
   legalAcceptance,
   publicCv,
@@ -16,11 +16,11 @@ import {
 } from "./db/schema";
 import { revokeRuntimeOAuthGrants } from "./oauth-connections";
 import { recordAccountDeletion } from "./account-deletion-ledger";
+import { createCleanupProgress } from "./cleanup-progress";
 import { observeOperation } from "./operation-logging";
 import {
   createRuntimeAccountBackupStream,
   createRuntimeAccountImageImportHandler,
-  listAccountImages,
 } from "./account-backup";
 import {
   cvDocumentKeyringFromEnv,
@@ -35,7 +35,9 @@ const EXPORT_ROUTE = "/api/account/export";
 const EXPORT_FILENAME = "working-cv-account-export.json";
 const EXPORT_FORMAT = "working-cv-account-export";
 const EXPORT_VERSION = 2;
-const R2_BATCH_SIZE = 1000;
+const R2_BATCH_SIZE = 100;
+const ACCOUNT_CLEANUP_BATCH_SIZE = 5;
+const ACCOUNT_CLEANUP_CURSOR_KEY = "working-cv:account-cleanup-cursor";
 
 export interface AccountExport {
   account: {
@@ -87,16 +89,22 @@ export interface AccountExport {
   }>;
 }
 
+export interface AccountExportSnapshot {
+  data: AccountExport;
+  imageKeys: ReadonlyMap<string, string>;
+  payloadNonces: ReadonlyMap<string, string>;
+}
+
 interface AccountSession {
   user: { id: string };
 }
 
 interface AccountHandlerDependencies {
-  createExportBody: (userId: string, data: AccountExport) => ReadableStream<Uint8Array>;
+  createExportBody: (userId: string, snapshot: AccountExportSnapshot) => ReadableStream<Uint8Array>;
   deleteUserData: (userId: string) => Promise<AccountDeletionResult>;
   getSession: (headers: Headers) => Promise<AccountSession | null>;
   isAllowedOrigin: (origin: string | null) => boolean;
-  loadAccountExport: (userId: string) => Promise<AccountExport | null>;
+  loadAccountExport: (userId: string) => Promise<AccountExportSnapshot | null>;
   clearSession: (headers: Headers) => Promise<Headers | null>;
   handleImageImport: (request: Request) => Promise<Response>;
 }
@@ -205,15 +213,10 @@ export function createAccountHandler({
 async function deleteObjectsByPrefix(
   bucket: Pick<R2Bucket, "delete" | "list">,
   prefix: string,
-  cursor?: string,
 ): Promise<void> {
-  const listed = await bucket.list({ cursor, limit: R2_BATCH_SIZE, prefix });
-  if (listed.objects.length > 0) {
-    await bucket.delete(listed.objects.map((object) => object.key));
-  }
-  if (listed.truncated) {
-    await deleteObjectsByPrefix(bucket, prefix, listed.cursor);
-  }
+  const listed = await bucket.list({ limit: R2_BATCH_SIZE, prefix });
+  if (listed.objects.length > 0) await bucket.delete(listed.objects.map((object) => object.key));
+  if (listed.truncated) throw new Error("Account media cleanup is incomplete");
 }
 
 const accountCipherByDatabase = new WeakMap<
@@ -244,11 +247,14 @@ export async function deleteRuntimeUserData(bindings: ServerBindings, userId: st
       return rows.length > 0;
     },
     revokeSessions: (ownerId) => revokeUserSessions(bindings, ownerId),
-    revokeOAuthGrants: (ownerId) => revokeRuntimeOAuthGrants(bindings, ownerId),
+    revokeOAuthGrants: async (ownerId) => {
+      if (!(await revokeRuntimeOAuthGrants(bindings, ownerId)))
+        throw new Error("Account OAuth cleanup is incomplete");
+    },
     deleteMedia: async (ownerId) => {
       const bucket = requireAvatarBucket(bindings.AVATARS);
       await deleteObjectsByPrefix(bucket, `cv-images/${ownerId}/`);
-      await bucket.delete(avatarObjectKey(ownerId));
+      await deleteObjectsByPrefix(bucket, `avatars/${ownerId}/`);
     },
     deleteAccount: async (ownerId) => {
       await database.delete(user).where(eq(user.id, ownerId));
@@ -261,89 +267,116 @@ export async function deleteRuntimeUserData(bindings: ServerBindings, userId: st
   );
 }
 
-export async function resumePendingAccountDeletions(
-  bindings: ServerBindings,
-  cursor?: string,
-): Promise<void> {
+export async function resumePendingAccountDeletions(bindings: ServerBindings): Promise<void> {
+  const progress = createCleanupProgress(bindings, ACCOUNT_CLEANUP_CURSOR_KEY);
+  const cursor = await progress.get();
   const database = getDb(bindings.DB);
   const owners = await database
     .select({ id: user.id })
     .from(user)
     .where(and(isNotNull(user.deletionRequestedAt), cursor ? gt(user.id, cursor) : undefined))
     .orderBy(asc(user.id))
-    .limit(25);
-  await Promise.all(
-    owners.map(async (owner) => {
+    .limit(ACCOUNT_CLEANUP_BATCH_SIZE);
+  let failed = false;
+  await owners.reduce<Promise<void>>(async (previous, owner) => {
+    await previous;
+    try {
       await deleteRuntimeUserData(bindings, owner.id);
-    }),
-  );
-  if (owners.length === 25) await resumePendingAccountDeletions(bindings, owners.at(-1)?.id);
+    } catch {
+      failed = true;
+    }
+  }, Promise.resolve());
+  const last = owners.at(-1);
+  if (owners.length === ACCOUNT_CLEANUP_BATCH_SIZE && last) await progress.set(last.id);
+  else await progress.delete();
+  if (failed) throw new Error("Account cleanup is incomplete");
 }
 
 export async function loadRuntimeAccountExport(
   bindings: ServerBindings,
   userId: string,
-): Promise<AccountExport | null> {
+): Promise<AccountExportSnapshot | null> {
   const database = getDb(bindings.DB);
-  const [owner] = await database.select().from(user).where(eq(user.id, userId)).limit(1);
+  const [
+    owners,
+    providers,
+    storedDocument,
+    snapshot,
+    acceptances,
+    history,
+    savedVersions,
+    storedImages,
+  ] = await database.batch([
+    database.select().from(user).where(eq(user.id, userId)).limit(1),
+    database
+      .select({
+        accountId: account.accountId,
+        createdAt: account.createdAt,
+        providerId: account.providerId,
+        scope: account.scope,
+      })
+      .from(account)
+      .where(eq(account.userId, userId)),
+    database
+      .select({
+        payload: cvDocument.payload,
+        revision: cvDocument.revision,
+        version: cvDocument.version,
+      })
+      .from(cvDocument)
+      .where(eq(cvDocument.userId, userId))
+      .limit(1),
+    database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
+    database
+      .select({
+        acceptedAt: legalAcceptance.acceptedAt,
+        age14Confirmed: legalAcceptance.age14Confirmed,
+        locale: legalAcceptance.locale,
+        privacyVersion: legalAcceptance.privacyVersion,
+        termsVersion: legalAcceptance.termsVersion,
+      })
+      .from(legalAcceptance)
+      .where(eq(legalAcceptance.userId, userId)),
+    database
+      .select({
+        revision: cvDocumentRevision.revision,
+        version: cvDocumentRevision.version,
+        createdAt: cvDocumentRevision.createdAt,
+        source: cvDocumentRevision.source,
+        nonce: sql<string>`json_extract(${cvDocumentRevision.payload}, '$.nonce')`,
+      })
+      .from(cvDocumentRevision)
+      .where(eq(cvDocumentRevision.userId, userId)),
+    database
+      .select({
+        id: cvVariant.id,
+        name: cvVariant.name,
+        locale: cvVariant.locale,
+        version: cvVariant.version,
+        pdfOptions: cvVariant.pdfOptions,
+        updatedAt: cvVariant.updatedAt,
+        nonce: sql<string>`json_extract(${cvVariant.payload}, '$.nonce')`,
+      })
+      .from(cvVariant)
+      .where(eq(cvVariant.userId, userId)),
+    database
+      .select({ id: cvImage.imageId, objectKey: cvImage.objectKey })
+      .from(cvImage)
+      .where(and(eq(cvImage.userId, userId), inArray(cvImage.state, ["ready", "checking"]))),
+  ]);
+  const owner = owners[0];
   if (!owner || owner.deletionRequestedAt) return null;
-
-  const [providers, storedDocument, snapshot, acceptances, history, savedVersions, images] =
-    await Promise.all([
-      database
-        .select({
-          accountId: account.accountId,
-          createdAt: account.createdAt,
-          providerId: account.providerId,
-          scope: account.scope,
-        })
-        .from(account)
-        .where(eq(account.userId, userId)),
-      database
-        .select({
-          payload: cvDocument.payload,
-          revision: cvDocument.revision,
-          version: cvDocument.version,
-        })
-        .from(cvDocument)
-        .where(eq(cvDocument.userId, userId))
-        .limit(1),
-      database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
-      database
-        .select({
-          acceptedAt: legalAcceptance.acceptedAt,
-          age14Confirmed: legalAcceptance.age14Confirmed,
-          locale: legalAcceptance.locale,
-          privacyVersion: legalAcceptance.privacyVersion,
-          termsVersion: legalAcceptance.termsVersion,
-        })
-        .from(legalAcceptance)
-        .where(eq(legalAcceptance.userId, userId)),
-      database
-        .select({
-          revision: cvDocumentRevision.revision,
-          version: cvDocumentRevision.version,
-          createdAt: cvDocumentRevision.createdAt,
-          source: cvDocumentRevision.source,
-        })
-        .from(cvDocumentRevision)
-        .where(eq(cvDocumentRevision.userId, userId)),
-      database
-        .select({
-          id: cvVariant.id,
-          name: cvVariant.name,
-          locale: cvVariant.locale,
-          version: cvVariant.version,
-          pdfOptions: cvVariant.pdfOptions,
-          updatedAt: cvVariant.updatedAt,
-        })
-        .from(cvVariant)
-        .where(eq(cvVariant.userId, userId)),
-      listAccountImages(requireAvatarBucket(bindings.AVATARS), userId),
-    ]);
+  const bucket = requireAvatarBucket(bindings.AVATARS);
+  const images = await Promise.all(
+    storedImages.map(async ({ id, objectKey }) => {
+      const object = await bucket.head(objectKey);
+      if (!object) throw new Error("A backup image is missing");
+      return { id, size: object.size };
+    }),
+  );
   const stored = storedDocument[0];
   const publicSnapshot = snapshot[0];
-  return {
+  const data: AccountExport = {
     account: {
       createdAt: owner.createdAt,
       email: owner.email,
@@ -369,7 +402,7 @@ export async function loadRuntimeAccountExport(
       : null,
     exportedAt: new Date().toISOString(),
     format: EXPORT_FORMAT,
-    history,
+    history: history.map(({ nonce: _nonce, ...entry }) => entry),
     images,
     legalAcceptances: acceptances,
     publicCv: publicSnapshot
@@ -385,7 +418,15 @@ export async function loadRuntimeAccountExport(
         }
       : null,
     version: EXPORT_VERSION,
-    savedVersions,
+    savedVersions: savedVersions.map(({ nonce: _nonce, ...entry }) => entry),
+  };
+  return {
+    data,
+    imageKeys: new Map(storedImages.map(({ id, objectKey }) => [id, objectKey])),
+    payloadNonces: new Map([
+      ...history.map(({ revision, nonce }) => ["revision:" + revision, nonce] as const),
+      ...savedVersions.map(({ id, nonce }) => ["version:" + id, nonce] as const),
+    ]),
   };
 }
 

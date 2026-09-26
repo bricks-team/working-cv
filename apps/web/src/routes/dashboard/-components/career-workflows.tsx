@@ -15,6 +15,8 @@ import type { MutationParameters } from "relay-runtime";
 import CareerFragment from "~/__generated__/CareerWorkflows_viewer.graphql";
 import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
 import RevisionQuery from "~/__generated__/CareerWorkflowsRevisionQuery.graphql";
+import CurrentDocumentQuery from "~/__generated__/CareerWorkflowsCurrentDocumentQuery.graphql";
+import type { CareerWorkflowsCurrentDocumentQuery } from "~/__generated__/CareerWorkflowsCurrentDocumentQuery.graphql";
 import type { CareerWorkflowsRevisionQuery } from "~/__generated__/CareerWorkflowsRevisionQuery.graphql";
 import VariantQuery from "~/__generated__/CareerWorkflowsVariantQuery.graphql";
 import type { CareerWorkflowsVariantQuery } from "~/__generated__/CareerWorkflowsVariantQuery.graphql";
@@ -201,31 +203,67 @@ export function CareerWorkflows({
     });
   const confirmPreview = async () => {
     if (!preview || !confirmLeave()) return false;
+    const restoreDocument = async (
+      operation: () => Promise<
+        { readonly payload: string; readonly revision: number } | null | undefined
+      >,
+    ) => {
+      try {
+        accept(await operation());
+      } catch (cause) {
+        try {
+          const current = await fetchQuery<CareerWorkflowsCurrentDocumentQuery>(
+            environment,
+            CurrentDocumentQuery,
+            {},
+            { fetchPolicy: "network-only" },
+          ).toPromise();
+          const saved = current?.viewer?.document;
+          if (
+            saved?.revision === revision + 1 &&
+            JSON.stringify(parseCvDocument(JSON.parse(saved.payload))) ===
+              JSON.stringify(parseCvDocument(preview.document))
+          ) {
+            accept(saved);
+            return;
+          }
+        } catch {
+          throw cause;
+        }
+        throw cause;
+      }
+    };
     return run(async () => {
       if (preview.kind === "revision") {
-        const result = await request(restore, {
-          revision: preview.revision,
-          expectedRevision: revision,
+        await restoreDocument(async () => {
+          const result = await request(restore, {
+            revision: preview.revision,
+            expectedRevision: revision,
+          });
+          return result.restoreCvRevision?.document;
         });
-        accept(result.restoreCvRevision?.document);
       } else if (preview.kind === "version") {
         const options = preview.pdfOptions
           ? cvPdfOptionsSchema.parse(JSON.parse(preview.pdfOptions))
           : null;
-        const result = await request(apply, { id: preview.id, expectedRevision: revision });
-        accept(result.applyCvVariant?.document);
+        await restoreDocument(async () => {
+          const result = await request(apply, { id: preview.id, expectedRevision: revision });
+          return result.applyCvVariant?.document;
+        });
         if (options) onPdfSelection(options);
       } else {
-        await restoreBackupImages(preview.backup, async () => {
-          const result = await request(importBackup, {
-            input: {
-              payload: JSON.stringify(preview.document),
-              version: 1,
-              expectedRevision: revision,
-            },
-          });
-          accept(result.restoreBackupDocument?.document);
-        });
+        await restoreBackupImages(preview.backup, () =>
+          restoreDocument(async () => {
+            const result = await request(importBackup, {
+              input: {
+                payload: JSON.stringify(preview.document),
+                version: 1,
+                expectedRevision: revision,
+              },
+            });
+            return result.restoreBackupDocument?.document;
+          }),
+        );
       }
     });
   };

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createEmptyCvDocument, createPublicCvDocument, parseCvDocument } from "./index";
+import {
+  createEmptyCvDocument,
+  createPublicCvDocument,
+  parseCvDocument,
+  parseCvDocumentPayload,
+  cvDocumentMaxBytes,
+} from "./index";
 
 const position = {
   id: "role-1",
@@ -10,7 +16,73 @@ const position = {
   startDate: "2024-01",
 };
 
+function sizedDocument(bytes: number, withImages = false) {
+  const projects = Array.from({ length: 20 }, (_, index) => ({
+    id: String(index),
+    title: "Project",
+    showInCv: true,
+    description: index < 19 ? "a".repeat(50_000) : "",
+    ...(withImages
+      ? {
+          images: [{ id: "00000000-0000-4000-8000-000000000001", width: 1000, height: 1000 }],
+        }
+      : {}),
+  }));
+  const document = { profile: null, positions: [], positionOrder: [], projectOrder: [], projects };
+  const tail = projects.at(-1);
+  if (!tail) throw new Error("Missing document padding target");
+  tail.description = "a".repeat(
+    bytes - new TextEncoder().encode(JSON.stringify(document)).byteLength,
+  );
+  return document;
+}
+
 describe("CV document trust boundary", () => {
+  it("uses one stored version and UTF-8 size contract", () => {
+    const document = createEmptyCvDocument();
+    expect(parseCvDocumentPayload(JSON.stringify(document), 1)).toEqual(document);
+    expect(() => parseCvDocumentPayload(JSON.stringify(document), 2)).toThrow(
+      "Unsupported CV document",
+    );
+    const large = JSON.stringify({
+      ...document,
+      projects: Array.from({ length: 7 }, (_, index) => ({
+        id: String(index),
+        title: "Project",
+        showInCv: true,
+        description: "界".repeat(50_000),
+      })),
+    });
+    expect(large.length).toBeLessThan(cvDocumentMaxBytes);
+    expect(() => parseCvDocumentPayload(large, 1)).toThrow("Unsupported CV document");
+  });
+
+  it("rejects numeric shorthand whose canonical stored JSON exceeds the limit", () => {
+    const canonical = JSON.stringify(sizedDocument(cvDocumentMaxBytes + 30, true));
+    const raw = canonical.replaceAll(":1000", ":1e3");
+    expect(new TextEncoder().encode(raw).byteLength).toBe(cvDocumentMaxBytes - 10);
+    expect(() => parseCvDocumentPayload(raw, 1)).toThrow("Unsupported CV document");
+  });
+
+  it("keeps a maximum-sized public projection valid without adding omitted optional fields", () => {
+    const document = sizedDocument(cvDocumentMaxBytes);
+    const parsed = parseCvDocumentPayload(JSON.stringify(document), 1);
+    const snapshot = createPublicCvDocument(parsed);
+    const payload = JSON.stringify(snapshot);
+    expect(new TextEncoder().encode(payload).byteLength).toBe(cvDocumentMaxBytes);
+    expect(snapshot).not.toHaveProperty("educations");
+    expect(snapshot).not.toHaveProperty("educationOrder");
+    expect(snapshot).not.toHaveProperty("certifications");
+    expect(snapshot).not.toHaveProperty("certificationOrder");
+    expect(parseCvDocumentPayload(payload, 1)).toEqual(snapshot);
+  });
+
+  it("rejects an oversized public projection at its creation boundary", () => {
+    expect(() => createPublicCvDocument(sizedDocument(cvDocumentMaxBytes + 1))).toThrow(
+      "Unsupported CV document",
+    );
+  });
+
   it.each([
     {},
     null,

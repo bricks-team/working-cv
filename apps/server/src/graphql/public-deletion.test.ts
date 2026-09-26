@@ -19,7 +19,7 @@ describe("public data after deletion and database recovery", () => {
       version: 1,
       payload: JSON.stringify(createEmptyCvDocument()),
     });
-    await publishCvDocument(fixture.context, { expectedRevision: 1 });
+    await publishCvDocument(fixture.context, { expectedRevision: 1, publicUrlEnabled: true });
     fixture.sqlite.exec("UPDATE public_cv SET discoverable=1");
   });
   afterEach(() => fixture.sqlite.close());

@@ -4,6 +4,8 @@ import {
   type OAuthProviderOptions,
 } from "@cloudflare/workers-oauth-provider";
 import application from "./index";
+import { createGuardedOAuthNamespace } from "./auth-storage";
+import { isActiveUser } from "./auth";
 import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 import { checkRequestSecurity } from "./request-security";
 import { mcpApiHandler } from "./mcp";
@@ -24,6 +26,21 @@ const oauthOptions = {
 } satisfies OAuthProviderOptions<ServerBindings>;
 
 const oauthProvider = new OAuthProvider<ServerBindings>(oauthOptions);
+const guardedBindings = new WeakMap<ServerBindings, ServerBindings>();
+
+export function getOAuthBindings(bindings: ServerBindings): ServerBindings {
+  const cached = guardedBindings.get(bindings);
+  if (cached) return cached;
+  const guarded: ServerBindings = {
+    ...bindings,
+    OAUTH_KV: createGuardedOAuthNamespace(bindings, (userId) => isActiveUser(bindings, userId)),
+    OAUTH_PROVIDER: undefined,
+  };
+  guarded.OAUTH_PROVIDER = getOAuthApi(oauthOptions, guarded);
+  guardedBindings.set(bindings, guarded);
+  guardedBindings.set(guarded, guarded);
+  return guarded;
+}
 
 export default {
   async fetch(request: Request, bindings: ServerBindings, context: ExecutionContext) {
@@ -47,10 +64,9 @@ export default {
         },
       );
     }
-    return oauthProvider.fetch(request, bindings, context);
+    return oauthProvider.fetch(request, getOAuthBindings(bindings), context);
   },
   scheduled(event, bindings) {
-    bindings.OAUTH_PROVIDER ??= getOAuthApi(oauthOptions, bindings);
-    return application.scheduled(event, bindings);
+    return application.scheduled(event, getOAuthBindings(bindings));
   },
 } satisfies ExportedHandler<ServerBindings>;

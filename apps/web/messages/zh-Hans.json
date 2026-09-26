@@ -578,7 +578,7 @@
   "career_revoke": "撤销连接",
   "career_revoke_confirm": "要撤销“{name}”的连接吗？再次连接时需要重新授权。",
   "career_revoked": "连接已撤销。",
-  "career_backup_description": "请选择版本 2 的账号备份 JSON 文件（最大 128 MB）。验证文档和图片完整性后即可预览恢复内容。",
+  "career_backup_description": "请选择版本 2 的账号备份 JSON 文件（最大 160 MB）。验证文档和图片完整性后即可预览恢复内容。",
   "career_backup_scope": "将备份中的当前简历及其图库图片恢复为私密草稿。不导入账号设置、头像、已保存版本和历史。发布状态保持不变。",
   "career_backup_choose": "备份 JSON 文件",
   "career_backup_invalid": "无法验证此备份。请选择包含所有引用图片的完整版本 2 备份。",

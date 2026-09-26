@@ -15,6 +15,21 @@ export const publishCvMutationDocument = graphql`
   }
 `;
 
+export const syncPublishedCvMutationDocument = graphql`
+  mutation useCvMutationsSyncMutation($input: SyncPublishedCvInput!) {
+    syncPublishedCv(input: $input) {
+      id
+      shareToken
+      publicSnapshot {
+        payload
+        documentRevision
+        discoverable
+        publicUrlEnabled
+      }
+    }
+  }
+`;
+
 export const saveCvMutationDocument = graphql`
   mutation useCvMutationsSaveMutation($input: CvDocumentInput!) {
     saveDocument(input: $input) {

@@ -90,24 +90,27 @@ describe("connected OAuth apps", () => {
     expect(kv.delete).toHaveBeenCalledTimes(3);
   });
 
-  it("cleans all grants and orphaned usage during account deletion", async () => {
+  it("cleans bounded token, grant and orphaned usage prefixes during account deletion", async () => {
     const { bindings, kv, oauth } = setup();
-    oauth.listUserGrants.mockResolvedValue({ items: [grant] });
-    kv.list.mockResolvedValue({
+    kv.list.mockImplementation(async ({ prefix } = {}) => ({
       cacheStatus: null,
-      keys: [{ name: "working-cv:oauth-usage:owner:old-grant" }],
+      keys: [{ name: `${prefix}example` }],
       list_complete: true,
-    });
-    await revokeRuntimeOAuthGrants(bindings, "owner");
-    expect(oauth.revokeGrant).toHaveBeenCalledWith("grant-1", "owner");
-    expect(kv.list).toHaveBeenCalledWith({
-      cursor: undefined,
-      prefix: "working-cv:oauth-usage:owner:",
-    });
-    expect(kv.delete).toHaveBeenCalledWith("working-cv:oauth-usage:owner:old-grant");
+    }));
+    expect(await revokeRuntimeOAuthGrants(bindings, "owner")).toBe(true);
+    expect(oauth.revokeGrant).not.toHaveBeenCalled();
+    expect(kv.list.mock.calls.map(([options]) => options?.prefix)).toEqual([
+      "token:owner:",
+      "grant:owner:",
+      "working-cv:oauth-usage:owner:",
+    ]);
+    expect(kv.list.mock.calls.every(([options]) => options?.limit === 5)).toBe(true);
+    expect(kv.delete).toHaveBeenCalledWith("working-cv:oauth-usage:owner:example");
   });
 
   it("fails closed when OAuth revocation is unavailable", async () => {
-    await expect(revokeRuntimeOAuthGrants({}, "owner")).rejects.toThrow("OAuth is unavailable");
+    await expect(revokeRuntimeOAuthGrants({}, "owner")).rejects.toThrow(
+      "OAuth storage is unavailable",
+    );
   });
 });

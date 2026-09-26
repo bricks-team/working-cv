@@ -6,6 +6,7 @@ import {
   loadCvHistory,
   loadCvRevision,
   publishCvDocument,
+  syncPublishedCvDocument,
   restoreCvRevision,
   saveCvDocument,
 } from "./cv-documents";
@@ -110,10 +111,15 @@ describe("CV document persistence", () => {
     expect(row?.document_revision).toBe(1);
     expect(row?.payload).not.toContain("Secret");
     await save(1);
-    await expect(publishCvDocument(context, { expectedRevision: 1 })).rejects.toMatchObject({
+    await expect(
+      publishCvDocument(context, { expectedRevision: 1, publicUrlEnabled: true }),
+    ).rejects.toMatchObject({
       extensions: { code: "CONFLICT" },
     });
-    await publishCvDocument(context, { expectedRevision: 2 });
+    await syncPublishedCvDocument(context, {
+      expectedRevision: 2,
+      expectedShareToken: String(row?.share_token),
+    });
     const updated = database.sqlite.prepare("SELECT * FROM public_cv").get();
     expect(updated?.public_url_enabled).toBe(0);
     expect(updated?.share_token).toBe(row?.share_token);
@@ -121,7 +127,7 @@ describe("CV document persistence", () => {
 
   it("restores as a new private revision without publishing", async () => {
     await save(0);
-    await publishCvDocument(context, { expectedRevision: 1 });
+    await publishCvDocument(context, { expectedRevision: 1, publicUrlEnabled: true });
     await save(1, { ...document, profile: { displayName: "Changed" } });
     const restored = await restoreCvRevision(context, 1, 2);
     expect(restored.document.revision).toBe(3);
@@ -149,9 +155,9 @@ describe("CV document persistence", () => {
     await save(0);
     database.sqlite.exec("UPDATE user SET deletion_requested_at=1 WHERE id='owner'");
     await expect(save(1)).rejects.toThrow("The CV changed");
-    await expect(publishCvDocument(context, { expectedRevision: 1 })).rejects.toThrow(
-      "The CV changed",
-    );
+    await expect(
+      publishCvDocument(context, { expectedRevision: 1, publicUrlEnabled: true }),
+    ).rejects.toThrow("The CV changed");
     expect(await loadCvHistory(context)).toHaveLength(1);
   });
 });

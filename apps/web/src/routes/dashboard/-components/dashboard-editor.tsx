@@ -22,7 +22,7 @@ import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/
 import type { DashboardEditorSection } from "./dashboard-sections";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
-import { useCvMutations } from "~/hooks/use-cv-mutations";
+import { useCvMutations, type CvPublicationState } from "~/hooks/use-cv-mutations";
 import { orderItems } from "~/lib/order-items";
 import { signOut } from "~/lib/auth-client";
 import {
@@ -189,6 +189,7 @@ function DashboardEditorContent({
     "preview" | "retry" | "public" | "unlisted" | null
   >(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const previewPublication = useRef<CvPublicationState | null>(null);
   const visibilityResult = useRef<((result: boolean) => void) | null>(null);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
@@ -275,6 +276,8 @@ function DashboardEditorContent({
     documentRevision,
     publishedRevision,
     published: visibility !== "private",
+    shareToken,
+    publicUrlEnabled,
     setDocument,
   });
 
@@ -373,7 +376,7 @@ function DashboardEditorContent({
     const succeeded =
       previewIntent === "retry"
         ? await actions.retryPublication()
-        : await actions.publish(previewIntent === "public");
+        : await actions.publish(previewIntent === "public", previewPublication.current);
     if (succeeded) {
       if (previewIntent === "unlisted") setIsDiscoverable(false);
       visibilityResult.current?.(true);
@@ -384,6 +387,7 @@ function DashboardEditorContent({
 
   const handleVisibilityChange = async (nextVisibility: CvVisibility) => {
     if (nextVisibility !== "private") {
+      previewPublication.current = shareToken ? { shareToken, publicUrlEnabled } : null;
       setPreviewError(null);
       setPreviewIntent(nextVisibility);
       return new Promise<boolean>((resolve) => {

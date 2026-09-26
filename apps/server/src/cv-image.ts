@@ -8,10 +8,20 @@ import { isShareToken } from "./share-token";
 import { matchesImageSignature } from "./avatar-shared";
 import { getDb } from "./db";
 import { cvDocument, cvDocumentRevision, cvVariant, publicCv, user } from "./db/schema";
-import { cvDocumentKeyringFromEnv, parseServerEnv, type ServerBindings } from "./env";
+import {
+  cvDocumentKeyringFromEnv,
+  parseServerEnv,
+  requireAvatarBucket,
+  type ServerBindings,
+} from "./env";
+import {
+  createCvImageLifecycle,
+  getReadableCvImage,
+  type CvImageLifecycle,
+  type CvImageRecord,
+} from "./cv-image-lifecycle";
 
 const MAX_CV_IMAGE_BYTES = 750 * 1024;
-const MAX_CV_IMAGES_PER_USER = 60;
 const PRIVATE_ROUTE_PATTERN =
   /^\/api\/cv-images\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 const PUBLIC_ROUTE_PATTERN =
@@ -28,12 +38,9 @@ interface CvImageHandlerDependencies {
   bucket: Pick<R2Bucket, "delete" | "get" | "list" | "put">;
   getPublicCv: (username: string) => Promise<{ payload: string; userId: string } | null>;
   getSharedCv: (token: string) => Promise<{ payload: string; userId: string } | null>;
-  isImageReferenced: (userId: string, imageId: string) => Promise<boolean>;
+  lifecycle: CvImageLifecycle;
+  getImage: (userId: string, imageId: string) => Promise<CvImageRecord | null>;
   getSession: (headers: Headers) => Promise<CvImageSession | null>;
-}
-
-function imageKey(userId: string, imageId: string) {
-  return `cv-images/${userId}/${imageId}.webp`;
 }
 
 function payloadReferencesImage(payload: string, imageId: string) {
@@ -69,7 +76,8 @@ export function createCvImageHandler({
   bucket,
   getPublicCv,
   getSharedCv,
-  isImageReferenced,
+  lifecycle,
+  getImage,
   getSession,
 }: CvImageHandlerDependencies) {
   return async function handleCvImage(request: Request): Promise<Response> {
@@ -88,7 +96,8 @@ export function createCvImageHandler({
       if (!cv || !payloadReferencesImage(cv.payload, imageId)) {
         return new Response("Not Found", { status: 404 });
       }
-      const object = await bucket.get(imageKey(cv.userId, imageId));
+      const image = await getImage(cv.userId, imageId);
+      const object = image ? await bucket.get(image.objectKey) : null;
       return object
         ? imageResponse(object, PUBLIC_CACHE_CONTROL)
         : new Response("Not Found", { status: 404 });
@@ -106,13 +115,6 @@ export function createCvImageHandler({
       const declaredLength = Number(request.headers.get("content-length"));
       if (Number.isFinite(declaredLength) && declaredLength > MAX_CV_IMAGE_BYTES) {
         return jsonError("CV images must be 750 KB or smaller", 413);
-      }
-      const existing = await bucket.list({
-        limit: MAX_CV_IMAGES_PER_USER,
-        prefix: `cv-images/${session.user.id}/`,
-      });
-      if (existing.objects.length >= MAX_CV_IMAGES_PER_USER) {
-        return jsonError("CV image limit reached", 409);
       }
       let body: Uint8Array<ArrayBuffer>;
       try {
@@ -133,31 +135,43 @@ export function createCvImageHandler({
         return jsonError("CV image content is not WebP", 415);
       }
       const id = crypto.randomUUID();
-      await bucket.put(imageKey(session.user.id, id), body, {
-        httpMetadata: { cacheControl: PUBLIC_CACHE_CONTROL, contentType: "image/webp" },
-      });
-      if (!(await accountIsActive(session.user.id))) {
-        await bucket.delete(imageKey(session.user.id, id));
-        return jsonError("Account is unavailable", 401);
+      const image = await lifecycle.reserveUpload(session.user.id, id);
+      if (!image) return jsonError("CV image limit reached or account is unavailable", 409);
+      try {
+        const created = await bucket.put(image.objectKey, body, {
+          onlyIf: { etagDoesNotMatch: "*" },
+          httpMetadata: { cacheControl: PUBLIC_CACHE_CONTROL, contentType: "image/webp" },
+        });
+        if (!created) {
+          await lifecycle.abandonUpload(image);
+          return jsonError("Image storage is unavailable", 409);
+        }
+        if (!(await accountIsActive(session.user.id)) || !(await lifecycle.completeUpload(image))) {
+          await lifecycle.abandonUpload(image);
+          return jsonError("Account or image is unavailable", 401);
+        }
+        return Response.json({ id }, { status: 201 });
+      } catch (error) {
+        await lifecycle.abandonUpload(image);
+        throw error;
       }
-      return Response.json({ id }, { status: 201 });
     }
 
     const privateMatch = PRIVATE_ROUTE_PATTERN.exec(url.pathname);
     const imageId = privateMatch?.[1];
     if (!imageId) return new Response("Method Not Allowed", { status: 405 });
-    const key = imageKey(session.user.id, imageId);
     if (request.method === "GET") {
-      const object = await bucket.get(key);
+      const image = await getImage(session.user.id, imageId);
+      const object = image ? await bucket.get(image.objectKey) : null;
       return object
         ? imageResponse(object, "private, no-cache")
         : new Response("Not Found", { status: 404 });
     }
     if (request.method === "DELETE") {
-      if (await isImageReferenced(session.user.id, imageId))
-        return jsonError("The image is retained by a document, revision, or saved version", 409);
-      await bucket.delete(key);
-      return new Response(null, { status: 204 });
+      const status = await lifecycle.remove(session.user.id, imageId);
+      return status === 409
+        ? jsonError("The image is retained by a document or another operation", 409)
+        : new Response(null, { status });
     }
     return new Response("Method Not Allowed", { status: 405 });
   };
@@ -192,11 +206,20 @@ export function createRuntimeCvImageHandler(bindings: ServerBindings) {
         .limit(1);
       return result && !(await isAccountDeletionRecorded(bindings, result.userId)) ? result : null;
     },
-    isImageReferenced: (userId, imageId) => isRuntimeCvImageReferenced(bindings, userId, imageId),
+    lifecycle: createRuntimeCvImageLifecycle(bindings),
+    getImage: (userId, imageId) => getReadableCvImage(database, userId, imageId),
     getSession: async (headers) => {
       const session = await getActiveSession(bindings, headers);
       return session ? { user: { id: session.user.id } } : null;
     },
+  });
+}
+
+export function createRuntimeCvImageLifecycle(bindings: ServerBindings) {
+  return createCvImageLifecycle({
+    db: getDb(bindings.DB),
+    bucket: requireAvatarBucket(bindings.AVATARS),
+    isImageReferenced: (userId, imageId) => isRuntimeCvImageReferenced(bindings, userId, imageId),
   });
 }
 

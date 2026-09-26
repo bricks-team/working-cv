@@ -1,7 +1,13 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { cvPdfOptionsSchema } from "@working-cv/cv-document";
-import { cvVariant } from "./db/schema";
-import { documentConflict, requireDocumentOwner, saveCvDocument } from "./cv-documents";
+import { cvDocument, cvVariant } from "./db/schema";
+import {
+  documentConflict,
+  parseDocumentPayload,
+  requireDocumentOwner,
+  saveCvDocument,
+} from "./cv-documents";
+import { cvImagesReady } from "./cv-image-lifecycle";
 import type { GraphQLContext } from "./graphql/context";
 import { validationError } from "./graphql/inputs";
 
@@ -40,12 +46,19 @@ export async function saveCvVariant(
   }
   const id = crypto.randomUUID();
   const now = Math.floor(Date.now() / 1000);
+  const stored = await ctx.db.query.cvDocument.findFirst({ where: eq(cvDocument.userId, userId) });
+  if (!stored || stored.revision !== input.expectedRevision) documentConflict();
+  const document = parseDocumentPayload(
+    await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
+    stored.version,
+  );
   const written = await ctx.db
     .insert(cvVariant)
     .select(sql`SELECT ${id}, ${userId}, ${name}, ${input.locale}, payload, version, ${pdfOptions}, ${now}, ${now}
     FROM cv_document WHERE user_id = ${userId} AND revision = ${input.expectedRevision}
     AND EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND deletion_requested_at IS NULL)
-    AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < 20`)
+    AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < 20
+    AND ${cvImagesReady(userId, document)}`)
     .returning({ id: cvVariant.id });
   if (!written.length) {
     const [result] = await ctx.db

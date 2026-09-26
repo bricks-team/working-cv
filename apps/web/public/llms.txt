@@ -21,7 +21,7 @@ The server exposes exact tool descriptions and input schemas through MCP `tools/
 2. Preserve fields and ordering that the user did not ask to change.
 3. Use `search_companies` and `search_schools` when canonical organization data is useful.
 4. Call `save_cv` with the full validated document and `expectedRevision`. Use 0 only for the first save. On `CONFLICT`, read the latest document and merge changes before retrying.
-5. Call `publish_cv` with the saved `expectedRevision` only when the user explicitly wants the public snapshot updated. The server derives public content from that saved document. Saving alone does not publish.
+5. Call `publish_cv` with the saved `expectedRevision`, explicit `publicUrlEnabled`, and `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private) only when the user explicitly wants the public snapshot updated. The server derives public content from that saved document. Saving alone does not publish.
 6. Read the result of every mutation before reporting success.
 
 **Read tools**
@@ -38,7 +38,7 @@ The server exposes exact tool descriptions and input schemas through MCP `tools/
 **Write tools**
 
 - `save_cv`: Save the private CV document at `expectedRevision` without changing the public snapshot. Returns the new revision.
-- `publish_cv`: Publish the saved document at `expectedRevision`; `publicUrlEnabled` controls the username URL. Do not send a separate public document.
+- `publish_cv`: Publish the saved document at `expectedRevision`; `publicUrlEnabled` controls the username URL. Supply `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private). Refresh and confirm again on a publication conflict. Do not send a separate public document.
 - `unpublish_cv`: Remove the public snapshot.
 - `set_cv_discoverability`: Show or hide an already published CV in Explore.
 - `change_username`: Change the username used by the public URL.

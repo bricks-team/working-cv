@@ -8,6 +8,7 @@ import {
 } from "./account-backup";
 import { saveCvDocument } from "./cv-documents";
 import { createDocumentTestContext } from "./testing/local-d1";
+import { createTestCvImage, createTestCvImageLifecycle } from "./testing/test-cv-image";
 import { createTestR2 } from "./testing/test-r2";
 
 vi.mock("./auth", () => ({
@@ -78,9 +79,9 @@ describe("streaming account backup", () => {
   it("fails the download instead of presenting a backup with missing binary data", async () => {
     const stream = createAccountBackupStream(manifest(), {
       loadAvatar: async () => null,
-      loadHistory: async (entry) => entry,
+      loadHistory: async (entry) => ({ ...entry, payload: createEmptyCvDocument() }),
       loadImage: async () => null,
-      loadVersion: async (entry) => entry,
+      loadVersion: async (entry) => ({ ...entry, payload: createEmptyCvDocument() }),
     });
     await expect(new Response(stream).text()).rejects.toThrow("backup image is missing");
   });
@@ -96,7 +97,17 @@ describe("backup image restore", () => {
     };
     const getSession = vi.fn().mockResolvedValue({ user: { id: "owner" } });
     const accountIsActive = vi.fn().mockResolvedValue(true);
-    const handler = createAccountImageImportHandler({ bucket, getSession, accountIsActive });
+    const lifecycle = createTestCvImageLifecycle();
+    const getImage = vi
+      .fn<() => Promise<ReturnType<typeof createTestCvImage> | null>>()
+      .mockResolvedValue(null);
+    const handler = createAccountImageImportHandler({
+      bucket,
+      getSession,
+      accountIsActive,
+      lifecycle,
+      getImage,
+    });
     const request = (body = WEBP) =>
       handler(
         new Request(`https://api.example/api/account/import/images/${IMAGE_ID}`, {
@@ -105,7 +116,7 @@ describe("backup image restore", () => {
           body,
         }),
       );
-    return { bucket, getSession, accountIsActive, request };
+    return { bucket, getSession, accountIsActive, request, lifecycle, getImage };
   }
 
   it("requires an active authenticated account", async () => {
@@ -116,17 +127,17 @@ describe("backup image restore", () => {
   });
 
   it("compensates an import that finishes after account deletion", async () => {
-    const { accountIsActive, bucket, request } = setup();
+    const { accountIsActive, lifecycle, request } = setup();
     accountIsActive.mockResolvedValue(false);
     expect((await request()).status).toBe(401);
-    expect(bucket.delete).toHaveBeenCalledWith(`cv-images/owner/${IMAGE_ID}.webp`);
+    expect(lifecycle.abandonUpload).toHaveBeenCalledOnce();
   });
 
   it("restores an image only in the authenticated owner namespace without overwriting", async () => {
     const { bucket, request } = setup();
     expect((await request()).status).toBe(201);
     expect(bucket.put).toHaveBeenCalledWith(
-      `cv-images/owner/${IMAGE_ID}.webp`,
+      `cv-images/owner/${IMAGE_ID}.operation.webp`,
       WEBP,
       expect.objectContaining({
         onlyIf: { etagDoesNotMatch: "*" },
@@ -135,14 +146,16 @@ describe("backup image restore", () => {
   });
 
   it("accepts retrying an identical image without changing it", async () => {
-    const { bucket, request } = setup();
+    const { bucket, request, getImage } = setup();
+    getImage.mockResolvedValue(createTestCvImage("owner", IMAGE_ID));
     bucket.get.mockResolvedValue({ arrayBuffer: async () => WEBP.buffer });
     expect((await request()).status).toBe(204);
     expect(bucket.put).not.toHaveBeenCalled();
   });
 
   it("refuses an existing ID with different bytes", async () => {
-    const { bucket, request } = setup();
+    const { bucket, request, getImage } = setup();
+    getImage.mockResolvedValue(createTestCvImage("owner", IMAGE_ID));
     bucket.get.mockResolvedValue({ arrayBuffer: async () => WEBP_OTHER.buffer });
     expect((await request()).status).toBe(409);
     expect(bucket.put).not.toHaveBeenCalled();
@@ -158,8 +171,8 @@ describe("backup image restore", () => {
   });
 
   it("enforces image count and byte limits", async () => {
-    const { bucket, request } = setup();
-    bucket.list.mockResolvedValue({ objects: Array.from({ length: 60 }, () => ({})) });
+    const { bucket, request, lifecycle } = setup();
+    lifecycle.reserveUpload.mockResolvedValue(null);
     expect((await request()).status).toBe(409);
     expect(bucket.put).not.toHaveBeenCalled();
     expect((await request(new Uint8Array(750 * 1024 + 1))).status).toBe(413);
@@ -206,7 +219,7 @@ describe("private document restore", () => {
     await expect(restoreBackupDocument(ctx, input)).rejects.toThrow(
       "Upload all referenced backup images",
     );
-    expect(head).toHaveBeenCalledWith(`cv-images/owner/${IMAGE_ID}.webp`);
+    expect(head).not.toHaveBeenCalled();
     expect(saveCvDocument).not.toHaveBeenCalled();
   });
 });

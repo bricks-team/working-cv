@@ -578,7 +578,7 @@
   "career_revoke": "Revoke connection",
   "career_revoke_confirm": "Revoke “{name}”? This app will need your permission to connect again.",
   "career_revoked": "Connection revoked.",
-  "career_backup_description": "Choose a version 2 account backup JSON file (up to 128 MB). We check its document and image checksums before you review the replacement.",
+  "career_backup_description": "Choose a version 2 account backup JSON file (up to 160 MB). We check its document and image checksums before you review the replacement.",
   "career_backup_scope": "Restores the backup’s current CV and its gallery images as a private draft. Account settings, avatar, saved versions, and history are not imported. Publication stays unchanged.",
   "career_backup_choose": "Backup JSON file",
   "career_backup_invalid": "This backup could not be validated. Choose a complete version 2 backup with all referenced images.",

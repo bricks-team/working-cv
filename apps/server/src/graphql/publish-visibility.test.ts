@@ -18,13 +18,28 @@ describe("publishCv visibility contract", () => {
     });
   });
   afterEach(() => fixture.sqlite.close());
-  const publish = (publicUrlEnabled?: boolean) =>
-    graphql({
+  const publish = (publicUrlEnabled: boolean) => {
+    const previous = fixture.sqlite
+      .prepare("SELECT share_token, public_url_enabled FROM public_cv")
+      .get();
+    return graphql({
       schema,
       source: PUBLISH,
       contextValue: fixture.context,
-      variableValues: { input: { expectedRevision: 1, publicUrlEnabled } },
+      variableValues: {
+        input: {
+          expectedRevision: 1,
+          publicUrlEnabled,
+          expectedPublication: previous
+            ? {
+                shareToken: previous.share_token,
+                publicUrlEnabled: Boolean(previous.public_url_enabled),
+              }
+            : null,
+        },
+      },
     });
+  };
 
   it("opens the public address explicitly", async () => {
     const result = await publish(true);
@@ -34,14 +49,20 @@ describe("publishCv visibility contract", () => {
     });
   });
 
-  it("drops discovery when switching to link-only and preserves that state on routine publication", async () => {
+  it("drops discovery when switching to link-only and preserves that state during automatic synchronization", async () => {
     await publish(true);
     fixture.sqlite.exec("UPDATE public_cv SET discoverable=1");
     await publish(false);
-    const result = await publish();
+    const previous = fixture.sqlite.prepare("SELECT share_token FROM public_cv").get();
+    const result = await graphql({
+      schema,
+      source: `mutation Sync($input: SyncPublishedCvInput!) { syncPublishedCv(input: $input) { publicSnapshot { publicUrlEnabled discoverable } } }`,
+      contextValue: fixture.context,
+      variableValues: { input: { expectedRevision: 1, expectedShareToken: previous?.share_token } },
+    });
     expect(result.errors).toBeUndefined();
     expect(result.data).toMatchObject({
-      publishCv: { publicSnapshot: { publicUrlEnabled: false, discoverable: false } },
+      syncPublishedCv: { publicSnapshot: { publicUrlEnabled: false, discoverable: false } },
     });
   });
 
@@ -57,7 +78,7 @@ describe("publishCv visibility contract", () => {
       schema,
       source: PUBLISH,
       contextValue: { ...fixture.context, userId: null },
-      variableValues: { input: { expectedRevision: 1 } },
+      variableValues: { input: { expectedRevision: 1, publicUrlEnabled: true } },
     });
     expect(anonymous.errors?.[0]?.extensions.code).toBe("UNAUTHENTICATED");
   });

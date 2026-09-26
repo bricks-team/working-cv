@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** Includes current/public documents, 50 revisions, 20 saved versions, 60 images and an avatar. */
+export const accountBackupMaxBytes = 160 * 1024 * 1024;
+/** Raw input, canonical stored JSON and public snapshots share this UTF-8 byte limit. */
+export const cvDocumentMaxBytes = 1_000_000;
+
 export const employmentTypes = [
   "full-time",
   "part-time",
@@ -153,6 +158,19 @@ export function parseCvDocument(value: unknown): CvDocument {
   return result.data;
 }
 
+function assertCvDocumentSize(payload: string) {
+  if (new TextEncoder().encode(payload).byteLength > cvDocumentMaxBytes)
+    throw new Error("Unsupported CV document");
+}
+
+export function parseCvDocumentPayload(payload: string, version: number): CvDocument {
+  if (version !== 1) throw new Error("Unsupported CV document");
+  assertCvDocumentSize(payload);
+  const document = parseCvDocument(JSON.parse(payload));
+  assertCvDocumentSize(JSON.stringify(document));
+  return document;
+}
+
 export function createEmptyCvDocument(): CvDocument {
   return {
     profile: null,
@@ -179,17 +197,21 @@ export function createPublicCvDocument(document: CvDocument): CvDocument {
   const projects = visible(parsed.projects, parsed.projectOrder);
   const educations = visible(parsed.educations ?? [], parsed.educationOrder ?? []);
   const certifications = visible(parsed.certifications ?? [], parsed.certificationOrder ?? []);
-  return {
+  const snapshot = {
     ...parsed,
     positions: positions.items,
     positionOrder: positions.order,
     projects: projects.items,
     projectOrder: projects.order,
-    educations: educations.items,
-    educationOrder: educations.order,
-    certifications: certifications.items,
-    certificationOrder: certifications.order,
+    ...(parsed.educations === undefined ? {} : { educations: educations.items }),
+    ...(parsed.educationOrder === undefined ? {} : { educationOrder: educations.order }),
+    ...(parsed.certifications === undefined ? {} : { certifications: certifications.items }),
+    ...(parsed.certificationOrder === undefined
+      ? {}
+      : { certificationOrder: certifications.order }),
   };
+  assertCvDocumentSize(JSON.stringify(snapshot));
+  return snapshot;
 }
 
 export function cvDocumentImageIds(document: CvDocument): Set<string> {

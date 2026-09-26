@@ -1,7 +1,7 @@
 export class RequestBodyTooLargeError extends Error {}
 
 export async function readBoundedBytes(
-  request: Request,
+  request: Pick<Request, "body" | "headers">,
   maxBytes: number,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const declaredLength = Number(request.headers.get("content-length"));

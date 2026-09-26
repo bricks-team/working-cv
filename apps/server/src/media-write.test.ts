@@ -29,13 +29,60 @@ function setup() {
       activeKeyId: "v1",
       keys: { v1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
     }),
-    accountIsActive,
+    shouldKeepObject: accountIsActive,
     deleteObject,
   });
   return { values, journal, accountIsActive, deleteObject, service };
 }
 
 describe("durable media cleanup", () => {
+  it("advances bounded sweeps past unsettled writes and revisits them after the last page", async () => {
+    const { values, journal, accountIsActive, deleteObject, service } = setup();
+    const cipher = await createCvDocumentCipher({
+      activeKeyId: "v1",
+      keys: { v1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
+    });
+    await Promise.all(
+      Array.from({ length: 60 }, async (_, index) => {
+        const id = String(index).padStart(3, "0");
+        values.set(
+          `working-cv:media-write:${id}`,
+          await cipher.encrypt(
+            JSON.stringify({
+              userId: "owner",
+              objectKey: `avatars/owner/${id}`,
+              createdAt: new Date(0).toISOString(),
+            }),
+            `media-write:${id}`,
+            1,
+          ),
+        );
+        if (index >= 25) values.set(`working-cv:media-write-settled:${id}`, "1");
+      }),
+    );
+    journal.list.mockImplementation(async (options) => {
+      const remaining = [...values.keys()]
+        .filter((name) => name.startsWith(options?.prefix ?? "") && name > (options?.cursor ?? ""))
+        .sort();
+      const keys = remaining.slice(0, options?.limit).map((name) => ({ name }));
+      return remaining.length > keys.length
+        ? { keys, list_complete: false, cursor: keys.at(-1)?.name ?? "", cacheStatus: null }
+        : { keys, list_complete: true, cacheStatus: null };
+    });
+    accountIsActive.mockResolvedValue(false);
+    await service.resume();
+    expect(deleteObject).toHaveBeenCalledTimes(25);
+    await service.resume();
+    expect(deleteObject).toHaveBeenCalledTimes(50);
+    await service.resume();
+    expect(deleteObject).toHaveBeenCalledTimes(60);
+    expect(deleteObject).toHaveBeenLastCalledWith("avatars/owner/059");
+    expect(values.size).toBe(25);
+    await service.resume();
+    expect(deleteObject).toHaveBeenCalledTimes(85);
+    expect(deleteObject).toHaveBeenLastCalledWith("avatars/owner/024");
+  });
+
   it("persists an encrypted intent before writing and clears a completed active upload", async () => {
     const { values, service } = setup();
     const put = vi.fn(async () => {
@@ -167,9 +214,15 @@ describe("durable media cleanup", () => {
       },
       async () => false,
     );
-    await guarded.put("avatars/owner", "image");
-    expect(bucket.put).toHaveBeenCalledWith("avatars/owner", "image", undefined);
-    expect(bucket.delete).toHaveBeenCalledWith("avatars/owner");
+    await guarded.put("avatars/owner/00000000-0000-4000-8000-000000000000", "image");
+    expect(bucket.put).toHaveBeenCalledWith(
+      "avatars/owner/00000000-0000-4000-8000-000000000000",
+      "image",
+      undefined,
+    );
+    expect(bucket.delete).toHaveBeenCalledWith(
+      "avatars/owner/00000000-0000-4000-8000-000000000000",
+    );
     expect(journal.put).toHaveBeenCalledTimes(2);
     expect(() => guarded.put("unrelated-object", "image")).toThrow("Invalid account media key");
   });

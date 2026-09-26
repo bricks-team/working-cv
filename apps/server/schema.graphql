@@ -88,6 +88,7 @@ type Mutation {
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
   setPreferredLocale(locale: String!): PreferredLocale
+  syncPublishedCv(input: SyncPublishedCvInput!): Cv
   unpublishCv: Cv
 }
 
@@ -117,8 +118,9 @@ type PublicCv {
 }
 
 input PublicCvInput {
+  expectedPublication: PublicationStateInput
   expectedRevision: Int!
-  publicUrlEnabled: Boolean
+  publicUrlEnabled: Boolean!
 }
 
 type PublicCvListing {
@@ -132,6 +134,11 @@ type PublicCvListing {
 type PublicCvListingPage {
   items: [PublicCvListing!]!
   nextCursor: String
+}
+
+input PublicationStateInput {
+  publicUrlEnabled: Boolean!
+  shareToken: String!
 }
 
 type Query {
@@ -154,6 +161,11 @@ type SchoolSearchResult {
   localName: String!
   name: String!
   websiteUrl: String!
+}
+
+input SyncPublishedCvInput {
+  expectedRevision: Int!
+  expectedShareToken: String!
 }
 
 type Username {

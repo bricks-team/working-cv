@@ -13,10 +13,25 @@ export const CvDocumentInput = builder.inputType("CvDocumentInput", {
   }),
 });
 
+const PublicationStateInput = builder.inputType("PublicationStateInput", {
+  fields: (t) => ({
+    shareToken: t.string({ required: true }),
+    publicUrlEnabled: t.boolean({ required: true }),
+  }),
+});
+
 export const PublicCvInput = builder.inputType("PublicCvInput", {
   fields: (t) => ({
     expectedRevision: t.int({ required: true }),
-    publicUrlEnabled: t.boolean(),
+    expectedPublication: t.field({ type: PublicationStateInput }),
+    publicUrlEnabled: t.boolean({ required: true }),
+  }),
+});
+
+export const SyncPublishedCvInput = builder.inputType("SyncPublishedCvInput", {
+  fields: (t) => ({
+    expectedRevision: t.int({ required: true }),
+    expectedShareToken: t.string({ required: true }),
   }),
 });
 

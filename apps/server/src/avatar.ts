@@ -1,17 +1,14 @@
-import { eq } from "drizzle-orm";
 import { getActiveSession, isActiveUser } from "./auth";
 import {
-  avatarObjectKey,
-  buildManagedAvatarUrl,
+  avatarObjectKeyFromUrl,
   isSupportedAvatarContentType,
   matchesImageSignature,
   MAX_AVATAR_BYTES,
   PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./avatar-shared";
-import { getDb } from "./db";
-import { user } from "./db/schema";
 import type { ServerBindings } from "./env";
-import { createGuardedMediaBucket } from "./media-write";
+import { createRuntimeAvatarLifecycle, type AvatarLifecycle } from "./avatar-lifecycle";
+import { requireAvatarBucket } from "./env";
 import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 
 const AVATAR_ROUTE_PATTERN = /^\/avatars\/([^/]+)$/;
@@ -23,7 +20,7 @@ interface AvatarHandlerDependencies {
   accountIsActive: (userId: string) => Promise<boolean>;
   bucket: Pick<R2Bucket, "delete" | "get" | "put">;
   getSession: (headers: Headers) => Promise<AvatarSession | null>;
-  updateAvatarUrl: (userId: string, avatarUrl: string | null) => Promise<void>;
+  lifecycle: AvatarLifecycle;
 }
 
 function jsonError(message: string, status: number) {
@@ -42,7 +39,7 @@ export function createAvatarHandler({
   accountIsActive,
   bucket,
   getSession,
-  updateAvatarUrl,
+  lifecycle,
 }: AvatarHandlerDependencies) {
   return async function handleAvatar(request: Request): Promise<Response> {
     const url = new URL(request.url);
@@ -56,7 +53,11 @@ export function createAvatarHandler({
         return new Response("Not Found", { status: 404 });
       }
 
-      const object = await bucket.get(avatarObjectKey(decodeURIComponent(userId)));
+      const ownerId = decodeURIComponent(userId);
+      const key = avatarObjectKeyFromUrl(request.url, ownerId);
+      if (!key || !(await lifecycle.isReadable(ownerId, key)))
+        return new Response("Not Found", { status: 404 });
+      const object = await bucket.get(key);
       if (!object) return new Response("Not Found", { status: 404 });
 
       const headers = new Headers();
@@ -75,10 +76,13 @@ export function createAvatarHandler({
     const session = await requireSession(request, getSession);
     if (session instanceof Response) return session;
 
+    const owner = await lifecycle.getCurrent(session.user.id);
+    if (!owner) return jsonError("Account is unavailable", 401);
     if (request.method === "DELETE") {
-      await updateAvatarUrl(session.user.id, null);
-      await bucket.delete(avatarObjectKey(session.user.id));
-      return new Response(null, { status: 204 });
+      const removed = await lifecycle.remove(session.user.id, owner.image);
+      return removed
+        ? new Response(null, { status: 204 })
+        : jsonError("Avatar changed; reload and try again", 409);
     }
 
     if (request.method !== "PUT") {
@@ -111,38 +115,21 @@ export function createAvatarHandler({
       return jsonError("Avatar content does not match its image type", 415);
     }
 
-    const key = avatarObjectKey(session.user.id);
-    await bucket.put(key, body, {
-      httpMetadata: {
-        cacheControl: PUBLIC_AVATAR_CACHE_CONTROL,
-        contentType,
-      },
-    });
-    if (!(await accountIsActive(session.user.id))) {
-      await bucket.delete(key);
-      return jsonError("Account is unavailable", 401);
-    }
-
-    const avatarUrl = buildManagedAvatarUrl(url.origin, session.user.id);
-    await updateAvatarUrl(session.user.id, avatarUrl);
-    return Response.json({ url: avatarUrl });
+    const avatarUrl = await lifecycle.replace(session.user.id, owner.image, body, contentType);
+    return avatarUrl
+      ? Response.json({ url: avatarUrl })
+      : jsonError("Avatar changed; reload and try again", 409);
   };
 }
 
 export function createRuntimeAvatarHandler(bindings: ServerBindings) {
-  const database = getDb(bindings.DB);
   return createAvatarHandler({
     accountIsActive: (userId) => isActiveUser(bindings, userId),
-    bucket: createGuardedMediaBucket(bindings, (userId) => isActiveUser(bindings, userId)),
+    bucket: requireAvatarBucket(bindings.AVATARS),
+    lifecycle: createRuntimeAvatarLifecycle(bindings, (userId) => isActiveUser(bindings, userId)),
     getSession: async (headers) => {
       const session = await getActiveSession(bindings, headers);
       return session ? { user: { id: session.user.id } } : null;
-    },
-    updateAvatarUrl: async (userId, avatarUrl) => {
-      await database
-        .update(user)
-        .set({ image: avatarUrl, updatedAt: new Date() })
-        .where(eq(user.id, userId));
     },
   });
 }

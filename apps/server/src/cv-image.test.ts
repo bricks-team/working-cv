@@ -6,6 +6,8 @@ import {
   MAX_CV_IMAGE_BYTES,
 } from "./cv-image";
 
+import { createTestCvImage, createTestCvImageLifecycle } from "./testing/test-cv-image";
+import { cvImage } from "./db/schema";
 import { createTestKv } from "./testing/test-kv";
 import { createDocumentTestContext } from "./testing/local-d1";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
@@ -21,12 +23,17 @@ function createDependencies() {
       delete: vi.fn(),
       get: vi.fn(),
       list: vi.fn().mockResolvedValue({ objects: [] }),
-      put: vi.fn(),
+      put: vi.fn().mockResolvedValue({ key: "created" }),
     },
     getPublicCv: vi.fn(),
     getSharedCv: vi.fn(),
     isActiveUser: vi.fn().mockResolvedValue(true),
-    isImageReferenced: vi.fn().mockResolvedValue(false),
+    lifecycle: createTestCvImageLifecycle(),
+    getImage: vi
+      .fn()
+      .mockImplementation(async (userId: string, imageId: string) =>
+        createTestCvImage(userId, imageId),
+      ),
     getSession: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
   };
 }
@@ -64,7 +71,7 @@ describe("CV image handler", () => {
     const { id } = (await response.json()) as { id: string };
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
     expect(dependencies.bucket.put).toHaveBeenCalledWith(
-      `cv-images/user-1/${id}.webp`,
+      `cv-images/user-1/${id}.operation.webp`,
       expect.any(Uint8Array),
       expect.objectContaining({
         httpMetadata: expect.objectContaining({ contentType: "image/webp" }),
@@ -176,7 +183,7 @@ describe("CV image authorization", () => {
 
   it("protects media still referenced by current, published, historical or saved documents", async () => {
     const dependencies = createDependencies();
-    dependencies.isImageReferenced.mockResolvedValue(true);
+    dependencies.lifecycle.remove.mockResolvedValue(409);
     const response = await createCvImageHandler(dependencies)(
       new Request(`https://api.working.cv/api/cv-images/${imageId}`, { method: "DELETE" }),
     );
@@ -191,6 +198,7 @@ describe("runtime public image permissions", () => {
   it("requires a current share link for unlisted media and closes all paths after deletion", async () => {
     fixture = await createDocumentTestContext();
     const imageId = "00000000-0000-4000-8000-000000000001";
+    await fixture.context.db.insert(cvImage).values(createTestCvImage("owner", imageId));
     await saveCvDocument(fixture.context, {
       expectedRevision: 0,
       version: 1,

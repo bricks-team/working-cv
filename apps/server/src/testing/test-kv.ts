@@ -5,7 +5,7 @@ export function createTestKv(value: string | Error | null = null) {
   if (value instanceof Error) get.mockRejectedValue(value);
   else get.mockResolvedValue(value);
   const list = vi
-    .fn<() => Promise<KVNamespaceListResult<never>>>()
+    .fn<(options?: KVNamespaceListOptions) => Promise<KVNamespaceListResult<never>>>()
     .mockResolvedValue({ keys: [], list_complete: true, cacheStatus: null });
   const getWithMetadata = vi
     .fn<(key: string) => Promise<KVNamespaceGetWithMetadataResult<string, never>>>()

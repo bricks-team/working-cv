@@ -1,13 +1,13 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { GraphQLError } from "graphql";
-import { createPublicCvDocument, parseCvDocument } from "@working-cv/cv-document";
+import { createPublicCvDocument, parseCvDocumentPayload } from "@working-cv/cv-document";
 import { cvDocument, cvDocumentRevision, publicCv, user } from "./db/schema";
 import type { GraphQLContext } from "./graphql/context";
 import { validationError } from "./graphql/inputs";
 import { createShareToken } from "./share-token";
 import { observeOperation } from "./operation-logging";
+import { cvImagesReady } from "./cv-image-lifecycle";
 
-const MAX_DOCUMENT_BYTES = 1_000_000;
 export const DOCUMENT_HISTORY_LIMIT = 50;
 
 export function requireDocumentOwner(ctx: GraphQLContext): string {
@@ -28,10 +28,8 @@ function assertRevision(revision: number) {
 }
 
 export function parseDocumentPayload(payload: string, version: number) {
-  if (version !== 1 || new TextEncoder().encode(payload).byteLength > MAX_DOCUMENT_BYTES)
-    throw validationError("Unsupported CV document");
   try {
-    return parseCvDocument(JSON.parse(payload));
+    return parseCvDocumentPayload(payload, version);
   } catch {
     throw validationError("Unsupported CV document");
   }
@@ -49,7 +47,7 @@ export async function saveCvDocument(
     const payload = await ctx.documentCipher.encrypt(JSON.stringify(document), userId, 1);
     const revision = input.expectedRevision + 1;
     const now = new Date();
-    const activeOwner = sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL)`;
+    const activeOwner = sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL) AND ${cvImagesReady(userId, document)}`;
     const write =
       input.expectedRevision === 0
         ? ctx.db
@@ -99,51 +97,102 @@ export async function saveCvDocument(
   });
 }
 
-export async function publishCvDocument(
-  ctx: GraphQLContext,
-  input: { expectedRevision: number; publicUrlEnabled?: boolean | null },
-) {
-  return observeOperation("cv.publish", async () => {
-    const userId = requireDocumentOwner(ctx);
-    assertRevision(input.expectedRevision);
-    const stored = await ctx.db.query.cvDocument.findFirst({
-      where: eq(cvDocument.userId, userId),
-    });
-    if (!stored || stored.revision !== input.expectedRevision) documentConflict();
-    const document = createPublicCvDocument(
-      parseDocumentPayload(
-        await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
-        stored.version,
-      ),
-    );
-    const payload = JSON.stringify(document);
-    const now = Math.floor(Date.now() / 1000);
-    const enabled = input.publicUrlEnabled;
-    const summary = {
+interface PublicationState {
+  shareToken: string;
+  publicUrlEnabled: boolean;
+}
+
+async function publicationDocument(ctx: GraphQLContext, expectedRevision: number) {
+  const userId = requireDocumentOwner(ctx);
+  assertRevision(expectedRevision);
+  const stored = await ctx.db.query.cvDocument.findFirst({
+    where: eq(cvDocument.userId, userId),
+  });
+  if (!stored || stored.revision !== expectedRevision) documentConflict();
+  const document = createPublicCvDocument(
+    parseDocumentPayload(
+      await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
+      stored.version,
+    ),
+  );
+  return {
+    userId,
+    values: {
+      payload: JSON.stringify(document),
+      version: 1,
       displayName: document.profile?.displayName?.trim() || null,
       headline: document.profile?.headline?.trim() || null,
       location: document.profile?.location?.trim() || null,
-    };
+      documentRevision: stored.revision,
+      updatedAt: new Date(),
+    },
+    currentDocument: sql`EXISTS (SELECT 1 FROM cv_document INNER JOIN user ON user.id = cv_document.user_id
+      WHERE cv_document.user_id = ${userId} AND cv_document.revision = ${stored.revision} AND user.deletion_requested_at IS NULL) AND ${cvImagesReady(userId, document)}`,
+  };
+}
+
+export async function publishCvDocument(
+  ctx: GraphQLContext,
+  input: {
+    expectedRevision: number;
+    publicUrlEnabled: boolean;
+    expectedPublication?: PublicationState | null;
+  },
+) {
+  return observeOperation("cv.publish", async () => {
+    const { userId, values, currentDocument } = await publicationDocument(
+      ctx,
+      input.expectedRevision,
+    );
+    const previous = input.expectedPublication;
+    const written = previous
+      ? await ctx.db
+          .update(publicCv)
+          .set({
+            ...values,
+            publicUrlEnabled: input.publicUrlEnabled,
+            ...(input.publicUrlEnabled ? {} : { discoverable: false }),
+          })
+          .where(
+            and(
+              eq(publicCv.userId, userId),
+              eq(publicCv.shareToken, previous.shareToken),
+              eq(publicCv.publicUrlEnabled, previous.publicUrlEnabled),
+              currentDocument,
+            ),
+          )
+          .returning({ userId: publicCv.userId })
+      : await ctx.db
+          .insert(publicCv)
+          .select(
+            sql`SELECT ${userId}, ${values.payload}, 1, 0, ${input.publicUrlEnabled ? 1 : 0}, ${createShareToken()}, ${values.displayName}, ${values.headline}, ${values.location}, ${values.documentRevision}, ${Math.floor(values.updatedAt.getTime() / 1000)} WHERE ${currentDocument}`,
+          )
+          .onConflictDoNothing()
+          .returning({ userId: publicCv.userId });
+    if (!written.length) documentConflict();
+    return { userId };
+  });
+}
+
+export async function syncPublishedCvDocument(
+  ctx: GraphQLContext,
+  input: { expectedRevision: number; expectedShareToken: string },
+) {
+  return observeOperation("cv.sync", async () => {
+    const { userId, values, currentDocument } = await publicationDocument(
+      ctx,
+      input.expectedRevision,
+    );
     const written = await ctx.db
-      .insert(publicCv)
-      .select(sql`SELECT ${userId}, ${payload}, 1, 0, ${enabled === false ? 0 : 1}, ${createShareToken()}, ${summary.displayName}, ${summary.headline}, ${summary.location}, ${stored.revision}, ${now}
-      FROM cv_document INNER JOIN user ON user.id = cv_document.user_id
-      WHERE cv_document.user_id = ${userId} AND cv_document.revision = ${stored.revision} AND user.deletion_requested_at IS NULL`)
-      .onConflictDoUpdate({
-        target: publicCv.userId,
-        set: {
-          payload,
-          version: 1,
-          ...summary,
-          updatedAt: new Date(now * 1000),
-          documentRevision: stored.revision,
-          ...(enabled == null
-            ? {}
-            : enabled
-              ? { publicUrlEnabled: true }
-              : { publicUrlEnabled: false, discoverable: false }),
-        },
-      })
+      .update(publicCv)
+      .set(values)
+      .where(
+        and(
+          eq(publicCv.userId, userId),
+          eq(publicCv.shareToken, input.expectedShareToken),
+          currentDocument,
+        ),
+      )
       .returning({ userId: publicCv.userId });
     if (!written.length) documentConflict();
     return { userId };

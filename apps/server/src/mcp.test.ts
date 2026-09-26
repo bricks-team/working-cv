@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ServerBindings } from "./env";
 import { createMcpApiHandler } from "./mcp";
+import { createLocalD1 } from "./testing/local-d1";
 import { createTestKv } from "./testing/test-kv";
 import { createTestOAuth } from "./testing/test-oauth";
 import {
@@ -46,6 +47,11 @@ async function payload(response: Response) {
   return JSON.parse(serialized ?? "null");
 }
 
+const databases: Array<ReturnType<typeof createLocalD1>> = [];
+afterEach(() => {
+  for (const database of databases.splice(0)) database.sqlite.close();
+});
+
 function setup(scopes: string[] = [...MCP_SCOPES]) {
   const accountIsActive = vi.fn().mockResolvedValue(true);
   const recordUsage = vi.fn().mockResolvedValue(undefined);
@@ -70,9 +76,15 @@ function setup(scopes: string[] = [...MCP_SCOPES]) {
     delete: vi.fn().mockResolvedValue(undefined),
     get: vi.fn(),
     list: vi.fn().mockResolvedValue({ objects: [] }),
-    put: vi.fn().mockResolvedValue(undefined),
+    put: vi.fn().mockResolvedValue({ key: "created" }),
   };
+  const database = createLocalD1();
+  databases.push(database);
+  database.sqlite.exec(
+    "INSERT INTO user (id,name,email) VALUES ('user-1','Owner','owner@example.com')",
+  );
   const bindings: ServerBindings = {
+    DB: database.binding,
     AVATARS: bucket,
     OAUTH_PROVIDER: oauth,
     OAUTH_KV: createTestKv(),
@@ -100,6 +112,8 @@ describe("MCP authentication and permissions", () => {
     const publish = tools.find(({ name }) => name === "publish_cv");
     expect(save?.inputSchema.required).toContain("expectedRevision");
     expect(publish?.inputSchema.required).toContain("expectedRevision");
+    expect(publish?.inputSchema.required).toContain("publicUrlEnabled");
+    expect(publish?.inputSchema.required).toContain("expectedPublication");
     expect(publish?.inputSchema.properties).not.toHaveProperty("document");
   });
 
