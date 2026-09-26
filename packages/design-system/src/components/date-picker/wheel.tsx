@@ -121,7 +121,7 @@ function WheelColumn({
   );
 }
 
-export interface WheelColumnSpec {
+interface WheelColumnSpec {
   label: string;
   onChange: (value: number) => void;
   options: readonly WheelOption[];

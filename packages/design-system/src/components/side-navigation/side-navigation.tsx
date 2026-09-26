@@ -95,9 +95,9 @@ function Provider({
   return <NavigationContext value={value}>{children}</NavigationContext>;
 }
 
-export type SideNavigationTone = "neutral" | "transparent";
+type SideNavigationTone = "neutral" | "transparent";
 
-export interface SideNavigationRootProps extends ComponentProps<"nav"> {
+interface SideNavigationRootProps extends ComponentProps<"nav"> {
   tone?: SideNavigationTone;
 }
 
@@ -267,7 +267,7 @@ type ItemRenderElement = ReactElement<{
   tabIndex?: number;
 }>;
 
-export interface SideNavigationItemProps extends Omit<
+interface SideNavigationItemProps extends Omit<
   ComponentProps<"button">,
   "children" | "onClick" | "ref"
 > {
@@ -343,7 +343,7 @@ const ItemLabel = forwardRef<HTMLSpanElement, ComponentProps<"span">>(
 );
 ItemLabel.displayName = "SideNavigation.ItemLabel";
 
-export interface SideNavigationItemIconProps extends Omit<ComponentProps<"span">, "children"> {
+interface SideNavigationItemIconProps extends Omit<ComponentProps<"span">, "children"> {
   svg: ReactNode;
 }
 
@@ -404,7 +404,7 @@ function useCollapsible() {
   return context;
 }
 
-export interface SideNavigationItemCollapsibleRootProps extends ComponentProps<"div"> {
+interface SideNavigationItemCollapsibleRootProps extends ComponentProps<"div"> {
   defaultOpen?: boolean;
   disabled?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -454,7 +454,7 @@ const ItemCollapsibleRoot = forwardRef<HTMLDivElement, SideNavigationItemCollaps
 );
 ItemCollapsibleRoot.displayName = "SideNavigation.ItemCollapsibleRoot";
 
-export interface SideNavigationItemCollapsibleTriggerProps extends Omit<
+interface SideNavigationItemCollapsibleTriggerProps extends Omit<
   ComponentProps<"button">,
   "disabled"
 > {

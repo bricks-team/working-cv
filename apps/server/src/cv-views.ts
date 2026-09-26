@@ -439,7 +439,7 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
   });
 }
 
-export { VIEW_ROUTE, VISITOR_RETENTION_DAYS };
+export { VIEW_ROUTE };
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
