@@ -2,10 +2,14 @@ import { drizzle } from "drizzle-orm/d1";
 import { requireDbBinding } from "../env";
 import {
   account,
+  avatarObject,
   company,
   companyLogo,
   companyName,
   cvDocument,
+  cvDocumentRevision,
+  cvImage,
+  cvVariant,
   cvViewBreakdown,
   cvViewDaily,
   cvViewHourly,
@@ -22,10 +26,14 @@ import {
 
 const schema = {
   account,
+  avatarObject,
   company,
   companyLogo,
   companyName,
   cvDocument,
+  cvDocumentRevision,
+  cvImage,
+  cvVariant,
   cvViewBreakdown,
   cvViewDaily,
   cvViewHourly,

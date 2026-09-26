@@ -1,3 +1,12 @@
+import type {
+  CvCertification,
+  CvGalleryImage,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { ExternalLinkIcon, PencilIcon } from "@working-cv/icon";
 import {
   Avatar,
@@ -14,14 +23,6 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { lazy, Suspense, useId, useState, type CSSProperties, type ReactNode } from "react";
-import type {
-  CertificationData,
-  CvGalleryImage,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
@@ -30,11 +31,7 @@ import { ExperienceTimeline } from "~/components/experience-timeline";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { cvImageUrl } from "~/lib/browser-api/client";
-import {
-  createCvAppearancePalette,
-  defaultCvAppearance,
-  type CvAppearance,
-} from "~/lib/cv-appearance";
+import { createCvAppearancePalette, defaultCvAppearance } from "~/lib/cv-appearance";
 
 const PROTOCOL_RE = /^https?:\/\//;
 const CvImageLightbox = lazy(async () => ({
@@ -63,14 +60,18 @@ function EditButton({ label, onClick }: EditButtonProps) {
 interface CvViewProps {
   appearance?: CvAppearance;
   avatarUrl?: string;
-  certifications?: CertificationData[];
+  certifications?: CvCertification[];
   editable?: boolean;
-  educations?: EducationData[];
+  embedded?: boolean;
+  privateImages?: boolean;
+  localImageUrls?: Readonly<Record<string, string>>;
+  educations?: CvEducation[];
   onEditSection?: (section: CvSection) => void;
-  positions: PositionData[];
-  profile: ProfileData | null;
-  projects: ProjectData[];
+  positions: CvPosition[];
+  profile: CvProfile | null;
+  projects: CvProject[];
   username: string;
+  shareToken?: string;
 }
 
 export function CvView({
@@ -82,7 +83,11 @@ export function CvView({
   positions,
   projects,
   username,
+  shareToken,
   editable = false,
+  embedded = false,
+  privateImages = editable,
+  localImageUrls,
   onEditSection,
 }: CvViewProps) {
   const profileHeadingId = useId();
@@ -128,7 +133,10 @@ export function CvView({
   return (
     <Flex
       className={cn(
-        "relative isolate mx-auto min-h-svh w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 before:pointer-events-none before:fixed before:inset-0 before:-z-[1] before:bg-[var(--cv-background)] before:content-[''] sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24",
+        "relative isolate mx-auto w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 sm:gap-14 sm:px-dimension-8",
+        embedded
+          ? "rounded-container"
+          : "min-h-svh before:pointer-events-none before:fixed before:inset-0 before:-z-[1] before:bg-[var(--cv-background)] before:content-[''] sm:py-20 lg:px-0 lg:py-24",
       )}
       data-cv-theme={appearance.backgroundColor}
       data-public-cv=""
@@ -276,9 +284,11 @@ export function CvView({
                   {position.images?.length ? (
                     <CvImageGallery
                       images={position.images}
-                      privateImages={editable}
+                      privateImages={privateImages}
+                      localImageUrls={localImageUrls}
                       title={position.company}
                       username={username}
+                      shareToken={shareToken}
                     />
                   ) : null}
                 </CvEntry>
@@ -356,9 +366,11 @@ export function CvView({
                   {project.images?.length ? (
                     <CvImageGallery
                       images={project.images}
-                      privateImages={editable}
+                      privateImages={privateImages}
+                      localImageUrls={localImageUrls}
                       title={project.title}
                       username={username}
+                      shareToken={shareToken}
                     />
                   ) : null}
                   {project.tags && project.tags.length > 0 ? (
@@ -425,17 +437,26 @@ export function CvView({
 function CvImageGallery({
   images,
   privateImages,
+  localImageUrls,
   title,
   username,
+  shareToken,
 }: {
   readonly images: readonly CvGalleryImage[];
   readonly privateImages: boolean;
+  readonly localImageUrls?: Readonly<Record<string, string>>;
   readonly title: string;
   readonly username: string;
+  readonly shareToken?: string;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const source = (image: CvGalleryImage) =>
-    cvImageUrl(image.id, privateImages ? undefined : username);
+    localImageUrls?.[image.id] ??
+    cvImageUrl(
+      image.id,
+      privateImages ? undefined : username,
+      privateImages ? undefined : shareToken,
+    );
   return (
     <>
       <Grid className="mt-dimension-3 grid-cols-3" gap="x2">

@@ -1,29 +1,31 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { graphql } from "graphql";
 import { z } from "zod";
+import { cvDocumentSchema } from "@working-cv/cv-document";
 import { deleteRuntimeUserData, loadRuntimeAccountExport } from "./account";
 import { createAvatarHandler } from "./avatar";
-import { revokeUserSessions } from "./auth";
-import { createCvImageHandler } from "./cv-image";
+import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
+import { isActiveUser } from "./auth";
+import { createCvImageHandler, createRuntimeCvImageLifecycle } from "./cv-image";
+import { getReadableCvImage } from "./cv-image-lifecycle";
 import { getDb } from "./db";
-import { user } from "./db/schema";
 import type { ServerBindings } from "./env";
-import { requireAvatarBucket } from "./env";
+import { createGuardedMediaBucket } from "./media-write";
 import { createAuthenticatedContext } from "./graphql/context";
 import { schema } from "./graphql/schema";
-import { eq } from "drizzle-orm";
-
-export const MCP_ROUTE = "/mcp";
-export const MCP_READ_SCOPE = "working-cv:read";
-export const MCP_WRITE_SCOPE = "working-cv:write";
-export const MCP_SCOPES = [MCP_READ_SCOPE, MCP_WRITE_SCOPE] as const;
+import { recordRuntimeOAuthUsage } from "./oauth-connections";
+import {
+  MCP_ACCOUNT_DELETE_SCOPE,
+  MCP_EDIT_SCOPE,
+  MCP_MEDIA_DELETE_SCOPE,
+  MCP_PUBLISH_SCOPE,
+  MCP_READ_SCOPE,
+} from "./oauth-permissions";
 
 interface McpPrincipal {
   scopes: string[];
   userId: string;
 }
-
-type OAuthExecutionContext = ExecutionContext<McpPrincipal>;
 
 function jsonResult(value: unknown) {
   return {
@@ -63,24 +65,23 @@ async function executeOperation(
     variableValues,
   });
   if (result.errors?.length) {
-    throw new Error(result.errors.map(({ message }) => message).join("; "));
+    throw new Error(
+      result.errors
+        .map(({ extensions, message }) =>
+          typeof extensions.code === "string" ? `${extensions.code}: ${message}` : message,
+        )
+        .join("; "),
+    );
   }
   return result.data;
 }
 
-async function revokeOAuthGrants(
+function registerTools(
+  server: McpServer,
   bindings: ServerBindings,
-  userId: string,
-  cursor?: string,
-): Promise<void> {
-  const oauth = bindings.OAUTH_PROVIDER;
-  if (!oauth) return;
-  const grants = await oauth.listUserGrants(userId, { cursor, limit: 100 });
-  await Promise.all(grants.items.map(({ id }) => oauth.revokeGrant(id, userId)));
-  if (grants.cursor) await revokeOAuthGrants(bindings, userId, grants.cursor);
-}
-
-function registerTools(server: McpServer, bindings: ServerBindings, principal: McpPrincipal) {
+  principal: McpPrincipal,
+  accountIsActive: (userId: string) => Promise<boolean>,
+) {
   const run = async (scope: string, operation: () => Promise<unknown>) => {
     try {
       requireScope(principal, scope);
@@ -98,7 +99,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({
         analyticsDays: z.number().int().min(1).max(90).default(30),
         analyticsFrom: z.iso.date().optional(),
-        analyticsHours: z.number().int().min(1).max(168).optional(),
+        analyticsHours: z.number().int().min(1).max(48).optional(),
         analyticsTo: z.iso.date().optional(),
       }),
     },
@@ -110,7 +111,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
           `query McpGetCv($days: Int!, $from: String, $hours: Int, $to: String) {
             viewer {
               id avatarUrl username preferredLocale shareToken
-              document { payload version }
+              document { payload revision version }
               publicSnapshot { payload version publicUrlEnabled discoverable }
               viewStats(days: $days, from: $from, hours: $hours, to: $to) {
                 totalViews windowUniques
@@ -207,18 +208,22 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
   server.registerTool(
     "save_cv",
     {
-      description: "Save the authenticated user's private CV document as a JSON object.",
-      inputSchema: z.object({ document: z.record(z.string(), z.unknown()) }),
+      description:
+        "Save a validated private CV document using the revision returned by get_cv. Use revision 0 for the first save. A conflict requires reading and merging the current document.",
+      inputSchema: z.object({
+        document: cvDocumentSchema,
+        expectedRevision: z.number().int().min(0),
+      }),
     },
-    ({ document }) =>
-      run(MCP_WRITE_SCOPE, () =>
+    ({ document, expectedRevision }) =>
+      run(MCP_EDIT_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
           `mutation McpSaveCv($input: CvDocumentInput!) {
-            saveDocument(input: $input) { id }
+            saveDocument(input: $input) { id document { revision } }
           }`,
-          { input: { payload: JSON.stringify(document), version: 1 } },
+          { input: { expectedRevision, payload: JSON.stringify(document), version: 1 } },
         ),
       ),
   );
@@ -227,17 +232,17 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     "publish_cv",
     {
       description:
-        "Create or update the public CV snapshot. publicUrlEnabled controls whether the username URL is online.",
+        "Publish the saved private document at expectedRevision. Supply expectedPublication from get_cv (shareToken and publicUrlEnabled), or null when private. Hidden sections are excluded. publicUrlEnabled controls whether the username URL is online.",
       inputSchema: z.object({
-        document: z.record(z.string(), z.unknown()),
-        displayName: z.string().max(160).optional(),
-        headline: z.string().max(160).optional(),
-        location: z.string().max(160).optional(),
-        publicUrlEnabled: z.boolean().optional(),
+        expectedRevision: z.number().int().min(1),
+        publicUrlEnabled: z.boolean(),
+        expectedPublication: z
+          .object({ shareToken: z.string(), publicUrlEnabled: z.boolean() })
+          .nullable(),
       }),
     },
-    ({ document, ...summary }) =>
-      run(MCP_WRITE_SCOPE, () =>
+    (input) =>
+      run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
@@ -246,7 +251,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
               id shareToken publicSnapshot { publicUrlEnabled discoverable }
             }
           }`,
-          { input: { ...summary, payload: JSON.stringify(document), version: 1 } },
+          { input },
         ),
       ),
   );
@@ -255,7 +260,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     "unpublish_cv",
     { description: "Remove the authenticated user's public CV snapshot." },
     () =>
-      run(MCP_WRITE_SCOPE, () =>
+      run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(bindings, principal, `mutation McpUnpublishCv { unpublishCv { id } }`),
       ),
   );
@@ -267,7 +272,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({ discoverable: z.boolean() }),
     },
     ({ discoverable }) =>
-      run(MCP_WRITE_SCOPE, () =>
+      run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
@@ -288,7 +293,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({ username: z.string().min(3).max(30) }),
     },
     ({ username }) =>
-      run(MCP_WRITE_SCOPE, () =>
+      run(MCP_EDIT_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
@@ -307,7 +312,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({ locale: z.enum(["auto", "en", "ko", "ja", "zh-Hans", "zh-Hant"]) }),
     },
     ({ locale }) =>
-      run(MCP_WRITE_SCOPE, () =>
+      run(MCP_EDIT_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
@@ -323,7 +328,7 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     "rotate_cv_share_token",
     { description: "Invalidate the old private share link and create a new one." },
     () =>
-      run(MCP_WRITE_SCOPE, () =>
+      run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
@@ -334,8 +339,15 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
 
   server.registerTool(
     "export_account",
-    { description: "Export all data stored for the authenticated working.cv account." },
-    () => run(MCP_READ_SCOPE, () => loadRuntimeAccountExport(bindings, principal.userId)),
+    {
+      description:
+        "Export the account manifest, current CV, revision summaries, saved-version summaries, and image IDs. Download image bytes with get_cv_image; the web account export includes the full portable backup.",
+    },
+    () =>
+      run(
+        MCP_READ_SCOPE,
+        async () => (await loadRuntimeAccountExport(bindings, principal.userId))?.data ?? null,
+      ),
   );
 
   server.registerTool(
@@ -348,18 +360,13 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       }),
     },
     ({ base64, contentType }) =>
-      run(MCP_WRITE_SCOPE, async () => {
+      run(MCP_EDIT_SCOPE, async () => {
         const body = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-        const database = getDb(bindings.DB);
         const handler = createAvatarHandler({
-          bucket: requireAvatarBucket(bindings.AVATARS),
+          accountIsActive,
+          bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getSession: async () => ({ user: { id: principal.userId } }),
-          updateAvatarUrl: async (userId, avatarUrl) => {
-            await database
-              .update(user)
-              .set({ image: avatarUrl, updatedAt: new Date() })
-              .where(eq(user.id, userId));
-          },
+          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
         });
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", {
@@ -377,17 +384,12 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     "remove_avatar",
     { description: "Remove the authenticated user's profile avatar." },
     () =>
-      run(MCP_WRITE_SCOPE, async () => {
-        const database = getDb(bindings.DB);
+      run(MCP_MEDIA_DELETE_SCOPE, async () => {
         const handler = createAvatarHandler({
-          bucket: requireAvatarBucket(bindings.AVATARS),
+          accountIsActive,
+          bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getSession: async () => ({ user: { id: principal.userId } }),
-          updateAvatarUrl: async (userId, avatarUrl) => {
-            await database
-              .update(user)
-              .set({ image: avatarUrl, updatedAt: new Date() })
-              .where(eq(user.id, userId));
-          },
+          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
         });
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", { method: "DELETE" }),
@@ -404,11 +406,16 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({ base64: z.string().min(1).max(1_050_000) }),
     },
     ({ base64 }) =>
-      run(MCP_WRITE_SCOPE, async () => {
+      run(MCP_EDIT_SCOPE, async () => {
         const body = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
         const handler = createCvImageHandler({
-          bucket: requireAvatarBucket(bindings.AVATARS),
+          isActiveUser: accountIsActive,
+          bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
+          getSharedCv: async () => null,
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(
@@ -432,8 +439,13 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
     ({ imageId }) =>
       run(MCP_READ_SCOPE, async () => {
         const handler = createCvImageHandler({
-          bucket: requireAvatarBucket(bindings.AVATARS),
+          isActiveUser: accountIsActive,
+          bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
+          getSharedCv: async () => null,
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(
@@ -454,10 +466,15 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       inputSchema: z.object({ imageId: z.uuid() }),
     },
     ({ imageId }) =>
-      run(MCP_WRITE_SCOPE, async () => {
+      run(MCP_MEDIA_DELETE_SCOPE, async () => {
         const handler = createCvImageHandler({
-          bucket: requireAvatarBucket(bindings.AVATARS),
+          isActiveUser: accountIsActive,
+          bucket: createGuardedMediaBucket(bindings, accountIsActive),
           getPublicCv: async () => null,
+          getSharedCv: async () => null,
+          lifecycle: createRuntimeCvImageLifecycle(bindings),
+          getImage: (userId, requestedImageId) =>
+            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
           getSession: async () => ({ user: { id: principal.userId } }),
         });
         const response = await handler(
@@ -478,11 +495,8 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
       annotations: { destructiveHint: true },
     },
     () =>
-      run(MCP_WRITE_SCOPE, async () => {
-        await revokeUserSessions(bindings, principal.userId);
-        await revokeOAuthGrants(bindings, principal.userId);
-        await deleteRuntimeUserData(bindings, principal.userId);
-        return { deleted: true };
+      run(MCP_ACCOUNT_DELETE_SCOPE, async () => {
+        return deleteRuntimeUserData(bindings, principal.userId);
       }),
   );
 
@@ -532,24 +546,53 @@ function registerTools(server: McpServer, bindings: ServerBindings, principal: M
   );
 }
 
-function createServer(bindings: ServerBindings, principal: McpPrincipal) {
+function createServer(
+  bindings: ServerBindings,
+  principal: McpPrincipal,
+  accountIsActive: (userId: string) => Promise<boolean>,
+) {
   const server = new McpServer(
     { name: "working.cv", version: "1.0.0" },
     {
       instructions:
-        "Use get_cv before editing. save_cv updates the private editor document; publish_cv separately updates the public snapshot and can enable its username URL. Ask the user before publishing, changing visibility, rotating a share token, removing media, or deleting the account. Account deletion is permanent.",
+        "Use get_cv before editing and pass its document revision as expectedRevision to save_cv; use 0 for the first save. Read and merge after a CONFLICT instead of overwriting newer changes. publish_cv publishes the saved document at expectedRevision and can enable its username URL. Ask the user before publishing, changing visibility, rotating a share token, removing media, or deleting the account. Account deletion is permanent.",
     },
   );
-  registerTools(server, bindings, principal);
+  registerTools(server, bindings, principal, accountIsActive);
   return server;
 }
 
-export const mcpApiHandler = {
-  fetch(request, bindings, executionContext) {
-    const principal = (executionContext as OAuthExecutionContext).props;
-    if (!principal?.userId || !Array.isArray(principal.scopes)) {
-      return new Response("Unauthorized", { status: 401 });
-    }
-    return createMcpHandler(() => createServer(bindings, principal)).fetch(request);
-  },
-} satisfies Pick<Required<ExportedHandler<ServerBindings>>, "fetch">;
+export function createMcpApiHandler({
+  accountIsActive = isActiveUser,
+  recordUsage = recordRuntimeOAuthUsage,
+} = {}) {
+  return {
+    async fetch(request, bindings, executionContext) {
+      const authorization = request.headers.get("authorization");
+      if (!authorization?.startsWith("Bearer ") || !bindings.OAUTH_PROVIDER) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+      const token = await bindings.OAUTH_PROVIDER.unwrapToken<{ userId: string }>(
+        authorization.slice(7),
+      );
+      if (
+        !token ||
+        token.userId !== token.grant.props?.userId ||
+        !(await accountIsActive(bindings, token.userId))
+      ) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+      const principal = { scopes: token.scope, userId: token.userId };
+      executionContext.waitUntil(
+        recordUsage(bindings, token.userId, token.grantId).catch(() => {
+          console.error("OAuth connection usage could not be recorded");
+        }),
+      );
+      return createMcpHandler(() =>
+        createServer(bindings, principal, (userId) => accountIsActive(bindings, userId)),
+      ).fetch(request);
+    },
+  } satisfies Pick<Required<ExportedHandler<ServerBindings>>, "fetch">;
+}
+
+export const mcpApiHandler = createMcpApiHandler();

@@ -1,4 +1,6 @@
-import { useForm } from "@tanstack/react-form";
+import type { CvProject } from "@working-cv/cv-document";
+import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
   Button,
@@ -10,7 +12,6 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import type { ProjectData } from "~/lib/types";
 import { projectTagCandidates } from "~/i18n/constants";
 import { m } from "~/paraglide/messages";
 import { TagPickerField } from "./tag-picker-field";
@@ -20,10 +21,10 @@ import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface ProjectFormProps {
   readonly inDialog?: boolean;
-  initial?: ProjectData;
+  initial?: CvProject;
   mode?: "edit";
   onCancel?: () => void;
-  onSave: (data: Omit<ProjectData, "id">) => Promise<boolean | void>;
+  onSave: (data: Omit<CvProject, "id">) => Promise<boolean>;
 }
 
 export function ProjectForm({
@@ -34,18 +35,19 @@ export function ProjectForm({
   onSave,
 }: ProjectFormProps) {
   const gallery = useCvGalleryImages(initial?.images);
+  const draft = useEditorDraft(`project:${initial?.id ?? "new"}`, {
+    description: initial?.description ?? "",
+    endDate: initial?.endDate ?? "",
+    kind: initial?.kind ?? "",
+    ongoing: Boolean(initial?.startDate && !initial.endDate),
+    showInCv: initial?.showInCv ?? true,
+    startDate: initial?.startDate ?? "",
+    tags: initial?.tags ?? [],
+    title: initial?.title ?? "",
+    url: initial?.url ?? "",
+  });
   const form = useForm({
-    defaultValues: {
-      description: initial?.description ?? "",
-      endDate: initial?.endDate ?? "",
-      kind: initial?.kind ?? "",
-      ongoing: Boolean(initial?.startDate && !initial.endDate),
-      showInCv: initial?.showInCv ?? true,
-      startDate: initial?.startDate ?? "",
-      tags: initial?.tags ?? [],
-      title: initial?.title ?? "",
-      url: initial?.url ?? "",
-    },
+    defaultValues: draft.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await gallery.persist((images) =>
         onSave({
@@ -60,6 +62,7 @@ export function ProjectForm({
           url: value.url || null,
         }),
       );
+      if (saved) draft.saved(value);
       if (!inDialog && !mode && saved) {
         form.reset();
         gallery.reset();
@@ -67,9 +70,12 @@ export function ProjectForm({
     },
   });
 
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  useUnsavedWork("saving:project", isSubmitting);
+
   return (
     <Box
-      aria-busy={form.state.isSubmitting || gallery.processing || undefined}
+      aria-busy={isSubmitting || gallery.processing || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
@@ -78,8 +84,20 @@ export function ProjectForm({
         void form.handleSubmit();
       }}
     >
-      <Dialog.Body className={inDialog ? undefined : "overflow-visible p-0"}>
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => <DraftTracker values={values} track={draft.track} />}
+      </form.Subscribe>
+      <Dialog.Body
+        inert={isSubmitting || undefined}
+        className={inDialog ? undefined : "overflow-visible p-0"}
+      >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+          {draft.notice ? (
+            <DraftNotice
+              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
+              onDiscard={() => form.reset(draft.discard())}
+            />
+          ) : null}
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
@@ -209,16 +227,11 @@ export function ProjectForm({
       </Dialog.Body>
       <Dialog.Footer>
         {mode === "edit" && onCancel ? (
-          <Button
-            disabled={form.state.isSubmitting}
-            onClick={onCancel}
-            type="button"
-            variant="ghost"
-          >
+          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
             {m.project_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting || gallery.processing} type="submit">
+        <Button loading={isSubmitting || gallery.processing} type="submit">
           {mode === "edit" ? m.project_form_update_project() : m.project_form_add_project()}
         </Button>
       </Dialog.Footer>

@@ -30,7 +30,7 @@ executeD1(
    INSERT INTO public_cv (user_id, payload, version, discoverable, display_name, headline, location)
    VALUES (
      'explore-user',
-     '{"profile":{"displayName":"Explore User","headline":"Product designer building clear, useful experiences","bio":"I turn complex product problems into thoughtful, accessible interfaces.","location":"Seoul, South Korea","links":[]},"positions":[{"id":"position-1","company":"Working Studio","role":"Product Designer","employmentType":"full-time","location":"Seoul, South Korea","startDate":"2024-05"}],"educations":[{"id":"education-1","institution":"Design University","degree":"Bachelor of Design","startDate":"2020-03","endDate":"2024-02","location":"Seoul, South Korea"}],"projects":[{"id":"project-1","title":"Open design system","description":"A shared foundation for consistent product experiences.","startDate":"2025-01"}],"certifications":[],"positionOrder":["position-1"],"educationOrder":["education-1"],"projectOrder":["project-1"],"certificationOrder":[]}',
+     '{"profile":{"displayName":"Explore User","headline":"Product designer building clear, useful experiences","bio":"I turn complex product problems into thoughtful, accessible interfaces.","location":"Seoul, South Korea","links":[]},"positions":[{"id":"position-1","company":"Working Studio","role":"Product Designer","employmentType":"full-time","showInCv":true,"location":"Seoul, South Korea","startDate":"2024-05"}],"educations":[{"id":"education-1","institution":"Design University","showInCv":true,"degree":"Bachelor of Design","startDate":"2020-03","endDate":"2024-02","location":"Seoul, South Korea"}],"projects":[{"id":"project-1","title":"Open design system","showInCv":true,"description":"A shared foundation for consistent product experiences.","startDate":"2025-01"}],"certifications":[],"positionOrder":["position-1"],"educationOrder":["education-1"],"projectOrder":["project-1"],"certificationOrder":[]}',
      1,
      1,
      'Explore User',
@@ -40,7 +40,7 @@ executeD1(
    INSERT INTO user (id, name, email, email_verified, username)
    VALUES ('insights-owner', 'Insights Owner', 'insights@example.com', 1, 'insights-owner');
    INSERT INTO public_cv (user_id, payload, version, discoverable, display_name)
-   VALUES ('insights-owner', '{"profile":{"displayName":"Insights Owner"},"positions":[],"educations":[],"projects":[],"certifications":[],"positionOrder":[],"projectOrder":[]}', 1, 0, 'Insights Owner');
+   VALUES ('insights-owner', '{"profile":{"displayName":"Insights Owner"},"positions":[],"educations":[],"projects":[],"certifications":[],"positionOrder":[],"educationOrder":[],"projectOrder":[],"certificationOrder":[]}', 1, 0, 'Insights Owner');
    INSERT INTO session (id, expires_at, token, user_id)
    VALUES ('insights-session', 4102444800, 'working-cv-insights-session', 'insights-owner');
    INSERT INTO session (id, expires_at, token, user_id)

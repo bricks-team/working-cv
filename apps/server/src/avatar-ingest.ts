@@ -1,12 +1,11 @@
 import {
-  avatarObjectKey,
-  buildManagedAvatarUrl,
   isManagedAvatarUrl,
   isSupportedAvatarContentType,
   matchesImageSignature,
   MAX_AVATAR_BYTES,
-  PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./avatar-shared";
+
+import { readBoundedBytes } from "./request-body";
 
 const ALLOWED_REMOTE_AVATAR_HOST_SUFFIXES = [
   "discordapp.com",
@@ -20,11 +19,12 @@ const ALLOWED_REMOTE_AVATAR_HOST_SUFFIXES = [
 
 interface IngestRemoteAvatarOptions {
   readonly authOrigin: string;
-  readonly bucket: Pick<R2Bucket, "put">;
   readonly fetch?: typeof fetch;
   readonly imageUrl: string;
-  readonly updateAvatarUrl?: (userId: string, avatarUrl: string) => Promise<void>;
-  readonly userId: string;
+  readonly storeAvatar: (
+    body: Uint8Array<ArrayBuffer>,
+    contentType: string,
+  ) => Promise<string | null>;
 }
 
 export function isAllowedRemoteAvatarUrl(imageUrl: string) {
@@ -42,11 +42,9 @@ export function isAllowedRemoteAvatarUrl(imageUrl: string) {
 
 export async function ingestRemoteAvatar({
   authOrigin,
-  bucket,
   fetch: fetchImpl = fetch,
   imageUrl,
-  updateAvatarUrl,
-  userId,
+  storeAvatar,
 }: IngestRemoteAvatarOptions): Promise<string | null> {
   if (!imageUrl || isManagedAvatarUrl(imageUrl, authOrigin)) return null;
   if (!isAllowedRemoteAvatarUrl(imageUrl)) return null;
@@ -60,17 +58,10 @@ export async function ingestRemoteAvatar({
   const contentType = response.headers.get("content-type")?.split(";", 1)[0]?.trim();
   if (!contentType || !isSupportedAvatarContentType(contentType)) return null;
 
-  const body = await response.arrayBuffer();
+  const body = await readBoundedBytes(response, MAX_AVATAR_BYTES).catch(() => null);
+  if (!body) return null;
   if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_BYTES) return null;
-  if (!matchesImageSignature(new Uint8Array(body), contentType)) return null;
+  if (!matchesImageSignature(body, contentType)) return null;
 
-  const managedUrl = buildManagedAvatarUrl(authOrigin, userId);
-  await bucket.put(avatarObjectKey(userId), body, {
-    httpMetadata: {
-      cacheControl: PUBLIC_AVATAR_CACHE_CONTROL,
-      contentType,
-    },
-  });
-  await updateAvatarUrl?.(userId, managedUrl);
-  return managedUrl;
+  return storeAvatar(body, contentType);
 }

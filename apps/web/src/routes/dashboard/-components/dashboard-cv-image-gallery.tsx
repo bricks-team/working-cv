@@ -1,7 +1,7 @@
+import type { CvGalleryImage } from "@working-cv/cv-document";
 import { Box, Button, Grid } from "@working-cv/design-system";
 import { useState } from "react";
 import { CvImageLightbox } from "~/components/cv-image-lightbox";
-import type { CvGalleryImage } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 
 interface PreviewImage extends CvGalleryImage {

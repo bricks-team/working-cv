@@ -3,6 +3,7 @@ import {
   Badge,
   Box,
   Button,
+  Callout,
   Dialog,
   EmptyState,
   HStack,
@@ -13,6 +14,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { SortableList } from "./sortable-list";
+import { useDraftGuard } from "./editor-draft";
 
 type EditTarget = { readonly id: string; readonly kind: "edit" } | { readonly kind: "new" } | null;
 
@@ -30,6 +32,7 @@ interface EditorRenderProps<TItem extends ListItem> {
 }
 
 interface ListSectionEditorProps<TItem extends ListItem> {
+  readonly error?: string | null;
   readonly addLabel: string;
   readonly deleteLabel: string;
   readonly editLabel: string;
@@ -38,7 +41,7 @@ interface ListSectionEditorProps<TItem extends ListItem> {
   readonly getMetadata?: (item: TItem) => string | null;
   readonly getTitle: (item: TItem) => string;
   readonly items: TItem[];
-  readonly onReorder: (fromIndex: number, toIndex: number) => void;
+  readonly onReorder: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly onRequestDelete: (id: string) => void;
   readonly renderEditor: (props: EditorRenderProps<TItem>) => ReactNode;
 }
@@ -48,6 +51,7 @@ export function ListSectionEditor<TItem extends ListItem>({
   deleteLabel,
   editLabel,
   emptyLabel,
+  error,
   getDescription,
   getMetadata,
   getTitle,
@@ -58,13 +62,16 @@ export function ListSectionEditor<TItem extends ListItem>({
 }: ListSectionEditorProps<TItem>) {
   const [editTarget, setEditTarget] = useState<EditTarget>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const confirmLeave = useDraftGuard();
 
   const openEditor = (target: Exclude<EditTarget, null>) => {
     setEditTarget(target);
     setEditorOpen(true);
   };
 
-  const dismissEditor = () => setEditorOpen(false);
+  const dismissEditor = () => {
+    if (confirmLeave()) setEditorOpen(false);
+  };
 
   const selectedItem =
     editTarget?.kind === "edit" ? (items.find((item) => item.id === editTarget.id) ?? null) : null;
@@ -76,7 +83,7 @@ export function ListSectionEditor<TItem extends ListItem>({
         item: selectedItem,
         mode: editTarget?.kind === "new" ? "new" : "edit",
         onCancel: dismissEditor,
-        onDone: dismissEditor,
+        onDone: () => setEditorOpen(false),
       })
     : null;
 
@@ -195,17 +202,24 @@ export function ListSectionEditor<TItem extends ListItem>({
       </Box>
 
       <Dialog.Root
-        onOpenChange={setEditorOpen}
+        onOpenChange={(open) => {
+          if (open || confirmLeave()) setEditorOpen(open);
+        }}
         onOpenChangeComplete={(open) => {
           if (!open) setEditTarget(null);
         }}
         open={editorOpen && isEditing}
       >
         <Dialog.Content size="large">
-          <Dialog.Close className="z-10" />
+          <Dialog.Close aria-label={m.dashboard_confirm_cancel()} className="z-10" />
           <Dialog.Header>
             <Dialog.Title>{editorTitle}</Dialog.Title>
           </Dialog.Header>
+          {error ? (
+            <Callout className="mx-dimension-5 mb-dimension-3" tone="critical">
+              {error}
+            </Callout>
+          ) : null}
           {editor}
         </Dialog.Content>
       </Dialog.Root>

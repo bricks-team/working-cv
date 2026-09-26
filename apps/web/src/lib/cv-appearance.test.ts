@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  createCvAppearancePalette,
-  isCvAppearance,
-  normalizeCvAppearanceColor,
-} from "./cv-appearance";
+import { createCvAppearancePalette, normalizeCvAppearanceColor } from "./cv-appearance";
 
 describe("CV themes", () => {
-  it("accepts six-digit colors and normalizes the saved value", () => {
-    expect(isCvAppearance({ backgroundColor: "#a1b2c3" })).toBe(true);
+  it("normalizes the selected color", () => {
     expect(normalizeCvAppearanceColor("#a1b2c3")).toBe("#A1B2C3");
-    expect(isCvAppearance({ backgroundColor: "red" })).toBe(false);
   });
 
   it("uses light text on dark custom backgrounds", () => {

@@ -1,6 +1,7 @@
+import type { CvGalleryImage } from "@working-cv/cv-document";
+import { useUnsavedWork } from "./editor-draft";
 import { Button, Field, HStack, VStack } from "@working-cv/design-system";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { CvGalleryImage } from "~/lib/types";
+import { lazy, Suspense, useCallback, useId, useEffect, useRef, useState } from "react";
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
 import { processCvGalleryImage } from "./cv-gallery-image";
@@ -23,6 +24,13 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
   );
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
+  const draftId = useId();
+  useUnsavedWork(
+    `gallery:${draftId}`,
+    images.some((image) => Boolean(image.file)) ||
+      JSON.stringify(images.map(({ id }) => id)) !==
+        JSON.stringify(initialImages.current.map(({ id }) => id)),
+  );
   const imagesRef = useRef(images);
   imagesRef.current = images;
 
@@ -79,7 +87,7 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
   }, []);
 
   const persist = useCallback(
-    async (save: (images: CvGalleryImage[]) => Promise<boolean | void>) => {
+    async (save: (images: CvGalleryImage[]) => Promise<boolean>) => {
       const uploadedIds: string[] = [];
       try {
         const uploadResults = await Promise.allSettled(
@@ -100,7 +108,7 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
           return result.value;
         });
         const saved = await save(persisted);
-        if (saved === false) {
+        if (!saved) {
           await Promise.allSettled(uploadedIds.map(removeCvImage));
           return false;
         }

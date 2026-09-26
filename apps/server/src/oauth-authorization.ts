@@ -3,9 +3,9 @@ import {
   type AuthRequest,
   type OAuthHelpers,
 } from "@cloudflare/workers-oauth-provider";
-import { getAuth } from "./auth";
+import { getActiveSession } from "./auth";
 import { parseServerEnv, type ServerBindings } from "./env";
-import { MCP_SCOPES } from "./mcp";
+import { MCP_SCOPES } from "./oauth-permissions";
 import {
   renderOAuthConsentPage,
   renderOAuthErrorPage,
@@ -57,7 +57,7 @@ export function createOAuthAuthorizationHandler(
         throw error;
       }
 
-      const session = await (await getAuth(bindings)).api.getSession({ headers: request.headers });
+      const session = await getActiveSession(bindings, request.headers);
       if (!session) {
         const webOrigin = parseServerEnv(bindings).WEB_ORIGINS.split(",")[0]?.trim();
         if (!webOrigin) return new Response("Authentication is unavailable", { status: 503 });
@@ -88,7 +88,7 @@ export function createOAuthAuthorizationHandler(
 
       const { redirectTo } = await oauth.completeAuthorization({
         metadata: { clientName: client.clientName ?? oauthRequest.clientId },
-        props: { scopes: requestedScopes, userId: session.user.id },
+        props: { userId: session.user.id },
         request: oauthRequest,
         scope: requestedScopes,
         userId: session.user.id,

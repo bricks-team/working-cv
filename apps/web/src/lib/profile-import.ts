@@ -1,24 +1,24 @@
-import type {
-  CertificationData,
-  EducationData,
-  EmploymentType,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
-import type { CvDocument } from "~/lib/cv-document";
-import { defaultEmploymentType } from "~/lib/types";
+import {
+  type CvCertification,
+  type CvEducation,
+  type EmploymentType,
+  type CvPosition,
+  type CvProfile,
+  type CvProject,
+  type CvDocument,
+  defaultEmploymentType,
+} from "@working-cv/cv-document";
 
-type ImportedPosition = Omit<PositionData, "id">;
-type ImportedEducation = Omit<EducationData, "id">;
-type ImportedCertification = Omit<CertificationData, "id">;
-export type ImportedProject = Omit<ProjectData, "id">;
+type ImportedPosition = Omit<CvPosition, "id">;
+type ImportedEducation = Omit<CvEducation, "id">;
+type ImportedCertification = Omit<CvCertification, "id">;
+export type ImportedProject = Omit<CvProject, "id">;
 
 export interface ProfileImportData {
   certifications: ImportedCertification[];
   educations: ImportedEducation[];
   positions: ImportedPosition[];
-  profile: ProfileData | null;
+  profile: CvProfile | null;
   projects: ImportedProject[];
 }
 
@@ -300,7 +300,7 @@ function normalizeImportedUrl(value: string) {
 
 function parseLinkedInContact(sidebarText: string) {
   const lines = repairWrappedYears(sidebarText.replace(/\r\n?/g, "\n").split("\n"));
-  const links: NonNullable<ProfileData["links"]> = [];
+  const links: NonNullable<CvProfile["links"]> = [];
   let website: string | null = null;
 
   for (let index = 0; index < lines.length; index += 1) {

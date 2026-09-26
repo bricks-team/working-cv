@@ -1,7 +1,7 @@
+import type { CvPosition } from "@working-cv/cv-document";
 import { Box, cn, Flex, VStack } from "@working-cv/design-system";
 import type { CSSProperties } from "react";
 import { formatCvDateRange } from "~/lib/cv-date";
-import type { PositionData } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 
@@ -13,12 +13,12 @@ const timelineToneClassNames = [
 
 const monthsPerYear = 12;
 
-interface TimelinePosition extends PositionData {
+interface TimelinePosition extends CvPosition {
   readonly endMonth: number;
   readonly startMonth: number;
 }
 
-export function ExperienceTimeline({ positions }: { readonly positions: PositionData[] }) {
+export function ExperienceTimeline({ positions }: { readonly positions: CvPosition[] }) {
   const currentDate = new Date();
   const currentMonth = currentDate.getUTCFullYear() * monthsPerYear + currentDate.getUTCMonth();
   const timelinePositions = positions.flatMap((position) => {

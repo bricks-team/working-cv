@@ -1,167 +1,75 @@
-import { execute, parse } from "graphql";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { graphql } from "graphql";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createEmptyCvDocument, parseCvDocument } from "@working-cv/cv-document";
+import { createDocumentTestContext } from "~/testing/local-d1";
 import { schema } from "./schema";
 
-const {
-  mockConflict,
-  mockCvDocumentFindFirst,
-  mockDecrypt,
-  mockEncrypt,
-  mockInsert,
-  mockPublicFindFirst,
-  mockUserFindFirst,
-  mockValues,
-} = vi.hoisted(() => {
-  const mockConflict = vi.fn().mockResolvedValue(undefined);
-  const mockValues = vi.fn().mockReturnValue({ onConflictDoUpdate: mockConflict });
-
-  return {
-    mockConflict,
-    mockCvDocumentFindFirst: vi.fn(),
-    mockDecrypt: vi.fn(),
-    mockEncrypt: vi.fn(),
-    mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
-    mockPublicFindFirst: vi.fn(),
-    mockUserFindFirst: vi.fn(),
-    mockValues,
-  };
-});
-
-const DOCUMENT_QUERY = `
-  query Viewer {
-    viewer {
-      document {
-        payload
-        version
-      }
-    }
-  }
-`;
-
-const SAVE_MUTATION = `
-  mutation Save($input: CvDocumentInput!) {
-    saveDocument(input: $input) {
-      id
-      document {
-        payload
-        version
-      }
-    }
-  }
-`;
-
-const input = {
-  payload:
-    '{"profile":{"address":"123 Main St, London","displayName":"Ada","phone":"+44 20 1234 5678"}}',
-  version: 1,
-};
-
-function makeContext(userId: string | null) {
-  return {
-    db: {
-      insert: mockInsert,
-      query: {
-        cvDocument: { findFirst: mockCvDocumentFindFirst },
-        publicCv: { findFirst: mockPublicFindFirst },
-        user: { findFirst: mockUserFindFirst },
-      },
-    },
-    documentCipher: { decrypt: mockDecrypt, encrypt: mockEncrypt },
-    profileCache: new Map(),
-    session: userId ? { session: { createdAt: new Date() }, user: { id: userId } } : null,
-    userId,
-  };
-}
+const SAVE = `mutation Save($input: CvDocumentInput!) { saveDocument(input: $input) { document { payload version revision } } }`;
+const QUERY = `{ viewer { document { payload version revision } history { revision source } } }`;
 
 describe("CV document GraphQL contract", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockConflict.mockResolvedValue(undefined);
-    mockDecrypt.mockResolvedValue(input.payload);
-    mockEncrypt.mockResolvedValue('{"ciphertext":"encrypted"}');
-    mockUserFindFirst.mockResolvedValue({ id: "user-1", image: null, username: "user-1" });
+  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
+  const payload = JSON.stringify(
+    parseCvDocument({ ...createEmptyCvDocument(), profile: { displayName: "Ada" } }),
+  );
+  beforeEach(async () => {
+    fixture = await createDocumentTestContext();
   });
-
-  it("returns only the authenticated user's document", async () => {
-    mockCvDocumentFindFirst.mockResolvedValue({
-      payload: '{"ciphertext":"encrypted"}',
-      userId: "user-1",
-      version: 1,
-    });
-
-    const result = await execute({
-      contextValue: makeContext("user-1"),
-      document: parse(DOCUMENT_QUERY),
+  afterEach(() => fixture.sqlite.close());
+  const execute = (
+    source: string,
+    variables?: Record<string, unknown>,
+    userId: string | null = "owner",
+  ) =>
+    graphql({
       schema,
+      source,
+      variableValues: variables,
+      contextValue: { ...fixture.context, userId },
     });
 
-    expect(result.errors).toBeUndefined();
-    expect(result.data).toEqual({ viewer: { document: input } });
-  });
-
-  it("does not expose a document without authentication", async () => {
-    const result = await execute({
-      contextValue: makeContext(null),
-      document: parse(DOCUMENT_QUERY),
-      schema,
+  it("returns the saved encrypted owner's document and revision", async () => {
+    const saved = await execute(SAVE, { input: { payload, version: 1, expectedRevision: 0 } });
+    expect(saved.errors).toBeUndefined();
+    expect(saved.data).toMatchObject({
+      saveDocument: { document: { payload, version: 1, revision: 1 } },
     });
-
-    expect(result.errors).toBeUndefined();
-    expect(result.data).toEqual({ viewer: null });
-    expect(mockCvDocumentFindFirst).not.toHaveBeenCalled();
-  });
-
-  it("upserts an encrypted document for the authenticated owner", async () => {
-    mockCvDocumentFindFirst.mockResolvedValue({
-      payload: '{"ciphertext":"encrypted"}',
-      userId: "user-1",
-      version: 1,
+    expect((await execute(QUERY)).data).toMatchObject({
+      viewer: { document: { payload, revision: 1 }, history: [{ revision: 1 }] },
     });
-
-    const result = await execute({
-      contextValue: makeContext("user-1"),
-      document: parse(SAVE_MUTATION),
-      schema,
-      variableValues: { input },
-    });
-
-    expect(result.errors).toBeUndefined();
-    expect(mockEncrypt).toHaveBeenCalledWith(input.payload, "user-1", 1);
-    expect(mockValues).toHaveBeenCalledWith({
-      payload: '{"ciphertext":"encrypted"}',
-      userId: "user-1",
-      version: 1,
+    expect((await execute(QUERY, undefined, "other")).data).toMatchObject({
+      viewer: { document: null, history: [] },
     });
   });
 
-  it("rejects saving without authentication", async () => {
-    const result = await execute({
-      contextValue: makeContext(null),
-      document: parse(SAVE_MUTATION),
-      schema,
-      variableValues: { input },
-    });
-
-    expect(result.errors?.[0]?.message).toBe("Unauthorized");
-    expect(mockInsert).not.toHaveBeenCalled();
+  it("rejects unauthenticated reads and writes", async () => {
+    expect((await execute(QUERY, undefined, null)).data).toEqual({ viewer: null });
+    const saved = await execute(
+      SAVE,
+      { input: { payload, version: 1, expectedRevision: 0 } },
+      null,
+    );
+    expect(saved.errors?.[0]?.extensions.code).toBe("UNAUTHENTICATED");
   });
 
   it.each([
-    ["invalid JSON", { payload: "not-json", version: 1 }],
-    ["an unsupported version", { payload: "{}", version: 2 }],
-    [
-      "a payload larger than the storage boundary",
-      { payload: `{"value":"${"A".repeat(1_000_001)}"}`, version: 1 },
-    ],
-  ])("rejects %s", async (_label, invalidInput) => {
-    const result = await execute({
-      contextValue: makeContext("user-1"),
-      document: parse(SAVE_MUTATION),
-      schema,
-      variableValues: { input: invalidInput },
-    });
+    { payload: "not-json", version: 1 },
+    { payload: "{}", version: 1 },
+    { payload: "{}", version: 2 },
+    { payload: "A".repeat(1_000_001), version: 1 },
+  ])("rejects malformed input at the API boundary", async (input) => {
+    const result = await execute(SAVE, { input: { ...input, expectedRevision: 0 } });
+    expect(result.errors?.[0]?.extensions.code).toBe("BAD_USER_INPUT");
+    expect(fixture.sqlite.prepare("SELECT count(*) AS count FROM cv_document").get()?.count).toBe(
+      0,
+    );
+  });
 
-    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    expect(mockInsert).not.toHaveBeenCalled();
+  it("returns a conflict for an outdated revision", async () => {
+    await execute(SAVE, { input: { payload, version: 1, expectedRevision: 0 } });
+    expect(
+      (await execute(SAVE, { input: { payload, version: 1, expectedRevision: 0 } })).errors?.[0]
+        ?.extensions.code,
+    ).toBe("CONFLICT");
   });
 });

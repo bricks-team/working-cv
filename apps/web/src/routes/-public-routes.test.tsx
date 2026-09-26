@@ -35,7 +35,7 @@ describe("public route tree", () => {
     });
   });
 
-  it("normalizes a valid public CV payload for the client view", () => {
+  it("parses a valid public CV payload for the client view", () => {
     const data = parsePublicCvPayload(
       JSON.stringify({
         positionOrder: ["position-1"],
@@ -44,13 +44,14 @@ describe("public route tree", () => {
             company: "Acme",
             employmentType: "full-time",
             id: "position-1",
+            showInCv: true,
             role: "Engineer",
           },
         ],
         profile: {
           address: "123 Main St, London",
           displayName: "Ada",
-          links: null,
+          links: [],
           phone: "+44 20 1234 5678",
           showExperienceTimeline: true,
         },
@@ -91,13 +92,13 @@ describe("public route tree", () => {
       JSON.stringify({
         certificationOrder: ["certification-second", "certification-first"],
         certifications: [
-          { id: "certification-first", issuer: "Issuer", name: "First" },
-          { id: "certification-second", issuer: "Issuer", name: "Second" },
+          { id: "certification-first", showInCv: true, issuer: "Issuer", name: "First" },
+          { id: "certification-second", showInCv: true, issuer: "Issuer", name: "Second" },
         ],
         educationOrder: ["education-second", "education-first"],
         educations: [
-          { id: "education-first", institution: "First" },
-          { id: "education-second", institution: "Second" },
+          { id: "education-first", showInCv: true, institution: "First" },
+          { id: "education-second", showInCv: true, institution: "Second" },
         ],
         positionOrder: ["position-current", "position-old"],
         positions: [
@@ -105,6 +106,7 @@ describe("public route tree", () => {
             company: "Old",
             employmentType: "full-time",
             id: "position-old",
+            showInCv: true,
             role: "Engineer",
             startDate: "2020-01",
           },
@@ -112,6 +114,7 @@ describe("public route tree", () => {
             company: "Current",
             employmentType: "full-time",
             id: "position-current",
+            showInCv: true,
             role: "Engineer",
             startDate: "2025-01",
           },
@@ -119,8 +122,8 @@ describe("public route tree", () => {
         profile: null,
         projectOrder: ["project-second", "project-first"],
         projects: [
-          { id: "project-first", title: "First" },
-          { id: "project-second", title: "Second" },
+          { id: "project-first", showInCv: true, title: "First" },
+          { id: "project-second", showInCv: true, title: "Second" },
         ],
       }),
     );
@@ -182,6 +185,7 @@ describe("public route tree", () => {
               company: "Acme",
               employmentType: "volunteer",
               id: "position-1",
+              showInCv: true,
               role: "Engineer",
               startDate: "2024-01",
             },

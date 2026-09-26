@@ -20,7 +20,9 @@ describe("McpPanel", () => {
     expect(screen.getByRole("button", { name: "Copy Claude Code" })).toBeVisible();
 
     expect(screen.getByText("working-cv:read")).toBeVisible();
-    expect(screen.getByText("working-cv:write")).toBeVisible();
+    for (const scope of ["edit", "publish", "media-delete", "account-delete"]) {
+      expect(screen.getByText(`working-cv:${scope}`)).toBeVisible();
+    }
     expect(
       screen.queryByRole("link", { name: "mcp_agent_reference_action" }),
     ).not.toBeInTheDocument();

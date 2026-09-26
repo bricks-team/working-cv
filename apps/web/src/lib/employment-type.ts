@@ -1,4 +1,4 @@
-import type { EmploymentType } from "~/lib/types";
+import type { EmploymentType } from "@working-cv/cv-document";
 import { m } from "~/paraglide/messages";
 
 export function formatEmploymentType(value: EmploymentType) {

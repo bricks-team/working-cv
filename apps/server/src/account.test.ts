@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { createAccountHandler, type AccountExport } from "./account";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
+import {
+  createAccountDeletionService,
+  createAccountHandler,
+  type AccountExport,
+  type AccountExportSnapshot,
+} from "./account";
 
 function createExport(): AccountExport {
   return {
@@ -16,22 +22,37 @@ function createExport(): AccountExport {
     authProviders: [
       { accountId: "google-1", createdAt: new Date(0), providerId: "google", scope: "openid" },
     ],
-    cvDocument: { payload: { positions: [] } },
+    cvDocument: { payload: createEmptyCvDocument(), revision: 1, version: 1 },
     exportedAt: new Date(0).toISOString(),
     format: "working-cv-account-export",
+    history: [],
+    images: [],
     legalAcceptances: [],
     publicCv: null,
-    version: 1,
+    version: 2,
+    savedVersions: [],
   };
 }
 
 function createDependencies() {
   return {
-    deleteUserData: vi.fn().mockResolvedValue(undefined),
+    createExportBody: vi.fn(
+      (_userId: string, { data }: AccountExportSnapshot) =>
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(JSON.stringify(data)));
+            controller.close();
+          },
+        }),
+    ),
+    handleImageImport: vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
+    deleteUserData: vi.fn().mockResolvedValue({ status: "deleted" }),
     getSession: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
     isAllowedOrigin: vi.fn().mockReturnValue(true),
-    loadAccountExport: vi.fn().mockResolvedValue(createExport()),
-    revokeSessions: vi.fn().mockResolvedValue(null),
+    loadAccountExport: vi
+      .fn()
+      .mockResolvedValue({ data: createExport(), imageKeys: new Map(), payloadNonces: new Map() }),
+    clearSession: vi.fn().mockResolvedValue(null),
   };
 }
 
@@ -68,7 +89,7 @@ describe("account export", () => {
     expect(dependencies.loadAccountExport).toHaveBeenCalledWith("user-1");
     const body = (await response.json()) as AccountExport;
     expect(body.account.email).toBe("owner@example.com");
-    expect(body.cvDocument?.payload).toEqual({ positions: [] });
+    expect(body.cvDocument?.payload).toEqual(createEmptyCvDocument());
   });
 
   it("never exposes stored OAuth tokens or internal record identifiers", async () => {
@@ -81,7 +102,7 @@ describe("account export", () => {
     expect(text).not.toMatch(/accessToken|refreshToken|idToken/);
     const body = JSON.parse(text) as AccountExport;
     expect(body.account).not.toHaveProperty("id");
-    expect(body.cvDocument).not.toHaveProperty("version");
+    expect(body.cvDocument?.version).toBe(1);
   });
 
   it("rejects non-GET export requests", async () => {
@@ -126,25 +147,26 @@ describe("account deletion", () => {
 
     expect(response.status).toBe(403);
     expect(dependencies.deleteUserData).not.toHaveBeenCalled();
-    expect(dependencies.revokeSessions).not.toHaveBeenCalled();
+    expect(dependencies.clearSession).not.toHaveBeenCalled();
   });
 
-  it("revokes sessions before removing owner data", async () => {
+  it("clears the session cookie after durable account cleanup", async () => {
     const dependencies = createDependencies();
     const order: string[] = [];
-    dependencies.revokeSessions.mockImplementation(async () => {
+    dependencies.clearSession.mockImplementation(async () => {
       order.push("revoke");
       return null;
     });
     dependencies.deleteUserData.mockImplementation(async () => {
       order.push("delete");
+      return { status: "deleted" };
     });
     const handler = createAccountHandler(dependencies);
 
     const response = await handler(deleteRequest());
 
     expect(response.status).toBe(204);
-    expect(order).toEqual(["revoke", "delete"]);
+    expect(order).toEqual(["delete", "revoke"]);
     expect(dependencies.deleteUserData).toHaveBeenCalledWith("user-1");
   });
 
@@ -152,7 +174,7 @@ describe("account deletion", () => {
     const dependencies = createDependencies();
     const revoked = new Headers();
     revoked.append("set-cookie", "working-cv.session_token=; Max-Age=0; Path=/");
-    dependencies.revokeSessions.mockResolvedValue(revoked);
+    dependencies.clearSession.mockResolvedValue(revoked);
     const handler = createAccountHandler(dependencies);
 
     const response = await handler(deleteRequest());
@@ -177,5 +199,85 @@ describe("account deletion", () => {
     const response = await handler(new Request("https://api.working.cv/api/account/unknown"));
 
     expect(response.status).toBe(404);
+  });
+
+  it("acknowledges a durable pending deletion when external cleanup needs a retry", async () => {
+    const dependencies = createDependencies();
+    dependencies.deleteUserData.mockResolvedValue({ status: "pending" });
+    const response = await createAccountHandler(dependencies)(deleteRequest());
+
+    expect(response.status).toBe(202);
+    expect(await response.json()).toEqual({ status: "pending" });
+    expect(dependencies.clearSession).toHaveBeenCalled();
+  });
+});
+
+describe("durable account deletion", () => {
+  function dependencies() {
+    return {
+      markRequested: vi.fn().mockResolvedValue(true),
+      recordDeletion: vi.fn().mockResolvedValue(undefined),
+      revokeSessions: vi.fn().mockResolvedValue(undefined),
+      revokeOAuthGrants: vi.fn().mockResolvedValue(undefined),
+      deleteMedia: vi.fn().mockResolvedValue(undefined),
+      deleteAccount: vi.fn().mockResolvedValue(undefined),
+    };
+  }
+
+  it("marks the account before revoking access and deletes the account only after media", async () => {
+    const calls = dependencies();
+    const order: string[] = [];
+    for (const [name, fn] of Object.entries(calls)) {
+      fn.mockImplementation(async () => {
+        order.push(name);
+        return name === "markRequested" ? true : undefined;
+      });
+    }
+
+    expect(await createAccountDeletionService(calls)("owner")).toEqual({ status: "deleted" });
+    expect(order).toEqual([
+      "markRequested",
+      "recordDeletion",
+      "revokeSessions",
+      "revokeOAuthGrants",
+      "deleteMedia",
+      "deleteAccount",
+    ]);
+  });
+
+  it.each([
+    "recordDeletion",
+    "revokeSessions",
+    "revokeOAuthGrants",
+    "deleteMedia",
+    "deleteAccount",
+  ] as const)("preserves the deletion marker when %s fails and succeeds on retry", async (step) => {
+    const calls = dependencies();
+    calls[step].mockRejectedValueOnce(new Error("Temporary storage failure"));
+    const remove = createAccountDeletionService(calls);
+
+    expect(await remove("owner")).toEqual({ status: "pending" });
+    if (step !== "deleteAccount") expect(calls.deleteAccount).not.toHaveBeenCalled();
+    expect(await remove("owner")).toEqual({ status: "deleted" });
+    expect(calls.markRequested).toHaveBeenCalledTimes(2);
+    expect(calls.deleteAccount).toHaveBeenLastCalledWith("owner");
+  });
+
+  it("does not acknowledge a deletion that could not be recorded durably", async () => {
+    const calls = dependencies();
+    calls.markRequested.mockRejectedValue(new Error("Database unavailable"));
+
+    await expect(createAccountDeletionService(calls)("owner")).rejects.toThrow(
+      "Database unavailable",
+    );
+    expect(calls.revokeSessions).not.toHaveBeenCalled();
+  });
+
+  it("accepts an already deleted account without repeating cleanup", async () => {
+    const calls = dependencies();
+    calls.markRequested.mockResolvedValue(false);
+
+    expect(await createAccountDeletionService(calls)("owner")).toEqual({ status: "deleted" });
+    expect(calls.revokeOAuthGrants).not.toHaveBeenCalled();
   });
 });

@@ -1,12 +1,19 @@
-import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
+import {
+  getOAuthApi,
+  OAuthProvider,
+  type OAuthProviderOptions,
+} from "@cloudflare/workers-oauth-provider";
 import application from "./index";
+import { createGuardedOAuthNamespace } from "./auth-storage";
+import { isActiveUser } from "./auth";
 import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 import { checkRequestSecurity } from "./request-security";
-import { mcpApiHandler, MCP_ROUTE, MCP_SCOPES } from "./mcp";
+import { mcpApiHandler } from "./mcp";
+import { MCP_ROUTE, MCP_SCOPES } from "./oauth-permissions";
 import { createOAuthAuthorizationHandler, OAUTH_AUTHORIZE_ROUTE } from "./oauth-authorization";
 import type { ServerBindings } from "./env";
 
-const oauthProvider = new OAuthProvider<ServerBindings>({
+const oauthOptions = {
   allowPlainPKCE: false,
   apiHandler: mcpApiHandler,
   apiRoute: MCP_ROUTE,
@@ -16,7 +23,24 @@ const oauthProvider = new OAuthProvider<ServerBindings>({
   defaultHandler: createOAuthAuthorizationHandler(application),
   scopesSupported: [...MCP_SCOPES],
   tokenEndpoint: "/oauth/token",
-});
+} satisfies OAuthProviderOptions<ServerBindings>;
+
+const oauthProvider = new OAuthProvider<ServerBindings>(oauthOptions);
+const guardedBindings = new WeakMap<ServerBindings, ServerBindings>();
+
+export function getOAuthBindings(bindings: ServerBindings): ServerBindings {
+  const cached = guardedBindings.get(bindings);
+  if (cached) return cached;
+  const guarded: ServerBindings = {
+    ...bindings,
+    OAUTH_KV: createGuardedOAuthNamespace(bindings, (userId) => isActiveUser(bindings, userId)),
+    OAUTH_PROVIDER: undefined,
+  };
+  guarded.OAUTH_PROVIDER = getOAuthApi(oauthOptions, guarded);
+  guardedBindings.set(bindings, guarded);
+  guardedBindings.set(guarded, guarded);
+  return guarded;
+}
 
 export default {
   async fetch(request: Request, bindings: ServerBindings, context: ExecutionContext) {
@@ -40,9 +64,9 @@ export default {
         },
       );
     }
-    return oauthProvider.fetch(request, bindings, context);
+    return oauthProvider.fetch(request, getOAuthBindings(bindings), context);
   },
   scheduled(event, bindings) {
-    return application.scheduled(event, bindings);
+    return application.scheduled(event, getOAuthBindings(bindings));
   },
 } satisfies ExportedHandler<ServerBindings>;

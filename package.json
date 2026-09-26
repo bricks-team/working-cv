@@ -50,7 +50,6 @@
     "ip-address@npm:^10.1.1": "npm:10.4.0",
     "js-yaml@npm:4.3.0": "npm:4.3.1",
     "js-yaml@npm:^4.1.0": "npm:4.3.1",
-    "nanoid@npm:^3.3.12": "npm:3.3.18",
     "nanoid@npm:^3.3.16": "npm:3.3.18",
     "postcss@npm:^8.5.15": "npm:8.5.26",
     "postcss@npm:^8.5.25": "npm:8.5.26",

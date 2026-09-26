@@ -5,8 +5,8 @@ import type {
   CvPosition,
   CvProfile,
   CvProject,
-} from "./cv-document";
-import type { CvAppearance } from "./cv-appearance";
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { match } from "ts-pattern";
 import { compareCvDateRanges } from "~/lib/cv-date";
 import { orderItems } from "~/lib/order-items";
@@ -22,20 +22,6 @@ function insertByDate<T extends { id: string }>(
   const nextOrder = ordered.map((item) => item.id);
   nextOrder.splice(insertionIndex === -1 ? nextOrder.length : insertionIndex, 0, nextItem.id);
   return nextOrder;
-}
-
-export function createEmptyCvDocument(): CvDocument {
-  return {
-    certificationOrder: [],
-    certifications: [],
-    educationOrder: [],
-    educations: [],
-    positionOrder: [],
-    positions: [],
-    profile: null,
-    projectOrder: [],
-    projects: [],
-  };
 }
 
 export function addEducationToDocument(document: CvDocument, education: CvEducation): CvDocument {
@@ -200,29 +186,4 @@ export function reorderCvDocument(
     .with("positions", () => ({ ...document, positionOrder: [...order] }))
     .with("projects", () => ({ ...document, projectOrder: [...order] }))
     .exhaustive();
-}
-
-export function serializePublicCv(document: CvDocument): string {
-  const certifications = (document.certifications ?? []).filter((item) => item.showInCv);
-  const educations = (document.educations ?? []).filter((item) => item.showInCv);
-  const positions = document.positions.filter((item) => item.showInCv);
-  const projects = document.projects.filter((item) => item.showInCv);
-  const certificationIds = new Set(certifications.map((item) => item.id));
-  const educationIds = new Set(educations.map((item) => item.id));
-  const positionIds = new Set(positions.map((item) => item.id));
-  const projectIds = new Set(projects.map((item) => item.id));
-
-  return JSON.stringify({
-    ...document,
-    certificationOrder: (document.certificationOrder ?? []).filter((id) =>
-      certificationIds.has(id),
-    ),
-    certifications,
-    educationOrder: (document.educationOrder ?? []).filter((id) => educationIds.has(id)),
-    educations,
-    positionOrder: document.positionOrder.filter((id) => positionIds.has(id)),
-    positions,
-    projectOrder: document.projectOrder.filter((id) => projectIds.has(id)),
-    projects,
-  });
 }

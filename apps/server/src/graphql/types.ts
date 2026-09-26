@@ -87,10 +87,11 @@ CvViewStatsRef.implement({
   }),
 });
 
-const CvDocumentRef = builder.objectRef<CvDocumentSource>("CvDocument");
+export const CvDocumentRef = builder.objectRef<CvDocumentSource>("CvDocument");
 CvDocumentRef.implement({
   fields: (t) => ({
     payload: t.exposeString("payload", { nullable: false }),
+    revision: t.exposeInt("revision", { nullable: false }),
     version: t.exposeInt("version", { nullable: false }),
   }),
 });
@@ -98,6 +99,7 @@ CvDocumentRef.implement({
 const PublicCvRef = builder.objectRef<PublicCvSource>("PublicCv");
 PublicCvRef.implement({
   fields: (t) => ({
+    documentRevision: t.exposeInt("documentRevision", { nullable: false }),
     discoverable: t.exposeBoolean("discoverable", { nullable: false }),
     payload: t.exposeString("payload", { nullable: false }),
     publicUrlEnabled: t.exposeBoolean("publicUrlEnabled", { nullable: false }),
@@ -161,7 +163,9 @@ builder.node(CvRef, {
       type: CvDocumentRef,
       nullable: true,
       resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId ? loadCvDocument(ctx, parent.userId) : null,
+        ctx.userId === parent.userId
+          ? (parent.document ?? loadCvDocument(ctx, parent.userId))
+          : null,
     }),
     preferredLocale: t.string({
       nullable: true,

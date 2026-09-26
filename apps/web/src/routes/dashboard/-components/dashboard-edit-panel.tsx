@@ -1,13 +1,15 @@
+import type {
+  CvCertification,
+  CvEducation,
+  CvPosition,
+  CvProfile,
+  CvProject,
+  CvAppearance,
+} from "@working-cv/cv-document";
 import { Box } from "@working-cv/design-system";
 import type { ReactNode } from "react";
+import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { match } from "ts-pattern";
-import type {
-  CertificationData,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import { formatCvDateRange } from "~/lib/cv-date";
@@ -22,18 +24,16 @@ import { ExperienceTimelineSetting } from "./experience-timeline-setting";
 import { ListSectionEditor } from "./list-section-editor";
 import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
-
 import { ProfileSettingsForm } from "./profile-settings-form";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ProjectForm } from "./project-form";
-import type { CvAppearance } from "~/lib/cv-appearance";
 
-type ProfilePayload = ProfileData;
-type CertificationPayload = Omit<CertificationData, "id">;
-type EducationPayload = Omit<EducationData, "id">;
-type PositionPayload = Omit<PositionData, "id">;
-type ProjectPayload = Omit<ProjectData, "id">;
-type SaveResult = Promise<boolean | void>;
+type ProfilePayload = CvProfile;
+type CertificationPayload = Omit<CvCertification, "id">;
+type EducationPayload = Omit<CvEducation, "id">;
+type PositionPayload = Omit<CvPosition, "id">;
+type ProjectPayload = Omit<CvProject, "id">;
+type SaveResult = Promise<CvSaveResult>;
 
 interface DashboardEditActions {
   readonly addCertification?: (data: CertificationPayload) => SaveResult;
@@ -45,10 +45,10 @@ interface DashboardEditActions {
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
-  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
-  readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
-  readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
-  readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
+  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderProjects: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
   readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
   readonly setAppearance?: (appearance: CvAppearance) => SaveResult;
@@ -72,36 +72,38 @@ interface DashboardEditActions {
 
 interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
+  readonly fetchError?: string | null;
   readonly activeSection: DashboardEditorSection;
   readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
-  readonly certifications?: CertificationData[];
+  readonly certifications?: CvCertification[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
-  readonly educations?: EducationData[];
+  readonly educations?: CvEducation[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onDeleteAccount?: () => Promise<void>;
   readonly onExportData?: () => Promise<void>;
   readonly onExportPdf?: () => Promise<void>;
   readonly onExportPdfIntent?: () => void;
-  readonly onDiscoverabilityChange?: (discoverable: boolean) => SaveResult;
+  readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;
-  readonly onVisibilityChange?: (visibility: CvVisibility) => SaveResult;
-  readonly positions: PositionData[];
-  readonly onPreferredLocaleChange?: (locale: LanguagePreference) => SaveResult;
-  readonly onUsernameChange: (username: string) => SaveResult;
-  readonly profile: ProfileData | null;
+  readonly onVisibilityChange?: (visibility: CvVisibility) => Promise<boolean | void>;
+  readonly positions: CvPosition[];
+  readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
+  readonly onUsernameChange: (username: string) => Promise<boolean | void>;
+  readonly profile: CvProfile | null;
   readonly preferredLocale?: LanguagePreference;
-  readonly projects: ProjectData[];
+  readonly projects: CvProject[];
   readonly username: string;
 }
 
 export function DashboardEditPanel({
   activeSection,
   actions,
+  fetchError,
   appearance,
   avatarFallback,
   avatarUrl,
@@ -143,7 +145,7 @@ export function DashboardEditPanel({
                 initial={profile}
                 onAvatarChange={onAvatarChange}
                 onAvatarRemove={onAvatarRemove}
-                onSave={actions.saveProfile}
+                onSave={async (data) => (await actions.saveProfile(data)).draftSaved}
               />
             </PanelBody>
           </section>
@@ -163,8 +165,16 @@ export function DashboardEditPanel({
                 onRotateShareToken={onRotateShareToken}
                 onVisibilityChange={onVisibilityChange}
                 shareToken={shareToken}
-                onImportProfileData={actions.importProfileData}
-                onAppearanceChange={actions.setAppearance}
+                onImportProfileData={
+                  actions.importProfileData
+                    ? async (data) => (await actions.importProfileData?.(data))?.draftSaved ?? false
+                    : undefined
+                }
+                onAppearanceChange={
+                  actions.setAppearance
+                    ? async (value) => (await actions.setAppearance?.(value))?.draftSaved ?? false
+                    : undefined
+                }
                 onPreferredLocaleChange={onPreferredLocaleChange}
                 onUsernameChange={onUsernameChange}
                 preferredLocale={preferredLocale}
@@ -179,6 +189,7 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_education()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
+                error={fetchError}
                 addLabel={m.dashboard_add_education()}
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
@@ -208,7 +219,8 @@ export function DashboardEditPanel({
                       const saved = item
                         ? await actions.updateEducation?.({ data, id: item.id })
                         : await actions.addEducation?.(data);
-                      if (saved !== false) onDone();
+                      if (saved?.draftSaved) onDone();
+                      return saved?.draftSaved ?? false;
                     }}
                   />
                 )}
@@ -221,6 +233,7 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_certifications()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
+                error={fetchError}
                 addLabel={m.dashboard_add_certification()}
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
@@ -244,7 +257,8 @@ export function DashboardEditPanel({
                       const saved = item
                         ? await actions.updateCertification?.({ data, id: item.id })
                         : await actions.addCertification?.(data);
-                      if (saved !== false) onDone();
+                      if (saved?.draftSaved) onDone();
+                      return saved?.draftSaved ?? false;
                     }}
                   />
                 )}
@@ -258,11 +272,14 @@ export function DashboardEditPanel({
             <PanelBody>
               <Box className="space-y-dimension-3">
                 <ExperienceTimelineSetting
-                  onChange={actions.setExperienceTimelineVisibility}
+                  onChange={async (value) =>
+                    (await actions.setExperienceTimelineVisibility(value)).draftSaved
+                  }
                   positions={positions.filter((item) => item.showInCv)}
                   visible={profile?.showExperienceTimeline ?? false}
                 />
                 <ListSectionEditor
+                  error={fetchError}
                   addLabel={m.dashboard_add_position()}
                   deleteLabel={m.dashboard_delete()}
                   editLabel={m.dashboard_edit()}
@@ -296,9 +313,8 @@ export function DashboardEditPanel({
                         const saved = item
                           ? await actions.updatePosition({ data, id: item.id })
                           : await actions.addPosition(data);
-                        if (saved !== false) {
-                          onDone();
-                        }
+                        if (saved.draftSaved) onDone();
+                        return saved.draftSaved;
                       }}
                     />
                   )}
@@ -312,6 +328,7 @@ export function DashboardEditPanel({
             <PanelTitle>{m.dashboard_projects()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
+                error={fetchError}
                 addLabel={m.dashboard_add_project()}
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
@@ -337,9 +354,8 @@ export function DashboardEditPanel({
                       const saved = item
                         ? await actions.updateProject({ data, id: item.id })
                         : await actions.addProject(data);
-                      if (saved !== false) {
-                        onDone();
-                      }
+                      if (saved.draftSaved) onDone();
+                      return saved.draftSaved;
                     }}
                   />
                 )}

@@ -1,21 +1,22 @@
-import { parseCvDocument } from "~/lib/cv-document";
-import { defaultCvAppearance, type CvAppearance } from "~/lib/cv-appearance";
+import {
+  parseCvDocument,
+  type CvAppearance,
+  type CvCertification,
+  type CvEducation,
+  type CvPosition,
+  type CvProfile,
+  type CvProject,
+} from "@working-cv/cv-document";
+import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { orderItems } from "~/lib/order-items";
-import type {
-  CertificationData,
-  EducationData,
-  PositionData,
-  ProfileData,
-  ProjectData,
-} from "~/lib/types";
 
 interface PublicCvData {
   appearance: CvAppearance;
-  certifications: CertificationData[];
-  educations: EducationData[];
-  positions: PositionData[];
-  profile: ProfileData | null;
-  projects: ProjectData[];
+  certifications: CvCertification[];
+  educations: CvEducation[];
+  positions: CvPosition[];
+  profile: CvProfile | null;
+  projects: CvProject[];
 }
 
 export function parsePublicCvPayload(payload: string): PublicCvData {

@@ -18,11 +18,12 @@ describe("browser API client", () => {
     });
   });
 
-  it("uses the public API when a production build has no URL override", () => {
-    expect(resolveBrowserApi({ DEV: false })).toEqual({
-      serverUrl: "https://api.working.cv",
-    });
-  });
+  it.each([{ DEV: false }, { DEV: true }, { VITE_SERVER_URL: "" }])(
+    "requires an explicit server URL for %j",
+    (env) => {
+      expect(() => resolveBrowserApi(env)).toThrow("VITE_SERVER_URL");
+    },
+  );
 
   it("includes credentials for browser requests", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("ok"));

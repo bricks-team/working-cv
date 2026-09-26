@@ -1,8 +1,9 @@
 type RequestHandler = (request: Request) => Response | Promise<Response>;
 
-import { createRuntimeAccountHandler } from "./account";
-import { getAuth } from "./auth";
+import { createRuntimeAccountHandler, resumePendingAccountDeletions } from "./account";
+import { getAuth, isActiveUser } from "./auth";
 import { createRuntimeAvatarHandler } from "./avatar";
+import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { createCorsPolicy, handleCors, withCors } from "./cors";
 import { createDevAuthHandler, type DevAuthHandler } from "./dev-auth";
 import { parseServerEnv, requireDbBinding, type ServerBindings } from "./env";
@@ -10,9 +11,12 @@ import { createGraphQLHandler } from "./graphql/handler";
 import { createEventsHandler } from "./events";
 import { createLegalAcceptanceHandler } from "./legal-acceptance";
 import { createRuntimeCompanyLogoHandler } from "./company-logo";
-import { createRuntimeCvImageHandler } from "./cv-image";
+import { createRuntimeCvImageHandler, createRuntimeCvImageLifecycle } from "./cv-image";
 import { getDb } from "./db";
 import { createRuntimeCvViewHandler, pruneCvViewRetention, VIEW_ROUTE } from "./cv-views";
+import { observeOperation } from "./operation-logging";
+import { resumeOrphanedOAuthState } from "./oauth-connections";
+import { createRuntimeMediaWriteService } from "./media-write";
 
 interface ServerDependencies {
   allowedOrigins?: string;
@@ -96,7 +100,19 @@ function getRuntime(bindings: ServerBindings) {
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
     handleAccount: createRuntimeAccountHandler(bindings),
     handleAvatar: createRuntimeAvatarHandler(bindings),
-    handleAuth: async (request) => (await getAuth(bindings)).handler(request),
+    handleAuth: async (request) => {
+      const auth = await getAuth(bindings);
+      if (request.headers.has("cookie")) {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (session && !(await isActiveUser(bindings, session.user.id))) {
+          return new Response("Account deletion is pending", {
+            status: 403,
+            headers: { "cache-control": "no-store" },
+          });
+        }
+      }
+      return auth.handler(request);
+    },
     handleCompanyLogo: createRuntimeCompanyLogoHandler(bindings),
     handleCvImage: createRuntimeCvImageHandler(bindings),
     handleCvView: createRuntimeCvViewHandler(bindings),
@@ -113,11 +129,34 @@ const application = {
   fetch(request: Request, bindings: ServerBindings): Promise<Response> {
     return Promise.resolve(getRuntime(bindings).fetch(request));
   },
-  scheduled(event: ScheduledController, bindings: ServerBindings): Promise<void> {
-    return pruneCvViewRetention(
-      getDb(requireDbBinding(bindings.DB)),
-      new Date(event.scheduledTime),
-    );
+  async scheduled(event: ScheduledController, bindings: ServerBindings): Promise<void> {
+    const operations = [
+      observeOperation("cron.deletion_cleanup", async () => {
+        const cleanup = await Promise.allSettled([
+          resumePendingAccountDeletions(bindings),
+          resumeOrphanedOAuthState(bindings),
+          createRuntimeCvImageLifecycle(bindings).resume(),
+          createRuntimeAvatarLifecycle(bindings, (userId) =>
+            isActiveUser(bindings, userId),
+          ).resume(),
+          createRuntimeMediaWriteService(bindings, (userId) =>
+            isActiveUser(bindings, userId),
+          ).resume(),
+        ]);
+        if (cleanup.some((result) => result.status === "rejected"))
+          throw new Error("Deletion cleanup failed");
+      }),
+    ];
+    if (event.cron === "0 3 * * *") {
+      operations.push(
+        observeOperation("cron.retention", () =>
+          pruneCvViewRetention(getDb(requireDbBinding(bindings.DB)), new Date(event.scheduledTime)),
+        ),
+      );
+    }
+    const results = await Promise.allSettled(operations);
+    if (results.some((result) => result.status === "rejected"))
+      throw new Error("Scheduled maintenance failed");
   },
 } satisfies Pick<Required<ExportedHandler<ServerBindings>>, "fetch" | "scheduled">;
 

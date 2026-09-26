@@ -41,7 +41,7 @@
 - `apps/server/src/cv-document-crypto.ts`
 - `apps/server/src/graphql/mutations.ts`
 - `apps/server/src/graphql/types.ts`
-- `apps/web/src/lib/cv-document.ts`
+- `packages/cv-document/src/index.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.tsx`
-- `apps/web/src/content/legals/privacy.2026-09-21.ko.md`
+- `apps/web/src/content/legals/privacy.2026-09-26.ko.md`
 - `apps/web/src/routes/faq.tsx`

@@ -1,3 +1,4 @@
+import type { CvAppearance } from "@working-cv/cv-document";
 import {
   Box,
   Button,
@@ -23,7 +24,6 @@ import {
   cvAppearancePresets,
   defaultCvAppearance,
   normalizeCvAppearanceColor,
-  type CvAppearance,
   type CvAppearancePreset,
 } from "~/lib/cv-appearance";
 import {

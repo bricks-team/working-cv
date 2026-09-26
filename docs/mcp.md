@@ -23,10 +23,18 @@ claude mcp add --transport http working-cv https://api.working.cv/mcp
 
 ## 권한과 도구
 
-- `working-cv:read`는 비공개 이력서, 공개 상태, 조회 통계, 계정 내보내기와 회사·학교 검색을 허용해요.
-- `working-cv:write`는 이력서 저장·공개·비공개 전환, 공개 URL과 탐색 공개 설정, 사용자명, 언어, 공유 링크, 프로필·이력서 이미지와 계정 삭제를 허용해요.
-- `delete_account`는 `DELETE MY WORKING.CV ACCOUNT` 확인 문자열이 있어야 실행되고 계정의 기존 MCP 승인을 먼저 폐기해요.
+- `working-cv:read`는 비공개 이력서, 공개 상태, 조회 통계, 계정 내보내기, 이미지와 회사·학교 검색을 허용해요.
+- `working-cv:edit`는 비공개 이력서 저장, 이미지 업로드, 사용자명과 언어 변경을 허용해요.
+- `working-cv:publish`는 공개·비공개 전환, 공개 URL과 탐색 공개 설정, 공유 링크 회전을 허용해요.
+- `working-cv:media-delete`는 프로필·이력서 이미지 삭제를 허용해요. 저장된 문서나 복구 가능한 버전이 참조하는 이미지는 삭제하지 않아요.
+- `working-cv:account-delete`는 계정 삭제를 허용해요. `delete_account`는 `DELETE MY WORKING.CV ACCOUNT` 확인 문자열도 필요해요.
 
-비공개 편집 문서와 공개 스냅샷은 서로 다른 저장 계약이에요. `save_cv`는 편집 문서만 저장하고 `publish_cv`가 공개 스냅샷을 갱신해요.
+도구는 발급된 액세스 토큰의 실제 권한을 확인해요. 토큰 발급이나 갱신 때 범위를 줄이면 승인 당시의 넓은 권한을 사용할 수 없어요. 설정에서 연결 앱별 승인 범위와 최근 사용 시각을 확인하고 승인을 철회할 수 있어요.
+
+계정 삭제는 웹과 MCP 모두 접근 차단 상태를 먼저 저장한 뒤 세션, MCP 승인, 이미지와 계정 데이터를 정리해요. 외부 저장소 정리에 실패하면 삭제 요청을 유지하고 15분마다 재시도해요. MCP 응답의 `status: "pending"`은 삭제 요청이 접수되어 정리 중임을 뜻해요.
+
+비공개 편집 문서와 공개 스냅샷은 서로 다른 저장 계약이에요. 먼저 `get_cv`로 문서와 `revision`을 읽고 `save_cv`에 문서와 `expectedRevision`을 전달해요. 최초 저장은 `expectedRevision: 0`을 사용해요. `CONFLICT` 오류가 나면 최신 문서를 다시 읽고 사용자의 변경과 합친 뒤 재시도해요.
+
+`save_cv`는 편집 문서만 저장해요. `publish_cv`에는 공개할 저장본의 `expectedRevision`, 명시적인 `publicUrlEnabled`, 마지막 `get_cv`의 공개 상태인 `expectedPublication`을 전달해요. `expectedPublication`은 공개 상태의 `shareToken`과 `publicUrlEnabled`이며, 비공개라면 `null`이에요. 공개 상태나 공유 링크가 바뀌면 최신 상태를 확인한 뒤 다시 승인받아요. 서버가 해당 저장본에서 공개 가능한 내용을 추출하므로 별도 공개 본문을 직접 전송하지 않아요.
 
 에이전트가 먼저 읽을 공개 진입점은 `https://working.cv/llms.txt`예요. 연결 정보, 도구 분류, 권장 작업 순서와 안전 규칙을 제공하며 정확한 입력 계약은 MCP `tools/list` 응답을 최종 근거로 사용해요.

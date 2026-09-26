@@ -5,6 +5,7 @@ const publicCvPayload = JSON.stringify({
   certifications: [
     {
       id: "certification-1",
+      showInCv: true,
       issuer: "Learning Guild",
       name: "Service Design",
       startDate: "2025-03",
@@ -16,6 +17,7 @@ const publicCvPayload = JSON.stringify({
       degree: "Bachelor's",
       fieldOfStudy: "Industrial Design",
       id: "education-1",
+      showInCv: true,
       institution: "Design University",
       location: "Seoul",
       startDate: "2020-03",
@@ -27,6 +29,7 @@ const publicCvPayload = JSON.stringify({
       company: "Nylon Bricks",
       employmentType: "full-time",
       id: "position-1",
+      showInCv: true,
       location: "Seoul",
       role: "Product Designer",
       startDate: "2022-04",
@@ -38,6 +41,7 @@ const publicCvPayload = JSON.stringify({
       endDate: "2022-03",
       employmentType: "full-time",
       id: "position-2",
+      showInCv: true,
       location: "Seoul",
       role: "Interaction Designer",
       startDate: "2020-01",
@@ -57,6 +61,7 @@ const publicCvPayload = JSON.stringify({
     {
       description: "A public roadmap that makes product decisions easier to understand.",
       id: "project-1",
+      showInCv: true,
       startDate: "2024-01",
       title: "Public roadmap",
     },

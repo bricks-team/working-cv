@@ -1,0 +1,1 @@
+ALTER TABLE `cv_image` ADD `delete_requested_at` integer;

@@ -7,20 +7,31 @@ export function validationError(message: string): GraphQLError {
 
 export const CvDocumentInput = builder.inputType("CvDocumentInput", {
   fields: (t) => ({
+    expectedRevision: t.int({ required: true }),
     payload: t.string({ required: true }),
     version: t.int({ required: true }),
   }),
 });
 
+const PublicationStateInput = builder.inputType("PublicationStateInput", {
+  fields: (t) => ({
+    shareToken: t.string({ required: true }),
+    publicUrlEnabled: t.boolean({ required: true }),
+  }),
+});
+
 export const PublicCvInput = builder.inputType("PublicCvInput", {
   fields: (t) => ({
-    displayName: t.string(),
-    headline: t.string(),
-    location: t.string(),
-    payload: t.string({ required: true }),
-    /** Omitted on a routine save so the stored visibility is left alone. */
-    publicUrlEnabled: t.boolean(),
-    version: t.int({ required: true }),
+    expectedRevision: t.int({ required: true }),
+    expectedPublication: t.field({ type: PublicationStateInput }),
+    publicUrlEnabled: t.boolean({ required: true }),
+  }),
+});
+
+export const SyncPublishedCvInput = builder.inputType("SyncPublishedCvInput", {
+  fields: (t) => ({
+    expectedRevision: t.int({ required: true }),
+    expectedShareToken: t.string({ required: true }),
   }),
 });
 

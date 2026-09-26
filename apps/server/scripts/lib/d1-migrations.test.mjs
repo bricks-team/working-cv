@@ -10,18 +10,14 @@ const migrationFiles = readdirSync(drizzleDirectory)
   .toSorted();
 
 describe("D1 migrations", () => {
-  it("contains only the expected migrations", () => {
-    assert.deepEqual(migrationFiles, [
-      "0000_current.sql",
-      "0001_directory-data.sql",
-      "0002_cv-view-analytics.sql",
-      "0003_share-links.sql",
-      "0004_explore-recency.sql",
-      "0005_remove-skills.sql",
-      "0006_hourly-view-buckets.sql",
-      "0007_visitor-hour-buckets.sql",
-      "0008_cv-view-breakdowns.sql",
-    ]);
+  it("matches the generated migration journal in order", () => {
+    const journal = JSON.parse(
+      readFileSync(resolve(drizzleDirectory, "meta/_journal.json"), "utf8"),
+    );
+    assert.deepEqual(
+      migrationFiles,
+      journal.entries.map(({ tag }) => `${tag}.sql`),
+    );
   });
 
   it("never drops or rewrites an existing table", () => {

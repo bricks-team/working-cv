@@ -1,3 +1,5 @@
+import type { CvAppearance } from "@working-cv/cv-document";
+
 export const cvAppearancePresets = {
   white: "#FFFFFF",
   sand: "#FFF8ED",
@@ -8,59 +10,12 @@ export const cvAppearancePresets = {
 
 export type CvAppearancePreset = keyof typeof cvAppearancePresets;
 
-export interface CvAppearance {
-  readonly backgroundColor: string;
-}
-
 export const defaultCvAppearance: CvAppearance = {
   backgroundColor: cvAppearancePresets.white,
 };
 
-const hexColorPattern = /^#[0-9a-f]{6}$/i;
-const previousCvAppearanceBackgrounds = {
-  white: "#FFFFFF",
-  sand: "#FFF8ED",
-  mist: "#F3F8FA",
-  blush: "#FFF5F5",
-  lavender: "#F8F5FF",
-} as const;
-const previousCvAppearanceDecorations = new Set(["none", "dots", "frame"]);
-
 export function normalizeCvAppearanceColor(color: string): string {
   return color.toUpperCase();
-}
-
-export function isCvAppearance(value: unknown): value is CvAppearance {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const appearance = value as Record<string, unknown>;
-  return (
-    Object.keys(appearance).length === 1 &&
-    typeof appearance.backgroundColor === "string" &&
-    hexColorPattern.test(appearance.backgroundColor)
-  );
-}
-
-export function parseCvAppearance(value: unknown): CvAppearance | null {
-  if (isCvAppearance(value)) return value;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-
-  const appearance = value as Record<string, unknown>;
-  if (
-    Object.keys(appearance).length !== 2 ||
-    typeof appearance.background !== "string" ||
-    !Object.hasOwn(previousCvAppearanceBackgrounds, appearance.background) ||
-    typeof appearance.decoration !== "string" ||
-    !previousCvAppearanceDecorations.has(appearance.decoration)
-  ) {
-    return null;
-  }
-
-  return {
-    backgroundColor:
-      previousCvAppearanceBackgrounds[
-        appearance.background as keyof typeof previousCvAppearanceBackgrounds
-      ],
-  };
 }
 
 function linearizeColorChannel(channel: number): number {

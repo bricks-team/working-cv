@@ -18,6 +18,7 @@ export const user = sqliteTable(
     emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
     image: text("image"),
     username: text("username").unique(),
+    deletionRequestedAt: integer("deletion_requested_at", { mode: "timestamp" }),
     preferredLocale: text("preferred_locale").notNull().default("auto"),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
@@ -31,6 +32,26 @@ export const user = sqliteTable(
       "user_preferred_locale_check",
       sql`${table.preferredLocale} IN ('auto', 'en', 'ko', 'ja', 'zh-Hans', 'zh-Hant')`,
     ),
+  ],
+);
+
+export const avatarObject = sqliteTable(
+  "avatar_object",
+  {
+    objectKey: text("object_key").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    avatarUrl: text("avatar_url").notNull().unique(),
+    state: text("state", { enum: ["uploading", "ready", "deleting"] }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    index("avatar_object_user_id_idx").on(table.userId),
+    index("avatar_object_state_updated_at_idx").on(table.state, table.updatedAt),
+    check("avatar_object_state_check", sql`${table.state} IN ('uploading', 'ready', 'deleting')`),
   ],
 );
 
@@ -103,6 +124,32 @@ export const verification = sqliteTable(
   ],
 );
 
+export const cvImage = sqliteTable(
+  "cv_image",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    imageId: text("image_id").notNull(),
+    objectKey: text("object_key").notNull(),
+    state: text("state", { enum: ["uploading", "ready", "checking", "deleting"] }).notNull(),
+    operationId: text("operation_id").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    deleteRequestedAt: integer("delete_requested_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.imageId] }),
+    uniqueIndex("cv_image_object_key_idx").on(table.objectKey),
+    index("cv_image_state_updated_at_idx").on(table.state, table.updatedAt),
+    check(
+      "cv_image_state_check",
+      sql`${table.state} IN ('uploading', 'ready', 'checking', 'deleting')`,
+    ),
+  ],
+);
+
 export const cvDocument = sqliteTable(
   "cv_document",
   {
@@ -112,6 +159,10 @@ export const cvDocument = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     payload: text("payload").notNull(),
     version: integer("version").notNull(),
+    revision: integer("revision").notNull().default(1),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`0`),
   },
   (table) => [
     check(
@@ -133,6 +184,51 @@ export const cvDocument = sqliteTable(
   ],
 );
 
+export const cvDocumentRevision = sqliteTable(
+  "cv_document_revision",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    payload: text("payload").notNull(),
+    version: integer("version").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    source: text("source").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.revision] }),
+    check("cv_document_revision_version_check", sql`${table.version} = 1`),
+  ],
+);
+
+export const cvVariant = sqliteTable(
+  "cv_variant",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    locale: text("locale").notNull(),
+    payload: text("payload").notNull(),
+    version: integer("version").notNull(),
+    pdfOptions: text("pdf_options"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    index("cv_variant_user_id_idx").on(table.userId),
+    check("cv_variant_version_check", sql`${table.version} = 1`),
+  ],
+);
+
 export const publicCv = sqliteTable(
   "public_cv",
   {
@@ -150,6 +246,7 @@ export const publicCv = sqliteTable(
     displayName: text("display_name"),
     headline: text("headline"),
     location: text("location"),
+    documentRevision: integer("document_revision").notNull().default(1),
     /** Last time the snapshot was written, used to order the Explore listing. */
     updatedAt: integer("updated_at", { mode: "timestamp" }),
   },

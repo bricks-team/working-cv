@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<759f93a0992a191b60af199eca3c0e42>>
+ * @generated SignedSource<<105d206f9b50e90e6cebab994db88ed0>>
  * @lightSyntaxTransform
  */
 
@@ -14,6 +14,8 @@ export type useCvMutationsUnpublishMutation$data = {
     readonly id: string;
     readonly publicSnapshot: {
       readonly discoverable: boolean;
+      readonly documentRevision: number;
+      readonly payload: string;
       readonly publicUrlEnabled: boolean;
     } | null | undefined;
     readonly shareToken: string | null | undefined;
@@ -60,6 +62,20 @@ var v0 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "payload",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "documentRevision",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "discoverable",
             "storageKey": null
           },
@@ -95,16 +111,16 @@ return {
     "selections": (v0/*:: as any*/)
   },
   "params": {
-    "cacheID": "8e840499f60964079b1a49c00f59bce8",
+    "cacheID": "995555d0ff90d50dde0860e8f48cf7fc",
     "id": null,
     "metadata": {},
     "name": "useCvMutationsUnpublishMutation",
     "operationKind": "mutation",
-    "text": "mutation useCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n    shareToken\n    publicSnapshot {\n      discoverable\n      publicUrlEnabled\n    }\n  }\n}\n"
+    "text": "mutation useCvMutationsUnpublishMutation {\n  unpublishCv {\n    id\n    shareToken\n    publicSnapshot {\n      payload\n      documentRevision\n      discoverable\n      publicUrlEnabled\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "668a0be57027d74783fa25d436c50f72";
+(node as any).hash = "8724e69847c16db3aad794eab510fa8f";
 
 export default node;

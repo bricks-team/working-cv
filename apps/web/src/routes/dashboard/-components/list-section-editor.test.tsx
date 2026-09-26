@@ -1,7 +1,29 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ListSectionEditor } from "./list-section-editor";
+
+it("shows a save error inside the active editor dialog", async () => {
+  const user = userEvent.setup();
+  render(
+    <ListSectionEditor
+      addLabel="Add project"
+      deleteLabel="Delete"
+      editLabel="Edit"
+      emptyLabel="Empty"
+      error="Save failed. Try again."
+      getTitle={(item) => item.title}
+      items={[{ id: "project", title: "Portfolio", showInCv: true }]}
+      onReorder={vi.fn()}
+      onRequestDelete={vi.fn()}
+      renderEditor={() => <input aria-label="Title" />}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Edit Portfolio" }));
+  expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent(
+    "Save failed. Try again.",
+  );
+});
 
 it("keeps the add action outside the list card for every list state", () => {
   const { container, rerender } = render(

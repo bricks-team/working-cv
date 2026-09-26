@@ -33,6 +33,39 @@ const data: CvPdfData = {
 };
 
 describe("PdfExportOptionsModal", () => {
+  it("restores the saved version's item selection and PDF appearance", async () => {
+    const onConfirm = vi.fn().mockResolvedValue(true);
+    const selection = {
+      appearance: { background: "sand" as const, decoration: "frame" as const },
+      certificationIds: [],
+      educationIds: [],
+      includeAvatar: false,
+      positionIds: ["position-1"],
+      projectIds: [],
+    };
+    render(
+      <PdfExportOptionsModal
+        data={data}
+        initialSelection={selection}
+        onConfirm={onConfirm}
+        onOpenChange={vi.fn()}
+        open
+      />,
+    );
+    expect(screen.getByRole("checkbox", { name: "Private launch" })).not.toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: "profile_form_export_pdf_options_profile_image" }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "profile_form_export_pdf_background_sand" }),
+    ).toBeChecked();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", { name: "profile_form_export_pdf_options_action" }),
+    );
+    expect(onConfirm).toHaveBeenCalledWith(selection);
+  });
+
   it("checks all available items and submits only the selected items", async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn().mockResolvedValue(true);

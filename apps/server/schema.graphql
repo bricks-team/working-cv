@@ -9,10 +9,13 @@ type CompanySearchResult {
 
 type Cv implements Node {
   avatarUrl: String
+  connections: [OAuthConnection!]!
   document: CvDocument
+  history: [CvRevisionSummary!]!
   id: ID!
   preferredLocale: String
   publicSnapshot: PublicCv
+  savedVersions: [CvVariant!]!
   shareToken: String
   username: String
   viewStats(days: Int = 30, from: String, hours: Int, to: String): CvViewStats
@@ -20,12 +23,29 @@ type Cv implements Node {
 
 type CvDocument {
   payload: String!
+  revision: Int!
   version: Int!
 }
 
 input CvDocumentInput {
+  expectedRevision: Int!
   payload: String!
   version: Int!
+}
+
+type CvRevisionSummary {
+  createdAt: String!
+  revision: Int!
+  source: String!
+}
+
+type CvVariant {
+  id: ID!
+  locale: String!
+  name: String!
+  payload: String
+  pdfOptions: String
+  updatedAt: String!
 }
 
 type CvViewBreakdown {
@@ -56,17 +76,33 @@ type CvViewStats {
 }
 
 type Mutation {
+  applyCvVariant(expectedRevision: Int!, id: ID!): Cv
   changeUsername(input: UsernameInput!): Username
+  deleteCvVariant(id: ID!): Cv
   publishCv(input: PublicCvInput!): Cv
+  restoreBackupDocument(input: CvDocumentInput!): Cv
+  restoreCvRevision(expectedRevision: Int!, revision: Int!): Cv
+  revokeOAuthConnection(id: ID!): Cv
   rotateCvShareToken: Cv
+  saveCvVariant(expectedRevision: Int!, locale: String!, name: String!, pdfOptions: String): Cv
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
   setPreferredLocale(locale: String!): PreferredLocale
+  syncPublishedCv(input: SyncPublishedCvInput!): Cv
   unpublishCv: Cv
 }
 
 interface Node {
   id: ID!
+}
+
+type OAuthConnection {
+  clientName: String!
+  createdAt: String!
+  expiresAt: String
+  id: ID!
+  lastUsedAt: String
+  scopes: [String!]!
 }
 
 type PreferredLocale {
@@ -75,18 +111,16 @@ type PreferredLocale {
 
 type PublicCv {
   discoverable: Boolean!
+  documentRevision: Int!
   payload: String!
   publicUrlEnabled: Boolean!
   version: Int!
 }
 
 input PublicCvInput {
-  displayName: String
-  headline: String
-  location: String
-  payload: String!
-  publicUrlEnabled: Boolean
-  version: Int!
+  expectedPublication: PublicationStateInput
+  expectedRevision: Int!
+  publicUrlEnabled: Boolean!
 }
 
 type PublicCvListing {
@@ -102,10 +136,17 @@ type PublicCvListingPage {
   nextCursor: String
 }
 
+input PublicationStateInput {
+  publicUrlEnabled: Boolean!
+  shareToken: String!
+}
+
 type Query {
   companies(limit: Int = 8, locale: String = "en", search: String!): [CompanySearchResult!]!
   cvByShareToken(token: String!): Cv
   cvByUsername(username: String!): Cv
+  cvRevision(revision: Int!): CvDocument
+  cvVariant(id: ID!): CvVariant
   discoverableCvs(cursor: String, limit: Int = 24): PublicCvListingPage!
   node(id: ID!): Node
   nodes(ids: [ID!]!): [Node]!
@@ -120,6 +161,11 @@ type SchoolSearchResult {
   localName: String!
   name: String!
   websiteUrl: String!
+}
+
+input SyncPublishedCvInput {
+  expectedRevision: Int!
+  expectedShareToken: String!
 }
 
 type Username {

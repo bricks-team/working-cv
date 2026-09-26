@@ -10,6 +10,12 @@ async function setVisibility(page: import("@playwright/test").Page, option: stri
   if ((await visibility.textContent())?.trim() === option) return;
   await visibility.click();
   await page.getByRole("option", { name: option, exact: true }).click();
+  if (option !== "Only me") {
+    await page
+      .getByRole("dialog", { name: "Preview CV", exact: true })
+      .getByRole("button", { name: "Publish CV", exact: true })
+      .click();
+  }
   await expect(visibility).toHaveText(option);
 }
 
@@ -310,14 +316,18 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await page.getByRole("menuitem", { name: "Profile settings" }).click();
   await page.getByRole("tab", { name: "Theme" }).click();
   await page.getByRole("radio", { name: "Sand" }).click();
-  await expect(page.getByRole("status")).toHaveText("CV theme updated.");
+  await expect(page.locator('[data-snackbar-content][role="status"]')).toHaveText(
+    "CV theme updated.",
+  );
 
   await page.reload();
   await awaitDashboard(page);
   await page.getByRole("tab", { name: "Theme" }).click();
   await expect(page.getByRole("radio", { name: "Sand" })).toBeChecked();
   await page.getByRole("radio", { name: "White" }).click();
-  await expect(page.getByRole("status")).toHaveText("CV theme updated.");
+  await expect(page.locator('[data-snackbar-content][role="status"]')).toHaveText(
+    "CV theme updated.",
+  );
   await page.getByRole("button", { name: "Close notification" }).click();
   await page.getByRole("tab", { name: "Profile settings" }).click();
   const discoverabilitySwitch = page.getByRole("switch", { name: "Show in Explore" });
@@ -357,7 +367,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
 
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(saveError).toHaveCount(0);
-  const profileSnackbar = page.getByRole("status");
+  const profileSnackbar = page.locator('[data-snackbar-content][role="status"]');
   await expect(profileSnackbar).toHaveText("Profile saved.");
   await page.getByRole("button", { name: "Close notification" }).click();
   await expect(page.getByText("Profile saved.")).toHaveCount(0);
@@ -477,6 +487,13 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   // A failed publish has to leave the control on the value the server still holds.
   await page.getByRole("combobox", { name: "Who can see it" }).click();
   await page.getByRole("option", { name: "Anyone", exact: true }).click();
+  const publicationPreview = page.getByRole("dialog", { name: "Preview CV", exact: true });
+  await publicationPreview.getByRole("button", { name: "Publish CV", exact: true }).click();
+  await expect(publicationPreview.getByRole("alert")).toBeVisible();
+  await publicationPreview
+    .getByRole("button", { name: "Close preview", exact: true })
+    .last()
+    .click();
   const publicationError = page
     .locator('[data-snackbar-content][role="alert"]')
     .filter({ hasText: "Couldn't publish the CV. Please try again." });
@@ -613,7 +630,9 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
 
   const profileImage = page.getByRole("img", { name: "Profile image" });
   await expect(profileImage).toHaveAttribute("src", /\/avatars\/e2e-user\?v=/);
-  await expect(page.getByRole("status")).toHaveText("Profile image updated.");
+  await expect(page.locator('[data-snackbar-content][role="status"]')).toHaveText(
+    "Profile image updated.",
+  );
   const uploadedImageUrl = await profileImage.getAttribute("src");
   if (!uploadedImageUrl) throw new Error("Uploaded avatar URL is missing");
   const uploadedImageResponse = await page.request.get(uploadedImageUrl);
@@ -650,7 +669,9 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(profileImage).toHaveCount(0);
   await expect(
-    page.getByRole("status").filter({ hasText: "Profile image removed." }),
+    page
+      .locator('[data-snackbar-content][role="status"]')
+      .filter({ hasText: "Profile image removed." }),
   ).toBeVisible();
 });
 

@@ -11,12 +11,9 @@ export function useDashboardSectionTransition(activeSection: DashboardEditorSect
   const handleSectionChange = useCallback(
     (section: DashboardEditorSection) => {
       if (section === displayedSection) return;
-      setDisplayedSection(section);
-      void navigate({ search: { section }, to: "/dashboard" }).catch(() => {
-        setDisplayedSection(activeSection);
-      });
+      void navigate({ search: { section }, to: "/dashboard" });
     },
-    [activeSection, displayedSection, navigate],
+    [displayedSection, navigate],
   );
 
   return { displayedSection, handleSectionChange };

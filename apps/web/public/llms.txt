@@ -9,16 +9,19 @@ The server exposes exact tool descriptions and input schemas through MCP `tools/
 **Permissions**
 
 - `working-cv:read` allows reading the authenticated CV, public CVs, analytics, account exports, images, and directory results.
-- `working-cv:write` allows changing CV data, publication state, username, locale, share links, images, and account data.
+- `working-cv:edit` allows saving private CV data, uploading images, and changing username and locale.
+- `working-cv:publish` allows publishing, unpublishing, changing visibility, and rotating share links.
+- `working-cv:media-delete` allows deleting avatars and unreferenced CV images.
+- `working-cv:account-delete` allows permanent account deletion with the required confirmation.
 - A missing scope returns an authorization error. Do not work around or repeatedly retry denied access.
 
 **Recommended workflow**
 
-1. Call `get_cv` before editing so changes start from the latest private document.
+1. Call `get_cv` before editing so changes start from the latest private document and its `revision`.
 2. Preserve fields and ordering that the user did not ask to change.
 3. Use `search_companies` and `search_schools` when canonical organization data is useful.
-4. Call `save_cv` to update the private editor document.
-5. Call `publish_cv` only when the user explicitly wants the public snapshot updated. Saving alone does not publish.
+4. Call `save_cv` with the full validated document and `expectedRevision`. Use 0 only for the first save. On `CONFLICT`, read the latest document and merge changes before retrying.
+5. Call `publish_cv` with the saved `expectedRevision`, explicit `publicUrlEnabled`, and `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private) only when the user explicitly wants the public snapshot updated. The server derives public content from that saved document. Saving alone does not publish.
 6. Read the result of every mutation before reporting success.
 
 **Read tools**
@@ -27,23 +30,23 @@ The server exposes exact tool descriptions and input schemas through MCP `tools/
 - `get_public_cv`: Read one public CV by username or private share token; provide exactly one identifier.
 - `list_discoverable_cvs`: Browse public CVs that opted into Explore.
 - `list_recent_cvs`: Browse recently updated public CVs.
-- `export_account`: Export all data stored for the authenticated account.
+- `export_account`: Export an account manifest with the current CV, revision and saved-version summaries, and image IDs. Use `get_cv_image` for image bytes. The web account export provides the complete portable backup including history, saved versions, avatar, and image bytes.
 - `get_cv_image`: Download an owned CV image as base64-encoded WebP.
 - `search_companies`: Search canonical company entries.
 - `search_schools`: Search canonical school entries.
 
 **Write tools**
 
-- `save_cv`: Replace the private CV document without changing the public snapshot.
-- `publish_cv`: Create or update the public snapshot; `publicUrlEnabled` controls the username URL.
+- `save_cv`: Save the private CV document at `expectedRevision` without changing the public snapshot. Returns the new revision.
+- `publish_cv`: Publish the saved document at `expectedRevision`; `publicUrlEnabled` controls the username URL. Supply `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private). Refresh and confirm again on a publication conflict. Do not send a separate public document.
 - `unpublish_cv`: Remove the public snapshot.
 - `set_cv_discoverability`: Show or hide an already published CV in Explore.
 - `change_username`: Change the username used by the public URL.
 - `set_preferred_locale`: Set `auto`, `en`, `ko`, `ja`, `zh-Hans`, or `zh-Hant`.
 - `rotate_cv_share_token`: Revoke the old private share link and create a new one.
 - `upload_avatar` and `remove_avatar`: Manage the profile avatar.
-- `upload_cv_image` and `remove_cv_image`: Manage WebP images owned by the private CV document.
-- `delete_account`: Permanently delete the account and its data. It requires the exact confirmation string `DELETE MY WORKING.CV ACCOUNT`.
+- `upload_cv_image` and `remove_cv_image`: Manage WebP images. Images referenced by current documents or recoverable versions cannot be deleted.
+- `delete_account`: Request permanent account deletion with `DELETE MY WORKING.CV ACCOUNT`. Access is blocked immediately. `status: "deleted"` means cleanup finished; `status: "pending"` means cleanup will retry automatically.
 
 **Safety rules**
 

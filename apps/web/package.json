@@ -33,6 +33,7 @@
     "@tanstack/react-form": "^1.33.3",
     "@tanstack/react-router": "^1.170.23",
     "@tanstack/react-start": "^1.168.40",
+    "@working-cv/cv-document": "workspace:^",
     "@working-cv/design-system": "workspace:^",
     "@working-cv/icon": "workspace:^",
     "@working-cv/username": "workspace:^",

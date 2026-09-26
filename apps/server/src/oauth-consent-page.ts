@@ -1,3 +1,5 @@
+import { MCP_PERMISSIONS } from "./oauth-permissions";
+
 function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
@@ -69,14 +71,12 @@ export function renderOAuthConsentPage({
   readonly email: string;
   readonly scopes: readonly string[];
 }) {
-  const permissions = [
-    scopes.includes("working-cv:read")
-      ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>Read your working.cv data</strong><small>View your private CV, publication settings, analytics, and account export.</small></span></li>`
-      : "",
-    scopes.includes("working-cv:write")
-      ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>Update your working.cv data</strong><small>Edit and publish your CV, change your username, and manage images and account settings.</small></span></li>`
-      : "",
-  ].join("");
+  const permissions = MCP_PERMISSIONS.filter(({ scope }) => scopes.includes(scope))
+    .map(
+      ({ title, description }) =>
+        `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>${title}</strong><small>${description}</small></span></li>`,
+    )
+    .join("");
 
   return renderOAuthPage(
     `<h1>Connect ${escapeHtml(clientName)}?</h1><p class="lede">This MCP client is requesting access to your working.cv account.</p><p class="account">Signed in as <strong>${escapeHtml(email)}</strong></p><h2>Requested permissions</h2><ul>${permissions}</ul><p class="security">Your password and social login tokens are never shared with the client.</p><form method="post"><button class="deny" name="decision" value="deny">Deny</button><button class="approve" name="decision" value="approve">Allow access</button></form>`,

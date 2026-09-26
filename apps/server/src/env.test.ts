@@ -35,6 +35,23 @@ describe("parseServerEnv", () => {
 
   it("rejects an invalid CV document keyring", () => {
     expect(() => parseServerEnv({ ...validInput, CV_DOCUMENT_ACTIVE_KEY_ID: "v2" })).toThrow(
+      "CV_DOCUMENT_ACTIVE_KEY_ID, CV_DOCUMENT_KEY_V2",
+    );
+  });
+
+  it("allows a retired key to be removed after switching to a configured active key", () => {
+    expect(
+      parseServerEnv({
+        ...validInput,
+        CV_DOCUMENT_ACTIVE_KEY_ID: "v2",
+        CV_DOCUMENT_KEY_V1: undefined,
+        CV_DOCUMENT_KEY_V2: validInput.CV_DOCUMENT_KEY_V1,
+      }),
+    ).toMatchObject({
+      CV_DOCUMENT_ACTIVE_KEY_ID: "v2",
+      CV_DOCUMENT_KEY_V2: validInput.CV_DOCUMENT_KEY_V1,
+    });
+    expect(() => parseServerEnv({ ...validInput, CV_DOCUMENT_KEY_V1: undefined })).toThrow(
       "CV_DOCUMENT_ACTIVE_KEY_ID",
     );
   });

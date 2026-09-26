@@ -1,3 +1,4 @@
+import type { CvCertification, CvEducation, CvPosition, CvProject } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   type CvPdfBackground,
   type CvPdfDecoration,
 } from "~/lib/pdf-appearance";
-import type { CertificationData, EducationData, PositionData, ProjectData } from "~/lib/types";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import {
   createDefaultCvPdfExportSelection,
@@ -18,6 +18,7 @@ type SelectionIdsKey = "certificationIds" | "educationIds" | "positionIds" | "pr
 
 interface PdfExportOptionsModalProps {
   readonly data: CvPdfData;
+  readonly initialSelection?: CvPdfExportSelection;
   readonly onConfirm: (selection: CvPdfExportSelection) => Promise<boolean>;
   readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
@@ -33,7 +34,7 @@ function optionLabel(primary: string, secondary?: string | null) {
   return secondary ? `${primary} · ${secondary}` : primary;
 }
 
-function positionOptions(items: readonly PositionData[]): OptionItem[] {
+function positionOptions(items: readonly CvPosition[]): OptionItem[] {
   return items.map((item) => ({
     description: item.location,
     id: item.id,
@@ -41,7 +42,7 @@ function positionOptions(items: readonly PositionData[]): OptionItem[] {
   }));
 }
 
-function educationOptions(items: readonly EducationData[]): OptionItem[] {
+function educationOptions(items: readonly CvEducation[]): OptionItem[] {
   return items.map((item) => ({
     description: [item.degree, item.fieldOfStudy].filter(Boolean).join(" · ") || item.location,
     id: item.id,
@@ -49,7 +50,7 @@ function educationOptions(items: readonly EducationData[]): OptionItem[] {
   }));
 }
 
-function projectOptions(items: readonly ProjectData[]): OptionItem[] {
+function projectOptions(items: readonly CvProject[]): OptionItem[] {
   return items.map((item) => ({
     description: item.kind,
     id: item.id,
@@ -57,7 +58,7 @@ function projectOptions(items: readonly ProjectData[]): OptionItem[] {
   }));
 }
 
-function certificationOptions(items: readonly CertificationData[]): OptionItem[] {
+function certificationOptions(items: readonly CvCertification[]): OptionItem[] {
   return items.map((item) => ({
     description: item.issuer,
     id: item.id,
@@ -239,6 +240,7 @@ function OptionGroup({
 
 export function PdfExportOptionsModal({
   data,
+  initialSelection,
   onConfirm,
   onOpenChange,
   open,
@@ -247,8 +249,8 @@ export function PdfExportOptionsModal({
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    if (open) setSelection(createDefaultCvPdfExportSelection(data));
-  }, [data, open]);
+    if (open) setSelection(initialSelection ?? createDefaultCvPdfExportSelection(data));
+  }, [data, initialSelection, open]);
 
   const updateItemSelection = (key: SelectionIdsKey, id: string, checked: boolean) => {
     setSelection((current) => {
@@ -270,7 +272,12 @@ export function PdfExportOptionsModal({
   };
 
   return (
-    <Dialog.Root onOpenChange={onOpenChange} open={open}>
+    <Dialog.Root
+      onOpenChange={(nextOpen) => {
+        if (!exporting) onOpenChange(nextOpen);
+      }}
+      open={open}
+    >
       <Dialog.Content size="large">
         <Dialog.Close aria-label={m.profile_form_export_pdf_options_close()} disabled={exporting} />
         <Dialog.Header>

@@ -1,9 +1,9 @@
+import { employmentTypes, type EmploymentType } from "@working-cv/cv-document";
 import { Box, Button, Callout, Dialog, Select, VStack } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { formatEmploymentType } from "~/lib/employment-type";
 import type { ProfileImportData, ProfileImportDraft } from "~/lib/profile-import";
-import { employmentTypes, type EmploymentType } from "~/lib/types";
 import { m } from "~/paraglide/messages";
 import { ImportSelectionItem } from "./import-selection-item";
 
@@ -47,16 +47,14 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
     if (!file) return;
     setParsing(true);
     setError(null);
-    // The resume parsers only matter once a file is chosen, so they stay out of the settings chunk.
-    const profileImport = await import("~/lib/profile-import");
     try {
+      const profileImport = await import("~/lib/profile-import");
       const nextDraft = await profileImport.parseResumeFile(file);
       setDraft(nextDraft);
       setPositions(nextDraft.positions);
       setSelected(createSelection(nextDraft));
     } catch (caught) {
-      const code =
-        caught instanceof profileImport.ProfileImportError ? caught.code : "invalid_file";
+      const code = caught instanceof Error && "code" in caught ? caught.code : "invalid_file";
       setError(
         code === "file_too_large"
           ? m.profile_form_resume_file_too_large()

@@ -1,290 +1,196 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { CURRENT_D1_MIGRATIONS } from "./d1-migration-baseline.mjs";
 
-export const D1_SCHEMA_INVENTORY_QUERY = `SELECT type, name, tbl_name
-FROM sqlite_schema
-WHERE type IN ('table', 'index', 'trigger')
-ORDER BY type, name;`;
+export const D1_SCHEMA_INVENTORY_QUERY = `SELECT type, name, tbl_name AS table_name, sql FROM sqlite_schema
+  WHERE type IN ('table', 'index', 'trigger', 'view') ORDER BY type, name;`;
+const sections = ["objects", "columns", "foreignKeys", "indexes", "indexColumns"];
 
-export const D1_SCHEMA_COLUMN_INVENTORY_QUERIES = [
-  "account",
-  "company",
-  "company_logo",
-  "company_name",
-  "cv_document",
-  "cv_view_breakdown",
-  "cv_view_daily",
-  "cv_view_hourly",
-  "cv_view_salt",
-  "cv_view_visitor",
-  "cv_view_visitor_hour",
-  "legal_acceptance",
-  "public_cv",
-  "school",
-  "school_name",
-  "session",
-  "user",
-  "verification",
-].map((table) => ({
-  query: `SELECT '${table}' AS table_name, name AS column_name FROM pragma_table_info('${table}');`,
-  table,
-}));
-
-export const EXPECTED_D1_SCHEMA_INVENTORY = [
-  { type: "index", name: "account_provider_id_account_id_idx", table: "account" },
-  { type: "index", name: "account_user_id_idx", table: "account" },
-  { type: "index", name: "company_name_company_id_locale_idx", table: "company_name" },
-  { type: "index", name: "company_name_normalized_name_idx", table: "company_name" },
-  { type: "index", name: "company_name_primary_locale_idx", table: "company_name" },
-  { type: "index", name: "company_normalized_domain_idx", table: "company" },
-  { type: "index", name: "cv_view_breakdown_bucket_idx", table: "cv_view_breakdown" },
-  { type: "index", name: "cv_view_hourly_hour_idx", table: "cv_view_hourly" },
-  { type: "index", name: "cv_view_visitor_day_idx", table: "cv_view_visitor" },
-  {
-    type: "index",
-    name: "cv_view_visitor_hour_hour_idx",
-    table: "cv_view_visitor_hour",
-  },
-  {
-    type: "index",
-    name: "legal_acceptance_user_terms_version_idx",
-    table: "legal_acceptance",
-  },
-  {
-    type: "index",
-    name: "public_cv_discoverable_updated_at_idx",
-    table: "public_cv",
-  },
-  {
-    type: "index",
-    name: "public_cv_discoverable_user_id_idx",
-    table: "public_cv",
-  },
-  {
-    type: "index",
-    name: "public_cv_share_token_idx",
-    table: "public_cv",
-  },
-  { type: "index", name: "school_name_normalized_name_idx", table: "school_name" },
-  { type: "index", name: "school_name_primary_locale_idx", table: "school_name" },
-  { type: "index", name: "school_name_school_id_locale_idx", table: "school_name" },
-  { type: "index", name: "school_normalized_domain_idx", table: "school" },
-  { type: "index", name: "session_token_unique", table: "session" },
-  { type: "index", name: "session_user_id_idx", table: "session" },
-  { type: "index", name: "user_email_unique", table: "user" },
-  { type: "index", name: "user_username_unique", table: "user" },
-  { type: "index", name: "verification_expires_at_idx", table: "verification" },
-  {
-    type: "index",
-    name: "verification_identifier_created_at_idx",
-    table: "verification",
-  },
-  { type: "table", name: "account", table: "account" },
-  { type: "table", name: "company", table: "company" },
-  { type: "table", name: "company_logo", table: "company_logo" },
-  { type: "table", name: "company_name", table: "company_name" },
-  { type: "table", name: "cv_document", table: "cv_document" },
-  { type: "table", name: "cv_view_breakdown", table: "cv_view_breakdown" },
-  { type: "table", name: "cv_view_daily", table: "cv_view_daily" },
-  { type: "table", name: "cv_view_hourly", table: "cv_view_hourly" },
-  { type: "table", name: "cv_view_salt", table: "cv_view_salt" },
-  { type: "table", name: "cv_view_visitor", table: "cv_view_visitor" },
-  { type: "table", name: "cv_view_visitor_hour", table: "cv_view_visitor_hour" },
-  { type: "table", name: "legal_acceptance", table: "legal_acceptance" },
-  { type: "table", name: "public_cv", table: "public_cv" },
-  { type: "table", name: "school", table: "school" },
-  { type: "table", name: "school_name", table: "school_name" },
-  { type: "table", name: "session", table: "session" },
-  { type: "table", name: "user", table: "user" },
-  { type: "table", name: "verification", table: "verification" },
-];
-
-const EXPECTED_COLUMNS_BY_TABLE = {
-  account: [
-    "id",
-    "account_id",
-    "provider_id",
-    "user_id",
-    "access_token",
-    "refresh_token",
-    "id_token",
-    "access_token_expires_at",
-    "refresh_token_expires_at",
-    "scope",
-    "created_at",
-    "updated_at",
-  ],
-  company: [
-    "id",
-    "home_country_code",
-    "website_url",
-    "normalized_domain",
-    "search_priority",
-    "status",
-    "source_type",
-    "source_reference",
-    "created_at",
-    "updated_at",
-  ],
-  company_logo: [
-    "company_id",
-    "asset_url",
-    "mime_type",
-    "checksum",
-    "source_url",
-    "source_repository",
-    "source_version",
-    "license_type",
-    "license_url",
-    "guidelines_url",
-    "reviewed_at",
-    "next_review_at",
-  ],
-  company_name: ["company_id", "locale", "name", "normalized_name", "kind", "is_primary"],
-  cv_document: ["user_id", "payload", "version"],
-  cv_view_breakdown: ["user_id", "bucket", "dimension", "value", "views"],
-  cv_view_daily: ["user_id", "day", "views", "uniques"],
-  cv_view_hourly: ["user_id", "hour", "views", "uniques"],
-  cv_view_salt: ["day", "salt"],
-  cv_view_visitor: ["user_id", "day", "visitor_hash"],
-  cv_view_visitor_hour: ["user_id", "hour", "visitor_hash"],
-  legal_acceptance: [
-    "id",
-    "user_id",
-    "terms_version",
-    "privacy_version",
-    "accepted_at",
-    "locale",
-    "age_14_confirmed",
-  ],
-  public_cv: [
-    "user_id",
-    "payload",
-    "version",
-    "discoverable",
-    "display_name",
-    "headline",
-    "location",
-    "public_url_enabled",
-    "share_token",
-    "updated_at",
-  ],
-  school: [
-    "id",
-    "home_country_code",
-    "website_url",
-    "normalized_domain",
-    "school_type",
-    "search_priority",
-    "status",
-    "source_type",
-    "source_reference",
-    "created_at",
-    "updated_at",
-  ],
-  school_name: ["school_id", "locale", "name", "normalized_name", "kind", "is_primary"],
-  session: [
-    "id",
-    "expires_at",
-    "token",
-    "created_at",
-    "updated_at",
-    "ip_address",
-    "user_agent",
-    "user_id",
-  ],
-  user: [
-    "id",
-    "name",
-    "email",
-    "email_verified",
-    "image",
-    "username",
-    "preferred_locale",
-    "created_at",
-    "updated_at",
-  ],
-  verification: ["id", "identifier", "value", "expires_at", "created_at", "updated_at"],
-};
-
-export const EXPECTED_D1_SCHEMA_COLUMNS = Object.entries(EXPECTED_COLUMNS_BY_TABLE).flatMap(
-  ([table, columns]) => columns.map((column) => ({ column, table })),
-);
-
-function normalizeObject({ name, table, tbl_name: tableName, type }) {
-  return { name, table: table ?? tableName, type };
+function sqlString(value) {
+  return `'${value.replaceAll("'", "''")}'`;
 }
 
-function inventoryKey({ name, table, type }) {
-  return `${type}:${name}:${table}`;
+function isSystemTable(name) {
+  return name.startsWith("sqlite_") || name.startsWith("_cf_") || name === "d1_migrations";
 }
 
-function isSystemOwned({ name, table }) {
+function normalizeSql(sql) {
+  if (sql == null) return null;
+  return (sql.match(/'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\s+|./gs) ?? [])
+    .map((token) => {
+      if (token.startsWith("'")) return token;
+      if (token.startsWith('"') || token.startsWith("`")) return token.slice(1, -1).toLowerCase();
+      return token.trim().toLowerCase();
+    })
+    .join("");
+}
+
+function tableTokens(sql) {
   return (
-    name.startsWith("sqlite_") ||
-    name.startsWith("_cf_") ||
-    table.startsWith("sqlite_") ||
-    table.startsWith("_cf_") ||
-    name === "d1_migrations" ||
-    table === "d1_migrations"
+    sql.match(/'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\[[^\]]*\]|[\w$]+|[^\s]/g) ?? []
+  ).map((token) => {
+    if (token.startsWith("'")) return token;
+    if (['"', "`", "["].includes(token[0])) return token.slice(1, -1).toLowerCase();
+    return token.toLowerCase();
+  });
+}
+
+function closingParenthesis(tokens, opening) {
+  let depth = 0;
+  for (let index = opening; index < tokens.length; index += 1) {
+    if (tokens[index] === "(") depth += 1;
+    if (tokens[index] === ")" && --depth === 0) return index;
+  }
+  throw new Error("Invalid table definition in D1 schema inventory");
+}
+
+/** ALTER TABLE may change physical column order and inline otherwise equivalent CHECKs. */
+function normalizeTableSql(sql, table) {
+  const tokens = tableTokens(sql);
+  const opening = tokens.indexOf("(");
+  const closing = closingParenthesis(tokens, opening);
+  const definitions = [];
+  const checks = [];
+  let definition = [];
+  for (let index = opening + 1; index < closing; index += 1) {
+    const token = tokens[index];
+    if (token === "constraint") {
+      index += 1;
+    } else if (token === "check" && tokens[index + 1] === "(") {
+      const end = closingParenthesis(tokens, index + 1);
+      const expression = tokens
+        .slice(index + 2, end)
+        .filter(
+          (value, offset, items) =>
+            !(value === table.toLowerCase() && items[offset + 1] === ".") &&
+            !(value === "." && items[offset - 1] === table.toLowerCase()),
+        );
+      checks.push(JSON.stringify(expression));
+      index = end;
+    } else if (token === "(") {
+      const end = closingParenthesis(tokens, index);
+      definition.push(...tokens.slice(index, end + 1));
+      index = end;
+    } else if (token === ",") {
+      if (definition.length) definitions.push(JSON.stringify(definition));
+      definition = [];
+    } else {
+      definition.push(token);
+    }
+  }
+  if (definition.length) definitions.push(JSON.stringify(definition));
+  return JSON.stringify({
+    declaration: tokens.slice(0, opening),
+    definitions: definitions.toSorted(),
+    checks: checks.toSorted(),
+    options: tokens.slice(closing + 1),
+  });
+}
+
+function normalizeSnapshot(snapshot) {
+  return Object.fromEntries(
+    sections.map((section) => [
+      section,
+      snapshot[section]
+        .filter(({ table_name: table }) => !isSystemTable(table))
+        .map((row) =>
+          Object.fromEntries(
+            Object.entries(row)
+              .filter(
+                ([key]) =>
+                  !(section === "columns" && key === "position") &&
+                  !(section === "indexColumns" && key === "cid" && row.column_name != null),
+              )
+              .map(([key, value]) => [
+                key,
+                key === "sql" && row.type === "table"
+                  ? normalizeTableSql(value, row.table_name)
+                  : key === "sql" || key === "default_value"
+                    ? normalizeSql(value)
+                    : value,
+              ]),
+          ),
+        )
+        .toSorted((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right))),
+    ]),
   );
 }
 
-export function compareD1SchemaInventory(actualObjects) {
-  const expectedByKey = new Map(
-    EXPECTED_D1_SCHEMA_INVENTORY.map((object) => [inventoryKey(object), object]),
-  );
-  const actual = actualObjects.map(normalizeObject).filter((object) => !isSystemOwned(object));
-  const actualByKey = new Map(actual.map((object) => [inventoryKey(object), object]));
-
-  return {
-    missing: EXPECTED_D1_SCHEMA_INVENTORY.filter(
-      (object) => !actualByKey.has(inventoryKey(object)),
+export function readD1Schema(query, queryBatch = (queries) => queries.flatMap(query)) {
+  const objects = query(D1_SCHEMA_INVENTORY_QUERY);
+  const tables = objects
+    .filter(({ type, table_name: table }) => type === "table" && !isSystemTable(table))
+    .map(({ name }) => name);
+  const union = (queries) => {
+    const rows = [];
+    for (let offset = 0; offset < queries.length; offset += 8) {
+      rows.push(...queryBatch(queries.slice(offset, offset + 8)));
+    }
+    return rows;
+  };
+  const columns = union(
+    tables.map(
+      (table) => `SELECT ${sqlString(table)} AS table_name, cid AS position, name AS column_name,
+    type AS column_type, "notnull" AS required, dflt_value AS default_value, pk AS primary_key
+    FROM pragma_table_info(${sqlString(table)})`,
     ),
-    unexpected: actual.filter((object) => !expectedByKey.has(inventoryKey(object))),
-  };
+  );
+  const foreignKeys = union(
+    tables.map(
+      (table) => `SELECT ${sqlString(table)} AS table_name, id, seq, "table" AS target_table,
+    "from" AS source_column, "to" AS target_column, on_update, on_delete, match
+    FROM pragma_foreign_key_list(${sqlString(table)})`,
+    ),
+  );
+  const indexes = union(
+    tables.map(
+      (
+        table,
+      ) => `SELECT ${sqlString(table)} AS table_name, name AS index_name, "unique" AS is_unique,
+    origin, partial FROM pragma_index_list(${sqlString(table)})`,
+    ),
+  );
+  const indexColumns = union(
+    indexes.map(
+      ({ table_name: table, index_name: index }) => `SELECT ${sqlString(table)} AS table_name,
+    ${sqlString(index)} AS index_name, seqno AS position, cid, name AS column_name,
+    "desc" AS descending, coll AS collation, "key" AS key_column FROM pragma_index_xinfo(${sqlString(index)})`,
+    ),
+  );
+  return { objects, columns, foreignKeys, indexes, indexColumns };
 }
 
-function formatObject({ name, table, type }) {
-  return `${type} ${name} on ${table}`;
+export function createMigrationDatabase(migrations = CURRENT_D1_MIGRATIONS) {
+  const database = new DatabaseSync(":memory:");
+  try {
+    for (const migration of migrations) {
+      database.exec(readFileSync(new URL(`../../drizzle/${migration}`, import.meta.url), "utf8"));
+    }
+    return database;
+  } catch (error) {
+    database.close();
+    throw error;
+  }
 }
 
-export function assertD1SchemaInventory(actualObjects) {
-  const { missing, unexpected } = compareD1SchemaInventory(actualObjects);
-  const details = [
-    ...missing.map((object) => `Missing: ${formatObject(object)}`),
-    ...unexpected.map((object) => `Unexpected: ${formatObject(object)}`),
-  ];
-
-  assert.equal(details.length, 0, `D1 schema inventory drift detected:\n${details.join("\n")}`);
+export function expectedD1Schema() {
+  const database = createMigrationDatabase();
+  try {
+    return readD1Schema((sql) => database.prepare(sql).all());
+  } finally {
+    database.close();
+  }
 }
 
-function columnKey({ column, column_name: columnName, table, table_name: tableName }) {
-  return `${table ?? tableName}:${column ?? columnName}`;
-}
-
-export function compareD1SchemaColumns(actualColumns) {
-  const expectedKeys = new Set(EXPECTED_D1_SCHEMA_COLUMNS.map(columnKey));
-  const applicationTables = new Set(Object.keys(EXPECTED_COLUMNS_BY_TABLE));
-  const actual = actualColumns
-    .map(({ column, column_name: columnName, table, table_name: tableName }) => ({
-      column: column ?? columnName,
-      table: table ?? tableName,
-    }))
-    .filter(({ table }) => applicationTables.has(table));
-  const actualKeys = new Set(actual.map(columnKey));
-
-  return {
-    missing: EXPECTED_D1_SCHEMA_COLUMNS.filter((column) => !actualKeys.has(columnKey(column))),
-    unexpected: actual.filter((column) => !expectedKeys.has(columnKey(column))),
-  };
-}
-
-export function assertD1SchemaColumns(actualColumns) {
-  const { missing, unexpected } = compareD1SchemaColumns(actualColumns);
-  const details = [
-    ...missing.map(({ column, table }) => `Missing: column ${table}.${column}`),
-    ...unexpected.map(({ column, table }) => `Unexpected: column ${table}.${column}`),
-  ];
-
-  assert.equal(details.length, 0, `D1 schema column drift detected:\n${details.join("\n")}`);
+export function assertD1Schema(actual, expected = expectedD1Schema()) {
+  const normalizedActual = normalizeSnapshot(actual);
+  const normalizedExpected = normalizeSnapshot(expected);
+  for (const section of sections) {
+    assert.deepEqual(
+      normalizedActual[section],
+      normalizedExpected[section],
+      `D1 schema ${section} drift detected`,
+    );
+  }
 }

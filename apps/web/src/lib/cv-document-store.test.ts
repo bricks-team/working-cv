@@ -1,33 +1,17 @@
+import { createEmptyCvDocument, type CvDocument } from "@working-cv/cv-document";
 import { describe, expect, it } from "vitest";
 import {
   addCertificationToDocument,
   addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
-  createEmptyCvDocument,
   deletePositionFromDocument,
   reorderCvDocument,
-  serializePublicCv,
   updateAppearanceInDocument,
   updateProfileInDocument,
 } from "./cv-document-store";
-import type { CvDocument } from "./cv-document";
 
 describe("CV document state", () => {
-  it("creates an empty document with stable ordering arrays", () => {
-    expect(createEmptyCvDocument()).toEqual({
-      certificationOrder: [],
-      certifications: [],
-      educationOrder: [],
-      educations: [],
-      positionOrder: [],
-      positions: [],
-      profile: null,
-      projectOrder: [],
-      projects: [],
-    });
-  });
-
   it("updates profile and position ordering without mutating the previous document", () => {
     const initial = createEmptyCvDocument();
     const withProfile = updateProfileInDocument(initial, { displayName: "Ada" });
@@ -37,7 +21,7 @@ describe("CV document state", () => {
       id: "position-1",
       role: "Engineer",
       showInCv: true,
-      startDate: "2024",
+      startDate: "2024-01",
     });
     const reordered = reorderCvDocument(withPosition, "positions", ["position-1"]);
     const withoutPosition = deletePositionFromDocument(reordered, "position-1");
@@ -55,35 +39,6 @@ describe("CV document state", () => {
 
     expect(initial.appearance).toBeUndefined();
     expect(updated.appearance).toEqual({ backgroundColor: "#F3F8FA" });
-  });
-
-  it("serializes the decrypted document for an explicit public publication", () => {
-    const document = updateProfileInDocument(createEmptyCvDocument(), {
-      displayName: "Public name",
-    });
-
-    expect(JSON.parse(serializePublicCv(document))).toEqual(document);
-  });
-
-  it("excludes hidden items and their order identifiers from the public snapshot", () => {
-    const privateDocument = addProjectToDocument(createEmptyCvDocument(), {
-      id: "private-project",
-      showInCv: false,
-      title: "Internal launch",
-    });
-    const publicDocument = addProjectToDocument(privateDocument, {
-      id: "public-project",
-      showInCv: true,
-      title: "Public launch",
-    });
-
-    const snapshot = JSON.parse(serializePublicCv(publicDocument)) as CvDocument;
-
-    expect(snapshot.projects).toEqual([
-      expect.objectContaining({ id: "public-project", showInCv: true }),
-    ]);
-    expect(snapshot.projectOrder).toEqual(["public-project"]);
-    expect(publicDocument.projects).toHaveLength(2);
   });
 
   it("inserts new experience and projects into their latest date position", () => {

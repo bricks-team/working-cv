@@ -12,6 +12,7 @@ export default defineConfig({
       {
         resolve: { tsconfigPaths: true },
         test: {
+          env: { VITE_SERVER_URL: "http://localhost:8787" },
           environment: "node",
           include: ["src/**/*.test.ts"],
           name: "node",
@@ -21,6 +22,7 @@ export default defineConfig({
         plugins: [react()],
         resolve: { tsconfigPaths: true },
         test: {
+          env: { VITE_SERVER_URL: "http://localhost:8787" },
           environment: "jsdom",
           include: ["src/**/*.test.tsx"],
           name: "dom",

@@ -1,30 +1,21 @@
-import { check, object, optional, pipe, safeParse, string, url } from "valibot";
+import { check, object, pipe, safeParse, string, url } from "valibot";
 
-const LOCAL_SERVER_URL = "http://localhost:8787";
 const HTTP_URL_PATTERN = /^https?:\/\//;
-const PLACEHOLDER_PATTERN = /^(your-|change-me|placeholder)/i;
 
 const webEnvSchema = object({
-  SERVER_URL: optional(
-    pipe(
-      string(),
-      url(),
-      check((value) => HTTP_URL_PATTERN.test(value)),
-      check((value) => !PLACEHOLDER_PATTERN.test(value)),
-    ),
-    LOCAL_SERVER_URL,
+  VITE_SERVER_URL: pipe(
+    string(),
+    url(),
+    check((value) => HTTP_URL_PATTERN.test(value)),
   ),
 });
 
 interface WebEnv {
-  SERVER_URL: string;
+  VITE_SERVER_URL: string;
 }
 
 export function parseWebEnv(input: Record<string, unknown>): WebEnv {
-  const result = safeParse(webEnvSchema, {
-    ...input,
-    SERVER_URL: input.SERVER_URL === "" ? undefined : input.SERVER_URL,
-  });
+  const result = safeParse(webEnvSchema, input);
   if (!result.success) {
     const fields = new Set(
       result.issues.map((issue) => {
