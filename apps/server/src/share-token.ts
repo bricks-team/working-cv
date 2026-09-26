@@ -16,5 +16,3 @@ export function createShareToken() {
 export function isShareToken(value: unknown): value is string {
   return typeof value === "string" && SHARE_TOKEN_PATTERN.test(value);
 }
-
-export { SHARE_TOKEN_PATTERN };

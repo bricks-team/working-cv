@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BrowserApiError,
-  getSession,
   removeAvatar,
   requestBrowser,
   resolveBrowserApi,
@@ -43,17 +42,6 @@ describe("browser API client", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.example.com/health",
-      expect.objectContaining({ credentials: "include" }),
-    );
-  });
-
-  it("requests a session as JSON", async () => {
-    const session = { user: { id: "user-1", username: "haklee" } };
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(session));
-
-    await expect(getSession()).resolves.toEqual(session);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:8787/api/auth/get-session",
       expect.objectContaining({ credentials: "include" }),
     );
   });

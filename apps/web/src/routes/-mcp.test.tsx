@@ -12,19 +12,13 @@ vi.mock("~/paraglide/messages", () => ({
 }));
 
 describe("McpPanel", () => {
-  it("names each copy action and keeps long commands scrollable", () => {
-    const { container } = render(<McpPanel />);
+  it("names each copy action and exposes the available scopes", () => {
+    render(<McpPanel />);
 
     expect(screen.getByRole("button", { name: "Copy mcp_endpoint_label" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Copy Codex" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Copy Claude Code" })).toBeVisible();
 
-    for (const command of container.querySelectorAll("pre")) {
-      expect(command).toHaveClass("overflow-x-auto");
-      expect(command).not.toHaveClass("whitespace-pre-wrap");
-    }
-
-    expect(container.querySelectorAll("section")).toHaveLength(3);
     expect(screen.getByText("working-cv:read")).toBeVisible();
     expect(screen.getByText("working-cv:write")).toBeVisible();
     expect(

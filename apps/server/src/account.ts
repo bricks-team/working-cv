@@ -271,5 +271,3 @@ export function createRuntimeAccountHandler(bindings: ServerBindings) {
     },
   });
 }
-
-export { ACCOUNT_ROUTE, EXPORT_FILENAME, EXPORT_ROUTE };
