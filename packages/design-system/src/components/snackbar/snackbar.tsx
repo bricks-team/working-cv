@@ -31,7 +31,7 @@ export interface SnackbarProviderProps {
   timeout?: number;
 }
 
-export interface SnackbarProps extends Omit<ComponentProps<"div">, "children"> {
+interface SnackbarProps extends Omit<ComponentProps<"div">, "children"> {
   closeLabel: string;
   message: string;
   onClose: () => void;
@@ -49,7 +49,7 @@ export function useSnackbar() {
   return context;
 }
 
-export function Snackbar({
+function Snackbar({
   className,
   closeLabel,
   message,

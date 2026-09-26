@@ -11,14 +11,6 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    backgrounds: {
-      default: "light",
-      values: [
-        { name: "light", value: "#FFFFFF" },
-        { name: "dark", value: "#171717" },
-        { name: "wash", value: "#F6F6F6" },
-      ],
-    },
   },
 };
 export default preview;

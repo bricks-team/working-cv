@@ -1,39 +1,40 @@
+import { getResponseHeaders, requestHandler } from "@tanstack/react-start/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-  incoming: new Headers(),
-  request: vi.fn(),
-  responseHeaders: vi.fn(),
-}));
+const state = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({ handler: (handler: () => Promise<unknown>) => handler }),
-}));
-vi.mock("@tanstack/react-start/server", () => ({
-  getRequestHeader: (name: string) => state.incoming.get(name) ?? undefined,
-  setResponseHeaders: state.responseHeaders,
 }));
 vi.mock("~/lib/browser-api/client", () => ({ requestBrowser: state.request }));
 
 import { getServerSession } from "./session.functions";
 
+function sessionResponse(headers = new Headers(), existingCookie?: string) {
+  const handle = requestHandler(async () => {
+    if (existingCookie) getResponseHeaders().append("set-cookie", existingCookie);
+    return Response.json(await getServerSession());
+  });
+  return handle(new Request("https://www.working.cv/dashboard", { headers }), {});
+}
+
 describe("SSR session forwarding", () => {
   beforeEach(() => {
-    state.incoming = new Headers();
     state.request
       .mockReset()
       .mockImplementation(async () => Response.json({ user: { id: "user" } }));
-    state.responseHeaders.mockReset();
   });
 
   it("keeps different clients in separate API rate-limit buckets across the SSR hop", async () => {
-    state.incoming = new Headers({
-      cookie: "session=first",
-      "cf-connecting-ip": "2001:db8::1",
-      "x-real-ip": "198.51.100.99",
-    });
-    await getServerSession();
-    state.incoming = new Headers({ cookie: "session=second", "cf-connecting-ip": "2001:db8::2" });
-    await getServerSession();
+    const response = await sessionResponse(
+      new Headers({
+        cookie: "session=first",
+        "cf-connecting-ip": "2001:db8::1",
+        "x-real-ip": "198.51.100.99",
+      }),
+    );
+    await sessionResponse(
+      new Headers({ cookie: "session=second", "cf-connecting-ip": "2001:db8::2" }),
+    );
     const headers = state.request.mock.calls.map(([, request]) => new Headers(request.headers));
     expect(headers.map((value) => value.get("cf-connecting-ip"))).toEqual([
       "2001:db8::1",
@@ -44,19 +45,56 @@ describe("SSR session forwarding", () => {
       "session=first",
       "session=second",
     ]);
-    const responseHeaders = state.responseHeaders.mock.calls[0]?.[0] as Headers;
-    expect(responseHeaders.get("cache-control")).toBe("private, no-store");
-    expect(responseHeaders.get("vary")).toBe("Cookie");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBe("Cookie");
   });
 
   it("does not promote user-supplied forwarding headers to a trusted client address", async () => {
-    state.incoming = new Headers({
-      "x-forwarded-for": "198.51.100.1",
-      "x-real-ip": "198.51.100.2",
-      authorization: "Bearer ignored",
-    });
-    await getServerSession();
+    await sessionResponse(
+      new Headers({
+        cookie: "locale=en",
+        "x-forwarded-for": "198.51.100.1",
+        "x-real-ip": "198.51.100.2",
+        authorization: "Bearer ignored",
+      }),
+    );
     const headers = new Headers(state.request.mock.calls[0]?.[1].headers);
-    expect([...headers]).toEqual([]);
+    expect([...headers]).toEqual([["cookie", "locale=en"]]);
+  });
+
+  it("returns an uncached signed-out result without contacting auth when cookies are absent", async () => {
+    const response = await sessionResponse(new Headers({ authorization: "Bearer ignored" }));
+
+    expect(await response.json()).toBeNull();
+    expect(state.request).not.toHaveBeenCalled();
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBe("Cookie");
+  });
+
+  it("forwards refresh and deletion cookies without merging them or trusting other upstream headers", async () => {
+    const existingCookie = "theme=dark; Path=/";
+    const cookies = [
+      "__Secure-working-cv.session_token=signed-token; Max-Age=604800; Domain=working.cv; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "__Secure-working-cv.session_data=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Domain=working.cv; Path=/; HttpOnly; Secure; SameSite=Lax",
+    ];
+    const upstreamHeaders = new Headers({
+      "cache-control": "public, max-age=3600",
+      "x-upstream-only": "private-auth-metadata",
+    });
+    for (const cookie of cookies) upstreamHeaders.append("set-cookie", cookie);
+    state.request.mockResolvedValue(
+      Response.json({ user: { id: "user" } }, { headers: upstreamHeaders }),
+    );
+
+    const response = await sessionResponse(
+      new Headers({ cookie: "session=existing" }),
+      existingCookie,
+    );
+
+    expect(response.headers.getSetCookie()).toEqual([existingCookie, ...cookies]);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBe("Cookie");
+    expect(response.headers.has("x-upstream-only")).toBe(false);
+    expect(await response.json()).toEqual({ user: { id: "user" } });
   });
 });

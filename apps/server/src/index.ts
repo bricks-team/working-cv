@@ -1,7 +1,8 @@
 type RequestHandler = (request: Request) => Response | Promise<Response>;
 
 import { createRuntimeAccountHandler, resumePendingAccountDeletions } from "./account";
-import { getAuth, isActiveUser } from "./auth";
+import { isActiveUser } from "./auth";
+import { createRuntimeAuthHandler } from "./auth-handler";
 import { createRuntimeAvatarHandler } from "./avatar";
 import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { createCorsPolicy, handleCors, withCors } from "./cors";
@@ -100,19 +101,7 @@ function getRuntime(bindings: ServerBindings) {
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
     handleAccount: createRuntimeAccountHandler(bindings),
     handleAvatar: createRuntimeAvatarHandler(bindings),
-    handleAuth: async (request) => {
-      const auth = await getAuth(bindings);
-      if (request.headers.has("cookie")) {
-        const session = await auth.api.getSession({ headers: request.headers });
-        if (session && !(await isActiveUser(bindings, session.user.id))) {
-          return new Response("Account deletion is pending", {
-            status: 403,
-            headers: { "cache-control": "no-store" },
-          });
-        }
-      }
-      return auth.handler(request);
-    },
+    handleAuth: createRuntimeAuthHandler(bindings),
     handleCompanyLogo: createRuntimeCompanyLogoHandler(bindings),
     handleCvImage: createRuntimeCvImageHandler(bindings),
     handleCvView: createRuntimeCvViewHandler(bindings),

@@ -420,7 +420,10 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
   return createCvViewHandler({
     getSession: async (headers) => {
       const auth = await getAuth(bindings);
-      return (await auth.api.getSession({ headers })) as ViewSession | null;
+      return (await auth.api.getSession({
+        headers,
+        query: { disableRefresh: true },
+      })) as ViewSession | null;
     },
     isAllowedOrigin: (origin) => origin !== null && allowed.has(origin),
     now: () => new Date(),

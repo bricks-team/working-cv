@@ -1,6 +1,6 @@
 # Pretendard 전달 방식
 
-- Reviewed: 2026-08-02
+- Reviewed: 2026-09-26
 
 ### Sources
 
@@ -10,9 +10,9 @@
 
 ### Adopt
 
-- 공식 문서의 고정된 `v1.3.9` variable dynamic-subset stylesheet를 사용해요.
+- 고정된 `pretendard@1.3.9` 패키지의 variable dynamic-subset stylesheet를 빌드에 포함해 같은 출처에서 제공해요. 브라우저는 화면에 필요한 문자 범위의 글꼴 파일만 내려받아요.
 - 공용 sans stack에서 `Pretendard Variable` 뒤에 한국어와 system fallback을 둬요.
-- stylesheet origin에 preconnect하고 CDN이 실패해도 내용을 읽을 수 있게 해요.
+- `font-display: swap`과 fallback 글꼴로 글꼴 다운로드 중에도 내용을 읽을 수 있게 해요.
 - 브라우저 회귀 검사에서 font 요청이 막힌 경우의 layout shift를 확인해요.
 
 ### Do Not Adopt
@@ -22,7 +22,7 @@
 
 ### Provenance
 
-- Pretendard `v1.3.9`는 SIL Open Font License 1.1을 사용해요. 저장소는 공식 stylesheet에 link하며 font file을 복사하지 않아요.
+- Pretendard `v1.3.9`는 SIL Open Font License 1.1을 사용해요. 설치된 패키지의 stylesheet와 글꼴을 수정 없이 빌드 산출물로 제공하며 소스 저장소에 별도 바이너리를 복사하지 않아요.
 
 ### Local Evidence
 

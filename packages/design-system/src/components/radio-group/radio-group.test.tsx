@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { RadioGroup, Radiomark } from "./index";
+import { RadioGroup } from "./index";
+import { Radiomark } from "./radio-group";
 
 describe("RadioGroup", () => {
   it("moves selection with arrow keys", async () => {
