@@ -56,7 +56,7 @@ for (let version = 1; version <= 8; version += 1) {
 }
 const remoteQuery = remote ? await createRemoteD1Query({ serverRoot, env: childEnv }) : undefined;
 
-function execute(query: string): RotationDocument[] {
+function executeLocal(query: string): RotationDocument[] {
   const directory = mkdtempSync(resolve(tmpdir(), "working-cv-rotation-"));
   const queryPath = resolve(directory, "query.sql");
   writeFileSync(queryPath, query, { mode: 0o600 });
@@ -65,7 +65,7 @@ function execute(query: string): RotationDocument[] {
     "d1",
     "execute",
     "working-cv-db",
-    remote ? "--remote" : "--local",
+    "--local",
     "--file",
     queryPath,
     "--json",
@@ -105,18 +105,18 @@ await forEachBatch(rotationTargets, async (target) => {
             afterId,
             BATCH_SIZE,
           ])) as RotationDocument[])
-        : execute(
+        : executeLocal(
             `${select} WHERE ${identity} > ${sqlString(afterId)} ORDER BY ${identity} LIMIT ${BATCH_SIZE};`,
           ),
     load: async (id) => {
       const rows = remoteQuery
         ? ((await remoteQuery(`${select} WHERE ${identity} = ?;`, [id])) as RotationDocument[])
-        : execute(`${select} WHERE ${identity} = ${sqlString(id)};`);
+        : executeLocal(`${select} WHERE ${identity} = ${sqlString(id)};`);
       return rows[0] ?? null;
     },
     compareAndSwap: async (document, payload) => {
       if (!remoteQuery)
-        return execute(rotationCompareAndSwapSql(target, document, payload)).length === 1;
+        return executeLocal(rotationCompareAndSwapSql(target, document, payload)).length === 1;
       const query = rotationCompareAndSwapQuery(target, document, payload);
       return (await remoteQuery(query.sql, query.params)).length === 1;
     },

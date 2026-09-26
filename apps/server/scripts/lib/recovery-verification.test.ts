@@ -17,7 +17,7 @@ import { createCvDocumentCipher } from "../../src/cv-document-crypto";
 import { sha256, verifyRecoveryData } from "./recovery-verification";
 import { createMigrationDatabase } from "./d1-schema-inventory.mjs";
 
-test("rejects unsupported private and public document versions during recovery", async () => {
+test("rejects unencrypted private documents and unsupported private and public versions during recovery", async () => {
   const cipher = await createCvDocumentCipher({
     activeKeyId: "v1",
     keys: { v1: Buffer.alloc(32, 9).toString("base64url") },
@@ -41,6 +41,10 @@ test("rejects unsupported private and public document versions during recovery",
     },
     users: [{ id: "owner", image: null, deletionRequestedAt: null }],
   };
+  await assert.rejects(
+    verifyRecoveryData({ ...input, documents: [{ userId: "owner", payload, version: 1 }] }),
+    { message: "Invalid encrypted CV document" },
+  );
   await assert.rejects(
     verifyRecoveryData({
       ...input,

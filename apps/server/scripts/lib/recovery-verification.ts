@@ -131,7 +131,6 @@ export async function verifyRecoveryData({
   await forEachBatch(documents, async (document) => {
     if (!owners.has(document.userId)) throw new Error("Restored document has no active owner");
     const keyId = encryptedCvDocumentKeyId(document.payload);
-    if (!keyId) throw new Error("Restored document is not encrypted");
     actualKeyIds.add(keyId);
     const plaintext = await cipher.decrypt(document.payload, document.userId, document.version);
     requireDocumentAssets(plaintext, document.userId, document.version);
