@@ -1,6 +1,7 @@
+import { publishCvDocument, saveCvDocument } from "~/cv-documents";
 import { and, eq } from "drizzle-orm";
 import { GraphQLError } from "graphql";
-import { cvDocument, publicCv, user } from "~/db/schema";
+import { publicCv, user } from "~/db/schema";
 import { createShareToken } from "~/share-token";
 import { builder } from "./builder";
 import type { GraphQLContext } from "./context";
@@ -16,39 +17,10 @@ function requireUserId(ctx: GraphQLContext): string {
   return ctx.userId;
 }
 
-const MAX_CV_DOCUMENT_LENGTH = 1_000_000;
-const MAX_PUBLIC_SUMMARY_LENGTH = 160;
-
-function assertCvDocumentInput(input: typeof CvDocumentInput.$inferInput): void {
-  if (
-    input.version !== 1 ||
-    input.payload.length === 0 ||
-    input.payload.length > MAX_CV_DOCUMENT_LENGTH
-  ) {
-    throw validationError("Unsupported CV document");
-  }
-  try {
-    const value: unknown = JSON.parse(input.payload);
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("Invalid document");
-    }
-  } catch {
-    throw validationError("Unsupported CV document");
-  }
-}
-
 function assertUsername(value: string): void {
   if (!isValidUsername(value)) {
     throw validationError("Invalid username");
   }
-}
-
-function normalizePublicSummary(value: string | null | undefined): string | null {
-  const normalized = value?.trim() ?? "";
-  if (normalized.length > MAX_PUBLIC_SUMMARY_LENGTH) {
-    throw validationError("Public CV summary fields must not exceed 160 characters");
-  }
-  return normalized || null;
 }
 
 const UsernameRef = builder.objectRef<{ username: string }>("Username");
@@ -101,62 +73,12 @@ builder.mutationType({
     saveDocument: t.field({
       type: CvRef,
       args: { input: t.arg({ type: CvDocumentInput, required: true }) },
-      resolve: async (_root, { input }, ctx) => {
-        const userId = requireUserId(ctx);
-        assertCvDocumentInput(input);
-        const storedPayload = await ctx.documentCipher.encrypt(
-          input.payload,
-          userId,
-          input.version,
-        );
-        await ctx.db
-          .insert(cvDocument)
-          .values({ payload: storedPayload, userId, version: input.version })
-          .onConflictDoUpdate({
-            target: cvDocument.userId,
-            set: { payload: storedPayload, version: input.version },
-          });
-        return { userId };
-      },
+      resolve: (_root, { input }, ctx) => saveCvDocument(ctx, input),
     }),
     publishCv: t.field({
       type: CvRef,
       args: { input: t.arg({ type: PublicCvInput, required: true }) },
-      resolve: async (_root, { input }, ctx) => {
-        const userId = requireUserId(ctx);
-        if (input.payload.length === 0 || input.payload.length > 1_000_000) {
-          throw validationError("Public CV payload must be between 1 and 1000000 characters");
-        }
-        const { publicUrlEnabled, ...snapshot } = input;
-        const summary = {
-          displayName: normalizePublicSummary(input.displayName),
-          headline: normalizePublicSummary(input.headline),
-          location: normalizePublicSummary(input.location),
-          updatedAt: new Date(),
-        };
-        // A CV that is not reachable at its username cannot stay in the directory.
-        const visibility =
-          publicUrlEnabled == null
-            ? {}
-            : publicUrlEnabled
-              ? { publicUrlEnabled: true }
-              : { discoverable: false, publicUrlEnabled: false };
-        await ctx.db
-          .insert(publicCv)
-          .values({
-            shareToken: createShareToken(),
-            userId,
-            ...snapshot,
-            ...summary,
-            ...visibility,
-          })
-          .onConflictDoUpdate({
-            target: publicCv.userId,
-            // Keep the existing token so links already shared stay valid.
-            set: { ...snapshot, ...summary, ...visibility },
-          });
-        return { userId };
-      },
+      resolve: (_root, { input }, ctx) => publishCvDocument(ctx, input),
     }),
     setCvDiscoverability: t.field({
       type: CvRef,

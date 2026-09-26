@@ -142,10 +142,34 @@ export function McpPanel() {
             </Box>
             <Box className="rounded-container border border-border p-dimension-4">
               <dt className="font-medium text-body-small text-foreground-neutral">
-                working-cv:write
+                working-cv:edit
               </dt>
               <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-                {m.mcp_write_permission()}
+                {m.mcp_edit_permission()}
+              </dd>
+            </Box>
+            <Box className="rounded-container border border-border p-dimension-4">
+              <dt className="font-medium text-body-small text-foreground-neutral">
+                working-cv:publish
+              </dt>
+              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.mcp_publish_permission()}
+              </dd>
+            </Box>
+            <Box className="rounded-container border border-border p-dimension-4">
+              <dt className="font-medium text-body-small text-foreground-neutral">
+                working-cv:media-delete
+              </dt>
+              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.mcp_media_delete_permission()}
+              </dd>
+            </Box>
+            <Box className="rounded-container border border-border p-dimension-4">
+              <dt className="font-medium text-body-small text-foreground-neutral">
+                working-cv:account-delete
+              </dt>
+              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                {m.mcp_account_delete_permission()}
               </dd>
             </Box>
           </dl>

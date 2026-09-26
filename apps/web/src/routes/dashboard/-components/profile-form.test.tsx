@@ -129,6 +129,7 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   );
 
   const addLink = screen.getByRole("button", { name: "addLink" });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
   const initialRows = document.querySelectorAll("[data-profile-link-row]");
   expect(initialRows).toHaveLength(2);
   expect(screen.getAllByRole("button", { name: "accessibilityDragToReorder" })).toHaveLength(2);
@@ -136,6 +137,9 @@ it("uses one modal draft flow to add, cancel, edit, remove, and submit profile l
   const linkDialog = screen.getByRole("dialog", { name: "addLinkTitle" });
   expect(linkDialog).toBeInTheDocument();
   await user.type(screen.getByRole("textbox", { name: "linkLabel" }), "Discarded");
+  await user.click(screen.getByRole("button", { name: "cancel" }));
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(confirm).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(addLink).toHaveFocus();

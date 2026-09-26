@@ -5584,6 +5584,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@working-cv/cv-document@workspace:^, @working-cv/cv-document@workspace:packages/cv-document":
+  version: 0.0.0-use.local
+  resolution: "@working-cv/cv-document@workspace:packages/cv-document"
+  dependencies:
+    "@working-cv/typescript-config": "workspace:^"
+    typescript: "npm:^7.0.2"
+    vitest: "npm:^4.1.10"
+    zod: "npm:^4.5.4"
+  languageName: unknown
+  linkType: soft
+
 "@working-cv/design-system@workspace:^, @working-cv/design-system@workspace:packages/design-system":
   version: 0.0.0-use.local
   resolution: "@working-cv/design-system@workspace:packages/design-system"
@@ -5659,6 +5670,7 @@ __metadata:
     "@pothos/core": "npm:^4.13.1"
     "@pothos/plugin-relay": "npm:^4.7.1"
     "@types/node": "npm:^26.2.0"
+    "@working-cv/cv-document": "workspace:^"
     "@working-cv/typescript-config": "workspace:^"
     "@working-cv/username": "workspace:^"
     better-auth: "npm:^1.6.26"
@@ -5743,6 +5755,7 @@ __metadata:
     "@types/react": "npm:^19.2.18"
     "@types/react-dom": "npm:^19.2.4"
     "@vitejs/plugin-react": "npm:^6.0.5"
+    "@working-cv/cv-document": "workspace:^"
     "@working-cv/design-system": "workspace:^"
     "@working-cv/icon": "workspace:^"
     "@working-cv/typescript-config": "workspace:^"

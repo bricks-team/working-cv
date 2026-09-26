@@ -1,4 +1,5 @@
-import { useForm } from "@tanstack/react-form";
+import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
   Button,
@@ -31,7 +32,7 @@ interface PositionFormProps {
   initial?: PositionData;
   mode?: "edit";
   onCancel?: () => void;
-  onSave: (data: Omit<PositionData, "id">) => Promise<boolean | void>;
+  onSave: (data: Omit<PositionData, "id">) => Promise<boolean>;
 }
 
 export function PositionForm({
@@ -43,19 +44,20 @@ export function PositionForm({
 }: PositionFormProps) {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const gallery = useCvGalleryImages(initial?.images);
+  const draft = useEditorDraft(`position:${initial?.id ?? "new"}`, {
+    company: initial?.company ?? "",
+    companyId: initial?.companyId,
+    currentlyWorking: !initial?.endDate,
+    description: initial?.description ?? "",
+    endDate: initial?.endDate ?? "",
+    employmentType: initial?.employmentType ?? defaultEmploymentType,
+    location: initial?.location ?? "",
+    role: initial?.role ?? "",
+    showInCv: initial?.showInCv ?? true,
+    startDate: initial?.startDate ?? "",
+  });
   const form = useForm({
-    defaultValues: {
-      company: initial?.company ?? "",
-      companyId: initial?.companyId,
-      currentlyWorking: !initial?.endDate,
-      description: initial?.description ?? "",
-      endDate: initial?.endDate ?? "",
-      employmentType: initial?.employmentType ?? defaultEmploymentType,
-      location: initial?.location ?? "",
-      role: initial?.role ?? "",
-      showInCv: initial?.showInCv ?? true,
-      startDate: initial?.startDate ?? "",
-    },
+    defaultValues: draft.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await gallery.persist((images) =>
         onSave({
@@ -68,9 +70,10 @@ export function PositionForm({
           location: value.location || null,
           role: value.role,
           showInCv: value.showInCv,
-          startDate: value.startDate,
+          startDate: value.startDate || null,
         }),
       );
+      if (saved) draft.saved(value);
       if (!inDialog && !mode && saved) {
         form.reset();
         gallery.reset();
@@ -78,9 +81,12 @@ export function PositionForm({
     },
   });
 
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  useUnsavedWork("saving:position", isSubmitting);
+
   return (
     <Box
-      aria-busy={form.state.isSubmitting || gallery.processing || undefined}
+      aria-busy={isSubmitting || gallery.processing || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
@@ -90,8 +96,20 @@ export function PositionForm({
         void form.handleSubmit();
       }}
     >
-      <Dialog.Body className={inDialog ? undefined : "overflow-visible p-0"}>
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => <DraftTracker values={values} track={draft.track} />}
+      </form.Subscribe>
+      <Dialog.Body
+        inert={isSubmitting || undefined}
+        className={inDialog ? undefined : "overflow-visible p-0"}
+      >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+          {draft.notice ? (
+            <DraftNotice
+              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
+              onDiscard={() => form.reset(draft.discard())}
+            />
+          ) : null}
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="company"
@@ -274,16 +292,11 @@ export function PositionForm({
       </Dialog.Body>
       <Dialog.Footer>
         {mode === "edit" && onCancel ? (
-          <Button
-            disabled={form.state.isSubmitting}
-            onClick={onCancel}
-            type="button"
-            variant="ghost"
-          >
+          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
             {m.position_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting || gallery.processing} type="submit">
+        <Button loading={isSubmitting || gallery.processing} type="submit">
           {mode === "edit" ? m.position_form_update_position() : m.position_form_add_position()}
         </Button>
       </Dialog.Footer>

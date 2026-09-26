@@ -1,3 +1,4 @@
+import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { Callout, VStack } from "@working-cv/design-system";
 import type {
   CertificationData,
@@ -14,38 +15,38 @@ import type { CvVisibility } from "./profile-settings-copy";
 import type { CvAppearance } from "~/lib/cv-appearance";
 
 interface DashboardEditorPanelActions {
-  readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<boolean | void>;
-  readonly addEducation?: (data: Omit<EducationData, "id">) => Promise<boolean | void>;
-  readonly addPosition: (data: Omit<PositionData, "id">) => Promise<boolean | void>;
-  readonly addProject: (data: Omit<ProjectData, "id">) => Promise<boolean | void>;
-  readonly importProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
+  readonly addCertification?: (data: Omit<CertificationData, "id">) => Promise<CvSaveResult>;
+  readonly addEducation?: (data: Omit<EducationData, "id">) => Promise<CvSaveResult>;
+  readonly addPosition: (data: Omit<PositionData, "id">) => Promise<CvSaveResult>;
+  readonly addProject: (data: Omit<ProjectData, "id">) => Promise<CvSaveResult>;
+  readonly importProfileData?: (data: ProfileImportData) => Promise<CvSaveResult>;
   readonly deleteCertification?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
-  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => void;
-  readonly reorderEducations?: (fromIndex: number, toIndex: number) => void;
-  readonly reorderPositions: (fromIndex: number, toIndex: number) => void;
-  readonly reorderProjects: (fromIndex: number, toIndex: number) => void;
-  readonly saveProfile: (data: ProfileData) => Promise<boolean | void>;
-  readonly setExperienceTimelineVisibility: (visible: boolean) => Promise<boolean | void>;
-  readonly setAppearance?: (appearance: CvAppearance) => Promise<boolean | void>;
+  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderProjects: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly saveProfile: (data: ProfileData) => Promise<CvSaveResult>;
+  readonly setExperienceTimelineVisibility: (visible: boolean) => Promise<CvSaveResult>;
+  readonly setAppearance?: (appearance: CvAppearance) => Promise<CvSaveResult>;
   readonly updateCertification?: (args: {
     readonly data: Omit<CertificationData, "id">;
     readonly id: string;
-  }) => Promise<boolean | void>;
+  }) => Promise<CvSaveResult>;
   readonly updateEducation?: (args: {
     readonly data: Omit<EducationData, "id">;
     readonly id: string;
-  }) => Promise<boolean | void>;
+  }) => Promise<CvSaveResult>;
   readonly updatePosition: (args: {
     readonly data: Omit<PositionData, "id">;
     readonly id: string;
-  }) => Promise<boolean | void>;
+  }) => Promise<CvSaveResult>;
   readonly updateProject: (args: {
     readonly data: Omit<ProjectData, "id">;
     readonly id: string;
-  }) => Promise<boolean | void>;
+  }) => Promise<CvSaveResult>;
 }
 
 interface DashboardEditorPanelProps {
@@ -120,6 +121,7 @@ export function DashboardEditorPanel({
       ) : null}
       <DashboardEditPanel
         actions={actions}
+        fetchError={fetchError}
         activeSection={activeSection}
         appearance={appearance}
         avatarFallback={avatarFallback}

@@ -61,4 +61,4 @@
 - `apps/server/src/cv-views-storage.test.ts`
 - `apps/web/src/lib/cv-view-beacon.ts`
 - `apps/web/src/routes/insights.tsx`
-- `apps/web/src/content/legals/privacy.2026-09-21.ko.md`
+- `apps/web/src/content/legals/privacy.2026-09-26.ko.md`

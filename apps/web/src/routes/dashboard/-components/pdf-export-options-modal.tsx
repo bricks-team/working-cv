@@ -18,6 +18,7 @@ type SelectionIdsKey = "certificationIds" | "educationIds" | "positionIds" | "pr
 
 interface PdfExportOptionsModalProps {
   readonly data: CvPdfData;
+  readonly initialSelection?: CvPdfExportSelection;
   readonly onConfirm: (selection: CvPdfExportSelection) => Promise<boolean>;
   readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
@@ -239,6 +240,7 @@ function OptionGroup({
 
 export function PdfExportOptionsModal({
   data,
+  initialSelection,
   onConfirm,
   onOpenChange,
   open,
@@ -247,8 +249,8 @@ export function PdfExportOptionsModal({
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    if (open) setSelection(createDefaultCvPdfExportSelection(data));
-  }, [data, open]);
+    if (open) setSelection(initialSelection ?? createDefaultCvPdfExportSelection(data));
+  }, [data, initialSelection, open]);
 
   const updateItemSelection = (key: SelectionIdsKey, id: string, checked: boolean) => {
     setSelection((current) => {
@@ -270,7 +272,12 @@ export function PdfExportOptionsModal({
   };
 
   return (
-    <Dialog.Root onOpenChange={onOpenChange} open={open}>
+    <Dialog.Root
+      onOpenChange={(nextOpen) => {
+        if (!exporting) onOpenChange(nextOpen);
+      }}
+      open={open}
+    >
       <Dialog.Content size="large">
         <Dialog.Close aria-label={m.profile_form_export_pdf_options_close()} disabled={exporting} />
         <Dialog.Header>

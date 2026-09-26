@@ -1,5 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+
+const imageApi = vi.hoisted(() => ({
+  remove: vi.fn().mockResolvedValue(undefined),
+  upload: vi.fn().mockResolvedValue("new-image"),
+}));
+vi.mock("~/lib/browser-api/client", () => ({
+  cvImageUrl: (id: string) => `https://api.test/${id}`,
+  removeCvImage: imageApi.remove,
+  uploadCvImage: imageApi.upload,
+}));
+vi.mock("./cv-gallery-image", () => ({
+  processCvGalleryImage: async (file: File) => ({ file, width: 100, height: 100 }),
+}));
 
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy(
@@ -36,6 +50,63 @@ vi.mock("./experience-timeline-setting", () => ({
 import { DashboardEditPanel } from "./dashboard-edit-panel";
 
 describe("DashboardEditPanel", () => {
+  it("preserves existing images after a failed save and retains new images when only publication fails", async () => {
+    imageApi.remove.mockClear();
+    const user = userEvent.setup();
+    const updateProject = vi
+      .fn()
+      .mockResolvedValueOnce({ draftSaved: false, publicationSynced: false })
+      .mockResolvedValueOnce({ draftSaved: true, publicationSynced: false });
+    const actions = {
+      addPosition: vi.fn(),
+      addProject: vi.fn(),
+      deletePosition: vi.fn(),
+      deleteProject: vi.fn(),
+      reorderPositions: vi.fn(),
+      reorderProjects: vi.fn(),
+      saveProfile: vi.fn(),
+      setExperienceTimelineVisibility: vi.fn(),
+      updatePosition: vi.fn(),
+      updateProject,
+    };
+    const { container } = render(
+      <DashboardEditPanel
+        actions={actions}
+        activeSection="projects"
+        onUsernameChange={vi.fn()}
+        positions={[]}
+        profile={null}
+        projects={[
+          {
+            id: "project-1",
+            title: "Portfolio",
+            showInCv: true,
+            images: [{ id: "old-image", width: 100, height: 100 }],
+          },
+        ]}
+        username="alex"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "edit Portfolio" }));
+    await user.click(await screen.findByRole("button", { name: "cvGalleryRemove" }));
+    const form = screen.getByRole("dialog").querySelector("form");
+    if (!form) throw new Error("Expected the project form");
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!submit) throw new Error("Expected the save button");
+    await user.click(submit);
+    await waitFor(() => expect(updateProject).toHaveBeenCalledTimes(1));
+    expect(imageApi.remove).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("Expected the image input");
+    await user.upload(input, new File(["image"], "image.png", { type: "image/png" }));
+    await waitFor(() => expect(form.querySelector('img[src^="blob:"]')).not.toBeNull());
+    await user.click(submit);
+    await waitFor(() => expect(updateProject).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(imageApi.remove).toHaveBeenCalledWith("old-image"));
+    expect(imageApi.remove).not.toHaveBeenCalledWith("new-image");
+    expect(container.querySelector("[role=dialog]")).toBeNull();
+  });
   it("keeps an accessible section title without a redundant visual header", () => {
     render(
       <DashboardEditPanel

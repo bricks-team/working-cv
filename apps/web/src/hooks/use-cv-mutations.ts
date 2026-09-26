@@ -1,4 +1,4 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import PublishMutation from "~/__generated__/useCvMutationsPublishMutation.graphql";
@@ -24,7 +24,6 @@ import {
   deletePositionFromDocument,
   deleteProjectFromDocument,
   reorderCvDocument,
-  serializePublicCv,
   updateAppearanceInDocument,
   updateCertificationInDocument,
   updateEducationInDocument,
@@ -32,7 +31,7 @@ import {
   updateProfileInDocument,
   updateProjectInDocument,
 } from "~/lib/cv-document-store";
-import type { CvDocument } from "~/lib/cv-document";
+import { parseCvDocument, type CvDocument } from "~/lib/cv-document";
 import type { CvAppearance } from "~/lib/cv-appearance";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
@@ -72,13 +71,34 @@ interface CvMutationCallbacks {
 interface UseCvMutationsOptions {
   callbacks?: CvMutationCallbacks;
   document: CvDocument;
+  documentRevision?: number;
+  publishedRevision?: number;
   published: boolean;
   setDocument: Dispatch<SetStateAction<CvDocument>>;
+}
+
+export interface CvSaveResult {
+  readonly draftSaved: boolean;
+  readonly publicationSynced: boolean;
+  readonly error?: string;
+}
+
+function isConflict(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("extensions" in error)) return false;
+  const extensions = error.extensions;
+  return (
+    typeof extensions === "object" &&
+    extensions !== null &&
+    "code" in extensions &&
+    extensions.code === "CONFLICT"
+  );
 }
 
 export function useCvMutations({
   callbacks = {},
   document,
+  documentRevision = 0,
+  publishedRevision = documentRevision,
   published,
   setDocument,
 }: UseCvMutationsOptions) {
@@ -91,39 +111,65 @@ export function useCvMutations({
   const [commitPublish] = useMutation<useCvMutationsPublishMutation>(PublishMutation);
   const [commitUnpublish] = useMutation<useCvMutationsUnpublishMutation>(UnpublishMutation);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [publicationError, setPublicationError] = useState<string | null>(
+    published && publishedRevision < documentRevision ? m.dashboard_publication_pending() : null,
+  );
+  const [publishing, setPublishing] = useState(false);
+  const revisionRef = useRef(documentRevision);
+  const [currentRevision, setCurrentRevision] = useState(documentRevision);
+  const documentRef = useRef(document);
+  const savingRef = useRef(false);
+  const publicationBusyRef = useRef(false);
+  const publicationNeedsReview = useRef(published && publishedRevision < documentRevision);
+  const pendingVisibilityRef = useRef<boolean | undefined>(undefined);
+  const pendingSuccessRef = useRef<(() => void) | undefined>(undefined);
+  documentRef.current = document;
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
     type: "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
-    (nextDocument: CvDocument, onSuccess?: () => void, publicUrlEnabled?: boolean) =>
+    (onSuccess?: () => void, publicUrlEnabled?: boolean) =>
       new Promise<boolean>((resolve) => {
+        if (publicationBusyRef.current) {
+          resolve(false);
+          return;
+        }
+        publicationBusyRef.current = true;
+        setPublishing(true);
+        pendingVisibilityRef.current = publicUrlEnabled;
+        pendingSuccessRef.current = onSuccess;
+        const finish = (succeeded: boolean) => {
+          publicationBusyRef.current = false;
+          setPublishing(false);
+          setPublicationError(succeeded ? null : m.dashboard_publication_pending());
+          if (succeeded) {
+            publicationNeedsReview.current = false;
+            pendingVisibilityRef.current = undefined;
+            pendingSuccessRef.current = undefined;
+          }
+          resolve(succeeded);
+        };
         commitPublish({
           variables: {
             input: {
-              displayName: nextDocument.profile?.displayName ?? null,
-              headline: nextDocument.profile?.headline ?? null,
-              location: nextDocument.profile?.location ?? null,
-              payload: serializePublicCv(nextDocument),
-              // Left out on a routine save so the stored visibility is not overwritten.
+              expectedRevision: revisionRef.current,
               publicUrlEnabled: publicUrlEnabled ?? null,
-              version: 1,
             },
           },
           onCompleted: (_, errors) => {
             if (errors?.length) {
               onPublicationError?.(m.dashboard_errors_publish_failed());
-              resolve(false);
+              finish(false);
               return;
             }
-            setFetchError(null);
             onSuccess?.();
-            resolve(true);
+            finish(true);
           },
           onError: () => {
             onPublicationError?.(m.dashboard_errors_publish_failed());
-            resolve(false);
+            finish(false);
           },
         });
       }),
@@ -132,38 +178,56 @@ export function useCvMutations({
 
   const persist = useCallback(
     (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string, onError?: () => void) =>
-      new Promise<boolean>((resolve) => {
+      new Promise<CvSaveResult>((resolve) => {
+        if (savingRef.current || publicationBusyRef.current || document !== documentRef.current) {
+          const error = m.dashboard_save_in_progress();
+          setFetchError(error);
+          resolve({ draftSaved: false, publicationSynced: false, error });
+          return;
+        }
+        savingRef.current = true;
+        setFetchError(null);
+        const fail = (conflict = false) => {
+          savingRef.current = false;
+          const error = conflict ? m.dashboard_save_conflict() : m.dashboard_errors_save_failed();
+          if (onError) onError();
+          else setFetchError(error);
+          resolve({ draftSaved: false, publicationSynced: false, error });
+        };
         commitSave({
-          variables: { input: { payload: JSON.stringify(nextDocument), version: 1 } },
-          onCompleted: (_, errors) => {
-            if (errors?.length) {
-              if (onError) onError();
-              else setFetchError(m.dashboard_errors_save_failed());
-              resolve(false);
+          variables: {
+            input: {
+              expectedRevision: revisionRef.current,
+              payload: JSON.stringify(nextDocument),
+              version: 1,
+            },
+          },
+          onCompleted: (response, errors) => {
+            const revision = response.saveDocument?.document?.revision;
+            if (errors?.length || revision == null) {
+              fail(errors?.some(isConflict));
             } else {
+              revisionRef.current = revision;
+              setCurrentRevision(revision);
+              documentRef.current = nextDocument;
               setDocument(nextDocument);
-              void (published ? publishDocument(nextDocument) : Promise.resolve(true)).then(
-                (snapshotSaved) => {
-                  if (!snapshotSaved) {
-                    resolve(false);
-                    return;
-                  }
-                  setFetchError(null);
-                  if (eventName) trackMutation(eventName);
-                  onSuccess?.();
-                  resolve(true);
-                },
-              );
+              void (
+                published && !publicationNeedsReview.current
+                  ? publishDocument()
+                  : Promise.resolve(!published)
+              ).then((snapshotSaved) => {
+                savingRef.current = false;
+                setFetchError(null);
+                if (eventName) trackMutation(eventName);
+                onSuccess?.();
+                resolve({ draftSaved: true, publicationSynced: snapshotSaved });
+              });
             }
           },
-          onError: () => {
-            if (onError) onError();
-            else setFetchError(m.dashboard_errors_save_failed());
-            resolve(false);
-          },
+          onError: () => fail(),
         });
       }),
-    [commitSave, publishDocument, published, setDocument],
+    [commitSave, document, publishDocument, published, setDocument],
   );
 
   const saveProfile = useCallback(
@@ -376,7 +440,7 @@ export function useCvMutations({
 
   const reorder = useCallback(
     (section: "certifications" | "educations" | "positions" | "projects", order: string[]) =>
-      void persist(
+      persist(
         reorderCvDocument(document, section, order),
         undefined,
         `dashboard.${section}.reorder`,
@@ -395,35 +459,65 @@ export function useCvMutations({
   );
 
   const publish = useCallback(
-    (publicUrlEnabled: boolean) =>
-      publishDocument(
-        document,
-        () => {
-          trackMutation("dashboard.publication.publish");
-          callbacks.onPublishSuccess?.(publicUrlEnabled);
-        },
-        publicUrlEnabled,
-      ),
-    [callbacks, document, publishDocument],
+    async (publicUrlEnabled: boolean) => {
+      if (savingRef.current || publicationBusyRef.current) return false;
+      if (revisionRef.current === 0) {
+        const saved = await persist(documentRef.current);
+        if (!saved.draftSaved) return false;
+      }
+      return publishDocument(() => {
+        trackMutation("dashboard.publication.publish");
+        callbacks.onPublishSuccess?.(publicUrlEnabled);
+      }, publicUrlEnabled);
+    },
+    [callbacks, persist, publishDocument],
+  );
+
+  const retryPublication = useCallback(() => {
+    if (savingRef.current) return Promise.resolve(false);
+    return publishDocument(pendingSuccessRef.current, pendingVisibilityRef.current);
+  }, [publishDocument]);
+
+  const acceptServerDocument = useCallback(
+    (saved: { readonly payload: string; readonly revision: number }) => {
+      if (saved.revision <= revisionRef.current) return;
+      const nextDocument = parseCvDocument(JSON.parse(saved.payload));
+      revisionRef.current = saved.revision;
+      setCurrentRevision(saved.revision);
+      documentRef.current = nextDocument;
+      setDocument(nextDocument);
+      setFetchError(null);
+      publicationNeedsReview.current = published;
+      setPublicationError(published ? m.dashboard_publication_pending() : null);
+    },
+    [published, setDocument],
   );
 
   const unpublish = useCallback(
     () =>
       new Promise<boolean>((resolve) => {
+        if (savingRef.current || publicationBusyRef.current) {
+          resolve(false);
+          return;
+        }
+        publicationBusyRef.current = true;
         commitUnpublish({
           variables: {},
           onCompleted: (_, errors) => {
+            publicationBusyRef.current = false;
             if (errors?.length) {
               callbacks.onPublicationError?.(m.dashboard_errors_unpublish_failed());
               resolve(false);
             } else {
               setFetchError(null);
+              setPublicationError(null);
               trackMutation("dashboard.publication.unpublish");
               callbacks.onUnpublishSuccess?.();
               resolve(true);
             }
           },
           onError: () => {
+            publicationBusyRef.current = false;
             callbacks.onPublicationError?.(m.dashboard_errors_unpublish_failed());
             resolve(false);
           },
@@ -509,17 +603,22 @@ export function useCvMutations({
   }, [callbacks, document, pendingDelete, persist]);
 
   return {
+    acceptServerDocument,
     addCertification,
     addEducation,
     addPosition,
     addProject,
     cancelDelete,
     confirmDelete,
+    currentRevision,
     fetchError,
     importProfileData,
     pendingDelete,
+    publicationError,
+    publishing,
     publish,
     reorder,
+    retryPublication,
     requestDeleteCertification,
     requestDeleteEducation,
     requestDeletePosition,

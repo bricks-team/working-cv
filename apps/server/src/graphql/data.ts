@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, inArray, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
   company,
   companyLogo,
@@ -9,9 +9,11 @@ import {
   schoolName,
   user,
 } from "~/db/schema";
+import { isAccountDeletionRecorded } from "~/account-deletion-ledger";
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {
+  document?: CvDocumentSource;
   avatarUrl?: string | null;
   publicSnapshot?: PublicCvSource;
   userId: string;
@@ -19,11 +21,13 @@ export interface CvSource {
 }
 
 export interface CvDocumentSource {
+  revision: number;
   payload: string;
   version: number;
 }
 
 export interface PublicCvSource {
+  documentRevision: number;
   discoverable: boolean;
   payload: string;
   publicUrlEnabled: boolean;
@@ -248,7 +252,7 @@ export async function searchSchools(
 
 export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
   const storedDocument = await ctx.db.query.cvDocument.findFirst({
-    columns: { payload: true, version: true },
+    columns: { payload: true, version: true, revision: true },
     where: eq(cvDocument.userId, userId),
   });
   if (!storedDocument) return null;
@@ -259,6 +263,7 @@ export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
       storedDocument.version,
     ),
     version: storedDocument.version,
+    revision: storedDocument.revision,
   };
 }
 
@@ -273,6 +278,7 @@ export async function loadCv(ctx: GraphQLContext, userId: string): Promise<CvSou
 export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
   return ctx.db.query.publicCv.findFirst({
     columns: {
+      documentRevision: true,
       discoverable: true,
       payload: true,
       publicUrlEnabled: true,
@@ -285,6 +291,7 @@ export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
 
 const publicCvColumns = {
   avatarUrl: user.image,
+  documentRevision: publicCv.documentRevision,
   discoverable: publicCv.discoverable,
   payload: publicCv.payload,
   publicUrlEnabled: publicCv.publicUrlEnabled,
@@ -295,6 +302,7 @@ const publicCvColumns = {
 };
 
 type PublicCvRow = {
+  documentRevision: number;
   avatarUrl: string | null;
   discoverable: boolean;
   payload: string;
@@ -311,6 +319,7 @@ function toCvSource(row: PublicCvRow | undefined): CvSource | null {
     ? {
         avatarUrl: row.avatarUrl,
         publicSnapshot: {
+          documentRevision: row.documentRevision,
           discoverable: row.discoverable,
           payload: row.payload,
           publicUrlEnabled: row.publicUrlEnabled,
@@ -331,9 +340,17 @@ export async function loadPublicCvByUsername(
     .from(user)
     .innerJoin(publicCv, eq(publicCv.userId, user.id))
     // An unlisted CV must not answer to its username, only to its share link.
-    .where(and(eq(user.username, username), eq(publicCv.publicUrlEnabled, true)))
+    .where(
+      and(
+        eq(user.username, username),
+        eq(publicCv.publicUrlEnabled, true),
+        isNull(user.deletionRequestedAt),
+      ),
+    )
     .limit(1);
-  return toCvSource(result);
+  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId))
+    ? toCvSource(result)
+    : null;
 }
 
 export async function loadPublicCvByShareToken(
@@ -344,12 +361,15 @@ export async function loadPublicCvByShareToken(
     .select(publicCvColumns)
     .from(publicCv)
     .innerJoin(user, eq(user.id, publicCv.userId))
-    .where(eq(publicCv.shareToken, shareToken))
+    .where(and(eq(publicCv.shareToken, shareToken), isNull(user.deletionRequestedAt)))
     .limit(1);
-  return toCvSource(result);
+  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId))
+    ? toCvSource(result)
+    : null;
 }
 
 const publicCvListingColumns = {
+  userId: user.id,
   avatarUrl: user.image,
   displayName: publicCv.displayName,
   headline: publicCv.headline,
@@ -375,6 +395,7 @@ export async function loadDiscoverableCvs(
     .innerJoin(user, eq(user.id, publicCv.userId))
     .where(
       and(
+        isNull(user.deletionRequestedAt),
         eq(publicCv.discoverable, true),
         eq(publicCv.publicUrlEnabled, true),
         cursor ? gt(user.username, cursor) : undefined,
@@ -382,10 +403,17 @@ export async function loadDiscoverableCvs(
     )
     .orderBy(asc(user.username))
     .limit(safeLimit + 1);
-  const items = toListings(rows.slice(0, safeLimit));
+  const visibleRows = await Promise.all(
+    rows
+      .slice(0, safeLimit)
+      .map(async (row) =>
+        (await isAccountDeletionRecorded(ctx.bindings, row.userId)) ? null : row,
+      ),
+  );
+  const items = toListings(visibleRows.filter((row) => row !== null));
   return {
     items,
-    nextCursor: rows.length > safeLimit ? (items.at(-1)?.username ?? null) : null,
+    nextCursor: rows.length > safeLimit ? (rows.at(safeLimit - 1)?.username ?? null) : null,
   };
 }
 
@@ -398,8 +426,19 @@ export async function loadRecentCvs(
     .select(publicCvListingColumns)
     .from(publicCv)
     .innerJoin(user, eq(user.id, publicCv.userId))
-    .where(and(eq(publicCv.discoverable, true), eq(publicCv.publicUrlEnabled, true)))
+    .where(
+      and(
+        eq(publicCv.discoverable, true),
+        eq(publicCv.publicUrlEnabled, true),
+        isNull(user.deletionRequestedAt),
+      ),
+    )
     .orderBy(desc(publicCv.updatedAt))
     .limit(Math.min(Math.max(limit, 1), 24));
-  return toListings(rows);
+  const visibleRows = await Promise.all(
+    rows.map(async (row) =>
+      (await isAccountDeletionRecorded(ctx.bindings, row.userId)) ? null : row,
+    ),
+  );
+  return toListings(visibleRows.filter((row) => row !== null));
 }

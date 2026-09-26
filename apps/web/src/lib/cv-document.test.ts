@@ -47,21 +47,6 @@ describe("CV documents", () => {
     ).toThrow("Malformed document payload");
   });
 
-  it.each([
-    ["white", "none", "#FFFFFF"],
-    ["sand", "dots", "#FFF8ED"],
-    ["mist", "frame", "#F3F8FA"],
-    ["blush", "none", "#FFF5F5"],
-    ["lavender", "dots", "#F8F5FF"],
-  ])("migrates the previous %s theme", (background, decoration, backgroundColor) => {
-    expect(
-      parseCvDocument({
-        ...structuredClone(document),
-        appearance: { background, decoration },
-      }).appearance,
-    ).toEqual({ backgroundColor });
-  });
-
   it("rejects a position without the required employment type", () => {
     const invalidDocument: CvDocument = structuredClone(document);
     Reflect.deleteProperty(invalidDocument.positions[0] ?? {}, "employmentType");
@@ -76,11 +61,11 @@ describe("CV documents", () => {
     expect(() => parseCvDocument(invalidDocument)).toThrow("Malformed document payload");
   });
 
-  it("keeps existing items visible when normalizing documents without visibility fields", () => {
+  it("rejects items without explicit visibility", () => {
     const previousDocument = structuredClone(document);
     Reflect.deleteProperty(previousDocument.positions[0] ?? {}, "showInCv");
 
-    expect(parseCvDocument(previousDocument).positions[0]?.showInCv).toBe(true);
+    expect(() => parseCvDocument(previousDocument)).toThrow("Malformed document payload");
   });
 
   it("rejects an explicit non-boolean item visibility", () => {
@@ -141,14 +126,13 @@ describe("CV documents", () => {
     expect(() => parseCvDocument(withImages)).toThrow("Malformed document payload");
   });
 
-  it("drops keys that are not part of the document contract", () => {
+  it("rejects keys that are not part of the document contract", () => {
     const withUnknownKeys = {
       ...structuredClone(document),
       unknownGroupOrder: ["group-1"],
       unknownGroups: [{ id: "group-1", name: "Languages" }],
     };
 
-    expect(parseCvDocument(withUnknownKeys)).not.toHaveProperty("unknownGroups");
-    expect(parseCvDocument(withUnknownKeys)).not.toHaveProperty("unknownGroupOrder");
+    expect(() => parseCvDocument(withUnknownKeys)).toThrow("Malformed document payload");
   });
 });

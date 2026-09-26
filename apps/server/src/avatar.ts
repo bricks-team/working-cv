@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { getAuth } from "./auth";
+import { getActiveSession, isActiveUser } from "./auth";
 import {
   avatarObjectKey,
   buildManagedAvatarUrl,
@@ -10,7 +10,9 @@ import {
 } from "./avatar-shared";
 import { getDb } from "./db";
 import { user } from "./db/schema";
-import { requireAvatarBucket, type ServerBindings } from "./env";
+import type { ServerBindings } from "./env";
+import { createGuardedMediaBucket } from "./media-write";
+import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 
 const AVATAR_ROUTE_PATTERN = /^\/avatars\/([^/]+)$/;
 interface AvatarSession {
@@ -18,6 +20,7 @@ interface AvatarSession {
 }
 
 interface AvatarHandlerDependencies {
+  accountIsActive: (userId: string) => Promise<boolean>;
   bucket: Pick<R2Bucket, "delete" | "get" | "put">;
   getSession: (headers: Headers) => Promise<AvatarSession | null>;
   updateAvatarUrl: (userId: string, avatarUrl: string | null) => Promise<void>;
@@ -36,6 +39,7 @@ async function requireSession(
 }
 
 export function createAvatarHandler({
+  accountIsActive,
   bucket,
   getSession,
   updateAvatarUrl,
@@ -48,6 +52,9 @@ export function createAvatarHandler({
       if (!match) return new Response("Not Found", { status: 404 });
       const userId = match[1];
       if (!userId) return new Response("Not Found", { status: 404 });
+      if (!(await accountIsActive(decodeURIComponent(userId)))) {
+        return new Response("Not Found", { status: 404 });
+      }
 
       const object = await bucket.get(avatarObjectKey(decodeURIComponent(userId)));
       if (!object) return new Response("Not Found", { status: 404 });
@@ -57,6 +64,7 @@ export function createAvatarHandler({
       headers.set("access-control-allow-origin", "*");
       headers.set("cache-control", PUBLIC_AVATAR_CACHE_CONTROL);
       headers.set("etag", object.httpEtag);
+      headers.set("x-content-type-options", "nosniff");
       return new Response(object.body, { headers });
     }
 
@@ -87,11 +95,19 @@ export function createAvatarHandler({
       return jsonError("Avatar must be a PNG, JPEG, or WebP image", 415);
     }
 
-    const body = await request.arrayBuffer();
+    let body: Uint8Array<ArrayBuffer>;
+    try {
+      body = await readBoundedBytes(request, MAX_AVATAR_BYTES);
+    } catch (error) {
+      return jsonError(
+        "Avatar must be between 1 byte and 1 MB",
+        error instanceof RequestBodyTooLargeError ? 413 : 400,
+      );
+    }
     if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_BYTES) {
       return jsonError("Avatar must be between 1 byte and 1 MB", body.byteLength === 0 ? 400 : 413);
     }
-    if (!matchesImageSignature(new Uint8Array(body), contentType)) {
+    if (!matchesImageSignature(body, contentType)) {
       return jsonError("Avatar content does not match its image type", 415);
     }
 
@@ -102,6 +118,10 @@ export function createAvatarHandler({
         contentType,
       },
     });
+    if (!(await accountIsActive(session.user.id))) {
+      await bucket.delete(key);
+      return jsonError("Account is unavailable", 401);
+    }
 
     const avatarUrl = buildManagedAvatarUrl(url.origin, session.user.id);
     await updateAvatarUrl(session.user.id, avatarUrl);
@@ -112,9 +132,10 @@ export function createAvatarHandler({
 export function createRuntimeAvatarHandler(bindings: ServerBindings) {
   const database = getDb(bindings.DB);
   return createAvatarHandler({
-    bucket: requireAvatarBucket(bindings.AVATARS),
+    accountIsActive: (userId) => isActiveUser(bindings, userId),
+    bucket: createGuardedMediaBucket(bindings, (userId) => isActiveUser(bindings, userId)),
     getSession: async (headers) => {
-      const session = await (await getAuth(bindings)).api.getSession({ headers });
+      const session = await getActiveSession(bindings, headers);
       return session ? { user: { id: session.user.id } } : null;
     },
     updateAvatarUrl: async (userId, avatarUrl) => {

@@ -31,7 +31,7 @@ const serverEnvSchema = object({
   ),
   BETTER_AUTH_URL: httpUrl,
   CV_DOCUMENT_ACTIVE_KEY_ID: pipe(string(), regex(/^v[1-8]$/)),
-  CV_DOCUMENT_KEY_V1: pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/)),
+  CV_DOCUMENT_KEY_V1: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
   CV_DOCUMENT_KEY_V2: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
   CV_DOCUMENT_KEY_V3: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
   CV_DOCUMENT_KEY_V4: optional(pipe(string(), regex(/^[A-Za-z0-9_-]{43}$/))),
@@ -54,7 +54,7 @@ interface ServerEnv {
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   CV_DOCUMENT_ACTIVE_KEY_ID: string;
-  CV_DOCUMENT_KEY_V1: string;
+  CV_DOCUMENT_KEY_V1?: string;
   CV_DOCUMENT_KEY_V2?: string;
   CV_DOCUMENT_KEY_V3?: string;
   CV_DOCUMENT_KEY_V4?: string;
@@ -154,7 +154,10 @@ export function parseServerEnv(input: Record<string, unknown>): ServerEnv {
   try {
     parseCvDocumentKeyring(cvDocumentKeyringFromEnv(values));
   } catch {
-    throw invalidFields(["CV_DOCUMENT_ACTIVE_KEY_ID", "CV_DOCUMENT_KEY_V1"]);
+    throw invalidFields([
+      "CV_DOCUMENT_ACTIVE_KEY_ID",
+      `CV_DOCUMENT_KEY_${values.CV_DOCUMENT_ACTIVE_KEY_ID.toUpperCase()}`,
+    ]);
   }
   for (const group of CREDENTIAL_GROUPS) {
     if (group.some((key) => values[key] !== undefined)) {

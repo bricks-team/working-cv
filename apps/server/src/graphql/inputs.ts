@@ -7,6 +7,7 @@ export function validationError(message: string): GraphQLError {
 
 export const CvDocumentInput = builder.inputType("CvDocumentInput", {
   fields: (t) => ({
+    expectedRevision: t.int({ required: true }),
     payload: t.string({ required: true }),
     version: t.int({ required: true }),
   }),
@@ -14,13 +15,8 @@ export const CvDocumentInput = builder.inputType("CvDocumentInput", {
 
 export const PublicCvInput = builder.inputType("PublicCvInput", {
   fields: (t) => ({
-    displayName: t.string(),
-    headline: t.string(),
-    location: t.string(),
-    payload: t.string({ required: true }),
-    /** Omitted on a routine save so the stored visibility is left alone. */
+    expectedRevision: t.int({ required: true }),
     publicUrlEnabled: t.boolean(),
-    version: t.int({ required: true }),
   }),
 });
 

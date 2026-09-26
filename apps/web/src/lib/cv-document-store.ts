@@ -1,3 +1,4 @@
+import { createPublicCvDocument } from "@working-cv/cv-document";
 import type {
   CvCertification,
   CvDocument,
@@ -24,19 +25,7 @@ function insertByDate<T extends { id: string }>(
   return nextOrder;
 }
 
-export function createEmptyCvDocument(): CvDocument {
-  return {
-    certificationOrder: [],
-    certifications: [],
-    educationOrder: [],
-    educations: [],
-    positionOrder: [],
-    positions: [],
-    profile: null,
-    projectOrder: [],
-    projects: [],
-  };
-}
+export { createEmptyCvDocument } from "@working-cv/cv-document";
 
 export function addEducationToDocument(document: CvDocument, education: CvEducation): CvDocument {
   const educations = document.educations ?? [];
@@ -203,26 +192,5 @@ export function reorderCvDocument(
 }
 
 export function serializePublicCv(document: CvDocument): string {
-  const certifications = (document.certifications ?? []).filter((item) => item.showInCv);
-  const educations = (document.educations ?? []).filter((item) => item.showInCv);
-  const positions = document.positions.filter((item) => item.showInCv);
-  const projects = document.projects.filter((item) => item.showInCv);
-  const certificationIds = new Set(certifications.map((item) => item.id));
-  const educationIds = new Set(educations.map((item) => item.id));
-  const positionIds = new Set(positions.map((item) => item.id));
-  const projectIds = new Set(projects.map((item) => item.id));
-
-  return JSON.stringify({
-    ...document,
-    certificationOrder: (document.certificationOrder ?? []).filter((id) =>
-      certificationIds.has(id),
-    ),
-    certifications,
-    educationOrder: (document.educationOrder ?? []).filter((id) => educationIds.has(id)),
-    educations,
-    positionOrder: document.positionOrder.filter((id) => positionIds.has(id)),
-    positions,
-    projectOrder: document.projectOrder.filter((id) => projectIds.has(id)),
-    projects,
-  });
+  return JSON.stringify(createPublicCvDocument(document));
 }

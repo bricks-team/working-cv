@@ -1,92 +1,64 @@
-import { execute, parse } from "graphql";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { graphql } from "graphql";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
+import { saveCvDocument } from "~/cv-documents";
+import { createDocumentTestContext } from "~/testing/local-d1";
 import { schema } from "./schema";
 
-const { mockConflict, mockInsert, mockPublicFindFirst, mockValues } = vi.hoisted(() => {
-  const mockConflict = vi.fn().mockResolvedValue(undefined);
-  const mockValues = vi.fn().mockReturnValue({ onConflictDoUpdate: mockConflict });
-
-  return {
-    mockConflict,
-    mockInsert: vi.fn().mockReturnValue({ values: mockValues }),
-    mockPublicFindFirst: vi.fn(),
-    mockValues,
-  };
-});
-
-const PUBLISH_MUTATION = `
-  mutation Publish($input: PublicCvInput!) {
-    publishCv(input: $input) {
-      id
-    }
-  }
-`;
-
-const basePayload = { payload: '{"profile":{"displayName":"Ada"}}', version: 1 };
-
-function makeContext(userId: string | null) {
-  return {
-    db: {
-      insert: mockInsert,
-      query: { publicCv: { findFirst: mockPublicFindFirst } },
-    },
-    profileCache: new Map(),
-    session: userId ? { session: { createdAt: new Date() }, user: { id: userId } } : null,
-    userId,
-  };
-}
-
-async function publish(input: Record<string, unknown>) {
-  return execute({
-    contextValue: makeContext("user-1"),
-    document: parse(PUBLISH_MUTATION),
-    schema,
-    variableValues: { input },
-  });
-}
+const PUBLISH = `mutation Publish($input: PublicCvInput!) { publishCv(input: $input) { publicSnapshot { publicUrlEnabled discoverable documentRevision payload } } }`;
 
 describe("publishCv visibility contract", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockConflict.mockResolvedValue(undefined);
-  });
-
-  it("opens the public address when the CV is made public", async () => {
-    const result = await publish({ ...basePayload, publicUrlEnabled: true });
-
-    expect(result.errors).toBeUndefined();
-    expect(mockValues.mock.calls[0]?.[0]).toMatchObject({ publicUrlEnabled: true });
-    expect(mockConflict.mock.calls[0]?.[0].set).toMatchObject({ publicUrlEnabled: true });
-  });
-
-  it("drops the CV out of the directory when it becomes link-only", async () => {
-    const result = await publish({ ...basePayload, publicUrlEnabled: false });
-
-    expect(result.errors).toBeUndefined();
-    expect(mockConflict.mock.calls[0]?.[0].set).toMatchObject({
-      discoverable: false,
-      publicUrlEnabled: false,
+  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
+  beforeEach(async () => {
+    fixture = await createDocumentTestContext();
+    await saveCvDocument(fixture.context, {
+      expectedRevision: 0,
+      version: 1,
+      payload: JSON.stringify(createEmptyCvDocument()),
     });
   });
-
-  it("leaves the stored visibility untouched on a routine save", async () => {
-    const result = await publish(basePayload);
-
-    expect(result.errors).toBeUndefined();
-    const written = mockConflict.mock.calls[0]?.[0].set;
-    expect(written).not.toHaveProperty("publicUrlEnabled");
-    expect(written).not.toHaveProperty("discoverable");
-  });
-
-  it("refuses to publish without authentication", async () => {
-    const result = await execute({
-      contextValue: makeContext(null),
-      document: parse(PUBLISH_MUTATION),
+  afterEach(() => fixture.sqlite.close());
+  const publish = (publicUrlEnabled?: boolean) =>
+    graphql({
       schema,
-      variableValues: { input: { ...basePayload, publicUrlEnabled: true } },
+      source: PUBLISH,
+      contextValue: fixture.context,
+      variableValues: { input: { expectedRevision: 1, publicUrlEnabled } },
     });
 
-    expect(result.errors?.[0]?.message).toBeDefined();
-    expect(mockInsert).not.toHaveBeenCalled();
+  it("opens the public address explicitly", async () => {
+    const result = await publish(true);
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toMatchObject({
+      publishCv: { publicSnapshot: { publicUrlEnabled: true, documentRevision: 1 } },
+    });
+  });
+
+  it("drops discovery when switching to link-only and preserves that state on routine publication", async () => {
+    await publish(true);
+    fixture.sqlite.exec("UPDATE public_cv SET discoverable=1");
+    await publish(false);
+    const result = await publish();
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toMatchObject({
+      publishCv: { publicSnapshot: { publicUrlEnabled: false, discoverable: false } },
+    });
+  });
+
+  it("does not accept arbitrary public payloads or anonymous publication", async () => {
+    const malformed = await graphql({
+      schema,
+      source: PUBLISH,
+      contextValue: fixture.context,
+      variableValues: { input: { expectedRevision: 1, payload: "invalid-json" } },
+    });
+    expect(malformed.errors).toBeDefined();
+    const anonymous = await graphql({
+      schema,
+      source: PUBLISH,
+      contextValue: { ...fixture.context, userId: null },
+      variableValues: { input: { expectedRevision: 1 } },
+    });
+    expect(anonymous.errors?.[0]?.extensions.code).toBe("UNAUTHENTICATED");
   });
 });

@@ -1,9 +1,25 @@
-import { eq } from "drizzle-orm";
-import { getAuth } from "./auth";
+import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
+import { getActiveSession, getAuth, revokeUserSessions } from "./auth";
 import { avatarObjectKey } from "./avatar-shared";
 import { createCvDocumentCipher } from "./cv-document-crypto";
 import { getDb } from "./db";
-import { account, cvDocument, legalAcceptance, publicCv, user } from "./db/schema";
+import {
+  account,
+  cvDocument,
+  cvDocumentRevision,
+  cvVariant,
+  legalAcceptance,
+  publicCv,
+  user,
+} from "./db/schema";
+import { revokeRuntimeOAuthGrants } from "./oauth-connections";
+import { recordAccountDeletion } from "./account-deletion-ledger";
+import { observeOperation } from "./operation-logging";
+import {
+  createRuntimeAccountBackupStream,
+  createRuntimeAccountImageImportHandler,
+  listAccountImages,
+} from "./account-backup";
 import {
   cvDocumentKeyringFromEnv,
   parseServerEnv,
@@ -16,7 +32,7 @@ const ACCOUNT_ROUTE = "/api/account";
 const EXPORT_ROUTE = "/api/account/export";
 const EXPORT_FILENAME = "working-cv-account-export.json";
 const EXPORT_FORMAT = "working-cv-account-export";
-const EXPORT_VERSION = 1;
+const EXPORT_VERSION = 2;
 const R2_BATCH_SIZE = 1000;
 
 export interface AccountExport {
@@ -36,9 +52,11 @@ export interface AccountExport {
     providerId: string;
     scope: string | null;
   }>;
-  cvDocument: { payload: unknown } | null;
+  cvDocument: { payload: unknown; revision: number; version: number } | null;
   exportedAt: string;
   format: typeof EXPORT_FORMAT;
+  history: Array<{ revision: number; version: number; createdAt: Date; source: string }>;
+  images: Array<{ id: string; size: number }>;
   legalAcceptances: Array<{
     acceptedAt: Date;
     age14Confirmed: boolean;
@@ -52,8 +70,19 @@ export interface AccountExport {
     headline: string | null;
     location: string | null;
     payload: unknown;
+    version: number;
+    documentRevision: number;
+    publicUrlEnabled: boolean;
   } | null;
   version: typeof EXPORT_VERSION;
+  savedVersions: Array<{
+    id: string;
+    name: string;
+    locale: string;
+    version: number;
+    pdfOptions: string | null;
+    updatedAt: Date;
+  }>;
 }
 
 interface AccountSession {
@@ -61,11 +90,43 @@ interface AccountSession {
 }
 
 interface AccountHandlerDependencies {
-  deleteUserData: (userId: string) => Promise<void>;
+  createExportBody?: (userId: string, data: AccountExport) => ReadableStream<Uint8Array>;
+  deleteUserData: (userId: string) => Promise<AccountDeletionResult>;
   getSession: (headers: Headers) => Promise<AccountSession | null>;
   isAllowedOrigin: (origin: string | null) => boolean;
   loadAccountExport: (userId: string) => Promise<AccountExport | null>;
-  revokeSessions: (headers: Headers) => Promise<Headers | null>;
+  clearSession: (headers: Headers) => Promise<Headers | null>;
+  handleImageImport?: (request: Request) => Promise<Response>;
+}
+
+export interface AccountDeletionResult {
+  status: "deleted" | "pending";
+}
+
+interface AccountDeletionDependencies {
+  markRequested: (userId: string) => Promise<boolean>;
+  recordDeletion: (userId: string) => Promise<void>;
+  revokeSessions: (userId: string) => Promise<void>;
+  revokeOAuthGrants: (userId: string) => Promise<void>;
+  deleteMedia: (userId: string) => Promise<void>;
+  deleteAccount: (userId: string) => Promise<void>;
+}
+
+/** The durable marker blocks access until every external cleanup step can be retried. */
+export function createAccountDeletionService(dependencies: AccountDeletionDependencies) {
+  return async (userId: string): Promise<AccountDeletionResult> => {
+    if (!(await dependencies.markRequested(userId))) return { status: "deleted" };
+    try {
+      await dependencies.recordDeletion(userId);
+      await dependencies.revokeSessions(userId);
+      await dependencies.revokeOAuthGrants(userId);
+      await dependencies.deleteMedia(userId);
+      await dependencies.deleteAccount(userId);
+      return { status: "deleted" };
+    } catch {
+      return { status: "pending" };
+    }
+  };
 }
 
 function jsonError(message: string, status: number) {
@@ -87,14 +148,23 @@ function privateHeaders(headers: Record<string, string> = {}) {
 }
 
 export function createAccountHandler({
+  createExportBody,
   deleteUserData,
   getSession,
   isAllowedOrigin,
   loadAccountExport,
-  revokeSessions,
+  clearSession,
+  handleImageImport,
 }: AccountHandlerDependencies) {
   return async function handleAccount(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/api/account/import/images/")) {
+      if (!isAllowedOrigin(request.headers.get("origin")))
+        return new Response("Forbidden", { status: 403 });
+      return handleImageImport
+        ? handleImageImport(request)
+        : new Response("Not Found", { status: 404 });
+    }
 
     if (pathname === EXPORT_ROUTE) {
       if (request.method !== "GET") return methodNotAllowed("GET");
@@ -102,12 +172,15 @@ export function createAccountHandler({
       if (!session) return jsonError("Authentication required", 401);
       const data = await loadAccountExport(session.user.id);
       if (!data) return jsonError("Account not found", 404);
-      return new Response(JSON.stringify(data, null, 2), {
-        headers: privateHeaders({
-          "content-disposition": `attachment; filename="${EXPORT_FILENAME}"`,
-          "content-type": "application/json; charset=utf-8",
-        }),
-      });
+      return new Response(
+        createExportBody?.(session.user.id, data) ?? JSON.stringify(data, null, 2),
+        {
+          headers: privateHeaders({
+            "content-disposition": `attachment; filename="${EXPORT_FILENAME}"`,
+            "content-type": "application/json; charset=utf-8",
+          }),
+        },
+      );
     }
 
     if (pathname !== ACCOUNT_ROUTE) return new Response("Not Found", { status: 404 });
@@ -119,15 +192,16 @@ export function createAccountHandler({
     const session = await getSession(request.headers);
     if (!session) return jsonError("Authentication required", 401);
 
-    // Revoking first closes the window where another tab could recreate rows mid-deletion.
-    const revokedHeaders = await revokeSessions(request.headers);
-    await deleteUserData(session.user.id);
+    const result = await deleteUserData(session.user.id);
+    const revokedHeaders = await clearSession(request.headers).catch(() => null);
 
     const headers = new Headers(privateHeaders());
     for (const cookie of revokedHeaders?.getSetCookie() ?? []) {
       headers.append("set-cookie", cookie);
     }
-    return new Response(null, { headers, status: 204 });
+    return result.status === "pending"
+      ? Response.json({ status: "pending" }, { headers, status: 202 })
+      : new Response(null, { headers, status: 204 });
   };
 }
 
@@ -169,10 +243,52 @@ function getAccountCipher(bindings: ServerBindings) {
 }
 
 export async function deleteRuntimeUserData(bindings: ServerBindings, userId: string) {
-  const bucket = requireAvatarBucket(bindings.AVATARS);
-  await deleteObjectsByPrefix(bucket, `cv-images/${userId}/`);
-  await bucket.delete(avatarObjectKey(userId));
-  await getDb(bindings.DB).delete(user).where(eq(user.id, userId));
+  const database = getDb(bindings.DB);
+  const remove = createAccountDeletionService({
+    recordDeletion: (ownerId) => recordAccountDeletion(bindings, ownerId),
+    markRequested: async (ownerId) => {
+      const rows = await database
+        .update(user)
+        .set({ deletionRequestedAt: sql`coalesce(${user.deletionRequestedAt}, unixepoch())` })
+        .where(eq(user.id, ownerId))
+        .returning({ id: user.id });
+      return rows.length > 0;
+    },
+    revokeSessions: (ownerId) => revokeUserSessions(bindings, ownerId),
+    revokeOAuthGrants: (ownerId) => revokeRuntimeOAuthGrants(bindings, ownerId),
+    deleteMedia: async (ownerId) => {
+      const bucket = requireAvatarBucket(bindings.AVATARS);
+      await deleteObjectsByPrefix(bucket, `cv-images/${ownerId}/`);
+      await bucket.delete(avatarObjectKey(ownerId));
+    },
+    deleteAccount: async (ownerId) => {
+      await database.delete(user).where(eq(user.id, ownerId));
+    },
+  });
+  return observeOperation(
+    "account.delete",
+    () => remove(userId),
+    (result) => (result.status === "pending" ? "pending" : "success"),
+  );
+}
+
+export async function resumePendingAccountDeletions(
+  bindings: ServerBindings,
+  cursor?: string,
+): Promise<void> {
+  const database = getDb(bindings.DB);
+  const owners = await database
+    .select({ id: user.id })
+    .from(user)
+    .where(and(isNotNull(user.deletionRequestedAt), cursor ? gt(user.id, cursor) : undefined))
+    .orderBy(asc(user.id))
+    .limit(25);
+  await Promise.all(
+    owners.map(async (owner) => {
+      await deleteRuntimeUserData(bindings, owner.id);
+    }),
+  );
+  if (owners.length === 25) await resumePendingAccountDeletions(bindings, owners.at(-1)?.id);
 }
 
 export async function loadRuntimeAccountExport(
@@ -181,35 +297,61 @@ export async function loadRuntimeAccountExport(
 ): Promise<AccountExport | null> {
   const database = getDb(bindings.DB);
   const [owner] = await database.select().from(user).where(eq(user.id, userId)).limit(1);
-  if (!owner) return null;
+  if (!owner || owner.deletionRequestedAt) return null;
 
-  const [providers, storedDocument, snapshot, acceptances] = await Promise.all([
-    database
-      .select({
-        accountId: account.accountId,
-        createdAt: account.createdAt,
-        providerId: account.providerId,
-        scope: account.scope,
-      })
-      .from(account)
-      .where(eq(account.userId, userId)),
-    database
-      .select({ payload: cvDocument.payload, version: cvDocument.version })
-      .from(cvDocument)
-      .where(eq(cvDocument.userId, userId))
-      .limit(1),
-    database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
-    database
-      .select({
-        acceptedAt: legalAcceptance.acceptedAt,
-        age14Confirmed: legalAcceptance.age14Confirmed,
-        locale: legalAcceptance.locale,
-        privacyVersion: legalAcceptance.privacyVersion,
-        termsVersion: legalAcceptance.termsVersion,
-      })
-      .from(legalAcceptance)
-      .where(eq(legalAcceptance.userId, userId)),
-  ]);
+  const [providers, storedDocument, snapshot, acceptances, history, savedVersions, images] =
+    await Promise.all([
+      database
+        .select({
+          accountId: account.accountId,
+          createdAt: account.createdAt,
+          providerId: account.providerId,
+          scope: account.scope,
+        })
+        .from(account)
+        .where(eq(account.userId, userId)),
+      database
+        .select({
+          payload: cvDocument.payload,
+          revision: cvDocument.revision,
+          version: cvDocument.version,
+        })
+        .from(cvDocument)
+        .where(eq(cvDocument.userId, userId))
+        .limit(1),
+      database.select().from(publicCv).where(eq(publicCv.userId, userId)).limit(1),
+      database
+        .select({
+          acceptedAt: legalAcceptance.acceptedAt,
+          age14Confirmed: legalAcceptance.age14Confirmed,
+          locale: legalAcceptance.locale,
+          privacyVersion: legalAcceptance.privacyVersion,
+          termsVersion: legalAcceptance.termsVersion,
+        })
+        .from(legalAcceptance)
+        .where(eq(legalAcceptance.userId, userId)),
+      database
+        .select({
+          revision: cvDocumentRevision.revision,
+          version: cvDocumentRevision.version,
+          createdAt: cvDocumentRevision.createdAt,
+          source: cvDocumentRevision.source,
+        })
+        .from(cvDocumentRevision)
+        .where(eq(cvDocumentRevision.userId, userId)),
+      database
+        .select({
+          id: cvVariant.id,
+          name: cvVariant.name,
+          locale: cvVariant.locale,
+          version: cvVariant.version,
+          pdfOptions: cvVariant.pdfOptions,
+          updatedAt: cvVariant.updatedAt,
+        })
+        .from(cvVariant)
+        .where(eq(cvVariant.userId, userId)),
+      listAccountImages(requireAvatarBucket(bindings.AVATARS), userId),
+    ]);
   const stored = storedDocument[0];
   const publicSnapshot = snapshot[0];
   return {
@@ -226,6 +368,8 @@ export async function loadRuntimeAccountExport(
     authProviders: providers,
     cvDocument: stored
       ? {
+          revision: stored.revision,
+          version: stored.version,
           payload: parsePayload(
             await (
               await getAccountCipher(bindings)
@@ -235,6 +379,8 @@ export async function loadRuntimeAccountExport(
       : null,
     exportedAt: new Date().toISOString(),
     format: EXPORT_FORMAT,
+    history,
+    images,
     legalAcceptances: acceptances,
     publicCv: publicSnapshot
       ? {
@@ -243,9 +389,13 @@ export async function loadRuntimeAccountExport(
           headline: publicSnapshot.headline,
           location: publicSnapshot.location,
           payload: parsePayload(publicSnapshot.payload),
+          version: publicSnapshot.version,
+          documentRevision: publicSnapshot.documentRevision,
+          publicUrlEnabled: publicSnapshot.publicUrlEnabled,
         }
       : null,
     version: EXPORT_VERSION,
+    savedVersions,
   };
 }
 
@@ -254,16 +404,18 @@ export function createRuntimeAccountHandler(bindings: ServerBindings) {
   const allowedOrigins = new Set(env.WEB_ORIGINS.split(",").map((origin) => origin.trim()));
 
   return createAccountHandler({
+    createExportBody: (userId, data) => createRuntimeAccountBackupStream(bindings, userId, data),
+    handleImageImport: createRuntimeAccountImageImportHandler(bindings),
     deleteUserData: (userId) => deleteRuntimeUserData(bindings, userId),
     getSession: async (headers) => {
-      const session = await (await getAuth(bindings)).api.getSession({ headers });
+      const session = await getActiveSession(bindings, headers);
       return session ? { user: { id: session.user.id } } : null;
     },
     isAllowedOrigin: (origin) => Boolean(origin && allowedOrigins.has(origin)),
     loadAccountExport: (userId) => loadRuntimeAccountExport(bindings, userId),
-    revokeSessions: async (headers) => {
+    clearSession: async (headers) => {
       const auth = await getAuth(bindings);
-      const { headers: responseHeaders } = await auth.api.revokeSessions({
+      const { headers: responseHeaders } = await auth.api.signOut({
         headers,
         returnHeaders: true,
       });

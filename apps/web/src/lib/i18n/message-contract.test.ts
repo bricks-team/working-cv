@@ -19,8 +19,8 @@ describe("message contract", () => {
       expect(Object.keys(localizedMessages).sort()).toEqual(baseKeys);
 
       for (const key of baseKeys) {
-        expect((localizedMessages[key] ?? "").match(messageContractPattern) ?? []).toEqual(
-          (baseMessages[key] ?? "").match(messageContractPattern) ?? [],
+        expect(((localizedMessages[key] ?? "").match(messageContractPattern) ?? []).sort()).toEqual(
+          ((baseMessages[key] ?? "").match(messageContractPattern) ?? []).sort(),
         );
       }
     });

@@ -1,11 +1,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { check, maxLength, minLength, optional, pipe, regex, string, transform } from "valibot";
 import { ingestRemoteAvatar } from "./avatar-ingest";
+import { createGuardedMediaBucket } from "./media-write";
 import { isManagedAvatarUrl } from "./avatar-shared";
 import { getDb } from "./db";
 import { legalAcceptance, user } from "./db/schema";
+import { isAccountDeletionRecorded } from "./account-deletion-ledger";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { parseLegalAcceptance } from "./legal-acceptance";
 import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "@working-cv/username";
@@ -69,41 +71,24 @@ export function createProductionCookieOptions(authUrl: string) {
   };
 }
 
-function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, authSecret: string) {
-  const bucket = bindings.AVATARS;
+export function createAuthDatabaseHooks(
+  bindings: ServerBindings,
+  authOrigin: string,
+  authSecret: string,
+) {
+  const bucket = bindings.AVATARS
+    ? createGuardedMediaBucket(bindings, (userId) => isActiveUser(bindings, userId))
+    : undefined;
 
   const database = getDb(bindings.DB);
   const updateAvatarUrl = async (userId: string, avatarUrl: string) => {
     await database
       .update(user)
       .set({ image: avatarUrl, updatedAt: new Date() })
-      .where(eq(user.id, userId));
+      .where(and(eq(user.id, userId), isNull(user.deletionRequestedAt)));
   };
   const getLegalAcceptance = (context: { request?: Request } | null) =>
     context?.request ? parseLegalAcceptance(context.request.headers, authSecret) : null;
-
-  const replaceExternalImage = async (record: {
-    id?: string | null;
-    image?: string | null;
-  }): Promise<{ data: { image: string } } | void> => {
-    if (
-      !bucket ||
-      typeof bucket.put !== "function" ||
-      !record.id ||
-      !record.image ||
-      isManagedAvatarUrl(record.image, authOrigin)
-    ) {
-      return;
-    }
-    const managedUrl = await ingestRemoteAvatar({
-      authOrigin,
-      bucket,
-      imageUrl: record.image,
-      userId: record.id,
-    }).catch(() => null);
-    if (!managedUrl) return;
-    return { data: { image: managedUrl } };
-  };
 
   const backfillExternalImage = async (record: {
     id?: string | null;
@@ -111,7 +96,7 @@ function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, a
     userId?: string;
   }) => {
     if (!bucket || typeof bucket.put !== "function") return;
-    const userId = record.id ?? record.userId;
+    const userId = record.userId ?? record.id;
     if (!userId) return;
 
     if (record.image) {
@@ -156,8 +141,9 @@ function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, a
     },
     session: {
       create: {
-        before: async (_session: unknown, context: { request?: Request } | null) =>
-          Boolean(await getLegalAcceptance(context)),
+        before: async (created: { userId: string }, context: { request?: Request } | null) =>
+          Boolean(await getLegalAcceptance(context)) &&
+          (await isActiveUser(bindings, created.userId)),
         after: async (session: { userId: string }, context: { request?: Request } | null) => {
           const acceptance = await getLegalAcceptance(context);
           if (acceptance) {
@@ -185,7 +171,10 @@ function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string, a
           context: { request?: Request } | null,
         ) => {
           if (!(await getLegalAcceptance(context))) return false;
-          return replaceExternalImage(created);
+          return { data: created };
+        },
+        after: async (created: { id: string; image?: string | null }) => {
+          await backfillExternalImage(created);
         },
       },
       update: {
@@ -304,6 +293,20 @@ export function getAuth(bindings: ServerBindings): Promise<Auth> {
 export async function revokeUserSessions(bindings: ServerBindings, userId: string): Promise<void> {
   const context = await (await getAuth(bindings)).$context;
   await context.internalAdapter.deleteUserSessions(userId);
+}
+
+export async function isActiveUser(bindings: ServerBindings, userId: string): Promise<boolean> {
+  const [owner] = await getDb(bindings.DB)
+    .select({ id: user.id })
+    .from(user)
+    .where(and(eq(user.id, userId), isNull(user.deletionRequestedAt)))
+    .limit(1);
+  return Boolean(owner) && !(await isAccountDeletionRecorded(bindings, userId));
+}
+
+export async function getActiveSession(bindings: ServerBindings, headers: Headers) {
+  const session = await (await getAuth(bindings)).api.getSession({ headers });
+  return session && (await isActiveUser(bindings, session.user.id)) ? session : null;
 }
 
 export type Auth = Awaited<ReturnType<typeof createAuth>>;

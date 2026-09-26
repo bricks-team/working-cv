@@ -55,7 +55,7 @@ it("gives month triggers distinct names containing their value", () => {
 
 it("submits a selected month in yyyy-MM form", async () => {
   const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
+  const onSave = vi.fn().mockResolvedValue(true);
   render(<PositionForm initial={initial} mode="edit" onSave={onSave} />);
 
   await user.click(screen.getByRole("button", { name: "startDate 2026-06" }));
@@ -67,7 +67,7 @@ it("submits a selected month in yyyy-MM form", async () => {
 
 it("lets an item be excluded from the CV while keeping its content", async () => {
   const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
+  const onSave = vi.fn().mockResolvedValue(true);
   render(<PositionForm initial={initial} mode="edit" onSave={onSave} />);
 
   const visibility = screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" });
@@ -80,7 +80,7 @@ it("lets an item be excluded from the CV while keeping its content", async () =>
 
 it("associates required errors and submits the edited field payload", async () => {
   const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
+  const onSave = vi.fn().mockResolvedValue(true);
   render(<PositionForm onSave={onSave} />);
 
   const company = screen.getByRole("combobox", { name: "company" });
@@ -101,6 +101,7 @@ it("associates required errors and submits the edited field payload", async () =
       description: "Owned the runtime.\n\n- Reduced latency",
       employmentType: "full-time",
       role: "Engineer",
+      startDate: null,
     }),
   );
   expect(screen.queryByRole("textbox", { name: "highlights" })).not.toBeInTheDocument();
@@ -108,7 +109,7 @@ it("associates required errors and submits the edited field payload", async () =
 
 it("submits the selected employment type", async () => {
   const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
+  const onSave = vi.fn().mockResolvedValue(true);
   render(<PositionForm onSave={onSave} />);
 
   await user.type(screen.getByRole("combobox", { name: "company" }), "Babbage Labs");
@@ -126,7 +127,7 @@ it("submits the selected employment type", async () => {
 
 it("links a selected directory company without rendering a missing logo", async () => {
   const user = userEvent.setup();
-  const onSave = vi.fn().mockResolvedValue(undefined);
+  const onSave = vi.fn().mockResolvedValue(true);
   render(<PositionForm onSave={onSave} />);
 
   await user.type(screen.getByRole("combobox", { name: "company" }), "nav");

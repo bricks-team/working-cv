@@ -34,7 +34,7 @@ describe("ProjectForm", () => {
 
   it("saves selected candidate and custom tags, then clears them after create save", async () => {
     const user = userEvent.setup();
-    const onSave = vi.fn().mockResolvedValue(undefined);
+    const onSave = vi.fn().mockResolvedValue(true);
 
     render(<ProjectForm onSave={onSave} />);
 
@@ -67,7 +67,7 @@ describe("ProjectForm", () => {
 
   it("keeps selected tags visible after edit save", async () => {
     const user = userEvent.setup();
-    const onSave = vi.fn().mockResolvedValue(undefined);
+    const onSave = vi.fn().mockResolvedValue(true);
 
     render(
       <ProjectForm
@@ -105,7 +105,7 @@ describe("ProjectForm", () => {
 
   it("uses structured project months and submits the selected range", async () => {
     const user = userEvent.setup();
-    const onSave = vi.fn().mockResolvedValue(undefined);
+    const onSave = vi.fn().mockResolvedValue(true);
 
     render(
       <ProjectForm

@@ -1,4 +1,5 @@
-import { useForm } from "@tanstack/react-form";
+import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
   Button,
@@ -31,19 +32,20 @@ export function EducationForm({
   onCancel,
   onSave,
 }: EducationFormProps) {
+  const draft = useEditorDraft(`education:${initial?.id ?? "new"}`, {
+    currentlyStudying: Boolean(initial?.startDate && !initial.endDate),
+    degree: initial?.degree ?? "",
+    description: initial?.description ?? "",
+    endDate: initial?.endDate ?? "",
+    fieldOfStudy: initial?.fieldOfStudy ?? "",
+    institution: initial?.institution ?? "",
+    institutionId: initial?.institutionId,
+    location: initial?.location ?? "",
+    showInCv: initial?.showInCv ?? true,
+    startDate: initial?.startDate ?? "",
+  });
   const form = useForm({
-    defaultValues: {
-      currentlyStudying: Boolean(initial?.startDate && !initial.endDate),
-      degree: initial?.degree ?? "",
-      description: initial?.description ?? "",
-      endDate: initial?.endDate ?? "",
-      fieldOfStudy: initial?.fieldOfStudy ?? "",
-      institution: initial?.institution ?? "",
-      institutionId: initial?.institutionId,
-      location: initial?.location ?? "",
-      showInCv: initial?.showInCv ?? true,
-      startDate: initial?.startDate ?? "",
-    },
+    defaultValues: draft.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         degree: value.degree || null,
@@ -56,13 +58,17 @@ export function EducationForm({
         showInCv: value.showInCv,
         startDate: value.startDate || null,
       });
+      if (saved !== false) draft.saved(value);
       if (!inDialog && !mode && saved !== false) form.reset();
     },
   });
 
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  useUnsavedWork("saving:education", isSubmitting);
+
   return (
     <Box
-      aria-busy={form.state.isSubmitting || undefined}
+      aria-busy={isSubmitting || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
@@ -70,8 +76,20 @@ export function EducationForm({
         void form.handleSubmit();
       }}
     >
-      <Dialog.Body className={inDialog ? undefined : "overflow-visible p-0"}>
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => <DraftTracker values={values} track={draft.track} />}
+      </form.Subscribe>
+      <Dialog.Body
+        inert={isSubmitting || undefined}
+        className={inDialog ? undefined : "overflow-visible p-0"}
+      >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+          {draft.notice ? (
+            <DraftNotice
+              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
+              onDiscard={() => form.reset(draft.discard())}
+            />
+          ) : null}
           <form.Field
             name="institution"
             validators={{
@@ -216,16 +234,11 @@ export function EducationForm({
       </Dialog.Body>
       <Dialog.Footer>
         {mode === "edit" && onCancel ? (
-          <Button
-            disabled={form.state.isSubmitting}
-            onClick={onCancel}
-            type="button"
-            variant="ghost"
-          >
+          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
             {m.education_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting} type="submit">
+        <Button loading={isSubmitting} type="submit">
           {mode === "edit" ? m.education_form_update() : m.education_form_add()}
         </Button>
       </Dialog.Footer>

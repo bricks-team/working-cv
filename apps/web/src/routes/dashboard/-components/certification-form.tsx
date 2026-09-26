@@ -1,4 +1,5 @@
-import { useForm } from "@tanstack/react-form";
+import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
   Button,
@@ -28,16 +29,17 @@ export function CertificationForm({
   onCancel,
   onSave,
 }: CertificationFormProps) {
+  const draft = useEditorDraft(`certification:${initial?.id ?? "new"}`, {
+    credentialId: initial?.credentialId ?? "",
+    endDate: initial?.endDate ?? "",
+    issuer: initial?.issuer ?? "",
+    name: initial?.name ?? "",
+    showInCv: initial?.showInCv ?? true,
+    startDate: initial?.startDate ?? "",
+    url: initial?.url ?? "",
+  });
   const form = useForm({
-    defaultValues: {
-      credentialId: initial?.credentialId ?? "",
-      endDate: initial?.endDate ?? "",
-      issuer: initial?.issuer ?? "",
-      name: initial?.name ?? "",
-      showInCv: initial?.showInCv ?? true,
-      startDate: initial?.startDate ?? "",
-      url: initial?.url ?? "",
-    },
+    defaultValues: draft.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         credentialId: value.credentialId || null,
@@ -48,13 +50,17 @@ export function CertificationForm({
         startDate: value.startDate || null,
         url: value.url || null,
       });
+      if (saved !== false) draft.saved(value);
       if (!inDialog && !mode && saved !== false) form.reset();
     },
   });
 
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  useUnsavedWork("saving:certification", isSubmitting);
+
   return (
     <Box
-      aria-busy={form.state.isSubmitting || undefined}
+      aria-busy={isSubmitting || undefined}
       as="form"
       className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
       onSubmit={(event) => {
@@ -62,8 +68,20 @@ export function CertificationForm({
         void form.handleSubmit();
       }}
     >
-      <Dialog.Body className={inDialog ? undefined : "overflow-visible p-0"}>
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => <DraftTracker values={values} track={draft.track} />}
+      </form.Subscribe>
+      <Dialog.Body
+        inert={isSubmitting || undefined}
+        className={inDialog ? undefined : "overflow-visible p-0"}
+      >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+          {draft.notice ? (
+            <DraftNotice
+              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
+              onDiscard={() => form.reset(draft.discard())}
+            />
+          ) : null}
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="name"
@@ -176,16 +194,11 @@ export function CertificationForm({
       </Dialog.Body>
       <Dialog.Footer>
         {mode === "edit" && onCancel ? (
-          <Button
-            disabled={form.state.isSubmitting}
-            onClick={onCancel}
-            type="button"
-            variant="ghost"
-          >
+          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
             {m.certification_form_cancel()}
           </Button>
         ) : null}
-        <Button loading={form.state.isSubmitting} type="submit">
+        <Button loading={isSubmitting} type="submit">
           {mode === "edit" ? m.certification_form_update() : m.certification_form_add()}
         </Button>
       </Dialog.Footer>

@@ -6,6 +6,8 @@ export const publishCvMutationDocument = graphql`
       id
       shareToken
       publicSnapshot {
+        payload
+        documentRevision
         discoverable
         publicUrlEnabled
       }
@@ -17,6 +19,12 @@ export const saveCvMutationDocument = graphql`
   mutation useCvMutationsSaveMutation($input: CvDocumentInput!) {
     saveDocument(input: $input) {
       id
+      ...CareerWorkflows_viewer
+      document {
+        payload
+        version
+        revision
+      }
     }
   }
 `;
@@ -27,6 +35,8 @@ export const unpublishCvMutationDocument = graphql`
       id
       shareToken
       publicSnapshot {
+        payload
+        documentRevision
         discoverable
         publicUrlEnabled
       }

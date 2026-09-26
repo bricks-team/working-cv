@@ -11,10 +11,11 @@ function createBucket() {
   };
 }
 
-function createHandler({ authenticated = true } = {}) {
+function createHandler({ authenticated = true, active = true } = {}) {
   const bucket = createBucket();
   const updateAvatarUrl = vi.fn().mockResolvedValue(undefined);
   const handler = createAvatarHandler({
+    accountIsActive: vi.fn().mockResolvedValue(active),
     bucket,
     getSession: vi.fn().mockResolvedValue(authenticated ? { user: { id: "user-1" } } : null),
     updateAvatarUrl,
@@ -39,6 +40,46 @@ describe("avatar handler", () => {
     expect(bucket.put).not.toHaveBeenCalled();
   });
 
+  it("removes a late upload after account deletion and does not update its profile", async () => {
+    const { bucket, handler, updateAvatarUrl } = createHandler({ active: false });
+    const response = await handler(
+      new Request("https://api.working.cv/api/avatar", {
+        body: PNG_BYTES,
+        headers: { "content-type": "image/png" },
+        method: "PUT",
+      }),
+    );
+    expect(response.status).toBe(401);
+    expect(bucket.put).toHaveBeenCalledOnce();
+    expect(bucket.delete).toHaveBeenCalledWith("avatars/user-1");
+    expect(updateAvatarUrl).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "1"])(
+    "bounds uploads with an absent or understated content length (%s)",
+    async (declaredLength) => {
+      const { handler, bucket } = createHandler();
+      const cancel = vi.fn();
+      const headers = new Headers({ "content-type": "image/png" });
+      if (declaredLength) headers.set("content-length", declaredLength);
+      const body = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          controller.enqueue(new Uint8Array(256 * 1024));
+        },
+        cancel,
+      });
+      const request = new Request("https://api.working.cv/api/avatar", {
+        method: "PUT",
+        headers,
+        body,
+        duplex: "half",
+      } as RequestInit);
+      expect((await handler(request)).status).toBe(413);
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(bucket.put).not.toHaveBeenCalled();
+    },
+  );
+
   it("stores a verified image under the authenticated user key", async () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue("00000000-0000-4000-8000-000000000000");
     const { bucket, handler, updateAvatarUrl } = createHandler();
@@ -53,7 +94,7 @@ describe("avatar handler", () => {
     expect(response.status).toBe(200);
     expect(bucket.put).toHaveBeenCalledWith(
       "avatars/user-1",
-      expect.any(ArrayBuffer),
+      expect.any(Uint8Array),
       expect.objectContaining({
         httpMetadata: { cacheControl: expect.any(String), contentType: "image/png" },
       }),
@@ -78,7 +119,7 @@ describe("avatar handler", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
-    expect(response.headers.get("cache-control")).toBe("public, max-age=3600, must-revalidate");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("etag")).toBe('"avatar-etag"');
   });
@@ -95,6 +136,14 @@ describe("avatar handler", () => {
 
     expect(response.status).toBe(415);
     expect(bucket.put).not.toHaveBeenCalled();
+  });
+
+  it("stops serving a stored avatar when the account is pending deletion", async () => {
+    const { bucket, handler } = createHandler({ active: false });
+    const response = await handler(new Request("https://api.working.cv/avatars/user-1"));
+
+    expect(response.status).toBe(404);
+    expect(bucket.get).not.toHaveBeenCalled();
   });
 
   it("rejects images larger than one megabyte", async () => {

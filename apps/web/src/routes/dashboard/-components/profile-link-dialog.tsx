@@ -30,10 +30,14 @@ export function ProfileLinkDialog({
     if (open) form.reset({ label: initial?.label ?? "", url: initial?.url ?? "" });
   }, [form, initial?.label, initial?.url, open]);
 
+  const dismiss = () => {
+    if (!form.state.isDirty || window.confirm(m.dashboard_unsaved_link_confirm())) onCancel();
+  };
+
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) onCancel();
+        if (!nextOpen) dismiss();
       }}
       onOpenChangeComplete={(nextOpen) => {
         if (!nextOpen) onCloseComplete();
@@ -113,7 +117,7 @@ export function ProfileLinkDialog({
             </VStack>
           </Dialog.Body>
           <Dialog.Footer>
-            <Button onClick={onCancel} type="button" variant="ghost">
+            <Button onClick={dismiss} type="button" variant="ghost">
               {m.profile_form_cancel()}
             </Button>
             <Button type="submit">{m.profile_form_save_link()}</Button>

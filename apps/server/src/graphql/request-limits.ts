@@ -9,6 +9,9 @@ import {
 } from "graphql";
 
 const LIST_COST: Record<string, number> = {
+  history: 50,
+  savedVersions: 20,
+  connections: 100,
   nodes: 20,
   companies: 8,
   schools: 8,

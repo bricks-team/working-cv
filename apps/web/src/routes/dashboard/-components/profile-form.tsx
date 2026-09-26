@@ -1,3 +1,4 @@
+import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useForm } from "@tanstack/react-form";
@@ -79,8 +80,11 @@ export function ProfileForm({
     phone: initial?.phone ?? "",
     website: initial?.website ?? "",
   };
-  const [values, setValues] = useState(defaultValues);
+  const draft = useEditorDraft("profile", defaultValues);
+  const [values, setValues] = useState(draft.defaultValues);
+  nextLinkId.current = Math.max(nextLinkId.current, ...values.links.map((link) => link._id + 1));
   const [saving, setSaving] = useState(false);
+  useUnsavedWork("saving:profile", saving);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarCropOpen, setAvatarCropOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -89,11 +93,11 @@ export function ProfileForm({
     imageUrl: string;
   } | null>(null);
   const form = useForm({
-    defaultValues,
+    defaultValues: draft.defaultValues,
     onSubmit: async ({ value }) => {
       setSaving(true);
       try {
-        await onSave({
+        const saved = await onSave({
           address: value.address || null,
           bio: value.bio || null,
           displayName: value.displayName || null,
@@ -103,6 +107,7 @@ export function ProfileForm({
           phone: value.phone || null,
           website: value.website || null,
         });
+        if (saved !== false) draft.saved(value);
       } finally {
         setSaving(false);
       }
@@ -197,7 +202,26 @@ export function ProfileForm({
         void form.handleSubmit();
       }}
     >
-      <VStack className="p-dimension-5" gap="x5">
+      <DraftTracker values={values} track={draft.track} />
+      {draft.notice ? (
+        <DraftNotice
+          onRestore={
+            draft.pendingRecovery
+              ? () => {
+                  const restored = draft.recover();
+                  setValues(restored);
+                  form.reset(restored);
+                }
+              : undefined
+          }
+          onDiscard={() => {
+            const restored = draft.discard();
+            setValues(restored);
+            form.reset(restored);
+          }}
+        />
+      ) : null}
+      <VStack inert={saving || undefined} className="p-dimension-5" gap="x5">
         <HStack align="center" gap="x3">
           <Avatar className="ring-1 ring-stroke-neutral-muted" size="40">
             {avatarUrl ? <Avatar.Image alt={m.profile_form_avatar()} src={avatarUrl} /> : null}

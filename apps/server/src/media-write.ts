@@ -1,0 +1,128 @@
+import { createCvDocumentCipher, type CvDocumentCipher } from "./cv-document-crypto";
+import {
+  cvDocumentKeyringFromEnv,
+  parseServerEnv,
+  requireAvatarBucket,
+  type ServerBindings,
+} from "./env";
+
+const JOURNAL_PREFIX = "working-cv:media-write:";
+const SETTLED_PREFIX = "working-cv:media-write-settled:";
+const JOURNAL_VERSION = 1;
+
+interface MediaWriteIntent {
+  userId: string;
+  objectKey: string;
+  createdAt: string;
+}
+
+interface MediaWriteDependencies {
+  journal: Pick<KVNamespace, "delete" | "get" | "list" | "put">;
+  cipher: Promise<CvDocumentCipher>;
+  accountIsActive: (userId: string) => Promise<boolean>;
+  deleteObject: (key: string) => Promise<void>;
+}
+
+function parseIntent(payload: string): MediaWriteIntent {
+  const parsed: unknown = JSON.parse(payload);
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !("userId" in parsed) ||
+    !("objectKey" in parsed) ||
+    !("createdAt" in parsed) ||
+    typeof parsed.userId !== "string" ||
+    typeof parsed.objectKey !== "string" ||
+    typeof parsed.createdAt !== "string"
+  )
+    throw new Error("Invalid media cleanup journal");
+  return { userId: parsed.userId, objectKey: parsed.objectKey, createdAt: parsed.createdAt };
+}
+
+export function createMediaWriteService({
+  journal,
+  cipher,
+  accountIsActive,
+  deleteObject,
+}: MediaWriteDependencies) {
+  async function clear(id: string) {
+    await journal.delete(`${JOURNAL_PREFIX}${id}`);
+    await journal.delete(`${SETTLED_PREFIX}${id}`);
+  }
+
+  return {
+    async write<T>(userId: string, objectKey: string, put: () => Promise<T>): Promise<T> {
+      const id = crypto.randomUUID();
+      const intent: MediaWriteIntent = { userId, objectKey, createdAt: new Date().toISOString() };
+      await journal.put(
+        `${JOURNAL_PREFIX}${id}`,
+        await (await cipher).encrypt(JSON.stringify(intent), `media-write:${id}`, JOURNAL_VERSION),
+      );
+      try {
+        return await put();
+      } finally {
+        await journal.put(`${SETTLED_PREFIX}${id}`, "1");
+        if (!(await accountIsActive(userId))) await deleteObject(objectKey);
+        await clear(id);
+      }
+    },
+    async resume(cursor?: string): Promise<void> {
+      const page = await journal.list({ prefix: JOURNAL_PREFIX, cursor, limit: 100 });
+      const results = await Promise.allSettled(
+        page.keys.map(async ({ name }) => {
+          const id = name.slice(JOURNAL_PREFIX.length);
+          const stored = await journal.get(name);
+          if (!stored) return;
+          const intent = parseIntent(
+            await (await cipher).decrypt(stored, `media-write:${id}`, JOURNAL_VERSION),
+          );
+          /** Only writes settled before cleanup can no longer recreate the object afterward. */
+          const settledBeforeCleanup = await journal.get(`${SETTLED_PREFIX}${id}`);
+          if (!(await accountIsActive(intent.userId))) await deleteObject(intent.objectKey);
+          if (settledBeforeCleanup) await clear(id);
+        }),
+      );
+      if (!page.list_complete) await this.resume(page.cursor);
+      if (results.some((result) => result.status === "rejected"))
+        throw new Error("Media cleanup is incomplete");
+    },
+  };
+}
+
+export function createRuntimeMediaWriteService(
+  bindings: ServerBindings,
+  accountIsActive: MediaWriteDependencies["accountIsActive"],
+) {
+  const namespace = bindings.OAUTH_KV;
+  if (!namespace) throw new Error("Media cleanup journal is unavailable");
+  const bucket = requireAvatarBucket(bindings.AVATARS);
+  return createMediaWriteService({
+    journal: namespace,
+    cipher: createCvDocumentCipher(cvDocumentKeyringFromEnv(parseServerEnv(bindings))),
+    accountIsActive,
+    deleteObject: (key) =>
+      key.startsWith("working-cv:oauth-usage:") ? namespace.delete(key) : bucket.delete(key),
+  });
+}
+
+/** The journal is persisted before R2 accepts bytes and remains until the write has settled. */
+export function createGuardedMediaBucket(
+  bindings: ServerBindings,
+  accountIsActive: MediaWriteDependencies["accountIsActive"],
+) {
+  const bucket = requireAvatarBucket(bindings.AVATARS);
+  return new Proxy(bucket, {
+    get(target, property) {
+      if (property === "put")
+        return (key: string, value: Parameters<R2Bucket["put"]>[1], options?: R2PutOptions) => {
+          const userId = /^(?:avatars|cv-images)\/([^/]+)(?:\/[^/]+\.webp)?$/.exec(key)?.[1];
+          if (!userId) throw new Error("Invalid account media key");
+          return createRuntimeMediaWriteService(bindings, accountIsActive).write(userId, key, () =>
+            target.put(key, value, options),
+          );
+        };
+      const value = Reflect.get(target, property);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+}

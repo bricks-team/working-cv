@@ -4,12 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { executeD1, runWrangler } from "./lib/d1-test-harness.mjs";
-import {
-  assertD1SchemaColumns,
-  assertD1SchemaInventory,
-  D1_SCHEMA_COLUMN_INVENTORY_QUERIES,
-  D1_SCHEMA_INVENTORY_QUERY,
-} from "./lib/d1-schema-inventory.mjs";
+import { assertD1Schema, readD1Schema } from "./lib/d1-schema-inventory.mjs";
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const persistTo = mkdtempSync(resolve(tmpdir(), "working-cv-d1-"));
@@ -17,10 +12,10 @@ const persistTo = mkdtempSync(resolve(tmpdir(), "working-cv-d1-"));
 try {
   runWrangler(serverRoot, persistTo, ["d1", "migrations", "apply", "working-cv-db"]);
 
-  assertD1SchemaInventory(executeD1(serverRoot, persistTo, D1_SCHEMA_INVENTORY_QUERY));
-  assertD1SchemaColumns(
-    D1_SCHEMA_COLUMN_INVENTORY_QUERIES.flatMap(({ query }) =>
-      executeD1(serverRoot, persistTo, query),
+  assertD1Schema(
+    readD1Schema(
+      (sql) => executeD1(serverRoot, persistTo, sql),
+      (queries) => executeD1(serverRoot, persistTo, queries.join(";\n") + ";"),
     ),
   );
 

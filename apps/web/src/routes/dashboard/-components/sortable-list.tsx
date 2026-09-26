@@ -72,11 +72,13 @@ interface SortableItemProps {
   children: ReactNode;
   dragLabel: string;
   id: string;
+  disabled: boolean;
 }
 
-function SortableItem({ id, children, dragLabel }: SortableItemProps) {
+function SortableItem({ id, children, dragLabel, disabled }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
+    disabled,
   });
 
   return (
@@ -91,7 +93,7 @@ function SortableItem({ id, children, dragLabel }: SortableItemProps) {
       }}
       data-dragging={isDragging || undefined}
     >
-      <Row dragHandleProps={{ ...attributes, ...listeners }} dragLabel={dragLabel}>
+      <Row dragHandleProps={{ ...attributes, ...listeners, disabled }} dragLabel={dragLabel}>
         {children}
       </Row>
     </li>
@@ -101,7 +103,7 @@ function SortableItem({ id, children, dragLabel }: SortableItemProps) {
 interface SortableListProps<T> {
   items: T[];
   keyExtractor: (item: T) => string;
-  onReorder: (fromIndex: number, toIndex: number) => void;
+  onReorder: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   renderItem: (item: T) => ReactNode;
 }
 
@@ -115,14 +117,13 @@ export function SortableList<T>({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
 
-  const skipNextSyncRef = useRef(false);
+  const pendingRef = useRef(false);
+  const [pending, setPending] = useState(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   useEffect(() => {
-    if (skipNextSyncRef.current) {
-      skipNextSyncRef.current = false;
-      return;
-    }
-    setLocalItems(items);
+    if (!pendingRef.current) setLocalItems(items);
   }, [items]);
 
   const localIds = localItems.map(keyExtractor);
@@ -140,11 +141,11 @@ export function SortableList<T>({
     setDragWidth(active.rect.current.initial?.width ?? null);
   }
 
-  function handleDragEnd({ active, over }: DragEndEvent) {
+  async function handleDragEnd({ active, over }: DragEndEvent) {
     setActiveId(null);
     setDragWidth(null);
 
-    if (!over || active.id === over.id) {
+    if (pendingRef.current || !over || active.id === over.id) {
       return;
     }
 
@@ -154,9 +155,19 @@ export function SortableList<T>({
       return;
     }
 
-    skipNextSyncRef.current = true;
+    const previousItems = localItems;
+    pendingRef.current = true;
+    setPending(true);
     setLocalItems((prev) => arrayMove(prev, oldIndex, newIndex));
-    onReorder(oldIndex, newIndex);
+    try {
+      const saved = await onReorder(oldIndex, newIndex);
+      if (saved === false) setLocalItems(itemsRef.current);
+    } catch {
+      setLocalItems(previousItems);
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
   }
 
   function handleDragCancel() {
@@ -198,7 +209,7 @@ export function SortableList<T>({
       collisionDetection={closestCenter}
       modifiers={[restrictToVerticalAxis]}
       onDragCancel={handleDragCancel}
-      onDragEnd={handleDragEnd}
+      onDragEnd={(event) => void handleDragEnd(event)}
       onDragStart={handleDragStart}
       sensors={sensors}
     >
@@ -207,7 +218,7 @@ export function SortableList<T>({
           {localItems.map((item) => {
             const key = keyExtractor(item);
             return (
-              <SortableItem dragLabel={dragLabel} id={key} key={key}>
+              <SortableItem disabled={pending} dragLabel={dragLabel} id={key} key={key}>
                 {renderItem(item)}
               </SortableItem>
             );

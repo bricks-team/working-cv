@@ -16,6 +16,12 @@ async function chooseVisibility(page: Page, option: string) {
   if ((await visibility.textContent())?.trim() === option) return;
   await visibility.click();
   await page.getByRole("option", { name: option, exact: true }).click();
+  if (option !== "Only me") {
+    await page
+      .getByRole("dialog", { name: "Preview CV", exact: true })
+      .getByRole("button", { name: "Publish CV", exact: true })
+      .click();
+  }
   await expect(visibility).toHaveText(option);
 }
 
@@ -48,9 +54,9 @@ test.describe("data export", () => {
     expect(download.suggestedFilename()).toMatch(/\.json$/);
     expect(archive).toHaveProperty("account");
     expect(archive.account).not.toHaveProperty("id");
-    expect(archive.cvDocument ?? {}).not.toHaveProperty("version");
-    expect(archive.publicCv ?? {}).not.toHaveProperty("version");
-    // Row identifiers and schema versions describe our tables, not the person asking for their data.
+    expect(archive).toMatchObject({ format: "working-cv-account-export", version: 2 });
+    if (archive.cvDocument) expect(archive.cvDocument).toHaveProperty("version", 1);
+    expect(archive).toHaveProperty("images");
     expect(JSON.stringify(archive)).not.toContain('"userId"');
   });
 });

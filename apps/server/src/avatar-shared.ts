@@ -1,5 +1,5 @@
 const MAX_AVATAR_BYTES = 1024 * 1024;
-const PUBLIC_AVATAR_CACHE_CONTROL = "public, max-age=3600, must-revalidate";
+const PUBLIC_AVATAR_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export function avatarObjectKey(userId: string) {

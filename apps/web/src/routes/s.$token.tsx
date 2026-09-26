@@ -56,6 +56,7 @@ export const Route = createFileRoute("/s/$token")({
 
 function ShareLinkCvRoute() {
   const { avatarUrl, data, username } = Route.useLoaderData();
+  const { token } = Route.useParams();
 
   // Share links are the only way to reach an unlisted CV, so its views count here.
   useCvViewBeacon(username, Boolean(data));
@@ -80,6 +81,7 @@ function ShareLinkCvRoute() {
       profile={data.profile}
       projects={data.projects}
       username={username}
+      shareToken={token}
     />
   );
 }

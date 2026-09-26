@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -6,12 +8,17 @@ import {
   encryptedCvDocumentKeyId,
   parseCvDocumentKeyring,
 } from "../src/cv-document-crypto";
-
-interface StoredDocument {
-  payload: string;
-  user_id: string;
-  version: number;
-}
+import {
+  rotateCvDocuments,
+  rotationCompareAndSwapQuery,
+  rotationCompareAndSwapSql,
+  rotationTargets,
+  sqlString,
+  type RotationDocument,
+} from "./lib/rotate-cv-documents";
+import { forEachBatch } from "./lib/for-each-batch";
+import { MEDIA_JOURNAL_PREFIX, verifyMediaJournalKeys } from "./lib/verify-media-journal-keys";
+import { createRemoteD1Query } from "./lib/remote-d1-query";
 
 const BATCH_SIZE = 10;
 
@@ -47,105 +54,121 @@ delete childEnv.CV_DOCUMENT_ACTIVE_KEY_ID;
 for (let version = 1; version <= 8; version += 1) {
   delete childEnv[`CV_DOCUMENT_KEY_V${version}`];
 }
+const remoteQuery = remote ? await createRemoteD1Query({ serverRoot, env: childEnv }) : undefined;
 
-function execute(query: string): StoredDocument[] {
+function execute(query: string): RotationDocument[] {
+  const directory = mkdtempSync(resolve(tmpdir(), "working-cv-rotation-"));
+  const queryPath = resolve(directory, "query.sql");
+  writeFileSync(queryPath, query, { mode: 0o600 });
   const args = [
     "wrangler",
     "d1",
     "execute",
     "working-cv-db",
     remote ? "--remote" : "--local",
-    "--command",
-    query,
+    "--file",
+    queryPath,
     "--json",
   ];
   if (persistTo) args.push("--persist-to", persistTo);
-  const output = execFileSync("yarn", args, {
-    cwd: serverRoot,
-    encoding: "utf8",
-    env: childEnv,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  const results = JSON.parse(output) as Array<{ results?: StoredDocument[]; success: boolean }>;
+  let output: string;
+  try {
+    output = execFileSync("yarn", args, {
+      cwd: serverRoot,
+      encoding: "utf8",
+      env: childEnv,
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch {
+    throw new Error("D1 document rotation command failed; retain previous keys and retry");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+  const results = JSON.parse(output) as Array<{ results?: RotationDocument[]; success: boolean }>;
   if (!Array.isArray(results) || results.some((result) => !result.success)) {
     throw new Error("D1 document encryption query failed");
   }
   return results.flatMap((result) => result.results ?? []);
 }
 
-function sqlString(value: string): string {
-  return `'${value.replaceAll("'", "''")}'`;
-}
+await forEachBatch(rotationTargets, async (target) => {
+  const { table, identity } = target;
+  const select = `SELECT ${identity} AS id, user_id AS userId, payload, version FROM ${table}`;
+  const result = await rotateCvDocuments({
+    activeKeyId,
+    cipher,
+    keyId: encryptedCvDocumentKeyId,
+    list: async (afterId) =>
+      remoteQuery
+        ? ((await remoteQuery(`${select} WHERE ${identity} > ? ORDER BY ${identity} LIMIT ?;`, [
+            afterId,
+            BATCH_SIZE,
+          ])) as RotationDocument[])
+        : execute(
+            `${select} WHERE ${identity} > ${sqlString(afterId)} ORDER BY ${identity} LIMIT ${BATCH_SIZE};`,
+          ),
+    load: async (id) => {
+      const rows = remoteQuery
+        ? ((await remoteQuery(`${select} WHERE ${identity} = ?;`, [id])) as RotationDocument[])
+        : execute(`${select} WHERE ${identity} = ${sqlString(id)};`);
+      return rows[0] ?? null;
+    },
+    compareAndSwap: async (document, payload) => {
+      if (!remoteQuery)
+        return execute(rotationCompareAndSwapSql(target, document, payload)).length === 1;
+      const query = rotationCompareAndSwapQuery(target, document, payload);
+      return (await remoteQuery(query.sql, query.params)).length === 1;
+    },
+  });
+  console.log(
+    `${table}: verified ${result.verified} active-key documents (${result.rotated} rotated, ${result.conflicts} conflicts retried).`,
+  );
+});
 
-function assertPlainDocument(payload: string): void {
-  const value: unknown = JSON.parse(payload);
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("Refusing to encrypt an invalid CV document");
+function executeKv(args: string[]) {
+  const command = [
+    "wrangler",
+    "kv",
+    "key",
+    ...args,
+    "--binding",
+    "OAUTH_KV",
+    remote ? "--remote" : "--local",
+  ];
+  if (persistTo) command.push("--persist-to", persistTo);
+  try {
+    return execFileSync("yarn", command, {
+      cwd: serverRoot,
+      encoding: "utf8",
+      env: childEnv,
+      maxBuffer: 16 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch {
+    throw new Error("Media cleanup key verification failed; retain previous keys and retry");
   }
 }
-
-let encrypted = 0;
-let rotated = 0;
-let verified = 0;
-
-async function encryptBatch(afterUserId: string): Promise<void> {
-  const documents = execute(
-    `SELECT user_id, payload, version FROM cv_document WHERE user_id > ${sqlString(afterUserId)} ORDER BY user_id LIMIT ${BATCH_SIZE};`,
-  );
-  if (documents.length === 0) return;
-
-  const updates = await Promise.all(
-    documents.map(async (document) => {
-      const storedKeyId = encryptedCvDocumentKeyId(document.payload);
-      let plaintext = document.payload;
-      if (storedKeyId) {
-        plaintext = await cipher.decrypt(document.payload, document.user_id, document.version);
-        if (storedKeyId === activeKeyId) return null;
-        rotated += 1;
-      } else {
-        assertPlainDocument(plaintext);
-        encrypted += 1;
-      }
-
-      return {
-        currentPayloadCondition: storedKeyId
-          ? `json_extract(payload, '$.keyId') = ${sqlString(storedKeyId)}`
-          : "json_extract(payload, '$.ciphertext') IS NULL",
-        document,
-        storedPayload: await cipher.encrypt(plaintext, document.user_id, document.version),
-      };
-    }),
-  );
-
-  for (const update of updates) {
-    if (!update) continue;
-    execute(
-      `UPDATE cv_document SET payload = ${sqlString(update.storedPayload)} WHERE user_id = ${sqlString(update.document.user_id)} AND version = ${update.document.version} AND ${update.currentPayloadCondition};`,
-    );
-  }
-  await encryptBatch(documents[documents.length - 1]?.user_id ?? afterUserId);
+const journalKeys: unknown = JSON.parse(executeKv(["list", "--prefix", MEDIA_JOURNAL_PREFIX]));
+if (
+  !Array.isArray(journalKeys) ||
+  !journalKeys.every(
+    (entry) =>
+      entry &&
+      typeof entry === "object" &&
+      "name" in entry &&
+      typeof entry.name === "string" &&
+      entry.name.startsWith(MEDIA_JOURNAL_PREFIX),
+  )
+) {
+  throw new Error("Invalid media cleanup journal inventory; retain previous keys");
 }
-
-async function verifyBatch(afterUserId: string): Promise<void> {
-  const documents = execute(
-    `SELECT user_id, payload, version FROM cv_document WHERE user_id > ${sqlString(afterUserId)} ORDER BY user_id LIMIT ${BATCH_SIZE};`,
-  );
-  if (documents.length === 0) return;
-  await Promise.all(
-    documents.map(async (document) => {
-      if (!encryptedCvDocumentKeyId(document.payload)) {
-        throw new Error("A private CV document remains unencrypted");
-      }
-      await cipher.decrypt(document.payload, document.user_id, document.version);
-    }),
-  );
-  verified += documents.length;
-  await verifyBatch(documents[documents.length - 1]?.user_id ?? afterUserId);
-}
-
-await encryptBatch("");
-await verifyBatch("");
-
-console.log(
-  `Verified ${verified} encrypted private CV documents (${encrypted} encrypted, ${rotated} rotated).`,
-);
+const verified = await verifyMediaJournalKeys({
+  activeKeyId,
+  cipher,
+  entries: journalKeys.map(({ name }: { name: string }) => ({
+    name,
+    payload: executeKv(["get", name, "--text"]).trim(),
+  })),
+});
+console.log(`Media cleanup: verified ${verified} active-key journal entries.`);

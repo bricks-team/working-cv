@@ -47,16 +47,14 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
     if (!file) return;
     setParsing(true);
     setError(null);
-    // The resume parsers only matter once a file is chosen, so they stay out of the settings chunk.
-    const profileImport = await import("~/lib/profile-import");
     try {
+      const profileImport = await import("~/lib/profile-import");
       const nextDraft = await profileImport.parseResumeFile(file);
       setDraft(nextDraft);
       setPositions(nextDraft.positions);
       setSelected(createSelection(nextDraft));
     } catch (caught) {
-      const code =
-        caught instanceof profileImport.ProfileImportError ? caught.code : "invalid_file";
+      const code = caught instanceof Error && "code" in caught ? caught.code : "invalid_file";
       setError(
         code === "file_too_large"
           ? m.profile_form_resume_file_too_large()

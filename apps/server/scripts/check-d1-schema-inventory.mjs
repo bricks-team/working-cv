@@ -1,14 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  assertD1SchemaColumns,
-  assertD1SchemaInventory,
-  D1_SCHEMA_COLUMN_INVENTORY_QUERIES,
-  D1_SCHEMA_INVENTORY_QUERY,
-  EXPECTED_D1_SCHEMA_COLUMNS,
-  EXPECTED_D1_SCHEMA_INVENTORY,
-} from "./lib/d1-schema-inventory.mjs";
+import { assertD1Schema, readD1Schema } from "./lib/d1-schema-inventory.mjs";
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const remote = process.argv.includes("--remote");
@@ -55,10 +48,9 @@ function executeInventory(query) {
   return results.flatMap((result) => result.results ?? []);
 }
 
-assertD1SchemaInventory(executeInventory(D1_SCHEMA_INVENTORY_QUERY));
-assertD1SchemaColumns(
-  D1_SCHEMA_COLUMN_INVENTORY_QUERIES.flatMap(({ query }) => executeInventory(query)),
+assertD1Schema(
+  readD1Schema(executeInventory, (queries) => executeInventory(queries.join(";\n") + ";")),
 );
 console.log(
-  `D1 schema inventory matches ${EXPECTED_D1_SCHEMA_INVENTORY.length} application-owned objects and ${EXPECTED_D1_SCHEMA_COLUMNS.length} columns (${remote ? "remote" : "local"}).`,
+  `D1 schema objects, columns, constraints, foreign keys and indexes match (${remote ? "remote" : "local"}).`,
 );

@@ -34,11 +34,13 @@ function requestUrl(input: RequestInfo | URL): string {
   return new URL(path, serverUrl).toString();
 }
 
-export function cvImageUrl(imageId: string, username?: string) {
+export function cvImageUrl(imageId: string, username?: string, shareToken?: string) {
   return requestUrl(
-    username
-      ? `/cv-images/${encodeURIComponent(username)}/${encodeURIComponent(imageId)}`
-      : `/api/cv-images/${encodeURIComponent(imageId)}`,
+    shareToken
+      ? `/cv-images/shared/${encodeURIComponent(shareToken)}/${encodeURIComponent(imageId)}`
+      : username
+        ? `/cv-images/${encodeURIComponent(username)}/${encodeURIComponent(imageId)}`
+        : `/api/cv-images/${encodeURIComponent(imageId)}`,
   );
 }
 

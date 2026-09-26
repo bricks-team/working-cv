@@ -1,7 +1,7 @@
 import { arrayMove } from "@dnd-kit/sortable";
-import { Box, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
+import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import { routes } from "~/constants/routes";
@@ -29,19 +29,37 @@ import {
 } from "~/lib/browser-api/client";
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
-import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
+import {
+  applyCvPdfExportSelection,
+  createDefaultCvPdfExportSelection,
+  type CvPdfExportSelection,
+} from "~/lib/pdf-export-options";
 import type { ProfileData } from "~/lib/types";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
 import styles from "./dashboard-editor.module.css";
 import { DashboardShell } from "./dashboard-shell";
-import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
+import { EditorDraftProvider, useDraftGuard, useDraftReset } from "./editor-draft";
+
+import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
+import { DashboardPreviewTools } from "./dashboard-preview-tools";
+import { DashboardDeferredContent } from "./dashboard-deferred-content";
+
+const loadCareerWorkflows = async () => ({
+  default: (await import("./career-workflows")).CareerWorkflows,
+});
+const loadCvPreview = async () => ({
+  default: (await import("./dashboard-preview")).CvPreviewDialog,
+});
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
+const loadPdfExportOptions = async () => ({
+  default: (await import("./pdf-export-options-modal")).PdfExportOptionsModal,
+});
 
 function accountExportFilename(username: string) {
   const date = new Date().toISOString().slice(0, 10);
@@ -52,6 +70,10 @@ interface DashboardEditorProps {
   readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
   readonly documentPayload?: string | null;
+  readonly documentRevision?: number;
+  readonly publishedRevision?: number;
+  readonly publishedPayload?: string | null;
+  readonly careerRef?: CareerWorkflows_viewer$key;
   readonly discoverable?: boolean;
   readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
@@ -68,6 +90,8 @@ function loadDocument(payload: string | null | undefined): CvDocument {
 
 export function DashboardEditor({
   documentPayload,
+  documentRevision = 0,
+  publishedRevision = documentRevision,
   discoverable = false,
   publicUrlEnabled = true,
   shareToken = null,
@@ -76,6 +100,7 @@ export function DashboardEditor({
   ...props
 }: DashboardEditorProps) {
   const [document, setDocument] = useState(() => loadDocument(documentPayload));
+  const [initialDocumentRevision] = useState(documentRevision);
   const [languageReady, setLanguageReady] = useState(false);
   useEffect(() => {
     if (applyLanguagePreference(preferredLocale)) return;
@@ -87,15 +112,19 @@ export function DashboardEditor({
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
-      <DashboardEditorContent
-        {...props}
-        discoverable={discoverable}
-        publicUrlEnabled={publicUrlEnabled}
-        shareToken={shareToken}
-        document={document}
-        preferredLocale={preferredLocale}
-        setDocument={setDocument}
-      />
+      <EditorDraftProvider owner={props.handle}>
+        <DashboardEditorContent
+          {...props}
+          discoverable={discoverable}
+          publicUrlEnabled={publicUrlEnabled}
+          shareToken={shareToken}
+          document={document}
+          documentRevision={initialDocumentRevision}
+          publishedRevision={publishedRevision}
+          preferredLocale={preferredLocale}
+          setDocument={setDocument}
+        />
+      </EditorDraftProvider>
     </SnackbarProvider>
   );
 }
@@ -104,6 +133,10 @@ interface DashboardEditorContentProps {
   readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
   readonly document: CvDocument;
+  readonly documentRevision: number;
+  readonly publishedRevision: number;
+  readonly publishedPayload?: string | null;
+  readonly careerRef?: CareerWorkflows_viewer$key;
   readonly discoverable: boolean;
   readonly publicUrlEnabled: boolean;
   readonly shareToken: string | null;
@@ -117,6 +150,10 @@ function DashboardEditorContent({
   activeSection,
   avatarUrl,
   document,
+  documentRevision,
+  publishedRevision,
+  publishedPayload,
+  careerRef,
   discoverable,
   publicUrlEnabled,
   shareToken,
@@ -125,6 +162,8 @@ function DashboardEditorContent({
   preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
+  const confirmLeave = useDraftGuard();
+  const resetDrafts = useDraftReset();
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [commitSetDiscoverability] = useMutation<DashboardEditorSetCvDiscoverabilityMutation>(
@@ -143,6 +182,12 @@ function DashboardEditorContent({
   const [currentHandle, setCurrentHandle] = useState(handle);
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
+  const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
+  const [previewIntent, setPreviewIntent] = useState<
+    "preview" | "retry" | "public" | "unlisted" | null
+  >(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const visibilityResult = useRef<((result: boolean) => void) | null>(null);
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
@@ -211,73 +256,83 @@ function DashboardEditorContent({
           create({ message: m.dashboard_snackbar_education_updated() }),
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
         onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
-        onPublishSuccess: (reachableAtPublicUrl: boolean) =>
+        onPublishSuccess: (reachableAtPublicUrl: boolean) => {
+          setVisibility(reachableAtPublicUrl ? "public" : "unlisted");
           create({
             message: reachableAtPublicUrl
               ? m.dashboard_snackbar_published()
               : m.dashboard_snackbar_unlisted(),
-          }),
+          });
+        },
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
       [create],
     ),
     document,
+    documentRevision,
+    publishedRevision,
     published: visibility !== "private",
     setDocument,
   });
 
   const handleReorderPositions = useCallback(
-    (fromIndex: number, toIndex: number) => {
+    async (fromIndex: number, toIndex: number) => {
       const reordered = arrayMove(positions, fromIndex, toIndex);
-      actions.reorder(
+      const result = await actions.reorder(
         "positions",
         reordered.map((item) => item.id),
       );
+      return result.draftSaved;
     },
     [actions, positions],
   );
 
   const handleReorderProjects = useCallback(
-    (fromIndex: number, toIndex: number) => {
+    async (fromIndex: number, toIndex: number) => {
       const reordered = arrayMove(projects, fromIndex, toIndex);
-      actions.reorder(
+      const result = await actions.reorder(
         "projects",
         reordered.map((item) => item.id),
       );
+      return result.draftSaved;
     },
     [actions, projects],
   );
 
   const handleReorderEducations = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      actions.reorder(
+    async (fromIndex: number, toIndex: number) => {
+      const result = await actions.reorder(
         "educations",
         arrayMove(educations, fromIndex, toIndex).map((item) => item.id),
       );
+      return result.draftSaved;
     },
     [actions, educations],
   );
 
   const handleReorderCertifications = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      actions.reorder(
+    async (fromIndex: number, toIndex: number) => {
+      const result = await actions.reorder(
         "certifications",
         arrayMove(certifications, fromIndex, toIndex).map((item) => item.id),
       );
+      return result.draftSaved;
     },
     [actions, certifications],
   );
 
   const handleSignOut = useCallback(async () => {
+    if (!confirmLeave()) return;
     await signOut({
       fetchOptions: {
         onSuccess: () => {
+          resetDrafts();
           window.location.href = "/";
         },
       },
     });
-  }, []);
+  }, [confirmLeave, resetDrafts]);
 
   const handleAvatarChange = useCallback(
     async (file: File) => {
@@ -304,20 +359,42 @@ function DashboardEditorContent({
     }
   }, [create]);
 
-  const handleVisibilityChange = useCallback(
-    async (nextVisibility: CvVisibility) => {
-      const succeeded =
-        nextVisibility === "private"
-          ? await actions.unpublish()
-          : await actions.publish(nextVisibility === "public");
-      if (succeeded) {
-        setVisibility(nextVisibility);
-        if (nextVisibility !== "public") setIsDiscoverable(false);
-      }
-      return succeeded;
-    },
-    [actions],
-  );
+  const closePreview = (open: boolean) => {
+    if (open) return;
+    setPreviewIntent(null);
+    setPreviewError(null);
+    visibilityResult.current?.(false);
+    visibilityResult.current = null;
+  };
+
+  const confirmPublication = async () => {
+    const succeeded =
+      previewIntent === "retry"
+        ? await actions.retryPublication()
+        : await actions.publish(previewIntent === "public");
+    if (succeeded) {
+      if (previewIntent === "unlisted") setIsDiscoverable(false);
+      visibilityResult.current?.(true);
+      visibilityResult.current = null;
+    } else setPreviewError(m.dashboard_review_failed());
+    return succeeded;
+  };
+
+  const handleVisibilityChange = async (nextVisibility: CvVisibility) => {
+    if (nextVisibility !== "private") {
+      setPreviewError(null);
+      setPreviewIntent(nextVisibility);
+      return new Promise<boolean>((resolve) => {
+        visibilityResult.current = resolve;
+      });
+    }
+    const succeeded = await actions.unpublish();
+    if (succeeded) {
+      setVisibility("private");
+      setIsDiscoverable(false);
+    }
+    return succeeded;
+  };
 
   const handleDiscoverabilityChange = useCallback(
     (nextDiscoverable: boolean) =>
@@ -439,6 +516,7 @@ function DashboardEditorContent({
 
   const handleExportPdfSelection = useCallback(
     async (selection: CvPdfExportSelection) => {
+      setPdfSelection(selection);
       try {
         const { exportCvPdf } = await loadCvPdfExporter();
         const result = await exportCvPdf(applyCvPdfExportSelection(cvPdfData, selection));
@@ -474,11 +552,12 @@ function DashboardEditorContent({
   const handleDeleteAccount = useCallback(async () => {
     try {
       await deleteAccount();
+      resetDrafts();
       window.location.href = "/";
     } catch {
       create({ message: m.dashboard_errors_account_delete_failed(), variant: "danger" });
     }
-  }, [create]);
+  }, [create, resetDrafts]);
 
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
@@ -495,56 +574,97 @@ function DashboardEditorContent({
         activeSection={displayedSection}
         avatarUrl={currentAvatarUrl}
         editorPanel={
-          <DashboardEditorPanel
-            actions={{
-              addCertification: actions.addCertification,
-              addEducation: actions.addEducation,
-              addPosition: actions.addPosition,
-              addProject: actions.addProject,
-              importProfileData: actions.importProfileData,
-              deleteCertification: actions.requestDeleteCertification,
-              deleteEducation: actions.requestDeleteEducation,
-              deletePosition: actions.requestDeletePosition,
-              deleteProject: actions.requestDeleteProject,
-              reorderCertifications: handleReorderCertifications,
-              reorderEducations: handleReorderEducations,
-              reorderPositions: handleReorderPositions,
-              reorderProjects: handleReorderProjects,
-              saveProfile: actions.saveProfile,
-              setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
-              setAppearance: actions.setAppearance,
-              updateCertification: actions.updateCertification,
-              updateEducation: actions.updateEducation,
-              updatePosition: actions.updatePosition,
-              updateProject: actions.updateProject,
-            }}
-            activeSection={displayedSection}
-            avatarFallback={currentHandle}
-            avatarUrl={currentAvatarUrl}
-            certifications={certifications}
-            educations={educations}
-            fetchError={actions.fetchError}
-            onPreferredLocaleChange={handlePreferredLocaleChange}
-            onAvatarChange={handleAvatarChange}
-            onAvatarRemove={handleAvatarRemove}
-            onDeleteAccount={handleDeleteAccount}
-            onExportData={handleExportData}
-            onExportPdf={handleExportPdf}
-            onExportPdfIntent={handleExportPdfIntent}
-            onDiscoverabilityChange={handleDiscoverabilityChange}
-            onRotateShareToken={handleRotateShareToken}
-            onVisibilityChange={handleVisibilityChange}
-            shareToken={shareToken}
-            onUsernameChange={handleUsernameChange}
-            positions={positions}
-            profile={profile}
-            discoverable={isDiscoverable}
-            preferredLocale={preferredLocale}
-            visibility={visibility}
-            projects={projects}
-            appearance={document.appearance ?? defaultCvAppearance}
-            username={currentHandle}
-          />
+          <>
+            <DashboardPreviewTools
+              document={document}
+              onSectionChange={handleSectionChange}
+              onOpenPreview={() => {
+                setPreviewError(null);
+                setPreviewIntent("preview");
+              }}
+            />
+            {actions.publicationError ? (
+              <Callout className="mb-dimension-3" tone="warning">
+                <p>{actions.publicationError}</p>
+                <Button
+                  loading={actions.publishing}
+                  onClick={() => {
+                    setPreviewError(null);
+                    setPreviewIntent("retry");
+                  }}
+                  type="button"
+                  variant="outline"
+                >
+                  {m.dashboard_retry_publication()}
+                </Button>
+              </Callout>
+            ) : null}
+            <DashboardEditorPanel
+              actions={{
+                addCertification: actions.addCertification,
+                addEducation: actions.addEducation,
+                addPosition: actions.addPosition,
+                addProject: actions.addProject,
+                importProfileData: actions.importProfileData,
+                deleteCertification: actions.requestDeleteCertification,
+                deleteEducation: actions.requestDeleteEducation,
+                deletePosition: actions.requestDeletePosition,
+                deleteProject: actions.requestDeleteProject,
+                reorderCertifications: handleReorderCertifications,
+                reorderEducations: handleReorderEducations,
+                reorderPositions: handleReorderPositions,
+                reorderProjects: handleReorderProjects,
+                saveProfile: actions.saveProfile,
+                setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
+                setAppearance: actions.setAppearance,
+                updateCertification: actions.updateCertification,
+                updateEducation: actions.updateEducation,
+                updatePosition: actions.updatePosition,
+                updateProject: actions.updateProject,
+              }}
+              activeSection={displayedSection}
+              avatarFallback={currentHandle}
+              avatarUrl={currentAvatarUrl}
+              certifications={certifications}
+              educations={educations}
+              fetchError={actions.fetchError}
+              onPreferredLocaleChange={handlePreferredLocaleChange}
+              onAvatarChange={handleAvatarChange}
+              onAvatarRemove={handleAvatarRemove}
+              onDeleteAccount={handleDeleteAccount}
+              onExportData={handleExportData}
+              onExportPdf={handleExportPdf}
+              onExportPdfIntent={handleExportPdfIntent}
+              onDiscoverabilityChange={handleDiscoverabilityChange}
+              onRotateShareToken={handleRotateShareToken}
+              onVisibilityChange={handleVisibilityChange}
+              shareToken={shareToken}
+              onUsernameChange={handleUsernameChange}
+              positions={positions}
+              profile={profile}
+              discoverable={isDiscoverable}
+              preferredLocale={preferredLocale}
+              visibility={visibility}
+              projects={projects}
+              appearance={document.appearance ?? defaultCvAppearance}
+              username={currentHandle}
+            />
+            {displayedSection === "settings" && careerRef ? (
+              <DashboardDeferredContent
+                load={loadCareerWorkflows}
+                componentProps={{
+                  viewerRef: careerRef,
+                  revision: actions.currentRevision,
+                  username: currentHandle,
+                  avatarUrl: currentAvatarUrl,
+                  publishedPayload,
+                  pdfSelection: pdfSelection ?? createDefaultCvPdfExportSelection(cvPdfData),
+                  onDocument: actions.acceptServerDocument,
+                  onPdfSelection: setPdfSelection,
+                }}
+              />
+            ) : null}
+          </>
         }
         handle={currentHandle}
         onAction={handleSectionChange}
@@ -563,12 +683,37 @@ function DashboardEditorContent({
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
       />
-      <PdfExportOptionsModal
-        data={cvPdfData}
-        onConfirm={handleExportPdfSelection}
-        onOpenChange={setPdfExportOptionsOpen}
-        open={pdfExportOptionsOpen}
-      />
+      {previewIntent !== null ? (
+        <DashboardDeferredContent
+          load={loadCvPreview}
+          onCancel={() => closePreview(false)}
+          componentProps={{
+            document,
+            avatarUrl: currentAvatarUrl,
+            username: currentHandle,
+            publishedPayload,
+            open: true,
+            onOpenChange: closePreview,
+            onConfirm: previewIntent !== "preview" ? confirmPublication : undefined,
+            error: previewError,
+            confirmLabel: m.dashboard_review_publish(),
+          }}
+        />
+      ) : null}
+      {pdfExportOptionsOpen ? (
+        <DashboardDeferredContent
+          load={loadPdfExportOptions}
+          onCancel={() => setPdfExportOptionsOpen(false)}
+          loadingTitle={m.profile_form_export_pdf_options_title()}
+          componentProps={{
+            data: cvPdfData,
+            initialSelection: pdfSelection ?? undefined,
+            onConfirm: handleExportPdfSelection,
+            onOpenChange: setPdfExportOptionsOpen,
+            open: true,
+          }}
+        />
+      ) : null}
     </Box>
   );
 }

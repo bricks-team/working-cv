@@ -2,6 +2,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { resolveBrowserApi } from "~/lib/browser-api/client";
+import { clearEditorDrafts } from "~/lib/editor-draft-storage";
 
 interface AuthClientContract {
   options: BetterAuthOptions & {
@@ -23,4 +24,16 @@ export const authClient = createAuthClient({
   plugins: [inferAdditionalFields<AuthClientContract>()],
 });
 
-export const { signIn, signOut } = authClient;
+export const { signIn } = authClient;
+
+export const signOut = (input?: Parameters<typeof authClient.signOut>[0]) =>
+  authClient.signOut({
+    ...input,
+    fetchOptions: {
+      ...input?.fetchOptions,
+      onSuccess: (context) => {
+        clearEditorDrafts();
+        return input?.fetchOptions?.onSuccess?.(context);
+      },
+    },
+  });

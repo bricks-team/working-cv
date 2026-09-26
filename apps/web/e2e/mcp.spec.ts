@@ -1,11 +1,17 @@
 import { createHash } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "./fixtures";
 import { makeSignature } from "better-auth/crypto";
+import {
+  createEmptyCvDocument,
+  createPublicCvDocument,
+  parseCvDocument,
+} from "@working-cv/cv-document";
 
 const serverUrl = `http://localhost:${process.env.E2E_SERVER_PORT ?? "8787"}`;
 const redirectUri = "http://127.0.0.1:43123/callback";
 const verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~abcdefgh";
-const scopes = "working-cv:read working-cv:write";
+const scopes =
+  "working-cv:read working-cv:edit working-cv:publish working-cv:media-delete working-cv:account-delete";
 const pngBase64 = "iVBORw0KGgoA";
 const webpBase64 = "UklGRgQAAABXRUJQ";
 const toolNames = [
@@ -49,7 +55,7 @@ interface McpToken {
 interface CvState {
   viewer: {
     avatarUrl: string | null;
-    document: { payload: string; version: number } | null;
+    document: { payload: string; revision: number; version: number } | null;
     preferredLocale: string;
     publicSnapshot: {
       discoverable: boolean;
@@ -140,7 +146,7 @@ async function callTool<T>(
   return JSON.parse(text ?? "null") as T;
 }
 
-async function authorizeMcp(page: Page, verifyConsent = false) {
+async function authorizeMcp(page: Page, verifyConsent = false, tokenScope = scopes) {
   const registrationResponse = await page.request.post(`${serverUrl}/oauth/register`, {
     data: {
       client_name: "working.cv Playwright",
@@ -176,7 +182,10 @@ async function authorizeMcp(page: Page, verifyConsent = false) {
     );
     await expect(page.locator(".brand img")).toHaveAttribute("alt", "working.cv");
     await expect(page.getByText("Read your working.cv data")).toBeVisible();
-    await expect(page.getByText("Update your working.cv data")).toBeVisible();
+    await expect(page.getByText("Edit your private CV")).toBeVisible();
+    await expect(page.getByText("Manage publication and sharing")).toBeVisible();
+    await expect(page.getByText("Delete your images")).toBeVisible();
+    await expect(page.getByText("Permanently delete your account")).toBeVisible();
     await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Allow access" })).toBeVisible();
   }
@@ -202,11 +211,12 @@ async function authorizeMcp(page: Page, verifyConsent = false) {
       grant_type: "authorization_code",
       redirect_uri: redirectUri,
       resource: `${serverUrl}/mcp`,
+      scope: tokenScope,
     },
   });
   expect(tokenResponse.status()).toBe(200);
   const token = (await tokenResponse.json()) as McpToken;
-  expect(token.scope).toBe(scopes);
+  expect(token.scope).toBe(tokenScope);
   expect(token.refresh_token).toBeTruthy();
   return { clientId: registration.client_id, token };
 }
@@ -228,7 +238,34 @@ async function refreshMcpToken(request: APIRequestContext, clientId: string, ref
 }
 
 function revision(document: Record<string, unknown>, value: string) {
-  return { ...document, mcpVerification: { revision: value } };
+  const parsed = parseCvDocument(document);
+  return { ...parsed, profile: { ...parsed.profile, bio: value } };
+}
+
+async function saveDocument(
+  request: APIRequestContext,
+  accessToken: string,
+  document: Record<string, unknown>,
+) {
+  const current = await callTool<CvState>(request, accessToken, "get_cv");
+  await callTool(request, accessToken, "save_cv", {
+    document,
+    expectedRevision: current.viewer.document?.revision ?? 0,
+  });
+}
+
+async function publishDocument(
+  request: APIRequestContext,
+  accessToken: string,
+  document: Record<string, unknown>,
+  publicUrlEnabled: boolean,
+) {
+  await saveDocument(request, accessToken, document);
+  const current = await callTool<CvState>(request, accessToken, "get_cv");
+  await callTool(request, accessToken, "publish_cv", {
+    expectedRevision: current.viewer.document?.revision,
+    publicUrlEnabled,
+  });
 }
 
 function parsedPayload(payload: string) {
@@ -241,10 +278,10 @@ async function saveAndExpectRevision(
   document: Record<string, unknown>,
   value: string,
 ) {
-  await callTool(request, accessToken, "save_cv", { document: revision(document, value) });
+  await saveDocument(request, accessToken, revision(document, value));
   const edited = await callTool<CvState>(request, accessToken, "get_cv");
   expect(parsedPayload(edited.viewer.document?.payload ?? "{}")).toMatchObject({
-    mcpVerification: { revision: value },
+    profile: { bio: value },
   });
 }
 
@@ -279,7 +316,7 @@ test("authenticates and exercises every reversible MCP tool", async ({ page }) =
   });
 
   const initialExport = await callTool<AccountExport>(page.request, accessToken, "export_account");
-  expect(initialExport).toMatchObject({ format: "working-cv-account-export", version: 1 });
+  expect(initialExport).toMatchObject({ format: "working-cv-account-export", version: 2 });
   expect(initialExport.account.image).toBeNull();
 
   const rollbackDocument = initialExport.cvDocument?.payload ?? {
@@ -293,11 +330,11 @@ test("authenticates and exercises every reversible MCP tool", async ({ page }) =
     projectOrder: [],
     projects: [],
   };
-  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+  await saveDocument(page.request, accessToken, rollbackDocument);
 
   await saveAndExpectRevision(page.request, accessToken, rollbackDocument, "first edit");
   await saveAndExpectRevision(page.request, accessToken, rollbackDocument, "second edit");
-  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+  await saveDocument(page.request, accessToken, rollbackDocument);
   const rolledBack = await callTool<CvState>(page.request, accessToken, "get_cv");
   expect(parsedPayload(rolledBack.viewer.document?.payload ?? "{}")).toEqual(rollbackDocument);
 
@@ -315,43 +352,29 @@ test("authenticates and exercises every reversible MCP tool", async ({ page }) =
   expect(changedUsername.changeUsername.username).toBe(temporaryUsername);
 
   const publishedFirst = revision(rollbackDocument, "published first");
-  await callTool(page.request, accessToken, "publish_cv", {
-    displayName: "MCP Verification",
-    document: publishedFirst,
-    headline: "First published revision",
-    location: "Seoul",
-    publicUrlEnabled: true,
-  });
+  await publishDocument(page.request, accessToken, publishedFirst, true);
   const byUsername = await callTool<{
     cvByUsername: { id: string; publicSnapshot: { payload: string } };
   }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
-  expect(parsedPayload(byUsername.cvByUsername.publicSnapshot.payload)).toEqual(publishedFirst);
+  expect(parsedPayload(byUsername.cvByUsername.publicSnapshot.payload)).toEqual(
+    createPublicCvDocument(publishedFirst),
+  );
 
   const publishedSecond = revision(rollbackDocument, "published second");
-  await callTool(page.request, accessToken, "publish_cv", {
-    displayName: "MCP Verification",
-    document: publishedSecond,
-    headline: "Second published revision",
-    location: "Seoul",
-    publicUrlEnabled: true,
-  });
+  await publishDocument(page.request, accessToken, publishedSecond, true);
   const secondRead = await callTool<{
     cvByUsername: { publicSnapshot: { payload: string } };
   }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
-  expect(parsedPayload(secondRead.cvByUsername.publicSnapshot.payload)).toEqual(publishedSecond);
+  expect(parsedPayload(secondRead.cvByUsername.publicSnapshot.payload)).toEqual(
+    createPublicCvDocument(publishedSecond),
+  );
 
-  await callTool(page.request, accessToken, "publish_cv", {
-    displayName: "MCP Verification",
-    document: rollbackDocument,
-    headline: "Rolled back revision",
-    location: "Seoul",
-    publicUrlEnabled: true,
-  });
+  await publishDocument(page.request, accessToken, rollbackDocument, true);
   const publicRollback = await callTool<{
     cvByUsername: { publicSnapshot: { payload: string } };
   }>(page.request, accessToken, "get_public_cv", { username: temporaryUsername });
   expect(parsedPayload(publicRollback.cvByUsername.publicSnapshot.payload)).toEqual(
-    rollbackDocument,
+    createPublicCvDocument(parseCvDocument(rollbackDocument)),
   );
 
   const discoverable = await callTool<{
@@ -463,13 +486,12 @@ test("authenticates and exercises every reversible MCP tool", async ({ page }) =
     (await callTool<CvState>(page.request, accessToken, "get_cv")).viewer.publicSnapshot,
   ).toBeNull();
   if (initialExport.publicCv && initialCv.viewer.publicSnapshot) {
-    await callTool(page.request, accessToken, "publish_cv", {
-      displayName: initialExport.publicCv.displayName ?? undefined,
-      document: initialExport.publicCv.payload,
-      headline: initialExport.publicCv.headline ?? undefined,
-      location: initialExport.publicCv.location ?? undefined,
-      publicUrlEnabled: initialCv.viewer.publicSnapshot.publicUrlEnabled,
-    });
+    await publishDocument(
+      page.request,
+      accessToken,
+      initialExport.publicCv.payload,
+      initialCv.viewer.publicSnapshot.publicUrlEnabled,
+    );
     await callTool(page.request, accessToken, "set_cv_discoverability", {
       discoverable: initialExport.publicCv.discoverable,
     });
@@ -480,7 +502,7 @@ test("authenticates and exercises every reversible MCP tool", async ({ page }) =
   await callTool(page.request, accessToken, "set_preferred_locale", {
     locale: initialCv.viewer.preferredLocale,
   });
-  await callTool(page.request, accessToken, "save_cv", { document: rollbackDocument });
+  await saveDocument(page.request, accessToken, rollbackDocument);
 
   const restored = await callTool<CvState>(page.request, accessToken, "get_cv");
   expect(restored.viewer).toMatchObject({
@@ -517,8 +539,9 @@ test("requires confirmation and deletes an isolated account through MCP", async 
 
   const beforeDeletion = await callTool<CvState>(page.request, token.access_token, "get_cv");
   expect(beforeDeletion.viewer.username).toBe("mcp-delete-user");
-  await callTool(page.request, token.access_token, "save_cv", {
-    document: { profile: { displayName: "Delete through MCP" } },
+  await saveDocument(page.request, token.access_token, {
+    ...createEmptyCvDocument(),
+    profile: { displayName: "Delete through MCP" },
   });
 
   const refused = await sendMcp(page.request, token.access_token, "tools/call", {
@@ -534,7 +557,7 @@ test("requires confirmation and deletes an isolated account through MCP", async 
     await callTool(page.request, token.access_token, "delete_account", {
       confirmation: "DELETE MY WORKING.CV ACCOUNT",
     }),
-  ).toEqual({ deleted: true });
+  ).toEqual({ status: "deleted" });
 
   const revoked = await page.request.post(`${serverUrl}/mcp`, {
     data: { id: requestId++, jsonrpc: "2.0", method: "tools/list" },
@@ -544,6 +567,18 @@ test("requires confirmation and deletes an isolated account through MCP", async 
   const session = await page.request.get(`${serverUrl}/api/auth/get-session`);
   expect(await session.json()).toBeNull();
   await context.close();
+});
+
+test("restricts a downscoped OAuth token to reading", async ({ page }) => {
+  const { token } = await authorizeMcp(page, false, "working-cv:read");
+  const current = await callTool<CvState>(page.request, token.access_token, "get_cv");
+  expect(current.viewer.username).toBe("e2e-user");
+  const denied = await sendMcp(page.request, token.access_token, "tools/call", {
+    name: "upload_cv_image",
+    arguments: { base64: webpBase64 },
+  });
+  expect(denied.result?.isError).toBe(true);
+  expect(denied.result?.content?.[0]?.text).toContain("working-cv:edit");
 });
 
 test("opens MCP connection guidance from the connections group", async ({ context, page }) => {
@@ -557,7 +592,11 @@ test("opens MCP connection guidance from the connections group", async ({ contex
   await expect(page).toHaveURL("/mcp");
   await expect(page.getByRole("heading", { name: "MCP connections", level: 2 })).toBeVisible();
   await expect(page.getByText("working-cv:read", { exact: true })).toBeVisible();
-  await expect(page.getByText("working-cv:write", { exact: true })).toBeVisible();
+  await Promise.all(
+    ["edit", "publish", "media-delete", "account-delete"].map((scope) =>
+      expect(page.getByText(`working-cv:${scope}`, { exact: true })).toBeVisible(),
+    ),
+  );
   await expect(page.getByText("Streamable HTTP endpoint")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
