@@ -25,6 +25,15 @@ yarn workspace @working-cv/server db:migrate-cv:remote --env-file .env.productio
 
 공개 문서만 검증할 때는 `--public-only`를 사용하며 복호화 키가 필요하지 않아요. 로컬 대상은 `--persist-to /isolated/state`로 별도 상태 디렉터리를 지정할 수 있어요. 이전 Worker가 계속 쓰는 동안에는 과거 형식이 다시 저장될 수 있으므로 새 Worker로 전환할 때 전체 dry-run을 다시 확인해요. 서버의 런타임 parser는 현재 엄격한 형식만 허용하며 이전 형식의 자동 변환은 수행하지 않아요.
 
+운영 키가 Worker Secret에만 있다면 `db:migrate-cv:worker`로 기존 Worker 이름의 임시 원격 개발 세션을 실행해요. 기본값은 전체 dry-run이고 `--apply`를 붙이면 사전 검증, 원격 체크포인트 기록, 변환, 재검증을 순서대로 수행해요. 기존 Secret을 서버 안에서 상속하며 원문 키를 내려받거나 재설정하지 않아요. 프로덕션 버전과 라우트는 변경하지 않아요.
+
+```sh
+yarn workspace @working-cv/server db:migrate-cv:worker
+yarn workspace @working-cv/server db:migrate-cv:worker --apply
+```
+
+임시 실행은 저장소의 최상위 운영 설정을 사용하며 상속된 `CLOUDFLARE_ENV`로 대상을 바꾸지 않아요. 별도 설정 디렉터리에서 로컬 환경 파일 로딩과 인증 로그를 차단해요. 메모리의 무작위 토큰만 요청에 사용하고 Worker 코드에는 토큰 해시와 5분짜리 절대 만료 시각만 넣어요. 각 쓰기 전에도 만료를 확인하며 갱신 계획의 암호문 합계가 16 MiB를 넘으면 쓰기 전에 중단해요. 실행 후 로컬 프로세스와 임시 파일을 정리해요. 플랫폼 미리보기 세션의 즉시 삭제는 보장하지 않지만 코드의 절대 만료는 재시작으로 연장되지 않아요.
+
 ## 복구 자료 준비
 
 쓰기 중지 또는 일관된 스냅샷 경계를 사용해 D1과 R2 자료를 함께 확보해요. R2 아카이브의 상대 경로는 `avatars/<userId>`와 `cv-images/<userId>/<imageId>.webp`처럼 원래 객체 키를 유지해요. 이력과 지원용 사본이 참조하는 이미지도 포함해요. SQLite 복구 후보는 신뢰할 수 있는 D1 export를 격리 환경으로 가져와 현재 마이그레이션을 적용하고, 연결과 WAL을 정리한 파일을 사용해요.

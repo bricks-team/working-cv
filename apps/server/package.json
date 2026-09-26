@@ -22,6 +22,7 @@
     "db:encrypt-cv:remote": "tsx scripts/encrypt-private-cv-documents.ts --remote",
     "db:migrate-cv:local": "tsx scripts/migrate-stored-cv-contract.ts --local",
     "db:migrate-cv:remote": "tsx scripts/migrate-stored-cv-contract.ts --remote",
+    "db:migrate-cv:worker": "tsx scripts/migrate-cv-with-worker-secrets.ts",
     "company-logos:upload": "node scripts/upload-company-logos.mjs",
     "test:operations": "node --import tsx --test scripts/lib/*.test.mjs scripts/lib/*.test.ts",
     "db:checkpoint:remote": "node scripts/record-d1-checkpoint.mjs",
