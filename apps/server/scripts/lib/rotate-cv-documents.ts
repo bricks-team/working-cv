@@ -41,7 +41,7 @@ interface RotationDependencies {
     encrypt: (payload: string, userId: string, version: number) => Promise<string>;
   };
   compareAndSwap: (document: RotationDocument, payload: string) => Promise<boolean>;
-  keyId: (payload: string) => string | null;
+  keyId: (payload: string) => string;
   list: (afterId: string) => Promise<RotationDocument[]>;
   load: (id: string) => Promise<RotationDocument | null>;
   maxAttempts?: number;
@@ -58,7 +58,6 @@ export async function rotateCvDocuments(dependencies: RotationDependencies) {
     if (attempt >= maxAttempts)
       throw new Error("CV key rotation conflicted repeatedly; retry after writes have settled");
     const currentKeyId = keyId(document.payload);
-    if (!currentKeyId) throw new Error("A CV document is not encrypted");
     const plaintext = await cipher.decrypt(document.payload, document.userId, document.version);
     if (currentKeyId === activeKeyId) return;
     const payload = await cipher.encrypt(plaintext, document.userId, document.version);

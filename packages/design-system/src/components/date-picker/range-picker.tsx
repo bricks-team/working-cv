@@ -89,7 +89,6 @@ function RangePicker({
   });
   const start = startDate ? fromLocalDate(startDate) : null;
   const end = endDate ? fromLocalDate(endDate) : null;
-  // Held locally so a half-open range can be drawn before the parent hears about it.
   const [draft, setDraft] = useState<CalendarDate | null>(null);
   const openStart = draft ?? start;
   const openEnd = draft ? null : end;

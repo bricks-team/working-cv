@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { Checkbox, Checkmark } from "./index";
+import { Checkmark } from "./checkbox";
+import { Checkbox } from "./index";
 
 describe("Checkbox", () => {
   it("activates from its visible label and exposes checked state", async () => {

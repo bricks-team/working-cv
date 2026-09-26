@@ -67,7 +67,7 @@ The Service does not sell personal information. When a user publishes a CV, the 
 
 Information is deleted without undue delay when its retention period ends or its purpose is fulfilled. Electronic records are deleted in a manner intended to prevent recovery. Information in D1 recovery history falls outside the recovery window within 30 days and is not used for another purpose during that period. Accepting an account-deletion request immediately blocks sign-in and public access, then removes sessions, connected-app approvals, CVs, images and other account data. If external storage cleanup fails, access remains blocked and cleanup is retried every 15 minutes. Image responses require server revalidation before reuse; already downloaded copies cannot be recalled. A separate deletion ledger retains only the SHA-256 hash of the user ID and deletion time to prevent deleted accounts from returning through backup recovery. Entries expire 35 days after the last deletion-cleanup attempt and contain no raw user ID, email address or CV content.
 
-If a file or connected-app usage write overlaps account deletion and cleanup remains incomplete, a temporary cleanup record holds the encrypted user ID, storage key and operation time. Cleanup retries every 15 minutes and removes the record as soon as the operation is complete.
+If a file, connected-app usage, or OAuth grant or token write overlaps account deletion and cleanup remains incomplete, a temporary cleanup record holds the encrypted user ID, storage key and operation time. The cleanup record does not contain OAuth grant payloads or token values. Cleanup retries every 15 minutes and removes the record as soon as the operation is complete.
 
 ## 7. User and guardian rights
 

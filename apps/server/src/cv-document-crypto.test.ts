@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createCvDocumentCipher, parseCvDocumentKeyring } from "./cv-document-crypto";
+import {
+  createCvDocumentCipher,
+  encryptedCvDocumentKeyId,
+  parseCvDocumentKeyring,
+} from "./cv-document-crypto";
 
 const keyring = {
   activeKeyId: "v1",
@@ -62,10 +66,21 @@ describe("CV document encryption", () => {
       },
     });
 
+    expect(encryptedCvDocumentKeyId(storedPayload)).toBe("v1");
     await expect(rotatedCipher.decrypt(storedPayload, "user-1", 1)).resolves.toBe("{}");
     expect(JSON.parse(await rotatedCipher.encrypt("{}", "user-1", 1))).toMatchObject({
       keyId: "v2",
     });
+  });
+
+  it.each([
+    {},
+    { profile: { displayName: "Private document content" } },
+    { keyId: "v1", profile: { displayName: "Private document content" } },
+  ])("rejects non-envelope key inspection without exposing the document", (plaintext) => {
+    expect(() => encryptedCvDocumentKeyId(JSON.stringify(plaintext))).toThrow(
+      new Error("Invalid encrypted CV document"),
+    );
   });
 });
 

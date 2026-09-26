@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
+import { encryptedCvDocumentKeyId } from "../../src/cv-document-crypto";
 import {
   rotateCvDocuments,
   rotationCompareAndSwapQuery,
@@ -57,6 +58,24 @@ function fixture() {
   };
   return { dependencies, encode, rows };
 }
+
+test("rejects plaintext documents before any rotation write", async () => {
+  const { dependencies, rows } = fixture();
+  const plaintext = JSON.stringify({ profile: { displayName: "Private document content" } });
+  rows.set("a", { id: "a", userId: "owner", version: 1, payload: plaintext });
+  dependencies.keyId = encryptedCvDocumentKeyId;
+  let writes = 0;
+  dependencies.compareAndSwap = async () => {
+    writes += 1;
+    return true;
+  };
+
+  await assert.rejects(rotateCvDocuments(dependencies), {
+    message: "Invalid encrypted CV document",
+  });
+  assert.equal(writes, 0);
+  assert.equal(rows.get("a")?.payload, plaintext);
+});
 
 test("re-reads and rotates a concurrent edit instead of replacing it with a stale snapshot", async () => {
   const { dependencies, encode, rows } = fixture();

@@ -2,6 +2,8 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "main": "src/server.ts",
   "name": "working-cv",
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {

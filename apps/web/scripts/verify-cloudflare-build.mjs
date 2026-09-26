@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,6 +7,7 @@ const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const client = resolve(webRoot, "dist/client");
 const server = resolve(webRoot, "dist/server/index.js");
 const requiredAssets = [
+  "_headers",
   "favicon.ico",
   "favicon.svg",
   "favicon-16x16.png",
@@ -24,6 +26,11 @@ if (missing.length > 0) {
   throw new Error(`Cloudflare web build is missing brand assets: ${missing.join(", ")}`);
 }
 
+const immutableAssets = await readdir(resolve(client, "assets"));
+if (immutableAssets.some((name) => !/-[A-Za-z0-9_-]{8,}\.[^.]+$/.test(name))) {
+  throw new Error("Immutable browser caching requires content hashes on every /assets/ file");
+}
+
 const { default: handler } = await import(server);
 const privacyResponse = await handler.fetch(new Request("https://www.working.cv/legals/privacy"));
 const privacyHtml = await privacyResponse.text();
@@ -38,6 +45,10 @@ if (
 const originalFetch = globalThis.fetch;
 let forwardedCookie;
 const apiOrigins = new Set();
+const sessionCookies = [
+  "session=refreshed; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800",
+  "session_data=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+];
 globalThis.fetch = async (input, init) => {
   const request = new Request(input, init);
   if (request.url.includes("/api/")) {
@@ -45,10 +56,13 @@ globalThis.fetch = async (input, init) => {
   }
   if (new URL(request.url).pathname === "/api/auth/get-session") {
     forwardedCookie = request.headers.get("cookie");
-    return Response.json({
-      session: { id: "test-session" },
-      user: { id: "test-user", username: "ssr-check" },
-    });
+    return Response.json(
+      {
+        session: { id: "test-session" },
+        user: { id: "test-user", username: "ssr-check" },
+      },
+      { headers: sessionCookies.map((cookie) => ["Set-Cookie", cookie]) },
+    );
   }
   if (new URL(request.url).pathname === "/api/graphql") {
     return Response.json({
@@ -99,6 +113,12 @@ try {
     !dashboardHtml.includes("<title>CV editor | working.cv</title>")
   ) {
     throw new Error("Cloudflare server bundle did not preserve the authenticated SSR boundary");
+  }
+  if (
+    sessionCookies.some((cookie) => !dashboardResponse.headers.getSetCookie().includes(cookie)) ||
+    !dashboardResponse.headers.get("cache-control")?.includes("no-store")
+  ) {
+    throw new Error("Authenticated SSR must forward all session cookies without caching them");
   }
   if (apiOrigins.size !== 1 || !apiOrigins.has("https://api.working.cv")) {
     throw new Error(

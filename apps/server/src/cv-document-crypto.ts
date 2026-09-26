@@ -118,14 +118,7 @@ function parseEnvelope(value: string): CvDocumentEnvelope {
   };
 }
 
-export function encryptedCvDocumentKeyId(value: string): string | null {
-  const parsed: unknown = JSON.parse(value);
-  if (
-    isRecord(parsed) &&
-    !["ciphertext", "keyId", "nonce", "version"].some((key) => Object.hasOwn(parsed, key))
-  ) {
-    return null;
-  }
+export function encryptedCvDocumentKeyId(value: string): string {
   return parseEnvelope(value).keyId;
 }
 

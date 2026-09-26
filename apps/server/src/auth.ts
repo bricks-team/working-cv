@@ -269,7 +269,12 @@ export async function isActiveUser(bindings: ServerBindings, userId: string): Pr
 }
 
 export async function getActiveSession(bindings: ServerBindings, headers: Headers) {
-  const session = await (await getAuth(bindings)).api.getSession({ headers });
+  const session = await (
+    await getAuth(bindings)
+  ).api.getSession({
+    headers,
+    query: { disableRefresh: true },
+  });
   return session && (await isActiveUser(bindings, session.user.id)) ? session : null;
 }
 

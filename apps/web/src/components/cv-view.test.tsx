@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "./cv-view";
@@ -161,40 +161,28 @@ describe("CvView", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
   });
 
-  it("renders a favicon only after it loads and removes it when unavailable", () => {
-    const { rerender } = render(
+  it("keeps external profile links accessible without loading third-party images", () => {
+    render(
       <CvView
         positions={[]}
-        profile={{ website: "https://example.com" }}
+        profile={{
+          website: "https://example.com",
+          links: [{ label: "Portfolio", url: "https://portfolio.example/work" }],
+        }}
         projects={[]}
         username="ada"
       />,
     );
 
-    const link = screen.getByRole("link", { name: /example\.com, opens/ });
-    const loadingFavicon = link.querySelector("img");
-    if (!loadingFavicon) throw new Error("Loading favicon is missing");
-    expect(loadingFavicon).toHaveClass("hidden");
-
-    fireEvent.load(loadingFavicon);
-    expect(loadingFavicon).not.toHaveClass("hidden");
-
-    rerender(
-      <CvView
-        positions={[]}
-        profile={{ website: "https://unavailable.example" }}
-        projects={[]}
-        username="ada"
-      />,
-    );
-
-    const unavailableLink = screen.getByRole("link", {
-      name: /unavailable\.example, opens/,
-    });
-    const unavailableFavicon = unavailableLink.querySelector("img");
-    if (!unavailableFavicon) throw new Error("Unavailable favicon is missing");
-    fireEvent.error(unavailableFavicon);
-    expect(unavailableLink.querySelector("img")).not.toBeInTheDocument();
+    for (const link of screen.getAllByRole("link", { name: /opens in a new tab/ })) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link.querySelector("img")).not.toBeInTheDocument();
+      expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(
+      screen.getByRole("link", { name: /Portfolio: portfolio\.example\/work/ }),
+    ).toHaveAttribute("href", "https://portfolio.example/work");
   });
 
   it("shows resume metadata and makes project titles the link", () => {

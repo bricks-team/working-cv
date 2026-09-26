@@ -33,13 +33,13 @@ const url = z
     }
   }, "Use an HTTP, HTTPS, email, or telephone URL");
 
-export const cvAppearanceSchema = z.strictObject({
+const cvAppearanceSchema = z.strictObject({
   backgroundColor: z.string().regex(/^#[0-9a-f]{6}$/i),
 });
 export type CvAppearance = z.infer<typeof cvAppearanceSchema>;
-export const cvLinkSchema = z.strictObject({ label: z.string().min(1).max(160), url });
+const cvLinkSchema = z.strictObject({ label: z.string().min(1).max(160), url });
 export type CvLink = z.infer<typeof cvLinkSchema>;
-export const cvGalleryImageSchema = z.strictObject({
+const cvGalleryImageSchema = z.strictObject({
   height: z.number().int().min(1).max(1600),
   id: z.uuidv4(),
   width: z.number().int().min(1).max(1600),
@@ -47,7 +47,7 @@ export const cvGalleryImageSchema = z.strictObject({
 export type CvGalleryImage = z.infer<typeof cvGalleryImageSchema>;
 const images = z.array(cvGalleryImageSchema).max(3).optional();
 
-export const cvProfileSchema = z.strictObject({
+const cvProfileSchema = z.strictObject({
   address: shortText,
   bio: description,
   displayName: z.string().max(160).nullish(),
@@ -60,7 +60,7 @@ export const cvProfileSchema = z.strictObject({
 });
 export type CvProfile = z.infer<typeof cvProfileSchema>;
 
-export const cvPositionSchema = z.strictObject({
+const cvPositionSchema = z.strictObject({
   company: z.string().min(1).max(500),
   companyId: identifier.optional(),
   description,
@@ -74,7 +74,7 @@ export const cvPositionSchema = z.strictObject({
   startDate: month.nullish(),
 });
 export type CvPosition = z.infer<typeof cvPositionSchema>;
-export const cvEducationSchema = z.strictObject({
+const cvEducationSchema = z.strictObject({
   degree: shortText,
   description,
   endDate: month.nullish(),
@@ -87,7 +87,7 @@ export const cvEducationSchema = z.strictObject({
   startDate: month.nullish(),
 });
 export type CvEducation = z.infer<typeof cvEducationSchema>;
-export const cvCertificationSchema = z.strictObject({
+const cvCertificationSchema = z.strictObject({
   credentialId: shortText,
   endDate: month.nullish(),
   id: identifier,
@@ -98,7 +98,7 @@ export const cvCertificationSchema = z.strictObject({
   url: url.nullish(),
 });
 export type CvCertification = z.infer<typeof cvCertificationSchema>;
-export const cvProjectSchema = z.strictObject({
+const cvProjectSchema = z.strictObject({
   description,
   endDate: month.nullish(),
   id: identifier,

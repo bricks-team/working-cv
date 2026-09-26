@@ -291,10 +291,7 @@ export const cvViewHourly = sqliteTable(
   ],
 );
 
-/**
- * Same-day de-duplication keys. Holds a salted hash whose salt is deleted once
- * the day rolls over, and rows are pruned shortly after.
- */
+/** Daily visitor hashes and their salts expire together after the retention window. */
 export const cvViewVisitor = sqliteTable(
   "cv_view_visitor",
   {

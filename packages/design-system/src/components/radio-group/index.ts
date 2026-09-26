@@ -1,1 +1,1 @@
-export * from "./radio-group";
+export { RadioGroup, type RadioGroupItemProps } from "./radio-group";

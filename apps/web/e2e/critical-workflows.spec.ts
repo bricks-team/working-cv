@@ -89,12 +89,75 @@ test("keeps public font delivery within the layout-shift budget", async ({ brows
   await page.reload();
   expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
 
-  await page.route("https://cdn.jsdelivr.net/**", (route) => route.abort());
-  await page.reload();
-  await expect(page.getByRole("heading")).toBeVisible();
-  expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
-
   await context.close();
+});
+
+test("keeps home content visible when same-origin fonts fail", async ({ browser, baseURL }) => {
+  if (!baseURL) throw new Error("Browser checks require a base URL");
+  const context = await browser.newContext({
+    locale: "en-US",
+    storageState: { cookies: [], origins: [] },
+  });
+  try {
+    let abortedFonts = 0;
+    const origin = new URL(baseURL).origin;
+    await context.route("**/*", (route) => {
+      const request = route.request();
+      if (request.resourceType() === "font" && new URL(request.url()).origin === origin) {
+        abortedFonts += 1;
+        return route.abort();
+      }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    await installLayoutShiftObserver(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Get started" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Explore" })).toBeVisible();
+    await expect.poll(() => abortedFonts).toBeGreaterThan(0);
+    expect(await readLayoutShift(page)).toBeLessThanOrEqual(MAX_CLS);
+  } finally {
+    await context.close();
+  }
+});
+
+test("@smoke shows home content and links without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    locale: "en-US",
+    storageState: { cookies: [], origins: [] },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+
+    const heading = page.getByRole("heading", {
+      level: 1,
+      name: "Create a professional CV in minutes.",
+    });
+    const startLink = page.getByRole("link", { name: "Get started" });
+    const exploreLink = page.getByRole("link", { name: "Explore" });
+    await Promise.all(
+      [heading, startLink, exploreLink].map(async (content) => {
+        await expect(content).toBeVisible();
+        await expect
+          .poll(() =>
+            content.evaluate((element) =>
+              element.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+            ),
+          )
+          .toBe(true);
+      }),
+    );
+    await expect(startLink).toHaveAttribute("href", "/dashboard");
+    await expect(exploreLink).toHaveAttribute("href", "/explore");
+    await exploreLink.click();
+    await expect(page).toHaveURL(/\/explore$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });
 
 test("@smoke opens Explore from the home page", async ({ browser }) => {
