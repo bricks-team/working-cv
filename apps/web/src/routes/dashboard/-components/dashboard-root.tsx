@@ -99,7 +99,6 @@ function DashboardContent({
       activeSection={activeSection}
       avatarUrl={avatarUrl}
       handle={handle}
-      careerRef={data.viewer}
       publishedPayload={data.viewer.publicSnapshot?.payload}
       documentPayload={data.viewer.document?.payload}
       documentRevision={data.viewer.document?.revision ?? 0}

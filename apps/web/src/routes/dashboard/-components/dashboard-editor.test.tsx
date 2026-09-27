@@ -20,7 +20,6 @@ vi.mock("./editor-draft", () => ({
   useDraftReset: () => vi.fn(),
 }));
 vi.mock("./dashboard-editor-panel", () => ({ DashboardEditorPanel: () => null }));
-vi.mock("./career-workflows", () => ({ CareerWorkflows: () => null }));
 vi.mock("./dashboard-preview", () => ({ CvPreviewDialog: () => null }));
 vi.mock("./dashboard-preview-tools", () => ({ DashboardPreviewTools: () => null }));
 vi.mock("./pdf-export-options-modal", () => ({ PdfExportOptionsModal: () => null }));

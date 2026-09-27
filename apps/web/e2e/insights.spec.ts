@@ -21,6 +21,26 @@ test("keeps the selected insights window through navigation", async ({ page }) =
   await expect(last7Days).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
 });
 
+test("opens insights when the server function transport is unavailable after dashboard load", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(page.getByRole("link", { name: "Insights", exact: true }).first()).toBeVisible();
+  let serverFunctionRequests = 0;
+  await page.route("**/_serverFn/**", (route) => {
+    serverFunctionRequests += 1;
+    return route.abort();
+  });
+
+  await page.getByRole("link", { name: "Insights", exact: true }).first().click();
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.getByRole("link", { name: "Insights", exact: true }).first()).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(serverFunctionRequests).toBe(0);
+});
+
 for (const { width, empty, locale } of [
   ...[390, 768, 1280].flatMap((viewportWidth) =>
     [false, true].map((emptyResponse) => ({
@@ -43,9 +63,6 @@ for (const { width, empty, locale } of [
         url: `http://localhost:${process.env.E2E_WEB_PORT ?? "3000"}`,
       })),
     );
-    await page.goto("/explore");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("lang", locale);
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
       release = resolve;
@@ -80,10 +97,17 @@ for (const { width, empty, locale } of [
         },
       });
     });
-    await page.evaluate(() => {
-      history.pushState({}, "", "/insights");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
+    await page.goto("/insights");
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(
+      page
+        .locator(
+          width < 768
+            ? "[data-dashboard-mobile-header]"
+            : '[data-telemetry-click="dashboard.insights"]',
+        )
+        .first(),
+    ).toBeVisible();
     await expect(page.locator("[data-insights-busy]")).toBeAttached();
     const panel = page.locator("[data-insights-panel]");
     const before = await panel.boundingBox();
