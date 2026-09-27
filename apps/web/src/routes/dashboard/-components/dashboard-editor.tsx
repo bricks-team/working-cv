@@ -7,7 +7,7 @@ import {
 import { arrayMove } from "@dnd-kit/sortable";
 import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import { routes } from "~/constants/routes";
@@ -43,9 +43,11 @@ import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { EditorDraftProvider, useDraftGuard, useDraftReset } from "./editor-draft";
-import { DashboardPreviewTools } from "./dashboard-preview-tools";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
+const DashboardPreviewTools = lazy(async () => ({
+  default: (await import("./dashboard-preview-tools")).DashboardPreviewTools,
+}));
 const loadCvPreview = async () => ({
   default: (await import("./dashboard-preview")).CvPreviewDialog,
 });
@@ -568,7 +570,9 @@ function DashboardEditorContent({
         avatarUrl={currentAvatarUrl}
         editorPanel={
           <>
-            <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
+            <Suspense fallback={null}>
+              <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
+            </Suspense>
             {actions.publicationError ? (
               <Callout className="mb-dimension-3" tone="warning">
                 <p>{actions.publicationError}</p>
