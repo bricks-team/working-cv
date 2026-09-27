@@ -4,6 +4,7 @@ import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import { signOut } from "~/lib/auth-client";
+import { requestBrowser, type ServerSession } from "~/lib/browser-api/client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
 import { routes } from "~/constants/routes";
@@ -43,12 +44,20 @@ interface BucketViews {
 
 type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["viewStats"];
 
+async function getInsightsSession(): Promise<ServerSession | null> {
+  if (typeof window === "undefined") return getServerSession();
+  const response = await requestBrowser("/api/auth/get-session", {
+    signal: AbortSignal.timeout(12_000),
+  });
+  return (await response.json()) as ServerSession | null;
+}
+
 export const Route = createFileRoute("/insights")({
   ssr: "data-only",
   validateSearch: (search: Record<string, unknown>): InsightsSearch => parseInsightsSearch(search),
   shouldReload: ({ cause }) => cause !== "stay",
   loader: async () => {
-    const session = await getServerSession();
+    const session = await getInsightsSession();
     if (!session) throw redirect({ to: routes.login });
     if (!session.user.username) throw redirect({ to: routes.onboarding });
     return {

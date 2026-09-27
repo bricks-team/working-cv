@@ -33,11 +33,7 @@ import {
 } from "~/lib/browser-api/client";
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
-import {
-  applyCvPdfExportSelection,
-  createDefaultCvPdfExportSelection,
-  type CvPdfExportSelection,
-} from "~/lib/pdf-export-options";
+import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
@@ -47,13 +43,9 @@ import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { EditorDraftProvider, useDraftGuard, useDraftReset } from "./editor-draft";
-import type { CareerWorkflows_viewer$key } from "~/__generated__/CareerWorkflows_viewer.graphql";
 import { DashboardPreviewTools } from "./dashboard-preview-tools";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
-const loadCareerWorkflows = async () => ({
-  default: (await import("./career-workflows")).CareerWorkflows,
-});
 const loadCvPreview = async () => ({
   default: (await import("./dashboard-preview")).CvPreviewDialog,
 });
@@ -75,7 +67,6 @@ interface DashboardEditorProps {
   readonly documentRevision?: number;
   readonly publishedRevision?: number;
   readonly publishedPayload?: string | null;
-  readonly careerRef?: CareerWorkflows_viewer$key;
   readonly discoverable?: boolean;
   readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
@@ -138,7 +129,6 @@ interface DashboardEditorContentProps {
   readonly documentRevision: number;
   readonly publishedRevision: number;
   readonly publishedPayload?: string | null;
-  readonly careerRef?: CareerWorkflows_viewer$key;
   readonly discoverable: boolean;
   readonly publicUrlEnabled: boolean;
   readonly shareToken: string | null;
@@ -155,7 +145,6 @@ function DashboardEditorContent({
   documentRevision,
   publishedRevision,
   publishedPayload,
-  careerRef,
   discoverable,
   publicUrlEnabled,
   shareToken,
@@ -185,9 +174,7 @@ function DashboardEditorContent({
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
   const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
-  const [previewIntent, setPreviewIntent] = useState<
-    "preview" | "retry" | "public" | "unlisted" | null
-  >(null);
+  const [previewIntent, setPreviewIntent] = useState<"retry" | "public" | "unlisted" | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const previewPublication = useRef<CvPublicationState | null>(null);
   const visibilityResult = useRef<((result: boolean) => void) | null>(null);
@@ -581,14 +568,7 @@ function DashboardEditorContent({
         avatarUrl={currentAvatarUrl}
         editorPanel={
           <>
-            <DashboardPreviewTools
-              document={document}
-              onSectionChange={handleSectionChange}
-              onOpenPreview={() => {
-                setPreviewError(null);
-                setPreviewIntent("preview");
-              }}
-            />
+            <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
             {actions.publicationError ? (
               <Callout className="mb-dimension-3" tone="warning">
                 <p>{actions.publicationError}</p>
@@ -655,21 +635,6 @@ function DashboardEditorContent({
               appearance={document.appearance ?? defaultCvAppearance}
               username={currentHandle}
             />
-            {displayedSection === "settings" && careerRef ? (
-              <DashboardDeferredContent
-                load={loadCareerWorkflows}
-                componentProps={{
-                  viewerRef: careerRef,
-                  revision: actions.currentRevision,
-                  username: currentHandle,
-                  avatarUrl: currentAvatarUrl,
-                  publishedPayload,
-                  pdfSelection: pdfSelection ?? createDefaultCvPdfExportSelection(cvPdfData),
-                  onDocument: actions.acceptServerDocument,
-                  onPdfSelection: setPdfSelection,
-                }}
-              />
-            ) : null}
           </>
         }
         handle={currentHandle}
@@ -700,7 +665,7 @@ function DashboardEditorContent({
             publishedPayload,
             open: true,
             onOpenChange: closePreview,
-            onConfirm: previewIntent !== "preview" ? confirmPublication : undefined,
+            onConfirm: confirmPublication,
             error: previewError,
             confirmLabel: m.dashboard_review_publish(),
           }}

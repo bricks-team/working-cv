@@ -20,6 +20,7 @@ export const getServerSession = createServerFn({ method: "GET" }).handler(async 
   }
   const response = await requestBrowser("/api/auth/get-session", {
     headers,
+    signal: AbortSignal.timeout(12_000),
   });
   for (const updatedCookie of response.headers.getSetCookie())
     responseHeaders.append("Set-Cookie", updatedCookie);
