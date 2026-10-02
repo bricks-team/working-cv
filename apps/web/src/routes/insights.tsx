@@ -189,9 +189,9 @@ function InsightsRoute() {
           }
         >
           <InsightsResolved
-            range={deferredRange}
+            range={range}
+            queryRange={deferredRange}
             search={search}
-            busy={range !== deferredRange}
             onPublicUrlEnabled={setPublicUrlEnabled}
           />
         </Suspense>
@@ -209,16 +209,16 @@ function InsightsRoute() {
 
 function InsightsResolved({
   range,
+  queryRange,
   search,
-  busy,
   onPublicUrlEnabled,
 }: {
   range: InsightsRange;
+  queryRange: InsightsRange;
   search: InsightsSearch;
-  busy: boolean;
   onPublicUrlEnabled: (enabled: boolean) => void;
 }) {
-  const result = useLazyLoadQuery<InsightsRouteQueryType>(InsightsRouteQueryRequest, range, {
+  const result = useLazyLoadQuery<InsightsRouteQueryType>(InsightsRouteQueryRequest, queryRange, {
     fetchPolicy: "network-only",
     networkCacheConfig: { force: true },
   });
@@ -229,7 +229,7 @@ function InsightsResolved({
       range={range}
       selectedPreset={searchPreset(search)}
       stats={result.viewer?.viewStats ?? null}
-      busy={busy}
+      busy={range !== queryRange}
     />
   );
 }
@@ -311,6 +311,7 @@ function InsightsPanel({
     [navigate],
   );
 
+  const pending = loading || busy;
   const calendarRange = toDayRange(range);
   const series: BucketViews[] = calendarRange
     ? buildDailySeries(stats?.days ?? [], calendarRange).map((entry) => ({
@@ -378,19 +379,19 @@ function InsightsPanel({
         />
       </Flex>
       <Box
-        aria-busy={busy || loading || undefined}
+        aria-busy={pending || undefined}
         className="p-dimension-5"
-        data-insights-busy={busy || loading || undefined}
+        data-insights-busy={pending || undefined}
       >
         <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
           <SummaryCard
-            loading={loading}
+            loading={pending}
             label={m.insights_total_views()}
             value={stats?.totalViews ?? 0}
           />
-          <SummaryCard loading={loading} label={m.insights_window_views()} value={windowViews} />
+          <SummaryCard loading={pending} label={m.insights_window_views()} value={windowViews} />
           <SummaryCard
-            loading={loading}
+            loading={pending}
             label={m.insights_window_visitors()}
             value={windowUniques}
           />
@@ -398,13 +399,13 @@ function InsightsPanel({
 
         <output className="mt-3 block min-h-5 text-caption text-text-secondary">
           {m.insights_period_note()}
-          {busy || loading ? <span className="sr-only">{m.insights_loading()}</span> : null}
+          {pending ? <span className="sr-only">{m.insights_loading()}</span> : null}
         </output>
-        <ViewsChart series={series} loading={loading} />
+        <ViewsChart series={series} loading={pending} />
         <details
           className="group/history mt-4"
           data-insights-history=""
-          inert={loading || undefined}
+          inert={pending || undefined}
         >
           <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-150 hover:bg-background hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
             {m.insights_table_caption()}
@@ -414,8 +415,8 @@ function InsightsPanel({
             />
           </summary>
           <Box className="mt-3 max-h-56 overflow-auto">
-            {loading ? (
-              <Skeleton className="block h-full w-full" radius="8" />
+            {pending ? (
+              <Skeleton className="block h-32 w-full" radius="8" />
             ) : rows.length === 0 ? (
               <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
                 {m.insights_empty()}
@@ -457,7 +458,7 @@ function InsightsPanel({
             )}
           </Box>
         </details>
-        <InsightsBreakdowns rows={stats?.breakdown ?? []} loading={loading} />
+        <InsightsBreakdowns rows={stats?.breakdown ?? []} loading={pending} />
       </Box>
     </Box>
   );

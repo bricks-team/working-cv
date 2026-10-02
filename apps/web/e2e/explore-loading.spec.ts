@@ -87,9 +87,11 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator("#login-title")).toHaveCSS("opacity", "1", { timeout: 20_000 });
     const checkbox = page.getByRole("checkbox");
     const label = page.locator("label");
-    const controlBox = await checkbox.boundingBox();
-    const labelBox = await label.boundingBox();
-    expect(controlBox?.y).toBe(labelBox?.y);
+    const { controlY, labelY } = await checkbox.evaluate((control) => ({
+      controlY: control.getBoundingClientRect().y,
+      labelY: control.closest("label")?.getBoundingClientRect().y,
+    }));
+    expect(controlY).toBe(labelY);
     await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
     await checkbox.focus();
     await page.keyboard.press("Space");
