@@ -192,7 +192,7 @@ for (const { width, empty, locale } of [
   });
 }
 
-test("refetches filter data, keeps content during slow requests, and handles rapid selection", async ({
+test("shows statistics skeletons during filter requests and keeps the latest selection", async ({
   page,
 }) => {
   await page.goto("/dashboard");
@@ -202,6 +202,14 @@ test("refetches filter data, keeps content during slow requests, and handles rap
   const today = new Date().toISOString().slice(0, 10);
   const hour = new Date().toISOString().slice(0, 13);
   const variables: { from: string | null; to: string | null; hours: number | null }[] = [];
+  let release30Days!: () => void;
+  const thirtyDayGate = new Promise<void>((resolve) => {
+    release30Days = resolve;
+  });
+  let release7Days!: () => void;
+  const sevenDayGate = new Promise<void>((resolve) => {
+    release7Days = resolve;
+  });
   await page.route("**/api/graphql", async (route) => {
     if (!route.request().postData()?.includes("InsightsRouteQuery")) return route.continue();
     const input = route.request().postDataJSON().variables;
@@ -209,7 +217,8 @@ test("refetches filter data, keeps content during slow requests, and handles rap
     const days = input.hours
       ? 1
       : Math.round((Date.parse(input.to) - Date.parse(input.from)) / 86400000) + 1;
-    await new Promise((resolve) => setTimeout(resolve, days === 7 ? 1600 : 300));
+    if (days === 30) await thirtyDayGate;
+    if (days === 7) await sevenDayGate;
     await route.fulfill({
       json: {
         data: {
@@ -230,19 +239,60 @@ test("refetches filter data, keeps content during slow requests, and handles rap
     });
   });
   await page.getByRole("link", { name: "Insights", exact: true }).filter({ visible: true }).click();
+  const ranges = page.getByRole("tablist", { name: "Time range" });
+  const last24Hours = ranges.getByRole("tab", { name: "Last 24 hours", exact: true });
+  const last7Days = ranges.getByRole("tab", { name: "Last 7 days", exact: true });
+  const last30Days = ranges.getByRole("tab", { name: "Last 30 days", exact: true });
+  const panel = page.locator("[data-insights-panel]");
+  const history = panel.locator("[data-insights-history]");
   const summary = page.locator("[data-insights-summary-card]").nth(1);
   await expect(summary).toHaveText("Views in this period1");
-  await page.getByRole("tab", { name: "Last 7 days", exact: true }).click();
+  await history.locator("summary").click();
+  await expect(history).toHaveAttribute("open", "");
+  await last30Days.click();
   await expect(page.locator("[data-insights-busy]")).toBeAttached();
-  await expect(summary).toHaveText("Views in this period1");
+  await expect(last30Days).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/[?&]preset=30d/);
+  await expect(panel.locator("[data-insights-value] [data-skeleton-tone]")).toHaveCount(3);
+  await expect(summary).toHaveText("Views in this period");
+  await expect(panel.locator("[data-insights-chart] [data-skeleton-tone]")).toHaveCount(30);
+  await expect(
+    panel
+      .locator("[data-insights-breakdown]")
+      .filter({ has: page.locator("[data-skeleton-tone]") }),
+  ).toHaveCount(3);
+  await expect(history.locator("[data-skeleton-tone]")).toBeVisible();
+  await expect(history).toHaveAttribute("inert", "");
+  await expect(page.locator("nav [data-skeleton-tone]")).toHaveCount(0);
+  await expect(last24Hours).toBeEnabled();
+  await expect(last7Days).toBeEnabled();
   await expect(page.locator("output[aria-busy]")).toHaveCount(0);
-  await expect(summary).toHaveText("Views in this period7");
-  await page.getByRole("tab", { name: "Last 30 days", exact: true }).click();
+  await page.screenshot({ path: test.info().outputPath("filter-loading.png"), fullPage: true });
+  release30Days();
   await expect(summary).toHaveText("Views in this period30");
-  await page.getByRole("tab", { name: "Last 7 days", exact: true }).click();
-  await page.getByRole("tab", { name: "Last 24 hours", exact: true }).click();
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
+  await expect(panel.locator("[data-skeleton-tone]")).toHaveCount(0);
+  await expect(history).not.toHaveAttribute("inert");
+
+  const sevenDayRequest = page.waitForRequest((request) => {
+    if (!request.postData()?.includes("InsightsRouteQuery")) return false;
+    const { from, to, hours } = request.postDataJSON().variables;
+    return hours === null && Date.parse(to) - Date.parse(from) === 6 * 86400000;
+  });
+  await last7Days.click();
+  const pendingRequest = await sevenDayRequest;
+  await expect(page.locator("[data-insights-busy]")).toBeAttached();
+  await expect(panel.locator("[data-insights-chart] [data-skeleton-tone]")).toHaveCount(7);
+  await last24Hours.click();
   await expect(summary).toHaveText("Views in this period1");
   await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
+  const lateResponse = page.waitForResponse((response) => response.request() === pendingRequest);
+  release7Days();
+  await (await lateResponse).finished();
+  await expect(last24Hours).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/[?&]preset=24h/);
+  await expect(summary).toHaveText("Views in this period1");
+  await expect(panel.locator("[data-skeleton-tone]")).toHaveCount(0);
   expect(variables.some((input) => input.hours === 24 && input.from === null)).toBe(true);
   expect(variables.filter((input) => input.hours === null).length).toBeGreaterThanOrEqual(2);
 });
@@ -258,25 +308,35 @@ test("keeps the collapsed navigation mounted while a filter changes with slow au
   await expect(toggle).toBeVisible();
   const original = await toggle.elementHandle();
   let sessionRequests = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   await page.route("**/*", async (route) => {
     if (
       route.request().url().includes("/_serverFn/") ||
       route.request().url().includes("/api/auth/get-session")
     ) {
       sessionRequests += 1;
-      await new Promise((resolve) => setTimeout(resolve, 1800));
+      await gate;
     }
-    if (route.request().postData()?.includes("InsightsRouteQuery"))
-      await new Promise((resolve) => setTimeout(resolve, 900));
+    if (route.request().postData()?.includes("InsightsRouteQuery")) await gate;
     await route.continue();
   });
-  await page.getByRole("tab", { name: "Last 7 days", exact: true }).click();
+  await page.getByRole("tab", { name: "Last 30 days", exact: true }).click();
   await expect(page.locator("[data-insights-busy]")).toBeAttached();
+  await expect(page.locator("[data-insights-value] [data-skeleton-tone]")).toHaveCount(3);
+  await expect(page.locator("[data-insights-chart] [data-skeleton-tone]")).toHaveCount(30);
   await expect(page.locator("nav [data-skeleton-tone]")).toHaveCount(0);
-  await expect(page.getByRole("tab", { name: "Last 7 days", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Last 30 days", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
+  await expect(toggle).toBeVisible();
+  expect(await original?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(sessionRequests).toBe(0);
+  release();
+  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
   await expect(toggle).toBeVisible();
   expect(await original?.evaluate((element) => element.isConnected)).toBe(true);
   expect(sessionRequests).toBe(0);
