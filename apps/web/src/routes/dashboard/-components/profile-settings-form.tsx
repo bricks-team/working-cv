@@ -233,6 +233,7 @@ function ThemeSettings({
 }
 
 interface ProfileSettingsFormProps {
+  readonly idPrefix?: string;
   readonly discoverable?: boolean;
   readonly onDeleteAccount?: () => Promise<void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
@@ -253,6 +254,7 @@ interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm({
+  idPrefix = "",
   discoverable = false,
   onDeleteAccount,
   onDiscoverabilityChange,
@@ -440,7 +442,7 @@ export function ProfileSettingsForm({
         <ChipTab.Panel value="profile">
           <VStack gap="x6">
             <SettingsSection title={m.profile_form_section_publishing()}>
-              <Field.Root controlId="username" data-dashboard-settings-row="">
+              <Field.Root controlId={`${idPrefix}username`} data-dashboard-settings-row="">
                 <Field.Label>{m.profile_form_username()}</Field.Label>
                 <HStack className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                   <TextField
@@ -467,7 +469,7 @@ export function ProfileSettingsForm({
               <SectionDivider />
               <SettingsRow
                 description={visibilityDescription(visibility)}
-                descriptionId="cv-visibility-description"
+                descriptionId={`${idPrefix}cv-visibility-description`}
                 title={m.profile_form_visibility()}
               >
                 <Select.Root
@@ -478,7 +480,7 @@ export function ProfileSettingsForm({
                   value={visibility}
                 >
                   <Select.Trigger
-                    aria-describedby="cv-visibility-description"
+                    aria-describedby={`${idPrefix}cv-visibility-description`}
                     aria-label={m.profile_form_visibility()}
                     render={
                       <Button
@@ -547,11 +549,11 @@ export function ProfileSettingsForm({
               <SectionDivider />
               <SettingsRow
                 description={exploreVisibilityDescription(visibility)}
-                descriptionId="explore-visibility-description"
+                descriptionId={`${idPrefix}explore-visibility-description`}
                 title={m.profile_form_explore_visibility()}
               >
                 <Switch
-                  aria-describedby="explore-visibility-description"
+                  aria-describedby={`${idPrefix}explore-visibility-description`}
                   aria-label={m.profile_form_explore_visibility()}
                   checked={isDiscoverable}
                   disabled={
@@ -609,7 +611,7 @@ export function ProfileSettingsForm({
             <SettingsSection title={m.profile_form_section_preferences()}>
               <SettingsRow
                 description={m.profile_form_language_description()}
-                descriptionId="language-preference-description"
+                descriptionId={`${idPrefix}language-preference-description`}
                 title={m.profile_form_language()}
               >
                 <Select.Root
@@ -620,7 +622,7 @@ export function ProfileSettingsForm({
                   value={preferredLocale}
                 >
                   <Select.Trigger
-                    aria-describedby="language-preference-description"
+                    aria-describedby={`${idPrefix}language-preference-description`}
                     aria-label={m.profile_form_language()}
                     render={
                       <Button
@@ -653,11 +655,11 @@ export function ProfileSettingsForm({
             <SettingsSection title={m.profile_form_section_account()}>
               <SettingsRow
                 description={m.profile_form_delete_account_description()}
-                descriptionId="delete-account-description"
+                descriptionId={`${idPrefix}delete-account-description`}
                 title={m.profile_form_delete_account()}
               >
                 <Button
-                  aria-describedby="delete-account-description"
+                  aria-describedby={`${idPrefix}delete-account-description`}
                   disabled={!onDeleteAccount}
                   onClick={() => {
                     setDeletionReady(true);

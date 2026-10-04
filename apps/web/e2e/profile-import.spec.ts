@@ -28,6 +28,8 @@ test("selects public GitHub repositories in settings on desktop and mobile", asy
   );
 
   await page.goto("/dashboard?section=settings");
+  await expect(page.locator("[data-dashboard-ready]")).toBeVisible();
+  await expect(page.locator("[data-dashboard-skeleton-layer]")).toHaveCount(0);
   const paragraphs = ["Experience", "Acme", "Engineer", "2024-01 - Present"]
     .map((value) => `<w:p><w:r><w:t>${value}</w:t></w:r></w:p>`)
     .join("");

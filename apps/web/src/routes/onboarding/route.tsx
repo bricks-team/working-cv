@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { UsernameSetupSkeleton } from "./-components/username-setup-skeleton";
 import { routes } from "~/constants/routes";
 import { getServerSession } from "~/lib/session.functions";
 import { createPageHead } from "~/lib/page-metadata";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/onboarding")({
     return { session };
   },
   component: () => <Outlet />,
+  pendingComponent: UsernameSetupSkeleton,
   head: () =>
     createPageHead(m.page_title_onboarding(), {
       description: m.metadata_description(),

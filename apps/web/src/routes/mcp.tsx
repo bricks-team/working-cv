@@ -6,6 +6,8 @@ import { signOut } from "~/lib/auth-client";
 import { createPageHead } from "~/lib/page-metadata";
 import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
+import { LayoutSkeleton } from "~/components/layout-skeleton";
+import { DashboardSkeleton } from "./dashboard/-components/dashboard-skeleton";
 import { DashboardShell } from "./dashboard/-components/dashboard-shell";
 import {
   getDashboardShellActions,
@@ -29,6 +31,17 @@ export const Route = createFileRoute("/mcp")({
     };
   },
   component: McpRoute,
+  pendingComponent: () => (
+    <DashboardSkeleton
+      loadingLabel={m.dashboard_loading()}
+      sectionsLabel={m.dashboard_sections()}
+      panel={
+        <LayoutSkeleton>
+          <McpPanel />
+        </LayoutSkeleton>
+      }
+    />
+  ),
   head: () =>
     createPageHead(m.page_title_mcp(), {
       description: m.mcp_description(),

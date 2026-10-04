@@ -1,4 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouterState } from "@tanstack/react-router";
+import { DashboardSkeleton } from "./-components/dashboard-skeleton";
 import { DashboardRoot } from "./-components/dashboard-root";
 import type { DashboardEditorSection } from "./-components/dashboard-sections";
 import { routes } from "~/constants/routes";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/dashboard")({
     return { session };
   },
   component: DashboardRoute,
+  pendingComponent: DashboardPending,
   head: () =>
     createPageHead(m.page_title_dashboard(), {
       description: m.metadata_description(),
@@ -56,6 +58,17 @@ function DashboardRoute() {
       activeSection={section}
       avatarUrl={session.user.image ?? undefined}
       handle={session.user.username ?? ""}
+    />
+  );
+}
+
+function DashboardPending() {
+  const search = useRouterState({ select: (state) => state.location.search });
+  return (
+    <DashboardSkeleton
+      activeSection={getActiveSection(search.section)}
+      loadingLabel={m.dashboard_loading()}
+      sectionsLabel={m.dashboard_sections()}
     />
   );
 }

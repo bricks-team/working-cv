@@ -1,22 +1,23 @@
-import { Box, Flex, HStack, Skeleton, VStack } from "@working-cv/design-system";
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { Box, Button, Flex, HStack, Skeleton, Switch, VStack } from "@working-cv/design-system";
+import { PlusIcon, WorkingCvWordmark } from "@working-cv/icon";
 import type { ReactNode } from "react";
+import { LayoutSkeleton } from "~/components/layout-skeleton";
+import { ProfileForm } from "./profile-form";
+import { ProfileSettingsForm } from "./profile-settings-form";
+import { m } from "~/paraglide/messages";
+import { SortableRow } from "./sortable-list";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { getDashboardShellActions } from "./dashboard-shell-config";
 
 const navigationRows = ["profile", "experience", "education", "projects", "certifications"];
-const settingsSections = [
-  { key: "publishing", rows: ["username", "visibility", "explore"] },
-  { key: "import", rows: ["resume", "github"] },
-  { key: "export", rows: ["pdf", "data"] },
-  { key: "preferences", rows: ["language"] },
-] as const;
 const editorRows = ["first", "second", "third"];
-const profileFields = ["display-name", "headline", "bio", "phone", "address", "location"];
+const ignoreSave = async () => false;
 
 interface DashboardSkeletonProps {
   readonly activeSection?: DashboardEditorSection;
   readonly loadingLabel: string;
+  readonly username?: string;
+  readonly avatarUrl?: string;
   readonly panel?: ReactNode;
   readonly sectionsLabel: string;
 }
@@ -24,6 +25,8 @@ interface DashboardSkeletonProps {
 export function DashboardSkeleton({
   activeSection = "profile",
   loadingLabel,
+  username,
+  avatarUrl,
   panel,
   sectionsLabel,
 }: DashboardSkeletonProps) {
@@ -71,7 +74,13 @@ export function DashboardSkeleton({
         </header>
         <Box className="min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6">
           <Box className="mx-auto w-full max-w-4xl">
-            {panel ?? <DashboardPanelSkeleton activeSection={activeSection} />}
+            {panel ?? (
+              <DashboardPanelSkeleton
+                activeSection={activeSection}
+                username={username}
+                avatarUrl={avatarUrl}
+              />
+            )}
           </Box>
         </Box>
       </Box>
@@ -103,89 +112,93 @@ function NavigationRow() {
 
 function DashboardPanelSkeleton({
   activeSection,
+  username,
+  avatarUrl,
 }: {
   readonly activeSection: DashboardEditorSection;
+  readonly username?: string;
+  readonly avatarUrl?: string;
 }) {
   if (activeSection === "settings") {
     return (
-      <VStack gap="x6">
-        {settingsSections.map((section) => (
-          <Box key={section.key}>
-            <Skeleton className="mb-dimension-2 ml-dimension-1 h-4 w-24" radius="8" />
-            <VStack
-              className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
-              gap="x5"
-            >
-              {section.rows.map((row) => (
-                <Box
-                  className="border-border border-b pb-dimension-5 last:border-0 last:pb-0"
-                  key={row}
-                >
-                  <Skeleton className="h-4 w-28" radius="8" />
-                  <Skeleton className="mt-dimension-2 h-4 w-3/5" radius="8" />
-                </Box>
-              ))}
-            </VStack>
-          </Box>
-        ))}
-      </VStack>
+      <LayoutSkeleton>
+        <ProfileSettingsForm idPrefix="skeleton-settings-" username={username} />
+      </LayoutSkeleton>
     );
   }
 
   if (activeSection !== "profile") {
     return (
       <VStack gap="x3">
-        <Flex justify="end">
-          <Skeleton className="h-control-height-small w-28" radius="8" />
-        </Flex>
-        {editorRows.map((row) => (
-          <HStack
-            className="h-dimension-16 rounded-control border border-border bg-background-layer-elevated px-dimension-3"
-            gap="x3"
-            key={row}
-          >
-            <Skeleton className="size-dimension-4 shrink-0" radius="8" />
-            <VStack className="min-w-0 flex-1" gap="x1">
-              <Skeleton className="h-5 w-2/5" radius="8" />
-              <Skeleton className="h-4 w-1/3" radius="8" />
+        {activeSection === "positions" ? (
+          <LayoutSkeleton>
+            <VStack
+              className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
+              gap="x3"
+            >
+              <HStack align="start" gap="x4" justify="between">
+                <Box className="min-w-0 flex-1">
+                  <p className="text-label font-medium">{m.profile_form_experience_timeline()}</p>
+                  <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                    {m.profile_form_experience_timeline_description()}
+                  </p>
+                </Box>
+                <Switch disabled aria-label={m.profile_form_experience_timeline()} />
+              </HStack>
+              <Button className="-ml-dimension-2 self-start" size="small" variant="ghost" disabled>
+                {m.profile_form_experience_timeline_preview()}
+              </Button>
             </VStack>
-            <Skeleton className="h-4 w-24" radius="8" />
-          </HStack>
-        ))}
+          </LayoutSkeleton>
+        ) : null}
+        <Flex justify="end">
+          <LayoutSkeleton>
+            <Button disabled prefix={<PlusIcon />} size="small" variant="outline">
+              <Button.Label>
+                {activeSection === "positions"
+                  ? m.dashboard_add_position()
+                  : activeSection === "educations"
+                    ? m.dashboard_add_education()
+                    : activeSection === "projects"
+                      ? m.dashboard_add_project()
+                      : m.dashboard_add_certification()}
+              </Button.Label>
+            </Button>
+          </LayoutSkeleton>
+        </Flex>
+        <VStack gap="x2">
+          {editorRows.map((row) => (
+            <SortableRow dragLabel="" key={row}>
+              <HStack align="center" className="min-w-0 flex-1" gap="x2">
+                <Box className="grid min-w-0 flex-1 gap-dimension-2 px-dimension-1 py-dimension-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-dimension-2">
+                  <VStack className="min-w-0" gap="x1">
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </VStack>
+                  <Skeleton className="h-4 w-24" />
+                </Box>
+                <HStack gap="x1">
+                  <Skeleton className="size-control-height-small shrink-0" />
+                  <Skeleton className="size-control-height-small shrink-0" />
+                </HStack>
+              </HStack>
+            </SortableRow>
+          ))}
+        </VStack>
       </VStack>
     );
   }
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <VStack className="p-dimension-5" gap="x5">
-        <HStack align="center" gap="x3">
-          <Skeleton className="size-dimension-10 shrink-0" radius="full" />
-          <VStack className="min-w-0 flex-1" gap="x1">
-            <Skeleton className="h-5 w-24" radius="8" />
-            <Skeleton className="h-4 w-36" radius="8" />
-          </VStack>
-          <Skeleton className="h-control-height-small w-28" radius="8" />
-        </HStack>
-        <Box className="border-border border-t" />
-        <Box className="grid gap-dimension-4 sm:grid-cols-2">
-          {profileFields.map((field) => (
-            <VStack className={field === "bio" ? "sm:col-span-2" : undefined} gap="x2" key={field}>
-              <Skeleton className="h-4 w-20" radius="8" />
-              <Skeleton
-                className={field === "bio" ? "h-24 w-full" : "h-control-height-medium w-full"}
-                radius="10"
-              />
-            </VStack>
-          ))}
-        </Box>
-      </VStack>
-      <Flex
-        className="border-border border-t bg-surface-subtle px-dimension-5 py-dimension-4"
-        justify="end"
-      >
-        <Skeleton className="h-control-height-medium w-24" radius="10" />
-      </Flex>
+      <LayoutSkeleton>
+        <ProfileForm
+          idPrefix="skeleton-profile-"
+          avatarUrl={avatarUrl}
+          initial={null}
+          onSave={ignoreSave}
+        />
+      </LayoutSkeleton>
     </Box>
   );
 }
