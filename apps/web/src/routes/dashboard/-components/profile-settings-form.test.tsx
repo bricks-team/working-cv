@@ -80,34 +80,13 @@ describe("ProfileSettingsForm", () => {
     expect(language).toHaveTextContent("한국어");
   });
 
-  it("renders visibility and username controls", () => {
-    render(
-      <ProfileSettingsForm
-        onExportPdf={vi.fn()}
-        onUsernameChange={vi.fn()}
-        onVisibilityChange={vi.fn()}
-        username="alex"
-        visibility="public"
-      />,
-    );
-
-    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveAccessibleDescription(
-      "visibilityPublicDescription",
-    );
-    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
-      "visibilityPublic",
-    );
-    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAccessibleDescription(
-      "exploreVisibilityDescription",
-    );
-    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
-    expect(screen.getByText("publicUrl")).toBeInTheDocument();
-    expect(screen.getByText("exploreVisibilityDescription")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
+  it("blocks Explore changes when persistence is unavailable", async () => {
+    const user = userEvent.setup();
+    render(<ProfileSettingsForm username="alex" visibility="public" />);
+    const explore = screen.getByRole("switch", { name: "exploreVisibility" });
+    expect(explore).toHaveAttribute("aria-disabled", "true");
+    await user.click(explore);
+    expect(explore).not.toBeChecked();
   });
 
   it("allows Explore visibility only for a fully public CV", async () => {

@@ -15,7 +15,7 @@
 ### Adopt
 
 - 날짜 선택은 원형 셀과 반전 중립 색으로 표현하고 기간은 연결된 띠로 보여줘요. 정확한 상태별 스타일은 로컬 CSS가 소유해요.
-- 격자는 접근 가능한 이름과 roving tabindex를 갖추고 날짜·주·월·연도 단위 키보드 이동을 지원해요.
+- 달력은 접근 가능한 이름을 가진 table과 roving tabindex를 갖추고 날짜·주·월·연도 단위 키보드 이동을 지원해요.
 - 연월 선택은 유한한 네이티브 스크롤 스냅 패널로 제공하고, 닫을 때 달력에 반영해요.
 - 날짜는 시간대 없는 연월일로 계산하고 `Intl`로 로케일별 첫 요일과 표기를 읽어요.
 
@@ -38,8 +38,8 @@
 ### Local Evidence
 
 - `packages/design-system/src/components/date-picker/calendar-date.ts`가 연월일 세 값만 다루는 날짜 계산을 담고 있어요. 외부 날짜 라이브러리를 쓰지 않아요.
-- `packages/design-system/src/components/date-picker/grids.tsx`가 `role="grid"` 구조와 키보드 이동, 상태 데이터 속성을 담고 있어요.
+- `packages/design-system/src/components/date-picker/grids.tsx`가 table 구조와 키보드 이동, 상태 데이터 속성을 담고 있어요.
 - `packages/design-system/src/components/date-picker/wheel.tsx`가 스크롤 스냅으로 연도와 월을 고르는 패널이에요.
 - `packages/design-system/src/components/date-picker/date-picker.module.css`가 원형 셀, 반전 선택 색, 가상 요소 기간 띠, 취소선 비활성 표시를 담고 있어요.
-- `packages/design-system/src/components/date-picker/date-picker.test.tsx`가 네 가지 피커의 트리거와 격자 구성, 경계 밖 날짜, 키보드 이동, 연월 패널, 기간 선택을 확인해요.
+- `packages/design-system/src/components/date-picker/calendar-date.test.ts`가 윤년·월말·요일과 경계 계산을 확인하고, `date-picker.test.tsx`가 피커의 접근 가능한 트리거, 경계 밖 날짜, 키보드 이동, 연월 패널과 기간 선택을 확인해요.
 - `apps/web/src/routes/-insights-range-picker.tsx`가 이력서 인사이트에서 기간을 고르는 실제 사용처예요.

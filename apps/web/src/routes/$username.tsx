@@ -35,7 +35,6 @@ export const Route = createFileRoute("/$username")({
       displayName: loaderData?.displayName ?? params.username,
       headline: loaderData?.headline,
       location: loaderData?.location,
-      // A missing profile still renders a 200 shell, so keep it out of the index.
       noindex: loaderData ? !loaderData.found : true,
       pathname: `/${params.username}`,
     }),

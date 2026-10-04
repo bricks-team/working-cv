@@ -39,15 +39,15 @@ export function formatCvDateRangeParts(
 }
 
 export function dateRangeDurationInMonths(range: DateRange, now = new Date()) {
-  const startMonth = parseMonth(range.startDate);
+  const startMonth = parseCvMonth(range.startDate);
   const endMonth = range.endDate
-    ? parseMonth(range.endDate)
+    ? parseCvMonth(range.endDate)
     : now.getUTCFullYear() * 12 + now.getUTCMonth();
   if (startMonth === null || endMonth === null || endMonth < startMonth) return null;
   return endMonth - startMonth + 1;
 }
 
-function parseMonth(value?: string | null) {
+export function parseCvMonth(value?: string | null) {
   if (!value) return null;
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   if (!match) return null;

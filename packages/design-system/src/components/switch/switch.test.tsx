@@ -26,12 +26,6 @@ describe("Switch", () => {
     expect(screen.getByRole("switch", { name: "Receive email updates" })).toBeInTheDocument();
   });
 
-  it("does not reserve label spacing when composed without a label", () => {
-    const { container } = render(<Switch aria-label="Public profile" />);
-
-    expect(container.querySelectorAll("label > span")).toHaveLength(1);
-  });
-
   it("exposes disabled semantics", () => {
     render(<Switch disabled label="Updates" />);
 

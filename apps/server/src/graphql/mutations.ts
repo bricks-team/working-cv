@@ -99,7 +99,6 @@ builder.mutationType({
         const result = await ctx.db
           .update(publicCv)
           .set({ discoverable })
-          // A CV that is not reachable at its username cannot be listed in the directory.
           .where(
             discoverable
               ? and(eq(publicCv.userId, userId), eq(publicCv.publicUrlEnabled, true))

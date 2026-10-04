@@ -89,8 +89,6 @@ function DashboardContent({
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
-    // Cached data paints immediately when returning from another dashboard
-    // route, and the background refetch keeps the editor authoritative.
     { fetchPolicy: "store-and-network" },
   );
 

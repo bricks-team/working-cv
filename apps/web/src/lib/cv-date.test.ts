@@ -5,9 +5,21 @@ import {
   dateRangeDurationInMonths,
   formatCvDateRange,
   formatCvDateRangeParts,
+  parseCvMonth,
 } from "./cv-date";
 
 describe("CV date ranges", () => {
+  it.each([undefined, null, "", "2026", "2026-1", "2026-00", "2026-13", "2026-01-01"])(
+    "rejects dates outside the document month contract: %s",
+    (value) => expect(parseCvMonth(value)).toBeNull(),
+  );
+
+  it("preserves early years and adjacent year boundaries", () => {
+    expect(parseCvMonth("0000-01")).toBe(0);
+    expect(parseCvMonth("0099-12")).toBe(1199);
+    expect(dateRangeDurationInMonths({ startDate: "2025-12", endDate: "2026-01" })).toBe(2);
+  });
+
   it("shows only the issue month for certifications without expiration", () => {
     expect(formatCertificationDateRange({ startDate: "2026-07", endDate: null })).toBe("2026-07");
     expect(formatCertificationDateRange({ startDate: "2026-07" })).toBe("2026-07");

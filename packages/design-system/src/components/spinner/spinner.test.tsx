@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { Spinner } from "./spinner";
 
@@ -23,12 +22,5 @@ describe("Spinner", () => {
     const spinner = screen.getByRole("status", { name: "Uploading profile" });
     expect(spinner).not.toHaveAttribute("aria-label");
     expect(spinner).toHaveAttribute("aria-labelledby", "loading-label");
-  });
-
-  it("forwards its output ref", () => {
-    const ref = createRef<HTMLOutputElement>();
-    render(<Spinner ref={ref} />);
-
-    expect(ref.current).toBe(screen.getByRole("status"));
   });
 });

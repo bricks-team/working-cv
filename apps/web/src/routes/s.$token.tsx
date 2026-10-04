@@ -41,8 +41,6 @@ export const Route = createFileRoute("/s/$token")({
     };
   },
   component: ShareLinkCvRoute,
-  // A share link opens the same CV as the public address, so it carries the same
-  // title. It is meant for the people who received it, never for search results.
   head: ({ loaderData }) =>
     createCvPageHead({
       displayName: loaderData?.displayName || m.share_link_page_title(),
@@ -58,7 +56,6 @@ function ShareLinkCvRoute() {
   const { avatarUrl, data, username } = Route.useLoaderData();
   const { token } = Route.useParams();
 
-  // Share links are the only way to reach an unlisted CV, so its views count here.
   useCvViewBeacon(username, Boolean(data));
 
   if (!data) {

@@ -337,7 +337,6 @@ export function ProfileSettingsForm({
           setVisibility(previousVisibility);
           return;
         }
-        // The directory only lists CVs that answer at their public address.
         if (nextVisibility !== "public") setIsDiscoverable(false);
       } catch {
         setVisibility(previousVisibility);

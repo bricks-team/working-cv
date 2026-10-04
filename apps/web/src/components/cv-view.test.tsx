@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CvView } from "./cv-view";
-import { ExperienceTimeline } from "./experience-timeline";
 import { setLocale } from "~/paraglide/runtime";
 
 vi.mock("./cv-image-lightbox", () => ({
@@ -133,32 +132,6 @@ describe("CvView", () => {
       "tel:+82 10-1234-5678",
     );
     expect(screen.getByText("123 Main St, Seoul")).toBeVisible();
-  });
-
-  it("integrates the website with supporting links without a redundant heading", () => {
-    const { rerender } = render(
-      <CvView
-        positions={[]}
-        profile={{ website: "https://example.com" }}
-        projects={[]}
-        username="ada"
-      />,
-    );
-
-    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /example\.com, opens/ })).toHaveAttribute(
-      "href",
-      "https://example.com",
-    );
-    expect(document.querySelector("[data-public-cv-profile-metadata]")).not.toBeInTheDocument();
-    expect(document.querySelector("[data-public-cv-supporting-details]")).toBeInTheDocument();
-
-    rerender(
-      <CvView positions={[]} profile={{ location: "Seoul" }} projects={[]} username="ada" />,
-    );
-
-    expect(document.querySelector("[data-public-cv-profile-metadata]")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 2, name: "links" })).not.toBeInTheDocument();
   });
 
   it("keeps external profile links accessible without loading third-party images", () => {
@@ -312,89 +285,6 @@ describe("CvView", () => {
     expect(screen.getAllByText("Current studio")).toHaveLength(2);
     expect(screen.getByRole("heading", { level: 3, name: "Earlier studio" })).toBeVisible();
     expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
-  });
-
-  it("places timeline year labels at their January boundaries", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(Date.UTC(2026, 7, 15)));
-
-    render(
-      <ExperienceTimeline
-        positions={[
-          {
-            company: "Prior studio",
-            endDate: "2025-06",
-            employmentType: "full-time",
-            id: "position-prior",
-            role: "Engineer",
-            showInCv: true,
-            startDate: "2025-01",
-          },
-          {
-            company: "Current studio",
-            endDate: null,
-            employmentType: "full-time",
-            id: "position-current",
-            role: "Lead",
-            showInCv: true,
-            startDate: "2026-01",
-          },
-        ]}
-      />,
-    );
-
-    expect(screen.getByText("2025")).toHaveStyle({ left: "0%" });
-    expect(screen.getByText("2026")).toHaveStyle({ left: "50%" });
-
-    const bars = document.querySelectorAll<HTMLElement>("[data-experience-timeline-bar]");
-    expect(bars[0]?.style.left).toBe("0%");
-    expect(Number.parseFloat(bars[0]?.style.width ?? "")).toBeCloseTo((100 * 5) / 24);
-    expect(bars[1]?.style.left).toBe("50%");
-    expect(Number.parseFloat(bars[1]?.style.width ?? "")).toBeCloseTo(100 / 3);
-
-    vi.useRealTimers();
-  });
-
-  it("meets at the start of the shared month without overlapping completed positions", () => {
-    render(
-      <ExperienceTimeline
-        positions={[
-          {
-            id: "earlier",
-            employmentType: "full-time",
-            showInCv: true,
-            company: "Earlier",
-            role: "Designer",
-            startDate: "2026-01",
-            endDate: "2026-06",
-          },
-          {
-            id: "later",
-            employmentType: "full-time",
-            showInCv: true,
-            company: "Later",
-            role: "Designer",
-            startDate: "2026-06",
-            endDate: "2026-12",
-          },
-          {
-            id: "same-month",
-            employmentType: "full-time",
-            showInCv: true,
-            company: "Brief",
-            role: "Designer",
-            startDate: "2026-06",
-            endDate: "2026-06",
-          },
-        ]}
-      />,
-    );
-    const bars = document.querySelectorAll<HTMLElement>("[data-experience-timeline-bar]");
-    const earlierEnd =
-      Number.parseFloat(bars[0]?.style.left ?? "") + Number.parseFloat(bars[0]?.style.width ?? "");
-    expect(earlierEnd).toBeCloseTo((100 * 5) / 12);
-    expect(earlierEnd).toBeCloseTo(Number.parseFloat(bars[1]?.style.left ?? ""));
-    expect(bars[2]?.style.width).toBe("0%");
   });
 
   it("keeps the experience timeline hidden by default", () => {

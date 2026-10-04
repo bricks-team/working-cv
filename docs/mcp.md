@@ -29,7 +29,7 @@ claude mcp add --transport http working-cv https://api.working.cv/mcp
 - `working-cv:media-delete`는 프로필·이력서 이미지 삭제를 허용해요. 저장된 문서나 복구 가능한 버전이 참조하는 이미지는 삭제하지 않아요.
 - `working-cv:account-delete`는 계정 삭제를 허용해요. `delete_account`는 `DELETE MY WORKING.CV ACCOUNT` 확인 문자열도 필요해요.
 
-도구는 발급된 액세스 토큰의 실제 권한을 확인해요. 토큰 발급이나 갱신 때 범위를 줄이면 승인 당시의 넓은 권한을 사용할 수 없어요. 설정에서 연결 앱별 승인 범위와 최근 사용 시각을 확인하고 승인을 철회할 수 있어요.
+도구는 발급된 액세스 토큰의 실제 권한을 확인해요. 토큰 발급이나 갱신 때 범위를 줄이면 승인 당시의 넓은 권한을 사용할 수 없어요. 연결 앱의 승인 범위·최근 사용 시각 조회와 승인 철회는 소유자 세션으로 보호한 GraphQL의 `viewer.connections`와 `revokeOAuthConnection`이 제공해요. 웹의 MCP 화면은 연결 안내를 제공하며 연결 앱 관리 UI는 제공하지 않아요.
 
 계정 삭제는 웹과 MCP 모두 접근 차단 상태를 먼저 저장한 뒤 세션, MCP 승인, 이미지와 계정 데이터를 정리해요. 외부 저장소 정리에 실패하면 삭제 요청을 유지하고 15분마다 재시도해요. MCP 응답의 `status: "pending"`은 삭제 요청이 접수되어 정리 중임을 뜻해요.
 

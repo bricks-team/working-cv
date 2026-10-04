@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const dataVerificationTargets = [
+const dataVerificationTargets = [
   "cv_document",
   "cv_document_revision",
   "cv_variant",
@@ -11,7 +11,7 @@ export const dataVerificationTargets = [
   "avatar_registry",
   "avatar_objects",
 ] as const;
-export type DataVerificationTarget = (typeof dataVerificationTargets)[number];
+type DataVerificationTarget = (typeof dataVerificationTargets)[number];
 export const verificationCursorMaxLength = 2048;
 export const dataVerificationRequest = z.strictObject({
   target: z.enum(dataVerificationTargets),
