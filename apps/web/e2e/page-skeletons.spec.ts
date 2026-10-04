@@ -79,6 +79,10 @@ for (const locale of ["en", "ko"]) {
               return { x, y, width, height };
             }),
           );
+          if (section === "settings") {
+            await expect(loading.locator("figure, input[type=color]")).toHaveCount(0);
+            await expect(loading.locator('[id^="cv-theme-"]')).toHaveCount(0);
+          }
           if (section === "profile" || section === "settings") {
             await expect(loading.locator("[data-layout-skeleton]")).toHaveAttribute("inert", "");
             await expect(loading.getByRole("textbox")).toHaveCount(0);
@@ -149,6 +153,10 @@ for (const viewportWidth of [390, 768, 1280]) {
       await expect(skeleton).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const identity = await skeleton.locator("[data-cv-skeleton-identity]").boundingBox();
+      const summary = await skeleton
+        .locator("[data-cv-skeleton-entry-summary]")
+        .first()
+        .boundingBox();
       const columns = await skeleton
         .locator("[data-cv-skeleton-entry]")
         .first()
@@ -163,6 +171,13 @@ for (const viewportWidth of [390, 768, 1280]) {
       release();
       const ready = page.locator("[data-public-cv]");
       await expect(ready).toBeVisible();
+      const loadedSummary = await ready
+        .locator("[data-public-cv-entry-content]")
+        .first()
+        .locator(":scope > div")
+        .first()
+        .boundingBox();
+      expect(loadedSummary?.height).toBe(summary?.height);
       const loadedIdentity = await ready.locator("[data-public-cv-identity]").boundingBox();
       expect(loadedIdentity).toMatchObject({
         x: identity?.x,
@@ -211,6 +226,9 @@ for (const viewportWidth of [390, 1280]) {
       }, address);
       const skeleton = page.locator("[data-layout-skeleton]");
       await expect(skeleton).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText(
+        address === "/login" ? "Loading sign-in page" : "Loading dashboard",
+      );
       const selector = address === "/login" ? "h1,button" : "h1,h2:not(.sr-only),pre";
       const boxes = await skeleton.locator(selector).evaluateAll((els) =>
         els.map((el) => {
@@ -259,6 +277,7 @@ isolatedTest.describe("onboarding pending layout", () => {
       });
       const skeleton = page.locator("[data-layout-skeleton]");
       await expect(skeleton).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText("Loading username setup");
       const boxes = await skeleton.locator("h1,input,button").evaluateAll((els) =>
         els.map((el) => {
           const { x, y, width, height } = el.getBoundingClientRect();

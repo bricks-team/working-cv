@@ -29,7 +29,7 @@ export function LoginSkeleton() {
   return (
     <>
       <output aria-busy="true" className="sr-only">
-        {m.cv_loading()}
+        {m.login_loading()}
       </output>
       <FocusedPageShell contentSize="narrow">
         <LayoutSkeleton>

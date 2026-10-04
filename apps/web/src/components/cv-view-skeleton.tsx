@@ -1,7 +1,7 @@
 import { Box, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 
-function CvEntrySkeleton() {
+function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean }) {
   return (
     <Grid
       className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
@@ -11,15 +11,38 @@ function CvEntrySkeleton() {
         <Skeleton className="h-5 w-32" />
       </VStack>
       <Box>
-        <Skeleton className="block h-[1lh] text-base leading-snug w-full max-w-64" />
-        <Skeleton className="mt-dimension-0-5 block h-[1lh] text-sm leading-relaxed w-full max-w-40" />
+        <Box
+          className={inlineSummary ? "h-[1lh] sm:h-auto" : undefined}
+          data-cv-skeleton-entry-summary=""
+        >
+          <Skeleton
+            className={
+              inlineSummary
+                ? "inline-block h-[1em] w-1/3 align-middle text-base leading-snug sm:block sm:h-[1lh] sm:w-full sm:max-w-64"
+                : "block h-[1lh] w-full max-w-64 text-base leading-snug"
+            }
+          />
+          <Skeleton
+            className={
+              inlineSummary
+                ? "ml-2 inline-block h-[1em] w-1/4 align-middle text-sm leading-relaxed sm:mt-dimension-0-5 sm:ml-0 sm:block sm:h-[1lh] sm:w-full sm:max-w-40"
+                : "mt-dimension-0-5 block h-[1lh] w-full max-w-40 text-sm leading-relaxed"
+            }
+          />
+        </Box>
         <Skeleton className="mt-2 block h-[2lh] text-sm leading-relaxed w-full" />
       </Box>
     </Grid>
   );
 }
 
-function CvSectionSkeleton({ entryCount }: { readonly entryCount: number }) {
+function CvSectionSkeleton({
+  entryCount,
+  inlineSummary = false,
+}: {
+  readonly entryCount: number;
+  readonly inlineSummary?: boolean;
+}) {
   return (
     <Box data-cv-skeleton-section="">
       <HStack className="mb-dimension-5 border-stroke-neutral-muted border-b pb-dimension-3">
@@ -27,7 +50,7 @@ function CvSectionSkeleton({ entryCount }: { readonly entryCount: number }) {
       </HStack>
       <VStack className="gap-7 sm:gap-8">
         {Array.from({ length: entryCount }, (_, index) => (
-          <CvEntrySkeleton key={index} />
+          <CvEntrySkeleton inlineSummary={inlineSummary} key={index} />
         ))}
       </VStack>
     </Box>
@@ -56,7 +79,7 @@ export function CvViewSkeleton() {
           <Skeleton className="mt-dimension-4 block h-[3lh] text-sm leading-relaxed w-full sm:mt-dimension-5 sm:text-base" />
         </Box>
         <VStack className="gap-12 sm:gap-16">
-          <CvSectionSkeleton entryCount={2} />
+          <CvSectionSkeleton entryCount={2} inlineSummary />
           <CvSectionSkeleton entryCount={1} />
         </VStack>
       </Flex>
