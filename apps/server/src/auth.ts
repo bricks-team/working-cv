@@ -147,7 +147,7 @@ export function createAuthDatabaseHooks(
       },
       update: {
         before: async (updated: Record<string, unknown>) => {
-          return "image" in updated ? false : { data: updated };
+          return updated.image !== undefined ? false : { data: updated };
         },
         after: async (updated: { id: string; image?: string | null }) => {
           await backfillExternalImage(updated);

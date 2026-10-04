@@ -41,16 +41,17 @@ async function executeLocalSql(sql: string) {
   );
 }
 
-export const isolatedTest = test.extend({
-  storageState: async ({ baseURL }, use) => {
+export const isolatedTest = test.extend<{ accountHasUsername: boolean }>({
+  accountHasUsername: [true, { option: true }],
+  storageState: async ({ accountHasUsername, baseURL }, use) => {
     if (!baseURL || new URL(baseURL).hostname !== "localhost")
       throw new Error("Isolated accounts require the local E2E server");
     const id = `e2e-${randomUUID()}`;
-    const username = id.slice(0, 20);
+    const username = accountHasUsername ? `'${id.slice(0, 20)}'` : "NULL";
     const token = randomUUID();
     await executeLocalSql(
       `INSERT INTO user (id, name, email, email_verified, username)
-       VALUES ('${id}', 'Career Test', '${id}@example.com', 1, '${username}');
+       VALUES ('${id}', 'Career Test', '${id}@example.com', 1, ${username});
        INSERT INTO session (id, expires_at, token, user_id)
        VALUES ('${id}', 4102444800, '${token}', '${id}');`,
     );
