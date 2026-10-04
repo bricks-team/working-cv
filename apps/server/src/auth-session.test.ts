@@ -105,19 +105,46 @@ describe("D1-owned authentication sessions", () => {
       stageSession(fixture, { ...cached, id: "after-delete", token: "after-delete" }),
     ).toThrow("FOREIGN KEY constraint failed");
   });
-  it("rejects an auth image update before Better Auth can merge it into the stored user", async () => {
+  it("persists an onboarding username when Better Auth includes an undefined image", async () => {
     const fixture = await setup();
+    fixture.sqlite.exec(
+      "UPDATE user SET username=NULL, image='https://provider.example/original' WHERE id='owner'",
+    );
     const cached = stageSession(fixture);
     const headers = await cookie(fixture, cached.token);
-    fixture.sqlite.exec(
-      "UPDATE user SET image='https://provider.example/original' WHERE id='owner'",
-    );
     const auth = await getAuth(fixture.bindings);
+
     await expect(
-      auth.api.updateUser({ headers, body: { image: "https://provider.example/replaced" } }),
+      auth.api.updateUser({ headers, body: { username: "New_Owner" } }),
     ).resolves.toEqual({ status: true });
+
+    expect(
+      fixture.sqlite.prepare("SELECT username FROM user WHERE id='owner'").get()?.username,
+    ).toBe("new_owner");
+    expect((await getActiveSession(fixture.bindings, headers))?.user.username).toBe("new_owner");
     expect(fixture.sqlite.prepare("SELECT image FROM user WHERE id='owner'").get()?.image).toBe(
       "https://provider.example/original",
     );
+    expect(
+      fixture.sqlite.prepare("SELECT username FROM user WHERE id='other'").get()?.username,
+    ).toBe("other");
   });
+  it.each([null, "https://provider.example/replaced"])(
+    "rejects an auth image update to %s before Better Auth can merge it into the stored user",
+    async (image) => {
+      const fixture = await setup();
+      const cached = stageSession(fixture);
+      const headers = await cookie(fixture, cached.token);
+      fixture.sqlite.exec(
+        "UPDATE user SET image='https://provider.example/original' WHERE id='owner'",
+      );
+      const auth = await getAuth(fixture.bindings);
+      await expect(auth.api.updateUser({ headers, body: { image } })).resolves.toEqual({
+        status: true,
+      });
+      expect(fixture.sqlite.prepare("SELECT image FROM user WHERE id='owner'").get()?.image).toBe(
+        "https://provider.example/original",
+      );
+    },
+  );
 });
