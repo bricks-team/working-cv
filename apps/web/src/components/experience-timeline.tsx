@@ -67,7 +67,7 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
         className="relative rounded-control border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-3"
         gap="x2"
       >
-        {ticks.map((year) => (
+        {ticks.slice(1).map((year) => (
           <span
             aria-hidden="true"
             className="absolute inset-y-2 border-stroke-neutral border-l"
@@ -86,7 +86,7 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
               <span
                 aria-hidden="true"
                 data-experience-timeline-bar=""
-                className={cn("absolute inset-y-0 min-w-1 rounded-pill", toneClassName)}
+                className={cn("absolute inset-y-0 rounded-pill", toneClassName)}
                 style={timelineBarStyle(position, rangeStart, monthCount)}
               />
             </Box>
@@ -158,9 +158,9 @@ function timelineBarStyle(
   monthCount: number,
 ): CSSProperties {
   const start = Math.max(position.startMonth, rangeStart);
-  const end = Math.max(start, position.endMonth);
+  const end = Math.max(start, position.endMonth + (position.endDate ? 0 : 1));
   return {
     left: `${timelineOffset(start, rangeStart, monthCount)}%`,
-    width: `${((end - start + 1) / monthCount) * 100}%`,
+    width: `${((end - start) / monthCount) * 100}%`,
   };
 }

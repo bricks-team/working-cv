@@ -117,6 +117,43 @@ describe("exportCvPdf", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
+  it("prints only the issue month for non-expiring certifications", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    await exportCvPdf({
+      certifications: [
+        {
+          id: "permanent",
+          issuer: "Learning Guild",
+          showInCv: true,
+          name: "Permanent certificate",
+          startDate: "2026-07",
+          endDate: null,
+        },
+        {
+          id: "expiring",
+          issuer: "Learning Guild",
+          showInCv: true,
+          name: "Expiring certificate",
+          startDate: "2025-01",
+          endDate: "2027-01",
+        },
+      ],
+      educations: [],
+      positions: [],
+      profile: null,
+      projects: [],
+      username: "ada",
+    });
+    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
+    const text = materializedText(document);
+    expect(text).toContain("2026-07");
+    expect(text).not.toContain("2026-07 –");
+    expect(text).not.toContain("No expiration");
+    expect(text).toContain("2025-01 – 2027-01");
+  });
+
   it("renders profile phone and address in the PDF", async () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);

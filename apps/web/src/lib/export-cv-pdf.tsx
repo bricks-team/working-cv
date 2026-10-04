@@ -24,7 +24,7 @@ import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-al
 import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-700-normal.woff?url";
 import type { Definition, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { downloadBlob } from "~/lib/download-blob";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
@@ -468,14 +468,13 @@ function CvPdfDocument({
     m.cv_education(),
     m.cv_projects(),
     m.cv_certifications(),
-    m.cv_no_expiration(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
     ...positions.map((position) => formatEmploymentType(position.employmentType)),
     ...educations.flatMap((education) => Object.values(dateMetadata(education))),
     ...projects.flatMap((project) => Object.values(dateMetadata(project))),
     ...certifications.flatMap((certification) => [
-      formatCvDateRange(certification, m.cv_no_expiration()),
+      formatCertificationDateRange(certification),
       certification.credentialId ? m.cv_credential_id({ id: certification.credentialId }) : null,
     ]),
   ]
@@ -606,7 +605,7 @@ function CvPdfDocument({
               {certifications.map((certification) => (
                 <PdfEntry
                   key={certification.id}
-                  metadata={formatCvDateRange(certification, m.cv_no_expiration())}
+                  metadata={formatCertificationDateRange(certification)}
                 >
                   {certification.url ? (
                     <Link

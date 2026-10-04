@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
   compareCvDateRanges,
+  formatCertificationDateRange,
   dateRangeDurationInMonths,
   formatCvDateRange,
   formatCvDateRangeParts,
 } from "./cv-date";
 
 describe("CV date ranges", () => {
+  it("shows only the issue month for certifications without expiration", () => {
+    expect(formatCertificationDateRange({ startDate: "2026-07", endDate: null })).toBe("2026-07");
+    expect(formatCertificationDateRange({ startDate: "2026-07" })).toBe("2026-07");
+    expect(formatCertificationDateRange({ startDate: "2026-07", endDate: "2028-07" })).toBe(
+      "2026-07 – 2028-07",
+    );
+    expect(formatCertificationDateRange({})).toBeNull();
+  });
+
   it("formats structured ranges", () => {
     expect(formatCvDateRange({ endDate: "2025-06", startDate: "2024-01" }, "Present")).toBe(
       "2024-01 – 2025-06",
