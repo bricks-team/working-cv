@@ -9,8 +9,8 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "lerna run dev --parallel --stream",
-    "build": "lerna run build",
+    "dev": "yarn workspaces foreach -Api --jobs unlimited --exclude @working-cv/root run dev",
+    "build": "yarn workspaces foreach -Ap --topological-dev --exclude @working-cv/root run build",
     "lint": "oxlint --report-unused-disable-directives --deny-warnings . && oxfmt --check .",
     "lint:fix": "oxlint --fix --report-unused-disable-directives --deny-warnings . && oxfmt .",
     "format": "oxfmt .",
@@ -22,13 +22,14 @@
     "verify": "yarn codegen && yarn verify:generated",
     "verify:generated": "yarn lint && yarn workspace @working-cv/web relay:check:generated && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn typecheck:generated",
     "typecheck": "yarn codegen && yarn typecheck:generated",
-    "typecheck:generated": "lerna run typecheck",
-    "test": "yarn test:repository && lerna run test",
+    "typecheck:generated": "yarn workspaces foreach -Ap --exclude @working-cv/root run typecheck",
+    "test": "yarn test:repository && yarn workspaces foreach -Ap --exclude @working-cv/root run test",
     "test:repository": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
     "test:e2e:smoke": "yarn test:e2e --grep @smoke",
-    "verify:local": "yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
-    "prepare": "husky"
+    "verify:local": "yarn security:audit && yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
+    "prepare": "husky",
+    "security:audit": "yarn npm audit --all --recursive --no-deprecations"
   },
   "devDependencies": {
     "@babel/parser": "^8.0.4",
@@ -36,27 +37,22 @@
     "@commitlint/config-conventional": "^21.2.0",
     "@playwright/test": "^1.62.1",
     "husky": "^9.1.7",
-    "lerna": "^10.0.0",
     "oxfmt": "^0.62.0",
     "oxlint": "^1.77.0",
     "oxlint-tsgolint": "^7.0.2001"
   },
   "resolutions": {
-    "brace-expansion@npm:5.0.8": "npm:5.0.9",
-    "brace-expansion@npm:^1.1.7": "npm:1.1.18",
-    "brace-expansion@npm:^5.0.5": "npm:5.0.9",
+    "brace-expansion@npm:^5.0.5": "npm:5.0.12",
     "esbuild@npm:~0.18.20": "npm:0.25.12",
-    "fast-uri@npm:^3.0.1": "npm:3.1.5",
-    "ip-address@npm:^10.1.1": "npm:10.4.0",
-    "js-yaml@npm:4.3.0": "npm:4.3.1",
-    "js-yaml@npm:^4.1.0": "npm:4.3.1",
+    "fast-uri@npm:^3.0.1": "npm:3.1.8",
+    "js-yaml@npm:^4.1.0": "npm:4.3.2",
     "nanoid@npm:^3.3.16": "npm:3.3.18",
     "postcss@npm:^8.5.15": "npm:8.5.26",
     "postcss@npm:^8.5.25": "npm:8.5.26",
-    "tar@npm:7.5.20": "npm:7.5.22",
-    "tar@npm:^7.4.3": "npm:7.5.22",
+    "sharp@npm:0.35.2": "npm:0.35.5",
     "tar@npm:^7.5.4": "npm:7.5.22",
-    "undici@npm:^6.25.0": "npm:6.28.0"
+    "undici@npm:7.29.0": "npm:7.30.0",
+    "undici@npm:^6.25.0": "npm:6.29.0"
   },
   "engines": {
     "node": "22.x"

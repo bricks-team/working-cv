@@ -1,9 +1,15 @@
 # 코드 품질 도구
 
-- Reviewed: 2026-08-09
+- Reviewed: 2026-10-05
 
 ### Sources
 
+- [Yarn workspace execution](https://yarnpkg.com/cli/workspaces/foreach)
+- [HTTP cache reuse 보안 권고](https://github.com/advisories/GHSA-ch52-4w7c-c8xp)
+- [HTTP cache reuse upstream issue](https://github.com/kornelski/http-cache-semantics/issues/56)
+- [Yarn dependency audit](https://yarnpkg.com/cli/npm/audit)
+- [busboy multipart boundary 보안 권고](https://github.com/advisories/GHSA-xjh9-v7x6-24jw)
+- [Vitest mocker 경로 검증 보안 권고](https://github.com/advisories/GHSA-82fw-gwwq-j7x9)
 - [Oxlint configuration](https://oxc.rs/docs/guide/usage/linter/config.html)
 - [Oxlint type-aware linting](https://oxc.rs/docs/guide/usage/linter/type-aware.html)
 - [commitlint rules](https://commitlint.js.org/reference/rules.html)
@@ -12,6 +18,9 @@
 
 ### Adopt
 
+- Yarn 감사는 전체 워크스페이스와 간접 의존성, 개발 도구를 포함하고 CI와 푸시 전 검증에서 실행해요. 사용 중단 안내만 제외하며 알려진 보안 권고는 심각도와 무관하게 실패로 처리해요.
+- GraphQL의 multipart 파싱 차단은 유지하고 의존성 자체도 보안 패치 버전으로 갱신해요. 요청 경계 차단과 라이브러리 업데이트를 함께 검증해요.
+- 워크스페이스 실행은 Yarn `workspaces foreach`로 통합해요. 루트 재귀 실행을 제외하고 빌드는 개발 의존성까지 위상 순서를 지켜요. 보안 권고에 수정 버전이 없는 캐시 의존성을 포함하는 별도 작업 실행기는 사용하지 않아요.
 - Oxlint의 루트 설정에서 타입 인식 규칙을 활성화하고 `oxlint-tsgolint`를 명시적으로 설치해요.
 - 사용하지 않는 lint 비활성화 지시문을 로컬과 CI에서 오류로 처리해요.
 - 커밋 scope는 저장소의 워크스페이스 계약과 동일하게 제한해요.
@@ -29,6 +38,10 @@
 
 ### Local Evidence
 
+- `package.json`의 `security:audit`, `verify:local`과 `resolutions`
+- `yarn.lock`
+- `apps/server/src/graphql/handler.test.ts`
+- `apps/web/e2e/security-boundaries.spec.ts`
 - `.oxlintrc.json`
 - `commitlint.config.ts`
 - `scripts/check-staged-files.mjs`
