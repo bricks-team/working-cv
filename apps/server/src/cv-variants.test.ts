@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { createDocumentTestContext } from "./testing/local-d1";
+import { encryptedCvDocumentKeyId } from "./cv-document-crypto";
 import { publishCvDocument, saveCvDocument } from "./cv-documents";
 import {
   applyCvVariant,
@@ -27,7 +28,7 @@ describe("saved CV versions", () => {
       expectedRevision: 1,
     });
     const stored = fixture.sqlite.prepare("SELECT payload FROM cv_variant WHERE id = ?").get(id);
-    expect(stored?.payload).not.toContain("Ada");
+    expect(encryptedCvDocumentKeyId(String(stored?.payload))).toBe("v1");
     expect(await listCvVariants(fixture.context)).toMatchObject([
       { name: "Engineering", locale: "en" },
     ]);
