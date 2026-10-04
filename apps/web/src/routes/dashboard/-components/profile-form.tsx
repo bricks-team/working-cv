@@ -29,6 +29,7 @@ interface LinkWithId extends CvLink {
 type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
 
 interface ProfileFormProps {
+  idPrefix?: string;
   avatarFallback?: string;
   avatarUrl?: string;
   initial: CvProfile | null;
@@ -57,6 +58,7 @@ const AvatarCropDialog = lazy(async () => ({
 }));
 
 export function ProfileForm({
+  idPrefix = "",
   avatarFallback = "",
   avatarUrl,
   initial,
@@ -302,7 +304,7 @@ export function ProfileForm({
         <Box className="border-border border-t" />
         <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
-            <Field.Root controlId="displayName">
+            <Field.Root controlId={`${idPrefix}displayName`}>
               <Field.Label>{m.profile_form_display_name()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("displayName", e.target.value)}
@@ -311,7 +313,7 @@ export function ProfileForm({
                 value={values.displayName}
               />
             </Field.Root>
-            <Field.Root controlId="headline">
+            <Field.Root controlId={`${idPrefix}headline`}>
               <Field.Label>{m.profile_form_headline()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("headline", e.target.value)}
@@ -323,7 +325,7 @@ export function ProfileForm({
             </Field.Root>
           </Grid>
 
-          <Field.Root controlId="bio">
+          <Field.Root controlId={`${idPrefix}bio`}>
             <MarkdownFieldHeader label={m.profile_form_bio()} />
             <Textarea
               onChange={(e) => setValue("bio", e.target.value)}
@@ -334,7 +336,7 @@ export function ProfileForm({
           </Field.Root>
 
           <Grid className="sm:grid-cols-2" gap="x4">
-            <Field.Root controlId="phone">
+            <Field.Root controlId={`${idPrefix}phone`}>
               <Field.Label>{m.profile_form_phone()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("phone", e.target.value)}
@@ -344,7 +346,7 @@ export function ProfileForm({
                 value={values.phone}
               />
             </Field.Root>
-            <Field.Root controlId="address">
+            <Field.Root controlId={`${idPrefix}address`}>
               <Field.Label>{m.profile_form_address()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("address", e.target.value)}
@@ -357,7 +359,7 @@ export function ProfileForm({
           </Grid>
 
           <Grid className="sm:grid-cols-2" gap="x4">
-            <Field.Root controlId="location">
+            <Field.Root controlId={`${idPrefix}location`}>
               <Field.Label>{m.profile_form_location()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("location", e.target.value)}
@@ -367,7 +369,7 @@ export function ProfileForm({
                 value={values.location}
               />
             </Field.Root>
-            <Field.Root controlId="website">
+            <Field.Root controlId={`${idPrefix}website`}>
               <Field.Label>{m.profile_form_website()}</Field.Label>
               <TextField
                 onChange={(e) => setValue("website", e.target.value)}
@@ -381,9 +383,17 @@ export function ProfileForm({
         </VStack>
 
         <Box className="border-border border-t pt-dimension-5">
-          <VStack aria-labelledby="links-heading" className="min-w-0" as="fieldset" gap="x3">
+          <VStack
+            aria-labelledby={`${idPrefix}links-heading`}
+            className="min-w-0"
+            as="fieldset"
+            gap="x3"
+          >
             <HStack align="center" justify="between">
-              <span className="font-medium text-sm text-text-primary" id="links-heading">
+              <span
+                className="font-medium text-sm text-text-primary"
+                id={`${idPrefix}links-heading`}
+              >
                 {m.profile_form_links()}
               </span>
               <Button

@@ -50,10 +50,14 @@ export function DashboardRoot({ activeSection, avatarUrl, handle }: DashboardRoo
           className={styles.skeleton}
           data-dashboard-skeleton-layer=""
           data-state={loadSettled ? "leaving" : "visible"}
-          onAnimationEnd={() => setSkeletonMounted(false)}
+          onAnimationEnd={(event) => {
+            if (loadSettled && event.target === event.currentTarget) setSkeletonMounted(false);
+          }}
         >
           <DashboardSkeleton
             activeSection={activeSection}
+            username={handle}
+            avatarUrl={avatarUrl}
             loadingLabel={m.dashboard_loading()}
             sectionsLabel={m.dashboard_sections()}
           />

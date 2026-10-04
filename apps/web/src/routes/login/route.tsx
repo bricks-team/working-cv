@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { LoginContent } from "./-components/login-content";
+import { LoginContent, LoginSkeleton } from "./-components/login-content";
 import { routes } from "~/constants/routes";
 import { getServerSession } from "~/lib/session.functions";
 import { createPageHead } from "~/lib/page-metadata";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/login")({
     }
   },
   component: LoginRoute,
+  pendingComponent: LoginSkeleton,
   head: () =>
     createPageHead(m.page_title_login(), {
       description: m.metadata_description(),

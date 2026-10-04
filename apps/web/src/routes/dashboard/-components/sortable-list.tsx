@@ -31,7 +31,7 @@ interface RowProps {
   overlay?: boolean;
 }
 
-function Row({ children, dragHandleProps, dragLabel, overlay = false }: RowProps) {
+export function SortableRow({ children, dragHandleProps, dragLabel, overlay = false }: RowProps) {
   return (
     <HStack
       align="center"
@@ -93,9 +93,12 @@ function SortableItem({ id, children, dragLabel, disabled }: SortableItemProps) 
       }}
       data-dragging={isDragging || undefined}
     >
-      <Row dragHandleProps={{ ...attributes, ...listeners, disabled }} dragLabel={dragLabel}>
+      <SortableRow
+        dragHandleProps={{ ...attributes, ...listeners, disabled }}
+        dragLabel={dragLabel}
+      >
         {children}
-      </Row>
+      </SortableRow>
     </li>
   );
 }
@@ -240,9 +243,9 @@ export function SortableList<T>({
                 inert
                 style={dragWidth === null ? undefined : { width: dragWidth }}
               >
-                <Row dragLabel={dragLabel} overlay>
+                <SortableRow dragLabel={dragLabel} overlay>
                   {renderItem(activeItem)}
-                </Row>
+                </SortableRow>
               </Box>
             ) : null}
           </DragOverlay>,

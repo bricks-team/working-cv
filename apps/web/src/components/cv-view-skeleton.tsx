@@ -1,36 +1,59 @@
-import { Box, Flex, HStack, Skeleton, VStack } from "@working-cv/design-system";
+import { Box, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 
-function CvEntrySkeleton() {
+function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean }) {
   return (
-    <VStack gap="x2">
-      <Skeleton
-        className="h-[calc(var(--font-size-base)*var(--line-height-snug))] max-w-64 w-full"
-        radius="8"
-      />
-      <Skeleton
-        className="h-[calc(var(--font-size-sm)*var(--line-height-normal))] max-w-40 w-full"
-        radius="8"
-      />
-      <Skeleton
-        className="h-[calc(var(--font-size-sm)*var(--line-height-relaxed)*2)] w-full"
-        radius="8"
-      />
-    </VStack>
+    <Grid
+      className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
+      data-cv-skeleton-entry=""
+    >
+      <VStack className="gap-0">
+        <Skeleton className="h-5 w-32" />
+      </VStack>
+      <Box>
+        <Box
+          className={inlineSummary ? "h-[1lh] sm:h-auto" : undefined}
+          data-cv-skeleton-entry-summary=""
+        >
+          <Skeleton
+            className={
+              inlineSummary
+                ? "inline-block h-[1em] w-1/3 align-middle text-base leading-snug sm:block sm:h-[1lh] sm:w-full sm:max-w-64"
+                : "block h-[1lh] w-full max-w-64 text-base leading-snug"
+            }
+          />
+          <Skeleton
+            className={
+              inlineSummary
+                ? "ml-2 inline-block h-[1em] w-1/4 align-middle text-sm leading-relaxed sm:mt-dimension-0-5 sm:ml-0 sm:block sm:h-[1lh] sm:w-full sm:max-w-40"
+                : "mt-dimension-0-5 block h-[1lh] w-full max-w-40 text-sm leading-relaxed"
+            }
+          />
+        </Box>
+        <Skeleton className="mt-2 block h-[2lh] text-sm leading-relaxed w-full" />
+      </Box>
+    </Grid>
   );
 }
 
-function CvSectionSkeleton({ entryCount }: { readonly entryCount: number }) {
+function CvSectionSkeleton({
+  entryCount,
+  inlineSummary = false,
+}: {
+  readonly entryCount: number;
+  readonly inlineSummary?: boolean;
+}) {
   return (
-    <VStack gap="x5">
-      <Skeleton
-        className="h-[calc(var(--font-size-sm)*var(--line-height-normal))] w-24"
-        radius="8"
-      />
-      {Array.from({ length: entryCount }, (_, index) => index).map((entry) => (
-        <CvEntrySkeleton key={entry} />
-      ))}
-    </VStack>
+    <Box data-cv-skeleton-section="">
+      <HStack className="mb-dimension-5 border-stroke-neutral-muted border-b pb-dimension-3">
+        <Skeleton className="h-[1lh] text-sm w-24" />
+      </HStack>
+      <VStack className="gap-7 sm:gap-8">
+        {Array.from({ length: entryCount }, (_, index) => (
+          <CvEntrySkeleton inlineSummary={inlineSummary} key={index} />
+        ))}
+      </VStack>
+    </Box>
   );
 }
 
@@ -42,26 +65,23 @@ export function CvViewSkeleton() {
       </output>
       <Flex
         className="mx-auto w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 sm:gap-14 sm:px-dimension-8 sm:py-20 lg:px-0 lg:py-24"
+        data-cv-skeleton=""
         direction="column"
       >
-        <VStack gap="x5">
-          <HStack align="center" gap="x3">
+        <Box>
+          <HStack align="center" gap="x3" data-cv-skeleton-identity="">
             <Skeleton className="size-14 shrink-0" radius="full" />
-            <VStack className="min-w-0 flex-1" gap="x2">
-              <Skeleton className="h-[calc(var(--font-size-2xl)*1.2)] max-w-56 w-full" radius="8" />
-              <Skeleton
-                className="h-[calc(var(--font-size-sm)*var(--line-height-snug))] max-w-72 w-full"
-                radius="8"
-              />
-            </VStack>
+            <Box className="min-w-0 flex-1">
+              <Skeleton className="block h-[1lh] text-2xl leading-[1.2] w-full max-w-56 sm:text-3xl" />
+              <Skeleton className="block h-[1lh] text-sm leading-snug w-full max-w-72 sm:text-base" />
+            </Box>
           </HStack>
-          <Skeleton
-            className="h-[calc(var(--font-size-sm)*var(--line-height-relaxed)*3)] w-full"
-            radius="8"
-          />
+          <Skeleton className="mt-dimension-4 block h-[3lh] text-sm leading-relaxed w-full sm:mt-dimension-5 sm:text-base" />
+        </Box>
+        <VStack className="gap-12 sm:gap-16">
+          <CvSectionSkeleton entryCount={2} inlineSummary />
+          <CvSectionSkeleton entryCount={1} />
         </VStack>
-        <CvSectionSkeleton entryCount={2} />
-        <CvSectionSkeleton entryCount={1} />
       </Flex>
     </Box>
   );

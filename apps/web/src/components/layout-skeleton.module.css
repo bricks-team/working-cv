@@ -1,0 +1,65 @@
+.root {
+  pointer-events: none;
+}
+
+.root * {
+  color: transparent !important;
+  text-shadow: none !important;
+  caret-color: transparent;
+}
+
+.root :is(svg, img) {
+  visibility: hidden;
+}
+
+.root :is(input, textarea)::placeholder {
+  color: transparent;
+}
+
+.root :where(button, input:not([type="hidden"]):not([type="file"]), textarea) {
+  background: var(--background-neutral) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+.root :is(p, label, h1, h2, h3, pre, span:not(:has(*))):where(:not(:empty)) {
+  border-radius: var(--radius-control-small);
+  background-image: linear-gradient(var(--background-neutral), var(--background-neutral));
+  background-position: left center;
+  background-size: 100% 0.8em;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+}
+
+.root :is(button, [role="switch"]) * {
+  background: none !important;
+}
+
+.root :is(h1, h2, h3, label) {
+  background-size: min(100%, 16ch) 0.8em;
+}
+
+.root h1:where([class~="text-center"]) {
+  background-position: center;
+}
+
+.root p {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(0.5lh - 0.4em),
+    var(--background-neutral) calc(0.5lh - 0.4em) calc(0.5lh + 0.4em),
+    transparent calc(0.5lh + 0.4em)
+  );
+  background-position: left top;
+  background-size: 100% 1lh;
+  background-repeat: repeat-y;
+}
+
+.root textarea {
+  resize: none;
+}
+
+.root button[type="submit"] {
+  background-color: var(--background-neutral-hover) !important;
+}

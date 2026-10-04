@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { m } from "~/paraglide/messages";
 import { FocusedPageShell } from "~/components/focused-page-shell";
 import { fadeIn } from "~/lib/animations";
+import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { AuthForms } from "./auth-forms";
 
 export function LoginContent({ callbackUrl }: { callbackUrl?: string }) {
@@ -21,5 +22,25 @@ export function LoginContent({ callbackUrl }: { callbackUrl?: string }) {
         <AuthForms callbackUrl={callbackUrl} />
       </motion.div>
     </FocusedPageShell>
+  );
+}
+
+export function LoginSkeleton() {
+  return (
+    <>
+      <output aria-busy="true" className="sr-only">
+        {m.login_loading()}
+      </output>
+      <FocusedPageShell contentSize="narrow">
+        <LayoutSkeleton>
+          <h1 className="text-balance text-center text-heading font-semibold text-text-primary">
+            {m.login_title()}
+          </h1>
+          <div className="mt-7">
+            <AuthForms />
+          </div>
+        </LayoutSkeleton>
+      </FocusedPageShell>
+    </>
   );
 }
