@@ -348,11 +348,53 @@ describe("CvView", () => {
 
     const bars = document.querySelectorAll<HTMLElement>("[data-experience-timeline-bar]");
     expect(bars[0]?.style.left).toBe("0%");
-    expect(bars[0]?.style.width).toBe("25%");
+    expect(Number.parseFloat(bars[0]?.style.width ?? "")).toBeCloseTo((100 * 5) / 24);
     expect(bars[1]?.style.left).toBe("50%");
     expect(Number.parseFloat(bars[1]?.style.width ?? "")).toBeCloseTo(100 / 3);
 
     vi.useRealTimers();
+  });
+
+  it("meets at the start of the shared month without overlapping completed positions", () => {
+    render(
+      <ExperienceTimeline
+        positions={[
+          {
+            id: "earlier",
+            employmentType: "full-time",
+            showInCv: true,
+            company: "Earlier",
+            role: "Designer",
+            startDate: "2026-01",
+            endDate: "2026-06",
+          },
+          {
+            id: "later",
+            employmentType: "full-time",
+            showInCv: true,
+            company: "Later",
+            role: "Designer",
+            startDate: "2026-06",
+            endDate: "2026-12",
+          },
+          {
+            id: "same-month",
+            employmentType: "full-time",
+            showInCv: true,
+            company: "Brief",
+            role: "Designer",
+            startDate: "2026-06",
+            endDate: "2026-06",
+          },
+        ]}
+      />,
+    );
+    const bars = document.querySelectorAll<HTMLElement>("[data-experience-timeline-bar]");
+    const earlierEnd =
+      Number.parseFloat(bars[0]?.style.left ?? "") + Number.parseFloat(bars[0]?.style.width ?? "");
+    expect(earlierEnd).toBeCloseTo((100 * 5) / 12);
+    expect(earlierEnd).toBeCloseTo(Number.parseFloat(bars[1]?.style.left ?? ""));
+    expect(bars[2]?.style.width).toBe("0%");
   });
 
   it("keeps the experience timeline hidden by default", () => {
@@ -416,6 +458,8 @@ describe("CvView", () => {
       "https://example.com/credential",
     );
     expect(screen.getByText("credentialId")).toBeInTheDocument();
+    expect(screen.getAllByText("2025-03").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/noExpiration/)).not.toBeInTheDocument();
     expect(document.querySelectorAll("[data-public-cv-entry]")).toHaveLength(2);
   });
 

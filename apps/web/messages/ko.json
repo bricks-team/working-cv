@@ -339,7 +339,6 @@
   "cv_empty_experience": "아직 추가된 경력이 없어요.",
   "cv_empty_education": "아직 추가된 학력·교육이 없어요.",
   "cv_empty_certifications": "아직 추가된 자격·수료가 없어요.",
-  "cv_no_expiration": "만료 없음",
   "cv_credential_id": "자격 ID: {id}",
   "cv_empty_projects": "아직 추가된 프로젝트가 없어요.",
   "accessibility_drag_to_reorder": "드래그하여 순서 변경",

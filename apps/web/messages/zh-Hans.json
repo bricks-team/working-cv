@@ -339,7 +339,6 @@
   "cv_empty_experience": "尚未添加工作经历。",
   "cv_empty_education": "尚未添加教育经历。",
   "cv_empty_certifications": "尚未添加证书或培训。",
-  "cv_no_expiration": "无到期日",
   "cv_credential_id": "证书ID：{id}",
   "cv_empty_projects": "尚未添加项目。",
   "accessibility_drag_to_reorder": "拖动以重新排序",

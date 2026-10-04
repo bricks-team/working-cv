@@ -23,7 +23,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { lazy, Suspense, useId, useState, type CSSProperties, type ReactNode } from "react";
-import { formatCvDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { ResumeMarkdown } from "~/components/resume-markdown";
@@ -400,7 +400,7 @@ export function CvView({
               {certifications.map((certification) => (
                 <CvEntry
                   key={certification.id}
-                  metadata={formatCvDateRange(certification, m.cv_no_expiration())}
+                  metadata={formatCertificationDateRange(certification)}
                 >
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
                     {certification.url ? (

@@ -339,7 +339,6 @@
   "cv_empty_experience": "尚未新增工作經歷。",
   "cv_empty_education": "尚未新增學歷或進修經歷。",
   "cv_empty_certifications": "尚未新增證照或訓練。",
-  "cv_no_expiration": "無到期日",
   "cv_credential_id": "證照 ID：{id}",
   "cv_empty_projects": "尚未新增專案。",
   "accessibility_drag_to_reorder": "拖曳以重新排序",

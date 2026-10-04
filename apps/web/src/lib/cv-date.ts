@@ -8,6 +8,11 @@ interface DateRangeFormatOptions {
   readonly now?: Date;
 }
 
+export function formatCertificationDateRange(range: DateRange) {
+  if (!range.startDate) return null;
+  return range.endDate ? `${range.startDate} – ${range.endDate}` : range.startDate;
+}
+
 export function formatCvDateRange(
   range: DateRange,
   presentLabel: string,

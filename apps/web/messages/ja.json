@@ -339,7 +339,6 @@
   "cv_empty_experience": "職歴はまだ追加されていません。",
   "cv_empty_education": "学歴はまだ追加されていません。",
   "cv_empty_certifications": "資格・研修はまだ追加されていません。",
-  "cv_no_expiration": "有効期限なし",
   "cv_credential_id": "資格ID: {id}",
   "cv_empty_projects": "プロジェクトはまだ追加されていません。",
   "accessibility_drag_to_reorder": "ドラッグして並べ替え",

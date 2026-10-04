@@ -12,7 +12,7 @@ import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { match } from "ts-pattern";
 import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
-import { formatCvDateRange } from "~/lib/cv-date";
+import { formatCertificationDateRange, formatCvDateRange } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { m } from "~/paraglide/messages";
@@ -239,9 +239,7 @@ export function DashboardEditPanel({
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_certifications()}
                 getDescription={(certification) => certification.issuer}
-                getMetadata={(certification) =>
-                  formatCvDateRange(certification, m.cv_no_expiration())
-                }
+                getMetadata={formatCertificationDateRange}
                 getTitle={(certification) => certification.name}
                 items={certifications}
                 onReorder={actions.reorderCertifications ?? (() => undefined)}
