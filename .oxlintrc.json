@@ -21,7 +21,6 @@
     "typeAware": true
   },
   "ignorePatterns": [
-    "**/.nx/**",
     "**/dist/**",
     "**/drizzle/**",
     "**/__generated__/**",

@@ -40,6 +40,7 @@ describe("GraphQL media type boundary", () => {
     "application/x-www-form-urlencoded; x=application/json",
     "text/plain; x=application/json",
     "application/json, text/plain",
+    `multipart/form-data; boundary=${"a".repeat(252)}`,
   ])("rejects non-JSON media type %s", async (contentType) => {
     const response = await createGraphQLHandler({})(
       new Request("https://api.working.cv/api/graphql", {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { getDb } from "./db";
-import { createCvDocumentCipher } from "./cv-document-crypto";
+import { createCvDocumentCipher, encryptedCvDocumentKeyId } from "./cv-document-crypto";
 import {
   loadCvHistory,
   loadCvRevision,
@@ -50,9 +50,8 @@ describe("CV document persistence", () => {
     expect(
       JSON.parse((await loadCvRevision(context, 2))?.payload ?? "null").profile.displayName,
     ).toBe("Latest");
-    expect(database.sqlite.prepare("SELECT payload FROM cv_document").get()?.payload).not.toContain(
-      "Latest",
-    );
+    const stored = database.sqlite.prepare("SELECT payload FROM cv_document").get();
+    expect(encryptedCvDocumentKeyId(String(stored?.payload))).toBe("v1");
   });
 
   it("preserves an existing document before its first history-aware edit", async () => {

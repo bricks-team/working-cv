@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { encryptedCvDocumentKeyId } from "./cv-document-crypto";
 import { createGuardedOAuthNamespace } from "./auth-storage";
 import { createRuntimeMediaWriteService } from "./media-write";
 import { createDocumentTestContext } from "./testing/local-d1";
@@ -106,8 +107,7 @@ describe("OAuth KV writes during account deletion", () => {
       key.startsWith("working-cv:media-write:"),
     )?.[1];
     expect(intent).toBeDefined();
-    expect(intent).not.toContain("owner");
-    expect(intent).not.toContain("token-id");
+    expect(encryptedCvDocumentKeyId(String(intent))).toBe("v1");
     await createRuntimeMediaWriteService(fixture.bindings, fixture.active).resume();
     expect(fixture.values.size).toBe(0);
   });
