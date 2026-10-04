@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DashboardShell } from "./dashboard-shell";
@@ -170,6 +170,18 @@ describe("DashboardShell", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
     expect(onSignOut).toHaveBeenCalledOnce();
+  });
+
+  it("shows the handle initial when the avatar image fails", () => {
+    renderShell();
+
+    const image = screen.getByRole("img", { name: "haklee" });
+    const avatar = image.parentElement;
+    fireEvent.error(image);
+
+    expect(avatar).not.toBeNull();
+    expect(within(avatar as HTMLElement).queryByRole("img")).not.toBeInTheDocument();
+    expect(within(avatar as HTMLElement).getByText("H")).not.toHaveAttribute("aria-hidden");
   });
 
   it("closes the mobile sheet when the desktop breakpoint starts matching", async () => {

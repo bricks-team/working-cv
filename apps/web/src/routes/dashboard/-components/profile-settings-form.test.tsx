@@ -80,6 +80,15 @@ describe("ProfileSettingsForm", () => {
     expect(language).toHaveTextContent("한국어");
   });
 
+  it("blocks Explore changes when persistence is unavailable", async () => {
+    const user = userEvent.setup();
+    render(<ProfileSettingsForm username="alex" visibility="public" />);
+    const explore = screen.getByRole("switch", { name: "exploreVisibility" });
+    expect(explore).toHaveAttribute("aria-disabled", "true");
+    await user.click(explore);
+    expect(explore).not.toBeChecked();
+  });
+
   it("allows Explore visibility only for a fully public CV", async () => {
     const user = userEvent.setup();
     const onDiscoverabilityChange = vi.fn().mockResolvedValue(true);
