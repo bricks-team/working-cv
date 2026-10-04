@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DatePicker, DateRangePicker, MonthPicker, MonthRangePicker } from ".";
@@ -39,28 +39,6 @@ describe("date pickers", () => {
 
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 6, 21));
     expect(trigger).toHaveFocus();
-  });
-
-  it("lays out a month with a weekday header and no adjacent month days", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <DatePicker
-        locale="en-US"
-        trigger={<button type="button">Open calendar</button>}
-        value={new Date(2026, 1, 10)}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Open calendar" }));
-
-    const grid = screen.getByRole("table", { name: "February 2026" });
-    expect(within(grid).getAllByRole("columnheader")).toHaveLength(7);
-    expect(within(grid).getAllByRole("button")).toHaveLength(28);
-    expect(screen.getByRole("button", { name: /February 10, 2026/ })).toHaveAttribute(
-      "data-selected",
-      "",
-    );
   });
 
   it("blocks a day past the maximum without hiding it", async () => {

@@ -75,11 +75,9 @@ const homeLocaleByCountry: Readonly<Record<string, string>> = {
   TW: "zh-Hant",
 };
 
-export function normalizeCompanySearch(value: string) {
+export function normalizeDirectorySearch(value: string) {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
-
-export const normalizeSchoolSearch = normalizeCompanySearch;
 
 function groupRowsById<Row>(rows: readonly Row[], getId: (row: Row) => string) {
   const rowsById = new Map<string, Row[]>();
@@ -98,7 +96,7 @@ export async function searchCompanies(
   locale: string,
   limit: number,
 ): Promise<CompanySearchResultSource[]> {
-  const query = normalizeCompanySearch(search).slice(0, 80);
+  const query = normalizeDirectorySearch(search).slice(0, 80);
   if (query.length < 2) return [];
 
   const safeLimit = Math.min(Math.max(limit, 1), 8);
@@ -183,7 +181,7 @@ export async function searchSchools(
   locale: string,
   limit: number,
 ): Promise<SchoolSearchResultSource[]> {
-  const query = normalizeSchoolSearch(searchValue).slice(0, 80);
+  const query = normalizeDirectorySearch(searchValue).slice(0, 80);
   if (query.length < 2) return [];
 
   const safeLimit = Math.min(Math.max(limit, 1), 8);
@@ -339,7 +337,6 @@ export async function loadPublicCvByUsername(
     .select(publicCvColumns)
     .from(user)
     .innerJoin(publicCv, eq(publicCv.userId, user.id))
-    // An unlisted CV must not answer to its username, only to its share link.
     .where(
       and(
         eq(user.username, username),

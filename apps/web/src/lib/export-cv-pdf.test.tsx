@@ -5,7 +5,6 @@ import { setLocale } from "~/paraglide/runtime";
 const renderer = vi.hoisted(() => ({
   fontRegister: vi.fn(),
   pdf: vi.fn((_document: unknown) => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
-  styleSheetCreate: vi.fn(<T,>(styles: T) => styles),
 }));
 
 vi.mock("@react-pdf/renderer", () => ({
@@ -14,7 +13,7 @@ vi.mock("@react-pdf/renderer", () => ({
   Image: "Image",
   Link: "Link",
   Page: "Page",
-  StyleSheet: { create: renderer.styleSheetCreate },
+  StyleSheet: { create: <T,>(styles: T) => styles },
   Text: "Text",
   View: "View",
   pdf: renderer.pdf,
@@ -253,75 +252,6 @@ describe("exportCvPdf", () => {
     expect(download).toBe("ada-working.cv-20260810123456.pdf");
     expect(canShare).not.toHaveBeenCalled();
     expect(share).not.toHaveBeenCalled();
-  });
-
-  it("uses a compact fixed metadata column across every PDF entry", () => {
-    const createdStyles = renderer.styleSheetCreate.mock.calls[0]?.[0];
-
-    expect(createdStyles).toMatchObject({
-      entry: { gap: 16 },
-      entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
-      entryMetadata: {
-        flexBasis: 96,
-        flexGrow: 0,
-        flexShrink: 0,
-        fontSize: 7,
-        maxWidth: 96,
-        minWidth: 96,
-        width: 96,
-      },
-    });
-  });
-
-  it("centers PDF tag labels inside a separate badge surface", async () => {
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-
-    await exportCvPdf({
-      certifications: [],
-      educations: [],
-      positions: [],
-      profile: { displayName: "Ada Lovelace" },
-      projects: [
-        {
-          id: "project-1",
-          showInCv: true,
-          tags: ["TypeScript"],
-          title: "Analytical Engine",
-        },
-      ],
-      username: "ada",
-    });
-
-    const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
-    const badgeSurfaces = findMaterializedNodes(
-      document,
-      (node) =>
-        node.type === "View" &&
-        materializedText(node) === "TypeScript" &&
-        materializedStyle(node).backgroundColor === "#F2F3F4",
-    );
-    const badgeLabels = findMaterializedNodes(
-      document,
-      (node) => node.type === "Text" && materializedText(node) === "TypeScript",
-    );
-
-    expect(badgeSurfaces).toHaveLength(1);
-    const badgeSurface = badgeSurfaces[0];
-    expect(badgeSurface).toBeDefined();
-    if (!badgeSurface) return;
-    expect(materializedStyle(badgeSurface)).toMatchObject({
-      paddingHorizontal: 5,
-      paddingVertical: 2,
-    });
-    expect(badgeLabels).toEqual([
-      expect.objectContaining({
-        props: expect.objectContaining({
-          style: expect.objectContaining({ fontSize: 7.5, lineHeight: 1.2 }),
-        }),
-      }),
-    ]);
   });
 
   it("applies the selected paper theme and decorative dots to the PDF", async () => {

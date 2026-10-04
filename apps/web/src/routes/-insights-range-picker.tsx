@@ -23,8 +23,7 @@ export default function InsightsRangePicker({
   to,
   value,
 }: InsightsRangePickerProps) {
-  // The calendar reports the opening click as a half range, so it is held here
-  // until the visitor closes the range and the panel can refetch once.
+  /** A half range must stay local until both bounds can be committed together. */
   const [draft, setDraft] = useState<DateRange | null>(null);
   const [startDate, endDate] = draft ?? [toCalendarDate(from), toCalendarDate(to)];
   const commit = (next: DateRange) => {

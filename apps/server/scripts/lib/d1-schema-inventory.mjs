@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { CURRENT_D1_MIGRATIONS } from "./d1-migration-baseline.mjs";
 
-export const D1_SCHEMA_INVENTORY_QUERY = `SELECT type, name, tbl_name AS table_name, sql FROM sqlite_schema
+const D1_SCHEMA_INVENTORY_QUERY = `SELECT type, name, tbl_name AS table_name, sql FROM sqlite_schema
   WHERE type IN ('table', 'index', 'trigger', 'view') ORDER BY type, name;`;
 const sections = ["objects", "columns", "foreignKeys", "indexes", "indexColumns"];
 

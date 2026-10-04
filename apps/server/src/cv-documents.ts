@@ -8,7 +8,7 @@ import { createShareToken } from "./share-token";
 import { observeOperation } from "./operation-logging";
 import { cvImagesReady } from "./cv-image-lifecycle";
 
-export const DOCUMENT_HISTORY_LIMIT = 50;
+const DOCUMENT_HISTORY_LIMIT = 50;
 
 export function requireDocumentOwner(ctx: GraphQLContext): string {
   if (!ctx.userId)

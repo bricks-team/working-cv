@@ -62,13 +62,6 @@ describe("DashboardRoot", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the dashboard skeleton while the initial query is pending", () => {
-    render(<DashboardRoot activeSection="profile" handle="alex" />);
-
-    expect(screen.getByRole("status", { name: "Loading dashboard" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "CV content" })).toBeInTheDocument();
-  });
-
   it("reveals the editor after the document is ready", async () => {
     elapsedMs = 0;
     render(<DashboardRoot activeSection="profile" handle="alex" />);

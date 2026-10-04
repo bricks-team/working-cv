@@ -187,7 +187,6 @@ builder.node(CvRef, {
     shareToken: t.field({
       type: "String",
       nullable: true,
-      // The token is a credential, so only the owner may read it back.
       resolve: async (parent, _args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
         return (await loadPublicCv(ctx, parent.userId))?.shareToken ?? null;
@@ -203,13 +202,11 @@ builder.node(CvRef, {
         hours: t.arg.int({ required: false }),
         to: t.arg.string({ required: false }),
       },
-      // View counts belong to the owner alone, so a public lookup never resolves them.
       resolve: async (parent, args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
         const now = new Date();
         const asOf = now.toISOString();
         const totalViews = await loadCvViewTotal(ctx.db, parent.userId);
-        // An hourly request reads the rolling window instead of whole UTC days.
         if (args.hours != null) {
           const { since } = resolveViewStatsHours(args.hours, now);
           const [hours, windowUniques, breakdown] = await Promise.all([
@@ -221,7 +218,6 @@ builder.node(CvRef, {
         }
         const range = resolveViewStatsRange(args, now);
         const days = await loadCvViewDays(ctx.db, parent.userId, range.from, range.to);
-        // Identifiers are re-salted daily, so a multi-day window adds up its days.
         const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
         const breakdown = await loadCvViewBreakdown(ctx.db, parent.userId, range.from, range.to);
         return { asOf, breakdown, days, hours: [], totalViews, windowUniques };

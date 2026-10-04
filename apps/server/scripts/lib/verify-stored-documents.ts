@@ -2,14 +2,14 @@ import { cvDocumentImageIds, parseCvDocumentPayload } from "@working-cv/cv-docum
 import type { CvDocumentCipher } from "../../src/cv-document-crypto";
 import { MAX_CV_IMAGES_PER_USER } from "../../src/cv-image-lifecycle";
 
-export const documentVerificationTargets = [
+const documentVerificationTargets = [
   { table: "cv_document", identity: "user_id", encrypted: true },
   { table: "cv_document_revision", identity: "json_array(user_id, revision)", encrypted: true },
   { table: "cv_variant", identity: "id", encrypted: true },
   { table: "public_cv", identity: "user_id", encrypted: false },
 ] as const;
 export type DocumentVerificationTarget = (typeof documentVerificationTargets)[number]["table"];
-export const documentVerificationPageSize = 5;
+const documentVerificationPageSize = 5;
 
 interface StoredDocument {
   id: string;

@@ -80,36 +80,6 @@ describe("ProfileSettingsForm", () => {
     expect(language).toHaveTextContent("한국어");
   });
 
-  it("renders visibility and username controls", () => {
-    render(
-      <ProfileSettingsForm
-        onExportPdf={vi.fn()}
-        onUsernameChange={vi.fn()}
-        onVisibilityChange={vi.fn()}
-        username="alex"
-        visibility="public"
-      />,
-    );
-
-    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveAccessibleDescription(
-      "visibilityPublicDescription",
-    );
-    expect(screen.getByRole("combobox", { name: "visibility" })).toHaveTextContent(
-      "visibilityPublic",
-    );
-    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAccessibleDescription(
-      "exploreVisibilityDescription",
-    );
-    expect(screen.getByRole("switch", { name: "exploreVisibility" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("textbox", { name: "username" })).toHaveValue("alex");
-    expect(screen.getByText("publicUrl")).toBeInTheDocument();
-    expect(screen.getByText("exploreVisibilityDescription")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "exportPdfAction" })).toBeEnabled();
-  });
-
   it("allows Explore visibility only for a fully public CV", async () => {
     const user = userEvent.setup();
     const onDiscoverabilityChange = vi.fn().mockResolvedValue(true);

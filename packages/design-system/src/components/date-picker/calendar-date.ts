@@ -1,11 +1,4 @@
-/**
- * Calendar arithmetic for the pickers, kept dependency free.
- *
- * Every helper works on a plain year/month/day triple so nothing in the
- * calendar can drift with a time component or a time zone. Values only become
- * a `Date` at the boundary, where they are pinned to UTC midnight so `Intl`
- * formatting reads the same day the visitor clicked.
- */
+/** Calendar arithmetic uses timezone-free dates; Intl formatting uses UTC and picker values use local time. */
 export interface CalendarDate {
   day: number;
   month: number;
@@ -99,7 +92,7 @@ export function resolveWeekStartsOn(locale: string): WeekDay {
     weekInfo?: { firstDay: number };
   };
   const firstDay = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
-  // The spec numbers Monday as 1 through Sunday as 7, while `Date` uses 0 for Sunday.
+  /** Intl numbers Monday as 1 through Sunday as 7; Date uses 0 for Sunday. */
   return firstDay === undefined ? 0 : ((firstDay % 7) as WeekDay);
 }
 

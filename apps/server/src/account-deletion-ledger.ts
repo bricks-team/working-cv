@@ -1,6 +1,6 @@
 import type { ServerBindings } from "./env";
 
-export const ACCOUNT_DELETION_RETENTION_SECONDS = 35 * 24 * 60 * 60;
+const ACCOUNT_DELETION_RETENTION_SECONDS = 35 * 24 * 60 * 60;
 const LEDGER_PREFIX = "working-cv:account-deletion:";
 
 async function ledgerKey(userId: string) {

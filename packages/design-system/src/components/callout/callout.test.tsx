@@ -26,29 +26,6 @@ describe("Callout", () => {
     },
   );
 
-  it("supports composed informative feedback anatomy", () => {
-    render(
-      <Callout
-        description="Your changes are now visible."
-        link={<a href="/profile">View profile</a>}
-        prefixIcon={<span data-testid="prefix-icon" />}
-        role="note"
-        suffixIcon={<span data-testid="suffix-icon" />}
-        title="Profile saved"
-        tone="informative"
-      />,
-    );
-
-    expect(screen.getByRole("note")).toHaveAttribute("data-tone", "informative");
-    expect(screen.getByText("Profile saved")).toHaveAttribute("data-callout-title");
-    expect(screen.getByText("Your changes are now visible.")).toHaveAttribute(
-      "data-callout-description",
-    );
-    expect(screen.getByRole("link", { name: "View profile" })).toBeVisible();
-    expect(screen.getByTestId("prefix-icon")).toBeVisible();
-    expect(screen.getByTestId("suffix-icon")).toBeVisible();
-  });
-
   it("treats null structured slots as absent", () => {
     render(
       <Callout

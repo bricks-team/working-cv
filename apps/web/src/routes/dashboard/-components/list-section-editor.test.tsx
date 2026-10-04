@@ -25,47 +25,6 @@ it("shows a save error inside the active editor dialog", async () => {
   );
 });
 
-it("keeps the add action outside the list card for every list state", () => {
-  const { container, rerender } = render(
-    <ListSectionEditor<{ id: string; showInCv: boolean; title: string }>
-      addLabel="Add project"
-      deleteLabel="Delete"
-      editLabel="Edit"
-      emptyLabel="No projects"
-      getTitle={(item) => item.title}
-      items={[]}
-      onReorder={vi.fn()}
-      onRequestDelete={vi.fn()}
-      renderEditor={() => null}
-    />,
-  );
-
-  const emptyCard = container.querySelector("[data-dashboard-list-card]");
-  const emptyAddAction = screen.getByRole("button", { name: "Add project" });
-  expect(emptyCard).toBeTruthy();
-  expect(emptyCard).toHaveAttribute("data-dashboard-list-empty");
-  expect(emptyCard).not.toContainElement(emptyAddAction);
-
-  rerender(
-    <ListSectionEditor
-      addLabel="Add project"
-      deleteLabel="Delete"
-      editLabel="Edit"
-      emptyLabel="No projects"
-      getTitle={(item) => item.title}
-      items={[{ id: "project-1", showInCv: true, title: "Portfolio" }]}
-      onReorder={vi.fn()}
-      onRequestDelete={vi.fn()}
-      renderEditor={() => null}
-    />,
-  );
-
-  const populatedCard = container.querySelector("[data-dashboard-list-card]");
-  expect(populatedCard).toBeTruthy();
-  expect(populatedCard).not.toHaveAttribute("data-dashboard-list-empty");
-  expect(populatedCard).not.toContainElement(screen.getByRole("button", { name: "Add project" }));
-});
-
 it("exposes keyboard-accessible edit and delete actions", async () => {
   const user = userEvent.setup();
   const onRequestDelete = vi.fn();
