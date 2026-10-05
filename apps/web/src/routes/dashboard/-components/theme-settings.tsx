@@ -131,7 +131,7 @@ export function ThemeSettings({
                   openOnHover
                   render={
                     <IconButton
-                      aria-label={m.profile_form_theme_settings()}
+                      aria-label={m.profile_form_theme_help_label()}
                       icon={<CircleQuestionMarkIcon />}
                       size="xsmall"
                     />

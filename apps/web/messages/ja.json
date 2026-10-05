@@ -543,5 +543,6 @@
   "profile_form_theme_sample_headline": "仕事についての短い紹介",
   "profile_form_theme_sample_role": "プロダクトデザイナー",
   "profile_form_theme_sample_description": "複雑な課題を、わかりやすく役立つ体験に変えます。",
-  "profile_form_theme_sample_tag": "デザイン"
+  "profile_form_theme_sample_tag": "デザイン",
+  "profile_form_theme_help_label": "テーマの適用について"
 }

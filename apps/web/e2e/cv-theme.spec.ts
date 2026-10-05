@@ -13,7 +13,7 @@ test("keeps theme guidance in a help bubble", async ({ page }) => {
   await openThemeSettings(page);
   const scope = page.getByText("Applies to your public CV and shared links.", { exact: false });
   await expect(scope).not.toBeVisible();
-  const help = page.getByRole("button", { name: "Theme", exact: true });
+  const help = page.getByRole("button", { name: "About CV themes", exact: true });
   await help.focus();
   await page.keyboard.press("Enter");
   await expect(scope).toBeVisible();

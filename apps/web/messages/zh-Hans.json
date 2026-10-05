@@ -543,5 +543,6 @@
   "profile_form_theme_sample_headline": "用一句话介绍你的工作",
   "profile_form_theme_sample_role": "产品设计师",
   "profile_form_theme_sample_description": "将复杂问题转化为清晰、实用的体验。",
-  "profile_form_theme_sample_tag": "设计"
+  "profile_form_theme_sample_tag": "设计",
+  "profile_form_theme_help_label": "主题应用说明"
 }

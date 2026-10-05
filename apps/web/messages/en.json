@@ -543,5 +543,6 @@
   "profile_form_theme_sample_headline": "A short introduction to what you do",
   "profile_form_theme_sample_role": "Product designer",
   "profile_form_theme_sample_description": "Turning complex problems into thoughtful, useful experiences.",
-  "profile_form_theme_sample_tag": "Design"
+  "profile_form_theme_sample_tag": "Design",
+  "profile_form_theme_help_label": "About CV themes"
 }
