@@ -9,6 +9,19 @@ async function openThemeSettings(page: Page) {
   await expect(page.getByRole("figure", { name: "CV theme preview" })).toBeVisible();
 }
 
+test("keeps theme guidance in a help bubble", async ({ page }) => {
+  await openThemeSettings(page);
+  const scope = page.getByText("Applies to your public CV and shared links.", { exact: false });
+  await expect(scope).not.toBeVisible();
+  const help = page.getByRole("button", { name: "About CV themes", exact: true });
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(scope).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(scope).not.toBeVisible();
+  await expect(help).toBeFocused();
+});
+
 async function expectThemeSaved(page: Page) {
   await expect(page.locator('[data-snackbar-content][role="status"]')).toHaveText(
     "CV theme updated.",

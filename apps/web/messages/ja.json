@@ -465,7 +465,7 @@
   "profile_form_settings_tabs": "設定セクション",
   "profile_form_profile_settings": "プロフィール設定",
   "profile_form_theme_settings": "テーマ",
-  "profile_form_theme_description": "公開履歴書と共有リンクの背景色を選びます。変更は自動で保存されます。",
+  "profile_form_theme_description": "公開履歴書と共有リンクに適用されます。PDFの用紙の色はダウンロード時に選べます。",
   "profile_form_theme_preview": "履歴書テーマのプレビュー",
   "profile_form_theme_presets": "テーマプリセット",
   "profile_form_theme_preset_white": "ホワイト",
@@ -474,7 +474,6 @@
   "profile_form_theme_preset_blush": "ブラッシュ",
   "profile_form_theme_preset_sage": "セージ",
   "profile_form_theme_custom_color": "カスタムカラー",
-  "profile_form_theme_custom_color_description": "色を選ぶか、6桁のHEXコードを入力します。文字のコントラストは自動で調整されます。",
   "profile_form_section_publishing": "公開設定",
   "profile_form_section_import": "インポート",
   "profile_form_section_export": "エクスポート",
@@ -540,10 +539,10 @@
   "profile_form_theme_hex_color": "HEXカラー",
   "profile_form_theme_apply_color": "色を適用",
   "profile_form_theme_invalid_color": "#18212Fのような有効な6桁のHEXカラーを入力してください。",
-  "profile_form_theme_preview_description": "サンプルでテーマの見え方を確認できます。PDFの用紙の色はダウンロード時に選びます。",
   "profile_form_theme_sample_name": "名前",
   "profile_form_theme_sample_headline": "仕事についての短い紹介",
   "profile_form_theme_sample_role": "プロダクトデザイナー",
   "profile_form_theme_sample_description": "複雑な課題を、わかりやすく役立つ体験に変えます。",
-  "profile_form_theme_sample_tag": "デザイン"
+  "profile_form_theme_sample_tag": "デザイン",
+  "profile_form_theme_help_label": "テーマの適用について"
 }

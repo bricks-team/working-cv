@@ -465,7 +465,7 @@
   "profile_form_settings_tabs": "Settings sections",
   "profile_form_profile_settings": "Profile settings",
   "profile_form_theme_settings": "Theme",
-  "profile_form_theme_description": "Choose a background for your public CV and shared links. Changes are saved automatically.",
+  "profile_form_theme_description": "Applies to your public CV and shared links. Choose the PDF paper color when downloading.",
   "profile_form_theme_preview": "CV theme preview",
   "profile_form_theme_presets": "Theme presets",
   "profile_form_theme_preset_white": "White",
@@ -474,7 +474,6 @@
   "profile_form_theme_preset_blush": "Blush",
   "profile_form_theme_preset_sage": "Sage",
   "profile_form_theme_custom_color": "Custom color",
-  "profile_form_theme_custom_color_description": "Choose a color or enter a 6-digit HEX code. Text contrast adjusts automatically.",
   "profile_form_section_publishing": "Publishing",
   "profile_form_section_import": "Import",
   "profile_form_section_export": "Export",
@@ -540,10 +539,10 @@
   "profile_form_theme_hex_color": "HEX color",
   "profile_form_theme_apply_color": "Apply color",
   "profile_form_theme_invalid_color": "Enter a valid 6-digit HEX color, such as #18212F.",
-  "profile_form_theme_preview_description": "Sample content shows how your theme will look. Choose the PDF paper color when downloading.",
   "profile_form_theme_sample_name": "Your name",
   "profile_form_theme_sample_headline": "A short introduction to what you do",
   "profile_form_theme_sample_role": "Product designer",
   "profile_form_theme_sample_description": "Turning complex problems into thoughtful, useful experiences.",
-  "profile_form_theme_sample_tag": "Design"
+  "profile_form_theme_sample_tag": "Design",
+  "profile_form_theme_help_label": "About CV themes"
 }

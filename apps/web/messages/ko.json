@@ -465,7 +465,7 @@
   "profile_form_settings_tabs": "설정 구분",
   "profile_form_profile_settings": "프로필 설정",
   "profile_form_theme_settings": "테마",
-  "profile_form_theme_description": "공개 이력서와 공유 링크의 배경색을 선택해요. 변경 사항은 자동으로 저장돼요.",
+  "profile_form_theme_description": "공개 이력서와 공유 링크에 적용돼요. PDF 종이 색상은 다운로드할 때 선택해요.",
   "profile_form_theme_preview": "이력서 테마 미리보기",
   "profile_form_theme_presets": "추천 테마",
   "profile_form_theme_preset_white": "화이트",
@@ -474,7 +474,6 @@
   "profile_form_theme_preset_blush": "블러시",
   "profile_form_theme_preset_sage": "세이지",
   "profile_form_theme_custom_color": "직접 선택",
-  "profile_form_theme_custom_color_description": "색상을 고르거나 6자리 HEX 코드를 입력해요. 글자 대비는 자동으로 조정돼요.",
   "profile_form_section_publishing": "공개 설정",
   "profile_form_section_import": "가져오기",
   "profile_form_section_export": "내보내기",
@@ -540,10 +539,10 @@
   "profile_form_theme_hex_color": "HEX 색상",
   "profile_form_theme_apply_color": "색상 적용",
   "profile_form_theme_invalid_color": "#18212F처럼 올바른 6자리 HEX 색상을 입력해 주세요.",
-  "profile_form_theme_preview_description": "예시 내용으로 테마를 확인해요. PDF 종이 색상은 다운로드할 때 선택해요.",
   "profile_form_theme_sample_name": "이름",
   "profile_form_theme_sample_headline": "내가 하는 일을 한 문장으로 소개해요",
   "profile_form_theme_sample_role": "프로덕트 디자이너",
   "profile_form_theme_sample_description": "복잡한 문제를 이해하기 쉽고 유용한 경험으로 만들어요.",
-  "profile_form_theme_sample_tag": "디자인"
+  "profile_form_theme_sample_tag": "디자인",
+  "profile_form_theme_help_label": "테마 적용 안내"
 }
