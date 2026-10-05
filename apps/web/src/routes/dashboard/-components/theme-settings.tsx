@@ -42,15 +42,16 @@ interface ThemeSettingsProps {
 
 function CustomThemeColor({ appearance, disabled, onChange }: ThemeSettingsProps) {
   const id = useId();
-  const [draft, setDraft] = useState(appearance.backgroundColor);
+  const savedColor = normalizeCvAppearanceColor(appearance.backgroundColor);
+  const [draft, setDraft] = useState(savedColor);
   const [touched, setTouched] = useState(false);
   useEffect(() => {
-    setDraft(appearance.backgroundColor);
+    setDraft(savedColor);
     setTouched(false);
-  }, [appearance.backgroundColor]);
+  }, [savedColor]);
   const color = normalizeCvAppearanceColor(draft.trim().replace(/^#?/, "#"));
   const valid = /^#[0-9A-F]{6}$/.test(color);
-  const canApply = valid && color !== appearance.backgroundColor && !disabled;
+  const canApply = valid && color !== savedColor && !disabled;
   const apply = () => {
     if (canApply) onChange({ backgroundColor: color });
   };
@@ -106,7 +107,7 @@ export function ThemeSettings({
 }: ThemeSettingsProps) {
   const descriptionId = useId();
   const selectedPreset = appearancePresets.find(
-    ([, color]) => color === appearance.backgroundColor,
+    ([, color]) => color === normalizeCvAppearanceColor(appearance.backgroundColor),
   )?.[0];
 
   return (
@@ -154,7 +155,7 @@ export function ThemeSettings({
           <div className="mb-dimension-3 flex flex-wrap items-center justify-between gap-dimension-2">
             <p className="text-label font-medium">{m.profile_form_theme_preview()}</p>
             <span className="font-mono text-caption text-foreground-muted">
-              {appearance.backgroundColor}
+              {normalizeCvAppearanceColor(appearance.backgroundColor)}
             </span>
           </div>
           <CvThemePreview

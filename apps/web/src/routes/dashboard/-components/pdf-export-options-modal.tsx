@@ -129,7 +129,7 @@ function AppearanceOptions({
             borderColor={theme.borderColor}
             headline={data.profile?.headline ?? undefined}
             label={m.profile_form_export_pdf_appearance_preview()}
-            name={data.profile?.displayName || data.username}
+            name={data.profile?.displayName?.trim() || data.username}
             subtleSurfaceColor={theme.tagBackgroundColor}
           />
         </div>

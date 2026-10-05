@@ -60,6 +60,31 @@ describe("ProfileSettingsForm", () => {
     expect(screen.getByText("#123456")).toBeVisible();
   });
 
+  it.each(["#fff8ed", "#fFf8Ed"])(
+    "recognizes a saved preset regardless of HEX case: %s",
+    async (backgroundColor) => {
+      const user = userEvent.setup();
+      const onAppearanceChange = vi.fn().mockResolvedValue(true);
+      render(
+        <ProfileSettingsForm
+          appearance={{ backgroundColor }}
+          onAppearanceChange={onAppearanceChange}
+        />,
+      );
+      await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+      expect(screen.getByRole("radio", { name: "themePresetSand" })).toBeChecked();
+      const color = screen.getByRole("textbox", { name: "themeHexColor" });
+      expect(color).toHaveValue("#FFF8ED");
+      const apply = screen.getByRole("button", { name: "themeApplyColor" });
+      expect(apply).toBeDisabled();
+      await user.clear(color);
+      await user.type(color, backgroundColor);
+      await user.keyboard("{Enter}");
+      expect(apply).toBeDisabled();
+      expect(onAppearanceChange).not.toHaveBeenCalled();
+    },
+  );
+
   it("validates HEX input and saves a normalized color only when applied", async () => {
     const user = userEvent.setup();
     const onAppearanceChange = vi.fn().mockResolvedValue(true);

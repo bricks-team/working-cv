@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
@@ -33,6 +33,25 @@ const data: CvPdfData = {
 };
 
 describe("PdfExportOptionsModal", () => {
+  it.each([
+    { displayName: "   ", expectedName: "ada" },
+    { displayName: "  Ada Lovelace  ", expectedName: "Ada Lovelace" },
+  ])("previews the same name as the PDF for '$displayName'", ({ displayName, expectedName }) => {
+    render(
+      <PdfExportOptionsModal
+        data={{ ...data, profile: { displayName } }}
+        onConfirm={vi.fn().mockResolvedValue(true)}
+        onOpenChange={vi.fn()}
+        open
+      />,
+    );
+
+    const preview = screen.getByRole("figure", {
+      name: "profile_form_export_pdf_appearance_preview",
+    });
+    expect(within(preview).getByText(expectedName).textContent).toBe(expectedName);
+  });
+
   it("restores the saved version's item selection and PDF appearance", async () => {
     const onConfirm = vi.fn().mockResolvedValue(true);
     const selection = {
