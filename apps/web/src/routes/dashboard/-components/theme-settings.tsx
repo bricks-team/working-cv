@@ -1,5 +1,13 @@
 import type { CvAppearance } from "@working-cv/cv-document";
-import { Button, Field, RadioGroup, TextField } from "@working-cv/design-system";
+import {
+  Button,
+  Field,
+  HelpBubble,
+  IconButton,
+  RadioGroup,
+  TextField,
+} from "@working-cv/design-system";
+import { CircleQuestionMarkIcon } from "@working-cv/icon";
 import { useEffect, useId, useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
 import {
@@ -92,7 +100,6 @@ function CustomThemeColor({ appearance, disabled, onChange }: ThemeSettingsProps
           {m.profile_form_theme_apply_color()}
         </Button>
       </div>
-      <Field.Description>{m.profile_form_theme_custom_color_description()}</Field.Description>
       <Field.Error>{m.profile_form_theme_invalid_color()}</Field.Error>
     </Field.Root>
   );
@@ -105,7 +112,6 @@ export function ThemeSettings({
   name,
   onChange,
 }: ThemeSettingsProps) {
-  const descriptionId = useId();
   const selectedPreset = appearancePresets.find(
     ([, color]) => color === normalizeCvAppearanceColor(appearance.backgroundColor),
   )?.[0];
@@ -113,17 +119,28 @@ export function ThemeSettings({
   return (
     <fieldset className="@container min-w-0" disabled={disabled}>
       <legend className="sr-only">{m.profile_form_theme_settings()}</legend>
-      <p className="text-body-small text-foreground-neutral-subtle" id={descriptionId}>
-        {m.profile_form_theme_description()}
-      </p>
-      <div className="mt-dimension-6 grid items-start gap-dimension-8 @min-[42rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-dimension-8 @min-[42rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-dimension-6">
           <div>
-            <p className="mb-dimension-3 text-label font-medium">
-              {m.profile_form_theme_presets()}
-            </p>
+            <div className="mb-dimension-3 flex items-center gap-dimension-1">
+              <p className="text-label font-medium">{m.profile_form_theme_presets()}</p>
+              <HelpBubble.Root>
+                <HelpBubble.Trigger
+                  closeDelay={100}
+                  delay={200}
+                  openOnHover
+                  render={
+                    <IconButton
+                      aria-label={m.profile_form_theme_settings()}
+                      icon={<CircleQuestionMarkIcon />}
+                      size="xsmall"
+                    />
+                  }
+                />
+                <HelpBubble.Content>{m.profile_form_theme_description()}</HelpBubble.Content>
+              </HelpBubble.Root>
+            </div>
             <RadioGroup.Root
-              aria-describedby={descriptionId}
               aria-label={m.profile_form_theme_presets()}
               className="grid grid-cols-2 gap-dimension-3 @min-[22rem]:grid-cols-3"
               disabled={disabled}
@@ -164,9 +181,6 @@ export function ThemeSettings({
             label={m.profile_form_theme_preview()}
             name={name}
           />
-          <p className="mt-dimension-3 text-caption text-foreground-muted">
-            {m.profile_form_theme_preview_description()}
-          </p>
         </div>
       </div>
     </fieldset>

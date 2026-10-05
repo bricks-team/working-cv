@@ -27,6 +27,7 @@ import {
   type InsightsRangePreset,
   type InsightsSearch,
 } from "./-insights-range";
+import { ViewsChart, type BucketViews } from "./-insights-views-chart";
 import {
   getDashboardShellActions,
   getDashboardShellLabels,
@@ -35,12 +36,6 @@ import { DashboardShell } from "./dashboard/-components/dashboard-shell";
 import { DashboardSkeleton } from "./dashboard/-components/dashboard-skeleton";
 
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
-
-interface BucketViews {
-  label: string;
-  uniques: number;
-  views: number;
-}
 
 type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["viewStats"];
 
@@ -120,36 +115,6 @@ function SummaryCard({
         {loading ? <Skeleton className="block h-[1em] w-[3ch]" /> : value.toLocaleString()}
       </Box>
     </Box>
-  );
-}
-
-function ViewsChart({ series, loading }: { series: readonly BucketViews[]; loading: boolean }) {
-  const peak = Math.max(1, ...series.map((entry) => entry.views));
-  const empty = !loading && series.every((entry) => entry.views === 0);
-  return (
-    <Flex
-      align={empty ? "center" : "end"}
-      justify={empty ? "center" : undefined}
-      aria-hidden={empty ? undefined : true}
-      className="mt-4 h-40 w-full gap-1 rounded-container border border-border bg-background p-4"
-      data-insights-chart=""
-    >
-      {empty ? (
-        <p className="text-center text-body-small text-text-secondary">{m.insights_empty()}</p>
-      ) : (
-        series.map((entry) =>
-          loading ? (
-            <Skeleton className="h-full min-w-0 flex-1" key={entry.label} radius="8" />
-          ) : (
-            <Box
-              className="min-h-px flex-1 rounded-control-small bg-background-brand"
-              key={entry.label}
-              style={{ height: `${(entry.views / peak) * 100}%` }}
-            />
-          ),
-        )
-      )}
-    </Flex>
   );
 }
 
@@ -316,6 +281,7 @@ function InsightsPanel({
   const series: BucketViews[] = calendarRange
     ? buildDailySeries(stats?.days ?? [], calendarRange).map((entry) => ({
         label: entry.day,
+        bucket: entry.day,
         uniques: entry.uniques,
         views: entry.views,
       }))
@@ -325,6 +291,7 @@ function InsightsPanel({
         new Date(stats?.asOf ?? Date.now()),
       ).map((entry) => ({
         label: toLocalHourLabel(entry.hour),
+        bucket: entry.hour,
         uniques: entry.uniques,
         views: entry.views,
       }));
@@ -401,7 +368,11 @@ function InsightsPanel({
           {m.insights_period_note()}
           {pending ? <span className="sr-only">{m.insights_loading()}</span> : null}
         </output>
-        <ViewsChart series={series} loading={pending} />
+        <ViewsChart
+          key={`${pending}-${range.from}-${range.to}-${range.hours}`}
+          series={series}
+          loading={pending}
+        />
         <details
           className="group/history mt-4"
           data-insights-history=""

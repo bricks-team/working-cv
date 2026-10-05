@@ -1,5 +1,82 @@
 import { expect, test } from "./fixtures";
 
+test.use({ timezoneId: "America/Los_Angeles" });
+
+for (const daily of [false, true]) {
+  test(`reads ${daily ? "daily" : "hourly"} buckets with hover, click and keyboard`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/graphql", async (route) => {
+      if (!route.request().postData()?.includes("InsightsRouteQuery")) return route.continue();
+      await route.fulfill({
+        json: {
+          data: {
+            viewer: {
+              id: "insights-detail-fixture",
+              publicSnapshot: null,
+              viewStats: {
+                asOf: "2026-10-05T12:30:00Z",
+                totalViews: 1234,
+                windowUniques: 12,
+                days: [{ day: "2026-10-05", views: 1234, uniques: 12 }],
+                hours: [{ hour: "2026-10-05T12", views: 1234, uniques: 12 }],
+                breakdown: [],
+              },
+            },
+          },
+        },
+      });
+    });
+    await page.goto(daily ? "/insights?from=2026-10-04&to=2026-10-05" : "/insights");
+    const bars = page.locator("button[data-insights-bar]");
+    const detail = page.locator("[data-insights-chart-detail]");
+    await expect(bars).toHaveCount(daily ? 2 : 24, { timeout: 20_000 });
+
+    await bars.last().hover();
+    await expect(detail).toContainText("Monday");
+    await expect(detail).toContainText("Oct 5, 2026");
+    await expect(detail).toContainText("1,234");
+    await expect(detail).toContainText("12");
+    if (!daily) await expect(detail).toContainText("5:00");
+    await bars.last().click();
+    await page.mouse.move(0, 0);
+    await expect(detail).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(detail).not.toBeVisible();
+
+    await bars.last().focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(bars.nth(daily ? 0 : 22)).toBeFocused();
+    await expect(detail).toContainText(daily ? "Sunday" : "4:00");
+    await expect(detail).toContainText("Views0");
+    await page.keyboard.press("Home");
+    await expect(bars.first()).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(bars.last()).toBeFocused();
+    await expect(detail).toContainText("1,234");
+    await page.getByRole("heading", { name: "CV insights", exact: true, level: 2 }).click();
+    await expect(detail).not.toBeVisible();
+    if (daily) {
+      await page.goto("/insights?from=2025-10-06&to=2026-10-05");
+      await expect(bars).toHaveCount(365);
+      await bars.last().click();
+      await expect(detail).toContainText("Monday");
+      await page.keyboard.press("Home");
+      await expect(bars.first()).toBeFocused();
+      await expect(detail).toContainText("Oct 6, 2025");
+      expect(
+        await bars.first().evaluate((bar) => bar.getBoundingClientRect().width),
+      ).toBeGreaterThan(0);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
 test("keeps the selected insights window through navigation", async ({ page }) => {
   await page.goto("/insights");
 
@@ -117,7 +194,7 @@ for (const { width, empty, locale } of [
     const chart = page.locator("[data-insights-chart]");
     const chartBefore = await chart.boundingBox();
     const barsBefore = await chart
-      .locator(":scope > div")
+      .locator("[data-insights-bar]")
       .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()));
     const valuesBefore = await panel
       .locator("[data-insights-value]")
@@ -150,7 +227,7 @@ for (const { width, empty, locale } of [
         .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON())),
     ).toEqual(valuesBefore);
     if (!empty) {
-      const barsAfter = await chart.locator(":scope > div").evaluateAll((elements) =>
+      const barsAfter = await chart.locator("[data-insights-bar-fill]").evaluateAll((elements) =>
         elements.map((el) => ({
           ...el.getBoundingClientRect().toJSON(),
           background: getComputedStyle(el).backgroundColor,
