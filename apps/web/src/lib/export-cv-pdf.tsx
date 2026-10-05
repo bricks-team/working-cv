@@ -32,7 +32,6 @@ import {
   cvPdfBackgrounds,
   defaultCvPdfAppearance,
   type CvPdfAppearance,
-  type CvPdfDecoration,
 } from "~/lib/pdf-appearance";
 import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl } from "~/lib/utils";
@@ -156,26 +155,6 @@ const styles = StyleSheet.create({
   markdownEmphasis: { fontStyle: "italic" },
   credential: { color: colors.subtle, fontSize: 7.5, marginTop: 5 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 7 },
-  decorationDots: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 5,
-    height: 27,
-    position: "absolute",
-    right: 26,
-    top: 26,
-    width: 27,
-  },
-  decorationDot: { borderRadius: 1.5, height: 3, width: 3 },
-  decorationFrame: {
-    borderRadius: 6,
-    borderWidth: 0.7,
-    bottom: 24,
-    left: 24,
-    position: "absolute",
-    right: 24,
-    top: 24,
-  },
 });
 
 export interface CvPdfData {
@@ -404,26 +383,6 @@ function PdfSection({
   );
 }
 
-function PdfDecoration({
-  color,
-  decoration,
-}: {
-  readonly color: string;
-  readonly decoration: CvPdfDecoration;
-}) {
-  if (decoration === "none") return null;
-  if (decoration === "frame") {
-    return <View fixed style={[styles.decorationFrame, { borderColor: color }]} />;
-  }
-  return (
-    <View fixed style={styles.decorationDots}>
-      {Array.from({ length: 9 }, (_, index) => (
-        <View key={index} style={[styles.decorationDot, { backgroundColor: color }]} />
-      ))}
-    </View>
-  );
-}
-
 function CvPdfDocument({
   appearance = defaultCvPdfAppearance,
   avatar,
@@ -491,7 +450,6 @@ function CvPdfDocument({
         size="A4"
         style={[styles.page, { backgroundColor: pdfTheme.backgroundColor }, { fontFamily }]}
       >
-        <PdfDecoration color={pdfTheme.decorationColor} decoration={appearance.decoration} />
         <View>
           <View style={styles.identity}>
             {avatar ? <Image src={avatar} style={styles.identityAvatar} /> : null}
@@ -531,7 +489,7 @@ function CvPdfDocument({
 
         <View style={styles.sections}>
           {positions.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_experience()}>
+            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_experience()}>
               {positions.map((position) => (
                 <PdfEntry
                   key={position.id}
@@ -553,7 +511,7 @@ function CvPdfDocument({
           ) : null}
 
           {educations.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_education()}>
+            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_education()}>
               {educations.map((education) => (
                 <PdfEntry
                   key={education.id}
@@ -575,7 +533,7 @@ function CvPdfDocument({
           ) : null}
 
           {projects.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_projects()}>
+            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_projects()}>
               {projects.map((project) => (
                 <PdfEntry
                   key={project.id}
@@ -601,7 +559,7 @@ function CvPdfDocument({
           ) : null}
 
           {certifications.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.decorationColor} title={m.cv_certifications()}>
+            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_certifications()}>
               {certifications.map((certification) => (
                 <PdfEntry
                   key={certification.id}

@@ -113,9 +113,11 @@ for (const locale of ["en", "ko"]) {
               boxes[0],
             );
           }
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-            viewportWidth,
-          );
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            ),
+          ).toBeLessThanOrEqual(0);
           await page.screenshot({ path: testInfo.outputPath("loaded.png"), fullPage: true });
         });
       }

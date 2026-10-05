@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
@@ -36,7 +36,7 @@ describe("PdfExportOptionsModal", () => {
   it("restores the saved version's item selection and PDF appearance", async () => {
     const onConfirm = vi.fn().mockResolvedValue(true);
     const selection = {
-      appearance: { background: "sand" as const, decoration: "frame" as const },
+      appearance: { background: "sand" as const },
       certificationIds: [],
       educationIds: [],
       includeAvatar: false,
@@ -84,24 +84,67 @@ describe("PdfExportOptionsModal", () => {
     expect(
       screen.getByRole("radio", { name: "profile_form_export_pdf_background_white" }),
     ).toBeChecked();
-    expect(
-      screen.getByRole("radio", { name: "profile_form_export_pdf_decoration_none" }),
-    ).toBeChecked();
-
     await user.click(project);
-    await user.click(
-      screen.getByRole("radio", { name: "profile_form_export_pdf_background_sand" }),
-    );
-    await user.click(
-      screen.getByRole("radio", { name: "profile_form_export_pdf_decoration_dots" }),
-    );
+    screen.getByRole("radio", { name: "profile_form_export_pdf_background_white" }).focus();
+    await user.keyboard("{ArrowRight}");
+    const sand = screen.getByRole("radio", { name: "profile_form_export_pdf_background_sand" });
+    expect(sand).toHaveFocus();
+    expect(sand).toBeChecked();
     await user.click(
       screen.getByRole("button", { name: "profile_form_export_pdf_options_action" }),
     );
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
     expect(onConfirm).toHaveBeenCalledWith({
-      appearance: { background: "sand", decoration: "dots" },
+      appearance: { background: "sand" },
+      certificationIds: [],
+      educationIds: [],
+      includeAvatar: true,
+      positionIds: ["position-1"],
+      projectIds: [],
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("locks the submitted options while exporting and allows changes after a failed export", async () => {
+    const user = userEvent.setup();
+    let finishExport: ((success: boolean) => void) | undefined;
+    const pendingExport = new Promise<boolean>((resolve) => {
+      finishExport = resolve;
+    });
+    const onConfirm = vi
+      .fn()
+      .mockImplementationOnce(() => pendingExport)
+      .mockResolvedValue(true);
+    const onOpenChange = vi.fn();
+    render(
+      <PdfExportOptionsModal data={data} onConfirm={onConfirm} onOpenChange={onOpenChange} open />,
+    );
+    const download = screen.getByRole("button", { name: "profile_form_export_pdf_options_action" });
+    const sand = screen.getByRole("radio", { name: "profile_form_export_pdf_background_sand" });
+    const project = screen.getByRole("checkbox", { name: "Private launch" });
+
+    await user.click(download);
+    for (const control of [...screen.getAllByRole("radio"), ...screen.getAllByRole("checkbox")]) {
+      expect(control).toHaveAttribute("aria-disabled", "true");
+    }
+    await user.click(sand);
+    await user.click(project);
+    await user.keyboard("{Escape}");
+    expect(sand).not.toBeChecked();
+    expect(project).toBeChecked();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await act(async () => finishExport?.(false));
+    expect(sand).not.toHaveAttribute("aria-disabled", "true");
+    expect(project).not.toHaveAttribute("aria-disabled", "true");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.click(sand);
+    await user.click(project);
+    await user.click(download);
+    expect(onConfirm).toHaveBeenLastCalledWith({
+      appearance: { background: "sand" },
       certificationIds: [],
       educationIds: [],
       includeAvatar: true,

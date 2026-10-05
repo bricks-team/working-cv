@@ -1,12 +1,8 @@
 import type { CvCertification, CvEducation, CvPosition, CvProject } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
-import {
-  cvPdfBackgrounds,
-  type CvPdfAppearance,
-  type CvPdfBackground,
-  type CvPdfDecoration,
-} from "~/lib/pdf-appearance";
+import { CvThemePreview } from "~/components/cv-theme-preview";
+import { cvPdfBackgrounds, type CvPdfAppearance, type CvPdfBackground } from "~/lib/pdf-appearance";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import {
   createDefaultCvPdfExportSelection,
@@ -66,51 +62,15 @@ function certificationOptions(items: readonly CvCertification[]): OptionItem[] {
   }));
 }
 
-function AppearancePreview({ appearance }: { readonly appearance: CvPdfAppearance }) {
-  const theme = cvPdfBackgrounds[appearance.background];
-  return (
-    <figure
-      className="relative h-32 overflow-hidden rounded-container border border-stroke-neutral p-dimension-4"
-      style={{ backgroundColor: theme.backgroundColor }}
-    >
-      <figcaption className="sr-only">{m.profile_form_export_pdf_appearance_preview()}</figcaption>
-      {appearance.decoration === "frame" ? (
-        <span
-          aria-hidden="true"
-          className="absolute inset-dimension-2 rounded-control-small border"
-          style={{ borderColor: theme.decorationColor }}
-        />
-      ) : null}
-      {appearance.decoration === "dots" ? (
-        <span
-          aria-hidden="true"
-          className="absolute top-dimension-3 right-dimension-3 grid grid-cols-3 gap-dimension-1"
-        >
-          {Array.from({ length: 9 }, (_, index) => (
-            <span
-              className="size-dimension-1 rounded-pill"
-              key={index}
-              style={{ backgroundColor: theme.decorationColor }}
-            />
-          ))}
-        </span>
-      ) : null}
-      <span className="relative block h-dimension-3 w-2/5 rounded-pill bg-foreground-neutral" />
-      <span
-        className="relative mt-dimension-5 block h-px w-full"
-        style={{ backgroundColor: theme.decorationColor }}
-      />
-      <span className="relative mt-dimension-3 block h-dimension-1 w-4/5 rounded-pill bg-foreground-muted opacity-55" />
-      <span className="relative mt-dimension-2 block h-dimension-1 w-3/5 rounded-pill bg-foreground-muted opacity-35" />
-    </figure>
-  );
-}
-
 function AppearanceOptions({
   appearance,
+  data,
+  disabled,
   onChange,
 }: {
   readonly appearance: CvPdfAppearance;
+  readonly data: CvPdfData;
+  readonly disabled: boolean;
   readonly onChange: (appearance: CvPdfAppearance) => void;
 }) {
   const backgroundOptions: ReadonlyArray<{ label: string; value: CvPdfBackground }> = [
@@ -120,88 +80,72 @@ function AppearanceOptions({
     { label: m.profile_form_export_pdf_background_blush(), value: "blush" },
     { label: m.profile_form_export_pdf_background_lavender(), value: "lavender" },
   ];
-  const decorationOptions: ReadonlyArray<{ label: string; value: CvPdfDecoration }> = [
-    { label: m.profile_form_export_pdf_decoration_none(), value: "none" },
-    { label: m.profile_form_export_pdf_decoration_dots(), value: "dots" },
-    { label: m.profile_form_export_pdf_decoration_frame(), value: "frame" },
-  ];
+  const theme = cvPdfBackgrounds[appearance.background];
 
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="@container min-w-0" disabled={disabled}>
       <legend className="text-label font-semibold text-foreground-neutral">
         {m.profile_form_export_pdf_appearance()}
       </legend>
       <p className="mt-dimension-1 text-body-small text-foreground-muted">
         {m.profile_form_export_pdf_appearance_description()}
       </p>
-      <div className="mt-dimension-3 grid gap-dimension-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)]">
-        <VStack gap="x3">
-          <div>
-            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
-              {m.profile_form_export_pdf_background()}
-            </p>
-            <RadioGroup.Root
-              aria-label={m.profile_form_export_pdf_background()}
-              className="grid grid-cols-2 gap-dimension-2"
-              onValueChange={(value) =>
-                onChange({ ...appearance, background: value as CvPdfBackground })
-              }
-              value={appearance.background}
-            >
-              {backgroundOptions.map((option) => (
-                <RadioGroup.Item
-                  className="min-w-0 rounded-container border border-stroke-neutral bg-background-layer px-dimension-2 py-dimension-2 has-[[data-checked]]:border-border-brand"
-                  key={option.value}
-                  label={
-                    <span className="inline-flex min-w-0 items-center gap-dimension-1-5">
-                      <span
-                        aria-hidden="true"
-                        className="size-dimension-5 shrink-0 rounded-control-small border border-stroke-neutral"
-                        style={{ backgroundColor: cvPdfBackgrounds[option.value].backgroundColor }}
-                      />
-                      <span className="truncate">{option.label}</span>
+      <div className="mt-dimension-4">
+        <RadioGroup.Root
+          aria-label={m.profile_form_export_pdf_background()}
+          className="grid grid-cols-2 gap-dimension-2 @min-[24rem]:grid-cols-3 @min-[36rem]:grid-cols-5"
+          disabled={disabled}
+          onValueChange={(value) => onChange({ background: value as CvPdfBackground })}
+          value={appearance.background}
+        >
+          {backgroundOptions.map((option) => {
+            const optionTheme = cvPdfBackgrounds[option.value];
+            return (
+              <RadioGroup.Item
+                className="relative min-w-0 rounded-container border border-stroke-neutral bg-background-layer p-dimension-2 transition-[background-color,border-color] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed has-[:focus-visible]:outline has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-focus-ring-width has-[[data-checked]]:border-border-brand has-[[data-checked]]:bg-background-brand-subtle motion-reduce:transition-none [&>[role=radio]]:absolute [&>[role=radio]]:end-dimension-2 [&>[role=radio]]:bottom-dimension-2"
+                key={option.value}
+                label={
+                  <span className="grid w-full min-w-0 gap-dimension-2">
+                    <CvThemePreview
+                      backgroundColor={optionTheme.backgroundColor}
+                      borderColor={optionTheme.borderColor}
+                      compact
+                      label={option.label}
+                      subtleSurfaceColor={optionTheme.tagBackgroundColor}
+                    />
+                    <span className="min-h-dimension-5 break-words pe-dimension-7 text-caption">
+                      {option.label}
                     </span>
-                  }
-                  value={option.value}
-                />
-              ))}
-            </RadioGroup.Root>
-          </div>
-          <div>
-            <p className="mb-dimension-1 text-caption font-medium text-foreground-muted">
-              {m.profile_form_export_pdf_decoration()}
-            </p>
-            <RadioGroup.Root
-              aria-label={m.profile_form_export_pdf_decoration()}
-              className="flex-row flex-wrap gap-dimension-2"
-              onValueChange={(value) =>
-                onChange({ ...appearance, decoration: value as CvPdfDecoration })
-              }
-              value={appearance.decoration}
-            >
-              {decorationOptions.map((option) => (
-                <RadioGroup.Item
-                  className="rounded-pill border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-2 has-[[data-checked]]:border-border-brand"
-                  key={option.value}
-                  label={option.label}
-                  value={option.value}
-                />
-              ))}
-            </RadioGroup.Root>
-          </div>
-        </VStack>
-        <AppearancePreview appearance={appearance} />
+                  </span>
+                }
+                value={option.value}
+              />
+            );
+          })}
+        </RadioGroup.Root>
+        <div className="mt-dimension-4">
+          <CvThemePreview
+            backgroundColor={theme.backgroundColor}
+            borderColor={theme.borderColor}
+            headline={data.profile?.headline ?? undefined}
+            label={m.profile_form_export_pdf_appearance_preview()}
+            name={data.profile?.displayName || data.username}
+            subtleSurfaceColor={theme.tagBackgroundColor}
+          />
+        </div>
       </div>
     </fieldset>
   );
 }
 
 function OptionGroup({
+  disabled,
   items,
   onCheckedChange,
   selectedIds,
   title,
 }: {
+  readonly disabled: boolean;
   readonly items: readonly OptionItem[];
   readonly onCheckedChange: (id: string, checked: boolean) => void;
   readonly selectedIds: readonly string[];
@@ -210,7 +154,7 @@ function OptionGroup({
   if (items.length === 0) return null;
 
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0" disabled={disabled}>
       <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">
         {title}
       </legend>
@@ -219,6 +163,7 @@ function OptionGroup({
           <Checkbox
             checked={selectedIds.includes(item.id)}
             className="min-h-dimension-11 w-full items-start rounded-container px-dimension-2 py-dimension-2 hover:bg-background-transparent-hover"
+            disabled={disabled}
             key={item.id}
             label={
               <Box className="min-w-0">
@@ -288,16 +233,19 @@ export function PdfExportOptionsModal({
           <VStack gap="x4">
             <AppearanceOptions
               appearance={selection.appearance}
+              data={data}
+              disabled={exporting}
               onChange={(appearance) => setSelection((current) => ({ ...current, appearance }))}
             />
             {data.avatarUrl ? (
-              <fieldset>
+              <fieldset disabled={exporting}>
                 <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">
                   {m.profile_form_avatar()}
                 </legend>
                 <Checkbox
                   checked={selection.includeAvatar}
                   className="min-h-dimension-11 w-full rounded-container px-dimension-2 py-dimension-2 hover:bg-background-transparent-hover"
+                  disabled={exporting}
                   label={m.profile_form_export_pdf_options_profile_image()}
                   onCheckedChange={(checked) =>
                     setSelection((current) => ({ ...current, includeAvatar: checked }))
@@ -306,24 +254,28 @@ export function PdfExportOptionsModal({
               </fieldset>
             ) : null}
             <OptionGroup
+              disabled={exporting}
               items={positionOptions(data.positions)}
               onCheckedChange={(id, checked) => updateItemSelection("positionIds", id, checked)}
               selectedIds={selection.positionIds}
               title={m.cv_experience()}
             />
             <OptionGroup
+              disabled={exporting}
               items={educationOptions(data.educations)}
               onCheckedChange={(id, checked) => updateItemSelection("educationIds", id, checked)}
               selectedIds={selection.educationIds}
               title={m.cv_education()}
             />
             <OptionGroup
+              disabled={exporting}
               items={projectOptions(data.projects)}
               onCheckedChange={(id, checked) => updateItemSelection("projectIds", id, checked)}
               selectedIds={selection.projectIds}
               title={m.cv_projects()}
             />
             <OptionGroup
+              disabled={exporting}
               items={certificationOptions(data.certifications)}
               onCheckedChange={(id, checked) =>
                 updateItemSelection("certificationIds", id, checked)

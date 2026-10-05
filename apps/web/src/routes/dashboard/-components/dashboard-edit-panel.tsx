@@ -156,6 +156,8 @@ export function DashboardEditPanel({
             <PanelBody>
               <ProfileSettingsForm
                 appearance={appearance}
+                previewName={profile?.displayName ?? undefined}
+                previewHeadline={profile?.headline ?? undefined}
                 onDeleteAccount={onDeleteAccount}
                 onExportData={onExportData}
                 onExportPdf={onExportPdf}

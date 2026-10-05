@@ -254,13 +254,13 @@ describe("exportCvPdf", () => {
     expect(share).not.toHaveBeenCalled();
   });
 
-  it("applies the selected paper theme and decorative dots to the PDF", async () => {
+  it("applies the selected paper theme to the document, section rules, and tags", async () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
 
     await exportCvPdf({
-      appearance: { background: "sand", decoration: "dots" },
+      appearance: { background: "sand" },
       certifications: [],
       educations: [],
       positions: [],
@@ -278,12 +278,9 @@ describe("exportCvPdf", () => {
 
     const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
     const pages = findMaterializedNodes(document, (node) => node.type === "Page");
-    const dots = findMaterializedNodes(
+    const sectionRules = findMaterializedNodes(
       document,
-      (node) =>
-        node.type === "View" &&
-        materializedStyle(node).backgroundColor === "#D99A66" &&
-        materializedStyle(node).height === 3,
+      (node) => node.type === "Text" && materializedStyle(node).borderBottomColor === "#D99A66",
     );
     const themedTags = findMaterializedNodes(
       document,
@@ -295,8 +292,11 @@ describe("exportCvPdf", () => {
     expect(page).toBeDefined();
     if (!page) return;
     expect(materializedStyle(page)).toMatchObject({ backgroundColor: "#FFF8ED" });
-    expect(dots).toHaveLength(9);
+    expect(sectionRules).toHaveLength(1);
     expect(themedTags).toHaveLength(1);
+    expect(
+      findMaterializedNodes(document, (node) => node.type === "View" && node.props.fixed === true),
+    ).toHaveLength(0);
   });
 
   it("registers the Markdown emphasis font variant used by the PDF renderer", () => {

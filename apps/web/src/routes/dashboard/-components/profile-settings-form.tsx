@@ -6,7 +6,6 @@ import {
   Field,
   Flex,
   HStack,
-  RadioGroup,
   Select,
   Switch,
   TextField,
@@ -19,13 +18,8 @@ import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
-import {
-  createCvAppearancePalette,
-  cvAppearancePresets,
-  defaultCvAppearance,
-  normalizeCvAppearanceColor,
-  type CvAppearancePreset,
-} from "~/lib/cv-appearance";
+import { defaultCvAppearance } from "~/lib/cv-appearance";
+import { ThemeSettings } from "./theme-settings";
 import {
   cvVisibilities,
   exploreVisibilityDescription,
@@ -91,149 +85,10 @@ function SectionDivider() {
   return <Box className="border-border border-t" />;
 }
 
-const appearancePresets = Object.entries(cvAppearancePresets) as ReadonlyArray<
-  [CvAppearancePreset, (typeof cvAppearancePresets)[CvAppearancePreset]]
->;
-
-function appearancePresetLabel(preset: CvAppearancePreset): string {
-  switch (preset) {
-    case "white":
-      return m.profile_form_theme_preset_white();
-    case "sand":
-      return m.profile_form_theme_preset_sand();
-    case "mist":
-      return m.profile_form_theme_preset_mist();
-    case "blush":
-      return m.profile_form_theme_preset_blush();
-    case "sage":
-      return m.profile_form_theme_preset_sage();
-  }
-}
-
-function ThemePreview({ appearance }: { readonly appearance: CvAppearance }) {
-  const palette = createCvAppearancePalette(appearance.backgroundColor);
-
-  return (
-    <figure
-      aria-label={m.profile_form_theme_preview()}
-      className="h-40 overflow-hidden rounded-container border p-dimension-5"
-      style={{
-        backgroundColor: appearance.backgroundColor,
-        borderColor: palette.borderColor,
-      }}
-    >
-      <figcaption className="sr-only">{m.profile_form_theme_preview()}</figcaption>
-      <span
-        className="block h-dimension-3 w-2/5 rounded-pill"
-        style={{ backgroundColor: palette.primaryTextColor }}
-      />
-      <span
-        className="mt-dimension-5 block h-px w-full"
-        style={{ backgroundColor: palette.borderColor }}
-      />
-      <span
-        className="mt-dimension-4 block h-dimension-1 w-4/5 rounded-pill"
-        style={{ backgroundColor: palette.secondaryTextColor }}
-      />
-      <span
-        className="mt-dimension-2 block h-dimension-1 w-3/5 rounded-pill opacity-70"
-        style={{ backgroundColor: palette.tertiaryTextColor }}
-      />
-      <span
-        className="mt-dimension-5 block h-dimension-5 w-20 rounded-pill"
-        style={{ backgroundColor: palette.subtleSurfaceColor }}
-      />
-    </figure>
-  );
-}
-
-function ThemeSettings({
-  disabled,
-  onChange,
-  appearance,
-}: {
-  readonly disabled: boolean;
-  readonly onChange: (appearance: CvAppearance) => void;
-  readonly appearance: CvAppearance;
-}) {
-  const selectedPreset = appearancePresets.find(
-    ([, color]) => color === appearance.backgroundColor,
-  )?.[0];
-
-  return (
-    <fieldset disabled={disabled}>
-      <legend className="sr-only">{m.profile_form_theme_settings()}</legend>
-      <p className="text-body-small text-foreground-neutral-subtle" id="cv-theme-description">
-        {m.profile_form_theme_description()}
-      </p>
-      <div className="mt-dimension-5 grid gap-dimension-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.8fr)]">
-        <VStack gap="x5">
-          <div>
-            <p className="mb-dimension-2 text-label font-medium">
-              {m.profile_form_theme_presets()}
-            </p>
-            <RadioGroup.Root
-              aria-describedby="cv-theme-description"
-              aria-label={m.profile_form_theme_presets()}
-              className="grid grid-cols-2 gap-dimension-2"
-              onValueChange={(value) =>
-                onChange({ backgroundColor: cvAppearancePresets[value as CvAppearancePreset] })
-              }
-              value={selectedPreset ?? ""}
-            >
-              {appearancePresets.map(([preset, color]) => (
-                <RadioGroup.Item
-                  className="min-w-0 rounded-container border border-stroke-neutral bg-background-layer px-dimension-2 py-dimension-2 has-[[data-checked]]:border-border-brand"
-                  key={preset}
-                  label={
-                    <span className="inline-flex min-w-0 items-center gap-dimension-2">
-                      <span
-                        aria-hidden="true"
-                        className="size-dimension-6 shrink-0 rounded-control-small border border-stroke-neutral"
-                        style={{ backgroundColor: color }}
-                      />
-                      <span className="truncate">{appearancePresetLabel(preset)}</span>
-                    </span>
-                  }
-                  value={preset}
-                />
-              ))}
-            </RadioGroup.Root>
-          </div>
-          <Field.Root controlId="cv-theme-custom-color">
-            <Field.Label htmlFor="cv-theme-custom-color">
-              {m.profile_form_theme_custom_color()}
-            </Field.Label>
-            <div className="flex min-h-11 items-center gap-dimension-3 rounded-control border border-stroke-control bg-background-layer px-dimension-3">
-              <input
-                aria-describedby="cv-theme-custom-color-description"
-                className="size-dimension-7 shrink-0 cursor-pointer rounded-control-small border-0 bg-transparent p-0 disabled:cursor-not-allowed"
-                id="cv-theme-custom-color"
-                onChange={(event) =>
-                  onChange({ backgroundColor: normalizeCvAppearanceColor(event.target.value) })
-                }
-                type="color"
-                value={appearance.backgroundColor}
-              />
-              <span className="font-mono text-body-small text-foreground-neutral">
-                {appearance.backgroundColor}
-              </span>
-            </div>
-            <Field.Footer>
-              <Field.Description id="cv-theme-custom-color-description">
-                {m.profile_form_theme_custom_color_description()}
-              </Field.Description>
-            </Field.Footer>
-          </Field.Root>
-        </VStack>
-        <ThemePreview appearance={appearance} />
-      </div>
-    </fieldset>
-  );
-}
-
 interface ProfileSettingsFormProps {
   readonly idPrefix?: string;
+  readonly previewName?: string;
+  readonly previewHeadline?: string;
   readonly discoverable?: boolean;
   readonly onDeleteAccount?: () => Promise<void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
@@ -255,6 +110,8 @@ interface ProfileSettingsFormProps {
 
 export function ProfileSettingsForm({
   idPrefix = "",
+  previewName,
+  previewHeadline,
   discoverable = false,
   onDeleteAccount,
   onDiscoverabilityChange,
@@ -433,6 +290,8 @@ export function ProfileSettingsForm({
           <SettingsSection title={m.profile_form_theme_settings()}>
             <ThemeSettings
               appearance={appearance}
+              name={previewName}
+              headline={previewHeadline}
               disabled={!onAppearanceChange || changingAppearance}
               onChange={(nextAppearance) => void updateAppearance(nextAppearance)}
             />
