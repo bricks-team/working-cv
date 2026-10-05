@@ -48,13 +48,91 @@ describe("ProfileSettingsForm", () => {
       expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#FFF8ED" }),
     );
 
-    fireEvent.change(screen.getByLabelText("themeCustomColor"), {
-      target: { value: "#123456" },
-    });
+    fireEvent.change(
+      screen.getByLabelText("themeCustomColor", { selector: 'input[type="color"]' }),
+      {
+        target: { value: "#123456" },
+      },
+    );
     await waitFor(() =>
       expect(onAppearanceChange).toHaveBeenLastCalledWith({ backgroundColor: "#123456" }),
     );
     expect(screen.getByText("#123456")).toBeVisible();
+  });
+
+  it.each(["#fff8ed", "#fFf8Ed"])(
+    "recognizes a saved preset regardless of HEX case: %s",
+    async (backgroundColor) => {
+      const user = userEvent.setup();
+      const onAppearanceChange = vi.fn().mockResolvedValue(true);
+      render(
+        <ProfileSettingsForm
+          appearance={{ backgroundColor }}
+          onAppearanceChange={onAppearanceChange}
+        />,
+      );
+      await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+      expect(screen.getByRole("radio", { name: "themePresetSand" })).toBeChecked();
+      const color = screen.getByRole("textbox", { name: "themeHexColor" });
+      expect(color).toHaveValue("#FFF8ED");
+      const apply = screen.getByRole("button", { name: "themeApplyColor" });
+      expect(apply).toBeDisabled();
+      await user.clear(color);
+      await user.type(color, backgroundColor);
+      await user.keyboard("{Enter}");
+      expect(apply).toBeDisabled();
+      expect(onAppearanceChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("validates HEX input and saves a normalized color only when applied", async () => {
+    const user = userEvent.setup();
+    const onAppearanceChange = vi.fn().mockResolvedValue(true);
+    render(<ProfileSettingsForm onAppearanceChange={onAppearanceChange} />);
+    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+    const color = screen.getByRole("textbox", { name: "themeHexColor" });
+    await user.clear(color);
+    await user.type(color, "zzzzzz");
+    await user.tab();
+    expect(color).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("button", { name: "themeApplyColor" })).toBeDisabled();
+    expect(onAppearanceChange).not.toHaveBeenCalled();
+    await user.clear(color);
+    await user.type(color, "123abc");
+    expect(onAppearanceChange).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(onAppearanceChange).toHaveBeenCalledWith({ backgroundColor: "#123ABC" }),
+    );
+    expect(screen.getByRole("textbox", { name: "themeHexColor" })).toBe(color);
+    expect(color).toHaveValue("#123ABC");
+  });
+
+  it("restores the preview and custom input when saving a theme fails", async () => {
+    const user = userEvent.setup();
+    const onAppearanceChange = vi.fn().mockResolvedValue(false);
+    render(<ProfileSettingsForm onAppearanceChange={onAppearanceChange} />);
+    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+    await user.click(screen.getByRole("radio", { name: "themePresetMidnight" }));
+    await waitFor(() =>
+      expect(onAppearanceChange).toHaveBeenCalledWith({ backgroundColor: "#18212F" }),
+    );
+    expect(screen.getByRole("radio", { name: "themePresetWhite" })).toBeChecked();
+    expect(screen.getByRole("textbox", { name: "themeHexColor" })).toHaveValue("#FFFFFF");
+    expect(screen.getByRole("figure", { name: "themePreview" })).toHaveStyle({
+      backgroundColor: "#FFFFFF",
+    });
+  });
+
+  it("keeps all theme controls unavailable without a save handler", async () => {
+    const user = userEvent.setup();
+    render(<ProfileSettingsForm />);
+    await user.click(screen.getByRole("tab", { name: "themeSettings" }));
+    expect(screen.getByRole("textbox", { name: "themeHexColor" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "themePresetSand" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("updates the saved language preference", async () => {

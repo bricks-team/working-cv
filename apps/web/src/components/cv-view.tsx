@@ -195,10 +195,7 @@ export function CvView({
             wrap="wrap"
           >
             {profileMetadata.map(({ kind, value }) => (
-              <span
-                className="min-w-0 max-w-full break-words text-text-tertiary opacity-80"
-                key={kind}
-              >
+              <span className="min-w-0 max-w-full break-words text-text-tertiary" key={kind}>
                 {kind === "phone" ? (
                   <a
                     className="underline decoration-text-tertiary underline-offset-4"

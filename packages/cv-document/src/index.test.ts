@@ -5,6 +5,7 @@ import {
   parseCvDocument,
   parseCvDocumentPayload,
   cvDocumentMaxBytes,
+  cvPdfOptionsSchema,
 } from "./index";
 
 const position = {
@@ -190,5 +191,33 @@ describe("CV document trust boundary", () => {
       ],
     };
     expect(parseCvDocument(document)).toEqual(document);
+  });
+});
+
+describe("PDF export options trust boundary", () => {
+  const options = {
+    appearance: { background: "white" },
+    certificationIds: [],
+    educationIds: [],
+    includeAvatar: false,
+    positionIds: ["role-1"],
+    projectIds: [],
+  };
+
+  it.each(["white", "sand", "mist", "blush", "lavender"])(
+    "accepts the %s paper color without decorative settings",
+    (background) => {
+      const value = { ...options, appearance: { background } };
+      expect(cvPdfOptionsSchema.parse(value)).toEqual(value);
+    },
+  );
+
+  it.each([
+    { background: "navy" },
+    { background: "white", decoration: "none" },
+    { background: "sand", decoration: "dots" },
+    { background: "mist", decoration: "frame" },
+  ])("rejects unsupported PDF appearance fields and colors", (appearance) => {
+    expect(cvPdfOptionsSchema.safeParse({ ...options, appearance }).success).toBe(false);
   });
 });

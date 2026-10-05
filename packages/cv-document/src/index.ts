@@ -225,7 +225,6 @@ export function cvDocumentImageIds(document: CvDocument): Set<string> {
 export const cvPdfOptionsSchema = z.strictObject({
   appearance: z.strictObject({
     background: z.enum(["white", "sand", "mist", "blush", "lavender"]),
-    decoration: z.enum(["none", "dots", "frame"]),
   }),
   certificationIds: z.array(identifier).max(200),
   educationIds: z.array(identifier).max(200),

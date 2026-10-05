@@ -29,7 +29,7 @@ const data: CvPdfData = {
 describe("pdf export options", () => {
   it("selects every available PDF item by default", () => {
     expect(createDefaultCvPdfExportSelection(data)).toEqual({
-      appearance: { background: "white", decoration: "none" },
+      appearance: { background: "white" },
       certificationIds: ["certification-1"],
       educationIds: ["education-1"],
       includeAvatar: true,
@@ -40,7 +40,7 @@ describe("pdf export options", () => {
 
   it("removes only the chosen items from the generated PDF data", () => {
     const selected = applyCvPdfExportSelection(data, {
-      appearance: { background: "mist", decoration: "dots" },
+      appearance: { background: "mist" },
       certificationIds: ["certification-1"],
       educationIds: [],
       includeAvatar: false,
@@ -49,7 +49,7 @@ describe("pdf export options", () => {
     });
 
     expect(selected.avatarUrl).toBeUndefined();
-    expect(selected.appearance).toEqual({ background: "mist", decoration: "dots" });
+    expect(selected.appearance).toEqual({ background: "mist" });
     expect(selected.certifications).toHaveLength(1);
     expect(selected.educations).toHaveLength(0);
     expect(selected.positions).toHaveLength(1);
