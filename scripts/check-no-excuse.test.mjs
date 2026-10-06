@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -49,5 +49,33 @@ test("excludes generated contracts without skipping ordinary source paths", () =
     "apps/web/src/router.tsx",
   ]) {
     assert.equal(isIgnored(file), false);
+  }
+});
+
+test("excludes Nx caches while checking similarly named untracked source paths", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "working-cv-nx-cache-quality-"));
+  const script = path.resolve("scripts/check-no-excuse.mjs");
+  try {
+    execFileSync("git", ["init", "--quiet", root]);
+    for (const directory of [".nx/cache", "packages/example/.nx/cache"]) {
+      const cache = path.join(root, directory);
+      mkdirSync(cache, { recursive: true });
+      writeFileSync(path.join(cache, "README.md"), "Cache \u2014 generated content\n");
+      writeFileSync(path.join(cache, "source.ts"), "enum State { Ready }\n");
+    }
+    const cachedResult = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+    assert.equal(cachedResult.status, 0, cachedResult.stderr);
+
+    const source = path.join(root, ".nx-source");
+    mkdirSync(source);
+    writeFileSync(path.join(source, "source.ts"), "enum State { Ready }\n");
+    const sourceResult = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+    assert.equal(sourceResult.status, 1);
+    assert.ok(
+      sourceResult.stderr.includes(".nx-source/source.ts:1:1: [no-enum]"),
+      sourceResult.stderr,
+    );
+  } finally {
+    rmSync(root, { force: true, recursive: true });
   }
 });
