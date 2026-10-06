@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "@babel/parser";
 
 const EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
-const IGNORED_DIRS = new Set(["node_modules", ".git"]);
+const IGNORED_DIRS = new Set(["node_modules", ".git", ".nx"]);
 const EXCESSIVE_FONT_WEIGHT_RE =
   /font-(?:extrabold|black)|font-\[(?:[7-9]00|[1-9]\d{3,})\]|font-weight\s*:\s*(?:[7-9]00|[1-9]\d{3,})|fontWeight\s*[:=]\s*(?:[7-9]00|[1-9]\d{3,})/gi;
 const IDENTIFIER_RULES = [
