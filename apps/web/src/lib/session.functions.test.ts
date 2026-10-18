@@ -1,4 +1,8 @@
-import { getResponseHeaders, requestHandler } from "@tanstack/react-start/server";
+import {
+  appendResponseHeader,
+  createServerEntry,
+  getResponseHeaders,
+} from "@tanstack/react-start/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ request: vi.fn() }));
@@ -10,11 +14,14 @@ vi.mock("~/lib/browser-api/client", () => ({ requestBrowser: state.request }));
 import { getServerSession } from "./session.functions";
 
 function sessionResponse(headers = new Headers(), existingCookie?: string) {
-  const handle = requestHandler(async () => {
-    if (existingCookie) getResponseHeaders().append("set-cookie", existingCookie);
-    return Response.json(await getServerSession());
+  const handle = createServerEntry({
+    fetch: async () => {
+      if (existingCookie) appendResponseHeader("set-cookie", existingCookie);
+      const session = await getServerSession();
+      return Response.json(session, { headers: new Headers([...getResponseHeaders()]) });
+    },
   });
-  return handle(new Request("https://www.working.cv/dashboard", { headers }), {});
+  return handle.fetch(new Request("https://www.working.cv/dashboard", { headers }), {});
 }
 
 describe("SSR session forwarding", () => {

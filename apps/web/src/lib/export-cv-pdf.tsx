@@ -16,12 +16,12 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-import notoSansJpRegularUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-all-400-normal.woff?url";
-import notoSansJpSemiBoldUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-all-700-normal.woff?url";
-import notoSansScRegularUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-all-400-normal.woff?url";
-import notoSansScSemiBoldUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-all-700-normal.woff?url";
-import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-400-normal.woff?url";
-import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-all-700-normal.woff?url";
+import notoSansJpRegularUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-japanese-400-normal.woff?url";
+import notoSansJpSemiBoldUrl from "@fontsource/noto-sans-jp/files/noto-sans-jp-japanese-700-normal.woff?url";
+import notoSansScRegularUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff?url";
+import notoSansScSemiBoldUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-700-normal.woff?url";
+import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-chinese-traditional-400-normal.woff?url";
+import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-chinese-traditional-700-normal.woff?url";
 import type { Definition, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";

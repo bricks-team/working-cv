@@ -51,6 +51,10 @@ async function stop(child: ChildProcess) {
   }
 }
 
+function cancel() {
+  controller.abort();
+}
+
 async function main() {
   if (process.argv.length !== 2) throw new Error("This command accepts no arguments");
   const config: VerificationConfig = unstable_readConfig(
@@ -101,7 +105,6 @@ async function main() {
   await mkdir(artifacts, { recursive: true, mode: 0o700 });
   const directory = await mkdtemp(resolve(artifacts, "cv-verification-preview-"));
   let child: ChildProcess | undefined;
-  const cancel = () => controller.abort();
   process.once("SIGINT", cancel);
   process.once("SIGTERM", cancel);
   try {

@@ -17,24 +17,24 @@ vi.mock("~/paraglide/messages", () => ({
 afterEach(() => vi.restoreAllMocks());
 
 it("reorders items with the keyboard drag action", async () => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: HTMLElement) {
-      const item = this.closest("li");
-      const index = item ? [...(item.parentElement?.children ?? [])].indexOf(item) : 0;
-      const top = index * 40;
-      return {
-        bottom: top + 40,
-        height: 40,
-        left: 0,
-        right: 200,
-        top,
-        width: 200,
-        x: 0,
-        y: top,
-        toJSON: () => undefined,
-      };
-    },
-  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const item = this.closest("li");
+    const index = item ? [...(item.parentElement?.children ?? [])].indexOf(item) : 0;
+    const top = index * 40;
+    return {
+      bottom: top + 40,
+      height: 40,
+      left: 0,
+      right: 200,
+      top,
+      width: 200,
+      x: 0,
+      y: top,
+      toJSON: () => undefined,
+    };
+  });
   const onReorder = vi.fn();
   render(
     <SortableList
@@ -60,23 +60,23 @@ it("reorders items with the keyboard drag action", async () => {
 });
 
 it("rolls back a failed reorder and disables another drag while saving", async () => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: HTMLElement) {
-      const item = this.closest("li");
-      const index = item ? [...(item.parentElement?.children ?? [])].indexOf(item) : 0;
-      return {
-        bottom: index * 40 + 40,
-        height: 40,
-        left: 0,
-        right: 200,
-        top: index * 40,
-        width: 200,
-        x: 0,
-        y: index * 40,
-        toJSON: () => undefined,
-      };
-    },
-  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const item = this.closest("li");
+    const index = item ? [...(item.parentElement?.children ?? [])].indexOf(item) : 0;
+    return {
+      bottom: index * 40 + 40,
+      height: 40,
+      left: 0,
+      right: 200,
+      top: index * 40,
+      width: 200,
+      x: 0,
+      y: index * 40,
+      toJSON: () => undefined,
+    };
+  });
   let finish: (saved: boolean) => void = () => undefined;
   const onReorder = vi.fn(
     () =>

@@ -3,7 +3,7 @@ import { isValidElement, type ReactNode } from "react";
 import { setLocale } from "~/paraglide/runtime";
 
 const renderer = vi.hoisted(() => ({
-  fontRegister: vi.fn(),
+  fontRegister: vi.fn<(configuration: unknown) => void>(),
   pdf: vi.fn((_document: unknown) => ({ toBlob: vi.fn(async () => new Blob(["pdf"])) })),
 }));
 
@@ -20,6 +20,8 @@ vi.mock("@react-pdf/renderer", () => ({
 }));
 
 import { exportCvPdf } from "./export-cv-pdf";
+
+const registeredFonts = renderer.fontRegister.mock.calls.map(([configuration]) => configuration);
 
 interface MaterializedNode {
   readonly props: Record<string, unknown>;
@@ -84,13 +86,13 @@ describe("exportCvPdf", () => {
     const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     let download = "";
     let href = "";
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(this.isConnected).toBe(true);
-        download = this.download;
-        href = this.href;
-      });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.isConnected).toBe(true);
+      download = this.download;
+      href = this.href;
+    });
 
     const result = await exportCvPdf(
       {
@@ -228,12 +230,12 @@ describe("exportCvPdf", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     let connected = false;
     let download = "";
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
-      function (this: HTMLAnchorElement) {
-        connected = this.isConnected;
-        download = this.download;
-      },
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      connected = this.isConnected;
+      download = this.download;
+    });
 
     const result = await exportCvPdf(
       {
@@ -300,8 +302,8 @@ describe("exportCvPdf", () => {
   });
 
   it("registers the Markdown emphasis font variant used by the PDF renderer", () => {
-    expect(renderer.fontRegister).toHaveBeenCalledTimes(5);
-    expect(renderer.fontRegister).toHaveBeenCalledWith(
+    expect(registeredFonts).toHaveLength(5);
+    expect(registeredFonts).toContainEqual(
       expect.objectContaining({
         family: "Pretendard PDF Subset",
         fonts: expect.arrayContaining([
@@ -309,18 +311,12 @@ describe("exportCvPdf", () => {
         ]),
       }),
     );
-    expect(renderer.fontRegister).toHaveBeenCalledWith(
+    expect(registeredFonts).toContainEqual(
       expect.objectContaining({ family: "Pretendard PDF Full" }),
     );
-    expect(renderer.fontRegister).toHaveBeenCalledWith(
-      expect.objectContaining({ family: "Noto Sans JP PDF" }),
-    );
-    expect(renderer.fontRegister).toHaveBeenCalledWith(
-      expect.objectContaining({ family: "Noto Sans SC PDF" }),
-    );
-    expect(renderer.fontRegister).toHaveBeenCalledWith(
-      expect.objectContaining({ family: "Noto Sans TC PDF" }),
-    );
+    expect(registeredFonts).toContainEqual(expect.objectContaining({ family: "Noto Sans JP PDF" }));
+    expect(registeredFonts).toContainEqual(expect.objectContaining({ family: "Noto Sans SC PDF" }));
+    expect(registeredFonts).toContainEqual(expect.objectContaining({ family: "Noto Sans TC PDF" }));
   });
 
   it.each([

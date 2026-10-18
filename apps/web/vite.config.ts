@@ -21,6 +21,18 @@ export default defineConfig(({ command, mode }) => {
               codeSplitting: {
                 groups: [
                   {
+                    name: "motion-runtime",
+                    test: /node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
+                  },
+                  {
+                    name: "schema-runtime",
+                    test: /node_modules[\\/]zod[\\/]/,
+                  },
+                  {
+                    name: "ui-primitives",
+                    test: /node_modules[\\/](?:@base-ui|@floating-ui)[\\/]/,
+                  },
+                  {
                     name: "react-runtime",
                     test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
                   },

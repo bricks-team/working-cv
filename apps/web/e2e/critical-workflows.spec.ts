@@ -657,6 +657,10 @@ test("loads a server-managed document and manages a project", async ({ page }) =
 });
 
 test("uploads and removes a profile image through R2", async ({ page }) => {
+  const pdfWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning") pdfWarnings.push(message.text());
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
   await awaitDashboard(page);
@@ -724,6 +728,10 @@ test("uploads and removes a profile image through R2", async ({ page }) => {
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^e2e-user-working\.cv-\d{14}\.pdf$/);
   expect(avatarRequestsDuringExport).toBe(1);
+  const pdfStream = await pdfDownload.createReadStream();
+  const pdfBytes = Buffer.concat(await pdfStream.toArray());
+  expect(pdfBytes.toString("latin1")).toContain("/Subtype /Image");
+  expect(pdfWarnings).not.toContain("Buffer is not defined");
   await page.unroute("**/avatars/**");
 
   await page.goto("/dashboard");

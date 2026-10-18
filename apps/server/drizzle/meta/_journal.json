@@ -92,6 +92,13 @@
       "when": 1790423337144,
       "tag": "0012_windy_hiroim",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1792317500498,
+      "tag": "0013_auth-account-password",
+      "breakpoints": true
     }
   ]
 }

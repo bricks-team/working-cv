@@ -1,13 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader, getResponseHeaders } from "@tanstack/react-start/server";
+import {
+  appendResponseHeader,
+  getRequestHeader,
+  setResponseHeader,
+} from "@tanstack/react-start/server";
 import type { ServerSession } from "~/lib/browser-api/client";
 import { requestBrowser } from "~/lib/browser-api/client";
 
 export const getServerSession = createServerFn({ method: "GET" }).handler(async () => {
   const cookie = getRequestHeader("cookie");
-  const responseHeaders = getResponseHeaders();
-  responseHeaders.set("Cache-Control", "private, no-store");
-  responseHeaders.set("Vary", "Cookie");
+  setResponseHeader("Cache-Control", "private, no-store");
+  setResponseHeader("Vary", "Cookie");
   if (!cookie) return null;
 
   const clientIp = getRequestHeader("cf-connecting-ip");
@@ -23,6 +26,6 @@ export const getServerSession = createServerFn({ method: "GET" }).handler(async 
     signal: AbortSignal.timeout(12_000),
   });
   for (const updatedCookie of response.headers.getSetCookie())
-    responseHeaders.append("Set-Cookie", updatedCookie);
+    appendResponseHeader("Set-Cookie", updatedCookie);
   return (await response.json()) as ServerSession | null;
 });
