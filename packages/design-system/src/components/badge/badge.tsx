@@ -8,9 +8,9 @@ export type BadgeVariant = "weak" | "solid" | "outline";
 
 type InteractionHandler = `on${string}`;
 type PresentationalSpanProps = {
-  [Key in keyof ComponentProps<"span"> as Key extends InteractionHandler
-    ? never
-    : Key]: ComponentProps<"span">[Key];
+  [
+    Key in keyof ComponentProps<"span"> as Key extends InteractionHandler ? never : Key
+  ]: ComponentProps<"span">[Key];
 };
 
 export interface BadgeProps extends Omit<PresentationalSpanProps, "role" | "tabIndex"> {

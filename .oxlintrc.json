@@ -54,7 +54,13 @@
     ],
     "import/no-mutable-exports": "error",
     "eslint/no-throw-literal": "error",
-    "eslint/no-empty": "error"
+    "eslint/no-empty": "error",
+    "react/memo-dependencies": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/purity": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/static-components": "off"
   },
   "overrides": [
     {

@@ -11,35 +11,45 @@ import { checkRequestSecurity } from "./request-security";
 import { mcpApiHandler } from "./mcp";
 import { MCP_ROUTE, MCP_SCOPES } from "./oauth-permissions";
 import { createOAuthAuthorizationHandler, OAUTH_AUTHORIZE_ROUTE } from "./oauth-authorization";
-import type { ServerBindings } from "./env";
+import { parseServerEnv, type ServerBindings } from "./env";
 
-const oauthOptions = {
-  allowPlainPKCE: false,
-  apiHandler: mcpApiHandler,
-  apiRoute: MCP_ROUTE,
-  authorizeEndpoint: OAUTH_AUTHORIZE_ROUTE,
-  clientIdMetadataDocumentEnabled: true,
-  clientRegistrationEndpoint: "/oauth/register",
-  defaultHandler: createOAuthAuthorizationHandler(application),
-  scopesSupported: [...MCP_SCOPES],
-  tokenEndpoint: "/oauth/token",
-} satisfies OAuthProviderOptions<ServerBindings>;
+function createOAuthOptions(bindings: ServerBindings) {
+  return {
+    resourceMetadata: {
+      resource: new URL(MCP_ROUTE, parseServerEnv(bindings).BETTER_AUTH_URL).href,
+    },
+    apiHandler: mcpApiHandler,
+    apiRoute: MCP_ROUTE,
+    authorizeEndpoint: OAUTH_AUTHORIZE_ROUTE,
+    clientIdMetadataDocumentEnabled: true,
+    clientRegistrationEndpoint: "/oauth/register",
+    defaultHandler: createOAuthAuthorizationHandler(application),
+    scopesSupported: [...MCP_SCOPES],
+    tokenEndpoint: "/oauth/token",
+  } satisfies OAuthProviderOptions<ServerBindings>;
+}
 
-const oauthProvider = new OAuthProvider<ServerBindings>(oauthOptions);
-const guardedBindings = new WeakMap<ServerBindings, ServerBindings>();
+type OAuthContext = { bindings: ServerBindings; provider: OAuthProvider<ServerBindings> };
+const oauthContexts = new WeakMap<ServerBindings, OAuthContext>();
 
-export function getOAuthBindings(bindings: ServerBindings): ServerBindings {
-  const cached = guardedBindings.get(bindings);
+function getOAuthContext(bindings: ServerBindings): OAuthContext {
+  const cached = oauthContexts.get(bindings);
   if (cached) return cached;
   const guarded: ServerBindings = {
     ...bindings,
     OAUTH_KV: createGuardedOAuthNamespace(bindings, (userId) => isActiveUser(bindings, userId)),
     OAUTH_PROVIDER: undefined,
   };
-  guarded.OAUTH_PROVIDER = getOAuthApi(oauthOptions, guarded);
-  guardedBindings.set(bindings, guarded);
-  guardedBindings.set(guarded, guarded);
-  return guarded;
+  const options = createOAuthOptions(bindings);
+  guarded.OAUTH_PROVIDER = getOAuthApi(options, guarded);
+  const context = { bindings: guarded, provider: new OAuthProvider<ServerBindings>(options) };
+  oauthContexts.set(bindings, context);
+  oauthContexts.set(guarded, context);
+  return context;
+}
+
+export function getOAuthBindings(bindings: ServerBindings): ServerBindings {
+  return getOAuthContext(bindings).bindings;
 }
 
 export default {
@@ -64,7 +74,8 @@ export default {
         },
       );
     }
-    return oauthProvider.fetch(request, getOAuthBindings(bindings), context);
+    const oauth = getOAuthContext(bindings);
+    return oauth.provider.fetch(request, oauth.bindings, context);
   },
   scheduled(event, bindings) {
     return application.scheduled(event, getOAuthBindings(bindings));

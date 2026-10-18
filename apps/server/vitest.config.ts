@@ -11,7 +11,7 @@ export default defineConfig({
     pool: "threads",
     server: {
       deps: {
-        inline: ["graphql", /@pothos\//, "graphql-yoga"],
+        inline: ["graphql", /@pothos\//, "graphql-yoga", "@cloudflare/workers-oauth-provider"],
       },
     },
   },

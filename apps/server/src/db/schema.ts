@@ -95,6 +95,7 @@ export const account = sqliteTable(
       mode: "timestamp",
     }),
     scope: text("scope"),
+    password: text("password"),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
