@@ -1,3 +1,4 @@
+import { ownerData } from "~/db/owner-data";
 import { and, eq, sql } from "drizzle-orm";
 import {
   accountBackupMaxBytes,
@@ -12,14 +13,9 @@ import {
   matchesImageSignature,
 } from "./avatar-shared";
 import { createCvDocumentCipher } from "./cv-document-crypto";
-import { parseDocumentPayload, requireDocumentOwner, saveCvDocument } from "./cv-documents";
+import { parseDocumentPayload, saveCvDocument } from "./cv-documents";
 import { MAX_CV_IMAGE_BYTES, createRuntimeCvImageLifecycle } from "./cv-image";
-import {
-  getCvImage,
-  getReadableCvImage,
-  type CvImageLifecycle,
-  type CvImageRecord,
-} from "./cv-image-lifecycle";
+import { getCvImage, type CvImageLifecycle, type CvImageRecord } from "./cv-image-lifecycle";
 import { getDb } from "./db";
 import { cvDocumentRevision, cvVariant } from "./db/schema";
 import {
@@ -311,13 +307,14 @@ export async function restoreBackupDocument(
   ctx: GraphQLContext,
   input: { payload: string; version: number; expectedRevision: number },
 ) {
-  const userId = requireDocumentOwner(ctx);
+  const data = ownerData(ctx);
+  const { userId } = data;
   const document = parseDocumentPayload(input.payload, input.version);
   if (!(await isActiveUser(ctx.bindings, userId))) throw validationError("Account is unavailable");
   const bucket = requireAvatarBucket(ctx.bindings.AVATARS);
   const objects = await Promise.all(
     [...cvDocumentImageIds(document)].map(async (imageId) => {
-      const image = await getReadableCvImage(ctx.db, userId, imageId);
+      const image = await data.readableImage(imageId);
       return image ? bucket.head(image.objectKey) : null;
     }),
   );

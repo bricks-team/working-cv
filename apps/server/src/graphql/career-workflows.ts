@@ -1,13 +1,9 @@
+import { requireOwnerId } from "~/db/owner-data";
 import { restoreBackupDocument } from "~/account-backup";
 import { CvDocumentInput } from "./inputs";
 import { builder } from "./builder";
 import { CvDocumentRef, CvRef } from "./types";
-import {
-  loadCvHistory,
-  loadCvRevision,
-  requireDocumentOwner,
-  restoreCvRevision,
-} from "~/cv-documents";
+import { loadCvHistory, loadCvRevision, restoreCvRevision } from "~/cv-documents";
 import {
   applyCvVariant,
   deleteCvVariant,
@@ -117,7 +113,7 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_, args, ctx) => {
       await saveCvVariant(ctx, args);
-      return { userId: requireDocumentOwner(ctx) };
+      return { userId: requireOwnerId(ctx) };
     },
   }),
   applyCvVariant: t.field({
@@ -130,14 +126,14 @@ builder.mutationFields((t) => ({
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_, args, ctx) => {
       await deleteCvVariant(ctx, String(args.id));
-      return { userId: requireDocumentOwner(ctx) };
+      return { userId: requireOwnerId(ctx) };
     },
   }),
   revokeOAuthConnection: t.field({
     type: CvRef,
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_, args, ctx) => {
-      const userId = requireDocumentOwner(ctx);
+      const userId = requireOwnerId(ctx);
       await revokeRuntimeOAuthConnection(ctx.bindings, userId, String(args.id));
       return { userId };
     },
