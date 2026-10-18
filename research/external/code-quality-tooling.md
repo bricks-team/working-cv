@@ -1,9 +1,10 @@
 # 코드 품질 도구
 
-- Reviewed: 2026-10-06
+- Reviewed: 2026-10-18
 
 ### Sources
 
+- [TanStack Start server-function XSS 보안 권고](https://github.com/TanStack/router/security/advisories/GHSA-qx66-fv34-fjm8)
 - [Yarn workspace execution](https://yarnpkg.com/cli/workspaces/foreach)
 - [HTTP cache reuse 보안 권고](https://github.com/advisories/GHSA-ch52-4w7c-c8xp)
 - [HTTP cache reuse upstream issue](https://github.com/kornelski/http-cache-semantics/issues/56)
@@ -23,6 +24,7 @@
 
 ### Adopt
 
+- TanStack Start는 server-function 입력과 응답 경계의 XSS 수정 버전을 사용해요. `react-start` 1.168.60과 `start-server-core` 1.169.39 이상을 lockfile에서 확인하고 보안 감사와 프로덕션 빌드·브라우저 검증을 실행해요.
 - Yarn 감사는 전체 워크스페이스와 간접 의존성, 개발 도구를 포함하고 CI와 푸시 전 검증에서 실행해요. 사용 중단 안내만 제외하며 알려진 보안 권고는 심각도와 무관하게 실패로 처리해요.
 - GraphQL의 multipart 파싱 차단은 유지하고 의존성 자체도 보안 패치 버전으로 갱신해요. 요청 경계 차단과 라이브러리 업데이트를 함께 검증해요.
 - 상위 패키지가 취약 버전을 고정하거나 패치가 다른 major에만 있으면 해당 의존성 범위에 한정한 Yarn resolution을 사용해요. GraphQL Tools와 Tinypool은 패치 버전으로 고정하고 타입 검사, 단위 테스트, D1 통합과 브라우저 흐름으로 호환성을 검증해요. 기존 범위 안에서 패치할 수 있는 Seroval과 source-map-js는 lockfile만 갱신해요.
@@ -44,6 +46,7 @@
 
 ### Local Evidence
 
+- `apps/web/package.json`
 - `package.json`의 `security:audit`, `verify:local`과 `resolutions`
 - `yarn.lock`
 - `apps/server/src/graphql/handler.test.ts`
