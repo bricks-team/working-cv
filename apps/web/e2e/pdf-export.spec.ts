@@ -1,5 +1,8 @@
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "./fixtures";
+
+const pdfModulePath = `/@fs${fileURLToPath(import.meta.resolve("pdfjs-dist/build/pdf.mjs"))}`;
+const pdfWorkerPath = `/@fs${fileURLToPath(import.meta.resolve("pdfjs-dist/build/pdf.worker.min.mjs"))}`;
 
 for (const [locale, localizedText] of [
   ["ja", "日本語"],
@@ -26,17 +29,25 @@ for (const [locale, localizedText] of [
     }, localizedText);
     const download = await downloadPromise;
     const stream = await download.createReadStream();
-    const bytes = Uint8Array.from(Buffer.concat(await stream.toArray()));
-    const loadingTask = getDocument({ data: bytes });
-    const document = await loadingTask.promise;
-    let text: string;
-    try {
-      const pdfPage = await document.getPage(1);
-      const content = await pdfPage.getTextContent();
-      text = content.items.map((item) => ("str" in item ? item.str : "")).join("");
-    } finally {
-      await loadingTask.destroy();
-    }
+    const encodedPdf = Buffer.concat(await stream.toArray()).toString("base64");
+    const text = await page.evaluate(
+      async ({ data, modulePath, workerPath }) => {
+        const { getDocument, GlobalWorkerOptions } = await import(modulePath);
+        GlobalWorkerOptions.workerSrc = workerPath;
+        const loadingTask = getDocument({
+          data: Uint8Array.from(atob(data), (character) => character.charCodeAt(0)),
+        });
+        const document = await loadingTask.promise;
+        try {
+          const pdfPage = await document.getPage(1);
+          const content = await pdfPage.getTextContent();
+          return content.items.map((item: { str?: string }) => item.str ?? "").join("");
+        } finally {
+          await loadingTask.destroy();
+        }
+      },
+      { data: encodedPdf, modulePath: pdfModulePath, workerPath: pdfWorkerPath },
+    );
     expect(text).toContain("Ada Lovelace Łukasz Nguyễn");
     expect(text).toContain(localizedText);
   });
