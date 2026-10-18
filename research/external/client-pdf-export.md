@@ -15,7 +15,7 @@
 
 - 브라우저 인쇄 대화상자 대신 클라이언트에서 PDF Blob을 생성해 내보내요.
 - PDF 엔진과 글꼴은 내보내기 의도가 생긴 뒤에만 불러와 초기 화면 번들에서 제외해요.
-- 일본어와 중국어 PDF에는 Fontsource V5의 japanese, chinese-simplified, chinese-traditional WOFF 파일을 번들에 포함해 등록해요.
+- 일본어와 중국어 PDF에는 Fontsource V5의 japanese, chinese-simplified, chinese-traditional WOFF 파일을 번들에 포함해 등록하고, 전체 Pretendard를 fallback으로 지정해 확장 라틴 문자와 한국어도 같은 문서에 출력해요.
 - A4 문서에 Pretendard를 등록해 한국어와 영어를 같은 문서에서 선택 가능한 텍스트로 출력해요.
 - iOS와 iPadOS에서 파일 공유를 지원하면 같은 PDF Blob을 `File`로 감싸 운영체제의 저장·공유 시트에 전달해요.
 - Android Chrome은 네이티브 공유 지원 판정과 무관하게 Blob URL 다운로드를 사용해 기기의 다운로드 폴더에 저장해요.
@@ -42,5 +42,6 @@
 - `apps/web/src/lib/export-cv-pdf.test.tsx`
 - `apps/web/src/routes/dashboard/-components/dashboard-editor.tsx`
 - `apps/web/e2e/critical-workflows.spec.ts`
+- `apps/web/e2e/pdf-export.spec.ts`
 - `apps/server/src/avatar-ingest.ts`
 - `research/internal/oauth-avatar-r2-ingest.md`

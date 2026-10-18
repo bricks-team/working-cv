@@ -440,9 +440,12 @@ function CvPdfDocument({
     .filter((value): value is string => Boolean(value))
     .join("\n");
   const locale = getLocale();
-  const fontFamily =
-    localizedPdfFontFamilies[locale] ??
-    (supportsPretendardPdfSubset(fontText) ? pdfFontFamilies.subset : pdfFontFamilies.full);
+  const localizedFontFamily = localizedPdfFontFamilies[locale];
+  const fontFamily = localizedFontFamily
+    ? [localizedFontFamily, pdfFontFamilies.full]
+    : supportsPretendardPdfSubset(fontText)
+      ? pdfFontFamilies.subset
+      : pdfFontFamilies.full;
 
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>

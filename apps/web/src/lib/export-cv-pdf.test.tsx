@@ -323,7 +323,7 @@ describe("exportCvPdf", () => {
     ["ja", "Noto Sans JP PDF"],
     ["zh-Hans", "Noto Sans SC PDF"],
     ["zh-Hant", "Noto Sans TC PDF"],
-  ] as const)("uses the %s font for localized PDF text", async (locale, expectedFontFamily) => {
+  ] as const)("keeps a full Latin fallback for %s PDF text", async (locale, expectedFontFamily) => {
     setLocale(locale, { reload: false });
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
@@ -333,14 +333,16 @@ describe("exportCvPdf", () => {
       certifications: [],
       educations: [],
       positions: [],
-      profile: { displayName: "Localized CV" },
+      profile: { displayName: "Łukasz Nguyễn" },
       projects: [],
       username: "localized-cv",
     });
     const document = materialize(renderer.pdf.mock.calls.at(-1)?.[0]);
     const page = findMaterializedNodes(document, (node) => node.type === "Page")[0];
 
-    expect(page?.props.style).toContainEqual({ fontFamily: expectedFontFamily });
+    expect(page?.props.style).toContainEqual({
+      fontFamily: [expectedFontFamily, "Pretendard PDF Full"],
+    });
   });
 
   it("uses the compact font only when it contains every rendered glyph", async () => {
