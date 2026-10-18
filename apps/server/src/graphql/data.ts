@@ -1,14 +1,6 @@
+import { ownerData } from "~/db/owner-data";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import {
-  company,
-  companyLogo,
-  companyName,
-  cvDocument,
-  publicCv,
-  school,
-  schoolName,
-  user,
-} from "~/db/schema";
+import { company, companyLogo, companyName, publicCv, school, schoolName, user } from "~/db/schema";
 import { isAccountDeletionRecorded } from "~/account-deletion-ledger";
 import type { GraphQLContext } from "./context";
 
@@ -248,11 +240,10 @@ export async function searchSchools(
   });
 }
 
-export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
-  const storedDocument = await ctx.db.query.cvDocument.findFirst({
-    columns: { payload: true, version: true, revision: true },
-    where: eq(cvDocument.userId, userId),
-  });
+export async function loadCvDocument(ctx: GraphQLContext) {
+  const data = ownerData(ctx);
+  const { userId } = data;
+  const storedDocument = await data.document();
   if (!storedDocument) return null;
   return {
     payload: await ctx.documentCipher.decrypt(
@@ -265,26 +256,13 @@ export async function loadCvDocument(ctx: GraphQLContext, userId: string) {
   };
 }
 
-export async function loadCv(ctx: GraphQLContext, userId: string): Promise<CvSource | null> {
-  const owner = await ctx.db.query.user.findFirst({
-    columns: { id: true, image: true, username: true },
-    where: eq(user.id, userId),
-  });
+export async function loadCv(ctx: GraphQLContext): Promise<CvSource | null> {
+  const owner = await ownerData(ctx).profile();
   return owner ? { avatarUrl: owner.image, userId: owner.id, username: owner.username } : null;
 }
 
-export async function loadPublicCv(ctx: GraphQLContext, userId: string) {
-  return ctx.db.query.publicCv.findFirst({
-    columns: {
-      documentRevision: true,
-      discoverable: true,
-      payload: true,
-      publicUrlEnabled: true,
-      shareToken: true,
-      version: true,
-    },
-    where: eq(publicCv.userId, userId),
-  });
+export async function loadPublicCv(ctx: GraphQLContext) {
+  return ownerData(ctx).publication();
 }
 
 const publicCvColumns = {

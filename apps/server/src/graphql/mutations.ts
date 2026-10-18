@@ -1,10 +1,7 @@
 import { publishCvDocument, saveCvDocument, syncPublishedCvDocument } from "~/cv-documents";
-import { and, eq } from "drizzle-orm";
 import { GraphQLError } from "graphql";
-import { publicCv, user } from "~/db/schema";
-import { createShareToken } from "~/share-token";
+import { ownerData } from "~/db/owner-data";
 import { builder } from "./builder";
-import type { GraphQLContext } from "./context";
 import {
   CvDocumentInput,
   PublicCvInput,
@@ -15,13 +12,6 @@ import {
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
 import { isLanguagePreference } from "~/language-preference";
-
-function requireUserId(ctx: GraphQLContext): string {
-  if (!ctx.userId) {
-    throw new GraphQLError("Unauthorized", { extensions: { code: "UNAUTHENTICATED" } });
-  }
-  return ctx.userId;
-}
 
 function assertUsername(value: string): void {
   if (!isValidUsername(value)) {
@@ -45,14 +35,11 @@ builder.mutationType({
       type: UsernameRef,
       args: { input: t.arg({ type: UsernameInput, required: true }) },
       resolve: async (_root, { input }, ctx) => {
-        const userId = requireUserId(ctx);
+        const data = ownerData(ctx);
         const username = normalizeUsername(input.username);
         assertUsername(username);
         try {
-          await ctx.db
-            .update(user)
-            .set({ updatedAt: new Date(), username })
-            .where(eq(user.id, userId));
+          await data.updateProfile({ username });
         } catch {
           throw new GraphQLError("Username is unavailable", {
             extensions: { code: "BAD_USER_INPUT" },
@@ -65,14 +52,11 @@ builder.mutationType({
       type: PreferredLocaleRef,
       args: { locale: t.arg.string({ required: true }) },
       resolve: async (_root, { locale }, ctx) => {
-        const userId = requireUserId(ctx);
+        const data = ownerData(ctx);
         if (!isLanguagePreference(locale)) {
           throw validationError("Unsupported language preference");
         }
-        await ctx.db
-          .update(user)
-          .set({ preferredLocale: locale, updatedAt: new Date() })
-          .where(eq(user.id, userId));
+        await data.updateProfile({ preferredLocale: locale });
         return { locale };
       },
     }),
@@ -95,45 +79,35 @@ builder.mutationType({
       type: CvRef,
       args: { discoverable: t.arg.boolean({ required: true }) },
       resolve: async (_root, { discoverable }, ctx) => {
-        const userId = requireUserId(ctx);
-        const result = await ctx.db
-          .update(publicCv)
-          .set({ discoverable })
-          .where(
-            discoverable
-              ? and(eq(publicCv.userId, userId), eq(publicCv.publicUrlEnabled, true))
-              : eq(publicCv.userId, userId),
-          );
+        const data = ownerData(ctx);
+        const result = await data.setDiscoverability(discoverable);
         if (!result.meta.changes) {
           throw new GraphQLError("Publish the CV before enabling discovery", {
             extensions: { code: "BAD_USER_INPUT" },
           });
         }
-        return { userId };
+        return { userId: data.userId };
       },
     }),
     rotateCvShareToken: t.field({
       type: CvRef,
       resolve: async (_root, _args, ctx) => {
-        const userId = requireUserId(ctx);
-        const result = await ctx.db
-          .update(publicCv)
-          .set({ shareToken: createShareToken() })
-          .where(eq(publicCv.userId, userId));
+        const data = ownerData(ctx);
+        const result = await data.rotateShareToken();
         if (!result.meta.changes) {
           throw new GraphQLError("Publish the CV before creating a share link", {
             extensions: { code: "BAD_USER_INPUT" },
           });
         }
-        return { userId };
+        return { userId: data.userId };
       },
     }),
     unpublishCv: t.field({
       type: CvRef,
       resolve: async (_root, _args, ctx) => {
-        const userId = requireUserId(ctx);
-        await ctx.db.delete(publicCv).where(eq(publicCv.userId, userId));
-        return { userId };
+        const data = ownerData(ctx);
+        await data.unpublish();
+        return { userId: data.userId };
       },
     }),
   }),

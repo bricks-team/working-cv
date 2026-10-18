@@ -1,16 +1,10 @@
 import { builder } from "./builder";
 import { isShareToken } from "~/share-token";
-import { eq } from "drizzle-orm";
-import { user } from "~/db/schema";
+import { ownerData } from "~/db/owner-data";
 import {
   DEFAULT_VIEW_STATS_DAYS,
-  loadCvViewBreakdown,
   utcHour,
   type CvViewBreakdownRow,
-  loadCvViewDays,
-  loadCvViewHours,
-  loadCvViewWindowUniques,
-  loadCvViewTotal,
   resolveViewStatsHours,
   resolveViewStatsRange,
   type CvViewDay,
@@ -163,33 +157,28 @@ builder.node(CvRef, {
       type: CvDocumentRef,
       nullable: true,
       resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId
-          ? (parent.document ?? loadCvDocument(ctx, parent.userId))
-          : null,
+        ctx.userId === parent.userId ? (parent.document ?? loadCvDocument(ctx)) : null,
     }),
     preferredLocale: t.string({
       nullable: true,
       resolve: async (parent, _args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
-        const [owner] = await ctx.db
-          .select({ preferredLocale: user.preferredLocale })
-          .from(user)
-          .where(eq(user.id, parent.userId))
-          .limit(1);
+        const owner = await ownerData(ctx).profile();
         return owner?.preferredLocale ?? null;
       },
     }),
     publicSnapshot: t.field({
       type: PublicCvRef,
       nullable: true,
-      resolve: (parent, _args, ctx) => parent.publicSnapshot ?? loadPublicCv(ctx, parent.userId),
+      resolve: (parent, _args, ctx) =>
+        parent.publicSnapshot ?? (ctx.userId === parent.userId ? loadPublicCv(ctx) : null),
     }),
     shareToken: t.field({
       type: "String",
       nullable: true,
       resolve: async (parent, _args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
-        return (await loadPublicCv(ctx, parent.userId))?.shareToken ?? null;
+        return (await loadPublicCv(ctx))?.shareToken ?? null;
       },
     }),
     username: t.exposeString("username", { nullable: true }),
@@ -206,20 +195,21 @@ builder.node(CvRef, {
         if (ctx.userId !== parent.userId) return null;
         const now = new Date();
         const asOf = now.toISOString();
-        const totalViews = await loadCvViewTotal(ctx.db, parent.userId);
+        const data = ownerData(ctx);
+        const totalViews = await data.viewTotal();
         if (args.hours != null) {
           const { since } = resolveViewStatsHours(args.hours, now);
           const [hours, windowUniques, breakdown] = await Promise.all([
-            loadCvViewHours(ctx.db, parent.userId, since),
-            loadCvViewWindowUniques(ctx.db, parent.userId, since),
-            loadCvViewBreakdown(ctx.db, parent.userId, since, utcHour(now)),
+            data.viewHours(since),
+            data.viewWindowUniques(since),
+            data.viewBreakdown(since, utcHour(now)),
           ]);
           return { asOf, breakdown, days: [], hours, totalViews, windowUniques };
         }
         const range = resolveViewStatsRange(args, now);
-        const days = await loadCvViewDays(ctx.db, parent.userId, range.from, range.to);
+        const days = await data.viewDays(range.from, range.to);
         const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
-        const breakdown = await loadCvViewBreakdown(ctx.db, parent.userId, range.from, range.to);
+        const breakdown = await data.viewBreakdown(range.from, range.to);
         return { asOf, breakdown, days, hours: [], totalViews, windowUniques };
       },
     }),
@@ -231,7 +221,7 @@ builder.queryType({
     viewer: t.field({
       type: CvRef,
       nullable: true,
-      resolve: (_root, _args, ctx) => (ctx.userId ? loadCv(ctx, ctx.userId) : null),
+      resolve: (_root, _args, ctx) => (ctx.userId ? loadCv(ctx) : null),
     }),
     cvByUsername: t.field({
       type: CvRef,

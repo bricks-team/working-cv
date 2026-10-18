@@ -1,0 +1,281 @@
+import { and, desc, eq, lt, sql } from "drizzle-orm";
+import { GraphQLError } from "graphql";
+import type { CvDocument } from "@working-cv/cv-document";
+import type { Database } from "./index";
+import { cvDocument, cvDocumentRevision, cvVariant, publicCv, user } from "./schema";
+import { cvImagesReady, getReadableCvImage } from "../cv-image-lifecycle";
+import { createShareToken } from "../share-token";
+import {
+  loadCvViewTotal,
+  loadCvViewDays,
+  loadCvViewHours,
+  loadCvViewWindowUniques,
+  loadCvViewBreakdown,
+} from "../cv-views";
+
+const DOCUMENT_HISTORY_LIMIT = 50;
+
+type OwnerContext = { db: Database; userId: string | null };
+type PublicationValues = Pick<
+  typeof publicCv.$inferSelect,
+  "payload" | "version" | "displayName" | "headline" | "location" | "documentRevision" | "updatedAt"
+> & { updatedAt: Date };
+type PublicationState = { shareToken: string; publicUrlEnabled: boolean };
+
+function publicationValues(input: PublicationValues): PublicationValues {
+  return {
+    payload: input.payload,
+    version: input.version,
+    displayName: input.displayName,
+    headline: input.headline,
+    location: input.location,
+    documentRevision: input.documentRevision,
+    updatedAt: input.updatedAt,
+  };
+}
+
+export function requireOwnerId(ctx: Pick<OwnerContext, "userId">): string {
+  if (!ctx.userId)
+    throw new GraphQLError("Unauthorized", { extensions: { code: "UNAUTHENTICATED" } });
+  return ctx.userId;
+}
+
+/** Captures the authenticated owner; callers cannot supply a target owner or raw SQL. */
+export function ownerData(ctx: OwnerContext) {
+  const userId = requireOwnerId(ctx);
+  const db = ctx.db;
+  function currentDocument(revision: number, document: CvDocument) {
+    return sql`EXISTS (SELECT 1 FROM cv_document INNER JOIN user ON user.id = cv_document.user_id
+      WHERE cv_document.user_id = ${userId} AND cv_document.revision = ${revision} AND user.deletion_requested_at IS NULL) AND ${cvImagesReady(userId, document)}`;
+  }
+  return {
+    userId,
+    profile: async () =>
+      db.query.user.findFirst({
+        columns: { id: true, image: true, username: true, preferredLocale: true },
+        where: eq(user.id, userId),
+      }),
+    document: async () => db.query.cvDocument.findFirst({ where: eq(cvDocument.userId, userId) }),
+    publication: async () => db.query.publicCv.findFirst({ where: eq(publicCv.userId, userId) }),
+    updateProfile: async (values: { username?: string; preferredLocale?: string }) =>
+      db
+        .update(user)
+        .set({
+          username: values.username,
+          preferredLocale: values.preferredLocale,
+          updatedAt: new Date(),
+        })
+        .where(eq(user.id, userId)),
+    setDiscoverability: async (discoverable: boolean) =>
+      db
+        .update(publicCv)
+        .set({ discoverable })
+        .where(
+          and(
+            eq(publicCv.userId, userId),
+            discoverable ? eq(publicCv.publicUrlEnabled, true) : undefined,
+          ),
+        ),
+    rotateShareToken: async () =>
+      db
+        .update(publicCv)
+        .set({ shareToken: createShareToken() })
+        .where(eq(publicCv.userId, userId)),
+    unpublish: async () => db.delete(publicCv).where(eq(publicCv.userId, userId)),
+    history: async () =>
+      db
+        .select({
+          revision: cvDocumentRevision.revision,
+          createdAt: cvDocumentRevision.createdAt,
+          source: cvDocumentRevision.source,
+        })
+        .from(cvDocumentRevision)
+        .where(eq(cvDocumentRevision.userId, userId))
+        .orderBy(desc(cvDocumentRevision.revision))
+        .limit(DOCUMENT_HISTORY_LIMIT),
+    revision: async (revision: number) => {
+      const [stored] = await db
+        .select()
+        .from(cvDocumentRevision)
+        .where(
+          and(eq(cvDocumentRevision.userId, userId), eq(cvDocumentRevision.revision, revision)),
+        )
+        .limit(1);
+      return stored;
+    },
+    variants: async () =>
+      db
+        .select({
+          id: cvVariant.id,
+          name: cvVariant.name,
+          locale: cvVariant.locale,
+          createdAt: cvVariant.createdAt,
+          updatedAt: cvVariant.updatedAt,
+          pdfOptions: cvVariant.pdfOptions,
+        })
+        .from(cvVariant)
+        .where(eq(cvVariant.userId, userId))
+        .orderBy(desc(cvVariant.updatedAt))
+        .limit(20),
+    variant: async (id: string) => {
+      const [stored] = await db
+        .select()
+        .from(cvVariant)
+        .where(and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)))
+        .limit(1);
+      return stored;
+    },
+    deleteVariant: async (id: string) => {
+      const removed = await db
+        .delete(cvVariant)
+        .where(and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)))
+        .returning({ id: cvVariant.id });
+      return removed.length > 0;
+    },
+    variantCount: async () => {
+      const [result] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(cvVariant)
+        .where(eq(cvVariant.userId, userId));
+      return result?.count ?? 0;
+    },
+    readableImage: (imageId: string) => getReadableCvImage(db, userId, imageId),
+    viewTotal: () => loadCvViewTotal(db, userId),
+    viewDays: (since: string, until?: string) => loadCvViewDays(db, userId, since, until),
+    viewHours: (since: string) => loadCvViewHours(db, userId, since),
+    viewWindowUniques: (since: string) => loadCvViewWindowUniques(db, userId, since),
+    viewBreakdown: (since: string, until: string) => loadCvViewBreakdown(db, userId, since, until),
+    async saveDocument(
+      payload: string,
+      document: CvDocument,
+      expectedRevision: number,
+      source: string,
+    ) {
+      const revision = expectedRevision + 1;
+      const now = new Date();
+      const activeOwner = sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL) AND ${cvImagesReady(userId, document)}`;
+      const write =
+        expectedRevision === 0
+          ? db
+              .insert(cvDocument)
+              .select(
+                sql`SELECT ${userId}, ${payload}, 1, ${revision}, ${Math.floor(now.getTime() / 1000)} WHERE ${activeOwner}`,
+              )
+              .onConflictDoNothing()
+              .returning({ revision: cvDocument.revision })
+          : db
+              .update(cvDocument)
+              .set({ payload, version: 1, revision, updatedAt: now })
+              .where(
+                and(
+                  eq(cvDocument.userId, userId),
+                  eq(cvDocument.revision, expectedRevision),
+                  activeOwner,
+                ),
+              )
+              .returning({ revision: cvDocument.revision });
+      const [, written] = await db.batch([
+        db
+          .insert(cvDocumentRevision)
+          .select(sql`SELECT user_id, revision, payload, version, CASE WHEN updated_at > 0 THEN updated_at ELSE ${Math.floor(now.getTime() / 1000)} END, ${"baseline"}
+      FROM cv_document WHERE user_id = ${userId} AND revision = ${expectedRevision}`)
+          .onConflictDoNothing(),
+        write,
+        db
+          .insert(cvDocumentRevision)
+          .select(sql`SELECT user_id, revision, payload, version, updated_at, ${source}
+      FROM cv_document WHERE user_id = ${userId} AND revision = ${revision} AND payload = ${payload}`)
+          .onConflictDoNothing(),
+        db
+          .delete(cvDocumentRevision)
+          .where(
+            and(
+              eq(cvDocumentRevision.userId, userId),
+              lt(
+                cvDocumentRevision.revision,
+                sql`(SELECT revision - ${DOCUMENT_HISTORY_LIMIT - 1} FROM cv_document WHERE user_id = ${userId})`,
+              ),
+            ),
+          ),
+      ]);
+
+      return written.length > 0;
+    },
+    async publish(
+      input: PublicationValues,
+      document: CvDocument,
+      publicUrlEnabled: boolean,
+      previousState?: PublicationState | null,
+    ) {
+      const values = publicationValues(input);
+      const currentDocumentPredicate = currentDocument(values.documentRevision, document);
+      const previous = previousState;
+      const written = previous
+        ? await db
+            .update(publicCv)
+            .set({
+              ...values,
+              publicUrlEnabled,
+              ...(publicUrlEnabled ? {} : { discoverable: false }),
+            })
+            .where(
+              and(
+                eq(publicCv.userId, userId),
+                eq(publicCv.shareToken, previous.shareToken),
+                eq(publicCv.publicUrlEnabled, previous.publicUrlEnabled),
+                currentDocumentPredicate,
+              ),
+            )
+            .returning({ userId: publicCv.userId })
+        : await db
+            .insert(publicCv)
+            .select(
+              sql`SELECT ${userId}, ${values.payload}, 1, 0, ${publicUrlEnabled ? 1 : 0}, ${createShareToken()}, ${values.displayName}, ${values.headline}, ${values.location}, ${values.documentRevision}, ${Math.floor(values.updatedAt.getTime() / 1000)} WHERE ${currentDocumentPredicate}`,
+            )
+            .onConflictDoNothing()
+            .returning({ userId: publicCv.userId });
+
+      return written.length > 0;
+    },
+    async syncPublication(
+      input: PublicationValues,
+      document: CvDocument,
+      expectedShareToken: string,
+    ) {
+      const values = publicationValues(input);
+      const written = await db
+        .update(publicCv)
+        .set(values)
+        .where(
+          and(
+            eq(publicCv.userId, userId),
+            eq(publicCv.shareToken, expectedShareToken),
+            currentDocument(values.documentRevision, document),
+          ),
+        )
+        .returning({ userId: publicCv.userId });
+      return written.length > 0;
+    },
+    async saveVariant(
+      input: {
+        id: string;
+        name: string;
+        locale: string;
+        expectedRevision: number;
+        pdfOptions: string | null;
+      },
+      document: CvDocument,
+    ) {
+      const now = Math.floor(Date.now() / 1000);
+      const written = await db
+        .insert(cvVariant)
+        .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, payload, version, ${input.pdfOptions}, ${now}, ${now}
+        FROM cv_document WHERE user_id = ${userId} AND revision = ${input.expectedRevision}
+        AND EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND deletion_requested_at IS NULL)
+        AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < 20
+        AND ${cvImagesReady(userId, document)}`)
+        .returning({ id: cvVariant.id });
+      return written.length > 0;
+    },
+  };
+}
