@@ -1,4 +1,22 @@
-import { expect, test } from "./fixtures";
+import { expect, test as base } from "./fixtures";
+
+const test = base.extend<{ hydrationErrors: string[] }>({
+  hydrationErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => {
+        if (/hydration/i.test(error.message)) errors.push(error.message);
+      });
+      page.on("console", (message) => {
+        if (message.type() === "error" && /hydration/i.test(message.text()))
+          errors.push(message.text());
+      });
+      await use(errors);
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 const publicCvPayload = JSON.stringify({
   certificationOrder: ["certification-1"],
@@ -97,6 +115,10 @@ async function openPublicCv(
 ) {
   await page.setViewportSize(viewport);
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /^(light|dark)$/);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.backgroundColor))
+    .toBe("");
   await page.route("**/api/graphql", async (route) => {
     await route.fulfill({
       contentType: "application/json",

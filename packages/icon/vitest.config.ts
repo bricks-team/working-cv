@@ -5,6 +5,8 @@ export default defineConfig({
   cacheDir: ".artifacts/vitest",
   plugins: [react()],
   test: {
+    allowOnly: false,
+    setupFiles: ["../../scripts/vitest-setup.ts"],
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     pool: "threads",

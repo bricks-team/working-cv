@@ -12,9 +12,10 @@ vi.mock("~/paraglide/runtime", () => ({ getLocale: () => "ko" }));
 import { TelemetryProvider, trackMutation } from "./telemetry";
 
 describe("product telemetry", () => {
-  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  beforeEach(() =>
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true }),
+  );
   afterEach(() => {
-    vi.useRealTimers();
     requestBrowser.mockClear();
   });
 

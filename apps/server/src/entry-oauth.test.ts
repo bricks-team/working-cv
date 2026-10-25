@@ -21,16 +21,21 @@ function bindingsFor(origin: string) {
   };
 }
 
-const executionContext: ExecutionContext = {
-  waitUntil: vi.fn(),
-  passThroughOnException: vi.fn(),
-  props: {},
-  exports: {},
-  abort: vi.fn(),
-  get tracing(): never {
-    throw new Error("Tracing is unavailable in this test");
-  },
-};
+function createExecutionContext(): ExecutionContext {
+  return {
+    waitUntil: vi.fn(),
+    passThroughOnException: vi.fn(),
+    props: {},
+    exports: {},
+    abort: vi.fn(),
+    mapVirtualHost: () => {
+      throw new Error("Virtual hosts are unavailable in this test");
+    },
+    get tracing(): never {
+      throw new Error("Tracing is unavailable in this test");
+    },
+  };
+}
 
 describe("OAuth resource binding", () => {
   it.each(["https://api.example.test", "http://localhost:8787"])(
@@ -42,14 +47,14 @@ describe("OAuth resource binding", () => {
           headers: { "cf-connecting-ip": "192.0.2.1" },
         }),
         bindings,
-        executionContext,
+        createExecutionContext(),
       );
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ resource: `${origin}/mcp` });
       const unauthenticated = await worker.fetch(
         new Request(`${origin}/mcp`, { headers: { "cf-connecting-ip": "192.0.2.1" } }),
         bindings,
-        executionContext,
+        createExecutionContext(),
       );
       expect(unauthenticated.status).toBe(401);
       expect(unauthenticated.headers.get("www-authenticate")).toContain(

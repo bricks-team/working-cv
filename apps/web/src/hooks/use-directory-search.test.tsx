@@ -8,12 +8,11 @@ const locale = vi.hoisted(() => ({ value: "en" }));
 vi.mock("~/paraglide/runtime", () => ({ getLocale: () => locale.value }));
 
 afterEach(() => {
-  vi.useRealTimers();
   locale.value = "en";
 });
 
 it("debounces input, cancels stale requests, and reuses results per locale", () => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const cache = new DirectorySearchCache<string>();
   const cancelled = vi.fn();
   const fetchResults = vi.fn((search: string, language: string) =>
@@ -60,7 +59,7 @@ it("debounces input, cancels stale requests, and reuses results per locale", () 
 });
 
 it("clears failed searches and cancels pending work on unmount", () => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const cache = new DirectorySearchCache<string>();
   const fetchResults = vi.fn(() =>
     Observable.create<readonly string[]>((sink) => sink.error(new Error("Unavailable"))),

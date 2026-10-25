@@ -85,13 +85,14 @@ describe("Field", () => {
     expect(document.querySelector('input[name="role"]')).toBeRequired();
   });
 
-  it("keeps the error alert role when callers pass a different role", () => {
+  it("keeps alert semantics for runtime callers with unexpected role props", () => {
+    const runtimeProps = { role: "status" };
     render(
       <Field.Root invalid>
-        <Field.Error role="status">Invalid</Field.Error>
+        <Field.Error {...runtimeProps}>Invalid</Field.Error>
       </Field.Root>,
     );
-    expect(screen.getByText("Invalid")).toHaveAttribute("role", "alert");
+    expect(screen.getByRole("alert")).toHaveTextContent("Invalid");
   });
 
   it("does not render an error message for a valid field", () => {

@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "./theme-provider";
 
 const matchMedia = vi.fn(() => ({
@@ -8,7 +8,7 @@ const matchMedia = vi.fn(() => ({
   removeEventListener: vi.fn(),
 }));
 
-vi.stubGlobal("matchMedia", matchMedia);
+beforeEach(() => vi.stubGlobal("matchMedia", matchMedia));
 
 afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
@@ -18,10 +18,7 @@ afterEach(() => {
 
 describe("ThemeProvider", () => {
   it("applies the persisted theme and clears interim bootstrap background", () => {
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      value: { getItem: () => "dark" },
-    });
+    vi.stubGlobal("localStorage", { getItem: () => "dark" });
     document.documentElement.style.backgroundColor = "oklch(0.1 0 none)";
 
     render(
@@ -37,10 +34,7 @@ describe("ThemeProvider", () => {
   });
 
   it("follows the OS preference when storage is unset", () => {
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      value: { getItem: () => null },
-    });
+    vi.stubGlobal("localStorage", { getItem: () => null });
     matchMedia.mockReturnValue({
       addEventListener: vi.fn(),
       matches: true,

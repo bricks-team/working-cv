@@ -6,7 +6,6 @@ import { requestBrowser } from "~/lib/browser-api/client";
 import { getCurrentEnvironment } from "./environment";
 vi.mock("~/lib/browser-api/client", () => ({ requestBrowser: vi.fn() }));
 afterEach(() => {
-  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 it("never shares authenticated response-cache entries between server requests", async () => {

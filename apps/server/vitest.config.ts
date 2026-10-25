@@ -7,6 +7,8 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    allowOnly: false,
+    setupFiles: ["../../scripts/vitest-setup.ts"],
     environment: "node",
     include: ["src/**/*.test.ts"],
     pool: "threads",

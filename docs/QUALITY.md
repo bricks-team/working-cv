@@ -27,18 +27,10 @@ Release readiness requires all five jobs to succeed. Cancelled, skipped, and fai
 Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
 
-## Select tests
+## Test contracts
 
-Automate authentication, authorization, encryption, publication, data loss, migration, and user-input boundaries.
-Retain accessibility, keyboard behavior, complex state changes, and actual regressions.
-Do not test CSS class lists, decoration, or framework prop forwarding.
-Protect shared behavior in its owning package and verify representative application connections.
-Before removing a test, identify the remaining contract that protects its risk.
-
-Test pure calculations without React. Use independent rules or fixed fixtures for expected results.
-Calendar tests use the Gregorian 400-year cycle, month lengths, and weekday accumulation.
-Timeline tests use explicit month boundaries. Ordering tests preserve entries while ignoring unknown and repeated IDs.
-Use component tests for save recovery, visibility, focus, and keyboard contracts that require DOM integration.
+Follow [testing](testing.md) for retention, ports, lifecycle, focused-case checks, and compiler coverage.
+Calendar regression uses the Gregorian 400-year cycle. Timeline and ordering tests use independent month boundaries and explicit fixtures.
 
 ## Browser evidence
 

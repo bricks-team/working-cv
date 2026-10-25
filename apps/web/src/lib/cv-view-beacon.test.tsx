@@ -12,8 +12,6 @@ function Visitor() {
 }
 afterEach(() => {
   vi.clearAllMocks();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 describe("public view beacon", () => {
   it("strips path, query, fragment and credentials before transmission", () => {
