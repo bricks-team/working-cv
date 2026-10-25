@@ -7,7 +7,6 @@ export interface CalendarDate {
 
 export type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-/** A Sunday, used to anchor weekday labels without depending on the current date. */
 const SUNDAY_ANCHOR: CalendarDate = { day: 7, month: 1, year: 2024 };
 
 export function toUtcDate({ day, month, year }: CalendarDate): Date {
@@ -21,12 +20,10 @@ function fromUtcDate(date: Date): CalendarDate {
   return { day: date.getUTCDate(), month: date.getUTCMonth() + 1, year: date.getUTCFullYear() };
 }
 
-/** Reads a local `Date` as the calendar day the visitor sees on their clock. */
 export function fromLocalDate(date: Date): CalendarDate {
   return { day: date.getDate(), month: date.getMonth() + 1, year: date.getFullYear() };
 }
 
-/** Renders a calendar day as the matching local `Date`, which callers expect back. */
 export function toLocalDate({ day, month, year }: CalendarDate): Date {
   const date = new Date(0);
   date.setFullYear(year, month - 1, day);
@@ -96,10 +93,7 @@ export function resolveWeekStartsOn(locale: string): WeekDay {
   return firstDay === undefined ? 0 : ((firstDay % 7) as WeekDay);
 }
 
-/**
- * Lists the calendar cells of a month, week by week. Days outside the month
- * come back as `null` so they can render as blanks rather than dim numbers.
- */
+/** Out-of-month cells return null and render as blanks. */
 export function buildMonthWeeks(
   month: CalendarDate,
   weekStartsOn: WeekDay,

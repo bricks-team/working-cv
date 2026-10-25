@@ -392,7 +392,6 @@ export async function loadDiscoverableCvs(
   };
 }
 
-/** Explore shows a short, freshly updated sample rather than a browsable index. */
 export async function loadRecentCvs(
   ctx: GraphQLContext,
   limit: number,

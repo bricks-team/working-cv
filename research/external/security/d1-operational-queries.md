@@ -1,26 +1,29 @@
-# D1 운영 문서 쿼리
+# D1 operational queries
 
 - Reviewed: 2026-09-26
 
 ### Sources
 
 - [Cloudflare D1 Query API](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/)
-- [Wrangler 인증 명령](https://developers.cloudflare.com/workers/wrangler/commands/general/)
+- [developers.cloudflare.com general](https://developers.cloudflare.com/workers/wrangler/commands/general/)
 
 ### Adopt
 
-- 원격 키 회전은 D1 Query API에 SQL과 매개변수를 분리해 전달하고 실제 반환 행으로 비교 후 갱신 성공을 판단해요.
-- 현재 Wrangler 인증을 자식 프로세스 내부에서 읽고, 인증 정보 출력과 디스크 로그를 차단해요. 대상 데이터베이스는 저장소 설정에서 확인하고 계정이 여러 개이면 명시적인 계정 선택을 요구해요.
-- 이전 암호문과 버전을 갱신 조건에 포함해 실행 중 바뀐 문서를 덮어쓰지 않아요. 문서와 토큰은 진단 출력에 포함하지 않아요.
+- Remote rotation separates SQL from parameters through the D1 Query API. Returned rows establish compare-and-update success.
+- Read Wrangler authentication inside the child process and suppress credential output and disk logs.
+- Resolve the target database from repository configuration. Require an explicit account selection when multiple accounts exist.
+- Match previous ciphertext and version before updating. Keep documents and tokens out of diagnostics.
 
 ### Do Not Adopt
 
-- 원격 SQL 파일 가져오기의 실행 통계를 SELECT 또는 RETURNING 결과로 취급하지 않아요.
-- 문서 본문을 프로세스 명령행이나 원격 쿼리의 SQL 리터럴에 넣지 않아요. 로컬 Wrangler 실행에는 접근이 제한된 임시 SQL 파일을 사용해요. 런타임 요청은 기존 D1 바인딩을 유지하고 운영 스크립트에만 REST 경계를 적용해요.
+- Remote import statistics are not SELECT or RETURNING rows.
+- Do not put document bodies in command arguments or remote SQL literals.
+- Local Wrangler uses restricted temporary SQL files. Runtime requests retain D1 bindings; only operational scripts use REST.
 
 ### Provenance
 
-- 공식 API의 요청·응답 계약과 인증 명령 설명을 근거로 사용해요. 외부 구현 코드는 복사하지 않아요. 인증 명령의 로그 동작은 설치된 Wrangler 버전과 회귀 테스트를 함께 확인해요.
+- Official API schemas and authentication documentation establish request and response behavior.
+- Verify logging against installed Wrangler and regression tests. No external implementation is copied.
 
 ### Local Evidence
 

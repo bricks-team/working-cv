@@ -1,11 +1,13 @@
-# 연구 근거
+# Research evidence
 
-이 폴더는 현재 구현 결정을 이해하는 데 계속 필요한 근거만 보존해요. backlog, 작업 계획, 리뷰 기록과 완료된 조사 결과는 Git 기록에 맡겨요.
+Keep only source interpretation needed to understand a current implementation decision.
+GitHub owns backlog, plans, and delivery results. Git history retains completed narratives.
 
-- `external/`은 검토일과 1차 출처, 채택 여부, 출처 제약과 로컬 근거를 기록해요.
-- `internal/`은 소스만으로 이해하기 어려운 저장소 내부 결정을 기록해요.
-- `template.md`는 validator가 요구하는 형식을 제공해요.
+- `external/` records review dates, primary sources, adoption, source restrictions, and local evidence.
+- `internal/` records decisions that source alone cannot explain.
+- [The template](template.md) defines the required note structure.
 
-외부 자료는 동작을 판단하는 근거일 뿐 코드, 브랜드, API, asset과 token을 복사할 권한이 아니에요. 현재 구현의 최종 근거는 `DESIGN.md`, 소스, 테스트와 Storybook이에요.
-
-근거가 오래되었거나 로컬 근거가 사라졌거나 구현과 같은 내용을 반복하면 노트를 갱신하지 않고 제거해요. 시간이 변할 수 있는 사실은 사용하기 전에 1차 출처에서 다시 확인해요.
+Sources do not grant permission to copy code, brands, APIs, assets, or tokens.
+Source, tests, [design](../DESIGN.md), and Storybook define current behavior.
+Remove a note when its local evidence disappears or it only repeats implementation.
+Verify time-sensitive facts against primary sources before use. Preserve source restrictions when you edit a note.

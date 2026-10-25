@@ -17,11 +17,7 @@ function prefersReducedMotion() {
   );
 }
 
-/**
- * One scroll-snapping column of the year and month panel. The column is a plain
- * scroller so touch momentum stays native; the committed value is whatever row
- * the scroll settles on.
- */
+/** Keep touch momentum native. Commit the row only after scrolling settles. */
 function WheelColumn({
   label,
   onValueChange,

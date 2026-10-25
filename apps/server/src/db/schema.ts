@@ -248,7 +248,7 @@ export const publicCv = sqliteTable(
     headline: text("headline"),
     location: text("location"),
     documentRevision: integer("document_revision").notNull().default(1),
-    /** Last time the snapshot was written, used to order the Explore listing. */
+
     updatedAt: integer("updated_at", { mode: "timestamp" }),
   },
   (table) => [
@@ -258,7 +258,7 @@ export const publicCv = sqliteTable(
   ],
 );
 
-/** One aggregate row per profile per day. Raw view events are never stored. */
+/** Store aggregate counts only; never retain raw view events. */
 export const cvViewDaily = sqliteTable(
   "cv_view_daily",
   {
@@ -272,10 +272,6 @@ export const cvViewDaily = sqliteTable(
   (table) => [primaryKey({ columns: [table.userId, table.day] })],
 );
 
-/**
- * One aggregate row per profile per UTC hour, kept only for the last few days
- * so the rolling recent window can be read without storing raw view events.
- */
 export const cvViewHourly = sqliteTable(
   "cv_view_hourly",
   {
@@ -308,11 +304,7 @@ export const cvViewVisitor = sqliteTable(
   ],
 );
 
-/**
- * The same keys bucketed by hour. Per-hour rows keep the rolling window honest:
- * an hourly count means distinct visitors within that hour, and the window
- * total is counted across the rows instead of summing buckets.
- */
+/** Count distinct visitor keys across hourly rows. Summing buckets double-counts returning visitors. */
 export const cvViewVisitorHour = sqliteTable(
   "cv_view_visitor_hour",
   {
@@ -328,11 +320,7 @@ export const cvViewVisitorHour = sqliteTable(
   ],
 );
 
-/**
- * One random salt per UTC day. The salt is generated on first use and deleted
- * with the visitor rows it protects, so a past hash cannot be recomputed from
- * an IP address even by someone holding every other secret.
- */
+/** Delete each random daily salt with its visitor rows. Other secrets cannot reconstruct an expired salt. */
 export const cvViewSalt = sqliteTable("cv_view_salt", {
   day: text("day").primaryKey(),
   salt: text("salt").notNull(),

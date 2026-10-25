@@ -4,7 +4,6 @@ const SITE_ORIGIN = "https://www.working.cv";
 const SITEMAP_PAGE_SIZE = 24;
 const SITEMAP_MAX_PROFILES = 5000;
 
-/** Routes that render the same public content for every visitor. */
 export const STATIC_PATHS = [
   "/",
   "/explore",
@@ -14,7 +13,6 @@ export const STATIC_PATHS = [
   "/legals/terms",
 ] as const;
 
-/** Authenticated and transactional routes carry no ranking value and must stay out of the index. */
 const DISALLOWED_PATHS = ["/api/", "/dashboard", "/login", "/onboarding", "/s/"] as const;
 
 const DISCOVERABLE_USERNAMES_QUERY = `query SitemapProfiles($cursor: String, $limit: Int!) {
@@ -92,10 +90,6 @@ async function fetchDiscoverablePage(cursor: string | null) {
   return (await response.json()) as DiscoverableUsernamesResponse;
 }
 
-/**
- * Serves the crawler contract ahead of the application router.
- * Returns null when the request is not a crawler route.
- */
 export async function handleSeoRoute(request: Request): Promise<Response | null> {
   const { origin, pathname } = new URL(request.url);
   if (request.method !== "GET" && request.method !== "HEAD") return null;

@@ -1,8 +1,8 @@
-# TypeScript 설정 작업 안내
+# TypeScript preset guidance
 
-이 패키지는 모든 워크스페이스가 공유하는 TypeScript 설정을 제공해요.
+This package owns shared TypeScript configuration.
 
-- `base.json`은 모든 워크스페이스에서 사용할 수 있어야 하고 React 설정은 `react-library.json`에 둬요.
-- strict type checking, bundler module resolution, isolated modules와 no-emit 계약을 유지해요.
-- 앱 경로, alias, 생성 파일 위치와 패키지 전용 global을 공용 preset에 넣지 않아요.
-- preset은 상대 경로 `extends`로 조합하고 배포 대상은 package `files`에 포함해요.
+- Keep `base.json` usable by every workspace. Put React settings in `react-library.json`.
+- Preserve strict checking, bundler module resolution, isolated modules, and no-emit behavior.
+- Keep application aliases, generated paths, and package-specific globals outside shared presets.
+- Compose presets with relative `extends` paths. Include distributed presets in package `files`.

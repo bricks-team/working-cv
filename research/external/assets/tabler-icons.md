@@ -1,4 +1,4 @@
-# Tabler control icon
+# Tabler icon geometry
 
 - Reviewed: 2026-08-09
 
@@ -11,19 +11,18 @@
 
 ### Adopt
 
-- 검토한 `v3.46.0`의 작은 SVG path geometry를 공용 control icon에 사용해요.
-- 대시보드 학력에는 `school` filled, 자격·수료에는 `award` filled geometry를 사용해 내비게이션의 시각적 무게를 통일해요.
-- 모든 path는 저장소의 `Icon` wrapper로 렌더링해 크기와 접근성 계약을 유지해요.
-- 복사한 path data의 출처는 고정된 version URL로 보존해요.
+- Use reviewed `v3.46.0` SVG geometry for shared control icons.
+- Use filled school and award geometry for education and certification navigation.
+- Render paths through the local `Icon` wrapper. Preserve pinned source URLs for copied path data.
 
 ### Do Not Adopt
 
-- Tabler runtime package, generated style, wrapper, branding과 brand logo를 가져오지 않아요.
-- 고정되지 않은 catalog revision에서 geometry를 자동 갱신하지 않아요.
+- Do not import Tabler runtime wrappers, generated styles, branding, or brand logos.
+- Do not update geometry automatically from an unpinned catalog.
 
 ### Provenance
 
-- Tabler Icons `v3.46.0`은 MIT license예요. 작은 SVG path data만 사용하고 component 구조와 wrapper는 저장소가 소유해요.
+- Tabler Icons `v3.46.0` uses MIT licensing. Only small SVG path data is reused; this repository owns component structure and wrappers.
 
 ### Local Evidence
 

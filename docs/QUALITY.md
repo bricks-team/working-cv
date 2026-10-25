@@ -1,47 +1,64 @@
-# 품질 계약
+# Quality contract
 
-품질 검증은 변경에 가장 가까운 빠른 신호부터 시작하고, 푸시 전 로컬 전체 회귀로 넓혀요. GitHub에서도 독립된 작업으로 정적 계약, 단위 테스트, D1 통합과 복구 검증, 프로덕션 빌드와 브라우저 smoke를 확인해요. 테스트 수가 아니라 사용자가 겪을 위험을 줄이는지를 기준으로 유지해요.
+Start with checks near the changed contract. Run the full local suite before pushing.
+Keep tests that reduce user risk. Test count alone does not establish quality.
 
-워크스페이스 작업은 Yarn `workspaces foreach`로 실행해요. 루트 워크스페이스는 재귀 실행에서 제외하고, 빌드는 개발 의존성을 포함한 의존 순서를 지켜요. 개발 서버는 모두 병렬로 실행해요.
+## Commands
 
-## 검증 계층
+| Purpose                                                                | Command                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                                        |
+| Unit and repository tests                                              | `yarn test`                                          |
+| D1 schema, queries, migrations, and recovery                           | `yarn workspace @working-cv/server test:integration` |
+| Complete browser regression                                            | `yarn test:e2e`                                      |
+| Complete local gate                                                    | `yarn verify:local`                                  |
 
-| 시점    | 명령 또는 자동화                  | 보호하는 계약                                                                           |
-| ------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| 구현 중 | 변경한 워크스페이스의 단위 테스트 | 계산, 상태 전이, 입력 경계                                                              |
-| 푸시 전 | `yarn verify:local`               | 보안 감사, 생성 계약, 정적 검사, 타입, 단위, D1 통합, 프로덕션 빌드, 전체 브라우저 회귀 |
-| PR      | GitHub Release readiness          | 보안 감사, 정적 검사, 단위, D1 통합과 복구, 프로덕션 빌드, 브라우저 smoke               |
+Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
+Build in dependency order, including development dependencies. Run development servers in parallel.
+Each test workspace owns `.artifacts/vitest` so parallel runs cannot remove another workspace's cache.
+Install Playwright Chromium before pushing. The pre-push hook runs `yarn verify:local`.
 
-전체 E2E에는 홈에서 둘러보기와 공개 이력서로 이동, 비로그인 리디렉션, 로그인 세션, 대시보드 반응형 안정성을 포함해요. 푸시 전 훅은 `yarn verify:local`을 실행하므로 로컬에 Playwright Chromium을 설치해 두어야 해요.
+The security audit includes direct and transitive production and development dependencies.
+An advisory or registry failure stops verification. Deprecation notices alone do not stop it.
+Do not add advisory exceptions. Prefer compatible security patches and verify their complete regression.
 
-`yarn security:audit`는 모든 워크스페이스의 직접·간접 의존성을 개발 도구까지 포함해 검사해요. 알려진 보안 권고가 있거나 레지스트리 조회에 실패하면 검증을 중단해요. 패키지 사용 중단 안내만 제외하며 보안 권고나 패키지 예외 목록은 사용하지 않아요. 보안 패치는 기존 메이저 범위에서 우선 적용하고 전체 회귀로 호환성을 확인해요.
+GitHub runs separate quality, unit, D1 integration, production build, and browser smoke jobs.
+Release readiness requires all five jobs to succeed. Cancelled, skipped, and failed jobs cannot satisfy readiness.
+Draft pull requests skip these jobs until they become ready for review.
+Use Release readiness as the required merge check.
 
-GitHub Fast quality gate는 의존성 설치 후 보안 감사, 커밋 형식, codegen 결과, 포맷, 린트, 저장소 경계와 타입을 확인해요. Unit tests, D1 integration and recovery, Production build, Browser smoke는 각각 격리된 실행 환경을 사용해요. Release readiness는 다섯 작업이 모두 성공해야 통과하며 취소·실패·건너뜀을 성공으로 처리하지 않아요. 저장소 병합 규칙의 필수 검사는 Release readiness를 지정해요. 초안 PR은 검증을 건너뛰고 검토 가능 상태로 전환하면 실행해요.
+## Select tests
 
-서버 프로덕션 배포는 D1 복구 북마크 기록, 원격 마이그레이션 적용, 스키마 검증과 저장 문서·이미지의 현재 계약 검증을 먼저 통과해야 해요. 원격 데이터 검증은 요청별 페이지 제한으로 실행하고 모든 페이지가 완료되어야 성공해요. 스키마 기준은 현재 마이그레이션을 빈 SQLite에 적용해서 만들어요. 애플리케이션 소유 객체의 SQL과 CHECK, 컬럼 타입·기본값·NULL 허용·기본키, 외래키, 인덱스 컬럼·순서·유일성을 비교해요. 물리적인 컬럼 순서와 제약 조건 이름, CHECK의 인라인 위치와 자기 테이블 이름 표기는 비교에서 제외하고 제약 식과 기본키·인덱스 키 순서는 보존해요. 플랫폼 소유 객체는 제외해요. 기존 마이그레이션 단계마다 계정과 문서를 넣은 뒤 최신 단계로 올려 데이터 보존도 검증해요. 복구 절차는 [운영 복구 계약](OPERATIONS.md)을 따라요.
+Automate authentication, authorization, encryption, publication, data loss, migration, and user-input boundaries.
+Retain accessibility, keyboard behavior, complex state changes, and actual regressions.
+Do not test CSS class lists, decoration, or framework prop forwarding.
+Protect shared behavior in its owning package and verify representative application connections.
+Before removing a test, identify the remaining contract that protects its risk.
 
-## 테스트 선택 기준
+Test pure calculations without React. Use independent rules or fixed fixtures for expected results.
+Calendar tests use the Gregorian 400-year cycle, month lengths, and weekday accumulation.
+Timeline tests use explicit month boundaries. Ordering tests preserve entries while ignoring unknown and repeated IDs.
+Use component tests for save recovery, visibility, focus, and keyboard contracts that require DOM integration.
 
-- 인증, 권한, 암호화, 공개 범위, 데이터 손실, 마이그레이션과 사용자 입력 경계는 자동화해요.
-- 접근성, 키보드 동작, 복잡한 상태 전이와 실제로 재발한 회귀를 유지해요.
-- 같은 공용 컴포넌트를 여러 화면에서 반복 확인하지 않고 대표 흐름 한 곳과 컴포넌트 계약으로 나눠요.
-- CSS 클래스 이름, 애니메이션 이름, 마운트 횟수처럼 사용자 결과와 직접 연결되지 않는 검사는 제거해요.
-- 삭제한 테스트가 지키던 위험이 다른 계층에 없다면 먼저 대체 계약을 만든 뒤 삭제해요.
+## Browser evidence
 
-계산은 React 렌더링 없이 순수 함수의 입력과 결과로 검증해요. 오라클 테스트는 구현 함수를 다시 호출해 기대값을 만들지 않고 독립된 규칙이나 고정 자료와 비교해요. 달력은 그레고리력 400년 주기와 월별 일수·요일 누적으로, 경력 타임라인은 순서대로 나열한 월 경계로 검증해요. 저장 순서는 알 수 없는 ID와 반복 ID를 무시하면서 목록의 항목을 잃지 않는지 확인해요.
+Browser tests use isolated local D1 and web servers. They do not modify production data.
+Cases that need isolation create a new account and session for each execution and retry, then remove them.
+Test history, application copies, backup restoration, and connection revocation at the server boundary when no web management screen exists.
 
-컴포넌트 테스트는 저장 실패 복구, 공개 범위, 포커스와 키보드처럼 DOM 통합이 필요한 계약에 한정해요. 정적인 문구·장식·스타일 객체와 프레임워크의 단순 prop 전달은 검사하지 않아요. 페이지 스켈레톤은 실제 브라우저에서 같은 뷰포트·언어의 로딩 전후 위치와 크기를 비교하며, 접근성 트리와 상호작용에서 제외되는지도 확인해요. 반복되는 공용 동작은 디자인 시스템에서 보호하고 페이지에서는 실제 연결 흐름을 검증해요.
+Compare loading and loaded geometry at the same viewport and locale.
+Exclude skeleton previews from interaction and the accessibility tree.
+Compare relevant images before and after a visual change, then operate the actual links, buttons, forms, and keyboard flow.
+A screenshot alone cannot establish functional acceptance.
 
-## 브라우저 QA 증거
+Playwright retains failure traces. CI keeps smoke traces for seven days.
+Paraglide development output uses `.artifacts/paraglide-dev`; production and type checks use `src/paraglide`.
+Separate output paths prevent the development server from deleting verification inputs.
 
-`yarn test:e2e`는 격리된 로컬 D1과 웹 서버로 핵심 흐름을 검증하고 실패 시 Playwright trace를 남겨요. 추가 화면 검증은 같은 실행 환경을 사용하고 PR에 필요한 스크린샷과 상호작용 결과를 첨부해요.
+## Delivery evidence
 
-브라우저의 문서 편집·공개·이미지 흐름은 로컬 D1에서 검증해요. 격리가 필요한 시나리오는 실행과 재시도마다 새 계정과 세션을 만들고 종료 시 제거해요. 웹 관리 화면이 없는 지원용 사본·이력·백업 복원과 연결 앱 철회는 서버의 단위·통합 테스트에서 소유권, 충돌과 데이터 보존 계약을 확인해요.
-
-개발 서버의 Paraglide 생성물은 웹의 `.artifacts/paraglide-dev`에 두고, 타입 검사·프로덕션 빌드는 `src/paraglide`를 사용해요. 개발 서버가 생성물 구조를 바꾸면서 다른 검증의 입력 파일을 삭제하지 않도록 출력 경로를 분리해요. CI smoke가 실패하면 trace를 7일 동안 artifact로 보관해요.
-
-화면 변경은 같은 뷰포트와 상태의 변경 전후 이미지를 비교해요. 스크린샷만으로 통과시키지 않고 링크, 버튼, 폼과 키보드 흐름을 실제로 조작해요.
-
-## PR 증거
-
-PR 제목은 영어 Conventional Commit 형식과 허용 scope를 사용하고 CI에서 검사해요. PR 설명은 영어로 `.github/pull_request_template.md`를 사용해요. 실행하지 않은 검증은 빈 체크로 남기고, 프라이버시나 데이터 공개 범위가 바뀌면 기본값, 동의와 철회 경로를 명시해요. 생성된 요약보다 코드와 명령의 실제 결과가 최종 근거예요.
+Record commands, results, head commit, and remaining gaps on the issue or pull request.
+Do not report an unrun check as passed. Source and actual command output take precedence over generated summaries.
+For privacy or publication changes, state defaults, consent, and revocation behavior.
+Follow [issue delivery](issue-workflow.md) for review and merge.
+Follow [operations](OPERATIONS.md) for deployment, schema inventory, key rotation, and recovery checks.

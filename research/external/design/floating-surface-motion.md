@@ -1,4 +1,4 @@
-# 떠 있는 표면의 모션
+# Floating surface motion
 
 - Reviewed: 2026-08-09
 
@@ -10,21 +10,21 @@
 
 ### Adopt
 
-- 메뉴, 셀렉트, 콤보박스, 팝오버와 툴팁은 같은 transform과 opacity transition을 사용해요.
-- 앵커가 있는 표면은 Base UI의 `--transform-origin`을 사용해 트리거와 공간적으로 연결해요.
-- 시작과 종료 scale은 `0.98`로 제한하고 종료도 opacity와 scale이 완료된 뒤 unmount되게 해요.
-- 버튼의 짧은 press scale, 스낵바의 transform 기반 스택과 reduced motion 처리는 유지해요.
+- Menus, selects, comboboxes, popovers, and tooltips share transform and opacity transitions.
+- Anchored surfaces use Base UI's `--transform-origin` to remain spatially connected to their trigger.
+- Limit starting and ending scale to 0.98. Unmount only after exit scale and opacity finish.
+- Preserve short button press feedback, transformed snackbar stacks, and reduced-motion behavior.
 
 ### Do Not Adopt
 
-- 반복되는 navigation 전환, list hover와 입력에 stagger, blur 또는 spring을 추가하지 않아요.
-- 라이브러리 예제의 duration, easing, radius와 shadow를 제품 token보다 우선하지 않아요.
-- 모든 컴포넌트에 `will-change`를 미리 추가하지 않아요.
+- Do not add stagger, blur, or springs to routine navigation, list hover, or inputs.
+- Product tokens take precedence over example duration, easing, radius, and shadow.
+- Do not preemptively apply will-change everywhere.
 
 ### Provenance
 
-- 공개 저장소의 인터랙션 원칙만 검토하고 코드, 문구와 asset은 복제하지 않아요.
-- Base UI의 공개 CSS 변수 계약을 사용하며 제품의 class와 token은 저장소가 소유해요.
+- Public interaction principles inform the design without copied code, text, or assets.
+- Base UI defines public CSS variables. The repository owns product classes and tokens.
 
 ### Local Evidence
 

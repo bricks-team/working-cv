@@ -1,4 +1,4 @@
-# 브랜드 이미지 metadata
+# Brand image metadata
 
 - Reviewed: 2026-08-08
 
@@ -10,19 +10,19 @@
 
 ### Adopt
 
-- Open Graph image type, width, height와 대체 텍스트를 명시해요.
-- 브라우저와 기기에 맞게 SVG, 16px·32px PNG, ICO와 180px Apple touch icon을 생성해요.
-- 제공된 vector path를 원본으로 사용하고 raster derivative를 결정론적으로 생성해요.
-- 흰 social preview 중앙에는 WORKING.CV wordmark만 두고 정사각 favicon에는 W.CV mark를 사용해요.
+- Declare Open Graph image type, width, height, and alternate text.
+- Generate SVG, 16px and 32px PNG, ICO, and 180px Apple touch icons from the supplied vectors.
+- Generate raster derivatives deterministically. Center the WORKING.CV wordmark on a white social preview and use W.CV for square favicons.
 
 ### Do Not Adopt
 
-- 제3자 brand asset, composition, API와 visual token을 복사하지 않아요.
-- 원본 vector path를 정사각형에 맞추기 위해 늘리거나 변형하지 않아요.
+- Do not copy third-party brand assets, composition, APIs, or visual tokens.
+- Do not stretch source vectors to fit a square.
 
 ### Provenance
 
-- `apps/web/brand/w-cv.svg`는 사용자가 제공한 원본이에요. 외부 문서는 metadata 동작만 판단하는 데 사용하고 생성 코드는 독립적으로 구현해요.
+- The user supplied `apps/web/brand/w-cv.svg`.
+- External sources establish metadata behavior only. The repository owns independent generation code.
 
 ### Local Evidence
 

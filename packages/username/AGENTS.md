@@ -1,10 +1,11 @@
-# 사용자명 패키지 작업 안내
+# Username guidance
 
-이 패키지는 사용자명의 형식과 예약어를 판정해요. 서버의 사용자명 변경과 웹의 입력 검증이 같은 답을 내야 하므로, 판정 기준은 이곳에만 둬요.
+This package owns username syntax and reserved names for both server and web validation.
 
-- `USERNAME_PATTERN`은 소문자, 숫자, 하이픈, 밑줄로 이루어진 3자 이상 30자 이하만 허용해요.
-- `normalizeUsername`으로 앞뒤 공백을 없애고 소문자로 바꾼 값을 비교와 저장에 사용해요.
-- 예약어는 제품 경로와 세계적으로 알려진 브랜드 두 목록으로 나눠서 관리해요.
-- 최상위 정적 경로를 추가하면 제품 예약어에도 같이 넣어요. `apps/web/src/lib/reserved-routes.test.ts`가 두 목록이 어긋나면 실패해요.
-- 예약어와 패턴은 저장된 사용자명을 무효로 만들 수 있으므로 좁히는 방향으로 바꾸지 않아요.
-- 이 패키지는 런타임 의존성이 없어야 해요. Worker와 브라우저가 같은 소스를 그대로 가져가요.
+- `USERNAME_PATTERN` permits 3–30 lowercase letters, digits, hyphens, and underscores.
+- Normalize values with `normalizeUsername` before comparison and storage.
+- Keep product-route names and well-known brand names in separate reserved lists.
+- Add each new static top-level route to the product reserved list.
+- `apps/web/src/lib/reserved-routes.test.ts` checks that route and reserved-name lists agree.
+- Do not narrow existing rules in a way that invalidates stored usernames.
+- Keep this package free of runtime dependencies. Worker and browser use the same source.

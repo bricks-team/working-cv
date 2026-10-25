@@ -38,7 +38,7 @@ export interface PickerProps extends Omit<ComponentProps<"div">, "children" | "o
   defaultViewDate?: Date;
   disabled?: boolean;
   labels?: PickerLabels;
-  /** A BCP 47 tag; the calendar reads its month, weekday and number formats from it. */
+
   locale?: string;
   maxDate?: Date;
   minDate?: Date;
