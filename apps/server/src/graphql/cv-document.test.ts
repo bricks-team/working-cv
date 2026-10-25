@@ -52,6 +52,34 @@ describe("CV document GraphQL contract", () => {
     expect(saved.errors?.[0]?.extensions.code).toBe("UNAUTHENTICATED");
   });
 
+  it("refetches the same viewer fields by Node ID and rejects other owners", async () => {
+    await execute(SAVE, { input: { payload, version: 1, expectedRevision: 0 } });
+    const viewer = await execute(
+      "{ viewer { id username avatarUrl document { payload revision } } }",
+    );
+    const identity = viewer.data?.viewer as { id: string };
+    const query =
+      "query($id: ID!) { node(id: $id) { ... on Cv { id username avatarUrl document { payload revision } } } }";
+    const variables = { id: identity.id };
+    const refetched = await execute(query, variables);
+    expect(refetched.errors).toBeUndefined();
+    expect(refetched.data?.node).toEqual(identity);
+    expect((await execute(query, variables, "other")).data?.node).toBeNull();
+    expect((await execute(query, variables, null)).data?.node).toBeNull();
+  });
+
+  it("returns username changes on the same normalized viewer", async () => {
+    const before = await execute("{ viewer { id } }");
+    const changed = await execute(
+      'mutation { changeUsername(input: { username: "new-owner" }) { id username } }',
+    );
+    expect(changed.errors).toBeUndefined();
+    expect(changed.data?.changeUsername).toEqual({
+      ...(before.data?.viewer as object),
+      username: "new-owner",
+    });
+  });
+
   it.each([
     { payload: "not-json", version: 1 },
     { payload: "{}", version: 1 },

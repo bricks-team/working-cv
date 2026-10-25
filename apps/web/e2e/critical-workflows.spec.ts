@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 
 const LOGIN_URL_PATTERN = /\/login$/;
 const DASHBOARD_URL_PATTERN = /\/dashboard$/;
@@ -26,12 +26,9 @@ async function exportPdf(page: import("@playwright/test").Page) {
   await dialog.getByRole("button", { name: "Create PDF" }).click();
 }
 
-async function awaitDashboard(page: import("@playwright/test").Page) {
-  const profileButton = page.getByRole("button", { name: "Profile" }).first();
-  if (await profileButton.isVisible().catch(() => false)) return;
-  await expect(profileButton).toBeVisible({
-    timeout: 20_000,
-  });
+async function awaitDashboard(page: Page) {
+  await expect(page.locator("[data-dashboard-ready]")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("[data-dashboard-skeleton-layer]")).toHaveCount(0);
 }
 
 async function installLayoutShiftObserver(page: import("@playwright/test").Page) {
@@ -286,7 +283,7 @@ test("@smoke establishes and consumes a development session across localhost ori
   await page.getByRole("button", { name: "Dev login" }).click();
 
   await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
-  await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Profile" }).first()).toBeVisible();
   await context.close();
 });
 
@@ -299,10 +296,10 @@ test("adds a localized directory experience and persists its visibility", async 
   });
   const page = await context.newPage();
   await page.goto("/dashboard");
-  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "프로필" }).first()).toBeVisible();
 
   const sections = page.locator('nav[aria-label="이력서 구성"]:visible');
-  await sections.getByRole("button", { name: "경력" }).click();
+  await sections.getByRole("link", { name: "경력" }).click();
   await page.getByRole("button", { name: "경력 추가" }).click();
 
   const dialog = page.getByRole("dialog", { name: "경력 추가" });
@@ -336,8 +333,8 @@ test("adds a localized directory experience and persists its visibility", async 
   ).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
-  await sections.getByRole("button", { name: "경력" }).click();
+  await expect(page.getByRole("link", { name: "프로필" }).first()).toBeVisible();
+  await sections.getByRole("link", { name: "경력" }).click();
   await expect(page.getByText("이력서에서 숨김")).toBeVisible();
   await expect(
     page.getByRole("button", { name: /디렉터리 엔지니어.*당근 · 인턴십/ }),
@@ -354,10 +351,10 @@ test("suggests a localized directory school without requiring selection", async 
   });
   const page = await context.newPage();
   await page.goto("/dashboard");
-  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "프로필" }).first()).toBeVisible();
 
   const sections = page.locator('nav[aria-label="이력서 구성"]:visible');
-  await sections.getByRole("button", { name: "학력·교육" }).click();
+  await sections.getByRole("link", { name: "학력·교육" }).click();
   await page.getByRole("button", { name: "학력·교육 추가" }).click();
 
   const dialog = page.getByRole("dialog", { name: "학력·교육 추가" });
@@ -397,7 +394,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await setVisibility(page, "Only me");
   await expect(discoverabilitySwitch).not.toBeChecked();
   await expect(discoverabilitySwitch).toHaveAttribute("aria-disabled", "true");
-  await sections.getByRole("button", { name: "Profile" }).click();
+  await sections.getByRole("link", { name: "Profile" }).click();
 
   let rejectNextProfileSave = true;
   await page.route("**/api/graphql", async (route) => {
@@ -547,7 +544,6 @@ test("loads a server-managed document and manages a project", async ({ page }) =
     await route.continue();
   });
 
-  // A failed publish has to leave the control on the value the server still holds.
   await page.getByRole("combobox", { name: "Who can see it" }).click();
   await page.getByRole("option", { name: "Anyone", exact: true }).click();
   const publicationPreview = page.getByRole("dialog", { name: "Preview CV", exact: true });
@@ -570,7 +566,7 @@ test("loads a server-managed document and manages a project", async ({ page }) =
   await discoverabilitySwitch.click();
   await expect(discoverabilitySwitch).toBeChecked();
 
-  await sections.getByRole("button", { name: "Projects" }).click();
+  await sections.getByRole("link", { name: "Projects" }).click();
   await page.setViewportSize({ width: 390, height: 600 });
   await page.getByRole("button", { name: "Add project" }).click();
   const projectDialog = page.getByRole("dialog", { name: "Add project" });
@@ -760,7 +756,7 @@ test("persists a display language preference across a reload", async ({ browser 
   await page.getByRole("option", { name: "한국어" }).click();
 
   await page.waitForURL(/\/dashboard\?section=settings$/);
-  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible({
+  await expect(page.getByRole("link", { name: "프로필" }).first()).toBeVisible({
     timeout: 20_000,
   });
   await expect(page.getByRole("combobox", { name: "표시 언어" })).toHaveText("한국어");
@@ -769,15 +765,14 @@ test("persists a display language preference across a reload", async ({ browser 
   ).toBe("ko");
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "프로필" }).first()).toBeVisible({
+  await expect(page.getByRole("link", { name: "프로필" }).first()).toBeVisible({
     timeout: 20_000,
   });
   await expect(page.getByRole("combobox", { name: "표시 언어" })).toHaveText("한국어");
 
-  // The preference is stored on the account, so leaving it set would relabel every later run.
   await page.getByRole("combobox", { name: "표시 언어" }).click();
   await page.getByRole("option", { name: "자동 (브라우저 언어)" }).click();
-  await expect(page.getByRole("button", { name: "Profile" }).first()).toBeVisible({
+  await expect(page.getByRole("link", { name: "Profile" }).first()).toBeVisible({
     timeout: 20_000,
   });
   await context.close();
@@ -909,9 +904,9 @@ test("keeps navigation items reachable by keyboard on the dashboard", async ({ p
   await expect(page).toHaveURL(DASHBOARD_URL_PATTERN);
   await awaitDashboard(page);
 
-  const profile = page.getByRole("button", { name: "Profile" }).first();
+  const profile = page.getByRole("link", { name: "Profile" }).first();
   await profile.focus();
   await page.keyboard.press("Tab");
 
-  await expect(page.getByRole("button", { name: "Experience" }).first()).toBeFocused();
+  await expect(page.getByRole("link", { name: "Experience" }).first()).toBeFocused();
 });

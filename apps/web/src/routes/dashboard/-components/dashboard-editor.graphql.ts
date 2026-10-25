@@ -3,6 +3,7 @@ import { graphql } from "react-relay";
 export const changeUsernameMutationDocument = graphql`
   mutation DashboardEditorChangeUsernameMutation($input: UsernameInput!) {
     changeUsername(input: $input) {
+      id
       username
     }
   }
@@ -23,7 +24,8 @@ export const setCvDiscoverabilityMutationDocument = graphql`
 export const setPreferredLocaleMutationDocument = graphql`
   mutation DashboardEditorSetPreferredLocaleMutation($locale: String!) {
     setPreferredLocale(locale: $locale) {
-      locale
+      id
+      preferredLocale
     }
   }
 `;

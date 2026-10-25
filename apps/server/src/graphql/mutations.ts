@@ -11,6 +11,7 @@ import {
 } from "./inputs";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
+import { loadCv } from "./data";
 import { isLanguagePreference } from "~/language-preference";
 
 function assertUsername(value: string): void {
@@ -19,20 +20,10 @@ function assertUsername(value: string): void {
   }
 }
 
-const UsernameRef = builder.objectRef<{ username: string }>("Username");
-UsernameRef.implement({
-  fields: (t) => ({ username: t.exposeString("username", { nullable: false }) }),
-});
-
-const PreferredLocaleRef = builder.objectRef<{ locale: string }>("PreferredLocale");
-PreferredLocaleRef.implement({
-  fields: (t) => ({ locale: t.exposeString("locale", { nullable: false }) }),
-});
-
 builder.mutationType({
   fields: (t) => ({
     changeUsername: t.field({
-      type: UsernameRef,
+      type: CvRef,
       args: { input: t.arg({ type: UsernameInput, required: true }) },
       resolve: async (_root, { input }, ctx) => {
         const data = ownerData(ctx);
@@ -45,11 +36,11 @@ builder.mutationType({
             extensions: { code: "BAD_USER_INPUT" },
           });
         }
-        return { username };
+        return loadCv(ctx);
       },
     }),
     setPreferredLocale: t.field({
-      type: PreferredLocaleRef,
+      type: CvRef,
       args: { locale: t.arg.string({ required: true }) },
       resolve: async (_root, { locale }, ctx) => {
         const data = ownerData(ctx);
@@ -57,7 +48,7 @@ builder.mutationType({
           throw validationError("Unsupported language preference");
         }
         await data.updateProfile({ preferredLocale: locale });
-        return { locale };
+        return loadCv(ctx);
       },
     }),
     saveDocument: t.field({

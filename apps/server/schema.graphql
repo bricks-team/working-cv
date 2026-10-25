@@ -77,7 +77,7 @@ type CvViewStats {
 
 type Mutation {
   applyCvVariant(expectedRevision: Int!, id: ID!): Cv
-  changeUsername(input: UsernameInput!): Username
+  changeUsername(input: UsernameInput!): Cv
   deleteCvVariant(id: ID!): Cv
   publishCv(input: PublicCvInput!): Cv
   restoreBackupDocument(input: CvDocumentInput!): Cv
@@ -87,7 +87,7 @@ type Mutation {
   saveCvVariant(expectedRevision: Int!, locale: String!, name: String!, pdfOptions: String): Cv
   saveDocument(input: CvDocumentInput!): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
-  setPreferredLocale(locale: String!): PreferredLocale
+  setPreferredLocale(locale: String!): Cv
   syncPublishedCv(input: SyncPublishedCvInput!): Cv
   unpublishCv: Cv
 }
@@ -103,10 +103,6 @@ type OAuthConnection {
   id: ID!
   lastUsedAt: String
   scopes: [String!]!
-}
-
-type PreferredLocale {
-  locale: String!
 }
 
 type PublicCv {
@@ -166,10 +162,6 @@ type SchoolSearchResult {
 input SyncPublishedCvInput {
   expectedRevision: Int!
   expectedShareToken: String!
-}
-
-type Username {
-  username: String!
 }
 
 input UsernameInput {

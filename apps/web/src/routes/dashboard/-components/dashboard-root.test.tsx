@@ -8,6 +8,7 @@ const relayState = vi.hoisted(() => ({
 }));
 
 vi.mock("react-relay", () => ({
+  useFragment: (_fragment: unknown, viewer: unknown) => viewer,
   useLazyLoadQuery: () => {
     if (relayState.pending) throw relayState.promise;
     return {
@@ -79,7 +80,7 @@ describe("DashboardRoot", () => {
     fireEvent.click(finishLoad);
 
     await waitFor(() =>
-      expect(screen.queryByRole("status", { name: "Loading dashboard" })).not.toBeInTheDocument(),
+      expect(document.querySelector("[data-dashboard-skeleton-layer]")).not.toBeInTheDocument(),
     );
     expect(finishLoad.closest("[aria-hidden='true']")).not.toBeInTheDocument();
   });

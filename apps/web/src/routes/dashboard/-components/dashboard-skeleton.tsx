@@ -110,7 +110,7 @@ function NavigationRow() {
   );
 }
 
-function DashboardPanelSkeleton({
+export function DashboardPanelSkeleton({
   activeSection,
   username,
   avatarUrl,

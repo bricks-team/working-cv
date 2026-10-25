@@ -4,55 +4,32 @@ import {
   type GraphQLResponse,
   Network,
   Observable,
-  QueryResponseCache,
   RecordSource,
   Store,
 } from "relay-runtime";
 import { requestBrowser } from "~/lib/browser-api/client";
 
-const CACHE_TTL = 5 * 1000;
-
-const responseCache = new QueryResponseCache({
-  size: 100,
-  ttl: CACHE_TTL,
-});
-
-function cacheKey(params: { id?: string | null; cacheID?: string }) {
-  return params.id ?? params.cacheID ?? null;
-}
-
-const fetchFn: FetchFunction = (params, variables, cacheConfig) =>
+const fetchFn: FetchFunction = (params, variables) =>
   Observable.create((sink) => {
-    const isQuery = params.operationKind === "query";
-    const cacheable = isQuery && typeof window !== "undefined";
-    const key = cacheKey(params);
-
-    if (cacheable && key && !cacheConfig.force) {
-      const cached = responseCache.get(key, variables);
-      if (cached) {
-        sink.next(cached);
-        sink.complete();
-        return;
-      }
-    }
-
+    const controller = new AbortController();
     requestBrowser("/api/graphql", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        Accept: "application/graphql-response+json, application/json",
       },
       body: JSON.stringify({ query: params.text, variables }),
+      signal: controller.signal,
     })
       .then((response) => response.json() as Promise<GraphQLResponse>)
       .then((json) => {
-        if (cacheable && key) {
-          responseCache.set(key, variables, json);
-        }
         sink.next(json);
         sink.complete();
       })
-      .catch((error) => sink.error(error));
+      .catch((error) => {
+        if (!controller.signal.aborted) sink.error(error);
+      });
+    return () => controller.abort();
   });
 
 function createEnvironment() {

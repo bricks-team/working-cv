@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { getRouter } from "~/router";
 import { parsePublicCvPayload } from "~/lib/public-cv";
-import { getActiveSection } from "~/routes/dashboard/route";
+import { getActiveSection } from "~/routes/_workspace.dashboard";
 
 vi.mock("~/routes/dashboard/-components/dashboard-root", () => ({
   DashboardRoot: () => null,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d536076c2baf393f48e5719c84093f0e>>
+ * @generated SignedSource<<3af4661cdc0ed9c59cc1e970301e5392>>
  * @lightSyntaxTransform
  */
 
@@ -16,7 +16,8 @@ export type DashboardEditorChangeUsernameMutation$variables = {
 };
 export type DashboardEditorChangeUsernameMutation$data = {
   readonly changeUsername: {
-    readonly username: string;
+    readonly id: string;
+    readonly username: string | null | undefined;
   } | null | undefined;
 };
 export type DashboardEditorChangeUsernameMutation = {
@@ -42,11 +43,18 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "Username",
+    "concreteType": "Cv",
     "kind": "LinkedField",
     "name": "changeUsername",
     "plural": false,
     "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -76,16 +84,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "e82bce332393abd8753958c116db7cc5",
+    "cacheID": "3637e1f3db21f35447d95fef4e003e0a",
     "id": null,
     "metadata": {},
     "name": "DashboardEditorChangeUsernameMutation",
     "operationKind": "mutation",
-    "text": "mutation DashboardEditorChangeUsernameMutation(\n  $input: UsernameInput!\n) {\n  changeUsername(input: $input) {\n    username\n  }\n}\n"
+    "text": "mutation DashboardEditorChangeUsernameMutation(\n  $input: UsernameInput!\n) {\n  changeUsername(input: $input) {\n    id\n    username\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "184eadde385e839c66a4f678c978f9b7";
+(node as any).hash = "789e782c276abb87f312c4bb7c13d1d8";
 
 export default node;

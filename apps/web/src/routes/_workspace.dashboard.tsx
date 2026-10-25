@@ -1,0 +1,34 @@
+import { createFileRoute } from "@tanstack/react-router";
+import type { DashboardEditorSection } from "./dashboard/-components/dashboard-sections";
+import { routes } from "~/constants/routes";
+import { m } from "~/paraglide/messages";
+import { createPageHead } from "~/lib/page-metadata";
+
+const dashboardSections = [
+  "profile",
+  "positions",
+  "educations",
+  "projects",
+  "certifications",
+  "settings",
+] as const satisfies readonly DashboardEditorSection[];
+type DashboardSearch = { section?: DashboardEditorSection };
+
+export function getActiveSection(value: unknown): DashboardEditorSection | undefined {
+  return dashboardSections.includes(value as DashboardEditorSection)
+    ? (value as DashboardEditorSection)
+    : undefined;
+}
+
+export const Route = createFileRoute("/_workspace/dashboard")({
+  ssr: "data-only",
+  head: () =>
+    createPageHead(m.page_title_dashboard(), {
+      description: m.metadata_description(),
+      pathname: routes.dashboard,
+    }),
+  validateSearch: (search: Record<string, unknown>): DashboardSearch => {
+    const section = getActiveSection(search.section);
+    return section ? { section } : {};
+  },
+});

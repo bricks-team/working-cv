@@ -3,21 +3,27 @@ import { graphql } from "react-relay";
 export const dashboardQueryDocument = graphql`
   query DashboardQuery {
     viewer {
-      id
-      preferredLocale
-      document {
-        payload
-        revision
-        version
-      }
-      publicSnapshot {
-        payload
-        documentRevision
-        discoverable
-        publicUrlEnabled
-        version
-      }
-      shareToken
+      ...DashboardContent_viewer
     }
+  }
+`;
+
+export const dashboardContentFragment = graphql`
+  fragment DashboardContent_viewer on Cv {
+    id
+    preferredLocale
+    document {
+      payload
+      revision
+      version
+    }
+    publicSnapshot {
+      payload
+      documentRevision
+      discoverable
+      publicUrlEnabled
+      version
+    }
+    shareToken
   }
 `;

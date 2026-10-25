@@ -1,15 +1,16 @@
-import { createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  createLazyFileRoute,
+  getRouteApi,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo } from "react";
 import { useLazyLoadQuery } from "react-relay";
-import { signOut } from "~/lib/auth-client";
-import { requestBrowser, type ServerSession } from "~/lib/browser-api/client";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
 import { routes } from "~/constants/routes";
-import { createPageHead } from "~/lib/page-metadata";
-import { getServerSession } from "~/lib/session.functions";
 import { m } from "~/paraglide/messages";
 import {
   buildDailySeries,
@@ -28,63 +29,31 @@ import {
   type InsightsSearch,
 } from "./-insights-range";
 import { ViewsChart, type BucketViews } from "./-insights-views-chart";
-import {
-  getDashboardShellActions,
-  getDashboardShellLabels,
-} from "./dashboard/-components/dashboard-shell-config";
-import { DashboardShell } from "./dashboard/-components/dashboard-shell";
-import { DashboardSkeleton } from "./dashboard/-components/dashboard-skeleton";
+import { LayoutSkeleton } from "~/components/layout-skeleton";
+import { useWorkspaceIdentity } from "./dashboard/-hooks/use-workspace-identity";
 
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
 type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["viewStats"];
 
-async function getInsightsSession(): Promise<ServerSession | null> {
-  if (typeof window === "undefined") return getServerSession();
-  const response = await requestBrowser("/api/auth/get-session", {
-    signal: AbortSignal.timeout(12_000),
-  });
-  return (await response.json()) as ServerSession | null;
-}
+const insightsRoute = getRouteApi("/_workspace/insights");
 
-export const Route = createFileRoute("/insights")({
-  ssr: "data-only",
-  validateSearch: (search: Record<string, unknown>): InsightsSearch => parseInsightsSearch(search),
-  shouldReload: ({ cause }) => cause !== "stay",
-  loader: async () => {
-    const session = await getInsightsSession();
-    if (!session) throw redirect({ to: routes.login });
-    if (!session.user.username) throw redirect({ to: routes.onboarding });
-    return {
-      avatarUrl: session.user.image ?? undefined,
-      handle: session.user.username,
-    };
-  },
+export const Route = createLazyFileRoute("/_workspace/insights")({
   component: InsightsRoute,
-  head: () =>
-    createPageHead(m.insights_page_title(), {
-      description: m.insights_description(),
-      noindex: true,
-      pathname: routes.insights,
-    }),
-  pendingComponent: () => <InsightsPending />,
+  pendingComponent: InsightsPending,
 });
 
 function InsightsPending() {
   const search = parseInsightsSearch(useRouterState({ select: (state) => state.location.search }));
   return (
-    <DashboardSkeleton
-      loadingLabel={m.dashboard_loading()}
-      panel={
-        <InsightsPanel
-          range={searchRange(search, new Date())}
-          selectedPreset={searchPreset(search)}
-          stats={null}
-          loading
-        />
-      }
-      sectionsLabel={m.dashboard_sections()}
-    />
+    <LayoutSkeleton>
+      <InsightsPanel
+        range={searchRange(search, new Date())}
+        selectedPreset={searchPreset(search)}
+        stats={null}
+        loading
+      />
+    </LayoutSkeleton>
   );
 }
 
@@ -119,56 +88,29 @@ function SummaryCard({
 }
 
 function InsightsRoute() {
-  const { avatarUrl, handle } = Route.useLoaderData();
-  const search = Route.useSearch();
+  const search = insightsRoute.useSearch();
   const { preset, from, to } = search;
   const range = useMemo(() => searchRange({ preset, from, to }, new Date()), [preset, from, to]);
   const deferredRange = useDeferredValue(range);
-  const [publicUrlEnabled, setPublicUrlEnabled] = useState(false);
-  const navigate = useNavigate();
-  const handleSignOut = useCallback(async () => {
-    await signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          window.location.href = "/";
-        },
-      },
-    });
-  }, []);
+  const updateIdentity = useWorkspaceIdentity();
+  const handlePublicUrlEnabled = useCallback(
+    (publicUrlEnabled: boolean) => updateIdentity({ publicUrlEnabled }),
+    [updateIdentity],
+  );
 
   return (
-    <DashboardShell
-      {...getDashboardShellLabels()}
-      actions={getDashboardShellActions()}
-      activeSection="insights"
-      avatarUrl={avatarUrl}
-      editorPanel={
-        <Suspense
-          fallback={
-            <InsightsPanel
-              range={range}
-              selectedPreset={searchPreset(search)}
-              stats={null}
-              loading
-            />
-          }
-        >
-          <InsightsResolved
-            range={range}
-            queryRange={deferredRange}
-            search={search}
-            onPublicUrlEnabled={setPublicUrlEnabled}
-          />
-        </Suspense>
+    <Suspense
+      fallback={
+        <InsightsPanel range={range} selectedPreset={searchPreset(search)} stats={null} loading />
       }
-      handle={handle}
-      onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
-      onMcp={() => void navigate({ to: routes.mcp })}
-      onSignOut={handleSignOut}
-      profileHref={publicUrlEnabled ? `/${handle}` : undefined}
-      sectionHref={(section) => `${routes.dashboard}?section=${section}`}
-      title={m.insights_heading()}
-    />
+    >
+      <InsightsResolved
+        range={range}
+        queryRange={deferredRange}
+        search={search}
+        onPublicUrlEnabled={handlePublicUrlEnabled}
+      />
+    </Suspense>
   );
 }
 

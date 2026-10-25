@@ -5,7 +5,7 @@ test.use({ accountHasUsername: false });
 
 async function expectSavedUsername(page: Page, username: string) {
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("button", { name: "Profile", exact: true }).first()).toBeVisible({
+  await expect(page.getByRole("link", { name: "Profile", exact: true }).first()).toBeVisible({
     timeout: 20_000,
   });
   await page.reload();

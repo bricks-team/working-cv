@@ -23,9 +23,7 @@ vi.mock("./dashboard-editor-panel", () => ({ DashboardEditorPanel: () => null })
 vi.mock("./dashboard-preview", () => ({ CvPreviewDialog: () => null }));
 vi.mock("./dashboard-preview-tools", () => ({ DashboardPreviewTools: () => null }));
 vi.mock("./pdf-export-options-modal", () => ({ PdfExportOptionsModal: () => null }));
-vi.mock("./dashboard-shell", () => ({
-  DashboardShell: ({ editorPanel }: { editorPanel: ReactNode }) => editorPanel,
-}));
+vi.mock("../-hooks/use-workspace-identity", () => ({ useWorkspaceIdentity: () => vi.fn() }));
 vi.mock("~/components/confirm-modal", () => ({ ConfirmModal: () => null }));
 vi.mock("~/paraglide/messages", () => ({
   m: new Proxy({}, { get: (_, key) => () => String(key) }),

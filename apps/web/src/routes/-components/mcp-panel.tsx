@@ -1,84 +1,11 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Box, Button, Flex } from "@working-cv/design-system";
-import { useCallback, useState } from "react";
-import { routes } from "~/constants/routes";
-import { signOut } from "~/lib/auth-client";
-import { createPageHead } from "~/lib/page-metadata";
-import { getServerSession } from "~/lib/session.functions";
+import { useState } from "react";
 import { m } from "~/paraglide/messages";
-import { LayoutSkeleton } from "~/components/layout-skeleton";
-import { DashboardSkeleton } from "./dashboard/-components/dashboard-skeleton";
-import { DashboardShell } from "./dashboard/-components/dashboard-shell";
-import {
-  getDashboardShellActions,
-  getDashboardShellLabels,
-} from "./dashboard/-components/dashboard-shell-config";
 
 const codexCommand = `codex mcp add working-cv --url https://api.working.cv/mcp
 codex mcp login working-cv`;
 const claudeCommand = "claude mcp add --transport http working-cv https://api.working.cv/mcp";
 const mcpEndpoint = "https://api.working.cv/mcp";
-
-export const Route = createFileRoute("/mcp")({
-  ssr: "data-only",
-  loader: async () => {
-    const session = await getServerSession();
-    if (!session) throw redirect({ to: routes.login });
-    if (!session.user.username) throw redirect({ to: routes.onboarding });
-    return {
-      avatarUrl: session.user.image ?? undefined,
-      handle: session.user.username,
-    };
-  },
-  component: McpRoute,
-  pendingComponent: () => (
-    <DashboardSkeleton
-      loadingLabel={m.dashboard_loading()}
-      sectionsLabel={m.dashboard_sections()}
-      panel={
-        <LayoutSkeleton>
-          <McpPanel />
-        </LayoutSkeleton>
-      }
-    />
-  ),
-  head: () =>
-    createPageHead(m.page_title_mcp(), {
-      description: m.mcp_description(),
-      noindex: true,
-      pathname: routes.mcp,
-    }),
-});
-
-function McpRoute() {
-  const { avatarUrl, handle } = Route.useLoaderData();
-  const navigate = useNavigate();
-  const handleSignOut = useCallback(async () => {
-    await signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          window.location.href = "/";
-        },
-      },
-    });
-  }, []);
-
-  return (
-    <DashboardShell
-      {...getDashboardShellLabels()}
-      actions={getDashboardShellActions()}
-      activeSection="mcp"
-      avatarUrl={avatarUrl}
-      editorPanel={<McpPanel />}
-      handle={handle}
-      onAction={(section) => void navigate({ search: { section }, to: routes.dashboard })}
-      onMcp={() => void navigate({ to: routes.mcp })}
-      onSignOut={handleSignOut}
-      sectionHref={(section) => `${routes.dashboard}?section=${section}`}
-      title={m.mcp_heading()}
-    />
-  );
-}
 
 function CommandCard({ command, title }: { readonly command: string; readonly title: string }) {
   const [copied, setCopied] = useState(false);
