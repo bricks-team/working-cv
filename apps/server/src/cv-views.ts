@@ -69,12 +69,10 @@ interface CvViewHandlerDependencies {
   }) => Promise<string>;
 }
 
-/** UTC keeps a day boundary that every visitor and the owner agree on. */
 export function utcDay(now: Date) {
   return now.toISOString().slice(0, 10);
 }
 
-/** The rolling window reads whole UTC hours, keyed as `YYYY-MM-DDTHH`. */
 export function utcHour(now: Date) {
   return now.toISOString().slice(0, 13);
 }
@@ -88,10 +86,6 @@ export function isBotRequest(userAgent: string) {
   return userAgent.trim().length === 0 || isbot(userAgent);
 }
 
-/**
- * Cloudflare labels crawlers it has verified itself, which catches well-behaved
- * agents that a user agent list has not caught up with yet.
- */
 function isVerifiedBot(request: Request) {
   const cf = (request as Request & { cf?: Record<string, unknown> }).cf;
   if (!cf) return false;
@@ -116,10 +110,7 @@ async function sha256Hex(value: string) {
   return toHex(new Uint8Array(digest));
 }
 
-/**
- * Reads the salt for a UTC day, creating it once on first use. The insert is
- * conditional so concurrent requests agree on a single salt for the day.
- */
+/** Conditional insertion makes concurrent requests share one random salt per UTC day. */
 async function readDailySalt(db: Database, day: string): Promise<string> {
   const candidate = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
   const [created] = await db
@@ -137,12 +128,7 @@ async function readDailySalt(db: Database, day: string): Promise<string> {
   return row.salt;
 }
 
-/**
- * Derives a per-day visitor identifier. The salt is random, scoped to one day
- * and deleted with the rows it protects, so a past hash cannot be recomputed
- * from an IP address even by someone holding every other secret. Including the
- * owner id keeps the same visitor from correlating across two CVs.
- */
+/** Random daily salts expire with their hashes and cannot be reconstructed from other secrets. Owner IDs prevent correlation across CVs. */
 export function createVisitorHasher(readSalt: (day: string) => Promise<string>) {
   const cache = new Map<string, Promise<string>>();
   return async ({
@@ -235,11 +221,7 @@ export function createCvViewHandler({
   };
 }
 
-/**
- * Counts a view against the daily and hourly aggregates. A repeat visit still
- * counts as a view, but as a unique visitor only once per bucket: once a day
- * for the daily row and once an hour for the hourly row.
- */
+/** Repeat visits increase views. Unique counts deduplicate separately per UTC day and per UTC hour. */
 export async function recordCvView(
   db: Database,
   { day, hour, userId, visitorHash, dimensions }: RecordViewInput,
@@ -429,7 +411,6 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
     now: () => new Date(),
     recordView: (input) => recordCvView(db, input),
     resolveOwnerId: async (username) => {
-      // Only published profiles are countable, matching what a visitor can actually see.
       const [row] = await db
         .select({ id: user.id })
         .from(user)
@@ -458,11 +439,7 @@ function shiftDay(day: string, offset: number): string {
   return utcDay(date);
 }
 
-/**
- * Resolves the inclusive UTC day range a viewer asked for. An explicit
- * from/to pair wins over the rolling day count, and either way the span is
- * clamped so a single query can never scan more than a year of aggregates.
- */
+/** Explicit bounds take precedence over rolling days. Clamp each inclusive UTC range to at most one year. */
 export function resolveViewStatsRange(
   input: { days?: number | null; from?: string | null; to?: string | null },
   now: Date = new Date(),
@@ -483,11 +460,7 @@ export function resolveViewStatsRange(
   return { from: shiftDay(today, -(span - 1)), to: today };
 }
 
-/**
- * Resolves the first UTC hour a rolling window covers. The window is inclusive
- * of the current partial hour, so 24 hours spans the current hour plus 23 past
- * ones, which is what a "last 24 hours" reading means to a visitor.
- */
+/** The rolling window includes the current partial UTC hour; a 24-hour range includes 23 preceding buckets. */
 export function resolveViewStatsHours(
   hours: number | null | undefined,
   now: Date = new Date(),

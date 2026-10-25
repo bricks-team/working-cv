@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import * as icons from "..";
+import * as icons from "@working-cv/icon";
 
 describe("icon package", () => {
   it("hides unlabeled icons from the accessibility tree", () => {

@@ -21,6 +21,10 @@ export default defineConfig(({ command, mode }) => {
               codeSplitting: {
                 groups: [
                   {
+                    name: "editor-runtime",
+                    test: /node_modules[\\/](?:@dnd-kit[\\/]|@tanstack[\\/](?:form-core|react-form)[\\/])/,
+                  },
+                  {
                     name: "motion-runtime",
                     test: /node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
                   },

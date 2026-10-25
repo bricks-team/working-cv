@@ -1,10 +1,7 @@
 const SHARE_TOKEN_BYTES = 16;
 const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 
-/**
- * A share link is the only credential guarding an unlisted CV, so the token
- * carries 128 bits of entropy and is never derived from the username.
- */
+/** Unlisted CV access depends on an unguessable token. Use 128 random bits independent of the username. */
 export function createShareToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(SHARE_TOKEN_BYTES));
   return btoa(String.fromCharCode(...bytes))

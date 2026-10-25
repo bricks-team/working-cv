@@ -73,13 +73,10 @@ describe("exportCvPdf", () => {
   afterEach(() => {
     setLocale("en", { reload: false });
     document.documentElement.removeAttribute("data-theme");
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
   });
 
   it("downloads a generated PDF without changing the active theme", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     document.documentElement.setAttribute("data-theme", "dark");
     const blobUrl = "blob:working-cv";
     const createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue(blobUrl);
@@ -213,7 +210,7 @@ describe("exportCvPdf", () => {
   });
 
   it("downloads directly on Android without entering the native share path", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const canShare = vi.fn(() => {
       throw new DOMException("Unsupported file", "TypeError");
     });

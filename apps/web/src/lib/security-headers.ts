@@ -23,11 +23,7 @@ function contentSecurityPolicy(requestUrl?: string): string {
 
 const CACHEABLE_PATHS = new Set<string>([...STATIC_PATHS, "/robots.txt", "/sitemap.xml"]);
 
-/**
- * A CV can be unpublished and a share link can be revoked, so any page that may
- * carry one must never be answered from a shared or browser cache. Signed-in
- * pages get the same treatment because they are specific to one person.
- */
+/** CV publication and share links are revocable. Private and revocable documents must bypass browser and shared caches. */
 function isRevocableDocument(requestUrl?: string): boolean {
   if (!requestUrl) return false;
   const { pathname } = new URL(requestUrl);

@@ -1,10 +1,11 @@
 import { Box, cn } from "@working-cv/design-system";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useLazyLoadQuery } from "react-relay";
+import { useFragment, useLazyLoadQuery } from "react-relay";
+import DashboardContentFragment from "~/__generated__/DashboardContent_viewer.graphql";
+import type { DashboardContent_viewer$key } from "~/__generated__/DashboardContent_viewer.graphql";
 import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
 import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
-import { m } from "~/paraglide/messages";
-import { DashboardSkeleton } from "./dashboard-skeleton";
+import { DashboardPanelSkeleton } from "./dashboard-skeleton";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
@@ -17,7 +18,6 @@ interface DashboardRootProps {
 }
 
 const crossfadeDurationMs = 100;
-/** Below this the editor was served from cache, so a crossfade would only add noise. */
 const instantPaintMs = 50;
 
 export function DashboardRoot({ activeSection, avatarUrl, handle }: DashboardRootProps) {
@@ -54,12 +54,10 @@ export function DashboardRoot({ activeSection, avatarUrl, handle }: DashboardRoo
             if (loadSettled && event.target === event.currentTarget) setSkeletonMounted(false);
           }}
         >
-          <DashboardSkeleton
+          <DashboardPanelSkeleton
             activeSection={activeSection}
             username={handle}
             avatarUrl={avatarUrl}
-            loadingLabel={m.dashboard_loading()}
-            sectionsLabel={m.dashboard_sections()}
           />
         </Box>
       ) : null}
@@ -92,7 +90,29 @@ function DashboardContent({
     { fetchPolicy: "store-and-network" },
   );
 
-  if (!data.viewer) {
+  return (
+    <DashboardViewer
+      activeSection={activeSection}
+      avatarUrl={avatarUrl}
+      handle={handle}
+      onLoadSettled={onLoadSettled}
+      viewer={data.viewer}
+    />
+  );
+}
+
+function DashboardViewer({
+  activeSection,
+  avatarUrl,
+  handle,
+  onLoadSettled,
+  viewer,
+}: DashboardRootProps & {
+  readonly onLoadSettled: () => void;
+  readonly viewer: DashboardContent_viewer$key | null | undefined;
+}) {
+  const data = useFragment(DashboardContentFragment, viewer);
+  if (!data) {
     return null;
   }
 
@@ -101,18 +121,18 @@ function DashboardContent({
       activeSection={activeSection}
       avatarUrl={avatarUrl}
       handle={handle}
-      publishedPayload={data.viewer.publicSnapshot?.payload}
-      documentPayload={data.viewer.document?.payload}
-      documentRevision={data.viewer.document?.revision ?? 0}
-      publishedRevision={data.viewer.publicSnapshot?.documentRevision ?? 0}
-      discoverable={Boolean(data.viewer.publicSnapshot?.discoverable)}
-      publicUrlEnabled={data.viewer.publicSnapshot?.publicUrlEnabled ?? true}
-      shareToken={data.viewer.shareToken ?? null}
+      publishedPayload={data.publicSnapshot?.payload}
+      documentPayload={data.document?.payload}
+      documentRevision={data.document?.revision ?? 0}
+      publishedRevision={data.publicSnapshot?.documentRevision ?? 0}
+      discoverable={Boolean(data.publicSnapshot?.discoverable)}
+      publicUrlEnabled={data.publicSnapshot?.publicUrlEnabled ?? true}
+      shareToken={data.shareToken ?? null}
       onLoadSettled={onLoadSettled}
-      published={Boolean(data.viewer.publicSnapshot)}
+      published={Boolean(data.publicSnapshot)}
       preferredLocale={
-        isLanguagePreference(data.viewer.preferredLocale ?? "")
-          ? (data.viewer.preferredLocale as LanguagePreference)
+        isLanguagePreference(data.preferredLocale ?? "")
+          ? (data.preferredLocale as LanguagePreference)
           : "auto"
       }
     />

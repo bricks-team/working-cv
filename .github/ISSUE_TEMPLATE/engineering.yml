@@ -1,0 +1,41 @@
+name: Engineering task
+description: Define a defect or improvement with observable acceptance.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Describe the current problem and the required result.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Name affected contracts and dependencies. Link existing evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: List observable success conditions and the checks that verify them.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 - Urgent production failure
+        - P1 - User defect
+        - P2 - Planned improvement
+        - P3 - Optional work
+      default: 2
+    validations:
+      required: true
+  - type: textarea
+    id: gaps
+    attributes:
+      label: Constraints and gaps
+      description: State blockers, permission boundaries, and unverified behavior when applicable.

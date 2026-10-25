@@ -92,7 +92,6 @@ test.describe("account deletion", () => {
 });
 
 test.describe("share link visibility", () => {
-  // Earlier specs publish this account, so each case starts from a known private state.
   test.beforeEach(async ({ page }) => {
     await openSettings(page);
     await chooseVisibility(page, "Only me");
@@ -112,14 +111,12 @@ test.describe("share link visibility", () => {
     await expect(shareLinkField(page)).toHaveValue(SHARE_LINK_PATTERN, { timeout: 10_000 });
     const shareLink = await shareLinkField(page).inputValue();
 
-    // A share link has to work for someone who is not signed in.
     const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const visitorPage = await visitor.newPage();
     await visitorPage.goto(shareLink);
     await expect(visitorPage.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(visitorPage.getByText("This link is no longer valid")).toBeHidden();
 
-    // The public address stays closed while the CV is unlisted.
     await expectPageServes(visitorPage, `/${E2E_USERNAME}`, "CV not found");
 
     await chooseVisibility(page, "Only me");

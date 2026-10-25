@@ -20,30 +20,42 @@
     "quality:research": "node scripts/check-research.mjs",
     "quality:boundaries": "node scripts/check-workspace-boundaries.mjs",
     "verify": "yarn codegen && yarn verify:generated",
-    "verify:generated": "yarn lint && yarn workspace @working-cv/web relay:check:generated && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn typecheck:generated",
+    "verify:generated": "yarn lint && yarn workspace @working-cv/web relay:check:generated && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn quality:writing && yarn quality:specs && yarn quality:tests && yarn typecheck:generated",
     "typecheck": "yarn codegen && yarn typecheck:generated",
-    "typecheck:generated": "yarn workspaces foreach -Ap --exclude @working-cv/root run typecheck",
+    "typecheck:generated": "yarn workspaces foreach -Ap --exclude @working-cv/root run typecheck --incremental false && yarn typecheck:test-support",
     "test": "yarn test:repository && yarn workspaces foreach -Ap --exclude @working-cv/root run test",
     "test:repository": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
     "test:e2e:smoke": "yarn test:e2e --grep @smoke",
     "verify:local": "yarn security:audit && yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
     "prepare": "husky",
-    "security:audit": "yarn npm audit --all --recursive --no-deprecations"
+    "security:audit": "yarn npm audit --all --recursive --no-deprecations",
+    "quality:writing": "node scripts/check-writing.mjs",
+    "quality:specs": "node scripts/check-specs.mjs",
+    "quality:tests": "node scripts/check-tests.mjs",
+    "typecheck:test-support": "tsc --noEmit --incremental false -p scripts/tsconfig.tests.json"
   },
   "devDependencies": {
     "@babel/parser": "^8.0.7",
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
     "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
     "husky": "^9.1.7",
+    "mdast-util-from-markdown": "^2.0.2",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-gfm": "^3.0.0",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",
-    "oxlint-tsgolint": "^7.0.2004"
+    "oxlint-tsgolint": "^7.0.2004",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.5"
   },
   "resolutions": {
     "@react-pdf/layout@npm:^5.2.0": "patch:@react-pdf/layout@npm%3A5.2.0#~/.yarn/patches/@react-pdf-layout-npm-5.2.0-4074491509.patch",
-    "esbuild@npm:~0.18.20": "npm:0.28.2"
+    "esbuild@npm:~0.18.20": "npm:0.28.2",
+    "undici@npm:7.29.1": "npm:7.30.1"
   },
   "engines": {
     "node": "22.x"

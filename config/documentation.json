@@ -1,0 +1,78 @@
+{
+  "owners": [
+    {
+      "pattern": "**/AGENTS.md",
+      "owner": "self"
+    },
+    {
+      "pattern": "DESIGN.md",
+      "owner": "self"
+    },
+    {
+      "pattern": "docs/README.md",
+      "owner": "docs/technical-writing.md"
+    },
+    {
+      "pattern": "docs/*.md",
+      "owner": "self"
+    },
+    {
+      "pattern": "research/README.md",
+      "owner": "self"
+    },
+    {
+      "pattern": "research/template.md",
+      "owner": "research/README.md"
+    },
+    {
+      "pattern": "research/{external,internal}/**/*.md",
+      "owner": "self"
+    },
+    {
+      "pattern": "specs/README.md",
+      "owner": "docs/technical-writing.md"
+    },
+    {
+      "pattern": "specs/*.md",
+      "owner": "self"
+    },
+    {
+      "pattern": ".github/*.md",
+      "owner": "docs/issue-workflow.md"
+    },
+    {
+      "pattern": "apps/web/public/llms.txt",
+      "owner": "docs/mcp.md"
+    }
+  ],
+  "exclusions": [
+    {
+      "pattern": ".yarn/**",
+      "reason": "Vendored tools and upstream patches retain their source notices."
+    },
+    {
+      "pattern": "apps/web/src/content/legals/**",
+      "reason": "Published legal text retains its language and terms."
+    },
+    {
+      "pattern": "apps/web/src/paraglide/**",
+      "reason": "Paraglide owns generated runtime files and notices."
+    },
+    {
+      "pattern": "**/__generated__/**",
+      "reason": "Relay owns generated artifacts and notices."
+    },
+    {
+      "pattern": "**/routeTree.gen.ts",
+      "reason": "TanStack Router owns the generated route tree."
+    },
+    {
+      "pattern": "**/drizzle/**",
+      "reason": "Drizzle owns generated migration metadata."
+    },
+    {
+      "pattern": "apps/web/project.inlang/README.md",
+      "reason": "The inlang compiler generates this tool guide."
+    }
+  ]
+}

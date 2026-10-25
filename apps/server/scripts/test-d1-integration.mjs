@@ -576,17 +576,14 @@ try {
   countView("directory-ada", "2026-08-22T10", "visitor-b");
   countView("directory-ada", "2026-08-23T01", "visitor-a");
 
-  // A repeat visit on the same day still counts as a view but not as a unique visitor.
   assert.deepEqual(readDaily("directory-ada"), [
     { day: "2026-08-22", views: 3, uniques: 2 },
     { day: "2026-08-23", views: 1, uniques: 1 },
   ]);
 
-  // The same visitor is unique again once the day rolls over.
   countView("directory-grace", "2026-08-22T09", "visitor-a");
   assert.deepEqual(readDaily("directory-grace"), [{ day: "2026-08-22", views: 1, uniques: 1 }]);
 
-  // An hourly bucket counts a visitor once per hour, not once per day.
   countView("directory-ada", "2026-08-22T11", "visitor-a");
   assert.deepEqual(
     executeD1(
@@ -602,7 +599,6 @@ try {
     ],
   );
 
-  // Summing those buckets would double count visitor-a, so a window counts rows.
   assert.deepEqual(
     executeD1(
       serverRoot,
@@ -613,14 +609,12 @@ try {
     [{ uniques: 2 }],
   );
 
-  // Pruning old de-duplication keys must not disturb the aggregates.
   executeD1(serverRoot, persistTo, `DELETE FROM cv_view_visitor WHERE day < '2026-08-23';`);
   assert.deepEqual(readDaily("directory-ada"), [
     { day: "2026-08-22", views: 4, uniques: 2 },
     { day: "2026-08-23", views: 1, uniques: 1 },
   ]);
 
-  // A salt exists once per day and is dropped with the rows it protected.
   executeD1(
     serverRoot,
     persistTo,
@@ -637,7 +631,6 @@ try {
     [{ total: 0 }],
   );
 
-  // Deleting the account must take its view history with it.
   executeD1(serverRoot, persistTo, `DELETE FROM user WHERE id = 'directory-ada';`);
   assert.deepEqual(readDaily("directory-ada"), []);
   assert.deepEqual(
@@ -656,7 +649,7 @@ try {
     ),
     [{ total: 0 }],
   );
-  // Share links: the token must be unique and must not be reused across accounts.
+
   executeD1(
     serverRoot,
     persistTo,
@@ -673,7 +666,6 @@ try {
     ),
   );
 
-  // An unlisted CV answers to its share token but never to its username.
   assert.deepEqual(
     executeD1(
       serverRoot,
@@ -693,7 +685,6 @@ try {
     [{ user_id: "share-ivy" }],
   );
 
-  // The share token lookup must use its unique index rather than scanning the table.
   const shareLookupPlan = executeD1(
     serverRoot,
     persistTo,
@@ -701,7 +692,6 @@ try {
   ).map((row) => row.detail);
   assert(shareLookupPlan.some((detail) => detail.includes("public_cv_share_token_idx")));
 
-  // Rows created before share links existed must default to the public address staying on.
   executeD1(
     serverRoot,
     persistTo,

@@ -32,15 +32,11 @@ interface DashboardNavigationContentProps {
   readonly onInsights?: () => void;
   readonly onMcp?: () => void;
   readonly onNavigate?: () => void;
-  /** Set when the sidebar is shown outside the editor, where a section needs a real link. */
+
   readonly sectionHref?: (section: CvSection) => string;
   readonly sectionsLabel: string;
 }
 
-/**
- * Sidebar entries stay real anchors so they keep href semantics, but a plain
- * left click is handed to the router instead of reloading the whole document.
- */
 function shouldHandleInApp(event: MouseEvent): boolean {
   return !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) && event.button === 0;
 }

@@ -2,15 +2,11 @@ export const INSIGHTS_RANGE_PRESETS = ["24h", "7d", "30d"] as const;
 
 export type InsightsRangePreset = (typeof INSIGHTS_RANGE_PRESETS)[number];
 
-/** The rolling window matches what the server keeps in hourly buckets. */
 export const ROLLING_WINDOW_HOURS = 24;
 
 const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "24h";
 
-/**
- * Query variables for one reading of the view stats. A rolling window sets
- * `hours` and leaves the day bounds empty; a calendar range does the opposite.
- */
+/** Use hours for rolling windows or day bounds for calendar ranges. Never combine both modes. */
 export interface InsightsRange {
   readonly from: string | null;
   readonly hours: number | null;
@@ -40,12 +36,10 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/** Reads a calendar cell the visitor clicked, which the picker reports in local time. */
 export function fromCalendarDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Renders a day key as a local calendar date so the picker highlights the right cell. */
 export function toCalendarDate(value: string): Date | null {
   if (!DAY_PATTERN.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
@@ -53,7 +47,6 @@ export function toCalendarDate(value: string): Date | null {
   return Number.isNaN(parsed.getTime()) || fromCalendarDate(parsed) !== value ? null : parsed;
 }
 
-/** An hour bucket is shown in the reader's own time zone, as `HH:00`. */
 export function toLocalHourLabel(hour: string): string {
   const parsed = new Date(`${hour}:00:00.000Z`);
   return Number.isNaN(parsed.getTime()) ? hour : `${pad(parsed.getHours())}:00`;
@@ -97,10 +90,6 @@ function readDay(value: unknown): string | undefined {
   return typeof value === "string" && toCalendarDate(value) ? value : undefined;
 }
 
-/**
- * The chosen window lives in the address so it survives a reload, the back
- * button and a shared link. Anything unreadable falls back to the default.
- */
 export function parseInsightsSearch(search: Record<string, unknown>): InsightsSearch {
   const from = readDay(search.from);
   const to = readDay(search.to);
@@ -131,7 +120,6 @@ export function countDays(range: InsightsDayRange): number {
   return Math.min(365, Math.max(1, Math.round((to - from) / DAY_MS) + 1));
 }
 
-/** Fills gaps so a quiet day still reads as zero rather than disappearing. */
 export function buildDailySeries(
   days: readonly { day: string; uniques: number; views: number }[],
   range: InsightsDayRange,
@@ -146,7 +134,6 @@ export function buildDailySeries(
   });
 }
 
-/** Same gap filling for the rolling window, ending on the hour in progress. */
 export function buildHourlySeries(
   hours: readonly { hour: string; uniques: number; views: number }[],
   span: number,

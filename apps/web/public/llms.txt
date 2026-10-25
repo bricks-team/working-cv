@@ -1,67 +1,56 @@
 # working.cv
 
-> working.cv is a structured CV editor and publishing service with an authenticated remote MCP server for reading, updating, and publishing a user's CV.
+working.cv edits and publishes structured CV documents through an authenticated remote MCP server.
 
-Use `https://api.working.cv/mcp` as the MCP server URL with the Streamable HTTP transport. The client should complete the browser-based OAuth flow and use the issued working.cv access token. Never ask the user for a password, social-login token, browser cookie, or raw access token.
+Use `https://api.working.cv/mcp` with Streamable HTTP. Complete browser OAuth and use the issued working.cv token.
+Never request passwords, social-login tokens, browser cookies, or raw access tokens in chat.
+MCP `tools/list` defines exact inputs. Do not guess omitted fields.
 
-The server exposes exact tool descriptions and input schemas through MCP `tools/list`. Treat those schemas as authoritative and do not guess omitted fields.
+## Permissions
 
-**Permissions**
+- `working-cv:read` permits CV reads, statistics, exports, images, and directory search.
+- `working-cv:edit` permits private saves, image uploads, username changes, and language changes.
+- `working-cv:publish` permits publication, visibility changes, and share-token rotation.
+- `working-cv:media-delete` permits avatar and unreferenced image deletion.
+- `working-cv:account-delete` permits account deletion with the required confirmation.
 
-- `working-cv:read` allows reading the authenticated CV, public CVs, analytics, account exports, images, and directory results.
-- `working-cv:edit` allows saving private CV data, uploading images, and changing username and locale.
-- `working-cv:publish` allows publishing, unpublishing, changing visibility, and rotating share links.
-- `working-cv:media-delete` allows deleting avatars and unreferenced CV images.
-- `working-cv:account-delete` allows permanent account deletion with the required confirmation.
-- A missing scope returns an authorization error. Do not work around or repeatedly retry denied access.
+A missing scope causes an authorization error. Do not bypass or repeatedly retry denied access.
 
-**Recommended workflow**
+## Workflow
 
-1. Call `get_cv` before editing so changes start from the latest private document and its `revision`.
-2. Preserve fields and ordering that the user did not ask to change.
-3. Use `search_companies` and `search_schools` when canonical organization data is useful.
-4. Call `save_cv` with the full validated document and `expectedRevision`. Use 0 only for the first save. On `CONFLICT`, read the latest document and merge changes before retrying.
-5. Call `publish_cv` with the saved `expectedRevision`, explicit `publicUrlEnabled`, and `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private) only when the user explicitly wants the public snapshot updated. The server derives public content from that saved document. Saving alone does not publish.
-6. Read the result of every mutation before reporting success.
+1. Read `get_cv` before editing to obtain the latest private document and revision.
+2. Preserve fields and order outside the user's requested changes.
+3. Use `search_companies` and `search_schools` for canonical directory data when needed.
+4. Call `save_cv` with the complete document and `expectedRevision`.
+5. For a first save, use revision zero.
+6. On `CONFLICT`, read the latest document and merge changes before retrying.
+7. Read each mutation result before reporting success.
 
-**Read tools**
+Saving does not publish.
+When publication is requested, call `publish_cv` with the saved revision, explicit `publicUrlEnabled`, and the last `expectedPublication` from `get_cv`.
+The publication value contains shareToken and publicUrlEnabled, or null for a private CV.
+After a publication conflict, read the latest state and obtain approval again.
+The server derives public content from the saved document. Do not send another public body.
 
-- `get_cv`: Read the authenticated user's private document, public snapshot, username, locale, share token, and analytics.
-- `get_public_cv`: Read one public CV by username or private share token; provide exactly one identifier.
-- `list_discoverable_cvs`: Browse public CVs that opted into Explore.
-- `list_recent_cvs`: Browse recently updated public CVs.
-- `export_account`: Export an account manifest with the current CV, revision and saved-version summaries, and image IDs. Use `get_cv_image` for image bytes. The web account export provides the complete portable backup including history, saved versions, avatar, and image bytes.
-- `get_cv_image`: Download an owned CV image as base64-encoded WebP.
-- `search_companies`: Search canonical company entries.
-- `search_schools`: Search canonical school entries.
+## Data and deletion
 
-**Write tools**
+`export_account` returns a manifest with current CV, history and copy summaries, and image IDs.
+Use `get_cv_image` for image bytes. Web export provides the complete portable backup with history, copies, avatar, and images.
+Images referenced by current documents or recoverable versions cannot be deleted.
+Account deletion requires `DELETE MY WORKING.CV ACCOUNT` and blocks access immediately.
+A deleted status means cleanup finished. A pending status means automatic cleanup retries remain.
 
-- `save_cv`: Save the private CV document at `expectedRevision` without changing the public snapshot. Returns the new revision.
-- `publish_cv`: Publish the saved document at `expectedRevision`; `publicUrlEnabled` controls the username URL. Supply `expectedPublication` from `get_cv` (shareToken and publicUrlEnabled, or null when private). Refresh and confirm again on a publication conflict. Do not send a separate public document.
-- `unpublish_cv`: Remove the public snapshot.
-- `set_cv_discoverability`: Show or hide an already published CV in Explore.
-- `change_username`: Change the username used by the public URL.
-- `set_preferred_locale`: Set `auto`, `en`, `ko`, `ja`, `zh-Hans`, or `zh-Hant`.
-- `rotate_cv_share_token`: Revoke the old private share link and create a new one.
-- `upload_avatar` and `remove_avatar`: Manage the profile avatar.
-- `upload_cv_image` and `remove_cv_image`: Manage WebP images. Images referenced by current documents or recoverable versions cannot be deleted.
-- `delete_account`: Request permanent account deletion with `DELETE MY WORKING.CV ACCOUNT`. Access is blocked immediately. `status: "deleted"` means cleanup finished; `status: "pending"` means cleanup will retry automatically.
+## Approval and privacy
 
-**Safety rules**
-
-- Get explicit user confirmation immediately before publishing, unpublishing, changing a username, rotating a share link, deleting an image, or deleting an account.
-- Explain the public visibility effect before calling `publish_cv` or `set_cv_discoverability`.
-- Never call `delete_account` unless the user explicitly requests permanent deletion and provides the required confirmation intent.
-- Do not expose private CV data, analytics, exports, share tokens, or image contents to unrelated services or users.
-- If a write partially fails, fetch the current state again before retrying.
+Obtain explicit user confirmation immediately before publication, withdrawal, username changes, share-token rotation, image deletion, or account deletion.
+Explain visibility before `publish_cv` or `set_cv_discoverability`.
+Do not delete an account without an explicit permanent-deletion request and required confirmation intent.
+Do not expose private documents, statistics, exports, share tokens, or images to unrelated services or users.
+After a partial failure, read current state before retrying.
 
 ## Resources
 
-- [working.cv MCP endpoint](https://api.working.cv/mcp): Streamable HTTP endpoint; use MCP discovery for live tool schemas.
-- [MCP connection page](https://working.cv/mcp): Human-facing connection commands for supported clients.
-- [working.cv Explore](https://working.cv/explore): Public CV directory containing only profiles that opted in.
-
-## Optional
-
-- [Model Context Protocol](https://modelcontextprotocol.io/): Protocol documentation for MCP clients and authorization.
+- [MCP endpoint](https://api.working.cv/mcp): Discover live tool schemas through MCP.
+- [Connection instructions](https://working.cv/mcp): Set up supported clients.
+- [Explore](https://working.cv/explore): Browse CVs with explicit listing consent.
+- [Model Context Protocol](https://modelcontextprotocol.io/): Read protocol and authorization contracts.

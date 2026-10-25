@@ -13,7 +13,6 @@ import { m } from "~/paraglide/messages";
 
 const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 
-/** Rejects malformed tokens before they reach the API so guessing costs nothing to serve. */
 export function isShareTokenParam(token: string): boolean {
   return SHARE_TOKEN_PATTERN.test(token);
 }

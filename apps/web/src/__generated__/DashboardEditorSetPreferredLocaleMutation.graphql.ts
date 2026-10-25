@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b73ec23116a092929ea4c15de98eaac3>>
+ * @generated SignedSource<<14f7e84b332594d12f1273025209e7e8>>
  * @lightSyntaxTransform
  */
 
@@ -13,7 +13,8 @@ export type DashboardEditorSetPreferredLocaleMutation$variables = {
 };
 export type DashboardEditorSetPreferredLocaleMutation$data = {
   readonly setPreferredLocale: {
-    readonly locale: string;
+    readonly id: string;
+    readonly preferredLocale: string | null | undefined;
   } | null | undefined;
 };
 export type DashboardEditorSetPreferredLocaleMutation = {
@@ -39,7 +40,7 @@ v1 = [
         "variableName": "locale"
       }
     ],
-    "concreteType": "PreferredLocale",
+    "concreteType": "Cv",
     "kind": "LinkedField",
     "name": "setPreferredLocale",
     "plural": false,
@@ -48,7 +49,14 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "locale",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "preferredLocale",
         "storageKey": null
       }
     ],
@@ -73,16 +81,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "c87243dee35254ac9b8ad3a691155a46",
+    "cacheID": "a4cfcce26afc8096238912efbaf7650f",
     "id": null,
     "metadata": {},
     "name": "DashboardEditorSetPreferredLocaleMutation",
     "operationKind": "mutation",
-    "text": "mutation DashboardEditorSetPreferredLocaleMutation(\n  $locale: String!\n) {\n  setPreferredLocale(locale: $locale) {\n    locale\n  }\n}\n"
+    "text": "mutation DashboardEditorSetPreferredLocaleMutation(\n  $locale: String!\n) {\n  setPreferredLocale(locale: $locale) {\n    id\n    preferredLocale\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "49b1f26cc69efbc3cb4be2210b5672bc";
+(node as any).hash = "5fe52e01808b6a291cda516f3f2212c4";
 
 export default node;

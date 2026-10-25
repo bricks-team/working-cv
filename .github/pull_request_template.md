@@ -1,37 +1,19 @@
-## Intent and user impact
+## Outcome
 
-<!-- Describe the problem and the outcome users will notice. -->
-
-## Scope
-
-- Included:
-- Excluded:
+<!-- Link the issue. Describe the problem and resulting behavior. -->
 
 ## Contracts and risks
 
-- Data or GraphQL contracts:
-- Security, privacy, or publication scope:
-- Accessibility and responsive impact:
-- Deployment or recovery:
+<!-- State changed data, security, publication, accessibility, or recovery contracts. Remove this section when none apply. -->
 
-## Validation evidence
+## Verification
 
-| Validation                | Result and evidence |
-| ------------------------- | ------------------- |
-| Static checks and types   |                     |
-| Unit tests                |                     |
-| D1 integration tests      |                     |
-| Browser smoke or full E2E |                     |
-| Manual browser QA         |                     |
+| Check                   | Result and evidence |
+| ----------------------- | ------------------- |
+| Static checks and types |                     |
+| Unit tests              |                     |
+| D1 integration          |                     |
+| Build                   |                     |
+| Browser regression      |                     |
 
-## Visual changes
-
-<!-- Include before and after viewports, states, and images, or explain why they do not apply. -->
-
-## Checklist
-
-- [ ] The change does not include unrelated work.
-- [ ] Source and tests are the final evidence for new contracts.
-- [ ] Generated files were updated through their generation commands.
-- [ ] Unrun checks and remaining risks are disclosed.
-- [ ] Publication changes cover defaults, consent, and revocation.
+<!-- Report unrun checks and remaining gaps. For visual changes, include matching viewports and states. -->

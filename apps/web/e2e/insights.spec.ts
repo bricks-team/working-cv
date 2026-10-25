@@ -425,6 +425,7 @@ test("opens breakdown help and toggles detailed statistics with the keyboard", a
   const history = page.locator("[data-insights-history]");
   const summary = history.locator("summary");
   await expect(summary).toHaveText("Detailed statistics by period");
+  await expect(history).not.toHaveAttribute("inert");
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(history).toHaveAttribute("open", "");

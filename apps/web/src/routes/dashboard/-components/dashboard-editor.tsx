@@ -10,7 +10,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
-import { routes } from "~/constants/routes";
 import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import SetCvDiscoverabilityMutation from "~/__generated__/DashboardEditorSetCvDiscoverabilityMutation.graphql";
@@ -24,7 +23,6 @@ import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations, type CvPublicationState } from "~/hooks/use-cv-mutations";
 import { orderItems } from "~/lib/order-items";
-import { signOut } from "~/lib/auth-client";
 import {
   deleteAccount,
   exportAccountData,
@@ -36,13 +34,12 @@ import type { CvPdfData } from "~/lib/export-cv-pdf";
 import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
 import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
-import { getDashboardShellActions, getDashboardShellLabels } from "./dashboard-shell-config";
 import styles from "./dashboard-editor.module.css";
-import { DashboardShell } from "./dashboard-shell";
+import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
-import { EditorDraftProvider, useDraftGuard, useDraftReset } from "./editor-draft";
+import { useDraftReset } from "./editor-draft";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
 const DashboardPreviewTools = lazy(async () => ({
@@ -107,19 +104,17 @@ export function DashboardEditor({
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
-      <EditorDraftProvider owner={props.handle}>
-        <DashboardEditorContent
-          {...props}
-          discoverable={discoverable}
-          publicUrlEnabled={publicUrlEnabled}
-          shareToken={shareToken}
-          document={document}
-          documentRevision={initialDocumentRevision}
-          publishedRevision={publishedRevision}
-          preferredLocale={preferredLocale}
-          setDocument={setDocument}
-        />
-      </EditorDraftProvider>
+      <DashboardEditorContent
+        {...props}
+        discoverable={discoverable}
+        publicUrlEnabled={publicUrlEnabled}
+        shareToken={shareToken}
+        document={document}
+        documentRevision={initialDocumentRevision}
+        publishedRevision={publishedRevision}
+        preferredLocale={preferredLocale}
+        setDocument={setDocument}
+      />
     </SnackbarProvider>
   );
 }
@@ -155,7 +150,6 @@ function DashboardEditorContent({
   preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
-  const confirmLeave = useDraftGuard();
   const resetDrafts = useDraftReset();
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
@@ -183,7 +177,14 @@ function DashboardEditorContent({
   const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
-  const shellLabels = getDashboardShellLabels();
+  const updateIdentity = useWorkspaceIdentity();
+  useEffect(() => {
+    updateIdentity({
+      handle: currentHandle,
+      avatarUrl: currentAvatarUrl,
+      publicUrlEnabled: visibility === "public",
+    });
+  }, [currentHandle, currentAvatarUrl, updateIdentity, visibility]);
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
@@ -315,18 +316,6 @@ function DashboardEditorContent({
     },
     [actions, certifications],
   );
-
-  const handleSignOut = useCallback(async () => {
-    if (!confirmLeave()) return;
-    await signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          resetDrafts();
-          window.location.href = "/";
-        },
-      },
-    });
-  }, [confirmLeave, resetDrafts]);
 
   const handleAvatarChange = useCallback(
     async (file: File) => {
@@ -487,7 +476,7 @@ function DashboardEditorContent({
         commitSetPreferredLocale({
           variables: { locale },
           onCompleted: (response, errors) => {
-            if (errors?.length || response.setPreferredLocale?.locale !== locale) {
+            if (errors?.length || response.setPreferredLocale?.preferredLocale !== locale) {
               create({ message: m.dashboard_language_change_failed(), variant: "danger" });
               resolve(false);
               return;
@@ -564,91 +553,78 @@ function DashboardEditorContent({
 
   return (
     <Box className={styles.ready} data-dashboard-ready="">
-      <DashboardShell
-        actions={getDashboardShellActions()}
-        activeSection={displayedSection}
-        avatarUrl={currentAvatarUrl}
-        editorPanel={
-          <>
-            <Suspense fallback={null}>
-              <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
-            </Suspense>
-            {actions.publicationError ? (
-              <Callout className="mb-dimension-3" tone="warning">
-                <p>{actions.publicationError}</p>
-                <Button
-                  loading={actions.publishing}
-                  onClick={() => {
-                    setPreviewError(null);
-                    setPreviewIntent("retry");
-                  }}
-                  type="button"
-                  variant="outline"
-                >
-                  {m.dashboard_retry_publication()}
-                </Button>
-              </Callout>
-            ) : null}
-            <DashboardEditorPanel
-              actions={{
-                addCertification: actions.addCertification,
-                addEducation: actions.addEducation,
-                addPosition: actions.addPosition,
-                addProject: actions.addProject,
-                importProfileData: actions.importProfileData,
-                deleteCertification: actions.requestDeleteCertification,
-                deleteEducation: actions.requestDeleteEducation,
-                deletePosition: actions.requestDeletePosition,
-                deleteProject: actions.requestDeleteProject,
-                reorderCertifications: handleReorderCertifications,
-                reorderEducations: handleReorderEducations,
-                reorderPositions: handleReorderPositions,
-                reorderProjects: handleReorderProjects,
-                saveProfile: actions.saveProfile,
-                setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
-                setAppearance: actions.setAppearance,
-                updateCertification: actions.updateCertification,
-                updateEducation: actions.updateEducation,
-                updatePosition: actions.updatePosition,
-                updateProject: actions.updateProject,
+      <>
+        <Suspense fallback={null}>
+          <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
+        </Suspense>
+        {actions.publicationError ? (
+          <Callout className="mb-dimension-3" tone="warning">
+            <p>{actions.publicationError}</p>
+            <Button
+              loading={actions.publishing}
+              onClick={() => {
+                setPreviewError(null);
+                setPreviewIntent("retry");
               }}
-              activeSection={displayedSection}
-              avatarFallback={currentHandle}
-              avatarUrl={currentAvatarUrl}
-              certifications={certifications}
-              educations={educations}
-              fetchError={actions.fetchError}
-              onPreferredLocaleChange={handlePreferredLocaleChange}
-              onAvatarChange={handleAvatarChange}
-              onAvatarRemove={handleAvatarRemove}
-              onDeleteAccount={handleDeleteAccount}
-              onExportData={handleExportData}
-              onExportPdf={handleExportPdf}
-              onExportPdfIntent={handleExportPdfIntent}
-              onDiscoverabilityChange={handleDiscoverabilityChange}
-              onRotateShareToken={handleRotateShareToken}
-              onVisibilityChange={handleVisibilityChange}
-              shareToken={shareToken}
-              onUsernameChange={handleUsernameChange}
-              positions={positions}
-              profile={profile}
-              discoverable={isDiscoverable}
-              preferredLocale={preferredLocale}
-              visibility={visibility}
-              projects={projects}
-              appearance={document.appearance ?? defaultCvAppearance}
-              username={currentHandle}
-            />
-          </>
-        }
-        handle={currentHandle}
-        onAction={handleSectionChange}
-        onInsights={() => void navigate({ to: routes.insights })}
-        onMcp={() => void navigate({ to: routes.mcp })}
-        onSignOut={handleSignOut}
-        profileHref={visibility === "public" ? `/${currentHandle}` : undefined}
-        {...shellLabels}
-      />
+              type="button"
+              variant="outline"
+            >
+              {m.dashboard_retry_publication()}
+            </Button>
+          </Callout>
+        ) : null}
+        <DashboardEditorPanel
+          actions={{
+            addCertification: actions.addCertification,
+            addEducation: actions.addEducation,
+            addPosition: actions.addPosition,
+            addProject: actions.addProject,
+            importProfileData: actions.importProfileData,
+            deleteCertification: actions.requestDeleteCertification,
+            deleteEducation: actions.requestDeleteEducation,
+            deletePosition: actions.requestDeletePosition,
+            deleteProject: actions.requestDeleteProject,
+            reorderCertifications: handleReorderCertifications,
+            reorderEducations: handleReorderEducations,
+            reorderPositions: handleReorderPositions,
+            reorderProjects: handleReorderProjects,
+            saveProfile: actions.saveProfile,
+            setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
+            setAppearance: actions.setAppearance,
+            updateCertification: actions.updateCertification,
+            updateEducation: actions.updateEducation,
+            updatePosition: actions.updatePosition,
+            updateProject: actions.updateProject,
+          }}
+          activeSection={displayedSection}
+          avatarFallback={currentHandle}
+          avatarUrl={currentAvatarUrl}
+          certifications={certifications}
+          educations={educations}
+          fetchError={actions.fetchError}
+          onPreferredLocaleChange={handlePreferredLocaleChange}
+          onAvatarChange={handleAvatarChange}
+          onAvatarRemove={handleAvatarRemove}
+          onDeleteAccount={handleDeleteAccount}
+          onExportData={handleExportData}
+          onExportPdf={handleExportPdf}
+          onExportPdfIntent={handleExportPdfIntent}
+          onDiscoverabilityChange={handleDiscoverabilityChange}
+          onRotateShareToken={handleRotateShareToken}
+          onVisibilityChange={handleVisibilityChange}
+          shareToken={shareToken}
+          onUsernameChange={handleUsernameChange}
+          positions={positions}
+          profile={profile}
+          discoverable={isDiscoverable}
+          preferredLocale={preferredLocale}
+          visibility={visibility}
+          projects={projects}
+          appearance={document.appearance ?? defaultCvAppearance}
+          username={currentHandle}
+        />
+      </>
+
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}
         confirmLabel={m.dashboard_confirm_delete()}

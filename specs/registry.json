@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WEB-001",
+    "document": "specs/workspace-navigation.md",
+    "clauses": [
+      {
+        "anchor": "persistent-shell",
+        "source": [
+          "apps/web/src/routes/_workspace.tsx",
+          "apps/web/src/routes/_workspace.lazy.tsx",
+          "apps/web/src/routes/-components/workspace-layout.tsx"
+        ],
+        "tests": ["apps/web/e2e/workspace-navigation.spec.ts"]
+      },
+      {
+        "anchor": "link-behavior",
+        "source": ["apps/web/src/routes/dashboard/-components/dashboard-navigation-content.tsx"],
+        "tests": [
+          "apps/web/e2e/workspace-navigation.spec.ts",
+          "apps/web/src/routes/dashboard/-components/dashboard-shell.test.tsx"
+        ]
+      },
+      {
+        "anchor": "draft-protection",
+        "source": [
+          "apps/web/src/routes/dashboard/-components/editor-draft.tsx",
+          "apps/web/src/routes/_workspace.tsx"
+        ],
+        "tests": [
+          "apps/web/src/routes/dashboard/-components/editor-draft.test.tsx",
+          "apps/web/e2e/critical-workflows.spec.ts",
+          "apps/web/e2e/workspace-navigation.spec.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "API-001",
+    "document": "specs/relay.md",
+    "clauses": [
+      {
+        "anchor": "normalized-updates",
+        "source": [
+          "apps/server/src/graphql/mutations.ts",
+          "apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts"
+        ],
+        "tests": [
+          "apps/web/src/lib/relay/environment.test.ts",
+          "apps/web/src/routes/dashboard/-components/dashboard-editor.test.tsx"
+        ]
+      },
+      {
+        "anchor": "request-lifetime",
+        "source": ["apps/web/src/lib/relay/environment.ts"],
+        "tests": ["apps/web/src/lib/relay/environment.test.ts"]
+      },
+      {
+        "anchor": "owner-identity",
+        "source": ["apps/server/src/graphql/types.ts", "apps/server/src/mcp.ts"],
+        "tests": [
+          "apps/server/src/graphql/cv-document.test.ts",
+          "apps/server/src/graphql/language-preference.test.ts",
+          "apps/web/e2e/mcp.spec.ts"
+        ]
+      }
+    ]
+  }
+]

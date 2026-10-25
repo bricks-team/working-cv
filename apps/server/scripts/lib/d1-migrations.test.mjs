@@ -25,7 +25,6 @@ describe("D1 migrations", () => {
       .map((file) => readFileSync(resolve(drizzleDirectory, file), "utf8"))
       .join("\n");
 
-    // Additive columns are safe on D1, but dropping or renaming loses stored data.
     assert.doesNotMatch(migrations, /\bDROP\s+TABLE\b/i);
     for (const statement of migrations.split("--> statement-breakpoint")) {
       if (!/^\s*ALTER TABLE\b/i.test(statement)) continue;

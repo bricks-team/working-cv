@@ -10,7 +10,7 @@ const webUrl = `http://localhost:${webPort}`;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: true,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: process.env.CI ? "github" : "list",

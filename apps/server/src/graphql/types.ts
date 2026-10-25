@@ -150,7 +150,7 @@ SchoolSearchResultRef.implement({
 export const CvRef = builder.objectRef<CvSource>("Cv");
 builder.node(CvRef, {
   id: { resolve: (parent) => parent.userId },
-  loadOne: (id, ctx) => (ctx.userId === id ? { userId: id } : null),
+  loadOne: (id, ctx) => (ctx.userId === id ? loadCv(ctx) : null),
   fields: (t) => ({
     avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
     document: t.field({

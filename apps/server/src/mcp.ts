@@ -317,7 +317,7 @@ function registerTools(
           bindings,
           principal,
           `mutation McpSetLocale($locale: String!) {
-            setPreferredLocale(locale: $locale) { locale }
+            setPreferredLocale(locale: $locale) { locale: preferredLocale }
           }`,
           { locale },
         ),
