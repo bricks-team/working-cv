@@ -1,6 +1,6 @@
 # Code quality tooling
 
-- Reviewed: 2026-10-25
+- Reviewed: 2026-10-26
 
 ### Sources
 
@@ -12,6 +12,10 @@
 - [github.com GHSA ch52 4w7c c8xp](https://github.com/advisories/GHSA-ch52-4w7c-c8xp)
 - [HTTP cache reuse upstream issue](https://github.com/kornelski/http-cache-semantics/issues/56)
 - [Yarn dependency audit](https://yarnpkg.com/cli/npm/audit)
+- [Yarn workspace dependency upgrades](https://yarnpkg.com/cli/up)
+- [Yarn release age gate](https://yarnpkg.com/configuration/yarnrc#npmMinimalAgeGate)
+- [Oxlint 1.89 release](https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.89.0)
+- [Oxfmt 0.74 release](https://github.com/oxc-project/oxc/releases/tag/oxfmt_v0.74.0)
 - [github.com GHSA xjh9 v7x6 24jw](https://github.com/advisories/GHSA-xjh9-v7x6-24jw)
 - [github.com GHSA 82fw gwwq j7x9](https://github.com/advisories/GHSA-82fw-gwwq-j7x9)
 - [github.com GHSA 7mx3 vvmw hjmv](https://github.com/ardatan/graphql-tools/security/advisories/GHSA-7mx3-vvmw-hjmv)
@@ -32,6 +36,7 @@
 - Resolve fast-uri to 3.1.9 within AJV's compatible range.
 - Miniflare still pins undici 7.29.1. Override only that descriptor with patched 7.30.1 until upstream removes the vulnerable pin.
 - Keep Wrangler, the Cloudflare Vite plugin, and Worker types compatible. Verify local D1, browser behavior, builds, and audit results.
+- Keep Yarn's release age gate. Review explicit upgrade ranges and refresh transitive resolutions only within their owning dependency contracts.
 
 - Use patched TanStack server-function boundaries. Verify `react-start` 1.168.60 and `start-server-core` 1.169.39 or later in the lockfile.
 - Run audits, production builds, and browser checks. Follow `docs/QUALITY.md` for complete dependency auditing.

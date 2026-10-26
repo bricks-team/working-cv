@@ -1,5 +1,5 @@
 import { parse, validate } from "graphql";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createGraphQLHandler, operationLimitRule } from "./handler";
 import { schema } from "./schema";
 
@@ -62,5 +62,32 @@ describe("GraphQL media type boundary", () => {
     );
     const result = (await response.json()) as { errors: { message: string }[] };
     expect(result.errors.some((error) => error.message.includes("introspection"))).toBe(true);
+  });
+});
+
+describe("GraphQL response privacy", () => {
+  it("masks context failures without logging requests or echoing request identifiers", async () => {
+    const logs = (["debug", "info", "log", "warn", "error"] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation(() => {}),
+    );
+    const response = await createGraphQLHandler({})(
+      new Request("https://api.working.cv/api/graphql", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-request-id": "private-client-identifier",
+        },
+        body: JSON.stringify({ query: "query PrivateOperation { viewer { id } }" }),
+      }),
+    );
+    const result = (await response.json()) as { errors: { message: string }[] };
+
+    expect(response.status).toBe(500);
+    expect(result.errors.map((error) => error.message)).toEqual(["Unexpected error."]);
+    expect(response.headers.get("x-request-id")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("pragma")).toBe("no-cache");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    for (const log of logs) expect(log).not.toHaveBeenCalled();
   });
 });

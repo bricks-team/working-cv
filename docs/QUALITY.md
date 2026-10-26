@@ -7,10 +7,12 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 
 | Purpose                                                                | Command                                              |
 | ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| Audit all dependency scopes                                            | `yarn security:audit`                                |
 | Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                                        |
 | Unit and repository tests                                              | `yarn test`                                          |
 | D1 schema, queries, migrations, and recovery                           | `yarn workspace @working-cv/server test:integration` |
 | Complete browser regression                                            | `yarn test:e2e`                                      |
+| Build all workspaces                                                   | `yarn build`                                         |
 | Complete local gate                                                    | `yarn verify:local`                                  |
 
 Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
@@ -26,6 +28,22 @@ GitHub runs separate quality, unit, D1 integration, production build, and browse
 Release readiness requires all five jobs to succeed. Cancelled, skipped, and failed jobs cannot satisfy readiness.
 Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
+
+## Dependency maintenance
+
+Use the supported runtime and committed Yarn release described in [local development](development.md).
+Review registry metadata with `yarn npm info <package> --fields version,engines,peerDependencies` and check upstream release notes.
+Select an explicit version or range with `yarn up <package>@<range>` to update every workspace that uses it.
+Keep coupled packages, including TanStack Start and its Router dependency, on compatible versions.
+Retain Yarn's minimum release age gate when selecting newly published versions.
+
+Use `yarn up -R <package>` to refresh matching transitive resolutions without changing workspace manifests.
+Review each resolution and patch against its current consumer. Remove it when the upstream dependency no longer needs it.
+Record compatibility decisions and primary sources in [research](../research/README.md).
+
+Run `yarn install --immutable` after updating manifests and the lockfile.
+Inspect peer warnings and generated changes before running `yarn verify:local`.
+Include Cloudflare output verification with `yarn workspace @working-cv/web verify:cloudflare` after the production build.
 
 ## Test contracts
 
