@@ -1,26 +1,21 @@
-import { motion, useReducedMotion } from "motion/react";
 import { m } from "~/paraglide/messages";
 import { FocusedPageShell } from "~/components/focused-page-shell";
-import { fadeIn } from "~/lib/animations";
 import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { AuthForms } from "./auth-forms";
 
 export function LoginContent({ callbackUrl }: { callbackUrl?: string }) {
-  const reducedMotion = useReducedMotion() ?? false;
-
   return (
     <FocusedPageShell aria-labelledby="login-title" contentSize="narrow">
-      <motion.h1
-        className="text-balance text-center text-heading font-semibold text-text-primary"
+      <h1
+        className="page-enter text-balance text-center text-title font-semibold text-text-primary"
         id="login-title"
-        {...fadeIn(0, reducedMotion)}
       >
         {m.login_title()}
-      </motion.h1>
+      </h1>
 
-      <motion.div className="mt-7" {...fadeIn(0.1, reducedMotion)}>
+      <div className="page-enter mt-7">
         <AuthForms callbackUrl={callbackUrl} />
-      </motion.div>
+      </div>
     </FocusedPageShell>
   );
 }
@@ -33,7 +28,7 @@ export function LoginSkeleton() {
       </output>
       <FocusedPageShell contentSize="narrow">
         <LayoutSkeleton>
-          <h1 className="text-balance text-center text-heading font-semibold text-text-primary">
+          <h1 className="text-balance text-center text-title font-semibold text-text-primary">
             {m.login_title()}
           </h1>
           <div className="mt-7">

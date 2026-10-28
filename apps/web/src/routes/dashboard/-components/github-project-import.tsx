@@ -87,7 +87,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
       >
         <Box className="min-w-0 flex-1">
           <p className="text-label font-medium">{m.profile_form_github_title()}</p>
-          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+          <p className="mt-dimension-1 text-body-small text-foreground-muted">
             {m.profile_form_github_description()}
           </p>
         </Box>

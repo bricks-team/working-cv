@@ -40,12 +40,12 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
 
   return (
     <article aria-labelledby="faq-heading">
-      <h1 className="text-balance font-semibold text-2xl text-text-primary" id="faq-heading">
+      <h1 className="text-balance font-semibold text-title text-text-primary" id="faq-heading">
         {m.faq_title({}, { locale })}
       </h1>
       {sections.map(({ items, title }) => (
         <section className="mt-10" key={title}>
-          <h2 className="text-label font-semibold text-text-primary">{title}</h2>
+          <h2 className="text-heading font-semibold text-text-primary">{title}</h2>
           <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
           <Accordion.Root multiple>
             {items.map(([value, question, answer]) => (

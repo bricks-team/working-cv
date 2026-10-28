@@ -18,7 +18,7 @@
 - Fix the OAuth canonical resource to `/mcp` on the validated `BETTER_AUTH_URL` origin.
 - Helpers and handlers for one binding share options and owner-protected KV. Require S256 PKCE and reject other resources.
 - Use `setResponseHeader` and `appendResponseHeader` for SSR session responses. Do not mutate read-only header snapshots.
-- Split React, Motion, Zod, editor, and UI primitive runtimes into explicit shared chunks to preserve bundle-size limits.
+- Split React, Zod, editor, and UI primitive runtimes into explicit shared chunks to preserve bundle-size limits.
 - Retain nullable `account.password` for Better Auth's schema check. Social login does not enable password login.
 - Require Node 22.22.2 or later within Node 22 because jsdom 30.1.3 excludes earlier patch releases.
 - Await Yoga request handling and use the native Fetch API. Keep the application's two-million-byte limit before Yoga parses JSON.

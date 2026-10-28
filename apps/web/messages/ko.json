@@ -37,6 +37,7 @@
   "mcp_endpoint_heading": "MCP 서버",
   "mcp_endpoint_label": "Streamable HTTP 엔드포인트",
   "mcp_connect_heading": "설정 예시",
+  "clipboard_copy_failed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하거나 다시 시도해주세요.",
   "mcp_copy": "복사",
   "mcp_copied": "복사됨",
   "mcp_permissions_heading": "권한",

@@ -1,9 +1,10 @@
 # Markdown and route metadata
 
-- Reviewed: 2026-08-09
+- Reviewed: 2026-10-28
 
 ### Sources
 
+- [TanStack route loading and error recovery](https://tanstack.com/router/latest/docs/guide/data-loading)
 - [TanStack route code splitting](https://tanstack.com/router/latest/docs/guide/code-splitting)
 
 - [react-markdown README and security guidance](https://github.com/remarkjs/react-markdown)
@@ -13,6 +14,7 @@
 
 ### Adopt
 
+- Invalidate the router when retrying a failed loader. Resetting the error boundary alone does not reload route data.
 - Keep workspace authentication in the critical route. Load shared layout through a lazy route file. Keep the SSR fallback in the critical route.
 
 - Render permitted CommonMark elements for CV descriptions and skip raw HTML.
@@ -36,6 +38,7 @@
 
 ### Local Evidence
 
+- `apps/web/e2e/page-design.spec.ts`
 - `apps/web/src/components/resume-markdown.tsx`
 - `apps/web/src/components/document-page.tsx`
 - `apps/web/src/routes/__root.tsx`

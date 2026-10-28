@@ -1,8 +1,13 @@
 # Code quality tooling
 
-- Reviewed: 2026-10-26
+- Reviewed: 2026-10-28
 
 ### Sources
+
+- [Oxlint JavaScript plugins](https://oxc.rs/docs/guide/usage/linter/js-plugins.html)
+- [Writing Oxlint plugins](https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html)
+- [Tailwind theme variables](https://tailwindcss.com/docs/theme)
+- [W3C visible focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
 
 - [Undici denial-of-service advisory](https://github.com/nodejs/undici/security/advisories/GHSA-xjj6-f33q-929c)
 - [Fast URI scheme advisory](https://github.com/fastify/fast-uri/security/advisories/GHSA-w74x-v6f9-j3xg)
@@ -33,6 +38,10 @@
 
 ### Adopt
 
+- Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Exercise the installed CLI in regression tests because this API remains alpha.
+- Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
+- Separate static authoring checks from browser evidence for focus, reduced motion, and narrow-screen reflow.
+
 - Resolve fast-uri to 3.1.9 within AJV's compatible range.
 - Miniflare still pins undici 7.29.1. Override only that descriptor with patched 7.30.1 until upstream removes the vulnerable pin.
 - Keep Wrangler, the Cloudflare Vite plugin, and Worker types compatible. Verify local D1, browser behavior, builds, and audit results.
@@ -51,6 +60,9 @@
 
 ### Do Not Adopt
 
+- Do not use private Tailwind compiler APIs to guess every valid utility. Limit rules to owned semantic namespaces and observed failure patterns.
+- Do not turn subjective hierarchy decisions into universal lint errors or replace tokens without checking their intended role.
+
 - Do not classify test-runner promises as unhandled application promises.
 - Do not ban or automatically rewrite all type assertions at library boundaries.
 - Do not add orchestration dependencies for staged-file checks.
@@ -60,6 +72,10 @@
 - Use official configuration contracts only. Do not copy example implementations.
 
 ### Local Evidence
+
+- `scripts/oxlint-design-plugin.mjs`
+- `scripts/oxlint-design-plugin.test.mjs`
+- `apps/web/e2e/page-design.spec.ts`
 
 - `apps/web/package.json`
 - `package.json`

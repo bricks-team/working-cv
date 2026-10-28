@@ -56,7 +56,7 @@ export function DashboardPreviewTools({
           {steps.map((step) => (
             <li key={step.section + step.label}>
               <Button
-                className="justify-start text-left"
+                className="h-auto min-h-control-height-medium w-full min-w-0 justify-start whitespace-normal py-dimension-2 text-left [&>span]:min-w-0 [&_[data-button-icon]]:shrink-0"
                 prefix={
                   step.done ? (
                     <CheckIcon />

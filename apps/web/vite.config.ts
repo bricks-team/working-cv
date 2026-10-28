@@ -25,10 +25,6 @@ export default defineConfig(({ command, mode }) => {
                     test: /node_modules[\\/](?:@dnd-kit[\\/]|@tanstack[\\/](?:form-core|react-form)[\\/])/,
                   },
                   {
-                    name: "motion-runtime",
-                    test: /node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
-                  },
-                  {
                     name: "schema-runtime",
                     test: /node_modules[\\/]zod[\\/]/,
                   },

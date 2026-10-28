@@ -2,10 +2,10 @@ import type { CvAppearance } from "@working-cv/cv-document";
 import {
   Box,
   Button,
+  Callout,
   ChipTab,
   Field,
   Flex,
-  HStack,
   Select,
   Switch,
   TextField,
@@ -14,6 +14,7 @@ import {
 import { SelectorIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
+import { useCopyText } from "~/hooks/use-copy-text";
 import type { ProfileImportData } from "~/lib/profile-import";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
@@ -67,12 +68,9 @@ function SettingsRow({
 }) {
   return (
     <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
-      <Box className="min-w-0 flex-1">
+      <Box className="min-w-0 flex-1 basis-48">
         <p className="text-label font-medium">{title}</p>
-        <p
-          className="mt-dimension-1 text-body-small text-foreground-neutral-subtle"
-          id={descriptionId}
-        >
+        <p className="mt-dimension-1 text-body-small text-foreground-muted" id={descriptionId}>
           {description}
         </p>
       </Box>
@@ -144,10 +142,15 @@ export function ProfileSettingsForm({
   const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
   const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
   const [rotatingShareToken, setRotatingShareToken] = useState(false);
-  const [shareLinkCopied, setShareLinkCopied] = useState(false);
   const [username, setUsername] = useState(initialUsername);
   const published = visibility !== "private";
   const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
+  const {
+    copy: copyShareLink,
+    copied: shareLinkCopied,
+    copying: copyingShareLink,
+    failed: copyFailed,
+  } = useCopyText(shareLink);
   const selectedLanguageLabel = languageLabel(preferredLocale);
 
   const updateAppearance = useCallback(
@@ -227,17 +230,10 @@ export function ProfileSettingsForm({
     setRotatingShareToken(true);
     try {
       await onRotateShareToken();
-      setShareLinkCopied(false);
     } finally {
       setRotatingShareToken(false);
     }
   }, [onRotateShareToken]);
-
-  const copyShareLink = useCallback(async () => {
-    if (!shareLink) return;
-    await navigator.clipboard.writeText(shareLink);
-    setShareLinkCopied(true);
-  }, [shareLink]);
 
   const exportPdf = useCallback(async () => {
     if (!onExportPdf) return;
@@ -302,7 +298,7 @@ export function ProfileSettingsForm({
             <SettingsSection title={m.profile_form_section_publishing()}>
               <Field.Root controlId={`${idPrefix}username`} data-dashboard-settings-row="">
                 <Field.Label>{m.profile_form_username()}</Field.Label>
-                <HStack className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
+                <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                   <TextField
                     onChange={(event) => setUsername(event.target.value)}
                     stretch
@@ -317,7 +313,7 @@ export function ProfileSettingsForm({
                   >
                     {m.profile_form_save_username()}
                   </Button>
-                </HStack>
+                </Flex>
                 <Field.Footer>
                   <Field.Description>
                     {publicUrlDescription(username || "username", visibility)}
@@ -369,11 +365,11 @@ export function ProfileSettingsForm({
               <SectionDivider />
               <Box className="min-w-0" data-dashboard-settings-row="">
                 <p className="text-label font-medium">{m.profile_form_share_link()}</p>
-                <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                <p className="mt-dimension-1 text-body-small text-foreground-muted">
                   {m.profile_form_share_link_description()}
                 </p>
               </Box>
-              <HStack
+              <Flex
                 className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
                 data-dashboard-settings-row=""
                 gap="x2"
@@ -386,13 +382,16 @@ export function ProfileSettingsForm({
                 />
                 <Button
                   disabled={!shareLink}
+                  loading={copyingShareLink}
                   onClick={() => void copyShareLink()}
                   type="button"
                   variant="outline"
                 >
-                  {shareLinkCopied
-                    ? m.profile_form_share_link_copied()
-                    : m.profile_form_share_link_copy()}
+                  <span aria-live="polite">
+                    {shareLinkCopied
+                      ? m.profile_form_share_link_copied()
+                      : m.profile_form_share_link_copy()}
+                  </span>
                 </Button>
                 <Button
                   disabled={!onRotateShareToken || rotatingShareToken || !published}
@@ -403,7 +402,12 @@ export function ProfileSettingsForm({
                 >
                   {m.profile_form_share_link_rotate()}
                 </Button>
-              </HStack>
+              </Flex>
+              {copyFailed ? (
+                <Callout className="mt-dimension-3" tone="critical">
+                  {m.clipboard_copy_failed()}
+                </Callout>
+              ) : null}
               <SectionDivider />
               <SettingsRow
                 description={exploreVisibilityDescription(visibility)}

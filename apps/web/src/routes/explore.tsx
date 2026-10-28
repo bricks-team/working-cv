@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Avatar, Box, Button, cn, Flex, Skeleton } from "@working-cv/design-system";
-import { WorkingCvWordmark } from "@working-cv/icon";
+import { Avatar, Box, Button, cn, Skeleton } from "@working-cv/design-system";
+import { SiteHeader } from "~/components/site-header";
 import type { ReactNode } from "react";
 import styles from "./-components/explore.module.css";
 import { fetchQuery } from "react-relay";
@@ -36,27 +36,21 @@ export const Route = createFileRoute("/explore")({
 function ExploreShell({ children }: { children: ReactNode }) {
   return (
     <Box className="min-h-dvh w-full bg-background-layer">
-      <Box as="header" className="h-14 border-border border-b">
-        <Flex
-          align="center"
-          className="mx-auto h-full w-full max-w-4xl px-global-gutter"
-          justify="between"
-        >
-          <Link aria-label={m.explore_home()} to="/">
-            <WorkingCvWordmark className="h-3 w-auto" />
-          </Link>
-          <Button.Link render={<Link to="/dashboard" />} shape="rounded" variant="outline">
-            {m.explore_create_cv()}
-          </Button.Link>
-        </Flex>
-      </Box>
+      <SiteHeader homeLabel={m.explore_home()}>
+        <Button.Link render={<Link to="/dashboard" />} shape="rounded" variant="outline">
+          {m.explore_create_cv()}
+        </Button.Link>
+      </SiteHeader>
 
       <Box
         aria-labelledby="explore-heading"
         as="section"
-        className="mx-auto w-full max-w-4xl px-global-gutter py-6 lg:py-8"
+        className="mx-auto w-full max-w-4xl px-global-gutter py-10 sm:py-14"
       >
-        <h1 className="font-semibold text-lg text-text-primary leading-snug" id="explore-heading">
+        <h1
+          className="text-balance font-semibold text-title text-foreground-neutral"
+          id="explore-heading"
+        >
           {m.explore_eyebrow()}
         </h1>
 
@@ -82,7 +76,7 @@ function ExploreRoute() {
                   <Link
                     className={cn(
                       cardClassName,
-                      "group transition-colors hover:border-stroke-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                      "group transition-colors duration-fast ease-easing-standard hover:border-stroke-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring-color motion-reduce:transition-none",
                     )}
                     params={{ username: item.username }}
                     to="/$username"

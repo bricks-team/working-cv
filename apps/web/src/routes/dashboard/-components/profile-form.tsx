@@ -236,7 +236,7 @@ export function ProfileForm({
               {m.profile_form_avatar_description()}
             </span>
             {avatarError ? (
-              <span className="text-caption text-text-critical leading-4" role="alert">
+              <span className="text-caption text-foreground-critical leading-4" role="alert">
                 {avatarError}
               </span>
             ) : null}
@@ -422,7 +422,8 @@ export function ProfileForm({
                       gap="x2"
                     >
                       <Button
-                        className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent [&>span]:w-full"
+                        static
+                        className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent [&>span]:w-full"
                         onClick={(event) =>
                           openLinkDialog({ id: link._id, kind: "edit" }, event.currentTarget)
                         }

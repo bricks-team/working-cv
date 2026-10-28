@@ -5,4 +5,4 @@ export const editableFormControlClassName =
   "font-normal placeholder:font-normal placeholder:text-foreground-placeholder read-only:bg-background-disabled";
 
 export const formControlTriggerClassName =
-  "data-[placeholder]:font-normal data-[placeholder]:text-foreground-placeholder hover:bg-background-layer active:scale-100 active:bg-background-layer data-[pressed]:scale-100 data-[pressed]:bg-background-layer disabled:hover:bg-background-disabled";
+  "data-[placeholder]:font-normal data-[placeholder]:text-foreground-placeholder hover:bg-background-layer active:bg-background-layer data-[pressed]:bg-background-layer disabled:hover:bg-background-disabled";

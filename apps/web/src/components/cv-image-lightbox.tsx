@@ -84,7 +84,7 @@ export function CvImageLightbox({
               {images.map((image, index) => (
                 <div
                   aria-hidden={index === selectedIndex ? undefined : true}
-                  className="flex min-w-0 flex-[0_0_100%] items-center justify-center px-dimension-4 py-dimension-20 sm:px-dimension-16"
+                  className="flex min-w-0 flex-[0_0_100%] items-center justify-center px-dimension-4 py-20 sm:px-dimension-16"
                   key={image.id}
                 >
                   <img

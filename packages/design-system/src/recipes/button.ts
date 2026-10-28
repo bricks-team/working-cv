@@ -50,20 +50,15 @@ const buttonPaddingClassNames: Record<ControlSize, string> = {
   xxlarge: "px-dimension-5",
 };
 
-const pressedScaleClassNames: Record<ControlSize, string> = {
-  xsmall: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-  small: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-  medium: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-  large: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-  xlarge: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-  xxlarge: "active:scale-[0.96] data-[pressed]:scale-[0.96]",
-};
+const pressedScaleClassName =
+  "motion-safe:active:scale-[0.96] motion-safe:data-[pressed]:scale-[0.96]";
 
 export interface ButtonRecipeOptions {
   shape?: ButtonShape;
   className?: string;
   iconOnly?: boolean;
   size?: ControlSize;
+  static?: boolean;
   variant?: ButtonVariant;
 }
 
@@ -72,6 +67,7 @@ export function buttonRecipe({
   iconOnly = false,
   shape = "square",
   size = "medium",
+  static: staticPress = false,
   variant = "primary",
 }: ButtonRecipeOptions = {}) {
   const isControl = variant === "control";
@@ -85,7 +81,7 @@ export function buttonRecipe({
     radiusClassNames[size],
     shape === "circle" && "rounded-pill",
     shape === "rounded" && "rounded-pill",
-    pressedScaleClassNames[size],
+    !isControl && !staticPress && pressedScaleClassName,
     variants[variant],
     iconOnly && ["aspect-square px-0", controlWidthClassNames[size]],
     className,

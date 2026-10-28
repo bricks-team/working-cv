@@ -37,6 +37,7 @@
   "mcp_endpoint_heading": "MCPサーバー",
   "mcp_endpoint_label": "Streamable HTTPエンドポイント",
   "mcp_connect_heading": "設定例",
+  "clipboard_copy_failed": "コピーできませんでした。テキストを選択して手動でコピーするか、もう一度お試しください。",
   "mcp_copy": "コピー",
   "mcp_copied": "コピー済み",
   "mcp_permissions_heading": "権限",

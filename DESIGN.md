@@ -42,6 +42,8 @@ The sans stack starts with `Pretendard Variable`, then Pretendard, Korean fallba
 | `title`         | 24px | Page and document titles           |
 
 Use weights 400, 500, and 600. Keep public CV body text at 14px or larger.
+Use `title` for public page titles and `heading` for workspace panel titles.
+Public CV appearance settings retain their document-specific typography.
 
 ## Sizes and spacing
 
@@ -71,6 +73,10 @@ Inputs use layer backgrounds, semantic borders, focus rings, and shared heights.
 Dialogs contain focus, support safe Escape dismissal, and restore focus to their exact trigger.
 Show completed actions in snackbars. Show actionable errors near their operation.
 Reduced motion removes unnecessary transitions without hiding content.
+Press transforms require `motion-safe`. Buttons support `static` when scaling would distract from document content.
+Form triggers remain static. Keep color feedback available under reduced motion.
+Public information and explore pages share the application header, content width, and title spacing.
+Layout props use inline styles. Use `Flex` without conflicting props when responsive classes own direction, alignment, wrapping, or gaps.
 
 Public CVs use one document flow, a consistent left edge, and a maximum width of 768px.
 Stack columns before reducing text size on narrow screens.

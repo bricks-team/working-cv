@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouter } from "@tanstack/react-router";
 import "~/lib/i18n/locale-strategy";
 import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
@@ -62,11 +62,9 @@ function RootRoute() {
     <ThemeProvider>
       <TelemetryProvider>
         <RelayProvider>
-          <MainContent>
-            <CvViewReferrerProvider>
-              <Outlet />
-            </CvViewReferrerProvider>
-          </MainContent>
+          <CvViewReferrerProvider>
+            <Outlet />
+          </CvViewReferrerProvider>
         </RelayProvider>
       </TelemetryProvider>
     </ThemeProvider>
@@ -77,7 +75,13 @@ export function MainContent({ children }: { readonly children: ReactNode }) {
   return (
     <>
       <SkipLink />
-      <Flex as="main" className="w-full min-w-0 flex-1" direction="column" id="main-content">
+      <Flex
+        as="main"
+        className="w-full min-w-0 flex-1"
+        direction="column"
+        id="main-content"
+        tabIndex={-1}
+      >
         {children}
       </Flex>
     </>
@@ -93,7 +97,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         <div className="flex w-full min-w-0 flex-1 flex-col" id="root">
-          {children}
+          <MainContent>{children}</MainContent>
         </div>
         <Scripts />
       </body>
@@ -104,7 +108,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 function SkipLink() {
   return (
     <a
-      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-toast focus:rounded focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-md"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-toast focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-md"
       href="#main-content"
     >
       {m.accessibility_skip_to_content()}
@@ -112,28 +116,25 @@ function SkipLink() {
   );
 }
 
-function RootError({ reset }: { reset: () => void }) {
+function RootError() {
+  const router = useRouter();
   return (
-    <MainContent>
-      <ErrorContent
-        description={m.error_description()}
-        goHome={m.error_go_home()}
-        retry={reset}
-        title={m.error_title()}
-        tryAgain={m.error_try_again()}
-      />
-    </MainContent>
+    <ErrorContent
+      description={m.error_description()}
+      goHome={m.error_go_home()}
+      retry={() => void router.invalidate()}
+      title={m.error_title()}
+      tryAgain={m.error_try_again()}
+    />
   );
 }
 
 function RootNotFound() {
   return (
-    <MainContent>
-      <NotFoundContent
-        description={m.not_found_description()}
-        goHome={m.not_found_go_home()}
-        title={m.not_found_title()}
-      />
-    </MainContent>
+    <NotFoundContent
+      description={m.not_found_description()}
+      goHome={m.not_found_go_home()}
+      title={m.not_found_title()}
+    />
   );
 }

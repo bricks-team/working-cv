@@ -1,20 +1,17 @@
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Callout, Field, TextField, VStack } from "@working-cv/design-system";
 import { WorkingCvWordmark } from "@working-cv/icon";
-import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
-import { fadeIn } from "~/lib/animations";
 import { getUsernameError, normalizeUsername } from "~/lib/forms/validators";
 import { authClient } from "~/lib/auth-client";
 
 export function UsernameSetup() {
   const navigate = useNavigate();
-  const reducedMotion = useReducedMotion() ?? false;
   const [isInteractive, setIsInteractive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const usernameInputRef = useRef<HTMLInputElement>(null);
@@ -50,24 +47,20 @@ export function UsernameSetup() {
   return (
     <FocusedPageShell aria-label={m.username_title()} contentSize="narrow">
       <VStack align="center" gap="x3">
-        <motion.div {...fadeIn(0, reducedMotion)}>
+        <div>
           <WorkingCvWordmark className="h-5 w-auto" />
-        </motion.div>
-        <motion.h1
-          className="mt-8 text-balance break-keep text-center font-semibold text-2xl text-text-primary"
-          {...fadeIn(0.05, reducedMotion)}
-        >
+        </div>
+        <h1 className="page-enter mt-8 text-balance break-keep text-center font-semibold text-title text-text-primary">
           {m.username_title()}
-        </motion.h1>
+        </h1>
       </VStack>
 
-      <motion.form
-        className="mt-8 rounded-container border border-border bg-background-layer-elevated p-dimension-5 shadow-sm"
+      <form
+        className="page-enter mt-8 rounded-container border border-border bg-background-layer p-dimension-5"
         onSubmit={(event) => {
           event.preventDefault();
           void form.handleSubmit();
         }}
-        {...fadeIn(0.1, reducedMotion)}
       >
         <form.Field
           name="username"
@@ -132,7 +125,7 @@ export function UsernameSetup() {
             </Button>
           )}
         </form.Subscribe>
-      </motion.form>
+      </form>
     </FocusedPageShell>
   );
 }
