@@ -1,6 +1,6 @@
 # Dependency runtime contracts
 
-- Reviewed: 2026-10-18
+- Reviewed: 2026-10-26
 
 ### Sources
 
@@ -8,6 +8,10 @@
 - [rolldown.rs OutputOptions.codeSplitting](https://rolldown.rs/reference/OutputOptions.codeSplitting)
 - [tanstack.com server functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions)
 - [www.better-auth.com database](https://www.better-auth.com/docs/concepts/database)
+- [Yoga 6 migration](https://the-guild.dev/graphql/yoga-server/docs/migration/migration-from-yoga-v5)
+- [Yoga 6 release contracts](https://github.com/graphql-hive/graphql-yoga/releases/tag/graphql-yoga%406.0.0)
+- [jsdom runtime requirements](https://registry.npmjs.org/jsdom/30.1.3)
+- [Cloudflare local secrets](https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets)
 
 ### Adopt
 
@@ -16,15 +20,20 @@
 - Use `setResponseHeader` and `appendResponseHeader` for SSR session responses. Do not mutate read-only header snapshots.
 - Split React, Motion, Zod, editor, and UI primitive runtimes into explicit shared chunks to preserve bundle-size limits.
 - Retain nullable `account.password` for Better Auth's schema check. Social login does not enable password login.
+- Require Node 22.22.2 or later within Node 22 because jsdom 30.1.3 excludes earlier patch releases.
+- Await Yoga request handling and use the native Fetch API. Keep the application's two-million-byte limit before Yoga parses JSON.
+- Disable Yoga request logging and request identifiers. Keep masked errors and private response headers under the application's control.
+- Use the server's ignored `.env` file for local secrets. Wrangler ignores those values when `.dev.vars` exists.
 
 ### Do Not Adopt
 
 - Do not derive token audiences from request Host headers or accept grants for other resources.
 - Do not disable SDK schema checks.
+- Do not introduce request payload logging or client-selected correlation identifiers during dependency upgrades.
 
 ### Provenance
 
-- The original review checked OAuth Provider 1.2.3 migration guidance, TanStack Start 1.169.3 APIs, and Better Auth 1.7.10 schema requirements.
+- Review official runtime and migration contracts. Package manifests and the lockfile own installed versions.
 - No example code or user data is copied.
 
 ### Local Evidence
@@ -38,3 +47,9 @@
 - `apps/web/scripts/verify-client-bundle.mjs`
 - `apps/web/src/lib/session.functions.ts`
 - `apps/web/src/lib/session.functions.test.ts`
+- `package.json`
+- `.node-version`
+- `apps/server/src/graphql/handler.ts`
+- `apps/server/src/graphql/handler.test.ts`
+- `apps/server/.env.example`
+- `docs/development.md`

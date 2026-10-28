@@ -5,6 +5,7 @@ Choose the nearest contract owner. Source, tests, and executable configuration d
 | Task                                 | Owner                                                    |
 | ------------------------------------ | -------------------------------------------------------- |
 | Find workspace guidance              | [Agent map](../AGENTS.md)                                |
+| Install tools and run locally        | [Local development](development.md)                      |
 | Change server boundaries             | [Server guidance](../apps/server/AGENTS.md)              |
 | Change web routes and forms          | [Web guidance](../apps/web/AGENTS.md)                    |
 | Change Relay and GraphQL contracts   | [Relay](relay.md)                                        |

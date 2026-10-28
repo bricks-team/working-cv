@@ -83,11 +83,12 @@ export function createGraphQLHandler(bindings: ServerBindings) {
     graphqlEndpoint: "/api/graphql",
     graphiql: false,
     landingPage: false,
+    logging: false,
+    requestId: false,
     maskedErrors: true,
     batching: false,
     multipart: false,
     plugins: [operationLimitPlugin],
-    fetchAPI: { Response },
   });
 
   return async (request: Request): Promise<Response> => {

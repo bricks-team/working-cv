@@ -421,11 +421,10 @@ test("keeps the collapsed navigation mounted while a filter changes with slow au
 
 test("opens breakdown help and toggles detailed statistics with the keyboard", async ({ page }) => {
   await page.goto("/insights");
-  await expect(page.locator("[data-insights-busy]")).toHaveCount(0, { timeout: 20_000 });
-  const history = page.locator("[data-insights-history]");
+  const history = page.locator("[data-insights-history]:not([inert])");
+  await expect(history).toBeVisible({ timeout: 20_000 });
   const summary = history.locator("summary");
   await expect(summary).toHaveText("Detailed statistics by period");
-  await expect(history).not.toHaveAttribute("inert");
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(history).toHaveAttribute("open", "");
