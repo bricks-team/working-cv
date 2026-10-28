@@ -1,8 +1,5 @@
 import { WorkingCvWordmark } from "@working-cv/icon";
-import { cn } from "@working-cv/design-system";
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { fadeIn } from "~/lib/animations";
 import { FocusedPageShell } from "./focused-page-shell";
 
 interface FeedbackPageContentProps {
@@ -18,35 +15,26 @@ export function FeedbackPageContent({
   descriptionRole,
   title,
 }: FeedbackPageContentProps) {
-  const reducedMotion = useReducedMotion() ?? false;
-
   return (
     <FocusedPageShell aria-label={title} contentSize="standard">
-      <motion.div className="flex justify-center" {...fadeIn(0, reducedMotion)}>
+      <div className="page-enter flex justify-center">
         <WorkingCvWordmark className="h-5 w-auto" />
-      </motion.div>
+      </div>
 
-      <motion.h1
-        className="mt-12 text-balance break-keep text-center font-semibold text-text-primary text-title"
-        {...fadeIn(0.15, reducedMotion)}
-      >
+      <h1 className="page-enter mt-12 text-balance break-keep text-center font-semibold text-text-primary text-title">
         {title}
-      </motion.h1>
+      </h1>
 
-      <motion.p
-        className="mx-auto mt-4 max-w-md text-balance break-keep text-center text-body-small text-foreground-muted"
+      <p
+        className="page-enter mx-auto mt-4 max-w-md text-balance break-keep text-center text-body-small text-foreground-muted"
         role={descriptionRole}
-        {...fadeIn(0.3, reducedMotion)}
       >
         {description}
-      </motion.p>
+      </p>
 
-      <motion.div
-        className={cn("mt-8 flex flex-wrap items-center justify-center gap-3")}
-        {...fadeIn(0.45, reducedMotion)}
-      >
+      <div className="page-enter mt-8 flex flex-wrap items-center justify-center gap-3">
         {actions}
-      </motion.div>
+      </div>
     </FocusedPageShell>
   );
 }

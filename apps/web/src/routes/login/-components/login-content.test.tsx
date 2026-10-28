@@ -1,22 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import type { PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "~/paraglide/runtime";
 import { LoginContent } from "./login-content";
-
-vi.mock("motion/react", () => ({
-  motion: {
-    div: ({ children, className }: PropsWithChildren<{ className?: string }>) => (
-      <div className={className}>{children}</div>
-    ),
-    h1: ({ children, className, id }: PropsWithChildren<{ className?: string; id?: string }>) => (
-      <h1 className={className} id={id}>
-        {children}
-      </h1>
-    ),
-  },
-  useReducedMotion: () => true,
-}));
 
 vi.mock("./auth-forms", () => ({
   AuthForms: () => <div />,

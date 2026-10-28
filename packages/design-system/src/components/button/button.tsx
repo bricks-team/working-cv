@@ -34,6 +34,7 @@ export interface ButtonProps extends Omit<BaseButtonProps, "className" | "prefix
   size?: ControlSize;
   shape?: ButtonShape;
   spinnerVariant?: ButtonSpinnerVariant;
+  static?: boolean;
   svgOnly?: boolean;
   variant?: ButtonVariant;
   weight?: ButtonWeight;
@@ -52,6 +53,7 @@ export interface ButtonLinkProps {
   render: LinkRenderElement;
   shape?: ButtonShape;
   size?: ControlSize;
+  static?: boolean;
   suffix?: ReactNode;
   variant?: ButtonVariant;
   weight?: ButtonWeight;
@@ -127,6 +129,7 @@ function ButtonRoot({
   size = "medium",
   shape = "square",
   spinnerVariant = "current",
+  static: staticPress = false,
   suffix,
   svgOnly = false,
   variant = "primary",
@@ -155,6 +158,7 @@ function ButtonRoot({
         iconOnly: svgOnly,
         shape,
         size,
+        static: staticPress,
         variant,
       })}
       data-loading={loading ? "" : undefined}
@@ -201,6 +205,7 @@ function LinkRoot({
   render,
   shape = "square",
   size = "medium",
+  static: staticPress = false,
   suffix,
   variant = "primary",
   weight = "medium",
@@ -217,6 +222,7 @@ function LinkRoot({
       className: cn(buttonWeightClassNames[weight], render.props.className, className),
       shape,
       size,
+      static: staticPress,
       variant,
     }),
   });
@@ -236,6 +242,7 @@ export function IconButton({
   icon,
   size = "medium",
   shape = "square",
+  static: staticPress = false,
   variant = "ghost",
   weight = "medium",
   ...props
@@ -253,6 +260,7 @@ export function IconButton({
         iconOnly: true,
         shape,
         size,
+        static: staticPress,
         variant,
       })}
       {...props}

@@ -1,6 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { PropsWithChildren } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UsernameSetup } from "./username-setup";
 
@@ -16,36 +15,6 @@ vi.mock("~/lib/auth-client", () => ({
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
 }));
-
-vi.mock("motion/react", () => {
-  function MotionDiv({ children, className }: PropsWithChildren<{ className?: string }>) {
-    return <div className={className}>{children}</div>;
-  }
-
-  function MotionForm({
-    children,
-    className,
-    onSubmit,
-  }: PropsWithChildren<{
-    className?: string;
-    onSubmit?: React.FormEventHandler<HTMLFormElement>;
-  }>) {
-    return (
-      <form className={className} onSubmit={onSubmit}>
-        {children}
-      </form>
-    );
-  }
-
-  function MotionHeading({ children, className }: PropsWithChildren<{ className?: string }>) {
-    return <h1 className={className}>{children}</h1>;
-  }
-
-  return {
-    motion: { div: MotionDiv, form: MotionForm, h1: MotionHeading },
-    useReducedMotion: () => true,
-  };
-});
 
 afterEach(() => {
   mocks.navigate.mockClear();

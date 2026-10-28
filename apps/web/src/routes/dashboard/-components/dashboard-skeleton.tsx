@@ -1,3 +1,4 @@
+import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import { Box, Button, Flex, HStack, Skeleton, Switch, VStack } from "@working-cv/design-system";
 import { PlusIcon, WorkingCvWordmark } from "@working-cv/icon";
 import type { ReactNode } from "react";
@@ -110,7 +111,7 @@ function NavigationRow() {
   );
 }
 
-export function DashboardPanelSkeleton({
+function DashboardPanelPreview({
   activeSection,
   username,
   avatarUrl,
@@ -139,7 +140,7 @@ export function DashboardPanelSkeleton({
               <HStack align="start" gap="x4" justify="between">
                 <Box className="min-w-0 flex-1">
                   <p className="text-label font-medium">{m.profile_form_experience_timeline()}</p>
-                  <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+                  <p className="mt-dimension-1 text-body-small text-foreground-muted">
                     {m.profile_form_experience_timeline_description()}
                   </p>
                 </Box>
@@ -199,6 +200,21 @@ export function DashboardPanelSkeleton({
           onSave={ignoreSave}
         />
       </LayoutSkeleton>
+    </Box>
+  );
+}
+
+export function DashboardPanelSkeleton(props: {
+  readonly activeSection: DashboardEditorSection;
+  readonly username?: string;
+  readonly avatarUrl?: string;
+}) {
+  return (
+    <Box>
+      <div aria-hidden="true">
+        <DashboardPanelHeading section={props.activeSection} />
+      </div>
+      <DashboardPanelPreview {...props} />
     </Box>
   );
 }

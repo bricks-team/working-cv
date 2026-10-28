@@ -20,6 +20,7 @@
   "options": {
     "typeAware": true
   },
+  "jsPlugins": ["./scripts/oxlint-design-plugin.mjs"],
   "ignorePatterns": [
     "**/dist/**",
     "**/drizzle/**",
@@ -64,6 +65,20 @@
   },
   "overrides": [
     {
+      "files": [
+        "apps/web/src/**/*.ts",
+        "apps/web/src/**/*.tsx",
+        "packages/design-system/src/**/*.ts",
+        "packages/design-system/src/**/*.tsx",
+        "docs/storybook/stories/**/*.tsx"
+      ],
+      "rules": {
+        "design/semantic-utilities": "error",
+        "design/reduced-press-motion": "error",
+        "design/layout-prop-conflicts": "error"
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
       "rules": {
         "eslint/no-shadow": "off",
@@ -83,6 +98,14 @@
       "files": ["**/*.test.mjs", "apps/web/e2e/**/*.ts"],
       "rules": {
         "typescript/no-floating-promises": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.type-test.tsx"],
+      "rules": {
+        "design/semantic-utilities": "off",
+        "design/reduced-press-motion": "off",
+        "design/layout-prop-conflicts": "off"
       }
     },
     {

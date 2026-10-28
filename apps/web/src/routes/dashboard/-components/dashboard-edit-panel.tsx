@@ -1,3 +1,4 @@
+import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import type {
   CvCertification,
   CvEducation,
@@ -131,13 +132,13 @@ export function DashboardEditPanel({
 }: DashboardEditPanelProps) {
   return (
     <Box {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
+      <DashboardPanelHeading section={activeSection} />
       {match(activeSection)
         .with("profile", () => (
           <section
             aria-label={m.dashboard_edit_profile()}
             className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
           >
-            <PanelTitle>{m.dashboard_edit_profile()}</PanelTitle>
             <PanelBody>
               <ProfileForm
                 avatarFallback={avatarFallback}
@@ -152,7 +153,6 @@ export function DashboardEditPanel({
         ))
         .with("settings", () => (
           <section aria-label={m.dashboard_profile_settings()}>
-            <PanelTitle>{m.dashboard_profile_settings()}</PanelTitle>
             <PanelBody>
               <ProfileSettingsForm
                 appearance={appearance}
@@ -188,7 +188,6 @@ export function DashboardEditPanel({
         ))
         .with("educations", () => (
           <section aria-label={m.dashboard_education()}>
-            <PanelTitle>{m.dashboard_education()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
                 error={fetchError}
@@ -232,7 +231,6 @@ export function DashboardEditPanel({
         ))
         .with("certifications", () => (
           <section aria-label={m.dashboard_certifications()}>
-            <PanelTitle>{m.dashboard_certifications()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
                 error={fetchError}
@@ -268,7 +266,6 @@ export function DashboardEditPanel({
         ))
         .with("positions", () => (
           <section aria-label={m.dashboard_experience()}>
-            <PanelTitle>{m.dashboard_experience()}</PanelTitle>
             <PanelBody>
               <Box className="space-y-dimension-3">
                 <ExperienceTimelineSetting
@@ -325,7 +322,6 @@ export function DashboardEditPanel({
         ))
         .with("projects", () => (
           <section aria-label={m.dashboard_projects()}>
-            <PanelTitle>{m.dashboard_projects()}</PanelTitle>
             <PanelBody>
               <ListSectionEditor
                 error={fetchError}
@@ -366,10 +362,6 @@ export function DashboardEditPanel({
         .exhaustive()}
     </Box>
   );
-}
-
-function PanelTitle({ children }: { readonly children: ReactNode }) {
-  return <h2 className="sr-only">{children}</h2>;
 }
 
 function PanelBody({ children }: { readonly children: ReactNode }) {

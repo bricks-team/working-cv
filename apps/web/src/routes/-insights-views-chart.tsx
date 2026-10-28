@@ -53,7 +53,7 @@ export function ViewsChart({
             aria-hidden={loading || undefined}
             aria-label={empty || loading ? undefined : m.insights_window_views()}
             role={empty || loading ? undefined : "group"}
-            className={`mt-4 h-40 w-full rounded-container border border-border bg-background p-4 ${series.length > 90 ? "gap-0" : series.length > 30 ? "gap-px" : "gap-1"}`}
+            className={`mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4 ${series.length > 90 ? "gap-0" : series.length > 30 ? "gap-px" : "gap-1"}`}
             data-insights-chart=""
           >
             {empty ? (

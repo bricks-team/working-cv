@@ -12,15 +12,15 @@ export function HomeContent() {
         <div>
           <WorkingCvWordmark className="h-5 w-auto md:h-6" />
         </div>
-        <h1 className="mt-12 text-balance break-keep text-center font-semibold text-2xl text-text-primary md:text-[26px]">
+        <h1 className="mt-12 text-balance break-keep text-center font-semibold text-title text-foreground-neutral">
           {m.home_title()}
         </h1>
 
-        <p className="mt-6 text-balance break-keep text-center text-md text-text-secondary leading-[1.4] md:text-[17px]">
+        <p className="mt-6 text-balance break-keep text-center text-body text-foreground-muted">
           {m.home_subtitle()}
         </p>
 
-        <div className="mt-10 flex items-center gap-4">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Button.Link
             className="min-w-28"
             render={<Link to={routes.dashboard} />}

@@ -163,7 +163,7 @@ const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
     align="center"
     data-dialog-footer=""
     className={cn(
-      "shrink-0 border-stroke-neutral border-t bg-surface-subtle px-dimension-5 py-dimension-4",
+      "shrink-0 border-stroke-neutral border-t bg-background-neutral px-dimension-5 py-dimension-4",
       className,
     )}
     gap="x3"

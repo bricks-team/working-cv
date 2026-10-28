@@ -1,5 +1,5 @@
-import { Box, Button, Flex } from "@working-cv/design-system";
-import { useState } from "react";
+import { Box, Button, Callout, Flex } from "@working-cv/design-system";
+import { useCopyText } from "~/hooks/use-copy-text";
 import { m } from "~/paraglide/messages";
 
 const codexCommand = `codex mcp add working-cv --url https://api.working.cv/mcp
@@ -8,28 +8,31 @@ const claudeCommand = "claude mcp add --transport http working-cv https://api.wo
 const mcpEndpoint = "https://api.working.cv/mcp";
 
 function CommandCard({ command, title }: { readonly command: string; readonly title: string }) {
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, copying, failed } = useCopyText(command);
 
   return (
     <Box className="rounded-container bg-background-layer p-dimension-4">
-      <Flex align="center" className="gap-dimension-3" justify="between">
+      <Flex align="center" className="gap-dimension-3" wrap="wrap" justify="between">
         <p className="font-medium text-label text-foreground-neutral">{title}</p>
         <Button
           aria-label={`${m.mcp_copy()} ${title}`}
-          onClick={async () => {
-            await navigator.clipboard.writeText(command);
-            setCopied(true);
-          }}
+          loading={copying}
+          onClick={() => void copy()}
           size="small"
           type="button"
           variant="secondary"
         >
-          {copied ? m.mcp_copied() : m.mcp_copy()}
+          <span aria-live="polite">{copied ? m.mcp_copied() : m.mcp_copy()}</span>
         </Button>
       </Flex>
-      <pre className="mt-dimension-3 overflow-x-auto rounded-control-medium bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
+      <pre className="mt-dimension-3 overflow-x-auto rounded-control bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
         <code>{command}</code>
       </pre>
+      {failed ? (
+        <Callout className="mt-dimension-3" tone="critical">
+          {m.clipboard_copy_failed()}
+        </Callout>
+      ) : null}
     </Box>
   );
 }
@@ -38,8 +41,8 @@ export function McpPanel() {
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <Box className="border-border border-b px-dimension-5 py-dimension-4">
-        <h2 className="font-medium text-label text-foreground-neutral">{m.mcp_heading()}</h2>
-        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-neutral-subtle">
+        <h2 className="font-semibold text-heading text-foreground-neutral">{m.mcp_heading()}</h2>
+        <p className="mt-dimension-1 max-w-2xl text-body-small text-foreground-muted">
           {m.mcp_description()}
         </p>
       </Box>
@@ -76,7 +79,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:read
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_read_permission()}
               </dd>
             </Box>
@@ -84,7 +87,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:edit
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_edit_permission()}
               </dd>
             </Box>
@@ -92,7 +95,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:publish
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_publish_permission()}
               </dd>
             </Box>
@@ -100,7 +103,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:media-delete
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_media_delete_permission()}
               </dd>
             </Box>
@@ -108,7 +111,7 @@ export function McpPanel() {
               <dt className="font-medium text-body-small text-foreground-neutral">
                 working-cv:account-delete
               </dt>
-              <dd className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
+              <dd className="mt-dimension-1 text-body-small text-foreground-muted">
                 {m.mcp_account_delete_permission()}
               </dd>
             </Box>

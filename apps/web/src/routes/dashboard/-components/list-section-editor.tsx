@@ -138,7 +138,8 @@ export function ListSectionEditor<TItem extends ListItem>({
                 return (
                   <HStack align="center" className="min-w-0 flex-1" gap="x2">
                     <Button
-                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:scale-100 active:bg-transparent data-[pressed]:scale-100 data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
+                      static
+                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
                       onClick={() => openEditor({ id: item.id, kind: "edit" })}
                       size="small"
                       type="button"

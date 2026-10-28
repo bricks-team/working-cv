@@ -58,13 +58,10 @@ function NavigationItems({ collapsed }: { collapsed: boolean }) {
     <>
       <SideNavigation.Header>
         <VStack className="pr-12 pl-2" gap="x3">
-          <VStack
-            className="group-data-[side-navigation-state=collapsed]/side-navigation:hidden"
-            gap="x3"
-          >
+          <Box className="flex flex-col gap-dimension-3 group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
             <strong>Working CV</strong>
             <Badge variant="outline">Demo</Badge>
-          </VStack>
+          </Box>
           <AccountMenu collapsed={collapsed} />
         </VStack>
         <SideNavigation.Trigger aria-expanded={!collapsed} aria-label="Toggle navigation">

@@ -21,11 +21,11 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
 
   return (
     <article aria-labelledby="support-heading">
-      <h1 className="text-balance font-semibold text-2xl text-text-primary" id="support-heading">
+      <h1 className="text-balance font-semibold text-title text-text-primary" id="support-heading">
         {m.support_title({}, { locale })}
       </h1>
       <section aria-labelledby="support-contact-heading" className="mt-8">
-        <h2 className="text-label font-semibold text-text-primary" id="support-contact-heading">
+        <h2 className="text-heading font-semibold text-text-primary" id="support-contact-heading">
           {m.support_contact_title({}, { locale })}
         </h2>
         <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
@@ -63,7 +63,7 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
       </section>
 
       <section aria-labelledby="support-rights-heading" className="mt-12">
-        <h2 className="text-label font-semibold text-text-primary" id="support-rights-heading">
+        <h2 className="text-heading font-semibold text-text-primary" id="support-rights-heading">
           {m.support_rights_title({}, { locale })}
         </h2>
         <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
@@ -99,7 +99,7 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
       </section>
 
       <section aria-labelledby="support-report-heading" className="mt-12">
-        <h2 className="text-label font-semibold text-text-primary" id="support-report-heading">
+        <h2 className="text-heading font-semibold text-text-primary" id="support-report-heading">
           {m.support_report_title({}, { locale })}
         </h2>
         <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />

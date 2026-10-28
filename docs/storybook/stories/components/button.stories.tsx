@@ -17,6 +17,10 @@ function ButtonCatalog() {
       <Stack direction="row" gap="x2" wrap="wrap">
         <Button loading>Saving</Button>
         <Button disabled>Disabled</Button>
+        <Button static variant="outline">
+          Static press
+        </Button>
+        <Button variant="control">Form trigger</Button>
         <Button.Link render={<a href="#native-link" />}>Native link</Button.Link>
       </Stack>
     </Stack>

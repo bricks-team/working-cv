@@ -614,3 +614,21 @@ test("opens MCP connection guidance from the connections group", async ({ contex
     "codex mcp add working-cv",
   );
 });
+
+test("shows actionable feedback when copying an MCP command fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw new Error("Clipboard permission denied");
+        },
+      },
+    });
+  });
+  await page.goto("/mcp");
+  const copy = page.getByRole("button", { name: "Copy Codex" });
+  await copy.click();
+  await expect(page.getByRole("alert")).toContainText("Could not copy");
+  await expect(copy).toBeEnabled();
+  await expect(copy).toHaveText("Copy");
+});

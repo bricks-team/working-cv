@@ -37,6 +37,7 @@
   "mcp_endpoint_heading": "MCP server",
   "mcp_endpoint_label": "Streamable HTTP endpoint",
   "mcp_connect_heading": "Setup examples",
+  "clipboard_copy_failed": "Could not copy. Select the text and copy it manually, or try again.",
   "mcp_copy": "Copy",
   "mcp_copied": "Copied",
   "mcp_permissions_heading": "Permissions",

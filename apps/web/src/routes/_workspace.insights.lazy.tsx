@@ -73,7 +73,7 @@ function SummaryCard({
 }) {
   return (
     <Box
-      className="flex-1 rounded-container border border-border bg-background p-4"
+      className="flex-1 rounded-container border border-border bg-background-layer p-4"
       data-insights-summary-card=""
     >
       <p className="text-sm text-text-secondary">{label}</p>
@@ -252,13 +252,12 @@ function InsightsPanel({
       className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
       data-insights-panel=""
     >
-      <Flex
-        align="start"
-        className="flex-col gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between"
-      >
+      <Flex className="flex-col items-start gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between">
         <Box className="min-w-0">
           <Flex align="center" gap="x1">
-            <h2 className="font-medium text-label text-text-primary">{m.insights_heading()}</h2>
+            <h2 className="font-semibold text-heading text-foreground-neutral">
+              {m.insights_heading()}
+            </h2>
             <HelpBubble.Root>
               <HelpBubble.Trigger
                 closeDelay={100}
@@ -276,9 +275,7 @@ function InsightsPanel({
               <HelpBubble.Content>{m.insights_methodology()}</HelpBubble.Content>
             </HelpBubble.Root>
           </Flex>
-          <p className="mt-dimension-1 text-body-small text-foreground-neutral-subtle">
-            {windowLabel}
-          </p>
+          <p className="mt-dimension-1 text-body-small text-foreground-muted">{windowLabel}</p>
         </Box>
         <RangeControls
           disabled={loading}
@@ -292,7 +289,7 @@ function InsightsPanel({
         className="p-dimension-5"
         data-insights-busy={pending || undefined}
       >
-        <Flex className="flex-col gap-3 sm:flex-row" gap="x3">
+        <Flex className="flex-col sm:flex-row" gap="x3">
           <SummaryCard
             loading={pending}
             label={m.insights_total_views()}
@@ -320,11 +317,11 @@ function InsightsPanel({
           data-insights-history=""
           inert={pending || undefined}
         >
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-150 hover:bg-background hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden">
             {m.insights_table_caption()}
             <ChevronDownIcon
               size={16}
-              className="shrink-0 transition-transform duration-150 ease-out group-open/history:rotate-180 motion-reduce:transition-none"
+              className="shrink-0 transition-transform duration-fast ease-out group-open/history:rotate-180 motion-reduce:transition-none"
             />
           </summary>
           <Box className="mt-3 max-h-56 overflow-auto">

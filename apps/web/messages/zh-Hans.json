@@ -37,6 +37,7 @@
   "mcp_endpoint_heading": "MCP 服务器",
   "mcp_endpoint_label": "Streamable HTTP 端点",
   "mcp_connect_heading": "设置示例",
+  "clipboard_copy_failed": "无法复制。请选择文本手动复制，或重试。",
   "mcp_copy": "复制",
   "mcp_copied": "已复制",
   "mcp_permissions_heading": "权限",

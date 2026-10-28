@@ -16,11 +16,11 @@ export function UsernameSetupSkeleton() {
             <div>
               <WorkingCvWordmark className="h-5 w-auto" />
             </div>
-            <h1 className="mt-8 text-balance break-keep text-center font-semibold text-2xl text-text-primary">
+            <h1 className="mt-8 text-balance break-keep text-center font-semibold text-title text-text-primary">
               {m.username_title()}
             </h1>
           </VStack>
-          <Box className="mt-8 rounded-container border border-border bg-background-layer-elevated p-dimension-5 shadow-sm">
+          <Box className="mt-8 rounded-container border border-border bg-background-layer p-dimension-5">
             <Field.Root controlId="skeleton-username" required>
               <Field.Header>
                 <Field.Label>{m.username_label()}</Field.Label>

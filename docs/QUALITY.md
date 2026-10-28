@@ -45,6 +45,32 @@ Run `yarn install --immutable` after updating manifests and the lockfile.
 Inspect peer warnings and generated changes before running `yarn verify:local`.
 Include Cloudflare output verification with `yarn workspace @working-cv/web verify:cloudflare` after the production build.
 
+## Turn observed failures into lint rules
+
+Record the failing example, affected consumers, and user impact on the implementation issue.
+Use an existing Oxlint rule when it expresses the contract. Use a local plugin for repository-specific syntax rules.
+Read token declarations from their owners instead of copying an allowed-value list.
+
+Before enabling a rule, run it across every affected workspace. Fix violations and inspect each false positive.
+Test failing examples and valid counterexamples through Oxlint, including variants, templates, comments, and conditional expressions.
+Keep diagnostics attached to source locations. Do not automatically replace a token when its intended meaning is uncertain.
+
+| Rule                           | Contract                                                                               | Evidence beyond lint                      |
+| ------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `design/semantic-utilities`    | Static classes use declared semantic colors, radii, spacing, typography, and durations | Rendered themes, focus, and layout        |
+| `design/reduced-press-motion`  | Press transforms require `motion-safe`; static resets remain valid                     | Actual pressed state under reduced motion |
+| `design/layout-prop-conflicts` | JSX classes do not override inline layout props or fixed stack direction               | Responsive control order and text width   |
+
+The plugin checks JSX classes, `className` properties, and named class or recipe constants and functions.
+Class helpers must reach one of those positions. Helpers in labels or other text remain outside the rules.
+Flex and stack components set display through inline styles. Use `Box` when responsive classes must control display.
+It does not evaluate dynamic class construction, CSS modules, or computed styles.
+Application aliases remain scoped to the web application. Shared components and stories use design-system tokens.
+Test fixtures can contain invalid examples. Product code must not use a broad suppression to bypass these rules.
+
+Use browser regression for clipping, heading structure, loading geometry, and interaction failures.
+Keep visual review for hierarchy and surface meaning. Static checks cannot establish those results.
+
 ## Test contracts
 
 Follow [testing](testing.md) for retention, ports, lifecycle, focused-case checks, and compiler coverage.
