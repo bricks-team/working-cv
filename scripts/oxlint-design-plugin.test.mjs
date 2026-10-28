@@ -42,6 +42,47 @@ function lint(t, source, workspace = "apps/web") {
 }
 
 describe("design rules through Oxlint", () => {
+  it("rejects display utilities hidden by layout components", (t) => {
+    const result = lint(
+      t,
+      `
+      import { Flex, HStack } from "@working-cv/design-system";
+      const Card = () => <><Flex inline className="flex" /><HStack className="hidden md:grid" /></>;
+    `,
+    );
+    assert.equal(result.status, 1);
+    assert.equal(result.diagnostics.length, 3);
+    assert.ok(
+      result.diagnostics.every((diagnostic) => diagnostic.code === "design(layout-prop-conflicts)"),
+    );
+  });
+
+  it("ignores class helpers in non-class attributes and variables", (t) => {
+    const result = lint(
+      t,
+      `
+      const title = cn("text-md");
+      const description = twMerge("bg-background");
+      const Card = () => <div title={clsx("rounded-full")} aria-label={cn("text-md")} />;
+    `,
+    );
+    assert.equal(result.status, 0);
+  });
+
+  it("checks nested class helpers in attributes, properties, variables, and recipe functions", (t) => {
+    const result = lint(
+      t,
+      `
+      const panelClassName = cn(clsx("text-md"));
+      const props = { className: twMerge("bg-background") };
+      function buttonRecipe() { return cn("rounded-full"); }
+      const Card = () => <div className={cn("text-foreground-neutral-subtle")} />;
+    `,
+    );
+    assert.equal(result.status, 1);
+    assert.equal(result.diagnostics.length, 4);
+  });
+
   it("rejects classes hidden by fixed stack direction and explicit layout props", (t) => {
     const result = lint(
       t,

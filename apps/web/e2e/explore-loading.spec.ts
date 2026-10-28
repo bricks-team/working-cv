@@ -2,11 +2,35 @@ import { expect, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test("@smoke enables consent only after the login form hydrates", async ({ page }) => {
+  let release!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await scriptsReady;
+    await route.continue();
+  });
+  try {
+    await page.goto("/login", { waitUntil: "commit" });
+    const checkbox = page.getByRole("checkbox");
+    await expect(checkbox).toBeDisabled();
+    release();
+    await expect(checkbox).toBeEnabled();
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
+  } finally {
+    release();
+  }
+});
+
 for (const width of [390, 768, 1280]) {
   test(`preserves explore geometry and fades in loaded content at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/login");
     await expect(page.locator("#login-title")).toHaveCSS("opacity", "1", { timeout: 20_000 });
+    await expect(page.getByRole("checkbox")).toBeEnabled();
     await page.getByRole("checkbox").check();
     await expect(page.getByRole("button", { name: "Dev login" })).toBeEnabled();
     let release!: () => void;
@@ -86,6 +110,7 @@ for (const width of [320, 390, 1280]) {
     await page.goto("/login");
     await expect(page.locator("#login-title")).toHaveCSS("opacity", "1", { timeout: 20_000 });
     const checkbox = page.getByRole("checkbox");
+    await expect(checkbox).toBeEnabled();
     const label = page.locator("label");
     const { controlY, labelY } = await checkbox.evaluate((control) => ({
       controlY: control.getBoundingClientRect().y,

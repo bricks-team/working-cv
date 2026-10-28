@@ -39,6 +39,7 @@
 ### Local Evidence
 
 - `apps/web/e2e/page-design.spec.ts`
+- `apps/web/src/routes/-root.test.tsx`
 - `apps/web/src/components/resume-markdown.tsx`
 - `apps/web/src/components/document-page.tsx`
 - `apps/web/src/routes/__root.tsx`

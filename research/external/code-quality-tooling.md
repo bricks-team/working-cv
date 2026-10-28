@@ -8,6 +8,7 @@
 - [Writing Oxlint plugins](https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html)
 - [Tailwind theme variables](https://tailwindcss.com/docs/theme)
 - [W3C visible focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
+- [Playwright locator keyboard behavior](https://playwright.dev/docs/api/class-locator#locator-press)
 
 - [Undici denial-of-service advisory](https://github.com/nodejs/undici/security/advisories/GHSA-xjj6-f33q-929c)
 - [Fast URI scheme advisory](https://github.com/fastify/fast-uri/security/advisories/GHSA-w74x-v6f9-j3xg)
@@ -41,6 +42,7 @@
 - Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Exercise the installed CLI in regression tests because this API remains alpha.
 - Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
 - Separate static authoring checks from browser evidence for focus, reduced motion, and narrow-screen reflow.
+- Assert keyboard focus after Tab before sending Enter through the page keyboard. Locator activation can focus the target itself.
 
 - Resolve fast-uri to 3.1.9 within AJV's compatible range.
 - Miniflare still pins undici 7.29.1. Override only that descriptor with patched 7.30.1 until upstream removes the vulnerable pin.

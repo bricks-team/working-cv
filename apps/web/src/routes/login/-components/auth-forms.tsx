@@ -90,6 +90,7 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
       <Checkbox
         className="mb-2 items-start"
         checked={hasAcceptedTerms}
+        disabled={!isInteractive}
         label={
           <Text as="span" lineHeight="relaxed" size="body-small">
             <ParaglideMessage

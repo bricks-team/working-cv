@@ -61,7 +61,9 @@ Keep diagnostics attached to source locations. Do not automatically replace a to
 | `design/reduced-press-motion`  | Press transforms require `motion-safe`; static resets remain valid                     | Actual pressed state under reduced motion |
 | `design/layout-prop-conflicts` | JSX classes do not override inline layout props or fixed stack direction               | Responsive control order and text width   |
 
-The plugin checks JSX classes, `cn`-style calls, and named class or recipe constants.
+The plugin checks JSX classes, `className` properties, and named class or recipe constants and functions.
+Class helpers must reach one of those positions. Helpers in labels or other text remain outside the rules.
+Flex and stack components set display through inline styles. Use `Box` when responsive classes must control display.
 It does not evaluate dynamic class construction, CSS modules, or computed styles.
 Application aliases remain scoped to the web application. Shared components and stories use design-system tokens.
 Test fixtures can contain invalid examples. Product code must not use a broad suppression to bypass these rules.

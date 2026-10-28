@@ -103,7 +103,11 @@ for (const locale of ["en", "ko"]) {
           // oxlint-disable-next-line eslint/no-await-in-loop -- Each step navigates the same page.
           await isolatedTest.step(path, async () => {
             await page.goto(path);
+            await expect
+              .poll(() => page.evaluate(() => document.documentElement.style.backgroundColor))
+              .toBe("");
             if (path === "/insights") {
+              await expect(page.locator("[data-insights-panel]")).toHaveCount(1);
               await expect(page.locator("[data-insights-panel]")).toBeVisible();
               await expect(page.locator("[data-insights-busy]")).toHaveCount(0);
             }
@@ -124,7 +128,8 @@ test("honors reduced motion while retaining button activation and keyboard focus
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.keyboard.press("Tab");
-  await page.getByRole("link", { name: "Skip to content" }).press("Enter");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   const start = page.getByRole("link", { name: "Get started" });
   await page.keyboard.press("Tab");

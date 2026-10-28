@@ -14,6 +14,8 @@ const semanticRadii = new Set(
 );
 semanticRadii.add("--radius-none");
 
+const classBinding = /(?:class(?:names?)?|classes|recipe)$|^(?:base|variants)$/i;
+
 function classContext(node) {
   let child = node;
   for (let parent = node.parent; parent; parent = parent.parent) {
@@ -21,11 +23,15 @@ function classContext(node) {
     if (parent.type === "ConditionalExpression" && parent.test === child) return false;
     if (parent.type === "LogicalExpression" && parent.left === child) return false;
     if (parent.type === "JSXAttribute") return parent.name.name === "className";
-    if (parent.type === "Property" && parent.key.name === "className") return true;
-    if (parent.type === "CallExpression")
-      return ["cn", "clsx", "cva", "twMerge"].includes(parent.callee.name);
-    if (parent.type === "VariableDeclarator")
-      return /(?:class(?:names?)?|classes|recipe)$|^(?:base|variants)$/i.test(parent.id.name ?? "");
+    if (parent.type === "Property" && (parent.key.name ?? parent.key.value) === "className")
+      return true;
+    if (
+      parent.type === "CallExpression" &&
+      !["cn", "clsx", "cva", "twMerge"].includes(parent.callee.name)
+    )
+      return false;
+    if (parent.type === "VariableDeclarator") return classBinding.test(parent.id.name ?? "");
+    if (parent.type === "FunctionDeclaration") return classBinding.test(parent.id?.name ?? "");
     if (parent.type === "Program") return false;
     child = parent;
   }
@@ -157,26 +163,32 @@ const layoutPropConflicts = {
         const component = components.get(element.name.name);
         if (!component) return;
         const props = new Set(element.attributes.map((entry) => entry.name?.name));
+        props.add("display");
         if (component !== "Flex") props.add("direction");
         for (const candidate of value.split(/\s+/)) {
           const parts = splitVariants(candidate);
           const utility = parts.pop();
           if (parts.some((part) => /[&*]/.test(part))) continue;
-          const property = /^(?:flex-row|flex-col)(?:-reverse)?$/.test(utility)
-            ? "direction"
-            : utility.startsWith("items-")
-              ? "align"
-              : utility.startsWith("justify-")
-                ? "justify"
-                : /^flex-(?:no)?wrap(?:-reverse)?$/.test(utility)
-                  ? "wrap"
-                  : /^gap(?:-[xy])?-/.test(utility)
-                    ? "gap"
-                    : null;
+          const property =
+            /^(?:block|inline(?:-(?:block|flex|grid|table))?|flex|grid|table(?:-(?:caption|cell|column|column-group|footer-group|header-group|row-group|row))?|flow-root|contents|list-item|hidden)$/.test(
+              utility,
+            )
+              ? "display"
+              : /^(?:flex-row|flex-col)(?:-reverse)?$/.test(utility)
+                ? "direction"
+                : utility.startsWith("items-")
+                  ? "align"
+                  : utility.startsWith("justify-")
+                    ? "justify"
+                    : /^flex-(?:no)?wrap(?:-reverse)?$/.test(utility)
+                      ? "wrap"
+                      : /^gap(?:-[xy])?-/.test(utility)
+                        ? "gap"
+                        : null;
           if (property && props.has(property))
             context.report({
               node,
-              message: `${candidate}: ${component} sets ${property} through inline styles. Use Flex without that prop for responsive classes.`,
+              message: `${candidate}: ${component} sets ${property} through inline styles. ${property === "display" ? "Use Box for responsive display classes." : "Use Flex without that prop for responsive classes."}`,
             });
         }
       }),
