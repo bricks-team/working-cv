@@ -45,6 +45,10 @@ Register cleanup when acquiring a resource. Use the test context's `onTestFinish
 Clean dependent resources in reverse acquisition order. Await asynchronous work and disposal.
 Use `beforeEach` and `afterEach` for shared setup. Share resources across cases only when the suite tests that lifecycle.
 
+For server tests that need a document database, call `setupDocumentTest(onTestFinished)` in `beforeEach`.
+It creates a fresh database and registers cleanup for each test, including failed tests.
+Keep domain setup near its cases and name actions for the behavior they exercise.
+
 The [shared setup](../scripts/vitest-setup.ts) restores clocks, spies, stubbed globals, and environment stubs after per-test resource cleanup.
 The [lifecycle regression](../apps/web/src/lib/test-lifecycle.test.ts) checks that ordering across consecutive cases.
 DOM setup owns component unmounting. Keep test-specific document, locale, storage, and manual mock-state cleanup with its owner.

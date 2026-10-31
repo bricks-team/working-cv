@@ -1,5 +1,5 @@
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import type { AccountExport } from "./account";
 import {
   createAccountBackupStream,
@@ -7,7 +7,7 @@ import {
   restoreBackupDocument,
 } from "./account-backup";
 import { saveCvDocument } from "./cv-documents";
-import { createDocumentTestContext } from "./testing/local-d1";
+import { setupDocumentTest } from "./testing/document-test";
 import { createTestCvImage, createTestCvImageLifecycle } from "./testing/test-cv-image";
 import { createTestR2 } from "./testing/test-r2";
 
@@ -180,29 +180,33 @@ describe("backup image restore", () => {
 });
 
 describe("private document restore", () => {
-  beforeEach(() => vi.clearAllMocks());
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    vi.clearAllMocks();
+    fixture = await setupDocumentTest(onTestFinished);
+  });
 
-  it("saves a validated backup as a new private revision with conflict protection", async () => {
+  test("saves a validated backup as a new private revision with conflict protection", async () => {
     const input = {
       payload: JSON.stringify(createEmptyCvDocument()),
       version: 1,
       expectedRevision: 3,
     };
-    const { context: ctx } = await createDocumentTestContext();
+    const { context: ctx } = fixture;
     ctx.bindings.AVATARS = createTestR2();
     await restoreBackupDocument(ctx, input);
     expect(saveCvDocument).toHaveBeenCalledWith(ctx, input, "backup");
   });
 
-  it("does not write a malformed document", async () => {
-    const { context: ctx } = await createDocumentTestContext();
+  test("does not write a malformed document", async () => {
+    const { context: ctx } = fixture;
     await expect(
       restoreBackupDocument(ctx, { payload: "{}", version: 1, expectedRevision: 3 }),
     ).rejects.toThrow("Unsupported CV document");
     expect(saveCvDocument).not.toHaveBeenCalled();
   });
 
-  it("requires every referenced image in the authenticated owner namespace before saving", async () => {
+  test("requires every referenced image in the authenticated owner namespace before saving", async () => {
     const document = createEmptyCvDocument();
     document.projects.push({
       id: "project-1",
@@ -211,7 +215,7 @@ describe("private document restore", () => {
       images: [{ id: IMAGE_ID, width: 100, height: 100 }],
     });
     document.projectOrder.push("project-1");
-    const { context: ctx } = await createDocumentTestContext();
+    const { context: ctx } = fixture;
     const bucket = createTestR2();
     const head = bucket.head;
     ctx.bindings.AVATARS = bucket;
