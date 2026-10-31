@@ -4,43 +4,43 @@ Relay owns normalized server state. React owns unsaved editor drafts and transie
 
 ## Query ownership
 
-A route or page root owns each query. A child with independent data needs owns a colocated fragment.
-Keep GraphQL definitions in adjacent `*.graphql.ts` files. Import compiler artifacts at runtime.
-Pass fragment references to consumers and read them with `useFragment`.
+Each query belongs to a route or page root. A child with independent data needs owns a colocated fragment.
+Keep GraphQL definitions in adjacent `*.graphql.ts` files. Import generated artifacts at runtime.
+Pass fragment references to consumers and use `useFragment` to read them.
 
-Use `store-and-network` when returning to the editor. Keep draft payloads paired with their original revision during background refresh.
-A failed save must preserve the draft. A revision conflict requires a fresh read and an explicit merge or retry.
-Keep Suspense boundaries inside persistent navigation. Range changes can defer query variables while the previous chart remains visible.
+Use `store-and-network` when returning to the editor. During background refresh, keep each draft paired with its original revision.
+Preserve the draft on save failure. On revision conflict, read again and explicitly merge or retry.
+Keep Suspense boundaries inside persistent navigation. Range changes can defer query variables to keep the previous chart visible.
 
-The current Start routes serialize loader data. Do not serialize a `PreloadedQuery` or a Relay environment through those loaders.
-Dashboard and insights queries start in their client page roots. This requires one extra client fetch after the authenticated route loads.
-If route preloading is added, define query retention, disposal, SSR isolation, and hydration before replacing these roots.
+Start routes serialize loader data. Do not serialize a `PreloadedQuery` or Relay environment through them.
+Dashboard and insights queries start in client page roots, requiring one extra fetch after the authenticated route loads.
+Before adding route preloading, define query retention, disposal, SSR isolation, and hydration.
 
 ## Store and transport
 
 Use one browser environment and a fresh environment for each server request.
 Do not add a response cache beside Relay's normalized store.
-The network observable cancels its HTTP request when Relay disposes the operation.
-Server responses remain private and non-cacheable. GraphQL errors must reach Relay callers.
-A full-document logout discards browser state. Do not reuse the environment across authenticated browser identities.
+The network observable cancels HTTP requests when Relay disposes operations.
+Keep server responses private and non-cacheable. Pass GraphQL errors to Relay callers.
+A full-document logout discards browser state. Do not reuse the environment across authenticated identities.
 
 ## Server identity and mutations
 
 Pothos owns the Node interface and global IDs. `node(id)` must return the same fields as the matching `viewer` object.
 Private Node refetch requires the authenticated owner. Public CV lookups expose only the published snapshot and public identity.
-Mutation results include the affected `Cv.id` and changed fields so Relay updates existing records.
-Username and language mutations return `Cv`; MCP aliases preserve its language tool's `locale` result name.
+Mutation results include `Cv.id` and changed fields so Relay updates existing records.
+Username and language mutations return `Cv`. An MCP alias preserves the language tool's `locale` result name.
 
-The CV payload is a versioned document shared by web, GraphQL, MCP, encryption, history, and backup.
-Keep that atomic payload contract. Do not split its fields into independent mutations without replacing revision and publication checks.
-Binary images, authentication, and streamed backups retain their HTTP endpoints. GraphQL owns CV data and owner metadata.
+The versioned CV document is shared by web, GraphQL, MCP, encryption, history, and backup.
+Keep it atomic. Before splitting its fields into mutations, replace the revision and publication checks.
+Binary images, authentication, and streamed backups use HTTP endpoints. GraphQL owns CV data and owner metadata.
 
 ## Lists and request limits
 
 Explore shows a bounded recent sample. Directory search returns at most eight results.
-These lists do not need Relay connections because they do not paginate.
-`discoverableCvs` currently exposes `items` and `nextCursor`; it is not a Relay connection.
-If a paginated client consumes it, replace that contract with `edges`, opaque cursors, and `pageInfo` together with its tests.
+These lists do not paginate and need no Relay connections.
+`discoverableCvs` exposes `items` and `nextCursor`, not a Relay connection.
+If a paginated client uses it, replace the contract and tests with `edges`, opaque cursors, and `pageInfo`.
 Do not add an unused pagination adapter.
 
 Validate input, body size, depth, selections, and aliases before execution.
