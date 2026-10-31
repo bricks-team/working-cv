@@ -17,7 +17,8 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 
 Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
-Each test workspace owns `.artifacts/vitest` so parallel runs cannot remove another workspace's cache.
+Each test workspace owns its Vite and Vitest module caches under `.artifacts`.
+Parallel runs cannot remove another workspace's cache.
 Install Playwright Chromium before pushing. The pre-push hook runs `yarn verify:local`.
 
 The security audit includes direct and transitive production and development dependencies.

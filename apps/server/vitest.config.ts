@@ -8,6 +8,7 @@ export default defineConfig({
   },
   test: {
     allowOnly: false,
+    fsModuleCachePath: ".artifacts/vitest-modules",
     setupFiles: ["../../scripts/vitest-setup.ts"],
     environment: "node",
     include: ["src/**/*.test.ts"],

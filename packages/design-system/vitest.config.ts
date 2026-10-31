@@ -4,6 +4,7 @@ export default defineConfig({
   cacheDir: ".artifacts/vitest",
   test: {
     allowOnly: false,
+    fsModuleCachePath: ".artifacts/vitest-modules",
     pool: "threads",
     projects: [
       {

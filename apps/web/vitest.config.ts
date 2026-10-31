@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     allowOnly: false,
+    fsModuleCachePath: ".artifacts/vitest-modules",
     pool: "threads",
     projects: [
       {
