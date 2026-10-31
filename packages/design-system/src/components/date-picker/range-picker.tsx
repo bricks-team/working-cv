@@ -28,8 +28,7 @@ export type DateRangePickerProps = RangePickerProps;
 export type MonthRangePickerProps = RangePickerProps;
 
 /**
- * The first click opens a range, the second closes it. Clicking before the open
- * start moves the start instead of producing a backwards range.
+ * A second click closes the range. A click before the start moves the start instead.
  */
 function nextRange(
   start: CalendarDate | null,

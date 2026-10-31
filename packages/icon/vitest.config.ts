@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     allowOnly: false,
+    fsModuleCachePath: ".artifacts/vitest-modules",
     setupFiles: ["../../scripts/vitest-setup.ts"],
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],

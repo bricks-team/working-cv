@@ -27,8 +27,7 @@ export function referrerOrigin(value: string): string {
 }
 
 /**
- * A prerendered document runs scripts before the user sees it, so the beacon
- * waits for activation to avoid counting a page that was never displayed.
+ * Wait for prerender activation to avoid counting an unseen page.
  */
 function whenActivated(run: () => void) {
   const doc = document as Document & { prerendering?: boolean };

@@ -17,7 +17,8 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 
 Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
-Each test workspace owns `.artifacts/vitest` so parallel runs cannot remove another workspace's cache.
+Each test workspace owns its Vite and Vitest module caches under `.artifacts`.
+Parallel runs cannot remove another workspace's cache.
 Install Playwright Chromium before pushing. The pre-push hook runs `yarn verify:local`.
 
 The security audit includes direct and transitive production and development dependencies.
@@ -38,7 +39,7 @@ Keep coupled packages, including TanStack Start and its Router dependency, on co
 Retain Yarn's minimum release age gate when selecting newly published versions.
 
 Use `yarn up -R <package>` to refresh matching transitive resolutions without changing workspace manifests.
-Review each resolution and patch against its current consumer. Remove it when the upstream dependency no longer needs it.
+Review each resolution and patch against its consumer. Remove it when the upstream dependency no longer needs it.
 Record compatibility decisions and primary sources in [research](../research/README.md).
 
 Run `yarn install --immutable` after updating manifests and the lockfile.
@@ -53,7 +54,7 @@ Read token declarations from their owners instead of copying an allowed-value li
 
 Before enabling a rule, run it across every affected workspace. Fix violations and inspect each false positive.
 Test failing examples and valid counterexamples through Oxlint, including variants, templates, comments, and conditional expressions.
-Keep diagnostics attached to source locations. Do not automatically replace a token when its intended meaning is uncertain.
+Keep diagnostics attached to source locations. Do not replace a token automatically when its meaning is uncertain.
 
 | Rule                           | Contract                                                                               | Evidence beyond lint                      |
 | ------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -84,7 +85,8 @@ Test history, application copies, backup restoration, and connection revocation 
 
 Compare loading and loaded geometry at the same viewport and locale.
 Exclude skeleton previews from interaction and the accessibility tree.
-Compare relevant images before and after a visual change, then operate the actual links, buttons, forms, and keyboard flow.
+Compare relevant images before and after a visual change.
+Operate the actual links, buttons, forms, and keyboard flow.
 A screenshot alone cannot establish functional acceptance.
 
 Playwright retains failure traces. CI keeps smoke traces for seven days.

@@ -43,14 +43,14 @@ Keep shared component behavior in its package and verify representative applicat
 
 Register cleanup when acquiring a resource. Use the test context's `onTestFinished` for per-test resources.
 Clean dependent resources in reverse acquisition order. Await asynchronous work and disposal.
-Use `beforeEach` and `afterEach` for shared setup. Share resources across cases only when their suite explicitly tests that lifecycle.
+Use `beforeEach` and `afterEach` for shared setup. Share resources across cases only when the suite tests that lifecycle.
 
 The [shared setup](../scripts/vitest-setup.ts) restores clocks, spies, stubbed globals, and environment stubs after per-test resource cleanup.
 The [lifecycle regression](../apps/web/src/lib/test-lifecycle.test.ts) checks that ordering across consecutive cases.
 DOM setup owns component unmounting. Keep test-specific document, locale, storage, and manual mock-state cleanup with its owner.
 Use `vi.spyOn`, `vi.stubGlobal`, and `vi.stubEnv` instead of untracked global replacement.
 Global stubs belong in per-test setup rather than module scope.
-Select fake clock functions explicitly with `toFake`. Include matching clear functions for timers and intervals.
+Select fake clock functions with `toFake`. Include matching clear functions for timers and intervals.
 Do not fake performance, dates, or animation scheduling unless the tested contract needs them.
 
 ## Execution and types
@@ -61,7 +61,7 @@ Vitest rejects exclusive cases locally and in CI. Playwright also forbids exclus
 
 Keep isolated workspace Vitest runners, JSX test files, Node repository suites, and Playwright browser tests.
 Do not import seokchon's native module loader, mobile rendering ports, or affected-test graph without a local consumer.
-Full verification runs all suites, so filesystem inputs remain covered without a separate dynamic-input selection manifest.
+Full verification runs all suites, so filesystem inputs remain covered without a dynamic-input selection manifest.
 
 Execution does not replace type checking.
 Workspace compilers include colocated tests and runner configuration. Full verification bypasses incremental caches. `yarn typecheck:test-support` checks shared TypeScript setup.

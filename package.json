@@ -55,6 +55,7 @@
   "resolutions": {
     "@react-pdf/layout@npm:^5.2.0": "patch:@react-pdf/layout@npm%3A5.2.0#~/.yarn/patches/@react-pdf-layout-npm-5.2.0-4074491509.patch",
     "esbuild@npm:~0.18.20": "npm:0.28.2",
+    "glob@npm:^13.0.1": "npm:14.0.2",
     "undici@npm:7.29.1": "npm:7.30.1"
   },
   "engines": {
