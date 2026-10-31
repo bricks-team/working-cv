@@ -1,6 +1,6 @@
 # Dependency runtime contracts
 
-- Reviewed: 2026-10-26
+- Reviewed: 2026-11-01
 
 ### Sources
 
@@ -12,6 +12,8 @@
 - [Yoga 6 release contracts](https://github.com/graphql-hive/graphql-yoga/releases/tag/graphql-yoga%406.0.0)
 - [jsdom runtime requirements](https://registry.npmjs.org/jsdom/30.1.3)
 - [Cloudflare local secrets](https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets)
+- [Glob cancellation advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
+- [Minimatch amplification advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 
 ### Adopt
 
@@ -24,6 +26,8 @@
 - Await Yoga request handling and use the native Fetch API. Keep the application's two-million-byte limit before Yoga parses JSON.
 - Disable Yoga request logging and request identifiers. Keep masked errors and private response headers under the application's control.
 - Use the server's ignored `.env` file for local secrets. Wrangler ignores those values when `.dev.vars` exists.
+- Resolve the docgen plugin's Glob 13 dependency to Glob 14.0.2 until its dependency range includes a fixed release.
+- Glob 14 supports Node 22 and depends on Minimatch 11. Verify the plugin through the Storybook build.
 
 ### Do Not Adopt
 

@@ -50,7 +50,8 @@ Avatar keys use `avatars/<userId>/<generationUUID>`.
 Gallery keys use `cv-images/<userId>/<imageId>.<generationUUID>.webp`.
 Do not reconstruct a physical gallery key from its logical image ID. Include images referenced by history and application copies.
 
-Import a trusted D1 export into isolation, apply current migrations, and close connections and WAL before using the SQLite file.
+Import a trusted D1 export into isolation and apply current migrations.
+Close connections and WAL before using the SQLite file.
 Deletion requests live separately in `OAUTH_KV` as SHA-256 user hashes and deletion times.
 They remain for 35 days after the last cleanup attempt.
 Export this ledger immediately before recovery:
@@ -94,8 +95,8 @@ yarn workspace @working-cv/server recovery:verify \
   --deleted-users /secure/recovery/deleted-users.json
 ```
 
-The verifier checks schema, SQLite integrity, foreign keys, document decryption and format, publication references, image generations, registries, and deletion exclusions.
-It checks current documents, history, and application copies.
+The verifier checks schema, SQLite integrity, foreign keys, publication references, image generations, registries, and deletion exclusions.
+It also checks decryption and format for current documents, history, and application copies.
 Archive contents must match exact paths and hashes. Extra files, missing files, symlinks, and special filesystem entries fail.
 Unfinished uploads, checks, or deletions require registry and object reconciliation first.
 An avatar must match the account URL's exact generation. Another generation cannot substitute for it.
@@ -172,7 +173,8 @@ Its key is `working-cv:media-write:<uuid>` in `OAUTH_KV`.
 It stores the user identifier, object keys, and operation time with CV keyring encryption.
 The additional authenticated data is `media-write:<uuid>` and the format version is 1.
 After writing, the executor marks `working-cv:media-write-settled:<uuid>`.
-It removes deleted-account R2 objects, `working-cv:oauth-usage:` records, or OAuth keys referenced by `working-cv:oauth-state-write:<actualKVKey>` before removing both markers.
+For deleted accounts, it removes the referenced R2 object, `working-cv:oauth-usage:` record, or OAuth key before removing both markers.
+OAuth keys are referenced by `working-cv:oauth-state-write:<actualKVKey>`.
 Cron retries at most 25 intents every 15 minutes and persists a KV cursor.
 
 An interrupted write without a settled marker never becomes automatically complete.

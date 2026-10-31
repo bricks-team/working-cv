@@ -1,8 +1,8 @@
 # MCP connection
 
 The remote server provides Streamable HTTP at `https://api.working.cv/mcp`.
-Clients need Streamable HTTP and OAuth support. OAuth 2.1 uses the existing working.cv account and explicit permission approval.
-Clients receive working.cv access tokens rather than web-session or social-login tokens.
+Clients need Streamable HTTP and OAuth support. OAuth 2.1 uses a working.cv account and requires explicit permission approval.
+Clients receive working.cv access tokens, not web-session or social-login tokens.
 
 ## Connect a client
 
@@ -37,7 +37,7 @@ Owner-session GraphQL provides `viewer.connections` and `revokeOAuthConnection` 
 The web MCP page provides setup instructions. It has no connected-app management interface.
 
 Deletion blocks access before external cleanup. Failed cleanup retries every 15 minutes.
-A `status: "pending"` response means the request was accepted and cleanup remains incomplete.
+A `status: "pending"` response means the server accepted the request but cleanup is incomplete.
 See [operations](OPERATIONS.md) for cleanup and recovery constraints.
 
 ## Read, save, and publish

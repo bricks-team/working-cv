@@ -303,9 +303,7 @@ export async function loadCvViewBreakdown(
 }
 
 /**
- * Deletes the short lived de-duplication rows once their retention window has
- * passed. A scheduled trigger owns this so the published retention holds even
- * while no CV is being viewed.
+ * A scheduled trigger deletes expired de-duplication rows, even when no one views a CV.
  */
 export async function pruneCvViewRetention(db: Database, now: Date): Promise<void> {
   const midnight = new Date(`${utcDay(now)}T00:00:00.000Z`);
@@ -364,10 +362,8 @@ export async function loadCvViewHours(
 }
 
 /**
- * Distinct visitors across a rolling window. Hourly buckets cannot be summed
- * because one visitor may appear in several of them, so the window is counted
- * over the visitor rows themselves. Identifiers are re-salted every UTC day, so
- * a window that spans midnight counts a returning visitor once per day.
+ * Count distinct visitor hashes instead of summing hourly buckets, which can count a visitor twice.
+ * Daily salts cause a returning visitor to count once per UTC day across midnight.
  */
 export async function loadCvViewWindowUniques(
   db: Database,

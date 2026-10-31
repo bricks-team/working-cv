@@ -2,23 +2,21 @@
 
 ## Install tools and dependencies
 
-Use the latest Node release in the major selected by [`.node-version`](../.node-version).
-The root [`package.json`](../package.json) defines the supported range and Yarn version.
+Use the latest Node release in the major from [`.node-version`](../.node-version).
+The root [`package.json`](../package.json) defines the supported Node range and Yarn version.
 
 1. Select a compatible Node version in your version manager.
 2. Enable the Yarn launcher with `corepack enable`.
 3. Run `yarn install --immutable` from the repository root.
 4. Run `yarn codegen` to generate GraphQL, Relay, and Paraglide outputs.
-5. Install the browser used by regression tests with `yarn playwright install chromium`.
+5. Install Chromium for browser tests with `yarn playwright install chromium`.
 
-If Corepack is unavailable, invoke the committed Yarn release with Node.
-Use the `yarnPath` from [`.yarnrc.yml`](../.yarnrc.yml) instead of downloading a different Yarn version.
+If Corepack is unavailable, use Node to run the committed Yarn release at the `yarnPath` in [`.yarnrc.yml`](../.yarnrc.yml).
 
 ## Configure local authentication
 
 If `apps/server/.env` does not exist, copy [`apps/server/.env.example`](../apps/server/.env.example) to that path.
-Replace both placeholder secrets before starting the server.
-Generate distinct random values for `BETTER_AUTH_SECRET` and `CV_DOCUMENT_KEY_V1`.
+Before starting the server, replace the placeholders for `BETTER_AUTH_SECRET` and `CV_DOCUMENT_KEY_V1` with distinct random values.
 Each value can contain 32 random bytes encoded as base64url:
 
 ```sh
@@ -31,7 +29,7 @@ For manual social login, configure a provider's client ID and secret together, w
 Browser tests supply isolated accounts and configuration through their test harness.
 
 Wrangler loads local secrets from `.env` beside its configuration.
-If `.dev.vars` exists, Wrangler ignores `.env` values; use one file convention.
+If `.dev.vars` exists, Wrangler ignores `.env`. Use one file convention.
 See [Cloudflare's local secret handling](https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets).
 
 The web application already declares its development API URL in [`apps/web/.env.development`](../apps/web/.env.development).
