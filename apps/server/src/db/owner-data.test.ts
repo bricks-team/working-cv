@@ -1,20 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { createDocumentTestContext } from "../testing/local-d1";
+import { setupDocumentTest } from "../testing/document-test";
 import { publishCvDocument, saveCvDocument } from "../cv-documents";
 import { saveCvVariant } from "../cv-variants";
 import { loadCv, loadCvDocument, loadPublicCv } from "../graphql/data";
 import { ownerData } from "./owner-data";
+import type { GraphQLContext } from "../graphql/context";
 
 describe("authenticated owner data boundary", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
   });
-  afterEach(() => fixture.sqlite.close());
-
-  async function seed(userId: string) {
-    const ctx = { ...fixture.context, userId };
+  async function seed(context: GraphQLContext, userId: string) {
+    const ctx = { ...context, userId };
     const document = { ...createEmptyCvDocument(), profile: { displayName: userId } };
     await saveCvDocument(ctx, {
       payload: JSON.stringify(document),
@@ -26,7 +25,7 @@ describe("authenticated owner data boundary", () => {
     return { data: ownerData(ctx), document, variant };
   }
 
-  it("rejects anonymous access before consulting the database", async () => {
+  test("rejects anonymous access before consulting the database", async () => {
     const ctx = { ...fixture.context, userId: null };
     expect(() => ownerData(ctx)).toThrow("Unauthorized");
     await expect(loadCv(ctx)).rejects.toMatchObject({ extensions: { code: "UNAUTHENTICATED" } });
@@ -34,9 +33,9 @@ describe("authenticated owner data boundary", () => {
     await expect(loadPublicCv(ctx)).rejects.toThrow("Unauthorized");
   });
 
-  it("binds reads and writes to the captured owner even with another account's IDs and extra input fields", async () => {
-    const owner = await seed("owner");
-    const other = await seed("other");
+  test("binds reads and writes to the captured owner even with another account's IDs and extra input fields", async () => {
+    const owner = await seed(fixture.context, "owner");
+    const other = await seed(fixture.context, "other");
     const original = {
       profile: await other.data.profile(),
       document: await other.data.document(),
@@ -93,9 +92,9 @@ describe("authenticated owner data boundary", () => {
     expect(await owner.data.profile()).toMatchObject({ id: "owner", username: "updated-owner" });
   });
 
-  it("keeps a created scope fixed when the calling context changes", async () => {
-    await seed("owner");
-    await seed("other");
+  test("keeps a created scope fixed when the calling context changes", async () => {
+    await seed(fixture.context, "owner");
+    await seed(fixture.context, "other");
     const ctx = { ...fixture.context };
     const data = ownerData(ctx);
     ctx.userId = "other";

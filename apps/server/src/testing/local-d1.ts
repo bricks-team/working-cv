@@ -8,11 +8,16 @@ import type { GraphQLContext } from "../graphql/context";
 
 export function createLocalD1() {
   const sqlite = new DatabaseSync(":memory:");
-  const directory = resolve(import.meta.dirname, "../../drizzle");
-  const migrations = readdirSync(directory).filter((name) => name.endsWith(".sql"));
-  migrations.sort();
-  for (const file of migrations) {
-    sqlite.exec(readFileSync(resolve(directory, file), "utf8"));
+  try {
+    const directory = resolve(import.meta.dirname, "../../drizzle");
+    const migrations = readdirSync(directory).filter((name) => name.endsWith(".sql"));
+    migrations.sort();
+    for (const file of migrations) {
+      sqlite.exec(readFileSync(resolve(directory, file), "utf8"));
+    }
+  } catch (error) {
+    sqlite.close();
+    throw error;
   }
   function prepare(query: string, params: SQLInputValue[] = []): D1PreparedStatement {
     const statement = sqlite.prepare(query);
@@ -101,18 +106,23 @@ export function createLocalD1() {
 
 export async function createDocumentTestContext() {
   const database = createLocalD1();
-  database.sqlite.exec(
-    "INSERT INTO user (id,name,email,username) VALUES ('owner','Owner','owner@example.com','owner'), ('other','Other','other@example.com','other')",
-  );
-  const context: GraphQLContext = {
-    bindings: { DB: database.binding, OAUTH_KV: createTestKv() },
-    db: getDb(database.binding),
-    userId: "owner",
-    session: null,
-    documentCipher: await createCvDocumentCipher({
-      activeKeyId: "v1",
-      keys: { v1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
-    }),
-  };
-  return { ...database, context };
+  try {
+    database.sqlite.exec(
+      "INSERT INTO user (id,name,email,username) VALUES ('owner','Owner','owner@example.com','owner'), ('other','Other','other@example.com','other')",
+    );
+    const context: GraphQLContext = {
+      bindings: { DB: database.binding, OAUTH_KV: createTestKv() },
+      db: getDb(database.binding),
+      userId: "owner",
+      session: null,
+      documentCipher: await createCvDocumentCipher({
+        activeKeyId: "v1",
+        keys: { v1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
+      }),
+    };
+    return { ...database, context };
+  } catch (error) {
+    database.sqlite.close();
+    throw error;
+  }
 }

@@ -25,7 +25,14 @@ const sizes = await Promise.all(
     .filter((asset) => asset.endsWith(".js"))
     .map(async (asset) => {
       const path = resolve(assetsDirectory, asset);
-      return { asset, size: (await stat(path)).size, source: await readFile(path, "utf8") };
+      const needsSource = featureBudgets.some(
+        ({ marker, pattern }) => marker && pattern.test(asset),
+      );
+      return {
+        asset,
+        size: (await stat(path)).size,
+        source: needsSource ? await readFile(path, "utf8") : "",
+      };
     }),
 );
 const oversized = sizes.filter(({ asset, size, source }) => {
