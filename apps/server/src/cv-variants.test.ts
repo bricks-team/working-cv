@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { createDocumentTestContext } from "./testing/local-d1";
+import { setupDocumentTest } from "./testing/document-test";
 import { encryptedCvDocumentKeyId } from "./cv-document-crypto";
 import { publishCvDocument, saveCvDocument } from "./cv-documents";
 import {
@@ -13,12 +13,11 @@ import {
 
 const payload = JSON.stringify({ ...createEmptyCvDocument(), profile: { displayName: "Ada" } });
 describe("saved CV versions", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
     await saveCvDocument(fixture.context, { payload, version: 1, expectedRevision: 0 });
   });
-  afterEach(() => fixture.sqlite.close());
 
   it("stores encrypted content and restores as a new private revision", async () => {
     await publishCvDocument(fixture.context, { expectedRevision: 1, publicUrlEnabled: true });

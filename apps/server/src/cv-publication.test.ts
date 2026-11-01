@@ -1,10 +1,10 @@
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { publishCvDocument, saveCvDocument, syncPublishedCvDocument } from "./cv-documents";
-import { createDocumentTestContext } from "./testing/local-d1";
+import { setupDocumentTest } from "./testing/document-test";
 
 describe("publication concurrency", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
   const publication = () => {
     const row = fixture.sqlite
       .prepare("SELECT share_token, public_url_enabled FROM public_cv")
@@ -15,8 +15,8 @@ describe("publication concurrency", () => {
       publicUrlEnabled: Boolean(row.public_url_enabled),
     };
   };
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
     await saveCvDocument(fixture.context, {
       expectedRevision: 0,
       version: 1,
@@ -24,7 +24,6 @@ describe("publication concurrency", () => {
     });
     await publishCvDocument(fixture.context, { expectedRevision: 1, publicUrlEnabled: false });
   });
-  afterEach(() => fixture.sqlite.close());
 
   it("does not recreate a publication when a stale editor saves after another tab unpublishes", async () => {
     const previous = publication();
