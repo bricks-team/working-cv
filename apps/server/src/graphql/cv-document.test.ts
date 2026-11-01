@@ -1,21 +1,20 @@
 import { graphql } from "graphql";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument, parseCvDocument } from "@working-cv/cv-document";
-import { createDocumentTestContext } from "~/testing/local-d1";
+import { setupDocumentTest } from "~/testing/document-test";
 import { schema } from "./schema";
 
 const SAVE = `mutation Save($input: CvDocumentInput!) { saveDocument(input: $input) { document { payload version revision } } }`;
 const QUERY = `{ viewer { document { payload version revision } history { revision source } } }`;
 
 describe("CV document GraphQL contract", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
   const payload = JSON.stringify(
     parseCvDocument({ ...createEmptyCvDocument(), profile: { displayName: "Ada" } }),
   );
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
   });
-  afterEach(() => fixture.sqlite.close());
   const execute = (
     source: string,
     variables?: Record<string, unknown>,

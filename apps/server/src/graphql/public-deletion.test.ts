@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { createTestKv } from "~/testing/test-kv";
-import { createDocumentTestContext } from "~/testing/local-d1";
+import { setupDocumentTest } from "~/testing/document-test";
 import { publishCvDocument, saveCvDocument } from "~/cv-documents";
 import {
   loadDiscoverableCvs,
@@ -11,9 +11,9 @@ import {
 } from "./data";
 
 describe("public data after deletion and database recovery", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
     await saveCvDocument(fixture.context, {
       expectedRevision: 0,
       version: 1,
@@ -22,7 +22,6 @@ describe("public data after deletion and database recovery", () => {
     await publishCvDocument(fixture.context, { expectedRevision: 1, publicUrlEnabled: true });
     fixture.sqlite.exec("UPDATE public_cv SET discoverable=1");
   });
-  afterEach(() => fixture.sqlite.close());
 
   it("hides a restored database row when its deletion remains recorded in KV", async () => {
     const token = fixture.sqlite.prepare("SELECT share_token FROM public_cv").get()

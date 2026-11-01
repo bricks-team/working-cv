@@ -1,23 +1,22 @@
 import { graphql } from "graphql";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { saveCvDocument } from "~/cv-documents";
-import { createDocumentTestContext } from "~/testing/local-d1";
+import { setupDocumentTest } from "~/testing/document-test";
 import { schema } from "./schema";
 
 const PUBLISH = `mutation Publish($input: PublicCvInput!) { publishCv(input: $input) { publicSnapshot { publicUrlEnabled discoverable documentRevision payload } } }`;
 
 describe("publishCv visibility contract", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
     await saveCvDocument(fixture.context, {
       expectedRevision: 0,
       version: 1,
       payload: JSON.stringify(createEmptyCvDocument()),
     });
   });
-  afterEach(() => fixture.sqlite.close());
   const publish = (publicUrlEnabled: boolean) => {
     const previous = fixture.sqlite
       .prepare("SELECT share_token, public_url_enabled FROM public_cv")

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   createEmptyCvDocument,
   cvDocumentMaxBytes,
   parseCvDocumentPayload,
 } from "@working-cv/cv-document";
-import { createDocumentTestContext } from "./testing/local-d1";
+import { setupDocumentTest } from "./testing/document-test";
 import { publishCvDocument, saveCvDocument, syncPublishedCvDocument } from "./cv-documents";
 import { applyCvVariant, saveCvVariant } from "./cv-variants";
 
@@ -28,16 +28,15 @@ function sizedPayload(bytes: number, withImages = false) {
 }
 
 describe("stored CV size boundaries", () => {
-  let fixture: Awaited<ReturnType<typeof createDocumentTestContext>>;
-  beforeEach(async () => {
-    fixture = await createDocumentTestContext();
+  let fixture: Awaited<ReturnType<typeof setupDocumentTest>>;
+  beforeEach(async ({ onTestFinished }) => {
+    fixture = await setupDocumentTest(onTestFinished);
     await saveCvDocument(fixture.context, {
       expectedRevision: 0,
       payload: JSON.stringify(createEmptyCvDocument()),
       version: 1,
     });
   });
-  afterEach(() => fixture.sqlite.close());
 
   it("rejects canonical expansion before changing the current document or its history", async () => {
     const payload = sizedPayload(cvDocumentMaxBytes + 30, true).replaceAll(":1000", ":1e3");
