@@ -63,7 +63,8 @@ Do not fake performance, dates, or animation scheduling unless the tested contra
 It recognizes imported runners and fixture aliases. Dynamic runner construction still requires manual review.
 Vitest rejects exclusive cases locally and in CI. Playwright also forbids exclusive cases in both environments.
 
-Keep isolated workspace Vitest runners, JSX test files, Node repository suites, and Playwright browser tests.
+Keep isolated workspace Vitest runners, JSX test files, Node repository suites, and CI Playwright browser tests.
+Use Aside CLI for local browser verification. Record actions, observed results, and cleanup on the pull request.
 Do not import seokchon's native module loader, mobile rendering ports, or affected-test graph without a local consumer.
 Full verification runs all suites, so filesystem inputs remain covered without a dynamic-input selection manifest.
 

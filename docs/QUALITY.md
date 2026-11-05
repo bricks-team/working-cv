@@ -1,6 +1,6 @@
 # Quality contract
 
-Start with checks near the changed contract. Run the full local suite before pushing.
+Start with checks near the changed contract. Run the local automated suite and applicable Aside browser checks before pushing.
 Keep tests that reduce user risk. Test count alone does not establish quality.
 
 ## Commands
@@ -11,15 +11,18 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 | Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                                        |
 | Unit and repository tests                                              | `yarn test`                                          |
 | D1 schema, queries, migrations, and recovery                           | `yarn workspace @working-cv/server test:integration` |
-| Complete browser regression                                            | `yarn test:e2e`                                      |
+| CI browser regression                                                  | `yarn test:e2e`                                      |
 | Build all workspaces                                                   | `yarn build`                                         |
-| Complete local gate                                                    | `yarn verify:local`                                  |
+| Local non-browser gate                                                 | `yarn verify:local`                                  |
 
 Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
 Each test workspace owns its Vite and Vitest module caches under `.artifacts`.
 Parallel runs cannot remove another workspace's cache.
-Install Playwright Chromium before pushing. The pre-push hook runs `yarn verify:local`.
+The pre-push hook runs the non-browser `yarn verify:local` gate.
+Use Aside CLI for local browser verification and record the exercised flows on the pull request.
+If Aside is unavailable, report the limitation. Do not substitute another local browser automation tool.
+GitHub CI retains the Playwright browser smoke gate.
 
 The security audit includes direct and transitive production and development dependencies.
 An advisory or registry failure stops verification. Deprecation notices alone do not stop it.
@@ -79,7 +82,7 @@ Calendar regression uses the Gregorian 400-year cycle. Timeline and ordering tes
 
 ## Browser evidence
 
-Browser tests use isolated local D1 and web servers. They do not modify production data.
+Local Aside checks and CI browser tests use isolated D1 and web servers. They do not modify production data.
 Cases that need isolation create a new account and session for each execution and retry, then remove them.
 Test history, application copies, backup restoration, and connection revocation at the server boundary when no web management screen exists.
 
@@ -89,7 +92,7 @@ Compare relevant images before and after a visual change.
 Operate the actual links, buttons, forms, and keyboard flow.
 A screenshot alone cannot establish functional acceptance.
 
-Playwright retains failure traces. CI keeps smoke traces for seven days.
+CI Playwright tests retain failure traces. CI keeps smoke traces for seven days.
 Paraglide development output uses `.artifacts/paraglide-dev`; production and type checks use `src/paraglide`.
 Separate output paths prevent the development server from deleting verification inputs.
 

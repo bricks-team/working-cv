@@ -5,6 +5,9 @@ Read [docs/README.md](docs/README.md) before you explore the repository. Follow 
 ## Shared rules
 
 - Use Yarn, Oxfmt, and Oxlint.
+- Use Aside CLI (`aside`) for local and agent browser verification.
+- If Aside is unavailable, report the limitation. Do not use another local browser automation tool.
+- Keep Playwright regression tests in GitHub CI.
 - Use a `<type>/<description>` branch and a pull request. Do not push to `main`.
 - Use Conventional Commits with a required scope: `web`, `ui`, `icon`, `typescript-config`, or `root`.
 - Use `root` for server changes.

@@ -16,4 +16,5 @@ Cloudflare Workers hosts the application.
 - `src/lib/theme.ts` owns the first theme paint. `ThemeProvider` owns runtime changes.
 
 Run `yarn workspace @working-cv/web relay` after a GraphQL change.
-Run `yarn test:e2e` after changes to authentication, onboarding, dashboard, public CV, locale, or theme flows.
+Verify authentication, onboarding, dashboard, public CV, locale, and theme changes through Aside CLI locally.
+Keep the existing Playwright regression tests for GitHub CI.

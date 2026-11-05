@@ -27,7 +27,7 @@
     "test:repository": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
     "test:e2e:smoke": "yarn test:e2e --grep @smoke",
-    "verify:local": "yarn security:audit && yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn test:e2e",
+    "verify:local": "yarn security:audit && yarn codegen && yarn verify:generated && yarn test && yarn workspace @working-cv/server test:integration && yarn build && yarn workspace @working-cv/web verify:cloudflare",
     "prepare": "husky",
     "security:audit": "yarn npm audit --all --recursive --no-deprecations",
     "quality:writing": "node scripts/check-writing.mjs",
