@@ -327,6 +327,7 @@ describe("CvView", () => {
           {
             degree: "Bachelor's",
             fieldOfStudy: "Industrial Design",
+            doubleMajor: "Computer Science",
             id: "education-1",
             institution: "Design University",
             showInCv: true,
@@ -342,7 +343,11 @@ describe("CvView", () => {
 
     expect(screen.getByRole("heading", { name: "education" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "certifications" })).toBeInTheDocument();
-    expect(screen.getByText("Bachelor's · Industrial Design")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Bachelor's · Industrial Design · educationFormDoubleMajor: Computer Science",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Service Design" })).toHaveAttribute(
       "href",
       "https://example.com/credential",

@@ -131,6 +131,15 @@ function restore<T>(
       sessionStorage.removeItem(key);
       return null;
     }
+    if (
+      key.includes(":education:") &&
+      typeof draft.values === "object" &&
+      draft.values !== null &&
+      !Array.isArray(draft.values) &&
+      !("doubleMajor" in draft.values)
+    ) {
+      draft.values = { ...draft.values, doubleMajor: "" };
+    }
     if (!matchesDefaults(draft.values, fallback)) return null;
     return { values: draft.values as T, stale: draft.baseline !== baseline };
   } catch {

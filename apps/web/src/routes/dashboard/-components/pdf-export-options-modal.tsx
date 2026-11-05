@@ -40,7 +40,14 @@ function positionOptions(items: readonly CvPosition[]): OptionItem[] {
 
 function educationOptions(items: readonly CvEducation[]): OptionItem[] {
   return items.map((item) => ({
-    description: [item.degree, item.fieldOfStudy].filter(Boolean).join(" · ") || item.location,
+    description:
+      [
+        item.degree,
+        item.fieldOfStudy,
+        item.doubleMajor ? `${m.education_form_double_major()}: ${item.doubleMajor}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || item.location,
     id: item.id,
     label: item.institution,
   }));

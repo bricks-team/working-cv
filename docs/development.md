@@ -9,7 +9,7 @@ The root [`package.json`](../package.json) specifies the Node range and Yarn ver
 2. Enable Yarn with `corepack enable`.
 3. Run `yarn install --immutable` at the repository root.
 4. Generate GraphQL, Relay, and Paraglide outputs with `yarn codegen`.
-5. Install Chromium for browser tests with `yarn playwright install chromium`.
+5. Install Aside CLI and verify access with `aside --version`.
 
 Without Corepack, run the committed Yarn release with Node. Find its `yarnPath` in [`.yarnrc.yml`](../.yarnrc.yml).
 
@@ -47,7 +47,10 @@ The API command applies local D1 migrations before starting Wrangler.
 | Web       | `yarn workspace @working-cv/web dev`       | `http://localhost:3000` |
 | Storybook | `yarn workspace @working-cv/storybook dev` | `http://localhost:6006` |
 
-Stop development servers before browser tests so the test harness can use their ports.
+Use Aside CLI for local browser checks. GitHub CI owns Playwright execution.
+For isolated browser fixtures, start `yarn workspace @working-cv/server dev:e2e` and the web development server.
+The fixture server resets its local test database. Do not point `E2E_PERSIST_TO` at retained data.
+Stop conflicting development servers before starting fixture servers.
 To change test ports, set `E2E_SERVER_PORT` and `E2E_WEB_PORT` together.
 Follow [quality](QUALITY.md) for verification and dependency maintenance.
 Follow [operations](OPERATIONS.md) for remote deployment and recovery.

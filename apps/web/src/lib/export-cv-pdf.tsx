@@ -522,9 +522,17 @@ function CvPdfDocument({
                   secondaryMetadata={education.location}
                 >
                   <Text style={styles.entryTitle}>{education.institution}</Text>
-                  {education.degree || education.fieldOfStudy ? (
+                  {education.degree || education.fieldOfStudy || education.doubleMajor ? (
                     <Text style={styles.entrySubtitle}>
-                      {[education.degree, education.fieldOfStudy].filter(Boolean).join(" · ")}
+                      {[
+                        education.degree,
+                        education.fieldOfStudy,
+                        education.doubleMajor
+                          ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </Text>
                   ) : null}
                   {education.description ? (

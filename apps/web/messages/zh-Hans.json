@@ -289,6 +289,8 @@
   "education_form_degree_placeholder": "学士、训练营、工作坊……",
   "education_form_field_of_study": "专业领域",
   "education_form_field_of_study_placeholder": "商科、设计、计算机科学……",
+  "education_form_double_major": "双专业",
+  "education_form_double_major_placeholder": "双专业",
   "education_form_start_date": "开始日期",
   "education_form_start_date_placeholder": "2020-03",
   "education_form_end_date": "结束日期",

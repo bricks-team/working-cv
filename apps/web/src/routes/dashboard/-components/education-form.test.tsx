@@ -46,12 +46,14 @@ it("requires an institution and submits normalized education data", async () => 
   await user.type(institution, "Design University");
   await user.type(screen.getByRole("textbox", { name: "degree" }), "Bachelor's");
   await user.type(screen.getByRole("textbox", { name: "fieldOfStudy" }), "Industrial Design");
+  await user.type(screen.getByRole("textbox", { name: "doubleMajor" }), "Computer Science");
   await user.click(screen.getByRole("button", { name: "add" }));
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({
       degree: "Bachelor's",
       fieldOfStudy: "Industrial Design",
+      doubleMajor: "Computer Science",
       institution: "Design University",
     }),
   );

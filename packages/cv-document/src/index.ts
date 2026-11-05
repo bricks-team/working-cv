@@ -79,6 +79,7 @@ const cvEducationSchema = z.strictObject({
   description,
   endDate: month.nullish(),
   fieldOfStudy: shortText,
+  doubleMajor: shortText,
   id: identifier,
   institution: z.string().min(1).max(500),
   institutionId: identifier.optional(),
