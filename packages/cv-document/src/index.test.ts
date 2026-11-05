@@ -129,10 +129,12 @@ describe("CV document trust boundary", () => {
       id: "education-1",
       institution: "서울대학교",
       institutionId: "seoul-national-university",
+      doubleMajor: "Computer Science",
       showInCv: true,
     };
     const document = { ...createEmptyCvDocument(), educations: [education] };
     expect(parseCvDocument(document)).toEqual(document);
+    expect(createPublicCvDocument(document).educations).toEqual([education]);
     expect(() =>
       parseCvDocument({ ...document, educations: [{ ...education, institutionId: "" }] }),
     ).toThrow("Malformed document payload");

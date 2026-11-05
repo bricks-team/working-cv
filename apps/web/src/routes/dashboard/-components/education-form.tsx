@@ -38,6 +38,7 @@ export function EducationForm({
     description: initial?.description ?? "",
     endDate: initial?.endDate ?? "",
     fieldOfStudy: initial?.fieldOfStudy ?? "",
+    doubleMajor: initial?.doubleMajor ?? "",
     institution: initial?.institution ?? "",
     institutionId: initial?.institutionId,
     location: initial?.location ?? "",
@@ -52,6 +53,7 @@ export function EducationForm({
         description: value.description || null,
         endDate: value.currentlyStudying ? null : value.endDate || null,
         fieldOfStudy: value.fieldOfStudy || null,
+        doubleMajor: value.doubleMajor || null,
         institution: value.institution,
         institutionId: value.institutionId,
         location: value.location || null,
@@ -147,6 +149,20 @@ export function EducationForm({
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
                     placeholder={m.education_form_field_of_study_placeholder()}
+                    stretch
+                    type="text"
+                    value={field.state.value}
+                  />
+                </Field.Root>
+              )}
+            </form.Field>
+            <form.Field name="doubleMajor">
+              {(field) => (
+                <Field.Root controlId="education-double-major">
+                  <Field.Label>{m.education_form_double_major()}</Field.Label>
+                  <TextField
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    placeholder={m.education_form_double_major_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}

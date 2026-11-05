@@ -311,9 +311,17 @@ export function CvView({
                   <h3 className="break-words font-medium text-base text-text-primary leading-snug">
                     {education.institution}
                   </h3>
-                  {education.degree || education.fieldOfStudy ? (
+                  {education.degree || education.fieldOfStudy || education.doubleMajor ? (
                     <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                      {[education.degree, education.fieldOfStudy].filter(Boolean).join(" · ")}
+                      {[
+                        education.degree,
+                        education.fieldOfStudy,
+                        education.doubleMajor
+                          ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   ) : null}
                   {education.description ? (

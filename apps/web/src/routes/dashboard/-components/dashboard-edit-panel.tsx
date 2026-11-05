@@ -196,7 +196,15 @@ export function DashboardEditPanel({
                 editLabel={m.dashboard_edit()}
                 emptyLabel={m.cv_empty_education()}
                 getDescription={(education) =>
-                  [education.degree, education.fieldOfStudy].filter(Boolean).join(" · ") || null
+                  [
+                    education.degree,
+                    education.fieldOfStudy,
+                    education.doubleMajor
+                      ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || null
                 }
                 getMetadata={(education) =>
                   formatCvDateRange(education, m.cv_present(), {

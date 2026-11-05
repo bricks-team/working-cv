@@ -289,6 +289,8 @@
   "education_form_degree_placeholder": "学士、ブートキャンプ、ワークショップ...",
   "education_form_field_of_study": "専攻・分野",
   "education_form_field_of_study_placeholder": "経営、デザイン、コンピュータサイエンス...",
+  "education_form_double_major": "第二専攻",
+  "education_form_double_major_placeholder": "第二専攻",
   "education_form_start_date": "開始日",
   "education_form_start_date_placeholder": "2020-03",
   "education_form_end_date": "終了日",

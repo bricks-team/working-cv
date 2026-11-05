@@ -289,6 +289,8 @@
   "education_form_degree_placeholder": "Bachelor's, bootcamp, workshop...",
   "education_form_field_of_study": "Field of study",
   "education_form_field_of_study_placeholder": "Business, design, computer science...",
+  "education_form_double_major": "Double major",
+  "education_form_double_major_placeholder": "Double major",
   "education_form_start_date": "Start date",
   "education_form_start_date_placeholder": "2020-03",
   "education_form_end_date": "End date",

@@ -289,6 +289,8 @@
   "education_form_degree_placeholder": "學士、訓練營、工作坊…",
   "education_form_field_of_study": "研習領域",
   "education_form_field_of_study_placeholder": "商業、設計、電腦科學…",
+  "education_form_double_major": "雙主修",
+  "education_form_double_major_placeholder": "雙主修",
   "education_form_start_date": "開始日期",
   "education_form_start_date_placeholder": "2020-03",
   "education_form_end_date": "結束日期",

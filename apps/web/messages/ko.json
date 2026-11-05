@@ -289,6 +289,8 @@
   "education_form_degree_placeholder": "학사, 부트캠프, 워크숍...",
   "education_form_field_of_study": "전공·분야",
   "education_form_field_of_study_placeholder": "경영, 디자인, 컴퓨터공학...",
+  "education_form_double_major": "복수전공",
+  "education_form_double_major_placeholder": "복수전공",
   "education_form_start_date": "시작일",
   "education_form_start_date_placeholder": "2020-03",
   "education_form_end_date": "종료일",
