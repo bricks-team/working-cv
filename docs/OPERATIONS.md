@@ -7,6 +7,10 @@ Verify these targets in an isolated rehearsal each month and after storage or ke
 
 ## Deployment and schema checks
 
+Deploy server support for new CV document fields before deploying web writers.
+Existing browser tabs retain their bundled strict document schemas and can reject documents containing new fields.
+Reload those tabs to use the deployed reader. Do not remove unknown fields to force a stale client save.
+
 `yarn workspace @working-cv/server deploy` records a Time Travel bookmark in `.artifacts/recovery-checkpoints` before remote migrations.
 A checkpoint failure stops migration and deployment. Keep checkpoints outside Git in restricted operational storage.
 If deployment fails, check the previous Worker's compatibility with the changed schema before choosing data restoration.

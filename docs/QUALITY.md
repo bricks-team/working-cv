@@ -11,7 +11,7 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 | Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                                        |
 | Unit and repository tests                                              | `yarn test`                                          |
 | D1 schema, queries, migrations, and recovery                           | `yarn workspace @working-cv/server test:integration` |
-| CI browser regression                                                  | `yarn test:e2e`                                      |
+| CI browser smoke regression                                            | `yarn test:e2e:smoke`                                |
 | Build all workspaces                                                   | `yarn build`                                         |
 | Local non-browser gate                                                 | `yarn verify:local`                                  |
 

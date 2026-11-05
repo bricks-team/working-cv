@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
@@ -134,4 +134,35 @@ it("blocks route and browser exits while dirty and keeps the draft after confirm
   confirm.mockReturnValue(true);
   expect(router.blocker?.shouldBlockFn()).toBe(false);
   expect(sessionStorage.length).toBe(1);
+});
+
+it("keeps education drafts from before the double-major field available for recovery", () => {
+  sessionStorage.setItem(
+    "working-cv:draft:alice:education:new",
+    JSON.stringify({
+      version: 1,
+      baseline: JSON.stringify({ institution: "", fieldOfStudy: "" }),
+      values: { institution: "Draft University", fieldOfStudy: "Design" },
+      savedAt: Date.now(),
+    }),
+  );
+  const { result } = renderHook(
+    () =>
+      useEditorDraft("education:new", {
+        institution: "",
+        fieldOfStudy: "",
+        doubleMajor: "",
+      }),
+    {
+      wrapper: ({ children }) => (
+        <EditorDraftProvider owner="alice">{children}</EditorDraftProvider>
+      ),
+    },
+  );
+  expect(result.current.pendingRecovery).toBe(true);
+  expect(result.current.recover()).toEqual({
+    institution: "Draft University",
+    fieldOfStudy: "Design",
+    doubleMajor: "",
+  });
 });
