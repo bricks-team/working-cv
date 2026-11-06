@@ -101,6 +101,8 @@
   "dashboard_confirm_delete_certification": "要刪除此證照或訓練嗎？",
   "dashboard_confirm_delete_project": "要刪除此專案嗎？",
   "username_loading": "正在載入使用者名稱設定",
+  "legal_setup_title": "同意條款",
+  "legal_setup_description": "繼續之前，請閱讀並同意條款。",
   "username_title": "選擇使用者名稱",
   "username_label": "使用者名稱",
   "username_placeholder": "johndoe",

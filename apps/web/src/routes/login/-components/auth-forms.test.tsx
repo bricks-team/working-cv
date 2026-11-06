@@ -24,7 +24,6 @@ describe("login authentication form", () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(signIn.social).toHaveBeenCalledWith(
@@ -33,10 +32,6 @@ describe("login authentication form", () => {
         callbackURL: "https://www.working.cv/dashboard",
       }),
     );
-    expect(globalThis.fetch).toHaveBeenCalledWith(
-      "http://localhost:8787/api/legal-acceptance",
-      expect.objectContaining({ credentials: "include", method: "POST" }),
-    );
   });
 
   it("returns to a working.cv OAuth authorization request after login", async () => {
@@ -44,7 +39,6 @@ describe("login authentication form", () => {
     const callbackUrl = "http://localhost:8787/oauth/authorize?client_id=codex&state=authenticated";
 
     render(<AuthForms callbackUrl={callbackUrl} />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(signIn.social).toHaveBeenCalledWith(
@@ -62,7 +56,6 @@ describe("login authentication form", () => {
     const user = userEvent.setup();
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeDisabled();
@@ -72,31 +65,6 @@ describe("login authentication form", () => {
     expect(screen.getByRole("button", { name: "Continue with Discord" })).toBeEnabled();
   });
 
-  it("requires explicit terms and age confirmation before social login", async () => {
-    const user = userEvent.setup();
-    render(<AuthForms />);
-
-    const google = screen.getByRole("button", { name: "Continue with Google" });
-    expect(google).toBeDisabled();
-
-    await user.click(screen.getByRole("checkbox"));
-
-    expect(google).toBeEnabled();
-  });
-
-  it("links the required confirmation to both legal documents", () => {
-    render(<AuthForms />);
-
-    expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
-      "href",
-      "/legals/terms",
-    );
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-      "href",
-      "/legals/privacy",
-    );
-  });
-
   it("sends development login to the configured API origin with credentials", async () => {
     const user = userEvent.setup();
     const fetchMock = vi
@@ -104,7 +72,6 @@ describe("login authentication form", () => {
       .mockImplementation(() => new Promise<Response>(() => undefined));
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Dev login" }));
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -120,7 +87,6 @@ describe("login authentication form", () => {
     );
 
     render(<AuthForms />);
-    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Dev login" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

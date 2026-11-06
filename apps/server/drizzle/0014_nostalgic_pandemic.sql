@@ -1,0 +1,2 @@
+DROP INDEX `legal_acceptance_user_terms_version_idx`;--> statement-breakpoint
+CREATE UNIQUE INDEX `legal_acceptance_user_versions_idx` ON `legal_acceptance` (`user_id`,`terms_version`,`privacy_version`);

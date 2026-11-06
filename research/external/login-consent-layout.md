@@ -1,4 +1,4 @@
-# Login consent layout
+# Onboarding consent layout
 
 - Reviewed: 2026-09-21
 
@@ -24,5 +24,4 @@
 
 ### Local Evidence
 
-- `apps/web/src/routes/login/-components/auth-forms.tsx`
-- `apps/web/src/routes/login/-components/auth-forms.test.tsx`
+- `apps/web/src/routes/onboarding/-components/legal-setup.tsx`

@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("@smoke enables consent only after the login form hydrates", async ({ page }) => {
+test("@smoke enables login only after the login form hydrates", async ({ page }) => {
   let release!: () => void;
   const scriptsReady = new Promise<void>((resolve) => {
     release = resolve;
@@ -13,13 +13,10 @@ test("@smoke enables consent only after the login form hydrates", async ({ page 
   });
   try {
     await page.goto("/login", { waitUntil: "commit" });
-    const checkbox = page.getByRole("checkbox");
-    await expect(checkbox).toBeDisabled();
+    const google = page.getByRole("button", { name: "Continue with Google" });
+    await expect(google).toBeDisabled();
     release();
-    await expect(checkbox).toBeEnabled();
-    await checkbox.check();
-    await expect(checkbox).toBeChecked();
-    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
+    await expect(google).toBeEnabled();
   } finally {
     release();
   }
@@ -30,8 +27,6 @@ for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/login");
     await expect(page.locator("#login-title")).toHaveCSS("opacity", "1", { timeout: 20_000 });
-    await expect(page.getByRole("checkbox")).toBeEnabled();
-    await page.getByRole("checkbox").check();
     await expect(page.getByRole("button", { name: "Dev login" })).toBeEnabled();
     let release!: () => void;
     const response = new Promise<void>((resolve) => {
@@ -101,35 +96,5 @@ for (const width of [390, 768, 1280]) {
     await expect(content).toHaveCSS("opacity", "1", { timeout: 20_000 });
     console.log(JSON.stringify({ width, before, after, bars, midpointOpacity: opacity }));
     await page.screenshot({ path: `/tmp/explore-after-${width}.png` });
-  });
-}
-
-for (const width of [320, 390, 1280]) {
-  test(`aligns wrapped consent and supports keyboard consent at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/login");
-    await expect(page.locator("#login-title")).toHaveCSS("opacity", "1", { timeout: 20_000 });
-    const checkbox = page.getByRole("checkbox");
-    await expect(checkbox).toBeEnabled();
-    const label = page.locator("label");
-    const { controlY, labelY } = await checkbox.evaluate((control) => ({
-      controlY: control.getBoundingClientRect().y,
-      labelY: control.closest("label")?.getBoundingClientRect().y,
-    }));
-    expect(controlY).toBe(labelY);
-    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
-    await checkbox.focus();
-    await page.keyboard.press("Space");
-    await expect(checkbox).toBeChecked();
-    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
-    await page
-      .context()
-      .route("**/legals/**", (route) => route.fulfill({ body: "Terms", contentType: "text/html" }));
-    const popupPromise = page.waitForEvent("popup");
-    await label.getByRole("link", { name: "Terms of Service" }).click();
-    const popup = await popupPromise;
-    await popup.close();
-    await expect(checkbox).toBeChecked();
-    await page.screenshot({ path: `/tmp/login-after-${width}.png` });
   });
 }

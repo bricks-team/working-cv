@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_workspace")({
   loader: async () => {
     const session = await getServerSession();
     if (!session) throw redirect({ to: routes.login });
-    if (!session.user.username) throw redirect({ to: routes.onboarding });
+    if (!session.legalAccepted || !session.user.username) throw redirect({ to: routes.onboarding });
     return { session };
   },
 });

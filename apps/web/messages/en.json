@@ -101,6 +101,8 @@
   "dashboard_confirm_delete_certification": "Delete this certification?",
   "dashboard_confirm_delete_project": "Delete this project?",
   "username_loading": "Loading username setup",
+  "legal_setup_title": "Review the terms",
+  "legal_setup_description": "Please review and accept the terms before continuing.",
   "username_title": "Pick a username",
   "username_label": "Username",
   "username_placeholder": "johndoe",

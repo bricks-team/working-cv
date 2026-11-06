@@ -1,12 +1,9 @@
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
-import { Button, Callout, Checkbox, Text, VStack } from "@working-cv/design-system";
+import { Button, Callout, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
-import { getLocale } from "~/paraglide/runtime";
-import { ParaglideMessage } from "~/components/paraglide-message";
-import { routes } from "~/constants/routes";
 import { parseLoginCallbackUrl } from "./login-callback";
 
 const authenticationProviders = [
@@ -23,7 +20,6 @@ export function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
 
 export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   const [error, setError] = useState<string | null>(null);
-  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<
@@ -58,16 +54,6 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
     setError(null);
     setPendingProvider(id);
     try {
-      await requestBrowser("/api/legal-acceptance", {
-        body: JSON.stringify({
-          age14Confirmed: true,
-          locale: getLocale(),
-          privacyAcknowledged: true,
-          termsAccepted: true,
-        }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
       await signIn.social({
         provider: id,
         callbackURL: getPostAuthCallbackURL(callbackUrl),
@@ -87,46 +73,10 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   return (
     <VStack gap="x4">
       {error ? <Callout tone="critical">{error}</Callout> : null}
-      <Checkbox
-        className="mb-2 items-start"
-        checked={hasAcceptedTerms}
-        disabled={!isInteractive}
-        label={
-          <Text as="span" lineHeight="relaxed" size="body-small">
-            <ParaglideMessage
-              markup={{
-                privacy_link: ({ children }) => (
-                  <a
-                    className="underline underline-offset-2"
-                    href={routes.legals.privacy}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {children}
-                  </a>
-                ),
-                terms_link: ({ children }) => (
-                  <a
-                    className="underline underline-offset-2"
-                    href={routes.legals.terms}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {children}
-                  </a>
-                ),
-              }}
-              message={m.auth_agreement}
-            />
-          </Text>
-        }
-        onCheckedChange={setHasAcceptedTerms}
-        required
-      />
       {import.meta.env.DEV ? (
         <Button
           className="justify-center"
-          disabled={!hasAcceptedTerms || !isInteractive || pendingProvider !== null}
+          disabled={!isInteractive || pendingProvider !== null}
           loading={isDevLoginPending}
           onClick={handleDevLogin}
           size="medium"
@@ -139,7 +89,7 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
         <Button
           className="justify-center"
           key={id}
-          disabled={!hasAcceptedTerms || isDevLoginPending || pendingProvider !== null}
+          disabled={!isInteractive || isDevLoginPending || pendingProvider !== null}
           loading={pendingProvider === id}
           onClick={() => void handleProvider(id)}
           prefix={<Icon />}

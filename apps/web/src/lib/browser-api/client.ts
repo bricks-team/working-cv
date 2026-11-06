@@ -3,6 +3,7 @@ import { parseWebEnv } from "~/constants/env-schema";
 const MAX_ERROR_BODY_LENGTH = 1024;
 
 export interface ServerSession {
+  legalAccepted: boolean;
   session?: { id?: string };
   user: {
     id: string;

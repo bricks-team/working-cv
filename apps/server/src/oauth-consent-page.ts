@@ -46,14 +46,13 @@ button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 
 const checkIcon = `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l5 5l10 -10"/></svg>`;
 
-export function renderOAuthPage(body: string, status = 200) {
+export function renderOAuthPage(body: string, status = 200, redirectOrigin?: string) {
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Connect to working.cv</title><style>${consentStyles}</style></head><body><main><header class="brand"><img alt="working.cv" src="https://www.working.cv/working-cv-wordmark.svg"></header>${body}</main></body></html>`,
     {
       headers: {
         "cache-control": "private, no-store",
-        "content-security-policy":
-          "default-src 'none'; img-src https://www.working.cv; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+        "content-security-policy": `default-src 'none'; img-src https://www.working.cv; style-src 'unsafe-inline'; form-action 'self'${redirectOrigin ? ` ${redirectOrigin}` : ""}; frame-ancestors 'none'`,
         "content-type": "text/html; charset=utf-8",
         "x-content-type-options": "nosniff",
       },
@@ -66,10 +65,12 @@ export function renderOAuthConsentPage({
   clientName,
   email,
   scopes,
+  redirectOrigin,
 }: {
   readonly clientName: string;
   readonly email: string;
   readonly scopes: readonly string[];
+  readonly redirectOrigin: string;
 }) {
   const permissions = MCP_PERMISSIONS.filter(({ scope }) => scopes.includes(scope))
     .map(
@@ -80,6 +81,8 @@ export function renderOAuthConsentPage({
 
   return renderOAuthPage(
     `<h1>Connect ${escapeHtml(clientName)}?</h1><p class="lede">This MCP client is requesting access to your working.cv account.</p><p class="account">Signed in as <strong>${escapeHtml(email)}</strong></p><h2>Requested permissions</h2><ul>${permissions}</ul><p class="security">Your password and social login tokens are never shared with the client.</p><form method="post"><button class="deny" name="decision" value="deny">Deny</button><button class="approve" name="decision" value="approve">Allow access</button></form>`,
+    200,
+    redirectOrigin,
   );
 }
 

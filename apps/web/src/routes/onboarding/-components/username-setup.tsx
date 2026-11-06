@@ -10,7 +10,7 @@ import { FocusedPageShell } from "~/components/focused-page-shell";
 import { getUsernameError, normalizeUsername } from "~/lib/forms/validators";
 import { authClient } from "~/lib/auth-client";
 
-export function UsernameSetup() {
+export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
   const navigate = useNavigate();
   const [isInteractive, setIsInteractive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -40,7 +40,11 @@ export function UsernameSetup() {
         setSubmitError(m.username_errors_failed());
         return;
       }
-      await navigate({ replace: true, to: routes.dashboard });
+      if (callbackUrl) {
+        window.location.assign(callbackUrl);
+      } else {
+        await navigate({ replace: true, to: routes.dashboard });
+      }
     },
   });
 

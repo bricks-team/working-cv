@@ -340,7 +340,11 @@ export const legalAcceptance = sqliteTable(
     age14Confirmed: integer("age_14_confirmed", { mode: "boolean" }).notNull(),
   },
   (table) => [
-    uniqueIndex("legal_acceptance_user_terms_version_idx").on(table.userId, table.termsVersion),
+    uniqueIndex("legal_acceptance_user_versions_idx").on(
+      table.userId,
+      table.termsVersion,
+      table.privacyVersion,
+    ),
     check("legal_acceptance_age_14_confirmed_check", sql`${table.age14Confirmed} = 1`),
   ],
 );

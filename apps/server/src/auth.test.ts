@@ -72,11 +72,7 @@ describe("remote avatar ingestion lifecycle", () => {
       CV_DOCUMENT_ACTIVE_KEY_ID: "v1",
       CV_DOCUMENT_KEY_V1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
     };
-    const hooks = createAuthDatabaseHooks(
-      bindings,
-      "https://api.example.com",
-      String(bindings.BETTER_AUTH_SECRET),
-    );
+    const hooks = createAuthDatabaseHooks(bindings, "https://api.example.com");
     let entered: () => void = () => undefined;
     const started = new Promise<void>((resolve) => {
       entered = resolve;
@@ -93,7 +89,7 @@ describe("remote avatar ingestion lifecycle", () => {
     });
     try {
       const session = { id: "session-id", userId: "owner" };
-      const ingest = hooks.session.create.after(session, null);
+      const ingest = hooks.session.create.after(session);
       await started;
       sqlite.exec("DELETE FROM user WHERE id='owner'");
       release(
@@ -115,11 +111,7 @@ describe("avatar ownership during profile synchronization", () => {
   it("does not allow auth user updates to bypass the avatar lifecycle", async () => {
     const { context, sqlite } = await createDocumentTestContext();
     try {
-      const hooks = createAuthDatabaseHooks(
-        context.bindings,
-        "https://api.example.com",
-        "test-secret",
-      );
+      const hooks = createAuthDatabaseHooks(context.bindings, "https://api.example.com");
       expect(
         await hooks.user.update.before({
           name: "Updated",
@@ -146,11 +138,7 @@ describe("avatar ownership during profile synchronization", () => {
       CV_DOCUMENT_ACTIVE_KEY_ID: "v1",
       CV_DOCUMENT_KEY_V1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
     };
-    const hooks = createAuthDatabaseHooks(
-      bindings,
-      "https://api.example.com",
-      bindings.BETTER_AUTH_SECRET,
-    );
+    const hooks = createAuthDatabaseHooks(bindings, "https://api.example.com");
     let entered: () => void = () => undefined;
     const started = new Promise<void>((resolve) => {
       entered = resolve;
@@ -164,7 +152,7 @@ describe("avatar ownership during profile synchronization", () => {
       return pending;
     });
     try {
-      const ingest = hooks.session.create.after({ userId: "owner" }, null);
+      const ingest = hooks.session.create.after({ userId: "owner" });
       await started;
       const manual = await createRuntimeAvatarLifecycle(bindings, async () => true).replace(
         "owner",

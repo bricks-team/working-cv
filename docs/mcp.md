@@ -3,6 +3,7 @@
 The server provides Streamable HTTP at `https://api.working.cv/mcp`.
 Clients need Streamable HTTP and OAuth. OAuth 2.1 requires a working.cv account and explicit permission approval.
 Clients receive working.cv access tokens, not web-session or social-login tokens.
+Users without a current terms and privacy acceptance complete onboarding before approving the connection.
 
 ## Connect a client
 

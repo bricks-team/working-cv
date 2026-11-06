@@ -101,6 +101,8 @@
   "dashboard_confirm_delete_certification": "この資格・研修を削除しますか？",
   "dashboard_confirm_delete_project": "このプロジェクトを削除しますか？",
   "username_loading": "ユーザー名の設定を読み込み中",
+  "legal_setup_title": "利用規約への同意",
+  "legal_setup_description": "続行するには、規約を確認して同意してください。",
   "username_title": "ユーザー名を選択",
   "username_label": "ユーザー名",
   "username_placeholder": "johndoe",

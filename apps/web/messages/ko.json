@@ -101,6 +101,8 @@
   "dashboard_confirm_delete_certification": "이 자격·수료를 삭제할까요?",
   "dashboard_confirm_delete_project": "이 프로젝트를 삭제할까요?",
   "username_loading": "사용자명 설정을 불러오는 중",
+  "legal_setup_title": "약관 동의",
+  "legal_setup_description": "계속하려면 약관을 확인하고 동의해 주세요.",
   "username_title": "사용자명 선택",
   "username_label": "사용자명",
   "username_placeholder": "johndoe",

@@ -105,6 +105,25 @@ describe("D1-owned authentication sessions", () => {
       stageSession(fixture, { ...cached, id: "after-delete", token: "after-delete" }),
     ).toThrow("FOREIGN KEY constraint failed");
   });
+  it("creates a user and session before legal acceptance without a confirmation cookie", async () => {
+    const fixture = await setup();
+    const context = await (await getAuth(fixture.bindings)).$context;
+    const created = await context.internalAdapter.createUser(
+      {
+        name: "New user",
+        email: "new@example.com",
+      },
+      { method: "oauth", oauth: { providerId: "google", profile: { sub: "new" } } },
+    );
+    const session = await context.internalAdapter.createSession(created.id);
+    expect(session?.userId).toBe(created.id);
+    expect(
+      fixture.sqlite.prepare("SELECT count(*) AS count FROM legal_acceptance").get()?.count,
+    ).toBe(0);
+    fixture.sqlite.prepare("UPDATE user SET deletion_requested_at=1 WHERE id=?").run(created.id);
+    expect(await context.internalAdapter.createSession(created.id)).toBeNull();
+  });
+
   it("persists an onboarding username when Better Auth includes an undefined image", async () => {
     const fixture = await setup();
     fixture.sqlite.exec(

@@ -1,4 +1,5 @@
 import { getAuth, isActiveUser, type Auth } from "./auth";
+import { hasLegalAcceptance } from "./legal-acceptance";
 import type { ServerBindings } from "./env";
 
 function accountDeletionResponse() {
@@ -19,6 +20,14 @@ export function createRuntimeAuthHandler(bindings: ServerBindings) {
           .json<Awaited<ReturnType<Auth["api"]["getSession"]>>>();
         if (session && !(await isActiveUser(bindings, session.user.id))) {
           return accountDeletionResponse();
+        }
+        if (session) {
+          const headers = new Headers(response.headers);
+          headers.set("cache-control", "private, no-store");
+          return Response.json(
+            { ...session, legalAccepted: await hasLegalAcceptance(bindings, session.user.id) },
+            { status: response.status, headers },
+          );
         }
       }
       return response;

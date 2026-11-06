@@ -5,6 +5,7 @@
 Dashboard, insights, and MCP share one authenticated layout at their existing URLs.
 Ordinary navigation keeps the sidebar mounted, including its collapsed state.
 Only the page panel changes during data loading.
+Users without current terms and privacy acceptance complete onboarding before entering the workspace.
 
 ## Link behavior
 

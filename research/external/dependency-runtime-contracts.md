@@ -15,8 +15,11 @@
 - [Glob cancellation advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
 - [Minimatch amplification advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 
+- [MDN form-action directive](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action)
+
 ### Adopt
 
+- Allow the validated OAuth callback origin in the approval form policy. Browser handling of form redirects differs.
 - Fix the OAuth canonical resource to `/mcp` on the validated `BETTER_AUTH_URL` origin.
 - Helpers and handlers for one binding share options and owner-protected KV. Require S256 PKCE and reject other resources.
 - Use `setResponseHeader` and `appendResponseHeader` for SSR session responses. Do not mutate read-only header snapshots.
@@ -42,6 +45,7 @@
 
 ### Local Evidence
 
+- `apps/server/src/oauth-consent-page.ts`
 - `apps/server/src/entry.ts`
 - `apps/server/src/entry-oauth.test.ts`
 - `apps/server/src/db/schema.ts`

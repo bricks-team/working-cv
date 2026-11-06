@@ -5,6 +5,7 @@ import {
 } from "@cloudflare/workers-oauth-provider";
 import { getActiveSession } from "./auth";
 import { parseServerEnv, type ServerBindings } from "./env";
+import { hasLegalAcceptance } from "./legal-acceptance";
 import { MCP_SCOPES } from "./oauth-permissions";
 import {
   renderOAuthConsentPage,
@@ -66,6 +67,14 @@ export function createOAuthAuthorizationHandler(
         return Response.redirect(login, 302);
       }
 
+      if (!(await hasLegalAcceptance(bindings, session.user.id))) {
+        const webOrigin = parseServerEnv(bindings).WEB_ORIGINS.split(",")[0]?.trim();
+        if (!webOrigin) return new Response("Authentication is unavailable", { status: 503 });
+        const onboarding = new URL("/onboarding", webOrigin);
+        onboarding.searchParams.set("callbackUrl", url.toString());
+        return Response.redirect(onboarding, 302);
+      }
+
       const client = await oauth.lookupClient(oauthRequest.clientId);
       if (!client) return renderOAuthPage("<h1>Unknown OAuth client</h1>", 400);
       const requestedScopes = oauthRequest.scope.filter((scope) =>
@@ -77,6 +86,7 @@ export function createOAuthAuthorizationHandler(
           clientName: client.clientName ?? oauthRequest.clientId,
           email: session.user.email,
           scopes: requestedScopes,
+          redirectOrigin: new URL(oauthRequest.redirectUri).origin,
         });
       }
 

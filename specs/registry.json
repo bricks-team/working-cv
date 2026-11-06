@@ -10,7 +10,7 @@
           "apps/web/src/routes/_workspace.lazy.tsx",
           "apps/web/src/routes/-components/workspace-layout.tsx"
         ],
-        "tests": ["apps/web/e2e/workspace-navigation.spec.ts"]
+        "tests": ["apps/web/e2e/workspace-navigation.spec.ts", "apps/web/e2e/onboarding.spec.ts"]
       },
       {
         "anchor": "link-behavior",
