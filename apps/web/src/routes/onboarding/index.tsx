@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/onboarding/")({
-  beforeLoad: () => {
-    throw redirect({ to: "/onboarding/getting-started" });
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/onboarding/getting-started", search });
   },
 });

@@ -2,7 +2,7 @@
 
 **Effective date: August 23, 2026**
 
-These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. A user must explicitly confirm acceptance of these Terms before continuing with social login.
+These Terms govern the relationship between Nylon Bricks (business name: 나일론브릭스), the operator of working.cv (the "Service"), and each user. A user must explicitly confirm acceptance of these Terms before using the Service.
 
 The Korean version is the original. This translation is provided for convenience. If versions differ, the Korean version prevails to the extent permitted by mandatory applicable law. Nothing in this paragraph limits rights protected by mandatory law.
 

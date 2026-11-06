@@ -6,10 +6,9 @@ import { ingestRemoteAvatar } from "./avatar-ingest";
 import { isManagedAvatarUrl } from "./avatar-shared";
 import { createRuntimeAvatarLifecycle } from "./avatar-lifecycle";
 import { getDb } from "./db";
-import { legalAcceptance, session as authSession, user } from "./db/schema";
+import { session as authSession, user } from "./db/schema";
 import { isAccountDeletionRecorded } from "./account-deletion-ledger";
 import { parseServerEnv, type ServerBindings } from "./env";
-import { parseLegalAcceptance } from "./legal-acceptance";
 import { isReservedUsername, normalizeUsername, USERNAME_PATTERN } from "@working-cv/username";
 
 const usernameSchema = optional(
@@ -62,18 +61,10 @@ export function createProductionCookieOptions(authUrl: string) {
   };
 }
 
-export function createAuthDatabaseHooks(
-  bindings: ServerBindings,
-  authOrigin: string,
-  authSecret: string,
-) {
+export function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: string) {
   const avatarLifecycle = bindings.AVATARS
     ? createRuntimeAvatarLifecycle(bindings, (userId) => isActiveUser(bindings, userId))
     : undefined;
-
-  const database = getDb(bindings.DB);
-  const getLegalAcceptance = (context: { request?: Request } | null) =>
-    context?.request ? parseLegalAcceptance(context.request.headers, authSecret) : null;
 
   const backfillExternalImage = async (record: {
     id?: string | null;
@@ -109,38 +100,14 @@ export function createAuthDatabaseHooks(
     },
     session: {
       create: {
-        before: async (created: { userId: string }, context: { request?: Request } | null) =>
-          Boolean(await getLegalAcceptance(context)) &&
-          (await isActiveUser(bindings, created.userId)),
-        after: async (session: { userId: string }, context: { request?: Request } | null) => {
-          const acceptance = await getLegalAcceptance(context);
-          if (acceptance) {
-            await database
-              .insert(legalAcceptance)
-              .values({
-                acceptedAt: acceptance.acceptedAt,
-                age14Confirmed: acceptance.age14Confirmed,
-                id: crypto.randomUUID(),
-                locale: acceptance.locale,
-                privacyVersion: acceptance.privacyVersion,
-                termsVersion: acceptance.termsVersion,
-                userId: session.userId,
-              })
-              .onConflictDoNothing();
-          }
+        before: async (created: { userId: string }) => isActiveUser(bindings, created.userId),
+        after: async (session: { userId: string }) => {
           await backfillExternalImage(session);
         },
       },
     },
     user: {
       create: {
-        before: async (
-          created: { id: string; image?: string | null },
-          context: { request?: Request } | null,
-        ) => {
-          if (!(await getLegalAcceptance(context))) return false;
-          return { data: created };
-        },
         after: async (created: { id: string; image?: string | null }) => {
           await backfillExternalImage(created);
         },
@@ -167,7 +134,7 @@ async function createAuth(bindings: ServerBindings) {
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
     advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
-    databaseHooks: createAuthDatabaseHooks(bindings, authOrigin, env.BETTER_AUTH_SECRET),
+    databaseHooks: createAuthDatabaseHooks(bindings, authOrigin),
     session: {
       freshAge: 5 * 60,
     },

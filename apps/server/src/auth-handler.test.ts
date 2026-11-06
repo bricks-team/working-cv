@@ -52,8 +52,15 @@ async function setup(expiresAt = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 6
   return { ...database, auth, bindings, namespace, prepare, request };
 }
 
-async function responseContract(response: Response) {
-  return { status: response.status, headers: [...response.headers], body: await response.text() };
+async function responseContract(response: Response, legalAccepted?: boolean) {
+  const body = await response.json();
+  const headers = new Headers(response.headers);
+  if (body && legalAccepted !== undefined) headers.set("cache-control", "private, no-store");
+  return {
+    status: response.status,
+    headers: [...headers],
+    body: body && legalAccepted !== undefined ? { ...body, legalAccepted } : body,
+  };
 }
 
 describe("runtime auth session requests", () => {
@@ -61,11 +68,21 @@ describe("runtime auth session requests", () => {
     const fixture = await setup();
     const response = await application.fetch(fixture.request(), fixture.bindings);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ user: { id: "owner" } });
+    expect(await response.json()).toMatchObject({ user: { id: "owner" }, legalAccepted: false });
     expect(
       fixture.prepare.mock.calls.filter(([query]) => /from "session"/i.test(query)),
     ).toHaveLength(1);
     expect(fixture.namespace.get).toHaveBeenCalledOnce();
+  });
+
+  it("reports acceptance from persisted current legal versions", async () => {
+    const fixture = await setup();
+    fixture.sqlite.exec(
+      "INSERT INTO legal_acceptance VALUES ('accepted','owner','2026-08-23','2026-09-26',1,'en',1)",
+    );
+    const response = await application.fetch(fixture.request(), fixture.bindings);
+    expect(await response.json()).toMatchObject({ legalAccepted: true });
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it.each(["active", "refresh", "expired"] as const)(
@@ -76,7 +93,10 @@ describe("runtime auth session requests", () => {
         now + (state === "expired" ? -1 : state === "refresh" ? 60 : 7 * 24 * 60 * 60);
       const expected = await setup(expiresAt);
       const actual = await setup(expiresAt);
-      const baseline = await responseContract(await expected.auth.handler(expected.request()));
+      const baseline = await responseContract(
+        await expected.auth.handler(expected.request()),
+        false,
+      );
       expect(
         await responseContract(await application.fetch(actual.request(), actual.bindings)),
       ).toEqual(baseline);
@@ -104,7 +124,10 @@ describe("runtime auth session requests", () => {
     const expected = await setup(expiresAt);
     const actual = await setup(expiresAt);
     const path = "/api/auth/get-session?disableRefresh=true";
-    const baseline = await responseContract(await expected.auth.handler(expected.request(path)));
+    const baseline = await responseContract(
+      await expected.auth.handler(expected.request(path)),
+      false,
+    );
     expect(
       await responseContract(await application.fetch(actual.request(path), actual.bindings)),
     ).toEqual(baseline);

@@ -101,6 +101,8 @@
   "dashboard_confirm_delete_certification": "要删除这项证书吗？",
   "dashboard_confirm_delete_project": "要删除这个项目吗？",
   "username_loading": "正在加载用户名设置",
+  "legal_setup_title": "同意条款",
+  "legal_setup_description": "继续之前，请阅读并同意条款。",
   "username_title": "选择用户名",
   "username_label": "用户名",
   "username_placeholder": "johndoe",

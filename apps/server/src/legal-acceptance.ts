@@ -1,99 +1,35 @@
-import { constantTimeEqual, makeSignature } from "better-auth/crypto";
+import { and, eq } from "drizzle-orm";
+import { getActiveSession } from "./auth";
+import { getDb } from "./db";
+import { legalAcceptance } from "./db/schema";
 import { parseServerEnv, type ServerBindings } from "./env";
 
 const CURRENT_PRIVACY_VERSION = "2026-09-26";
 const CURRENT_TERMS_VERSION = "2026-08-23";
-
-const ACCEPTANCE_MAX_AGE_SECONDS = 10 * 60;
-const ACCEPTANCE_COOKIE_NAME = "working-cv-legal-acceptance";
-const PRODUCTION_AUTH_ORIGIN = "https://api.working.cv";
 const SUPPORTED_LOCALES = new Set(["en", "ja", "ko", "zh-Hans", "zh-Hant"]);
 
-interface LegalAcceptance {
-  acceptedAt: Date;
-  age14Confirmed: true;
-  locale: string;
-  privacyVersion: string;
-  termsVersion: string;
-}
-
-interface SerializedLegalAcceptance {
-  acceptedAt: number;
-  age14Confirmed: true;
-  locale: string;
-  privacyVersion: string;
-  termsVersion: string;
-}
-
-function encode(value: string) {
-  const bytes = new TextEncoder().encode(value);
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
-
-function decode(value: string) {
-  const base64 = value.replaceAll("-", "+").replaceAll("_", "/");
-  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-  return new TextDecoder().decode(
-    Uint8Array.from(atob(padded), (character) => character.charCodeAt(0)),
-  );
-}
-
-function readCookie(headers: Headers, name: string) {
-  const cookie = headers.get("cookie");
-  if (!cookie) return null;
-  for (const entry of cookie.split(";")) {
-    const [key, ...value] = entry.trim().split("=");
-    if (key === name) return value.join("=");
-  }
-  return null;
-}
-
-function isSerializedAcceptance(value: unknown): value is SerializedLegalAcceptance {
-  if (!value || typeof value !== "object") return false;
-  const acceptance = value as Record<string, unknown>;
-  return (
-    typeof acceptance.acceptedAt === "number" &&
-    acceptance.age14Confirmed === true &&
-    typeof acceptance.locale === "string" &&
-    SUPPORTED_LOCALES.has(acceptance.locale) &&
-    acceptance.privacyVersion === CURRENT_PRIVACY_VERSION &&
-    acceptance.termsVersion === CURRENT_TERMS_VERSION
-  );
-}
-
-export async function parseLegalAcceptance(
-  headers: Headers,
-  secret: string,
-  now = Date.now(),
-): Promise<LegalAcceptance | null> {
-  const cookie = readCookie(headers, ACCEPTANCE_COOKIE_NAME);
-  if (!cookie) return null;
-  const separator = cookie.lastIndexOf(".");
-  if (separator < 1) return null;
-
-  const encodedPayload = cookie.slice(0, separator);
-  const signature = cookie.slice(separator + 1);
-  const expectedSignature = await makeSignature(encodedPayload, secret);
-  if (!constantTimeEqual(signature, expectedSignature)) return null;
-
-  try {
-    const payload: unknown = JSON.parse(decode(encodedPayload));
-    if (!isSerializedAcceptance(payload)) return null;
-    if (payload.acceptedAt > now || now - payload.acceptedAt > ACCEPTANCE_MAX_AGE_SECONDS * 1000) {
-      return null;
-    }
-    return { ...payload, acceptedAt: new Date(payload.acceptedAt) };
-  } catch {
-    return null;
-  }
+export async function hasLegalAcceptance(bindings: ServerBindings, userId: string) {
+  const [acceptance] = await getDb(bindings.DB)
+    .select({ id: legalAcceptance.id })
+    .from(legalAcceptance)
+    .where(
+      and(
+        eq(legalAcceptance.userId, userId),
+        eq(legalAcceptance.termsVersion, CURRENT_TERMS_VERSION),
+        eq(legalAcceptance.privacyVersion, CURRENT_PRIVACY_VERSION),
+        eq(legalAcceptance.age14Confirmed, true),
+      ),
+    )
+    .limit(1);
+  return Boolean(acceptance);
 }
 
 export function createLegalAcceptanceHandler(bindings: ServerBindings) {
-  const env = parseServerEnv(bindings);
-  const allowedOrigins = new Set(env.WEB_ORIGINS.split(",").map((origin) => origin.trim()));
+  const allowedOrigins = new Set(
+    parseServerEnv(bindings)
+      .WEB_ORIGINS.split(",")
+      .map((origin) => origin.trim()),
+  );
 
   return async (request: Request): Promise<Response> => {
     if (request.method !== "POST") {
@@ -103,11 +39,16 @@ export function createLegalAcceptanceHandler(bindings: ServerBindings) {
     if (!origin || !allowedOrigins.has(origin)) {
       return new Response("Forbidden", { status: 403 });
     }
+    const session = await getActiveSession(bindings, request.headers);
+    if (!session) return new Response("Unauthorized", { status: 401 });
 
     let body: unknown;
     try {
       body = await request.json();
     } catch {
+      return new Response("Bad Request", { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return new Response("Bad Request", { status: 400 });
     }
     const confirmation = body as Record<string, unknown>;
@@ -121,28 +62,18 @@ export function createLegalAcceptanceHandler(bindings: ServerBindings) {
       return new Response("Bad Request", { status: 400 });
     }
 
-    const payload: SerializedLegalAcceptance = {
-      acceptedAt: Date.now(),
-      age14Confirmed: true,
-      locale: confirmation.locale,
-      privacyVersion: CURRENT_PRIVACY_VERSION,
-      termsVersion: CURRENT_TERMS_VERSION,
-    };
-    const encodedPayload = encode(JSON.stringify(payload));
-    const signature = await makeSignature(encodedPayload, env.BETTER_AUTH_SECRET);
-    const attributes = [
-      `${ACCEPTANCE_COOKIE_NAME}=${encodedPayload}.${signature}`,
-      `Max-Age=${ACCEPTANCE_MAX_AGE_SECONDS}`,
-      "Path=/",
-      "HttpOnly",
-      "SameSite=Lax",
-    ];
-    if (new URL(env.BETTER_AUTH_URL).origin === PRODUCTION_AUTH_ORIGIN) {
-      attributes.push("Domain=working.cv", "Secure");
-    }
-    return new Response(null, {
-      headers: { "cache-control": "no-store", "set-cookie": attributes.join("; ") },
-      status: 204,
-    });
+    await getDb(bindings.DB)
+      .insert(legalAcceptance)
+      .values({
+        id: crypto.randomUUID(),
+        userId: session.user.id,
+        acceptedAt: new Date(),
+        age14Confirmed: true,
+        locale: confirmation.locale,
+        privacyVersion: CURRENT_PRIVACY_VERSION,
+        termsVersion: CURRENT_TERMS_VERSION,
+      })
+      .onConflictDoNothing();
+    return new Response(null, { headers: { "cache-control": "no-store" }, status: 204 });
   };
 }
