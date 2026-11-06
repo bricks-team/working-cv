@@ -56,7 +56,7 @@ export const isolatedTest = test.extend<{
     await executeLocalSql(
       `INSERT INTO user (id, name, email, email_verified, username)
        VALUES ('${id}', 'Career Test', '${id}@example.com', 1, ${username});
-       ${accountHasConsent ? `INSERT INTO legal_acceptance (id, user_id, terms_version, privacy_version, accepted_at, locale, age_14_confirmed) VALUES ('${id}', '${id}', '2026-08-23', '2026-09-26', 1700000000, 'en', 1);` : ""}
+       ${accountHasConsent ? `INSERT INTO legal_acceptance (id, user_id, terms_version, privacy_version, accepted_at, locale, age_14_confirmed) VALUES ('${id}', '${id}', '2026-08-23', '2026-09-26', 1790812800, 'en', 1);` : ""}
        INSERT INTO session (id, expires_at, token, user_id)
        VALUES ('${id}', 4102444800, '${token}', '${id}');`,
     );

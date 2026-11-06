@@ -278,7 +278,8 @@ test("@smoke establishes and consumes a development session across localhost ori
   await page.goto("/login");
   await page.getByRole("button", { name: "Dev login" }).click();
 
-  if (await page.getByRole("checkbox").isVisible()) {
+  await expect(page).toHaveURL(/\/(?:dashboard|onboarding\/getting-started)$/);
+  if (new URL(page.url()).pathname === "/onboarding/getting-started") {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
   }

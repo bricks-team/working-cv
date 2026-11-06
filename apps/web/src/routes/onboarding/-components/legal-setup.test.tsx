@@ -16,6 +16,9 @@ it("requires explicit consent and allows retry after a failed save", async () =>
   await user.click(submit);
   expect(await screen.findByRole("alert")).toBeVisible();
   expect(submit).toBeEnabled();
+  await user.click(submit);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(await screen.findByRole("alert")).toBeVisible();
   expect(fetch).toHaveBeenCalledWith(
     "http://localhost:8787/api/legal-acceptance",
     expect.objectContaining({

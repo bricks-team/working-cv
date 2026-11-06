@@ -53,7 +53,7 @@ executeD1(
      'mcp-delete-user'
    );
    INSERT INTO legal_acceptance (id,user_id,terms_version,privacy_version,accepted_at,locale,age_14_confirmed)
-   SELECT 'legal-' || id,id,'2026-08-23','2026-09-26',1,'en',1 FROM user;`,
+   SELECT 'legal-' || id,id,'2026-08-23','2026-09-26',1790812800,'en',1 FROM user;`,
 );
 
 const child = spawn(
