@@ -58,6 +58,7 @@ globalThis.fetch = async (input, init) => {
     forwardedCookie = request.headers.get("cookie");
     return Response.json(
       {
+        legalAccepted: true,
         session: { id: "test-session" },
         user: { id: "test-user", username: "ssr-check" },
       },
