@@ -42,6 +42,29 @@ describe("renderOAuthConsentPage", () => {
     expect(body).not.toContain("Edit your private CV");
     expect(body).not.toContain('<script>alert("client")</script>');
   });
+  it("renders separately selectable privileged scopes without preselecting them", async () => {
+    const response = renderOAuthConsentPage({
+      redirectOrigin: "http://localhost:1455",
+      clientName: "Codex",
+      email: "user@example.com",
+      scopes: [
+        "working-cv:read",
+        "working-cv:edit",
+        "working-cv:publish",
+        "working-cv:media-delete",
+        "working-cv:account-delete",
+      ],
+    });
+    const body = await response.text();
+    for (const scope of [
+      "working-cv:publish",
+      "working-cv:media-delete",
+      "working-cv:account-delete",
+    ]) {
+      expect(body).toContain(`<input type="checkbox" name="scope" value="${scope}">`);
+    }
+    expect(body).not.toContain("checked");
+  });
 });
 
 vi.mock("cloudflare:workers", () => ({ WorkerEntrypoint: function WorkerEntrypoint() {} }));
@@ -110,5 +133,94 @@ describe("OAuth authorization requirements", () => {
     );
     expect(response.headers.get("location")).toBe("http://localhost:1455/callback?code=123");
     expect(oauth.completeAuthorization).toHaveBeenCalledOnce();
+  });
+  it.each([
+    { selected: [], expected: ["working-cv:read", "working-cv:edit"] },
+    {
+      selected: ["working-cv:publish"],
+      expected: ["working-cv:read", "working-cv:edit", "working-cv:publish"],
+    },
+    {
+      selected: ["working-cv:media-delete", "working-cv:account-delete"],
+      expected: [
+        "working-cv:read",
+        "working-cv:edit",
+        "working-cv:media-delete",
+        "working-cv:account-delete",
+      ],
+    },
+    {
+      selected: ["working-cv:account-delete", "unrequested"],
+      expected: ["working-cv:read", "working-cv:edit", "working-cv:account-delete"],
+    },
+  ])(
+    "grants only the requested default and explicitly selected scopes: $selected",
+    async ({ selected, expected }) => {
+      const oauth = createTestOAuth();
+      oauth.parseAuthRequest.mockResolvedValue({
+        clientId: "codex",
+        scope: [
+          "working-cv:read",
+          "working-cv:edit",
+          "working-cv:publish",
+          "working-cv:media-delete",
+          "working-cv:account-delete",
+        ],
+        redirectUri: "http://localhost:1455/callback",
+      } as never);
+      oauth.lookupClient.mockResolvedValue({ clientName: "Codex" } as never);
+      oauth.completeAuthorization.mockResolvedValue({
+        redirectTo: "http://localhost:1455/callback?code=123",
+      } as never);
+      vi.mocked(getActiveSession).mockResolvedValue({
+        user: { id: "user", email: "user@example.com" },
+      } as never);
+      vi.mocked(hasLegalAcceptance).mockResolvedValue(true);
+      const body = new URLSearchParams({ decision: "approve" });
+      for (const scope of selected) body.append("scope", scope);
+      const response = await createOAuthAuthorizationHandler({ fetch: vi.fn() }).fetch(
+        new Request("https://api.example/oauth/authorize?client_id=codex", {
+          method: "POST",
+          headers: { origin: "https://api.example" },
+          body,
+        }) as Request<unknown, IncomingRequestCfProperties>,
+        { OAUTH_PROVIDER: oauth },
+        {} as ExecutionContext,
+      );
+      expect(response.status).toBe(302);
+      expect(oauth.completeAuthorization).toHaveBeenCalledWith(
+        expect.objectContaining({ scope: expected }),
+      );
+    },
+  );
+
+  it("does not grant a selected scope that the client did not request", async () => {
+    const oauth = createTestOAuth();
+    oauth.parseAuthRequest.mockResolvedValue({
+      clientId: "codex",
+      scope: ["working-cv:read"],
+      redirectUri: "http://localhost:1455/callback",
+    } as never);
+    oauth.lookupClient.mockResolvedValue({ clientName: "Codex" } as never);
+    oauth.completeAuthorization.mockResolvedValue({
+      redirectTo: "http://localhost:1455/callback?code=123",
+    } as never);
+    vi.mocked(getActiveSession).mockResolvedValue({
+      user: { id: "user", email: "user@example.com" },
+    } as never);
+    vi.mocked(hasLegalAcceptance).mockResolvedValue(true);
+    const response = await createOAuthAuthorizationHandler({ fetch: vi.fn() }).fetch(
+      new Request("https://api.example/oauth/authorize?client_id=codex", {
+        method: "POST",
+        headers: { origin: "https://api.example" },
+        body: new URLSearchParams({ decision: "approve", scope: "working-cv:account-delete" }),
+      }) as Request<unknown, IncomingRequestCfProperties>,
+      { OAUTH_PROVIDER: oauth },
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(302);
+    expect(oauth.completeAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ scope: ["working-cv:read"] }),
+    );
   });
 });

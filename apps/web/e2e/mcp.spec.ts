@@ -146,7 +146,12 @@ async function callTool<T>(
   return JSON.parse(text ?? "null") as T;
 }
 
-async function authorizeMcp(page: Page, verifyConsent = false, tokenScope = scopes) {
+async function authorizeMcp(
+  page: Page,
+  verifyConsent = false,
+  tokenScope = scopes,
+  selectedScopes = scopes.split(" ").slice(2),
+) {
   const registrationResponse = await page.request.post(`${serverUrl}/oauth/register`, {
     data: {
       client_name: "working.cv Playwright",
@@ -186,13 +191,24 @@ async function authorizeMcp(page: Page, verifyConsent = false, tokenScope = scop
     await expect(page.getByText("Manage publication and sharing")).toBeVisible();
     await expect(page.getByText("Delete your images")).toBeVisible();
     await expect(page.getByText("Permanently delete your account")).toBeVisible();
+    await Promise.all(
+      scopes
+        .split(" ")
+        .slice(2)
+        .map((scope) =>
+          expect(page.locator(`input[name="scope"][value="${scope}"]`)).not.toBeChecked(),
+        ),
+    );
     await expect(page.getByRole("button", { name: "Deny" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Allow access" })).toBeVisible();
   }
 
   const approvalResponse = await page.request.post(authorizeUrl.toString(), {
-    form: { decision: "approve" },
-    headers: { origin: serverUrl },
+    data: new URLSearchParams([
+      ["decision", "approve"],
+      ...selectedScopes.map((scope): [string, string] => ["scope", scope]),
+    ]).toString(),
+    headers: { "content-type": "application/x-www-form-urlencoded", origin: serverUrl },
     maxRedirects: 0,
   });
   expect(approvalResponse.status()).toBe(302);
@@ -586,6 +602,16 @@ test("restricts a downscoped OAuth token to reading", async ({ page }) => {
   });
   expect(denied.result?.isError).toBe(true);
   expect(denied.result?.content?.[0]?.text).toContain("working-cv:edit");
+});
+
+test("does not grant privileged permissions without explicit selection", async ({ page }) => {
+  const { token } = await authorizeMcp(page, true, "working-cv:read working-cv:edit", []);
+  const denied = await sendMcp(page.request, token.access_token, "tools/call", {
+    name: "delete_account",
+    arguments: { confirmation: "DELETE MY WORKING.CV ACCOUNT" },
+  });
+  expect(denied.result?.isError).toBe(true);
+  expect(denied.result?.content?.[0]?.text).toContain("working-cv:account-delete");
 });
 
 test("opens MCP connection guidance from the connections group", async ({ context, page }) => {
