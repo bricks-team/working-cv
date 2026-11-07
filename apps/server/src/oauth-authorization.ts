@@ -6,7 +6,7 @@ import {
 import { getActiveSession } from "./auth";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { hasLegalAcceptance } from "./legal-acceptance";
-import { MCP_SCOPES } from "./oauth-permissions";
+import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_SCOPES } from "./oauth-permissions";
 import {
   renderOAuthConsentPage,
   renderOAuthErrorPage,
@@ -93,14 +93,25 @@ export function createOAuthAuthorizationHandler(
       if (request.headers.get("origin") !== url.origin) {
         return new Response("Forbidden", { status: 403 });
       }
-      const decision = (await request.formData()).get("decision");
-      if (decision !== "approve") return denyAuthorization(oauthRequest);
+      const form = await request.formData();
+      if (form.get("decision") !== "approve") return denyAuthorization(oauthRequest);
+      const selectedScopes = form.getAll("scope");
+      const approvedScopes = requestedScopes.filter(
+        (scope) =>
+          scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE || selectedScopes.includes(scope),
+      );
+      if (approvedScopes.length === 0) {
+        return renderOAuthPage(
+          '<h1>No permissions selected</h1><p class="lede">Go back and select a permission, or deny the request.</p>',
+          400,
+        );
+      }
 
       const { redirectTo } = await oauth.completeAuthorization({
         metadata: { clientName: client.clientName ?? oauthRequest.clientId },
         props: { userId: session.user.id },
         request: oauthRequest,
-        scope: requestedScopes,
+        scope: approvedScopes,
         userId: session.user.id,
       });
       return Response.redirect(redirectTo, 302);

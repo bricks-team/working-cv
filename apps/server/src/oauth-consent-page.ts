@@ -1,4 +1,4 @@
-import { MCP_PERMISSIONS } from "./oauth-permissions";
+import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_PERMISSIONS } from "./oauth-permissions";
 
 function escapeHtml(value: string) {
   return value
@@ -30,7 +30,10 @@ li{align-items:flex-start;border:1px solid var(--stroke-neutral);border-radius:1
 li strong{display:block;font-size:14px;font-weight:500;line-height:1.5}
 li small{color:var(--foreground-muted);display:block;font-size:12px;line-height:1.5;margin-top:2px}
 .security{color:var(--foreground-muted);font-size:12px;margin:12px 0 0}
-form{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:24px}
+label{align-items:flex-start;cursor:pointer;display:flex;gap:12px;width:100%}
+input[type=checkbox]{accent-color:var(--brand);height:18px;margin:2px 0 0;width:18px;flex:0 0 18px}
+.optional{color:var(--foreground-muted);font-size:12px}
+.actions{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:24px}
 button{border:1px solid transparent;border-radius:10px;cursor:pointer;font:600 14px/1.25 var(--font-sans);min-height:40px;padding:10px 14px;transition:background-color 100ms cubic-bezier(.2,0,0,1),scale 100ms cubic-bezier(.2,0,0,1)}
 button:active{scale:.96}
 button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
@@ -38,7 +41,7 @@ button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 .deny{background:var(--background-neutral);color:var(--foreground-neutral)}
 @media (hover:hover){.approve:hover{background:oklch(.145 0 none)}.deny:hover{background:oklch(.9389 0 none)}}
 @media (min-width:480px){main{padding:32px}}
-@media (max-width:359px){form{grid-template-columns:1fr}}
+@media (max-width:359px){.actions{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--background-layer:oklch(.145 0 none);--background-neutral:oklch(.1 0 none);--foreground-neutral:oklch(.9619 0 none);--foreground-muted:oklch(.8373 0 none);--stroke-neutral:oklch(.2044 0 none);--stroke-focus:oklch(.9619 0 none);--brand:oklch(.9619 0 none);--on-brand:oklch(.2044 0 none);--shadow:0 12px 32px oklch(0 0 none / .32)}}
 @media (prefers-color-scheme:dark) and (hover:hover){.approve:hover{background:oklch(.9001 0 none)}.deny:hover{background:oklch(.2044 0 none)}}
@@ -73,14 +76,15 @@ export function renderOAuthConsentPage({
   readonly redirectOrigin: string;
 }) {
   const permissions = MCP_PERMISSIONS.filter(({ scope }) => scopes.includes(scope))
-    .map(
-      ({ title, description }) =>
-        `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>${title}</strong><small>${description}</small></span></li>`,
+    .map(({ scope, title, description }) =>
+      scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE
+        ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>${title}</strong><small>${description}</small></span></li>`
+        : `<li><label><input type="checkbox" name="scope" value="${scope}"><span class="permission-copy"><strong>${title} <span class="optional">(optional)</span></strong><small>${description}</small></span></label></li>`,
     )
     .join("");
 
   return renderOAuthPage(
-    `<h1>Connect ${escapeHtml(clientName)}?</h1><p class="lede">This MCP client is requesting access to your working.cv account.</p><p class="account">Signed in as <strong>${escapeHtml(email)}</strong></p><h2>Requested permissions</h2><ul>${permissions}</ul><p class="security">Your password and social login tokens are never shared with the client.</p><form method="post"><button class="deny" name="decision" value="deny">Deny</button><button class="approve" name="decision" value="approve">Allow access</button></form>`,
+    `<h1>Connect ${escapeHtml(clientName)}?</h1><p class="lede">This MCP client is requesting access to your working.cv account.</p><p class="account">Signed in as <strong>${escapeHtml(email)}</strong></p><form method="post"><h2>Requested permissions</h2><ul>${permissions}</ul><p class="security">Optional permissions are granted only when selected. Your password and social login tokens are never shared with the client.</p><div class="actions"><button class="deny" name="decision" value="deny">Deny</button><button class="approve" name="decision" value="approve">Allow access</button></div></form>`,
     200,
     redirectOrigin,
   );

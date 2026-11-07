@@ -33,6 +33,11 @@ Locally, use `http://localhost:8787/mcp` and run the web application for login a
 | `working-cv:media-delete`   | Delete unreferenced profile and CV images                                          |
 | `working-cv:account-delete` | Delete the account with the additional `DELETE MY WORKING.CV ACCOUNT` confirmation |
 
+The approval page grants requested read and edit permissions by default.
+Publishing, media deletion, and account deletion each require separate selection when requested.
+To change permissions, reconnect the client and select the required options.
+Existing grants keep their scopes until the user reconnects or revokes them.
+
 Tools check the token's current scopes. Reduced scopes at issuance or refresh do not retain earlier permissions.
 Owner-session GraphQL provides `viewer.connections` and `revokeOAuthConnection` to inspect and revoke connections.
 The web MCP page provides setup instructions, not connection management.
