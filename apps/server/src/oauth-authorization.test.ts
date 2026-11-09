@@ -106,34 +106,41 @@ describe("OAuth authorization requirements", () => {
     },
   );
 
-  it("completes approval after current legal acceptance", async () => {
-    const oauth = createTestOAuth();
-    oauth.parseAuthRequest.mockResolvedValue({
-      clientId: "codex",
-      scope: ["working-cv:read"],
-      redirectUri: "http://localhost:1455/callback",
-    } as never);
-    oauth.lookupClient.mockResolvedValue({ clientName: "Codex" } as never);
-    oauth.completeAuthorization.mockResolvedValue({
-      redirectTo: "http://localhost:1455/callback?code=123",
-    } as never);
-    vi.mocked(getActiveSession).mockResolvedValue({
-      user: { id: "user", email: "user@example.com" },
-    } as never);
-    vi.mocked(hasLegalAcceptance).mockResolvedValue(true);
-    const handler = createOAuthAuthorizationHandler({ fetch: vi.fn() });
-    const response = await handler.fetch(
-      new Request("https://api.example/oauth/authorize?client_id=codex", {
-        method: "POST",
-        headers: { origin: "https://api.example" },
-        body: new URLSearchParams({ decision: "approve" }),
-      }) as Request<unknown, IncomingRequestCfProperties>,
-      { OAUTH_PROVIDER: oauth },
-      {} as ExecutionContext,
-    );
-    expect(response.headers.get("location")).toBe("http://localhost:1455/callback?code=123");
-    expect(oauth.completeAuthorization).toHaveBeenCalledOnce();
-  });
+  it.each([["working-cv:read"], []])(
+    "completes approval after current legal acceptance with scopes %j",
+    async (...scope) => {
+      const oauth = createTestOAuth();
+      oauth.parseAuthRequest.mockResolvedValue({
+        clientId: "codex",
+        scope,
+        redirectUri: "http://localhost:1455/callback",
+      } as never);
+      oauth.lookupClient.mockResolvedValue({ clientName: "Codex" } as never);
+      oauth.completeAuthorization.mockResolvedValue({
+        redirectTo: "http://localhost:1455/callback?code=123",
+      } as never);
+      vi.mocked(getActiveSession).mockResolvedValue({
+        user: { id: "user", email: "user@example.com" },
+      } as never);
+      vi.mocked(hasLegalAcceptance).mockResolvedValue(true);
+      const handler = createOAuthAuthorizationHandler({ fetch: vi.fn() });
+      const response = await handler.fetch(
+        new Request("https://api.example/oauth/authorize?client_id=codex", {
+          method: "POST",
+          headers: { origin: "https://api.example" },
+          body: new URLSearchParams({ decision: "approve" }),
+        }) as Request<unknown, IncomingRequestCfProperties>,
+        { OAUTH_PROVIDER: oauth },
+        {} as ExecutionContext,
+      );
+      expect(response.headers.get("location")).toBe("http://localhost:1455/callback?code=123");
+      expect(oauth.completeAuthorization).toHaveBeenCalledWith(
+        expect.objectContaining({
+          scope: scope.length === 0 ? ["working-cv:read", "working-cv:edit"] : scope,
+        }),
+      );
+    },
+  );
   it.each([
     { selected: [], expected: ["working-cv:read", "working-cv:edit"] },
     {

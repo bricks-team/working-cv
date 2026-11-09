@@ -61,7 +61,11 @@ export function EducationForm({
         startDate: value.startDate || null,
       });
       if (saved !== false) draft.saved(value);
-      if (!inDialog && !mode && saved !== false) form.reset();
+      if (!inDialog && !mode && saved !== false) {
+        form.reset();
+        draft.track(form.state.values);
+        draft.saved(form.state.values);
+      }
     },
   });
 

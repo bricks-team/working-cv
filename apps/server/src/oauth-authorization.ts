@@ -77,9 +77,9 @@ export function createOAuthAuthorizationHandler(
 
       const client = await oauth.lookupClient(oauthRequest.clientId);
       if (!client) return renderOAuthPage("<h1>Unknown OAuth client</h1>", 400);
-      const requestedScopes = oauthRequest.scope.filter((scope) =>
-        MCP_SCOPES.includes(scope as (typeof MCP_SCOPES)[number]),
-      );
+      const requestedScopes = (
+        oauthRequest.scope.length === 0 ? [MCP_READ_SCOPE, MCP_EDIT_SCOPE] : oauthRequest.scope
+      ).filter((scope) => MCP_SCOPES.includes(scope as (typeof MCP_SCOPES)[number]));
 
       if (request.method === "GET") {
         return renderOAuthConsentPage({

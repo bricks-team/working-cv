@@ -65,6 +65,8 @@ export function ProjectForm({
       if (saved) draft.saved(value);
       if (!inDialog && !mode && saved) {
         form.reset();
+        draft.track(form.state.values);
+        draft.saved(form.state.values);
         gallery.reset();
       }
     },
