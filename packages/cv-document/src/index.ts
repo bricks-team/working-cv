@@ -99,6 +99,17 @@ const cvCertificationSchema = z.strictObject({
   url: url.nullish(),
 });
 export type CvCertification = z.infer<typeof cvCertificationSchema>;
+const cvPaperSchema = z.strictObject({
+  authors: shortText,
+  description,
+  id: identifier,
+  venue: shortText,
+  title: z.string().min(1).max(500),
+  showInCv: z.boolean(),
+  startDate: month.nullish(),
+  url: url.nullish(),
+});
+export type CvPaper = z.infer<typeof cvPaperSchema>;
 const cvProjectSchema = z.strictObject({
   description,
   endDate: month.nullish(),
@@ -116,6 +127,8 @@ export type CvProject = z.infer<typeof cvProjectSchema>;
 export const cvDocumentSchema = z
   .strictObject({
     appearance: cvAppearanceSchema.optional(),
+    paperOrder: z.array(identifier).max(200).optional(),
+    papers: z.array(cvPaperSchema).max(200).optional(),
     certificationOrder: z.array(identifier).max(200).optional(),
     certifications: z.array(cvCertificationSchema).max(200).optional(),
     educationOrder: z.array(identifier).max(200).optional(),
@@ -132,6 +145,7 @@ export const cvDocumentSchema = z
       [document.projects, document.projectOrder],
       [document.educations ?? [], document.educationOrder ?? []],
       [document.certifications ?? [], document.certificationOrder ?? []],
+      [document.papers ?? [], document.paperOrder ?? []],
     ] as const) {
       const ids = new Set(items.map((item) => item.id));
       if (
@@ -145,7 +159,7 @@ export const cvDocumentSchema = z
         });
       }
       for (const item of items) {
-        if (item.startDate && item.endDate && item.endDate < item.startDate) {
+        if (item.startDate && "endDate" in item && item.endDate && item.endDate < item.startDate) {
           context.addIssue({ code: "custom", message: "End month must not precede start month" });
         }
       }
@@ -181,6 +195,8 @@ export function createEmptyCvDocument(): CvDocument {
     projectOrder: [],
     educations: [],
     educationOrder: [],
+    papers: [],
+    paperOrder: [],
     certifications: [],
     certificationOrder: [],
   };
@@ -197,9 +213,12 @@ export function createPublicCvDocument(document: CvDocument): CvDocument {
   const positions = visible(parsed.positions, parsed.positionOrder);
   const projects = visible(parsed.projects, parsed.projectOrder);
   const educations = visible(parsed.educations ?? [], parsed.educationOrder ?? []);
+  const papers = visible(parsed.papers ?? [], parsed.paperOrder ?? []);
   const certifications = visible(parsed.certifications ?? [], parsed.certificationOrder ?? []);
   const snapshot = {
     ...parsed,
+    ...(parsed.papers === undefined ? {} : { papers: papers.items }),
+    ...(parsed.paperOrder === undefined ? {} : { paperOrder: papers.order }),
     positions: positions.items,
     positionOrder: positions.order,
     projects: projects.items,
@@ -227,6 +246,7 @@ export const cvPdfOptionsSchema = z.strictObject({
   appearance: z.strictObject({
     background: z.enum(["white", "sand", "mist", "blush", "lavender"]),
   }),
+  paperIds: z.array(identifier).max(200).optional(),
   certificationIds: z.array(identifier).max(200),
   educationIds: z.array(identifier).max(200),
   includeAvatar: z.boolean(),

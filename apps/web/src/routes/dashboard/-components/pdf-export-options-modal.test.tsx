@@ -56,6 +56,7 @@ describe("PdfExportOptionsModal", () => {
     const onConfirm = vi.fn().mockResolvedValue(true);
     const selection = {
       appearance: { background: "sand" as const },
+      paperIds: [],
       certificationIds: [],
       educationIds: [],
       includeAvatar: false,
@@ -116,6 +117,7 @@ describe("PdfExportOptionsModal", () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
     expect(onConfirm).toHaveBeenCalledWith({
       appearance: { background: "sand" },
+      paperIds: [],
       certificationIds: [],
       educationIds: [],
       includeAvatar: true,
@@ -164,6 +166,7 @@ describe("PdfExportOptionsModal", () => {
     await user.click(download);
     expect(onConfirm).toHaveBeenLastCalledWith({
       appearance: { background: "sand" },
+      paperIds: [],
       certificationIds: [],
       educationIds: [],
       includeAvatar: true,

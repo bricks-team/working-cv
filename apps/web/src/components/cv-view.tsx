@@ -1,5 +1,6 @@
 import type {
   CvCertification,
+  CvPaper,
   CvGalleryImage,
   CvEducation,
   CvPosition,
@@ -38,7 +39,13 @@ const CvImageLightbox = lazy(async () => ({
   default: (await import("~/components/cv-image-lightbox")).CvImageLightbox,
 }));
 
-export type CvSection = "certifications" | "educations" | "positions" | "profile" | "projects";
+export type CvSection =
+  | "papers"
+  | "certifications"
+  | "educations"
+  | "positions"
+  | "profile"
+  | "projects";
 
 interface EditButtonProps {
   label: string;
@@ -61,6 +68,7 @@ interface CvViewProps {
   appearance?: CvAppearance;
   avatarUrl?: string;
   certifications?: CvCertification[];
+  papers?: CvPaper[];
   editable?: boolean;
   embedded?: boolean;
   privateImages?: boolean;
@@ -78,6 +86,7 @@ export function CvView({
   appearance = defaultCvAppearance,
   avatarUrl,
   certifications = [],
+  papers = [],
   educations = [],
   profile,
   positions,
@@ -104,10 +113,12 @@ export function CvView({
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
   const hasCertifications = certifications.length > 0;
+  const hasPapers = papers.length > 0;
   const showPositions = hasPositions || editable;
   const showEducations = hasEducations || editable;
   const showProjects = hasProjects || editable;
   const showCertifications = hasCertifications || editable;
+  const showPapers = hasPapers || editable;
   const appearanceTheme = createCvAppearancePalette(appearance.backgroundColor);
   const appearanceStyle = {
     "--cv-background": appearance.backgroundColor,
@@ -427,6 +438,49 @@ export function CvView({
                   {certification.credentialId ? (
                     <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
                       {m.cv_credential_id({ id: certification.credentialId })}
+                    </p>
+                  ) : null}
+                </CvEntry>
+              ))}
+            </CvEntriesSection>
+          ) : null}
+          {showPapers ? (
+            <CvEntriesSection
+              editLabel={m.cv_manage_papers()}
+              editable={editable}
+              emptyStateClassName="px-dimension-6"
+              emptyLabel={m.cv_empty_papers()}
+              hasItems={hasPapers}
+              onEdit={() => onEditSection?.("papers")}
+              title={m.cv_papers()}
+            >
+              {papers.map((paper) => (
+                <CvEntry key={paper.id} metadata={paper.startDate}>
+                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                    {paper.url ? (
+                      <a
+                        className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                        href={sanitizeUrl(paper.url)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {paper.title}
+                      </a>
+                    ) : (
+                      paper.title
+                    )}
+                  </h3>
+                  <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                    {paper.venue}
+                  </p>
+                  {paper.description ? (
+                    <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
+                      {paper.description}
+                    </p>
+                  ) : null}
+                  {paper.authors ? (
+                    <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
+                      {paper.authors}
                     </p>
                   ) : null}
                 </CvEntry>

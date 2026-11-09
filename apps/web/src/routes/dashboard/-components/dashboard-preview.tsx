@@ -21,6 +21,7 @@ function sectionLabels(): Record<CvReviewSection, string> {
     projects: m.cv_projects(),
     educations: m.cv_education(),
     certifications: m.cv_certifications(),
+    papers: m.cv_papers(),
     appearance: m.dashboard_review_appearance(),
   };
 }
@@ -104,6 +105,7 @@ export function CvPreviewDialog({
                 visible.certifications ?? [],
                 visible.certificationOrder ?? [],
               )}
+              papers={orderItems(visible.papers ?? [], visible.paperOrder ?? [])}
               educations={orderItems(visible.educations ?? [], visible.educationOrder ?? [])}
               embedded
               positions={orderItems(visible.positions, visible.positionOrder)}

@@ -2,6 +2,7 @@ import {
   parseCvDocument,
   type CvAppearance,
   type CvCertification,
+  type CvPaper,
   type CvEducation,
   type CvPosition,
   type CvProfile,
@@ -13,6 +14,7 @@ import { orderItems } from "~/lib/order-items";
 interface PublicCvData {
   appearance: CvAppearance;
   certifications: CvCertification[];
+  papers: CvPaper[];
   educations: CvEducation[];
   positions: CvPosition[];
   profile: CvProfile | null;
@@ -33,6 +35,9 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? [])
       .filter((certification) => certification.showInCv)
       .map((certification) => ({ ...certification })),
+    papers: orderItems(document.papers ?? [], document.paperOrder ?? [])
+      .filter((paper) => paper.showInCv)
+      .map((paper) => ({ ...paper })),
     educations: orderItems(document.educations ?? [], document.educationOrder ?? [])
       .filter((education) => education.showInCv)
       .map((education) => ({ ...education })),

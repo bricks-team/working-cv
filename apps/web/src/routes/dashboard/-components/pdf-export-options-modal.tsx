@@ -1,4 +1,10 @@
-import type { CvCertification, CvEducation, CvPosition, CvProject } from "@working-cv/cv-document";
+import type {
+  CvPaper,
+  CvCertification,
+  CvEducation,
+  CvPosition,
+  CvProject,
+} from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
@@ -10,7 +16,12 @@ import {
 } from "~/lib/pdf-export-options";
 import { m } from "~/paraglide/messages";
 
-type SelectionIdsKey = "certificationIds" | "educationIds" | "positionIds" | "projectIds";
+type SelectionIdsKey =
+  | "paperIds"
+  | "certificationIds"
+  | "educationIds"
+  | "positionIds"
+  | "projectIds";
 
 interface PdfExportOptionsModalProps {
   readonly data: CvPdfData;
@@ -66,6 +77,13 @@ function certificationOptions(items: readonly CvCertification[]): OptionItem[] {
     description: item.issuer,
     id: item.id,
     label: item.name,
+  }));
+}
+function paperOptions(items: readonly CvPaper[]): OptionItem[] {
+  return items.map((item) => ({
+    description: item.venue,
+    id: item.id,
+    label: item.title,
   }));
 }
 
@@ -207,8 +225,8 @@ export function PdfExportOptionsModal({
   const updateItemSelection = (key: SelectionIdsKey, id: string, checked: boolean) => {
     setSelection((current) => {
       const ids = checked
-        ? [...new Set([...current[key], id])]
-        : current[key].filter((selectedId) => selectedId !== id);
+        ? [...new Set([...(current[key] ?? []), id])]
+        : (current[key] ?? []).filter((selectedId) => selectedId !== id);
       return { ...current, [key]: ids };
     });
   };
@@ -289,6 +307,13 @@ export function PdfExportOptionsModal({
               }
               selectedIds={selection.certificationIds}
               title={m.cv_certifications()}
+            />{" "}
+            <OptionGroup
+              disabled={exporting}
+              items={paperOptions(data.papers ?? [])}
+              onCheckedChange={(id, checked) => updateItemSelection("paperIds", id, checked)}
+              selectedIds={selection.paperIds ?? []}
+              title={m.cv_papers()}
             />
           </VStack>
         </Dialog.Body>

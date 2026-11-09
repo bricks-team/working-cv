@@ -1,5 +1,6 @@
 import type {
   CvCertification,
+  CvPaper,
   CvDocument,
   CvEducation,
   CvPosition,
@@ -97,6 +98,34 @@ export function deleteCertificationFromDocument(document: CvDocument, id: string
   };
 }
 
+export function addPaperToDocument(document: CvDocument, paper: CvPaper): CvDocument {
+  const papers = document.papers ?? [];
+  return {
+    ...document,
+    paperOrder: insertByDate(papers, document.paperOrder ?? [], paper, compareCvDateRanges),
+    papers: [...papers, paper],
+  };
+}
+
+export function updatePaperInDocument(
+  document: CvDocument,
+  id: string,
+  paper: Omit<CvPaper, "id">,
+): CvDocument {
+  return {
+    ...document,
+    papers: (document.papers ?? []).map((item) => (item.id === id ? { ...paper, id } : item)),
+  };
+}
+
+export function deletePaperFromDocument(document: CvDocument, id: string): CvDocument {
+  return {
+    ...document,
+    paperOrder: (document.paperOrder ?? []).filter((item) => item !== id),
+    papers: (document.papers ?? []).filter((item) => item.id !== id),
+  };
+}
+
 export function updateProfileInDocument(
   document: CvDocument,
   profile: Partial<CvProfile>,
@@ -177,10 +206,11 @@ export function deleteProjectFromDocument(document: CvDocument, id: string): CvD
 
 export function reorderCvDocument(
   document: CvDocument,
-  section: "certifications" | "educations" | "positions" | "projects",
+  section: "papers" | "certifications" | "educations" | "positions" | "projects",
   order: string[],
 ): CvDocument {
   return match(section)
+    .with("papers", () => ({ ...document, paperOrder: [...order] }))
     .with("certifications", () => ({ ...document, certificationOrder: [...order] }))
     .with("educations", () => ({ ...document, educationOrder: [...order] }))
     .with("positions", () => ({ ...document, positionOrder: [...order] }))

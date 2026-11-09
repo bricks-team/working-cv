@@ -115,6 +115,43 @@ describe("exportCvPdf", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
+  it("prints research metadata and excludes hidden papers", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    await exportCvPdf({
+      certifications: [],
+      educations: [],
+      positions: [],
+      projects: [],
+      profile: null,
+      username: "researcher",
+      papers: [
+        {
+          id: "paper",
+          title: "Reliable systems",
+          authors: "A. Researcher",
+          venue: "Systems Conference",
+          startDate: "2026-10",
+          description: "Research summary",
+          url: "https://example.com/paper",
+          showInCv: true,
+        },
+        { id: "hidden", title: "Unpublished secret", showInCv: false },
+      ],
+    });
+    const text = materializedText(materialize(renderer.pdf.mock.calls.at(-1)?.[0]));
+    for (const value of [
+      "Reliable systems",
+      "A. Researcher",
+      "Systems Conference",
+      "2026-10",
+      "Research summary",
+    ])
+      expect(text).toContain(value);
+    expect(text).not.toContain("Unpublished secret");
+  });
+
   it("prints only the issue month for non-expiring certifications", async () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:working-cv");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);

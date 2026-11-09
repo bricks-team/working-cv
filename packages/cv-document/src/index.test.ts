@@ -223,3 +223,47 @@ describe("PDF export options trust boundary", () => {
     expect(cvPdfOptionsSchema.safeParse({ ...options, appearance }).success).toBe(false);
   });
 });
+
+it("validates papers and excludes hidden entries and their order from public documents", () => {
+  const paper = {
+    id: "paper-1",
+    title: "Reliable systems",
+    authors: "A. Researcher",
+    venue: "Systems Conference",
+    startDate: "2026-10",
+    url: "https://example.com/paper",
+    description: "Research summary",
+    showInCv: true,
+  };
+  const document = {
+    ...createEmptyCvDocument(),
+    papers: [paper, { ...paper, id: "private", showInCv: false }],
+    paperOrder: ["private", "paper-1"],
+  };
+  expect(parseCvDocumentPayload(JSON.stringify(document), 1)).toEqual(document);
+  expect(createPublicCvDocument(document)).toMatchObject({
+    papers: [paper],
+    paperOrder: ["paper-1"],
+  });
+  for (const invalid of [
+    { papers: [paper, paper] },
+    { paperOrder: ["missing"] },
+    { paperOrder: ["paper-1", "paper-1"] },
+    { papers: [{ ...paper, title: "" }] },
+    { papers: [{ ...paper, startDate: "2026-13" }] },
+    { papers: [{ ...paper, url: "javascript:alert(1)" }] },
+    { papers: Array.from({ length: 201 }, (_, index) => ({ ...paper, id: String(index) })) },
+  ])
+    expect(() => parseCvDocument({ ...document, ...invalid })).toThrow(
+      "Malformed document payload",
+    );
+  expect(
+    parseCvDocument({
+      profile: null,
+      positions: [],
+      projects: [],
+      positionOrder: [],
+      projectOrder: [],
+    }).papers,
+  ).toBeUndefined();
+});

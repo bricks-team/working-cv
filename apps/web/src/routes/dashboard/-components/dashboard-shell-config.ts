@@ -24,6 +24,10 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       label: m.dashboard_actions_certifications(),
       section: "certifications",
     },
+    {
+      label: m.dashboard_actions_papers(),
+      section: "papers",
+    },
   ];
 }
 
