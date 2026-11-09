@@ -30,3 +30,22 @@ it("requires a title and saves optional research metadata and visibility", async
     }),
   );
 });
+
+it("edits a saved publication month through the shared month picker", async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue(true);
+  render(
+    <PaperForm
+      initial={{ id: "paper", title: "Research", startDate: "2026-06", showInCv: true }}
+      mode="edit"
+      onSave={onSave}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: /^paper_form_issue_date/ });
+  expect(trigger).toHaveTextContent("2026-06");
+  await user.click(trigger);
+  await user.click(screen.getByRole("button", { name: "July 2026" }));
+  expect(trigger).toHaveTextContent("2026-07");
+  await user.click(screen.getByRole("button", { name: "paper_form_update" }));
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startDate: "2026-07" }));
+});

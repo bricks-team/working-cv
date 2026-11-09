@@ -24,3 +24,4 @@ export * from "./components/selector-icon";
 export * from "./components/school-filled-icon";
 export * from "./components/user-filled-icon";
 export * from "./components/working-cv-wordmark";
+export * from "./components/file-text-filled-icon";
