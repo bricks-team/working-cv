@@ -1,7 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { EditorDraftProvider } from "./editor-draft";
 import { EducationForm } from "./education-form";
+
+const router = vi.hoisted(() => ({
+  blocker: null as null | { shouldBlockFn: () => boolean; enableBeforeUnload: () => boolean },
+}));
+vi.mock("@tanstack/react-router", () => ({
+  useBlocker: (options: typeof router.blocker) => {
+    router.blocker = options;
+  },
+}));
 
 vi.mock("~/hooks/use-school-search", () => ({
   useSchoolSearch: (search: string) => ({
@@ -35,7 +45,11 @@ vi.mock("~/paraglide/messages", () => ({
 it("requires an institution and submits normalized education data", async () => {
   const user = userEvent.setup();
   const onSave = vi.fn().mockResolvedValue(undefined);
-  render(<EducationForm onSave={onSave} />);
+  render(
+    <EditorDraftProvider owner="education-test">
+      <EducationForm onSave={onSave} />
+    </EditorDraftProvider>,
+  );
 
   expect(screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" })).toBeChecked();
 
@@ -48,6 +62,12 @@ it("requires an institution and submits normalized education data", async () => 
   await user.type(screen.getByRole("textbox", { name: "fieldOfStudy" }), "Industrial Design");
   await user.type(screen.getByRole("textbox", { name: "doubleMajor" }), "Computer Science");
   await user.click(screen.getByRole("button", { name: "add" }));
+
+  expect(institution).toHaveValue("");
+  expect(router.blocker?.enableBeforeUnload()).toBe(false);
+  expect(router.blocker?.shouldBlockFn()).toBe(false);
+  await user.type(institution, "Next school");
+  expect(router.blocker?.enableBeforeUnload()).toBe(true);
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({
