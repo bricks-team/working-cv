@@ -8,10 +8,13 @@ import {
   Dialog,
   Field,
   Grid,
+  MonthPicker,
   TextField,
   Textarea,
   VStack,
 } from "@working-cv/design-system";
+import { SelectorIcon } from "@working-cv/icon";
+import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
 interface PaperFormProps {
@@ -131,11 +134,39 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
             {(field) => (
               <Field.Root controlId="paper-date">
                 <Field.Label>{m.paper_form_issue_date()}</Field.Label>
-                <TextField
-                  type="month"
-                  value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  stretch
+                <MonthPicker
+                  ariaLabel={m.paper_form_issue_date()}
+                  className="w-full"
+                  labels={{
+                    monthWheel: m.date_picker_month(),
+                    toggle: m.date_picker_month_year(),
+                    yearWheel: m.date_picker_year(),
+                  }}
+                  locale={getLocale()}
+                  nextLabel={m.date_picker_next()}
+                  previousLabel={m.date_picker_previous()}
+                  value={field.state.value ? new Date(`${field.state.value}-01T00:00:00`) : null}
+                  onValueChange={(date) =>
+                    field.handleChange(
+                      date
+                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
+                        : "",
+                    )
+                  }
+                  trigger={
+                    <Button
+                      aria-label={`${m.paper_form_issue_date()} ${field.state.value}`}
+                      id="paper-date"
+                      type="button"
+                      variant="control"
+                      weight="regular"
+                      className="w-full"
+                      suffix={<SelectorIcon />}
+                      data-placeholder={field.state.value ? undefined : ""}
+                    >
+                      {field.state.value || m.paper_form_issue_date()}
+                    </Button>
+                  }
                 />
               </Field.Root>
             )}

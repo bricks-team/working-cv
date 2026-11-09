@@ -10,7 +10,6 @@ import { SortableRow } from "./sortable-list";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { getDashboardShellActions } from "./dashboard-shell-config";
 
-const navigationRows = ["profile", "experience", "education", "projects", "certifications"];
 const editorRows = ["first", "second", "third"];
 const ignoreSave = async () => false;
 
@@ -95,7 +94,7 @@ function NavigationGroup({ rows }: { readonly rows: number }) {
       <Flex align="center" className="h-dimension-8 px-1.5">
         <Skeleton className="h-4 w-20" radius="8" />
       </Flex>
-      {navigationRows.slice(0, rows).map((row) => (
+      {Array.from({ length: rows }, (_, row) => row).map((row) => (
         <NavigationRow key={row} />
       ))}
     </VStack>
@@ -162,12 +161,14 @@ function DashboardPanelPreview({
                     ? m.dashboard_add_education()
                     : activeSection === "projects"
                       ? m.dashboard_add_project()
-                      : m.dashboard_add_certification()}
+                      : activeSection === "papers"
+                        ? m.dashboard_add_paper()
+                        : m.dashboard_add_certification()}
               </Button.Label>
             </Button>
           </LayoutSkeleton>
         </Flex>
-        <VStack gap="x2">
+        <VStack aria-hidden="true" inert gap="x2">
           {editorRows.map((row) => (
             <SortableRow dragLabel="" key={row}>
               <HStack align="center" className="min-w-0 flex-1" gap="x2">
