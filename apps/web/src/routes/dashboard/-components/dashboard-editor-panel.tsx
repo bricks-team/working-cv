@@ -1,5 +1,6 @@
 import type {
   CvCertification,
+  CvPaper,
   CvEducation,
   CvPosition,
   CvProfile,
@@ -16,15 +17,18 @@ import type { CvVisibility } from "./profile-settings-copy";
 
 interface DashboardEditorPanelActions {
   readonly addCertification?: (data: Omit<CvCertification, "id">) => Promise<CvSaveResult>;
+  readonly addPaper?: (data: Omit<CvPaper, "id">) => Promise<CvSaveResult>;
   readonly addEducation?: (data: Omit<CvEducation, "id">) => Promise<CvSaveResult>;
   readonly addPosition: (data: Omit<CvPosition, "id">) => Promise<CvSaveResult>;
   readonly addProject: (data: Omit<CvProject, "id">) => Promise<CvSaveResult>;
   readonly importProfileData?: (data: ProfileImportData) => Promise<CvSaveResult>;
   readonly deleteCertification?: (id: string) => void;
+  readonly deletePaper?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
   readonly reorderCertifications?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderPapers?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
@@ -33,6 +37,10 @@ interface DashboardEditorPanelActions {
   readonly setAppearance?: (appearance: CvAppearance) => Promise<CvSaveResult>;
   readonly updateCertification?: (args: {
     readonly data: Omit<CvCertification, "id">;
+    readonly id: string;
+  }) => Promise<CvSaveResult>;
+  readonly updatePaper?: (args: {
+    readonly data: Omit<CvPaper, "id">;
     readonly id: string;
   }) => Promise<CvSaveResult>;
   readonly updateEducation?: (args: {
@@ -56,6 +64,7 @@ interface DashboardEditorPanelProps {
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
   readonly certifications?: CvCertification[];
+  readonly papers?: CvPaper[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
@@ -86,6 +95,7 @@ export function DashboardEditorPanel({
   avatarFallback,
   avatarUrl,
   certifications,
+  papers,
   discoverable = false,
   shareToken = null,
   visibility = "private",
@@ -127,6 +137,7 @@ export function DashboardEditorPanel({
         avatarFallback={avatarFallback}
         avatarUrl={avatarUrl}
         certifications={certifications}
+        papers={papers}
         discoverable={discoverable}
         onRotateShareToken={onRotateShareToken}
         onVisibilityChange={onVisibilityChange}

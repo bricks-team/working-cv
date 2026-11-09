@@ -33,6 +33,10 @@ Username and language mutations return `Cv`. An MCP alias preserves the language
 
 The versioned CV document is shared by web, GraphQL, MCP, encryption, history, and backup.
 Keep it atomic. Before splitting its fields into mutations, replace the revision and publication checks.
+
+Papers use optional `papers` and `paperOrder` document fields. Each paper requires an identifier, title, and visibility.
+Optional fields include authors, venue, description, URL, and publication month in `startDate`.
+Existing documents can omit these fields. D1 stores papers in the existing document, history, and public snapshot payloads.
 Binary images, authentication, and streamed backups use HTTP endpoints. GraphQL owns CV data and owner metadata.
 
 ## Lists and request limits

@@ -7,6 +7,7 @@ const data: CvPdfData = {
   certifications: [
     { id: "certification-1", name: "Certification", issuer: "Issuer", showInCv: true },
   ],
+  papers: [{ id: "paper-1", title: "Research", showInCv: true }],
   educations: [{ id: "education-1", institution: "University", showInCv: true }],
   positions: [
     {
@@ -30,6 +31,7 @@ describe("pdf export options", () => {
   it("selects every available PDF item by default", () => {
     expect(createDefaultCvPdfExportSelection(data)).toEqual({
       appearance: { background: "white" },
+      paperIds: ["paper-1"],
       certificationIds: ["certification-1"],
       educationIds: ["education-1"],
       includeAvatar: true,
@@ -42,6 +44,7 @@ describe("pdf export options", () => {
     const selected = applyCvPdfExportSelection(data, {
       appearance: { background: "mist" },
       certificationIds: ["certification-1"],
+      paperIds: [],
       educationIds: [],
       includeAvatar: false,
       positionIds: ["position-1"],
@@ -51,6 +54,7 @@ describe("pdf export options", () => {
     expect(selected.avatarUrl).toBeUndefined();
     expect(selected.appearance).toEqual({ background: "mist" });
     expect(selected.certifications).toHaveLength(1);
+    expect(selected.papers).toEqual([]);
     expect(selected.educations).toHaveLength(0);
     expect(selected.positions).toHaveLength(1);
     expect(selected.projects.map((item) => item.id)).toEqual(["project-2"]);

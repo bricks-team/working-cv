@@ -1,5 +1,6 @@
 import type {
   CvCertification,
+  CvPaper,
   CvEducation,
   CvPosition,
   CvProfile,
@@ -161,6 +162,7 @@ export interface CvPdfData {
   readonly appearance?: CvPdfAppearance;
   readonly avatarUrl?: string;
   readonly certifications: CvCertification[];
+  readonly papers?: CvPaper[];
   readonly educations: CvEducation[];
   readonly positions: CvPosition[];
   readonly profile: CvProfile | null;
@@ -387,6 +389,7 @@ function CvPdfDocument({
   appearance = defaultCvPdfAppearance,
   avatar,
   certifications,
+  papers = [],
   educations,
   positions,
   profile,
@@ -416,6 +419,7 @@ function CvPdfDocument({
   const fontText = [
     JSON.stringify({
       certifications,
+      papers,
       educations,
       positions,
       profile,
@@ -427,6 +431,7 @@ function CvPdfDocument({
     m.cv_education(),
     m.cv_projects(),
     m.cv_certifications(),
+    m.cv_papers(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
     ...positions.map((position) => formatEmploymentType(position.employmentType)),
@@ -596,6 +601,26 @@ function CvPdfDocument({
               ))}
             </PdfSection>
           ) : null}
+          {papers.length > 0 ? (
+            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_papers()}>
+              {papers.map((paper) => (
+                <PdfEntry key={paper.id} metadata={paper.startDate}>
+                  {paper.url ? (
+                    <Link src={sanitizeUrl(paper.url)} style={[styles.entryTitle, styles.link]}>
+                      {paper.title}
+                    </Link>
+                  ) : (
+                    <Text style={styles.entryTitle}>{paper.title}</Text>
+                  )}
+                  <Text style={styles.entrySubtitle}>{paper.venue}</Text>
+                  {paper.description ? (
+                    <Text style={styles.entrySubtitle}>{paper.description}</Text>
+                  ) : null}
+                  {paper.authors ? <Text style={styles.credential}>{paper.authors}</Text> : null}
+                </PdfEntry>
+              ))}
+            </PdfSection>
+          ) : null}
         </View>
       </Page>
     </Document>
@@ -689,13 +714,22 @@ async function resolvePdfAvatar(avatarUrl: string | undefined) {
 type CvPdfExportResult = "cancelled" | "downloaded" | "shared";
 
 async function renderCvPdfBlob(data: CvPdfData) {
-  const { avatarUrl, certifications, educations, positions, projects, ...documentData } = data;
+  const {
+    avatarUrl,
+    papers = [],
+    certifications,
+    educations,
+    positions,
+    projects,
+    ...documentData
+  } = data;
   const avatar = await resolvePdfAvatar(avatarUrl);
   return pdf(
     <CvPdfDocument
       {...documentData}
       avatar={avatar}
       certifications={certifications.filter((item) => item.showInCv)}
+      papers={papers.filter((item) => item.showInCv)}
       educations={educations.filter((item) => item.showInCv)}
       positions={positions.filter((item) => item.showInCv)}
       projects={projects.filter((item) => item.showInCv)}

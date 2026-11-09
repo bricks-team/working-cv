@@ -38,6 +38,39 @@ describe("CV document persistence", () => {
   });
   afterEach(() => database.sqlite.close());
 
+  it("persists papers in encrypted D1 history and filters hidden papers on publication", async () => {
+    const paper = {
+      id: "paper",
+      title: "Storage research",
+      authors: "A. Author",
+      venue: "Systems",
+      startDate: "2026-10",
+      url: "https://example.com/paper",
+      description: "Summary",
+      showInCv: true,
+    };
+    const value = {
+      ...document,
+      papers: [paper, { ...paper, id: "hidden", showInCv: false }],
+      paperOrder: ["hidden", "paper"],
+    };
+    await save(0, value);
+    expect(JSON.parse((await loadCvRevision(context, 1))?.payload ?? "null")).toEqual(value);
+    await publishCvDocument(context, {
+      expectedRevision: 1,
+      expectedPublication: null,
+      publicUrlEnabled: true,
+    });
+    const published = database.sqlite.prepare("SELECT payload FROM public_cv").get();
+    expect(JSON.parse(String(published?.payload))).toMatchObject({
+      papers: [paper],
+      paperOrder: ["paper"],
+    });
+    await save(1, { ...value, papers: [], paperOrder: [] });
+    await restoreCvRevision(context, 1, 2);
+    expect(JSON.parse((await loadCvRevision(context, 3))?.payload ?? "null")).toEqual(value);
+  });
+
   it("atomically stores encrypted revisions and rejects a stale writer", async () => {
     expect((await save(0)).document.revision).toBe(1);
     expect(

@@ -4,6 +4,7 @@ import { defaultCvPdfAppearance, type CvPdfAppearance } from "./pdf-appearance";
 export interface CvPdfExportSelection {
   readonly appearance: CvPdfAppearance;
   readonly certificationIds: readonly string[];
+  readonly paperIds?: readonly string[];
   readonly educationIds: readonly string[];
   readonly includeAvatar: boolean;
   readonly positionIds: readonly string[];
@@ -22,6 +23,7 @@ export function createDefaultCvPdfExportSelection(data: CvPdfData): CvPdfExportS
   return {
     appearance: defaultCvPdfAppearance,
     certificationIds: data.certifications.map((item) => item.id),
+    paperIds: (data.papers ?? []).map((item) => item.id),
     educationIds: data.educations.map((item) => item.id),
     includeAvatar: Boolean(data.avatarUrl),
     positionIds: data.positions.map((item) => item.id),
@@ -38,6 +40,7 @@ export function applyCvPdfExportSelection(
     appearance: selection.appearance,
     avatarUrl: selection.includeAvatar ? data.avatarUrl : undefined,
     certifications: selectedItems(data.certifications, selection.certificationIds),
+    papers: selectedItems(data.papers ?? [], selection.paperIds ?? []),
     educations: selectedItems(data.educations, selection.educationIds),
     positions: selectedItems(data.positions, selection.positionIds),
     projects: selectedItems(data.projects, selection.projectIds),

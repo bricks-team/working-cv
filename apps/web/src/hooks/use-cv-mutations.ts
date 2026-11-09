@@ -1,5 +1,6 @@
 import {
   type CvCertification,
+  type CvPaper,
   type CvEducation,
   type CvPosition,
   type CvProfile,
@@ -28,16 +29,19 @@ import type { useCvMutationsSaveMutation } from "~/__generated__/useCvMutationsS
 import type { useCvMutationsUnpublishMutation } from "~/__generated__/useCvMutationsUnpublishMutation.graphql";
 import {
   addCertificationToDocument,
+  addPaperToDocument,
   addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
   deleteCertificationFromDocument,
+  deletePaperFromDocument,
   deleteEducationFromDocument,
   deletePositionFromDocument,
   deleteProjectFromDocument,
   reorderCvDocument,
   updateAppearanceInDocument,
   updateCertificationInDocument,
+  updatePaperInDocument,
   updateEducationInDocument,
   updatePositionInDocument,
   updateProfileInDocument,
@@ -50,16 +54,19 @@ import { removeCvImage } from "~/lib/browser-api/client";
 
 type ProfilePayload = CvProfile;
 type CertificationPayload = Omit<CvCertification, "id">;
+type PaperPayload = Omit<CvPaper, "id">;
 type EducationPayload = Omit<CvEducation, "id">;
 type PositionPayload = Omit<CvPosition, "id">;
 type ProjectPayload = Omit<CvProject, "id">;
 
 interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;
+  onAddPaperSuccess?: () => void;
   onAddEducationSuccess?: () => void;
   onAddPositionSuccess?: () => void;
   onAddProjectSuccess?: () => void;
   onDeleteCertificationSuccess?: () => void;
+  onDeletePaperSuccess?: () => void;
   onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
@@ -70,6 +77,7 @@ interface CvMutationCallbacks {
   onSetAppearanceError?: () => void;
   onSetAppearanceSuccess?: () => void;
   onUpdateCertificationSuccess?: (id: string) => void;
+  onUpdatePaperSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
@@ -160,7 +168,7 @@ export function useCvMutations({
   documentRef.current = document;
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
-    type: "certification" | "education" | "position" | "project";
+    type: "paper" | "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
@@ -483,6 +491,43 @@ export function useCvMutations({
     [callbacks, document, persist],
   );
 
+  const addPaper = useCallback(
+    (data: PaperPayload) =>
+      persist(
+        addPaperToDocument(document, {
+          authors: data.authors ?? null,
+          description: data.description ?? null,
+          id: crypto.randomUUID(),
+          venue: data.venue,
+          title: data.title,
+          showInCv: data.showInCv,
+          startDate: data.startDate ?? null,
+          url: data.url ?? null,
+        }),
+        callbacks.onAddPaperSuccess,
+        "dashboard.paper.add",
+      ),
+    [callbacks.onAddPaperSuccess, document, persist],
+  );
+
+  const updatePaper = useCallback(
+    ({ id, data }: { id: string; data: PaperPayload }) =>
+      persist(
+        updatePaperInDocument(document, id, {
+          authors: data.authors ?? null,
+          description: data.description ?? null,
+          venue: data.venue,
+          title: data.title,
+          showInCv: data.showInCv,
+          startDate: data.startDate ?? null,
+          url: data.url ?? null,
+        }),
+        () => callbacks.onUpdatePaperSuccess?.(id),
+        "dashboard.paper.update",
+      ),
+    [callbacks, document, persist],
+  );
+
   const updatePosition = useCallback(
     ({ id, data }: { id: string; data: PositionPayload }) =>
       persist(
@@ -546,7 +591,10 @@ export function useCvMutations({
   );
 
   const reorder = useCallback(
-    (section: "certifications" | "educations" | "positions" | "projects", order: string[]) =>
+    (
+      section: "papers" | "certifications" | "educations" | "positions" | "projects",
+      order: string[],
+    ) =>
       persist(
         reorderCvDocument(document, section, order),
         undefined,
@@ -670,6 +718,10 @@ export function useCvMutations({
     setPendingDelete({ id, type: "certification" });
   }, []);
 
+  const requestDeletePaper = useCallback((id: string) => {
+    setPendingDelete({ id, type: "paper" });
+  }, []);
+
   const cancelDelete = useCallback(() => setPendingDelete(null), []);
 
   const confirmDelete = useCallback(() => {
@@ -686,6 +738,15 @@ export function useCvMutations({
             deleteCertificationFromDocument(document, id),
             callbacks.onDeleteCertificationSuccess,
             "dashboard.certification.delete",
+          ] as const,
+      )
+      .with(
+        "paper",
+        () =>
+          [
+            deletePaperFromDocument(document, id),
+            callbacks.onDeletePaperSuccess,
+            "dashboard.paper.delete",
           ] as const,
       )
       .with(
@@ -733,6 +794,7 @@ export function useCvMutations({
   return {
     acceptServerDocument,
     addCertification,
+    addPaper,
     addEducation,
     addPosition,
     addProject,
@@ -748,6 +810,7 @@ export function useCvMutations({
     reorder,
     retryPublication,
     requestDeleteCertification,
+    requestDeletePaper,
     requestDeleteEducation,
     requestDeletePosition,
     requestDeleteProject,
@@ -756,6 +819,7 @@ export function useCvMutations({
     setExperienceTimelineVisibility,
     unpublish,
     updateCertification,
+    updatePaper,
     updateEducation,
     updatePosition,
     updateProject,

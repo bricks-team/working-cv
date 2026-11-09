@@ -9,6 +9,7 @@ export function DashboardPanelHeading({ section }: { section: DashboardEditorSec
     educations: m.dashboard_education(),
     projects: m.dashboard_projects(),
     certifications: m.dashboard_certifications(),
+    papers: m.dashboard_papers(),
   };
   return (
     <h2 className="mb-dimension-4 text-heading font-semibold text-foreground-neutral">
