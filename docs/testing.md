@@ -1,6 +1,6 @@
 # Testing
 
-Keep a test when it exercises owned code and protects a distinct observable contract.
+Keep a test if it exercises code this repository owns and protects a distinct behavior that a caller can observe.
 Test count, assertion count, file size, and mocked external ports do not establish value.
 Small parsers, formatters, and configuration transformers can have useful unit tests.
 
@@ -13,7 +13,7 @@ Small parsers, formatters, and configuration transformers can have useful unit t
 | Remove      | No consumer, temporary probes, tautologies, implementation-spelling mirrors, or stronger surviving coverage   |
 
 Record each changed file's decision and surviving evidence on its issue.
-Before removing a bound test, update the [spec registry](../specs/registry.json).
+Before you remove a test that a spec references, update the [spec registry](../specs/registry.json).
 Do not preserve a test count or add tests for simple reversible edits.
 
 Use independent rules or fixed fixtures for expected results.
@@ -25,7 +25,7 @@ Retain authentication, authorization, encryption, publication, data-loss, migrat
 Keep accessibility, keyboard behavior, complex transitions, and actual regressions.
 Do not test CSS class lists, decoration, or framework prop forwarding.
 Design references do not require token-name, value, or component-structure parity.
-Repository token-reference rules remain static authoring checks; they do not prove visual correctness.
+Repository token rules check source references. They do not verify the rendered result.
 
 ## Structure and ports
 
@@ -41,12 +41,12 @@ Keep shared component behavior in its package and verify representative applicat
 
 ## Resource lifetime
 
-Register cleanup when acquiring a resource. Use the test context's `onTestFinished` for per-test resources.
+When you acquire a resource, register its cleanup. Use the test context's `onTestFinished` for per-test resources.
 Clean dependent resources in reverse acquisition order. Await asynchronous work and disposal.
 Use `beforeEach` and `afterEach` for shared setup. Share resources across cases only when the suite tests that lifecycle.
 
 For server tests that need a document database, call `setupDocumentTest(onTestFinished)` in `beforeEach`.
-It creates a fresh database and registers cleanup for each test, including failed tests.
+`setupDocumentTest` creates a fresh database. It registers cleanup that runs even if the test fails.
 Keep domain setup near its cases and name actions for the behavior they exercise.
 
 The [shared setup](../scripts/vitest-setup.ts) restores clocks, spies, stubbed globals, and environment stubs after per-test resource cleanup.
@@ -64,11 +64,11 @@ It recognizes imported runners and fixture aliases. Dynamic runner construction 
 Vitest rejects exclusive cases locally and in CI. Playwright also forbids exclusive cases in both environments.
 
 Keep isolated workspace Vitest runners, JSX test files, Node repository suites, and CI Playwright browser tests.
-Use Aside CLI for local browser verification. Record actions, observed results, and cleanup on the pull request.
+For local browser checks and pull request evidence, follow the [quality contract](QUALITY.md#browser-evidence).
 Do not import seokchon's native module loader, mobile rendering ports, or affected-test graph without a local consumer.
 Full verification runs all suites, so filesystem inputs remain covered without a dynamic-input selection manifest.
 
-Execution does not replace type checking.
+Run both tests and type checks.
 Workspace compilers include colocated tests and runner configuration. Full verification bypasses incremental caches. `yarn typecheck:test-support` checks shared TypeScript setup.
 Repository JavaScript suites run under Node and remain outside the TypeScript checking claim.
 Do not add file-level type suppression to make a test pass.

@@ -4,16 +4,16 @@ Relay owns normalized server state. React owns unsaved editor drafts and transie
 
 ## Query ownership
 
-Each query belongs to a route or page root. A child with independent data needs owns a colocated fragment.
+Each query belongs to a route or page root. If a child needs its own data, put its fragment next to that child.
 Keep GraphQL definitions in adjacent `*.graphql.ts` files. Import generated artifacts at runtime.
-Pass fragment references to consumers and use `useFragment` to read them.
+Pass fragment references to consumers. Read them with `useFragment`.
 
-Use `store-and-network` when returning to the editor. During background refresh, keep each draft paired with its original revision.
-Preserve the draft on save failure. On revision conflict, read again and explicitly merge or retry.
+When you return to the editor, use `store-and-network`. During background refresh, keep each draft paired with its original revision.
+Preserve the draft on save failure. If revisions conflict, read the document again. Then explicitly merge or retry.
 Keep Suspense boundaries inside persistent navigation. Range changes can defer query variables to keep the previous chart visible.
 
 Start routes serialize loader data. Do not serialize a `PreloadedQuery` or Relay environment through them.
-Dashboard and insights queries start in client page roots, requiring one extra fetch after the authenticated route loads.
+Dashboard and insights start their queries in client page roots. This adds one fetch after the authenticated route loads.
 Before adding route preloading, define query retention, disposal, SSR isolation, and hydration.
 
 ## Store and transport
@@ -32,11 +32,11 @@ Mutation results include `Cv.id` and changed fields so Relay updates existing re
 Username and language mutations return `Cv`. An MCP alias preserves the language tool's `locale` result name.
 
 The versioned CV document is shared by web, GraphQL, MCP, encryption, history, and backup.
-Keep it atomic. Before splitting its fields into mutations, replace the revision and publication checks.
+Keep document writes atomic. Before you split document fields into mutations, replace the revision and publication checks.
 
 Papers use optional `papers` and `paperOrder` document fields. Each paper requires an identifier, title, and visibility.
 Optional fields include authors, venue, description, URL, and publication month in `startDate`.
-Existing documents can omit these fields. D1 stores papers in the existing document, history, and public snapshot payloads.
+Existing documents can omit both paper fields. D1 stores papers in the existing document, history, and public snapshot payloads.
 Binary images, authentication, and streamed backups use HTTP endpoints. GraphQL owns CV data and owner metadata.
 
 ## Lists and request limits

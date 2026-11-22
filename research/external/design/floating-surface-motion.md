@@ -11,7 +11,7 @@
 ### Adopt
 
 - Menus, selects, comboboxes, popovers, and tooltips share transform and opacity transitions.
-- Anchored surfaces use Base UI's `--transform-origin` to remain spatially connected to their trigger.
+- Use Base UI's `--transform-origin` so the floating element appears to grow from its trigger.
 - Limit starting and ending scale to 0.98. Unmount only after exit scale and opacity finish.
 - Preserve short button press feedback, transformed snackbar stacks, and reduced-motion behavior.
 

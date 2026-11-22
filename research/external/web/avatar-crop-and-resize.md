@@ -11,7 +11,7 @@
 
 - Support pointer, touch, and keyboard adjustment of position and zoom inside a square crop.
 - Resize originals to at most 512×512 in the browser and encode WebP before upload.
-- Apply the server's 1MB limit to processed output, separating original size from R2 storage cost.
+- Apply the server's 1MB limit to the processed image. The original file size does not determine the R2 storage cost.
 
 ### Do Not Adopt
 

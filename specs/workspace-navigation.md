@@ -5,13 +5,13 @@
 Dashboard, insights, and MCP share one authenticated layout at their existing URLs.
 Ordinary navigation keeps the sidebar mounted, including its collapsed state.
 Only the page panel changes during data loading.
-Users without current terms and privacy acceptance complete onboarding before entering the workspace.
+If users have not accepted the current terms and privacy policy, they complete onboarding before they enter the workspace.
 
 ## Link behavior
 
 Section entries have real URLs and support keyboard activation, modified clicks, and browser history.
 Ordinary clicks use the router and do not request another document.
-Section search changes do not rerun the shared session loader.
+Changes to a section URL's search parameters do not rerun the shared session loader.
 The active entry follows the URL, including back and forward navigation.
 
 ## Draft protection

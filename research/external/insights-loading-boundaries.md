@@ -12,7 +12,7 @@
 
 - The shared workspace loader owns authentication. The insights page owns range-specific Relay queries.
 - Search changes and sibling workspace navigation preserve the session. Leaving and reentering the workspace verifies authentication again.
-- Keep Suspense inside the panel so navigation remains usable. Range changes retain previous statistics with a loading indication.
+- Keep the Suspense boundary inside the panel so users can continue to navigate. When the range changes, show a loading indicator and keep the previous statistics visible.
 - Share chart frames, spacing, and category-row heights with loaded content. Compare internal geometry in browser tests.
 
 ### Do Not Adopt

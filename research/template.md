@@ -16,11 +16,11 @@ Follow [technical writing](../docs/technical-writing.md).
 
 ### Adopt
 
-- State the adopted rule and its purpose.
+- State what the repository adopts. Explain why.
 
 ### Do Not Adopt
 
-- State the rejected scope.
+- State what the repository does not adopt.
 
 ### Provenance
 

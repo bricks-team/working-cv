@@ -19,7 +19,7 @@
 
 ### Provenance
 
-- Seokchon is private. Apply principles only; do not copy its code or text.
+- Seokchon is private. Apply only its principles. Do not copy its code or text.
 
 ### Local Evidence
 

@@ -30,7 +30,7 @@
 
 - The original review used Mobbin's public Colors page, without private screens, paid material, brand colors, or screenshots.
 - Reactive Resume's reviewed main-branch design document uses MIT licensing. No code, tokens, templates, or assets are copied.
-- Google Docs public help establishes behavior only; its UI text and assets are not copied.
+- Use Google Docs public help only as evidence of behavior. Do not copy its UI text or assets.
 - Contrast calculations independently follow WCAG 2.2 SC 1.4.3. These checks do not certify whole-product accessibility.
 
 ### Local Evidence

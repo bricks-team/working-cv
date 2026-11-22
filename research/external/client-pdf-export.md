@@ -32,7 +32,7 @@
 ### Provenance
 
 - React-pdf 4.9.0 uses MIT licensing. Pretendard 1.3.9 and Fontsource Noto Sans 5.3.1 use SIL Open Font License 1.1.
-- The image-detection patch preserves the installed package license. W3C defines sharing and capability checks; local data and feature detection define layout.
+- The image-detection patch preserves the installed package license. W3C defines sharing and capability checks. Local data and feature detection define layout.
 
 ### Local Evidence
 

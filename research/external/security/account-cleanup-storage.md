@@ -13,7 +13,7 @@
 
 - D1 owns sessions. Revoke them with one owner-scoped SQL statement and foreign-key cleanup.
 - Page OAuth token, grant, and usage prefixes in small batches. The installed revokeGrant scans all linked tokens and is unsuitable for bulk cleanup.
-- KV listings use UTF-8 lexical order. Empty pages can retain a cursor; follow list_complete and returned cursors.
+- KV listings use UTF-8 lexical order. An empty page can still contain a cursor. Use `list_complete` and the returned cursors to continue.
 - Keep deletion markers after failure. Handle five accounts and five entries per OAuth prefix to share cron budgets with image and journal cleanup.
 - Encrypt progress and apply a 24-hour TTL. Restart traversal when key changes make progress unreadable.
 - KV listing delay has no assumed upper bound. Markers and the ledger block access while journals and orphan sweeps reclaim late-visible objects.

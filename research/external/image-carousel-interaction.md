@@ -13,7 +13,7 @@
 ### Adopt
 
 - Use Embla's React cleanup and single-slide snapping for mobile dragging.
-- Keep `pan-y pinch-zoom` touch behavior so horizontal dragging does not block vertical page gestures.
+- Use `pan-y pinch-zoom` touch behavior. A horizontal drag must not block vertical page gestures.
 - Provide arrow navigation, previous and next controls, and live position announcements in the fullscreen dialog.
 - Set API animation duration to zero for reduced motion.
 

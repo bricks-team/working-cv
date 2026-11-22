@@ -19,7 +19,7 @@
 
 - Render permitted CommonMark elements for CV descriptions and skip raw HTML.
 - Keep legal Markdown versions in filenames and render GFM tables consistently.
-- Use HeadContent and route head for titles, descriptions, and canonical URLs in SSR output.
+- Use `HeadContent` and the route's `head` for titles, descriptions, and canonical URLs in server-rendered output.
 - Public CV loaders own Relay fetchQuery and provide serializable data for both rendering and metadata.
 - Use file routes and nearby ignored -components and -hooks folders.
 - Router, root document, and generated route-tree files own their respective Start boundaries.

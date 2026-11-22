@@ -32,7 +32,7 @@
 - Use separate hourly deduplication keys. Compute window visitors with count-distinct rather than summing hourly counts.
 - Rotation means a returning visitor counts again across UTC days. Plausible has the same limitation.
 - Do not store raw IPs or User-Agents. Unsalted IPv4 hashes are reversible over the small address space.
-- Retain hashes only for deduplication. Scheduled deletion runs independently of traffic, avoiding retention drift and first-request cleanup load.
+- Retain hashes only to detect repeat visits. Run deletion on a schedule. Do not make retention depend on traffic or make the first request clean up data.
 - Exclude prefetch headers, bots, and the owner. Repeat visits still count as views.
 - Combine public User-Agent detection with Cloudflare verified-bot signals. Do not depend on Enterprise-only bot scores.
 - Missing bot metadata alone does not exclude a request. Honor Do Not Track and Global Privacy Control.

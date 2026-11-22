@@ -9,7 +9,7 @@
 ### Adopt
 
 - Cache content-hashed JavaScript, CSS, and fonts under /assets/ for one year without revalidation. Changed content receives a new URL.
-- Declare this policy through Cloudflare Static Assets _headers and verify it reaches build output.
+- Set this policy in the Cloudflare Static Assets `_headers` file. Check that the build output includes it.
 
 ### Do Not Adopt
 

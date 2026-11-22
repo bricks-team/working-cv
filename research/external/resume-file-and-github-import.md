@@ -16,7 +16,7 @@
 - Recognition is provisional. Exclude entries with unreliable required fields or dates and explain the omission.
 - Query GitHub public user repositories without authentication, login linking, access tokens, or private-repository permissions.
 - Default to non-fork public repositories. Save only selected names, descriptions, URLs, languages, and topics as projects.
-- Distinguish unauthenticated IP rate-limit responses and do not retry automatically.
+- Identify rate-limit responses for unauthenticated IPs. Do not retry those requests automatically.
 
 ### Do Not Adopt
 

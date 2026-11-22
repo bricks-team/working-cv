@@ -16,7 +16,7 @@
 - Base UI Tabs owns tab roles, selected state, roving tabindex, and arrow navigation.
 - Unselected chips use `background-neutral-weak` and its hover token. Selected chips use inverted-neutral background and pressed tokens.
 - Theme-specific semantic pairs prevent incorrect dark hover colors. Limit hover rules to devices with hover support.
-- Use pill radii, 36px medium and 40px large minimum heights, 14px and 16px horizontal padding, and 8px gaps.
+- Use pill radii and 8px gaps. For medium chips, use a 36px minimum height and 14px horizontal padding. For large chips, use 40px and 16px.
 - Use medium weight. Disabled chips change cursor and opacity without another background token.
 
 ### Do Not Adopt

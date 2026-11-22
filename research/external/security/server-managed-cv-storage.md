@@ -35,7 +35,7 @@
 
 - NIST and OWASP inform authenticated encryption, nonce, and key-separation requirements.
 - Cloudflare Web Crypto and Worker Secrets define implementation boundaries.
-- Combined account and execution compromise can permit decryption; retain least privilege, account protection, and operational access controls.
+- An attacker who compromises both the account and execution environment can gain access to decrypted data. Limit privileges and protect accounts and operational access.
 
 ### Local Evidence
 

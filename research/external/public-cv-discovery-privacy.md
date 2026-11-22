@@ -11,7 +11,7 @@
 ### Adopt
 
 - Separate public URL access from Explore listing consent. Keep listing disabled by default.
-- Explain fields, audience, and revocation beside the switch.
+- Beside the switch, list the fields, explain who can see them, and explain how to withdraw consent.
 - Listing queries return only username, display name, headline, location, and avatar.
 - Legal policies describe listing scope and withdrawal.
 

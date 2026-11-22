@@ -103,7 +103,7 @@
 
 ### Provenance
 
-- LinkedIn associates logos with selected company Pages. Adopt that relationship only; do not copy LinkedIn data or assets.
+- LinkedIn associates logos with selected company Pages. Use only that relationship. Do not copy LinkedIn data or assets.
 - Simple Icons is a source-discovery aid. Its CC0 repository does not grant individual trademark rights.
 - Figma permits accurate informational use under its guidance and distributes official full-color SVGs.
 - Atlassian distributes official marks and permits independent marks in clear interfaces that also display the company name.

@@ -9,7 +9,7 @@
 ### Adopt
 
 - Protect product routes, operational names, and normalized representative names from Interbrand Best Global Brands 2025.
-- Server validation accepts lowercase ASCII letters, digits, hyphens, and underscores only, rejecting mixed scripts, fullwidth characters, and visual Unicode confusables.
+- Server validation accepts only lowercase ASCII letters, digits, hyphens, and underscores. It rejects mixed scripts, fullwidth characters, and visually similar Unicode characters.
 - Server validation remains authoritative regardless of immediate web feedback.
 
 ### Do Not Adopt

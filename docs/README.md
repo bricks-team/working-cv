@@ -1,6 +1,7 @@
 # Knowledge map
 
-Choose the nearest contract owner. Source, tests, and executable configuration define current behavior.
+Use the table to find the document for your task.
+Source, tests, and executable configuration define current behavior.
 
 | Task                                 | Owner                                                    |
 | ------------------------------------ | -------------------------------------------------------- |
@@ -22,4 +23,4 @@ Choose the nearest contract owner. Source, tests, and executable configuration d
 | Write or remove repository text      | [Technical writing](technical-writing.md)                |
 | Find behavior and test bindings      | [Specs](../specs/README.md)                              |
 
-Update an existing owner before you add another document. Keep task plans and result logs on their issue or pull request.
+For document ownership, follow [technical writing](technical-writing.md).

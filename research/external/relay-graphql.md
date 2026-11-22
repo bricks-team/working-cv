@@ -26,7 +26,7 @@
 
 - Reviewed official Relay v21.0.1 documentation and the object-identification and connection specifications.
 - Apply behavior contracts only. No example source or documentation text is copied.
-- Local Start serialization and encrypted document storage constrain adoption; these are repository decisions rather than Relay requirements.
+- Start serialization and encrypted document storage limit what this repository adopts. Relay does not require these decisions.
 
 ### Local Evidence
 

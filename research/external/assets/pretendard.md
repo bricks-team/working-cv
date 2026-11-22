@@ -11,7 +11,7 @@
 ### Adopt
 
 - Bundle the variable dynamic-subset stylesheet from pinned `pretendard@1.3.9` and serve it from the same origin.
-- Let browsers fetch only required character subsets. Keep Korean and system fallbacks after `Pretendard Variable`.
+- Let the browser fetch only the character subsets that the page needs. Keep Korean and system fallbacks after `Pretendard Variable`.
 - Use `font-display: swap` so content remains readable during downloads.
 - Verify layout shifts when font requests fail.
 
