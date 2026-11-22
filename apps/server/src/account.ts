@@ -122,7 +122,6 @@ interface AccountDeletionDependencies {
   deleteAccount: (userId: string) => Promise<void>;
 }
 
-/** The durable marker blocks access until every external cleanup step can be retried. */
 export function createAccountDeletionService(dependencies: AccountDeletionDependencies) {
   return async (userId: string): Promise<AccountDeletionResult> => {
     if (!(await dependencies.markRequested(userId))) return { status: "deleted" };
@@ -147,7 +146,6 @@ function methodNotAllowed(allow: string) {
   return new Response("Method Not Allowed", { status: 405, headers: { Allow: allow } });
 }
 
-/** Personal data leaves the service only as a private download, never through a shared cache. */
 function privateHeaders(headers: Record<string, string> = {}) {
   return {
     "cache-control": "private, no-store",

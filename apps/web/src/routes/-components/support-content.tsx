@@ -7,7 +7,6 @@ import type { Locale } from "~/paraglide/runtime";
 const SUPPORT_EMAIL = "support@working.cv";
 const SUPPORT_PHONE = "+82-10-6454-9806";
 
-/** Registered identifiers must match the business registration, so they stay untranslated. */
 const OPERATOR_NAME = "나일론브릭스";
 const OPERATOR_ADDRESS = "대한민국 서울특별시 송파구 석촌동 175-12";
 const OPERATOR_REGISTRATION = "866-25-01886";

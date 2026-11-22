@@ -14,12 +14,12 @@ export async function readBoundedBytes(
   const chunks: Uint8Array[] = [];
   try {
     while (true) {
-      // eslint-disable-next-line no-await-in-loop -- Stream reads must stop at the byte limit.
+      // eslint-disable-next-line no-await-in-loop
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) {
-        // eslint-disable-next-line no-await-in-loop -- Cancel before releasing the stream lock.
+        // eslint-disable-next-line no-await-in-loop
         await reader.cancel();
         throw new RequestBodyTooLargeError();
       }

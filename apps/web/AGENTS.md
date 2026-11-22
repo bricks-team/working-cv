@@ -11,7 +11,7 @@ Cloudflare Workers hosts the application.
 - Declare public API addresses in `.env.development` and `.env.production`. Use ignored `.env.local` files for local overrides.
 - Reject missing or invalid API addresses before development or build starts.
 - Use `@working-cv/design-system` and `@working-cv/icon` for shared UI.
-- Update all five message catalogs together: `en`, `ko`, `ja`, `zh-Hans`, and `zh-Hant`.
+- Run `yarn quality:messages` after catalog changes. The check uses the locales in `project.inlang/settings.json`.
 - Read product text through Paraglide APIs.
 - `src/lib/theme.ts` owns the first theme paint. `ThemeProvider` owns runtime changes.
 

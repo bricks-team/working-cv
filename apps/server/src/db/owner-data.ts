@@ -40,7 +40,6 @@ export function requireOwnerId(ctx: Pick<OwnerContext, "userId">): string {
   return ctx.userId;
 }
 
-/** Captures the authenticated owner; callers cannot supply a target owner or raw SQL. */
 export function ownerData(ctx: OwnerContext) {
   const userId = requireOwnerId(ctx);
   const db = ctx.db;

@@ -12,38 +12,38 @@ const completeExternalNote = `# Reference
 
 - Reviewed: 2026-08-02
 
-### Sources
+## Sources
 
 - [Official](https://example.com/docs)
 
-### Adopt
+## Adopt
 
 - Observable behavior.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Product branding.
 
-### Provenance
+## Provenance
 
 - License: Example-1.0
 
-### Local Evidence
+## Local Evidence
 
 - \`packages/example/source.ts\`
 `;
 
 const completeInternalNote = `# Repository Decision
 
-### Decision
+## Decision
 
 - Keep the repository-owned behavior.
 
-### Rationale
+## Rationale
 
 - It preserves the current product contract.
 
-### Local Evidence
+## Local Evidence
 
 - \`docs/example.md\`
 `;

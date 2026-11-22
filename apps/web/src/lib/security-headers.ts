@@ -23,7 +23,6 @@ function contentSecurityPolicy(requestUrl?: string): string {
 
 const CACHEABLE_PATHS = new Set<string>([...STATIC_PATHS, "/robots.txt", "/sitemap.xml"]);
 
-/** CV publication and share links are revocable. Private and revocable documents must bypass browser and shared caches. */
 function isRevocableDocument(requestUrl?: string): boolean {
   if (!requestUrl) return false;
   const { pathname } = new URL(requestUrl);

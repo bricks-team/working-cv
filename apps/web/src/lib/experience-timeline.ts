@@ -5,7 +5,6 @@ interface TimelineRange {
   readonly endDate?: string | null;
 }
 
-/** Completed ranges end at the month's start; ongoing ranges include the current UTC month. */
 export function createExperienceTimeline<T extends TimelineRange>(
   positions: readonly T[],
   now = new Date(),

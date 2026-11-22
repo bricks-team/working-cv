@@ -27,9 +27,6 @@ interface RangePickerProps extends Omit<PickerProps, "trigger"> {
 export type DateRangePickerProps = RangePickerProps;
 export type MonthRangePickerProps = RangePickerProps;
 
-/**
- * A second click closes the range. A click before the start moves the start instead.
- */
 function nextRange(
   start: CalendarDate | null,
   end: CalendarDate | null,

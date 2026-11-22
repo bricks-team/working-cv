@@ -17,7 +17,6 @@ import { CalendarHeader } from "./navigation";
 import { WheelPanel, type WheelOption } from "./wheel";
 import styles from "./date-picker.module.css";
 
-/** Bounded so the year column stays a finite list the visitor can scroll. */
 const YEAR_SPAN = 100;
 
 export interface CalendarLabels {

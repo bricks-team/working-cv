@@ -37,10 +37,10 @@ export async function verifyAllDataPages(
     let cursor = "";
     while (true) {
       assertActive();
-      // eslint-disable-next-line no-await-in-loop -- Each page depends on the preceding authenticated cursor.
+      // eslint-disable-next-line no-await-in-loop
       const response = await query({ target, cursor });
       if (!response.ok) throw new Error("Data verification page failed");
-      // eslint-disable-next-line no-await-in-loop -- Validate a page before requesting the next one.
+      // eslint-disable-next-line no-await-in-loop
       const result = pageSchema.parse(await response.json());
       if (
         result.target !== target ||

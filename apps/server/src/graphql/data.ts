@@ -289,7 +289,6 @@ type PublicCvRow = {
   version: number;
 };
 
-/** The share token stays out of the public view so a reader cannot leak it onward. */
 function toCvSource(row: PublicCvRow | undefined): CvSource | null {
   return row
     ? {

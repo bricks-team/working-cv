@@ -1,4 +1,4 @@
-/* oxlint-disable jsx-a11y/prefer-tag-over-role -- A scroll-snapping wheel column cannot be an input element. */
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 import styles from "./date-picker.module.css";
 
@@ -17,7 +17,6 @@ function prefersReducedMotion() {
   );
 }
 
-/** Keep touch momentum native. Commit the row only after scrolling settles. */
 function WheelColumn({
   label,
   onValueChange,

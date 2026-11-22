@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-08-14
 
-### Sources
+## Sources
 
 - [m.academyinfo.go.kr intro.do](https://m.academyinfo.go.kr/intro/intro0330/intro.do)
 - [m.academyinfo.go.kr search.do](https://m.academyinfo.go.kr/search/search.do)
@@ -85,7 +85,7 @@
 - [www5.usp.br documentation](https://www5.usp.br/)
 - [www.unam.mx documentation](https://www.unam.mx/)
 
-### Adopt
+## Adopt
 
 - Verify Korean institutions through official government listings and confirm current names on school sites.
 - Cross-check US, Japanese, and Chinese schools with their education authorities and official institution sites.
@@ -95,20 +95,20 @@
 - Link education to school IDs only after directory selection. Preserve free text and selected-name snapshots after later renaming.
 - Restrict status, type, source, and name-kind values. Require provenance fields with NOT NULL and CHECK constraints.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Directory selection does not verify attendance or graduation. Other programs do not establish degrees or recognized academic credentials.
 - Do not copy or display school logos, seals, mascots, or photographs.
 - Do not copy listing pages, descriptions, rankings, or statistics from official education directories.
 - Do not derive attendance statistics from private CV school IDs.
 
-### Provenance
+## Provenance
 
 - Manually curate public facts such as names, country codes, and official domains.
 - Authority lists establish existence. Official school sites confirm changeable names, domains, openings, and mergers.
 - Each source_reference stores the official institution site. Do not copy page text, complete databases, HTML, or visual assets.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0001_directory-data.sql`

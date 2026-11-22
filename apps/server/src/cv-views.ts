@@ -18,17 +18,17 @@ import {
 const MAX_VIEW_STATS_DAYS = 365;
 export const DEFAULT_VIEW_STATS_DAYS = 30;
 const DEFAULT_VIEW_STATS_HOURS = 24;
-/** Hourly buckets only back the rolling recent window, so they expire quickly. */
+
 const MAX_VIEW_STATS_HOURS = 48;
 import { parseServerEnv, type ServerBindings } from "./env";
 
 const VIEW_ROUTE = "/api/cv-views";
 const MAX_BODY_SIZE = 512;
-/** Visitor hashes only exist to de-duplicate a single day, plus a grace day for clock skew. */
+
 const VISITOR_RETENTION_DAYS = 2;
-/** Hourly buckets cover the rolling window plus a grace day, then they are pruned. */
+
 const HOURLY_RETENTION_DAYS = 3;
-/** Salted so that a hash cannot be brute-forced back to an IP across the 2^32 IPv4 space. */
+
 const SALT_BYTES = 32;
 
 export interface CvViewDay {
@@ -110,7 +110,6 @@ async function sha256Hex(value: string) {
   return toHex(new Uint8Array(digest));
 }
 
-/** Conditional insertion makes concurrent requests share one random salt per UTC day. */
 async function readDailySalt(db: Database, day: string): Promise<string> {
   const candidate = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
   const [created] = await db
@@ -128,7 +127,6 @@ async function readDailySalt(db: Database, day: string): Promise<string> {
   return row.salt;
 }
 
-/** Random daily salts expire with their hashes and cannot be reconstructed from other secrets. Owner IDs prevent correlation across CVs. */
 export function createVisitorHasher(readSalt: (day: string) => Promise<string>) {
   const cache = new Map<string, Promise<string>>();
   return async ({
@@ -185,7 +183,6 @@ export function createCvViewHandler({
     const username = readUsername((payload as { username?: unknown })?.username);
     if (!username) return new Response("Bad Request", { status: 400 });
 
-    // Accepted but not counted, so a caller cannot probe which filter rejected it.
     const accepted = new Response(null, { status: 204 });
     if (
       isPrefetch(request.headers) ||
@@ -221,7 +218,6 @@ export function createCvViewHandler({
   };
 }
 
-/** Repeat visits increase views. Unique counts deduplicate separately per UTC day and per UTC hour. */
 export async function recordCvView(
   db: Database,
   { day, hour, userId, visitorHash, dimensions }: RecordViewInput,
@@ -302,9 +298,6 @@ export async function loadCvViewBreakdown(
     .limit(100);
 }
 
-/**
- * A scheduled trigger deletes expired de-duplication rows, even when no one views a CV.
- */
 export async function pruneCvViewRetention(db: Database, now: Date): Promise<void> {
   const midnight = new Date(`${utcDay(now)}T00:00:00.000Z`);
 
@@ -361,10 +354,6 @@ export async function loadCvViewHours(
     .orderBy(desc(cvViewHourly.hour));
 }
 
-/**
- * Count distinct visitor hashes instead of summing hourly buckets, which can count a visitor twice.
- * Daily salts cause a returning visitor to count once per UTC day across midnight.
- */
 export async function loadCvViewWindowUniques(
   db: Database,
   userId: string,
@@ -435,7 +424,6 @@ function shiftDay(day: string, offset: number): string {
   return utcDay(date);
 }
 
-/** Explicit bounds take precedence over rolling days. Clamp each inclusive UTC range to at most one year. */
 export function resolveViewStatsRange(
   input: { days?: number | null; from?: string | null; to?: string | null },
   now: Date = new Date(),
@@ -456,7 +444,6 @@ export function resolveViewStatsRange(
   return { from: shiftDay(today, -(span - 1)), to: today };
 }
 
-/** The rolling window includes the current partial UTC hour; a 24-hour range includes 23 preceding buckets. */
 export function resolveViewStatsHours(
   hours: number | null | undefined,
   now: Date = new Date(),

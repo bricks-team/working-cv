@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-10-25
 
-### Sources
+## Sources
 
 - [Testing policy](https://github.com/storeforminecraft/seokchon/blob/896ca63ab400a3dd1ea4ff6ad258e33cffae6c87/documentation/testing.md)
 - [Vitest lifecycle](https://vitest.dev/guide/lifecycle)
@@ -14,7 +14,7 @@
 - [Behavior registry](https://github.com/storeforminecraft/seokchon/blob/869e60e63e3552cc2f155da4c6dc354c8c38c82f/specs/registry.json)
 - [ASD-STE100](https://asd-ste100.org/)
 
-### Adopt
+## Adopt
 
 - Retain tests by distinct owned behavior. Preserve generated-output, parser, and configuration contracts when their risks differ.
 - Register cleanup with acquired resources. Restore shared runtime state afterward and select fake clock functions explicitly.
@@ -26,7 +26,7 @@
 - Check authored technical prose and preserve exclusions explicitly. Automated checks do not certify complete STE compliance.
 - Keep the current apps, packages, and workspace guidance. They define this product's runtime boundaries.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Keep this repository's JSX and Node test entries. Do not replace them with mobile-only loaders or an unused affected-test graph.
 
@@ -34,14 +34,14 @@
 - Do not add their packages, directory hierarchy, or historical transfer infrastructure without a local consumer.
 - Do not copy seokchon source code or document text.
 
-### Provenance
+## Provenance
 
 - Read testing guidance at `896ca63ab400a3dd1ea4ff6ad258e33cffae6c87` and the earlier harness at commit `869e60e63e3552cc2f155da4c6dc354c8c38c82f`.
 - No repository-wide license was found. Adapt principles with independent scripts and text rather than copying implementation.
 - The public ASD site identifies Issue 9. Its PDF returned HTTP 403 during verification.
 - Apply documented clarity principles without claiming licensed dictionary validation or complete standard compliance.
 
-### Local Evidence
+## Local Evidence
 
 - `docs/testing.md`
 - `apps/web/e2e/public-cv-mobile.spec.ts`

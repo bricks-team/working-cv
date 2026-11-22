@@ -77,7 +77,7 @@ describe("saved CV versions", () => {
 
   it("atomically enforces the saved version quota and deletion releases a slot", async () => {
     for (let index = 0; index < 20; index++)
-      // eslint-disable-next-line no-await-in-loop -- Each save fills one quota slot.
+      // eslint-disable-next-line no-await-in-loop
       await saveCvVariant(fixture.context, {
         name: String(index),
         locale: "en",

@@ -1,7 +1,6 @@
 import { createCvDocumentCipher } from "./cv-document-crypto";
 import { cvDocumentKeyringFromEnv, parseServerEnv, type ServerBindings } from "./env";
 
-/** Progress can restart safely after key rotation; it never authorizes or completes a deletion. */
 export function createCleanupProgress(bindings: ServerBindings, key: string) {
   const namespace = bindings.OAUTH_KV;
   if (!namespace) throw new Error("Cleanup progress storage is unavailable");

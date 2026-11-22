@@ -2,14 +2,14 @@
 
 - Reviewed: 2026-09-26
 
-### Sources
+## Sources
 
 - [Cloudflare D1: Wrangler commands](https://developers.cloudflare.com/d1/wrangler-commands/)
 - [Cloudflare D1: Limits](https://developers.cloudflare.com/d1/platform/limits/)
 - [Cloudflare D1: Migrations](https://developers.cloudflare.com/d1/reference/migrations/)
 - [Cloudflare D1: Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/)
 
-### Adopt
+## Adopt
 
 - Preserve migration order. Verify the remote baseline before you apply pending migrations. Apply the migrations before you deploy the server.
 - Replace a baseline only during an explicitly authorized remote D1 transition.
@@ -21,17 +21,17 @@
 - Time Travel overwrites the operational database in place. Use a separately collected isolated backup for comparison.
 - Keep static regression checks for SQL that differs between local and remote D1.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not modify production D1 from pull-request CI.
 - Do not depend on binding names or repair schemas manually after deployment.
 
-### Provenance
+## Provenance
 
 - Official Cloudflare documentation establishes migration ordering and noninteractive application.
 - Drizzle schema and integration tests own local table and column contracts.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/package.json`
 - `apps/server/scripts/check-d1-migration-baseline.mjs`

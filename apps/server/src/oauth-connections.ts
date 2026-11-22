@@ -98,7 +98,6 @@ export async function revokeRuntimeOAuthConnection(
   return true;
 }
 
-/** Account deletion drains bounded pages; its durable marker already blocks token use. */
 export async function revokeRuntimeOAuthGrants(
   bindings: ServerBindings,
   userId: string,
@@ -119,15 +118,15 @@ export async function revokeRuntimeOAuthGrants(
   let cursor = parsed && typeof parsed.cursor === "string" ? parsed.cursor : undefined;
   const prefixes = [`token:${userId}:`, `grant:${userId}:`, `${USAGE_PREFIX}${userId}:`];
   for (; stage < prefixes.length; stage += 1) {
-    // eslint-disable-next-line no-await-in-loop -- Reuse the provider cursor, including empty pages caused by KV tombstones.
+    // eslint-disable-next-line no-await-in-loop
     const page = await namespace.list({ prefix: prefixes[stage], limit: 5, cursor });
-    // eslint-disable-next-line no-await-in-loop -- Preserve the account marker until every deletion in this page succeeds.
+    // eslint-disable-next-line no-await-in-loop
     await page.keys.reduce<Promise<void>>(async (previous, { name }) => {
       await previous;
       await namespace.delete(name);
     }, Promise.resolve());
     if (!page.list_complete) {
-      // eslint-disable-next-line no-await-in-loop -- Persist continuation only after every listed key was deleted.
+      // eslint-disable-next-line no-await-in-loop
       await progress.set(JSON.stringify({ stage, cursor: page.cursor }));
       return false;
     }
@@ -137,7 +136,6 @@ export async function revokeRuntimeOAuthGrants(
   return true;
 }
 
-/** A repeated sweep removes account-owned KV records that become visible after account cleanup. */
 export async function resumeOrphanedOAuthState(bindings: ServerBindings): Promise<void> {
   const namespace = bindings.OAUTH_KV;
   if (!namespace) throw new Error("OAuth storage is unavailable");

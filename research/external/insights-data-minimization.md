@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-09-21
 
-### Sources
+## Sources
 
 - [law.go.kr lsLinkCommonInfo.do](https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1020398625)
 - [law.go.kr lsLinkCommonInfo.do](https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1020398611)
@@ -16,7 +16,7 @@
 - [MDN document.referrer](https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer)
 - [Cloudflare D1 batch](https://developers.cloudflare.com/d1/worker-api/d1-database/)
 
-### Adopt
+## Adopt
 
 - Do not expose raw headers, visitor accounts, IPs, User-Agents, or individual events to owners.
 - Referrer, device, and browser categories are independent view aggregates without visitor-hash links.
@@ -31,19 +31,19 @@
 - At 03:00 UTC, delete hashes and salts before the two-day cutoff, hourly data before three days, and daily categories after 365 days.
 - Do not promise deletion exactly 48 or 72 hours after collection.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not store complete headers, referrer URLs, arbitrary UTM strings, precise locations, browser versions, or extra fingerprints.
 - Hashing and cookie avoidance do not establish anonymization or consent exemption. French CNIL conditions do not automatically apply elsewhere.
 - Do not associate events with accounts, real names, or cross-site identifiers.
 - New production collection and remote database changes require user authorization. Verify production cron, actual collection, and log retention separately.
 
-### Provenance
+## Provenance
 
 - Official sources establish technical and legal-review boundaries without copied code or assets.
 - This note does not replace legal advice or regulatory approval.
 
-### Legal Basis and Release Conditions
+## Legal Basis and Release Conditions
 
 This assessment focuses on Korean law using source and public primary materials.
 It is not an attorney opinion based on actual contracts, processing countries, or operational logs.
@@ -66,7 +66,7 @@ Do not send analytics requests before consent. Implement withdrawal and consent 
 Policy links, continued browsing, and owner consent do not substitute for visitor consent.
 Before publication, align policy notice and effective dates with the actual schedule and existing advance-notice commitment.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/cv-views.ts`
 - `apps/server/src/cv-view-dimensions.ts`

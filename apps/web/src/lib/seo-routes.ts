@@ -109,7 +109,6 @@ export async function handleSeoRoute(request: Request): Promise<Response | null>
   try {
     usernames = await loadDiscoverableUsernames(fetchDiscoverablePage);
   } catch {
-    // A directory outage must not take the static sitemap entries down with it.
     usernames = [];
   }
 

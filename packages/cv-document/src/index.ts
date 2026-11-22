@@ -1,8 +1,7 @@
 import { z } from "zod";
 
-/** Includes current/public documents, 50 revisions, 20 saved versions, 60 images and an avatar. */
 export const accountBackupMaxBytes = 160 * 1024 * 1024;
-/** Raw input, canonical stored JSON and public snapshots share this UTF-8 byte limit. */
+
 export const cvDocumentMaxBytes = 1_000_000;
 
 export const employmentTypes = [

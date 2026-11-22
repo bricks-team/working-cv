@@ -1,4 +1,3 @@
-/** Calendar arithmetic uses timezone-free dates; Intl formatting uses UTC and picker values use local time. */
 export interface CalendarDate {
   day: number;
   month: number;
@@ -53,7 +52,6 @@ export function addDays(date: CalendarDate, days: number): CalendarDate {
   return fromUtcDate(shifted);
 }
 
-/** Clamps the day so that adding a month to the 31st never rolls into the next one. */
 export function addMonths(date: CalendarDate, months: number): CalendarDate {
   const total = date.year * 12 + (date.month - 1) + months;
   const year = Math.floor(total / 12);
@@ -89,11 +87,10 @@ export function resolveWeekStartsOn(locale: string): WeekDay {
     weekInfo?: { firstDay: number };
   };
   const firstDay = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
-  /** Intl numbers Monday as 1 through Sunday as 7; Date uses 0 for Sunday. */
+
   return firstDay === undefined ? 0 : ((firstDay % 7) as WeekDay);
 }
 
-/** Out-of-month cells return null and render as blanks. */
 export function buildMonthWeeks(
   month: CalendarDate,
   weekStartsOn: WeekDay,
@@ -143,7 +140,6 @@ export function isDateOutOfBounds(
   return Boolean((min && compareDates(date, min) < 0) || (max && compareDates(date, max) > 0));
 }
 
-/** A month is unreachable only when every one of its days is out of bounds. */
 export function isMonthOutOfBounds(
   month: CalendarDate,
   min?: CalendarDate,

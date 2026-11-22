@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-09-08
 
-### Sources
+## Sources
 
 - [Workers Analytics Engine limits](https://developers.cloudflare.com/analytics/analytics-engine/limits/)
 - [Workers Analytics Engine pricing](https://developers.cloudflare.com/analytics/analytics-engine/pricing/)
@@ -22,7 +22,7 @@
 - [HyperLogLog (Flajolet 2007)](https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)
 - [HyperLogLog in Practice (Heule 2013)](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/40671.pdf)
 
-### Adopt
+## Adopt
 
 - D1 aggregates own displayed cumulative counts. Analytics Engine sampling and three-month retention make it unsuitable as that source.
 - Update daily rows instead of retaining raw events. D1 documentation does not define a per-second write ceiling.
@@ -38,20 +38,20 @@
 - Missing bot metadata alone does not exclude a request. Honor Do Not Track and Global Privacy Control.
 - Owners see aggregate counts only. Apply HTML no-transform to prevent automatic third-party analytics script injection.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not use account-only Web Analytics or zone GraphQL Analytics for owner-facing counts.
 - Do not add analytics cookies, localStorage, canvas fingerprints, complete referrers, or navigation histories.
 - IP and User-Agent hashes still require tracking-law review.
 - Do not add Durable Objects or HyperLogLog for traffic that bounded D1 aggregates can handle.
 
-### Provenance
+## Provenance
 
 - Cloudflare sources establish binding limits and retention. Legal sources inform risk review and do not replace legal advice.
 - The paid IAB/ABC bot list is not used. Public-domain isbot supplies User-Agent detection.
 - See [data minimization](insights-data-minimization.md) for privacy and detailed-aggregation boundaries.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/cv-views.ts`
 - `apps/server/src/cv-views.test.ts`

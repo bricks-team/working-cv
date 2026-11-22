@@ -15,8 +15,6 @@ coverage/
 .artifacts/
 playwright-report/
 test-results/
-# Yarn Berry (node-modules linker)
-# Keep .yarn/releases committed; ignore caches & generated state.
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
@@ -26,16 +24,12 @@ test-results/
 .yarn/install-state.gz
 .pnp.*
 
-# IDE
 .idea/
 
-# Local tool configs
 .mcp.json
 opencode.json
 .design-farmer/
 
-# Storybook
 storybook-static/
 
-# Cloudflare
 .wrangler/

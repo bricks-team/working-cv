@@ -85,7 +85,7 @@ export function createMediaWriteService({
           const intent = parseIntent(
             await (await cipher).decrypt(stored, `media-write:${id}`, JOURNAL_VERSION),
           );
-          /** Only writes settled before cleanup can no longer recreate the object afterward. */
+
           const settledBeforeCleanup = await journal.get(`${SETTLED_PREFIX}${id}`);
           if (!(await shouldKeepObject(intent.userId, intent.objectKey)))
             await deleteObject(intent.objectKey);
@@ -149,7 +149,6 @@ export function createRuntimeMediaWriteService(
   });
 }
 
-/** The journal is persisted before R2 accepts bytes and remains until the write has settled. */
 export function createGuardedMediaBucket(
   bindings: ServerBindings,
   accountIsActive: (userId: string) => Promise<boolean>,

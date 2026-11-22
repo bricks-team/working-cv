@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-08-14
 
-### Sources
+## Sources
 
 - [www.linkedin.com adding a company name and logo to a profile](https://www.linkedin.com/help/linkedin/answer/a545605/adding-a-company-name-and-logo-to-a-profile?lang=en)
 - [www.linkedin.com a1399545](https://www.linkedin.com/help/linkedin/answer/a1399545)
@@ -83,7 +83,7 @@
 - [www.wipro.com about us](https://www.wipro.com/about-us/)
 - [www.nestle.com about](https://www.nestle.com/about)
 
-### Adopt
+## Adopt
 
 - Link experience to a company ID only after directory selection. Preserve free-text names and selected-name snapshots.
 - Show logos only for approved, unexpired rows. Require source revision, individual license, brand guidance, and review dates.
@@ -94,14 +94,14 @@
 - Prefer familiar experience-entry names and retain legal or brand aliases.
 - Use search priority only for stable exact-match and language ordering. Preserve name snapshots after later company renaming.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - A repository license does not grant trademark permission. Do not fetch external SVG CDNs or company assets directly in user interfaces.
 - Do not invent logos, letter avatars, or inferred images for missing companies. Logos identify search results and are not downloadable assets.
 - Reject sources that prohibit redistribution or require separate written permission. NAVER, Cloudflare, GitHub, and GitLab logos remain unregistered.
 - Directory selection does not verify employment. Do not derive employment statistics from private CV company IDs.
 
-### Provenance
+## Provenance
 
 - LinkedIn associates logos with selected company Pages. Use only that relationship. Do not copy LinkedIn data or assets.
 - Simple Icons is a source-discovery aid. Its CC0 repository does not grant individual trademark rights.
@@ -109,7 +109,7 @@
 - Atlassian distributes official marks and permits independent marks in clear interfaces that also display the company name.
 - This note does not replace legal advice or permission from a rights holder.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0001_directory-data.sql`

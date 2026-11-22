@@ -2,29 +2,29 @@
 
 - Reviewed: 2026-08-22
 
-### Sources
+## Sources
 
 - [JSON Resume schema](https://jsonresume.org/schema)
 - [github.com jsonresume theme even](https://github.com/rbardini/jsonresume-theme-even)
 - [Europass CV](https://europa.eu/europass/en/create-europass-cv)
 
-### Adopt
+## Adopt
 
 - Public CVs and PDFs render profile, experience, education, projects, and certifications in that order.
 - Keep sidebar and output order consistent so editing positions match document positions.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not copy JSON Resume or Europass field names, markup, or styles.
 - Commercial claims about recruiter reading time do not establish section order. Do not use those claims to justify the order.
 
-### Provenance
+## Provenance
 
 - JSON Resume defines basics, work, education, skills, and projects in sequence, and its official theme follows that order.
 - This product has no skills section and places education, projects, and certifications after experience.
 - Europass places personal details, work, education, skills, and additional information in sequence. Projects belong to additional information.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/web/src/components/cv-view.tsx`
 - `apps/web/src/lib/export-cv-pdf.tsx`

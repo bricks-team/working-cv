@@ -118,7 +118,7 @@ describe("CV document persistence", () => {
         profile: { links: [{ label: "Unsafe", url: "javascript:alert(1)" }] },
       }),
     ]) {
-      // eslint-disable-next-line no-await-in-loop -- Each rejection is verified before the next input.
+      // eslint-disable-next-line no-await-in-loop
       await expect(
         saveCvDocument(context, { payload, version: 1, expectedRevision: 0 }),
       ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
@@ -172,7 +172,7 @@ describe("CV document persistence", () => {
 
   it("bounds history and prevents access across accounts", async () => {
     for (let revision = 0; revision < 52; revision++) {
-      // eslint-disable-next-line no-await-in-loop -- Each write requires the preceding revision.
+      // eslint-disable-next-line no-await-in-loop
       await save(revision);
     }
     expect(await loadCvHistory(context)).toHaveLength(50);
