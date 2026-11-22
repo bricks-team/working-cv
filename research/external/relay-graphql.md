@@ -2,33 +2,33 @@
 
 - Reviewed: 2026-10-25
 
-### Sources
+## Sources
 
 - [Relay queries](https://relay.dev/docs/guided-tour/rendering/queries/)
 - [Relay fragments](https://relay.dev/docs/guided-tour/rendering/fragments/)
 - [Global object identification](https://relay.dev/graphql/objectidentification.htm)
 - [Cursor connections](https://relay.dev/graphql/connections.htm)
 
-### Adopt
+## Adopt
 
 - Keep page queries and colocated child fragments with generated artifacts.
 - Use stable object IDs for query and mutation normalization. Node refetch preserves identity fields and applies owner authorization.
 - Let Relay own normalized caching. Cancel abandoned requests through the network observable.
 - Keep bounded samples distinct from paginated connections.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not serialize query references through Start loaders without a retention and hydration contract.
 - Do not split the versioned CV payload without replacing its atomic revision and publication guarantees.
 - Do not add unused connection adapters to bounded lists.
 
-### Provenance
+## Provenance
 
 - Reviewed official Relay v21.0.1 documentation and the object-identification and connection specifications.
 - Apply behavior contracts only. No example source or documentation text is copied.
 - Start serialization and encrypted document storage limit what this repository adopts. Relay does not require these decisions.
 
-### Local Evidence
+## Local Evidence
 
 - `docs/relay.md`
 - `apps/web/src/lib/relay/environment.ts`

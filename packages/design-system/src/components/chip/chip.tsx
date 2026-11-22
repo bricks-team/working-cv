@@ -66,7 +66,7 @@ function ChipRadioItem({ className, size = "medium", ...props }: ChipRadioItemPr
     <Radio.Root
       className={cn(chipClasses, chipSizeClasses[size], className)}
       nativeButton
-      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Radio.Root merges the compound label children into this rendered button.
+      // oxlint-disable-next-line jsx-a11y/control-has-associated-label
       render={<button type="button" />}
       {...props}
     />

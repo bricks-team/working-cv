@@ -18,7 +18,7 @@ export const getServerSession = createServerFn({ method: "GET" }).handler(async 
   headers.set("cookie", cookie);
   if (clientIp) {
     headers.set("cf-connecting-ip", clientIp);
-    /** Same-zone Worker subrequests derive CF-Connecting-IP from x-real-ip. */
+
     headers.set("x-real-ip", clientIp);
   }
   const response = await requestBrowser("/api/auth/get-session", {

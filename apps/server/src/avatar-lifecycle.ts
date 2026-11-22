@@ -56,7 +56,7 @@ export function createAvatarLifecycle({
       .orderBy(asc(avatarObject.updatedAt), asc(avatarObject.objectKey))
       .limit(25);
     for (const avatar of obsolete) {
-      // eslint-disable-next-line no-await-in-loop -- Bound cleanup memory and R2 calls to one object at a time.
+      // eslint-disable-next-line no-await-in-loop
       await finishDeletion(avatar);
     }
   }
@@ -194,7 +194,7 @@ export function createAvatarLifecycle({
       const results = [];
       for (const avatar of pending) {
         results.push(
-          // eslint-disable-next-line no-await-in-loop -- Each invocation claims at most 25 objects and performs bounded sequential cleanup.
+          // eslint-disable-next-line no-await-in-loop
           await (async () => {
             const [claimed] = await db
               .update(avatarObject)

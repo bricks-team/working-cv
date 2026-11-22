@@ -703,7 +703,6 @@ async function resolvePdfAvatar(avatarUrl: string | undefined) {
   if (!avatarUrl) return undefined;
   if (cachedPdfAvatar?.url === avatarUrl) return cachedPdfAvatar.promise;
   const promise = loadPdfAvatar(avatarUrl).catch(() => {
-    // Provider avatars often refuse CORS fetch(); keep exporting without an image.
     if (cachedPdfAvatar?.promise === promise) cachedPdfAvatar = undefined;
     return undefined;
   });

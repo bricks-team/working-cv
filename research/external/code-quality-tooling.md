@@ -2,7 +2,10 @@
 
 - Reviewed: 2026-10-28
 
-### Sources
+## Sources
+
+- [github-slugger](https://github.com/Flet/github-slugger/tree/v2.0.0)
+- [Inlang message format](https://inlang.com/m/reootnfj/plugin-inlang-messageFormat/changelog)
 
 - [Oxlint JavaScript plugins](https://oxc.rs/docs/guide/usage/linter/js-plugins.html)
 - [Writing Oxlint plugins](https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html)
@@ -37,7 +40,10 @@
 - [Husky get started](https://typicode.github.io/husky/get-started.html)
 - [Husky CI configuration](https://typicode.github.io/husky/how-to.html#ci-server-and-docker)
 
-### Adopt
+## Adopt
+
+- Use github-slugger for GitHub heading anchors. Pass the rendered heading text and reuse the slugger within each document.
+- Use the configured Inlang plugin version to parse message catalogs. Compare inputs and markup names across locales.
 
 - Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Exercise the installed CLI in regression tests because this API remains alpha.
 - Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
@@ -60,7 +66,7 @@
 - Reject unused lint-disable directives. Limit commit scopes to repository workspaces.
 - Keep Husky as the local hook runner and disable it during CI installation.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not use private Tailwind compiler APIs to guess every valid utility. Limit rules to owned semantic namespaces and observed failure patterns.
 - Do not turn subjective hierarchy decisions into universal lint errors or replace tokens without checking their intended role.
@@ -69,11 +75,14 @@
 - Do not ban or automatically rewrite all type assertions at library boundaries.
 - Do not add orchestration dependencies for staged-file checks.
 
-### Provenance
+## Provenance
+
+- github-slugger 2.0.0 uses the ISC license. Use the package as a development dependency.
+- Keep the lint dependency on Inlang message format at the version in the web project settings.
 
 - Use official configuration contracts only. Do not copy example implementations.
 
-### Local Evidence
+## Local Evidence
 
 - `scripts/oxlint-design-plugin.mjs`
 - `scripts/oxlint-design-plugin.test.mjs`

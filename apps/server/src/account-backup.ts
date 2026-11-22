@@ -85,13 +85,12 @@ async function* serializeArray<T>(
   load: (entry: T) => Promise<unknown>,
 ): AsyncGenerator<string> {
   for (const [index, entry] of entries.entries()) {
-    // eslint-disable-next-line no-await-in-loop -- Backpressure must bound decoded document and media memory.
+    // eslint-disable-next-line no-await-in-loop
     const value = await load(entry);
     yield (index ? "," : "") + JSON.stringify(value);
   }
 }
 
-/** Each document and image is loaded only when the download consumer requests the next chunk. */
 export function createAccountBackupStream(
   data: AccountExport,
   dependencies: BackupStreamDependencies,

@@ -1987,6 +1987,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@inlang/plugin-message-format@npm:4.4.0":
+  version: 4.4.0
+  resolution: "@inlang/plugin-message-format@npm:4.4.0"
+  dependencies:
+    flat: "npm:^6.0.1"
+  checksum: 10c0/f6e2c2b28ded001c97c92ef5e6442909068abf81070b22e96d294c865d60c6b80bff20149b7e687045c34987ac1084214b2bbc733eb6e36f55e3d89f9e3b586f
+  languageName: node
+  linkType: hard
+
 "@inlang/recommend-sherlock@npm:^0.2.1":
   version: 0.2.1
   resolution: "@inlang/recommend-sherlock@npm:0.2.1"
@@ -4757,8 +4766,10 @@ __metadata:
     "@babel/parser": "npm:^8.0.8"
     "@commitlint/cli": "npm:^21.2.4"
     "@commitlint/config-conventional": "npm:^21.2.4"
+    "@inlang/plugin-message-format": "npm:4.4.0"
     "@playwright/test": "npm:^1.64.1"
     "@types/node": "npm:^26.6.5"
+    github-slugger: "npm:2.0.0"
     husky: "npm:^9.1.7"
     mdast-util-from-markdown: "npm:^2.1.0"
     mdast-util-gfm: "npm:^3.1.0"
@@ -6227,6 +6238,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"flat@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "flat@npm:6.0.1"
+  bin:
+    flat: cli.js
+  checksum: 10c0/9dc0dbe6e2acc012512a53130d9ba1c82c1a596cdca91b23d11716348361c4a68928409bb4433c4493a17595c3efd0cab9f09e23dd3f9962a58af225c3efc23a
+  languageName: node
+  linkType: hard
+
 "fontkit@npm:^2.0.2, fontkit@npm:^2.0.4":
   version: 2.0.4
   resolution: "fontkit@npm:2.0.4"
@@ -6297,6 +6317,13 @@ __metadata:
   dependencies:
     resolve-pkg-maps: "npm:^1.0.0"
   checksum: 10c0/22119bb5b7e37b922a973bfb50deac89ca845cef50a24cd27b6c628f314e91a2bccceb186e0b5183e231ad6480d7173738912975332caf60678af39b7236eeac
+  languageName: node
+  linkType: hard
+
+"github-slugger@npm:2.0.0":
+  version: 2.0.0
+  resolution: "github-slugger@npm:2.0.0"
+  checksum: 10c0/21b912b6b1e48f1e5a50b2292b48df0ff6abeeb0691b161b3d93d84f4ae6b1acd6ae23702e914af7ea5d441c096453cf0f621b72d57893946618d21dd1a1c486
   languageName: node
   linkType: hard
 

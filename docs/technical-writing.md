@@ -1,7 +1,7 @@
 # Technical writing
 
 Use the writing principles in [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) for technical text.
-Use English for technical documentation, specs, and necessary code comments.
+Use English for technical documentation and specs.
 Preserve product translations, legal notices, technical names, source attribution, code, and URLs.
 
 ## Write
@@ -25,21 +25,19 @@ Preserve security boundaries, recovery steps, compatibility constraints, source 
 
 ## Comments
 
-Prefer names, types, and small functions to explanatory comments.
-Keep JSDoc only for constraints that code cannot express, such as security, ordering, compatibility, or resource lifetime.
-Keep compiler directives, generated notices, and legal attribution.
-Do not repeat TypeScript types or describe obvious return values.
+Use names, types, and tests instead of explanatory comments.
+Put durable constraints in the document that owns the contract.
+Keep directives that tooling requires and notices that license terms require.
+Do not edit generated notices or comments in applied migrations.
 
 ## Check
 
 Run `yarn quality:writing` for repository text. For a publication draft, run `yarn quality:writing -- /tmp/body.md`.
-The checker reads Markdown syntax and JavaScript or TypeScript comment syntax.
-It checks sentence length, selected complex phrases, duplicate paragraphs, English prose, document ownership, and local document links.
-Numbered instructions have a 20-word limit. Other sentences have a 25-word limit.
-For instructions outside numbered lists, check the 20-word limit by hand.
-Code, quoted sources, URLs, and approved exclusions retain their original contents.
+The checker reads Markdown and JavaScript or TypeScript comments.
+It checks headings, links, duplicate paragraphs, sentence length, selected phrases, document ownership, and template instructions.
+It applies the 20-word limit to recognized commands regardless of list style. Other sentences have a 25-word limit.
+For ambiguous sentences, check the correct limit by hand. Review meaning, voice, and terminology by hand.
 
-Check meaning, active voice, terminology, and excluded formats by hand.
+Full documents start with one H1. Pull request and issue templates start at H2.
+Use the next heading level for a subsection.
 The checker does not verify facts or certify compliance with the STE dictionary.
-Product strings and legal documents are outside this technical writing check.
-CSS, GraphQL, shell, HTML, JSON, and YAML comments require manual review.

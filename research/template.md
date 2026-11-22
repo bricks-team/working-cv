@@ -10,23 +10,23 @@ Follow [technical writing](../docs/technical-writing.md).
 
 - Reviewed: YYYY-MM-DD
 
-### Sources
+## Sources
 
 - [Primary source](https://example.com/source)
 
-### Adopt
+## Adopt
 
 - State what the repository adopts. Explain why.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - State what the repository does not adopt.
 
-### Provenance
+## Provenance
 
 - Record the license, reviewed revision, and copying restrictions.
 
-### Local Evidence
+## Local Evidence
 
 - `packages/example/source.ts`
 ```
@@ -36,15 +36,15 @@ Follow [technical writing](../docs/technical-writing.md).
 ```markdown
 # Decision
 
-### Decision
+## Decision
 
 - State the current contract.
 
-### Rationale
+## Rationale
 
 - Explain why this decision needs a document.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/example/source.ts`
 ```

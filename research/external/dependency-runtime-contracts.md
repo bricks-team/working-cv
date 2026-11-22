@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-11-01
 
-### Sources
+## Sources
 
 - [github.com migration 1.x.md](https://github.com/cloudflare/workers-oauth-provider/blob/main/docs/migration-1.x.md)
 - [rolldown.rs OutputOptions.codeSplitting](https://rolldown.rs/reference/OutputOptions.codeSplitting)
@@ -17,7 +17,7 @@
 
 - [MDN form-action directive](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action)
 
-### Adopt
+## Adopt
 
 - Allow the validated OAuth callback origin in the approval form policy. Browser handling of form redirects differs.
 - Fix the OAuth canonical resource to `/mcp` on the validated `BETTER_AUTH_URL` origin.
@@ -32,18 +32,18 @@
 - Resolve the docgen plugin's Glob 13 dependency to Glob 14.0.2 until its dependency range includes a fixed release.
 - Glob 14 supports Node 22 and depends on Minimatch 11. Verify the plugin through the Storybook build.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not derive token audiences from request Host headers or accept grants for other resources.
 - Do not disable SDK schema checks.
 - Do not introduce request payload logging or client-selected correlation identifiers during dependency upgrades.
 
-### Provenance
+## Provenance
 
 - Review official runtime and migration contracts. Package manifests and the lockfile own installed versions.
 - No example code or user data is copied.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/oauth-consent-page.ts`
 - `apps/server/src/entry.ts`

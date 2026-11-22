@@ -15,7 +15,7 @@ export const test = base.extend({
       .slice(0, 16)
       .match(/.{4}/g)
       ?.join(":");
-    /** Local cases must not consume one shared IP rate-limit bucket. */
+
     await use({ ...extraHTTPHeaders, "cf-connecting-ip": `2001:db8::${suffix}` });
   },
 });

@@ -1,10 +1,11 @@
-#!/usr/bin/env node
-
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { parse } from "@babel/parser";
+import { readFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { repositoryFiles } from "./check-writing.mjs";
 
-const FORBIDDEN_WEB_IMPORTS = [
+const forbiddenWebImports = [
+  "@working-cv/server",
   "@pothos/core",
   "@pothos/plugin-relay",
   "better-auth/adapters",
@@ -15,44 +16,61 @@ const FORBIDDEN_WEB_IMPORTS = [
   "~/lib/graphql",
 ];
 
-const IMPORT_RE = /(?:from\s+|import\s*)["']([^"']+)["']/g;
-
 export function findForbiddenWebImports(source, file) {
+  const plugins = [];
+  if (/\.[cm]?tsx?$/.test(file)) plugins.push("typescript");
+  if (/\.[jt]sx$/.test(file)) plugins.push("jsx");
+  const tree = parse(source, { sourceType: "unambiguous", plugins });
+  const server = resolve("apps/server");
   const violations = [];
-  for (const match of source.matchAll(IMPORT_RE)) {
-    const specifier = match[1];
+  const visit = (node) => {
+    if (!node || typeof node.type !== "string") return;
     if (
-      FORBIDDEN_WEB_IMPORTS.some(
-        (forbidden) => specifier === forbidden || specifier.startsWith(`${forbidden}/`),
-      )
+      [
+        "ImportDeclaration",
+        "ExportNamedDeclaration",
+        "ExportAllDeclaration",
+        "ImportExpression",
+        "TSImportType",
+      ].includes(node.type)
     ) {
-      violations.push(`${file}: forbidden server import ${specifier}`);
+      const target = node.source ?? node.argument;
+      const specifier =
+        target?.type === "StringLiteral"
+          ? target.value
+          : target?.type === "TemplateLiteral" && target.expressions.length === 0
+            ? target.quasis[0].value.cooked
+            : null;
+      if (specifier) {
+        const targetPath = specifier.startsWith(".") ? resolve(dirname(file), specifier) : null;
+        if (
+          forbiddenWebImports.some(
+            (name) => specifier === name || specifier.startsWith(name + "/"),
+          ) ||
+          targetPath === server ||
+          targetPath?.startsWith(server + sep)
+        ) {
+          violations.push(
+            `${file}:${target.loc.start.line}:${target.loc.start.column + 1}: forbidden server import ${specifier}`,
+          );
+        }
+      }
     }
-  }
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) child.forEach(visit);
+      else visit(child);
+    }
+  };
+  visit(tree.program);
   return violations;
 }
 
-export function checkWorkspaceBoundaries(files) {
-  return files.flatMap((file) =>
-    existsSync(file) ? findForbiddenWebImports(readFileSync(file, "utf8"), file) : [],
-  );
-}
-
-function trackedWebFiles() {
-  return execFileSync("git", ["ls-files", "apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"], {
-    encoding: "utf8",
-  })
-    .split("\n")
-    .filter(Boolean);
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const violations = checkWorkspaceBoundaries(trackedWebFiles());
-  for (const violation of violations) {
-    console.error(violation);
-  }
-  if (violations.length > 0) {
-    process.exit(1);
-  }
-  console.log("Web workspace boundary is clean.");
+  const files = repositoryFiles().filter((file) => /^apps\/web\/src\/.*\.[cm]?[jt]sx?$/.test(file));
+  const violations = files.flatMap((file) =>
+    findForbiddenWebImports(readFileSync(file, "utf8"), file),
+  );
+  for (const violation of violations) console.error(violation);
+  if (violations.length) process.exitCode = 1;
+  else console.log("Web workspace boundary is clean.");
 }

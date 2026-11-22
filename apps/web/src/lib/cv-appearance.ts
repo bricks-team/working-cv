@@ -62,7 +62,6 @@ function mixColors(color: RgbColor, target: RgbColor, targetWeight: number): Rgb
   ];
 }
 
-/** The fallback must meet WCAG AA's 4.5:1 minimum against the reference luminance. */
 function ensureContrast(color: RgbColor, referenceLuminance: number, fallback: RgbColor): RgbColor {
   if (getContrastRatio(getLuminance(color), referenceLuminance) >= 4.5) {
     return color;

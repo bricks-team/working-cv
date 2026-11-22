@@ -7,6 +7,13 @@ Verify these targets in an isolated rehearsal each month and after storage or ke
 
 ## Deployment and schema checks
 
+Pull request CI compares applied SQL files and their metadata with the protected base.
+Append new migration entries. Do not change or reorder existing entries.
+To run the same comparison locally, run `yarn quality:migrations origin/main`.
+
+Baseline replacement requires separate operational authorization. Do not bypass the check in a migration pull request.
+Record the approved replacement, checkpoint, and recovery plan in the dedicated transition issue before the change.
+
 Deploy server support for new CV document fields before deploying web writers.
 Open browser tabs keep the old document schema. That schema can reject documents with new fields.
 Reload those tabs to use the deployed reader. Do not remove unknown fields to force a stale client save.
@@ -147,7 +154,8 @@ Existing product events remain available for feature-use analysis.
 
 Account downloads have a 160 MiB limit.
 A D1 batch fixes the account, documents, lists, and image registry snapshot.
-History, copies, and images stream one entry at a time.
+History, copies, and images stream one entry at a time. The server loads each entry on demand.
+The response is private and cannot enter a shared cache.
 Every referenced image must exist in that registry snapshot and at its exact physical key.
 A referenced managed avatar must also exist.
 If history or copies disappear or ciphertext changes during download, retry at a stable point.
@@ -161,7 +169,7 @@ Owners can read and restore application copies and history through GraphQL. No w
 ## Unfinished external writes
 
 The `cv_image` registry records `uploading`, `ready`, `checking`, and `deleting` states with operation identifiers.
-New document references require `ready`.
+New document references require `ready`. The document write checks this condition in the same SQL statement.
 Deletion reserves `checking`, then inspects current documents, publication, history, and copies.
 Referenced images return to `ready` and retain their deletion request time.
 The scheduled job checks references again. When no references remain, it removes objects and registry entries. This frees upload capacity.

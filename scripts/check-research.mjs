@@ -22,8 +22,10 @@ const internalSections = [
 function sectionContent(source, heading) {
   const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return source
-    .match(new RegExp(`(?:^|\\n)### ${escapedHeading}[ \\t]*\\n([\\s\\S]*?)(?=\\n#{1,3} |$)`))?.[1]
-    .trim();
+    .match(
+      new RegExp(`(?:^|\\n)## ${escapedHeading}[ \\t]*\\n(?<content>[\\s\\S]*?)(?=\\n#{1,2} |$)`),
+    )
+    ?.groups.content.trim();
 }
 
 function violation(ruleId, message) {
@@ -62,8 +64,9 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
 
   const evidence = sectionContent(source, "Local Evidence");
   const evidencePaths = [
-    ...(evidence?.matchAll(/`((?:apps|packages|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g) ??
-      []),
+    ...(evidence?.matchAll(
+      /`(?<path>(?:apps|packages|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g,
+    ) ?? []),
   ];
   if (evidence && evidencePaths.length === 0) {
     violations.push(
@@ -71,7 +74,7 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
     );
   }
   for (const match of evidencePaths) {
-    const evidencePath = match[1];
+    const evidencePath = match.groups.path;
     if (!pathExists(evidencePath)) {
       violations.push(
         violation(

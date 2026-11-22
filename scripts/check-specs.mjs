@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkDocumentLinks } from "./check-writing.mjs";
+import { documentHeadingAnchors } from "./check-writing.mjs";
 
 export function checkSpecs(registry, root = process.cwd()) {
   const violations = [];
@@ -25,17 +25,19 @@ export function checkSpecs(registry, root = process.cwd()) {
       continue;
     }
     const anchors = new Set();
+    const headings = documentHeadingAnchors(readFileSync(resolve(root, entry.document), "utf8"));
     for (const clause of entry.clauses) {
-      if (typeof clause.anchor !== "string" || !clause.anchor || anchors.has(clause.anchor))
+      let anchor;
+      try {
+        if (typeof clause.anchor === "string") anchor = decodeURIComponent(clause.anchor);
+      } catch {
+        anchor = undefined;
+      }
+      if (!anchor || anchors.has(anchor))
         violations.push(`${entry.id}: Invalid or duplicate clause anchor`);
-      anchors.add(clause.anchor);
-      violations.push(
-        ...checkDocumentLinks(
-          `[Clause](./${entry.document.split("/").at(-1)}#${clause.anchor})`,
-          entry.document,
-          root,
-        ).map((item) => `${entry.id}: ${item.message}`),
-      );
+      else if (!headings.has(anchor))
+        violations.push(`${entry.id}: Missing heading: ${entry.document}#${clause.anchor}`);
+      anchors.add(anchor);
       for (const field of ["source", "tests"]) {
         if (!Array.isArray(clause[field]) || !clause[field].length) {
           violations.push(`${entry.id}/${clause.anchor}: Missing ${field} bindings`);

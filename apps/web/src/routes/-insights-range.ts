@@ -6,7 +6,6 @@ export const ROLLING_WINDOW_HOURS = 24;
 
 const DEFAULT_INSIGHTS_PRESET: InsightsRangePreset = "24h";
 
-/** Use hours for rolling windows or day bounds for calendar ranges. Never combine both modes. */
 export interface InsightsRange {
   readonly from: string | null;
   readonly hours: number | null;
@@ -22,12 +21,10 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
-/** Aggregates are bucketed by UTC day, so every range boundary follows UTC too. */
 function toUtcDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Rolling buckets are keyed by whole UTC hours, matching the server. */
 function toUtcHour(date: Date): string {
   return date.toISOString().slice(0, 13);
 }

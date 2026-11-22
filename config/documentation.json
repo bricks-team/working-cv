@@ -37,7 +37,7 @@
       "owner": "self"
     },
     {
-      "pattern": ".github/*.md",
+      "pattern": ".github/**/*.md",
       "owner": "docs/issue-workflow.md"
     },
     {

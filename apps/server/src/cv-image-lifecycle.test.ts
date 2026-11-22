@@ -444,7 +444,7 @@ describe("atomic CV image lifecycle", () => {
     );
     for (let pass = 0; pass < 3; pass++) {
       fixture.advance();
-      // eslint-disable-next-line no-await-in-loop -- Each scheduled sweep observes the previous sweep's persisted progress.
+      // eslint-disable-next-line no-await-in-loop
       await fixture.lifecycle.resume();
     }
     const retained = images.find((image) => image.imageId === IMAGE_ID);

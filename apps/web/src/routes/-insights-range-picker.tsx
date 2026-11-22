@@ -23,7 +23,6 @@ export default function InsightsRangePicker({
   to,
   value,
 }: InsightsRangePickerProps) {
-  /** A half range must stay local until both bounds can be committed together. */
   const [draft, setDraft] = useState<DateRange | null>(null);
   const [startDate, endDate] = draft ?? [toCalendarDate(from), toCalendarDate(to)];
   const commit = (next: DateRange) => {

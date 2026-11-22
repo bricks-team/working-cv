@@ -7,7 +7,6 @@ export const MAX_CV_IMAGES_PER_USER = 60;
 const INTERRUPTED_OPERATION_AGE_MS = 15 * 60 * 1000;
 export type CvImageRecord = typeof cvImage.$inferSelect;
 
-/** This predicate must execute in the same statement as the document write. */
 export function cvImagesReady(userId: string, document: CvDocument) {
   const ids = [...cvDocumentImageIds(document)];
   return sql`NOT EXISTS (

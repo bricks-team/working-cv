@@ -36,7 +36,6 @@ test("keeps session navigation reads outside the credential-attempt limit", asyn
   );
 });
 
-/** The visibility control updates optimistically, so only the served page proves the change landed. */
 async function expectPageServes(page: Page, url: string, text: string) {
   await expect(async () => {
     await page.goto(url);

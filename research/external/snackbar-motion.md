@@ -2,26 +2,26 @@
 
 - Reviewed: 2026-08-08
 
-### Sources
+## Sources
 
 - [Base UI Toast](https://base-ui.com/react/components/toast)
 
-### Adopt
+## Adopt
 
 - Use the primitive's CSS variables for toast height and stack position.
 - Animate stack movement, entry, and exit with transform and opacity only.
 - Preserve focus and hover pause, F6 navigation, and swipe dismissal.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not shrink overlapping notifications in ways that hide information.
 - Do not copy external colors, spacing, shadows, or class names.
 
-### Provenance
+## Provenance
 
 - Base UI 1.6 documentation establishes behavior and CSS variables. Local tokens define independent styling.
 
-### Local Evidence
+## Local Evidence
 
 - `packages/design-system/src/components/snackbar/snackbar.tsx`
 - `packages/design-system/src/components/snackbar/snackbar.module.css`

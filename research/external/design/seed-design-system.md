@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-08-17
 
-### Sources
+## Sources
 
 - [SEED Design `ee090a3`](https://github.com/daangn/seed-design/tree/ee090a39c3df7fe5ae37f695871a66d5e4085151)
 - [seed-design.io badge](https://seed-design.io/docs/components/badge)
@@ -18,7 +18,7 @@
 - [SEED Skeleton source](https://github.com/daangn/seed-design/blob/ee090a39c3df7fe5ae37f695871a66d5e4085151/packages/qvism-preset/src/recipes/skeleton.ts)
 - [SEED animation keyframes](https://github.com/daangn/seed-design/blob/ee090a39c3df7fe5ae37f695871a66d5e4085151/packages/qvism-preset/src/keyframes.ts)
 
-### Adopt
+## Adopt
 
 - Compose reusable components from semantic slots and explicit interaction states.
 - Preserve navigation current, disabled, collapsed, focus, and responsive states.
@@ -30,18 +30,18 @@
 - Skeletons show structure and shimmer. Overlap fade-out and fade-in when content becomes ready.
 - Use separate entrance and exit easing. Reduced motion reveals ready content immediately.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not copy SEED source, recipes, token names, icons, branding, package APIs, or runtime dependencies.
 - Do not add abstractions without a local control or workflow need.
 - Local design, accessibility tests, and source take precedence over external examples.
 - Do not replace the local picker with complete external wheel or calendar runtimes.
 
-### Provenance
+## Provenance
 
 - Reviewed SEED revisions use Apache-2.0. Use the observed behavior as a reference for an independent implementation. This repository owns its APIs, tokens, icons, and assets.
 
-### Local Evidence
+## Local Evidence
 
 - `DESIGN.md`
 - `packages/design-system/src/components/side-navigation/side-navigation.tsx`

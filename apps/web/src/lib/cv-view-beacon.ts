@@ -26,9 +26,6 @@ export function referrerOrigin(value: string): string {
   }
 }
 
-/**
- * Wait for prerender activation to avoid counting an unseen page.
- */
 function whenActivated(run: () => void) {
   const doc = document as Document & { prerendering?: boolean };
   if (!doc.prerendering) {

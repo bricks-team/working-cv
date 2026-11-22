@@ -2,14 +2,14 @@
 
 - Reviewed: 2026-09-26
 
-### Sources
+## Sources
 
 - [Cloudflare Workers OAuth Provider source](https://github.com/cloudflare/workers-oauth-provider/blob/main/src/oauth-provider.ts)
 - [Cloudflare Workers KV limits](https://developers.cloudflare.com/kv/platform/limits/)
 - [Cloudflare Workers KV list keys](https://developers.cloudflare.com/kv/api/list-keys/)
 - [Better Auth session management](https://better-auth.com/docs/concepts/session-management)
 
-### Adopt
+## Adopt
 
 - D1 owns sessions. Revoke them with one owner-scoped SQL statement and foreign-key cleanup.
 - Page OAuth token, grant, and usage prefixes in small batches. The installed revokeGrant scans all linked tokens and is unsuitable for bulk cleanup.
@@ -19,18 +19,18 @@
 - KV listing delay has no assumed upper bound. Markers and the ledger block access while journals and orphan sweeps reclaim late-visible objects.
 - Preserve active account keys.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - An elapsed wait or empty page does not establish physical deletion from every replica.
 - Do not store plaintext sessions, tokens, or user identifiers in cleanup progress.
 
-### Provenance
+## Provenance
 
 - The original review checked OAuth Provider 0.10.3 dist/oauth-provider.js and official source for internal key and revocation contracts.
 - The current dependency is 1.2.3. Regression tests protect this internal dependency during upgrades.
 - No upstream implementation code is copied.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/account.ts`
 - `apps/server/src/account-cleanup.test.ts`

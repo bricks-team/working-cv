@@ -42,7 +42,7 @@ for (const locale of ["en", "ko"]) {
         "/legals/terms",
         "/missing/page",
       ]) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- Each step navigates the same page.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         await test.step(path, async () => {
           await page.goto(path);
           await expect
@@ -76,7 +76,7 @@ for (const locale of ["en", "ko"]) {
           "certifications",
           "settings",
         ]) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- Each step navigates the same page.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           await isolatedTest.step(section, async () => {
             await page.goto(`/dashboard?section=${section}`);
             await expect(page.locator("[data-dashboard-ready]")).toBeVisible();
@@ -100,7 +100,7 @@ for (const locale of ["en", "ko"]) {
           });
         }
         for (const path of ["/insights", "/mcp"]) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- Each step navigates the same page.
+          // oxlint-disable-next-line eslint/no-await-in-loop
           await isolatedTest.step(path, async () => {
             await page.goto(path);
             await expect

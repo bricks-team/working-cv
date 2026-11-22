@@ -240,9 +240,9 @@ export const publicCv = sqliteTable(
     payload: text("payload").notNull(),
     version: integer("version").notNull(),
     discoverable: integer("discoverable", { mode: "boolean" }).notNull().default(false),
-    /** When off, the snapshot is reachable only through the share link. */
+
     publicUrlEnabled: integer("public_url_enabled", { mode: "boolean" }).notNull().default(true),
-    /** Unguessable slug that addresses the snapshot without exposing the username. */
+
     shareToken: text("share_token"),
     displayName: text("display_name"),
     headline: text("headline"),
@@ -258,7 +258,6 @@ export const publicCv = sqliteTable(
   ],
 );
 
-/** Store aggregate counts only; never retain raw view events. */
 export const cvViewDaily = sqliteTable(
   "cv_view_daily",
   {
@@ -288,7 +287,6 @@ export const cvViewHourly = sqliteTable(
   ],
 );
 
-/** Daily visitor hashes and their salts expire together after the retention window. */
 export const cvViewVisitor = sqliteTable(
   "cv_view_visitor",
   {
@@ -304,7 +302,6 @@ export const cvViewVisitor = sqliteTable(
   ],
 );
 
-/** Count distinct visitor keys across hourly rows. Summing buckets double-counts returning visitors. */
 export const cvViewVisitorHour = sqliteTable(
   "cv_view_visitor_hour",
   {
@@ -320,7 +317,6 @@ export const cvViewVisitorHour = sqliteTable(
   ],
 );
 
-/** Delete each random daily salt with its visitor rows. Other secrets cannot reconstruct an expired salt. */
 export const cvViewSalt = sqliteTable("cv_view_salt", {
   day: text("day").primaryKey(),
   salt: text("salt").notNull(),

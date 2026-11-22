@@ -90,7 +90,7 @@ export function createLocalD1() {
       try {
         const results = [];
         for (const statement of statements) {
-          // eslint-disable-next-line no-await-in-loop -- D1 batches execute statements in order.
+          // eslint-disable-next-line no-await-in-loop
           results.push(await statement.all<T>());
         }
         sqlite.exec("COMMIT");

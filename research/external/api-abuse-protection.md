@@ -2,7 +2,7 @@
 
 - Reviewed: 2026-09-26
 
-### Sources
+## Sources
 
 - [Cloudflare Workers Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 - [Cloudflare HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/)
@@ -12,7 +12,7 @@
 - [GraphQL Yoga CSRF Prevention](https://the-guild.dev/graphql/yoga-server/docs/features/csrf-prevention)
 - [GraphQL Yoga Introspection](https://the-guild.dev/graphql/yoga-server/docs/features/introspection)
 
-### Adopt
+## Adopt
 
 - The application allowlist owns GraphQL CORS. Disable Yoga CORS and keep public image wildcard access separate.
 - Validate JSON media types and disable production introspection. Hidden schemas do not replace authorization.
@@ -27,18 +27,18 @@
 - Enable zone HTTPS enforcement. Preserve Cloudflare's managed rules and DDoS protection.
 - Bound bytes while reading bodies. Bound parsing and expanded-fragment cost before GraphQL execution.
 
-### Do Not Adopt
+## Do Not Adopt
 
 - Do not treat CORS, Origin, or User-Agent checks as sufficient abuse protection.
 - Do not use process memory or D1 write counters as a global Worker rate limiter.
 
-### Provenance
+## Provenance
 
 - The original review used official configuration and limitation documentation without copying examples or assets.
 - IP forwarding assumes web and API Workers share a Cloudflare zone. Cross-zone subrequests use a fixed address.
 - Local Miniflare strips `CF-Connecting-IP` on outbound fetch. Local headers do not prove production visitor separation.
 
-### Local Evidence
+## Local Evidence
 
 - `apps/server/src/request-security.ts`
 - `apps/server/src/request-security.test.ts`

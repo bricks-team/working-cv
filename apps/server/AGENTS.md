@@ -18,5 +18,5 @@ This Worker owns authentication, GraphQL, CV storage, and D1 persistence.
 
 After a GraphQL change, regenerate artifacts as described in the [web guide](../web/AGENTS.md).
 After a D1 change, generate an additional migration with `yarn workspace @working-cv/server db:generate`.
-Run `yarn workspace @working-cv/server test:integration`. Do not edit or reorder applied migrations.
+Run `yarn workspace @working-cv/server test:integration`. Follow the [applied migration check](../../docs/OPERATIONS.md#deployment-and-schema-checks).
 Update `.env.example` when the local environment contract changes. Never commit credentials.

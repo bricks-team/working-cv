@@ -45,7 +45,6 @@ function closingParenthesis(tokens, opening) {
   throw new Error("Invalid table definition in D1 schema inventory");
 }
 
-/** ALTER TABLE may change physical column order and inline otherwise equivalent CHECKs. */
 function normalizeTableSql(sql, table) {
   const tokens = tableTokens(sql);
   const opening = tokens.indexOf("(");
