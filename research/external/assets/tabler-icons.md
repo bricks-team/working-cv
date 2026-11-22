@@ -22,7 +22,7 @@
 
 ### Provenance
 
-- Tabler Icons `v3.46.0` uses MIT licensing. Only small SVG path data is reused; this repository owns component structure and wrappers.
+- Tabler Icons `v3.46.0` uses MIT licensing. Reuse only small SVG paths. This repository owns the component structure and wrappers.
 
 ### Local Evidence
 

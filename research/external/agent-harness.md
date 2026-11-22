@@ -9,8 +9,8 @@
 
 ### Adopt
 
-- Keep root guidance as a map and shared invariants. Workspace guidance owns local structure and checks.
-- Link documents for progressive discovery. Treat source, tests, and configuration as the final evidence.
+- Use root guidance to find shared rules and workspace guides. Put local structure and checks in workspace guides.
+- Link to details from the guide that readers use first. Treat source, tests, and configuration as the final evidence.
 - Keep durable source interpretation near its local evidence.
 - Verify isolated applications through DOM inspection, screenshots, and actual interaction.
 - Require intent, publication scope, verification, and recovery evidence in pull requests. Remove stale tests and documents.

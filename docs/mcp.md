@@ -1,9 +1,9 @@
 # MCP connection
 
 The server provides Streamable HTTP at `https://api.working.cv/mcp`.
-Clients need Streamable HTTP and OAuth. OAuth 2.1 requires a working.cv account and explicit permission approval.
+Use a client that supports Streamable HTTP and OAuth. To approve an OAuth 2.1 connection, sign in and approve the requested permissions.
 Clients receive working.cv access tokens, not web-session or social-login tokens.
-Users without a current terms and privacy acceptance complete onboarding before approving the connection.
+If you have not accepted the current terms and privacy policy, complete onboarding before you approve the connection.
 
 ## Connect a client
 
@@ -34,12 +34,12 @@ Locally, use `http://localhost:8787/mcp` and run the web application for login a
 | `working-cv:account-delete` | Delete the account with the additional `DELETE MY WORKING.CV ACCOUNT` confirmation |
 
 The approval page grants requested read and edit permissions by default.
-Publishing, media deletion, and account deletion each require separate selection when requested.
+If the client requests publication, media deletion, or account deletion, select each permission separately.
 To change permissions, reconnect the client and select the required options.
 Existing grants keep their scopes until the user reconnects or revokes them.
 
-Tools check the token's current scopes. Reduced scopes at issuance or refresh do not retain earlier permissions.
-Owner-session GraphQL provides `viewer.connections` and `revokeOAuthConnection` to inspect and revoke connections.
+Tools check the token's current scopes. If issuance or refresh reduces those scopes, the token loses its earlier permissions.
+In an owner session, use `viewer.connections` to inspect connections. Use `revokeOAuthConnection` to revoke a connection.
 The web MCP page provides setup instructions, not connection management.
 
 Deletion blocks access before external cleanup. Failed cleanup retries every 15 minutes.
@@ -51,7 +51,7 @@ See [operations](OPERATIONS.md) for cleanup and recovery constraints.
 1. Read the document and `revision` with `get_cv`.
 2. Save the edited document with `save_cv` and `expectedRevision`.
 3. For a first save, use `expectedRevision: 0`.
-4. On `CONFLICT`, read the latest document and merge the changes before retrying.
+4. On `CONFLICT`, read the latest document. Merge the changes, then retry the save.
 
 `save_cv` changes only the private document.
 `publish_cv` requires the saved `expectedRevision`, explicit `publicUrlEnabled`, and the last observed `expectedPublication`.

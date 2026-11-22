@@ -9,7 +9,7 @@ The editor keeps its initial document paired with its initial revision during ba
 ## Request lifetime
 
 Server requests use separate Relay environments. Browser operations use one environment for the current document lifetime.
-When Relay cancels an operation, its pending HTTP request is aborted.
+When Relay cancels an operation, the network layer aborts its pending HTTP request.
 
 ## Owner identity
 

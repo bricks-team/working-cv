@@ -16,7 +16,7 @@
 
 - Use circular selected cells, inverted neutral colors, and connected range bands. Local CSS owns exact state styles.
 - Use a named table, roving tabindex, and day, week, month, and year keyboard navigation.
-- Provide finite native scroll-snap month and year panels. Apply their values when closed.
+- Use native scroll snap in month and year panels with a fixed number of choices. When a panel closes, apply its value.
 - Calculate timezone-free year, month, and day values. Use Intl for locale week starts and labels.
 
 ### Do Not Adopt

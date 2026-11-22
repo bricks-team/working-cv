@@ -12,7 +12,7 @@
 
 - Store shown, clicked, and mutated events in Analytics Engine with fixed column ordering.
 - Collect event name, route, and locale only. Exclude identifiers, IPs, input values, and free text.
-- Batch at most 20 browser events. Analytics failure must not block product behavior.
+- Send at most 20 browser events per batch. If analytics fails, let the product operation continue.
 - Do not send events when Do Not Track or Global Privacy Control is enabled.
 - Capture exposure and clicks through data attributes. Record mutations explicitly after successful storage.
 

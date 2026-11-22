@@ -1,30 +1,30 @@
 # Operations and recovery
 
 Recovery needs D1 data, matching R2 images, decryption keys, and deletion requests recorded after the snapshot.
-A bookmark alone cannot establish image or key recovery.
+A bookmark alone does not restore images or decryption keys.
 The recovery targets are at most 24 hours of data loss and two hours of recovery time.
 Verify these targets in an isolated rehearsal each month and after storage or key changes.
 
 ## Deployment and schema checks
 
 Deploy server support for new CV document fields before deploying web writers.
-Existing browser tabs retain their bundled strict document schemas and can reject documents containing new fields.
+Open browser tabs keep the old document schema. That schema can reject documents with new fields.
 Reload those tabs to use the deployed reader. Do not remove unknown fields to force a stale client save.
 
 `yarn workspace @working-cv/server deploy` records a Time Travel bookmark in `.artifacts/recovery-checkpoints` before remote migrations.
 A checkpoint failure stops migration and deployment. Keep checkpoints outside Git in restricted operational storage.
-If deployment fails, check the previous Worker's compatibility with the changed schema before choosing data restoration.
+If deployment fails, check whether the previous Worker can use the changed schema. Use the result to decide whether to restore data.
 
-When a deployment or rollback changes storage contracts, stop writes and wait for active requests to finish before verification and transition.
+If a deployment or rollback changes a storage contract, stop writes. Wait for active requests to finish. Then verify and make the change.
 Do not run writers that bypass document revisions or image reservations alongside current writers.
 Schema inventory derives its reference by applying current migrations to empty SQLite.
 It compares owned SQL objects, CHECK expressions, column types, defaults, nullability, primary keys, foreign keys, and indexes.
-Index columns, key order, and uniqueness must match. Platform-owned objects are excluded.
+Index columns, key order, and uniqueness must match. The comparison ignores objects that the platform owns.
 Physical column order, constraint names, inline CHECK placement, and self-table qualification do not affect comparison.
-Migration tests seed each prior stage, then upgrade it and verify account and document preservation.
+Migration tests add data at each earlier stage and apply the remaining migrations. They check that the migrations preserve accounts and documents.
 
 After inventory, run `db:verify:remote` to check all stored documents and image references against R2 and the registries.
-Failure stops deployment. Verification never converts or deletes data and does not replace write suspension.
+If verification fails, stop deployment. Verification does not change or delete data. Do not use verification as a substitute for write suspension.
 This check uses a remote development session with expiry, a temporary token, and the existing Worker keys.
 It returns aggregates only. Keys, document contents, and cursors stay private.
 Documents use five entries per request. Avatar references, registries, and R2 listings use 100 entries per request.
@@ -33,13 +33,13 @@ The session does not change production Worker versions or routes. Remove tempora
 
 ## Key rotation
 
-Install the new key together with previous decryption keys. Switch all writers to the new active key before rotation.
+Install the new key without removing earlier decryption keys. Before you rotate data, switch all writers to the new active key.
 `db:encrypt-cv:remote` rotates current documents, history, and application copies.
 It updates only unchanged ciphertext. On conflict, it reads the latest value and retries at most five times.
 The final check requires every row to decrypt with the active key.
 It also checks `OAUTH_KV` records under `working-cv:media-write:` against their key and additional authenticated data.
 These cleanup records cannot rotate safely because KV lacks atomic compare-and-update.
-If an old key remains necessary, complete cleanup or operational reconciliation, then repeat verification.
+If records still need an old key, complete cleanup or reconcile the records. Then run verification again.
 Do not remove previous keys after a failed check.
 
 Historical recoverable snapshots can still need old keys after current data rotates.
@@ -54,10 +54,10 @@ Avatar keys use `avatars/<userId>/<generationUUID>`.
 Gallery keys use `cv-images/<userId>/<imageId>.<generationUUID>.webp`.
 Do not reconstruct a physical gallery key from its logical image ID. Include images referenced by history and application copies.
 
-Import a trusted D1 export into isolation and apply current migrations.
+Import a trusted D1 export into an isolated environment. Apply the current migrations.
 Close connections and WAL before using the SQLite file.
 Deletion requests live separately in `OAUTH_KV` as SHA-256 user hashes and deletion times.
-They remain for 35 days after the last cleanup attempt.
+The deletion requests remain for 35 days after the last cleanup attempt.
 Export this ledger immediately before recovery:
 
 ```sh
@@ -68,7 +68,7 @@ yarn workspace @working-cv/server recovery:deletions:remote \
 The file is an array of `{ "userIdHash": "hash", "deletedAt": "ISO 8601 timestamp" }` objects.
 The verifier hashes restored user IDs identically and rejects bookmarks older than 30 days.
 Use an empty ledger only when no matching deletion requests exist.
-If deleted accounts reappear, remove their D1, R2, sessions, and OAuth connections before creating a new candidate and manifest.
+If deleted accounts reappear, remove their D1 data, R2 objects, sessions, and OAuth connections. Then create a new candidate and manifest.
 
 Create the manifest when the source materials arrive. Use that retained manifest during rehearsals.
 Do not regenerate it from damaged inputs. Both manifest creation and verification reject unresolved WAL contents.
@@ -102,17 +102,20 @@ yarn workspace @working-cv/server recovery:verify \
 The verifier checks schema, SQLite integrity, foreign keys, publication references, image generations, registries, and deletion exclusions.
 It also checks decryption and format for current documents, history, and application copies.
 Archive contents must match exact paths and hashes. Extra files, missing files, symlinks, and special filesystem entries fail.
-Unfinished uploads, checks, or deletions require registry and object reconciliation first.
+If uploads, checks, or deletions are unfinished, reconcile registry entries and objects before you verify again.
 An avatar must match the account URL's exact generation. Another generation cannot substitute for it.
 Success output contains counts only. Never log documents, keys, or user identifiers.
 `test:operations` covers valid recovery, wrong keys, damaged or missing images, and deleted-account reappearance with synthetic inputs.
 
-A failed check blocks remote restoration.
-Restore only the database and bookmark explicitly requested by the user.
-Record a fresh current bookmark before restoration and prepare matching R2 inputs and keys.
-After restoration, reapply deletion requests and revoke sessions and OAuth grants.
-Verify private and public reads, saving, publication, and image access.
-If recovery fails, use the separately recorded bookmark and matching inputs to restore the pre-recovery state.
+If a check fails, do not restore the remote database. After verification passes, use this procedure:
+
+1. Confirm the database and bookmark that the user explicitly requested.
+2. Record a new bookmark for the current state. Prepare matching R2 inputs and keys.
+3. Restore only the requested database and bookmark.
+4. Reapply deletion requests. Revoke sessions and OAuth grants.
+5. Verify private reads, public reads, saves, publication, and image access.
+
+If recovery fails, restore the pre-recovery state with the separately recorded bookmark and matching inputs.
 
 ## Observe results
 
@@ -130,7 +133,7 @@ yarn workspace @working-cv/server wrangler tail --format json
 Filter Worker logs by `event=operation` and the applicable operation name.
 Names include `cv.save`, `cv.publish`, `cv.sync`, `cv.restore`, `account.delete`, `cron.deletion_cleanup`, and `cron.retention`.
 Deletion blocks access immediately and retries cleanup every 15 minutes.
-Each execution handles five accounts. Per account, each OAuth token, grant, or usage prefix yields five entries; R2 yields 100.
+Each execution handles five accounts. For each account, the job reads five entries per OAuth token, grant, or usage prefix. It reads 100 entries per R2 page.
 An encrypted cursor with a 24-hour TTL continues pages and accounts. Failed accounts retry on later passes.
 A single owner-scoped D1 statement revokes sessions.
 The deletion marker and ledger block access while eventual KV deletion completes.
@@ -153,7 +156,7 @@ Do not restore incomplete downloads.
 Web settings provide backup download, without a JSON import screen.
 The server provides authenticated `/api/account/import/images/:id` and GraphQL `restoreBackupDocument`.
 Restoration checks the current revision and image references, then replaces only the private document. Publication remains unchanged.
-Owner GraphQL also provides application-copy and history reads and restoration without a web management screen.
+Owners can read and restore application copies and history through GraphQL. No web management screen provides these actions.
 
 ## Unfinished external writes
 
@@ -161,7 +164,7 @@ The `cv_image` registry records `uploading`, `ready`, `checking`, and `deleting`
 New document references require `ready`.
 Deletion reserves `checking`, then inspects current documents, publication, history, and copies.
 Referenced images return to `ready` and retain their deletion request time.
-Cron rechecks references and removes physical objects and registry entries only after all references disappear, restoring upload capacity.
+The scheduled job checks references again. When no references remain, it removes objects and registry entries. This frees upload capacity.
 The 15-minute job examines the oldest 25 pending images and retries failed deletion.
 It takes over uploads or checks interrupted for 15 minutes with a new operation identifier.
 Generation keys and operation comparisons prevent late completion or deletion from overwriting a newer upload.
@@ -182,7 +185,7 @@ OAuth keys are referenced by `working-cv:oauth-state-write:<actualKVKey>`.
 Cron retries at most 25 intents every 15 minutes and persists a KV cursor.
 
 An interrupted write without a settled marker never becomes automatically complete.
-An operator must confirm the writer has stopped, then compare account state, R2 objects, and KV records before reconciliation.
+Before reconciliation, confirm that the writer stopped. Then compare account state, R2 objects, and KV records.
 For deleted accounts, remove residual objects and usage first.
 For active accounts, preserve all document, publication, history, and copy references.
 Remote reconciliation and object deletion require explicit operational authorization.

@@ -9,8 +9,8 @@
 
 ### Adopt
 
-- Align checkboxes to the top of multiline labels, following Carbon's long-label principle.
-- Keep labels clickable and consent unchecked by default, following GOV.UK.
+- Follow Carbon's long-label guidance. Align checkboxes with the first line of each label.
+- Follow GOV.UK's consent guidance. Make labels clickable and leave consent checkboxes clear by default.
 - Separate consent and the next action with spacing.
 
 ### Do Not Adopt

@@ -53,7 +53,7 @@
 - Run audits, production builds, and browser checks. Follow `docs/QUALITY.md` for complete dependency auditing.
 - Keep multipart parsing disabled and update the affected dependencies. Test both the request boundary and package patch.
 - Use a narrow Yarn resolution only when upstream pins a vulnerable range or fixes require a different major.
-- Restrict the esbuild override to Drizzle Kit's old range. Verify types, units, and D1 integration; remove it when upstream fixes the range.
+- Restrict the esbuild override to Drizzle Kit's old range. Run type, unit, and D1 integration checks. When Drizzle Kit fixes the range, remove the override.
 - Use Yarn workspace execution. Do not add a task runner with an unpatched vulnerable cache dependency.
 - React Compiler is not enabled. Disable Compiler-specific refs, purity, effect-state, static-component, and manual-memoization diagnostics.
 - Retain hook dependency and call-order checks. Enable type-aware Oxlint and install `oxlint-tsgolint` explicitly.

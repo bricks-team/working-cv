@@ -20,8 +20,8 @@
 
 - Do not expose raw headers, visitor accounts, IPs, User-Agents, or individual events to owners.
 - Referrer, device, and browser categories are independent view aggregates without visitor-hash links.
-- Beacon Referer identifies the CV page, not the external source. Send only the initial document.referrer origin; distinguish internal SPA navigation.
-- Retain only registrable domains on the server. Discard personal subdomains and private-suffix tenants; classify IPs and local hosts as other.
+- The beacon's `Referer` identifies the CV page, not the external source. Send only the original `document.referrer` origin. Distinguish internal navigation.
+- Retain only registrable domains on the server. Discard personal subdomains and private-suffix tenants. Classify IPs and local hosts as other.
 - Missing referrers mean direct or unknown. Blockers, disabled scripts, privacy signals, and spoofed agents prevent exact person counts or audit use.
 - Hourly windows include 24 buckets through the current hour. Daily ranges use UTC dates and server asOf anchors.
 - Daily salt rotation means multi-day visitor totals are not unique people.

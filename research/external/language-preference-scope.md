@@ -13,7 +13,7 @@
 - Use browser language when no explicit account preference exists.
 - Persist signed-in language choices on the account and prefer them across devices.
 - FAQ and legal document choices use URL search parameters for reload, sharing, and history.
-- A document's temporary language affects only that page. Keep its root lang attribute aligned with content and navigation.
+- A temporary language choice affects only that document page. Set the root `lang` attribute to the language of the content and navigation.
 
 ### Do Not Adopt
 

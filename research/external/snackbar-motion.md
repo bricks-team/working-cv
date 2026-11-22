@@ -8,7 +8,7 @@
 
 ### Adopt
 
-- Let the primitive measure toast height and stack position through CSS variables.
+- Use the primitive's CSS variables for toast height and stack position.
 - Animate stack movement, entry, and exit with transform and opacity only.
 - Preserve focus and hover pause, F6 navigation, and swipe dismissal.
 

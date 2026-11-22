@@ -1,7 +1,7 @@
 # Quality contract
 
-Start with checks near the changed contract. Run the local automated suite and applicable Aside browser checks before pushing.
-Keep tests that reduce user risk. Test count alone does not establish quality.
+Run the checks for the changed contract first. Before you push, run the local automated suite and applicable Aside browser checks.
+Keep tests that reduce user risk. A test count does not show which risks the tests cover.
 
 ## Commands
 
@@ -15,12 +15,12 @@ Keep tests that reduce user risk. Test count alone does not establish quality.
 | Build all workspaces                                                   | `yarn build`                                         |
 | Local non-browser gate                                                 | `yarn verify:local`                                  |
 
-Workspace commands use Yarn `workspaces foreach`. Exclude the root from recursive commands.
+Use Yarn `workspaces foreach` for workspace commands. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
 Each test workspace owns its Vite and Vitest module caches under `.artifacts`.
 Parallel runs cannot remove another workspace's cache.
 The pre-push hook runs the non-browser `yarn verify:local` gate.
-Use Aside CLI for local browser verification and record the exercised flows on the pull request.
+Use Aside CLI for local browser verification. Record the actions, observed results, and cleanup on the pull request.
 If Aside is unavailable, report the limitation. Do not substitute another local browser automation tool.
 GitHub CI retains the Playwright browser smoke gate.
 
@@ -29,7 +29,7 @@ An advisory or registry failure stops verification. Deprecation notices alone do
 Do not add advisory exceptions. Prefer compatible security patches and verify their complete regression.
 
 GitHub runs separate quality, unit, D1 integration, production build, and browser smoke jobs.
-Release readiness requires all five jobs to succeed. Cancelled, skipped, and failed jobs cannot satisfy readiness.
+Release readiness passes only if all five jobs succeed.
 Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
 
@@ -55,7 +55,7 @@ Record the failing example, affected consumers, and user impact on the implement
 Use an existing Oxlint rule when it expresses the contract. Use a local plugin for repository-specific syntax rules.
 Read token declarations from their owners instead of copying an allowed-value list.
 
-Before enabling a rule, run it across every affected workspace. Fix violations and inspect each false positive.
+Before you enable a rule, run it in every affected workspace. Fix violations and inspect each false positive.
 Test failing examples and valid counterexamples through Oxlint, including variants, templates, comments, and conditional expressions.
 Keep diagnostics attached to source locations. Do not replace a token automatically when its meaning is uncertain.
 
@@ -66,9 +66,9 @@ Keep diagnostics attached to source locations. Do not replace a token automatica
 | `design/layout-prop-conflicts` | JSX classes do not override inline layout props or fixed stack direction               | Responsive control order and text width   |
 
 The plugin checks JSX classes, `className` properties, and named class or recipe constants and functions.
-Class helpers must reach one of those positions. Helpers in labels or other text remain outside the rules.
+The plugin checks class helpers only in those positions. It does not check helpers in labels or other text.
 Flex and stack components set display through inline styles. Use `Box` when responsive classes must control display.
-It does not evaluate dynamic class construction, CSS modules, or computed styles.
+The plugin does not evaluate dynamic classes, CSS modules, or computed styles.
 Application aliases remain scoped to the web application. Shared components and stories use design-system tokens.
 Test fixtures can contain invalid examples. Product code must not use a broad suppression to bypass these rules.
 
@@ -84,7 +84,7 @@ Calendar regression uses the Gregorian 400-year cycle. Timeline and ordering tes
 
 Local Aside checks and CI browser tests use isolated D1 and web servers. They do not modify production data.
 Cases that need isolation create a new account and session for each execution and retry, then remove them.
-Test history, application copies, backup restoration, and connection revocation at the server boundary when no web management screen exists.
+If no web management screen exists, test the server boundary for history, application copies, backup restoration, and connection revocation.
 
 Compare loading and loaded geometry at the same viewport and locale.
 Exclude skeleton previews from interaction and the accessibility tree.
@@ -99,7 +99,7 @@ Separate output paths prevent the development server from deleting verification 
 ## Delivery evidence
 
 Record commands, results, head commit, and remaining gaps on the issue or pull request.
-Do not report an unrun check as passed. Source and actual command output take precedence over generated summaries.
+Do not report an unrun check as passed. If a generated summary disagrees with source or command output, use the source or command output.
 For privacy or publication changes, state defaults, consent, and revocation behavior.
 Follow [issue delivery](issue-workflow.md) for review and merge.
 Follow [operations](OPERATIONS.md) for deployment, schema inventory, key rotation, and recovery checks.

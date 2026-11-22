@@ -24,7 +24,7 @@
 - Give each document a contract owner. Keep entry maps short and link source evidence.
 - Bind observable behavior clauses to implementation and regression paths.
 - Check authored technical prose and preserve exclusions explicitly. Automated checks do not certify complete STE compliance.
-- Keep current apps, packages, and workspace guidance; they already express this product's runtime boundaries.
+- Keep the current apps, packages, and workspace guidance. They define this product's runtime boundaries.
 
 ### Do Not Adopt
 

@@ -10,8 +10,8 @@ Keep existing managed URLs unchanged. Leave external URLs unchanged when their h
 ### Rationale
 
 Browser PDF export cannot fetch external avatars without CORS permission.
-Managed avatars provide wildcard public CORS, allowing UI, public CV, and PDF access without credentials across origins.
-Server allowlists and validation avoid an arbitrary URL proxy and SSRF boundary.
+Managed avatars allow public CORS from any origin. The UI, public CV, and PDF exporter can fetch them without credentials.
+The server restricts and validates avatar URLs. This prevents arbitrary URL proxying and limits server-side request forgery (SSRF).
 Generation keys and conditional account updates prevent concurrent replacement or deletion from overwriting another request's image.
 
 ### Local Evidence

@@ -12,7 +12,7 @@
 
 - Declare Open Graph image type, width, height, and alternate text.
 - Generate SVG, 16px and 32px PNG, ICO, and 180px Apple touch icons from the supplied vectors.
-- Generate raster derivatives deterministically. Center the WORKING.CV wordmark on a white social preview and use W.CV for square favicons.
+- Generate the same raster images from the same inputs. Center the WORKING.CV wordmark on the white social preview. Use W.CV for square favicons.
 
 ### Do Not Adopt
 

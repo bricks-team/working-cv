@@ -18,7 +18,7 @@
 
 - Remote import statistics are not SELECT or RETURNING rows.
 - Do not put document bodies in command arguments or remote SQL literals.
-- Local Wrangler uses restricted temporary SQL files. Runtime requests retain D1 bindings; only operational scripts use REST.
+- Local Wrangler uses restricted temporary SQL files. Runtime requests use D1 bindings. Only operational scripts use REST.
 
 ### Provenance
 

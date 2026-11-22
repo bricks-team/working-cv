@@ -39,7 +39,7 @@
 
 ### Provenance
 
-- Reviewed SEED revisions use Apache-2.0. Behavior informs an independent implementation; this repository owns its APIs, tokens, icons, and assets.
+- Reviewed SEED revisions use Apache-2.0. Use the observed behavior as a reference for an independent implementation. This repository owns its APIs, tokens, icons, and assets.
 
 ### Local Evidence
 

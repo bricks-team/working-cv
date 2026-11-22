@@ -1,7 +1,7 @@
 # working.cv design
 
-The product is a calm, document-focused career record.
-Typography, spacing, surface contrast, and thin separators establish hierarchy. Source and tests define exact values and behavior.
+The CV is the primary content. Use typography, spacing, contrasting backgrounds, and thin separators to show how content is grouped.
+Source and tests define exact values and behavior.
 
 ## Owners
 
@@ -47,7 +47,7 @@ Public CV appearance settings retain their document-specific typography.
 
 ## Sizes and spacing
 
-Use a 4px spacing rhythm. Use 2px steps only for optical alignment.
+Use 4px increments for spacing. Use 2px increments only to align elements visually.
 Button, IconButton, TextField, and Select triggers share control heights.
 
 | Size      | Height |
@@ -59,10 +59,10 @@ Button, IconButton, TextField, and Select triggers share control heights.
 | `xlarge`  | 44px   |
 | `xxlarge` | 48px   |
 
-The default is `medium`. A size prop changes height, padding, icon size, gap, and typography together.
+The default size is `medium`. The size prop sets height, padding, icon size, gap, and typography together.
 TextField, Select, Combobox, and Textarea values and placeholders share size and weight 400. Color distinguishes placeholders.
 Narrow screens use 16px input text to prevent iOS zoom.
-Desktop `xsmall` inputs use 12px; other desktop inputs use 14px.
+On desktop, `xsmall` inputs use 12px text. Other inputs use 14px text.
 
 ## Interaction and layout
 
@@ -81,7 +81,7 @@ Layout props use inline styles. Use `Flex` without conflicting props when respon
 Public CVs use one document flow, a consistent left edge, and a maximum width of 768px.
 Stack columns before reducing text size on narrow screens.
 Desktop navigation is 240px wide, or 56px when collapsed.
-The document owns vertical scrolling; navigation stays fixed to the viewport. Mark the current entry with `aria-current="page"`.
+The document scrolls vertically. Navigation stays fixed to the viewport. Mark the current entry with `aria-current="page"`.
 Link, experience, and project editors use dialogs above their lists. Retain unsaved local drafts and distinguish destructive actions.
 Fast feedback uses 100ms. Standard transitions use 200ms and standard easing.
 Use borders and tonal changes for structure. Use shadows only for actual elevation.
@@ -93,7 +93,8 @@ A finished experience line ends at the start of its ending month. An ongoing lin
 Future ongoing experience retains its description and has zero line length.
 Equal end and start months meet at one boundary without overlap.
 Year labels sit at January boundaries. The first year has no internal separator.
-Text duration includes both endpoint months and differs from line length. A certificate without expiry shows only its issuing month.
+The displayed duration counts both the start and end months. The line length uses the month boundaries above.
+If a certificate has no expiration date, show only its issue month.
 
 Skeletons follow the actual responsive layout.
 Profile, settings, and login previews share effect-free structures protected by `inert` and `aria-hidden`.

@@ -11,7 +11,7 @@
 
 ### Adopt
 
-- Apply pending remote migrations before deploying the server. Preserve ordered migrations and verify the remote baseline before applying them.
+- Preserve migration order. Verify the remote baseline before you apply pending migrations. Apply the migrations before you deploy the server.
 - Replace a baseline only during an explicitly authorized remote D1 transition.
 - Verify exact owned table, index, trigger, and column inventory after migration.
 - Page remote verification by five documents or 100 images to respect the paid D1 limit of 1,000 queries per invocation.

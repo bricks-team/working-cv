@@ -23,7 +23,7 @@
 - Worker limits are approximate and per data center. Use WAF and monitoring for distributed attacks, not exact billing quotas.
 - The Free-plan edge rule allows 40 requests per IP per ten seconds, with a ten-second block.
 - Apply it to `/api/`, `/oauth/`, and `/mcp`, without a host condition under that plan's field limits.
-- WAF permits GraphQL POST and OPTIONS only. Block development login and unused tool paths with blocking responses rather than HTML challenges.
+- The WAF permits only GraphQL POST and OPTIONS. Return a block response, not an HTML challenge, for development login and unused tool paths.
 - Enable zone HTTPS enforcement. Preserve Cloudflare's managed rules and DDoS protection.
 - Bound bytes while reading bodies. Bound parsing and expanded-fragment cost before GraphQL execution.
 

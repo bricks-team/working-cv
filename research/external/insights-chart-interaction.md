@@ -9,7 +9,7 @@
 
 ### Adopt
 
-- Hover or click shows bucket date, weekday, and views. Hourly buckets include local time; daily buckets retain server UTC dates.
+- Hover or click shows bucket date, weekday, and views. Hourly buckets include local time. Daily buckets retain server UTC dates.
 - Keyboard focus exposes the same information. Arrow keys select adjacent buckets.
 - Clicked information remains after pointer departure and closes on Escape or outside interaction.
 

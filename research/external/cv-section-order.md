@@ -16,7 +16,7 @@
 ### Do Not Adopt
 
 - Do not copy JSON Resume or Europass field names, markup, or styles.
-- Do not justify section order with commercial claims about recruiter reading time; those claims do not establish section ordering.
+- Commercial claims about recruiter reading time do not establish section order. Do not use those claims to justify the order.
 
 ### Provenance
 
