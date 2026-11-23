@@ -285,9 +285,7 @@ export function CvView({
                     </p>
                   </div>
                   {position.description ? (
-                    <ResumeMarkdown className="mt-2 text-text-secondary">
-                      {position.description}
-                    </ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2">{position.description}</ResumeMarkdown>
                   ) : null}
                   {position.images?.length ? (
                     <CvImageGallery
@@ -336,9 +334,7 @@ export function CvView({
                     </p>
                   ) : null}
                   {education.description ? (
-                    <ResumeMarkdown className="mt-2 text-text-secondary">
-                      {education.description}
-                    </ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
                   ) : null}
                 </CvEntry>
               ))}
@@ -375,9 +371,7 @@ export function CvView({
                     )}
                   </h3>
                   {project.description ? (
-                    <ResumeMarkdown className="mt-2 text-text-secondary">
-                      {project.description}
-                    </ResumeMarkdown>
+                    <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
                   ) : null}
                   {project.images?.length ? (
                     <CvImageGallery
