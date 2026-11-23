@@ -1,4 +1,5 @@
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
+import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import { m } from "~/paraglide/messages";
 
 interface CvThemePreviewProps {
@@ -71,16 +72,19 @@ export function CvThemePreview({
         className="mt-dimension-6 border-t pt-dimension-4"
         style={{ borderColor: style.borderColor }}
       >
-        <p className="text-caption font-medium" style={{ color: palette.secondaryTextColor }}>
-          {m.cv_experience()}
-        </p>
-        <p className="mt-dimension-3 text-body-small font-semibold">
+        <p className="text-body-small font-semibold">{m.cv_experience()}</p>
+        <p className="mt-dimension-3 text-base font-semibold">
           {m.profile_form_theme_sample_role()}
         </p>
         <p className="mt-dimension-1 text-caption" style={{ color: palette.tertiaryTextColor }}>
           2023–2026
         </p>
-        <p className="mt-dimension-3 text-body-small leading-relaxed">
+        <p
+          className="mt-dimension-3 text-body-small"
+          style={{
+            lineHeight: cvMarkdownTypography.body.lineHeight / cvMarkdownTypography.body.fontSize,
+          }}
+        >
           {m.profile_form_theme_sample_description()}
         </p>
       </div>

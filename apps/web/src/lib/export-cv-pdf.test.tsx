@@ -427,7 +427,7 @@ describe("exportCvPdf", () => {
           showInCv: true,
           startDate: "2020-01",
           description:
-            "Built **Engineering** systems with [design notes](https://example.com).\n\n- Shipped the compiler\n- Documented the runtime",
+            "# Project\n\n## Design system\n\nBuilt **Engineering** systems with [design notes](https://example.com).\n\n### Implementation\n- Shipped the compiler\n- Documented the runtime\n\n#### Accessibility\n\n##### Keyboard navigation",
         },
       ],
       profile: { displayName: "Ada Lovelace" },
@@ -449,6 +449,25 @@ describe("exportCvPdf", () => {
       document,
       (node) => node.type === "Text" && materializedText(node) === "Engineer · Internship",
     );
+    const page = findMaterializedNodes(document, (node) => node.type === "Page")[0];
+    const body = findMaterializedNodes(
+      document,
+      (node) => node.type === "Text" && materializedText(node).startsWith("Built Engineering"),
+    )[0];
+    const headings = [
+      "Project",
+      "Design system",
+      "Implementation",
+      "Accessibility",
+      "Keyboard navigation",
+    ]
+      .flatMap((title) =>
+        findMaterializedNodes(
+          document,
+          (node) => node.type === "Text" && materializedText(node) === title,
+        ),
+      )
+      .map(materializedStyle);
 
     expect(strongText).toEqual([
       expect.objectContaining({ props: expect.objectContaining({ style: { fontWeight: 600 } }) }),
@@ -458,6 +477,13 @@ describe("exportCvPdf", () => {
     );
     expect(bullets).toHaveLength(2);
     expect(employmentType).toHaveLength(1);
+    if (!page || !body || !employmentType[0]) throw new Error("Missing PDF content");
+    expect(materializedStyle(page)).toMatchObject({ color: "#242321" });
+    expect(materializedStyle(employmentType[0])).toMatchObject({ color: "#625F5A" });
+    expect(materializedStyle(body)).toMatchObject({ fontSize: 10.5 });
+    expect(materializedStyle(body)).not.toHaveProperty("color");
+    expect(headings.map(({ fontSize }) => fontSize)).toEqual([17.25, 14.25, 12, 10.5, 9.75]);
+    expect(headings[2]).toMatchObject({ marginTop: 16.5 });
   });
 
   it("omits items hidden from the CV", async () => {

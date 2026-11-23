@@ -1,8 +1,25 @@
 import Markdown from "react-markdown";
 import { cn } from "@working-cv/design-system";
+import type { CSSProperties } from "react";
+import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import styles from "./resume-markdown.module.css";
 
 const allowedElements = ["a", "em", "h1", "h2", "h3", "h4", "h5", "li", "ol", "p", "strong", "ul"];
+
+const { body, heading } = cvMarkdownTypography;
+const typography = {
+  "--markdown-line-extra": `${(body.lineHeight - body.fontSize) / 16}rem`,
+  "--markdown-paragraph-gap": `${body.paragraphGap / 16}rem`,
+  "--markdown-heading-after": `${heading.after / 16}rem`,
+  "--markdown-heading-line-height": heading.lineHeight,
+  ...Object.fromEntries(
+    heading.levels.flatMap(({ before, fontSize, fontWeight }, index) => [
+      [`--markdown-h${index + 1}-before`, `${before / 16}rem`],
+      [`--markdown-h${index + 1}-size`, `${fontSize / 16}rem`],
+      [`--markdown-h${index + 1}-weight`, fontWeight],
+    ]),
+  ),
+} as CSSProperties;
 
 interface ResumeMarkdownProps {
   readonly children: string;
@@ -18,6 +35,7 @@ export function ResumeMarkdown({ children, className }: ResumeMarkdownProps) {
         className,
       )}
       data-resume-markdown=""
+      style={typography}
     >
       <Markdown
         allowedElements={allowedElements}
