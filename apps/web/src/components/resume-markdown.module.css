@@ -1,0 +1,49 @@
+.root {
+  line-height: calc(1em + 0.6875rem);
+}
+
+.root p + p {
+  margin-block-start: 0.875rem;
+}
+
+.root :is(h1, h2, h3, h4, h5) {
+  margin-block: var(--heading-space-before) 0.5rem;
+  color: var(--foreground-neutral);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.root > :is(h1, h2, h3, h4, h5):first-child {
+  margin-block-start: 0;
+}
+
+.root > :is(h1, h2, h3, h4, h5):last-child {
+  margin-block-end: 0;
+}
+
+.root h1 {
+  --heading-space-before: 1.8125rem;
+  font-size: 1.4375rem;
+}
+
+.root h2 {
+  --heading-space-before: 1.5625rem;
+  font-size: 1.1875rem;
+}
+
+.root h3 {
+  --heading-space-before: 1.375rem;
+  font-size: 1rem;
+}
+
+.root h4 {
+  --heading-space-before: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.root h5 {
+  --heading-space-before: 0.9375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
