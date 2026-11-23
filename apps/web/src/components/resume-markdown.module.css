@@ -1,16 +1,15 @@
 .root {
-  line-height: calc(1em + 0.6875rem);
+  line-height: calc(1em + var(--markdown-line-extra));
 }
 
 .root p + p {
-  margin-block-start: 0.875rem;
+  margin-block-start: var(--markdown-paragraph-gap);
 }
 
 .root :is(h1, h2, h3, h4, h5) {
-  margin-block: var(--heading-space-before) 0.5rem;
+  margin-block: var(--heading-space-before) var(--markdown-heading-after);
   color: var(--foreground-neutral);
-  font-weight: 600;
-  line-height: 1.35;
+  line-height: var(--markdown-heading-line-height);
 }
 
 .root > :is(h1, h2, h3, h4, h5):first-child {
@@ -22,28 +21,31 @@
 }
 
 .root h1 {
-  --heading-space-before: 1.8125rem;
-  font-size: 1.4375rem;
+  --heading-space-before: var(--markdown-h1-before);
+  font-size: var(--markdown-h1-size);
+  font-weight: var(--markdown-h1-weight);
 }
 
 .root h2 {
-  --heading-space-before: 1.5625rem;
-  font-size: 1.1875rem;
+  --heading-space-before: var(--markdown-h2-before);
+  font-size: var(--markdown-h2-size);
+  font-weight: var(--markdown-h2-weight);
 }
 
 .root h3 {
-  --heading-space-before: 1.375rem;
-  font-size: 1rem;
+  --heading-space-before: var(--markdown-h3-before);
+  font-size: var(--markdown-h3-size);
+  font-weight: var(--markdown-h3-weight);
 }
 
 .root h4 {
-  --heading-space-before: 1.125rem;
-  font-size: 0.875rem;
-  font-weight: 550;
+  --heading-space-before: var(--markdown-h4-before);
+  font-size: var(--markdown-h4-size);
+  font-weight: var(--markdown-h4-weight);
 }
 
 .root h5 {
-  --heading-space-before: 0.9375rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  --heading-space-before: var(--markdown-h5-before);
+  font-size: var(--markdown-h5-size);
+  font-weight: var(--markdown-h5-weight);
 }

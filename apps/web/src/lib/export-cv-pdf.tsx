@@ -25,7 +25,9 @@ import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-ch
 import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-chinese-traditional-700-normal.woff?url";
 import type { Definition, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
+import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import { downloadBlob } from "~/lib/download-blob";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
@@ -75,15 +77,21 @@ registerPdfFont(pdfFontFamilies["zh-Hans"], notoSansScRegularUrl, notoSansScSemi
 registerPdfFont(pdfFontFamilies["zh-Hant"], notoSansTcRegularUrl, notoSansTcSemiBoldUrl);
 Font.registerHyphenationCallback((word) => [word]);
 
-const colors = {
-  muted: "#6B7075",
-  primary: "#17191C",
-  subtle: "#8B9095",
-};
+const { primaryTextColor, secondaryTextColor, tertiaryTextColor } = createCvAppearancePalette(
+  cvPdfBackgrounds[defaultCvPdfAppearance.background].backgroundColor,
+);
+const { body: markdownBody, heading: markdownHeading } = cvMarkdownTypography;
+const pointsPerPixel = 72 / 96;
+const markdownHeadingStyles = markdownHeading.levels.map(({ before, fontSize, fontWeight }) => ({
+  before: before * pointsPerPixel,
+  fontSize: fontSize * pointsPerPixel,
+  fontWeight,
+  lineHeight: markdownHeading.lineHeight,
+}));
 
 const styles = StyleSheet.create({
   page: {
-    color: colors.primary,
+    color: primaryTextColor,
     fontSize: 9,
     lineHeight: 1.55,
     paddingBottom: "14mm",
@@ -95,10 +103,10 @@ const styles = StyleSheet.create({
   identityAvatar: { borderRadius: 21, height: 42, objectFit: "cover", width: 42 },
   identityText: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   name: { fontSize: 20, fontWeight: 600, lineHeight: 1.2 },
-  headline: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
+  headline: { color: secondaryTextColor, fontSize: 10.5, marginTop: 3 },
   bio: { marginTop: 13 },
   metadata: {
-    color: colors.subtle,
+    color: tertiaryTextColor,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 5,
@@ -106,14 +114,14 @@ const styles = StyleSheet.create({
   },
   supportingDetails: { gap: 6, marginTop: 9 },
   supportingContent: { flexDirection: "row", flexGrow: 1, flexShrink: 1, flexWrap: "wrap", gap: 5 },
-  link: { color: colors.primary, textDecoration: "underline" },
+  link: { color: primaryTextColor, textDecoration: "underline" },
   tag: {
     borderRadius: 3,
     paddingHorizontal: 5,
     paddingVertical: 2,
   },
   tagLabel: {
-    color: colors.muted,
+    color: secondaryTextColor,
     fontSize: 7.5,
     lineHeight: 1.2,
   },
@@ -121,14 +129,14 @@ const styles = StyleSheet.create({
   section: { gap: 14 },
   sectionHeader: {
     borderBottomWidth: 0.7,
-    fontSize: 9,
+    fontSize: 10.5,
     fontWeight: 600,
     paddingBottom: 6,
   },
   entries: { gap: 18 },
   entry: { flexDirection: "row", gap: 16 },
   entryMetadata: {
-    color: colors.muted,
+    color: secondaryTextColor,
     flexBasis: 96,
     flexGrow: 0,
     flexShrink: 0,
@@ -138,23 +146,23 @@ const styles = StyleSheet.create({
     minWidth: 96,
     width: 96,
   },
-  entryDuration: { color: colors.subtle, marginTop: 1 },
-  entryLocation: { color: colors.subtle, marginTop: 2 },
+  entryDuration: { color: tertiaryTextColor, marginTop: 1 },
+  entryLocation: { color: tertiaryTextColor, marginTop: 2 },
   entryContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
-  entryTitle: { fontSize: 10, fontWeight: 600, lineHeight: 1.35 },
-  entrySubtitle: { color: colors.muted, marginTop: 2 },
+  entryTitle: { fontSize: 11.25, fontWeight: 600, lineHeight: 1.35 },
+  entrySubtitle: { color: secondaryTextColor, marginTop: 2 },
   body: { marginTop: 6 },
-  markdownBlock: { color: colors.muted },
-  markdownBlockPrimary: { color: colors.primary },
-  markdownParagraphSpacing: { marginTop: 6 },
-  markdownList: { marginTop: 3 },
+  markdownBlock: {
+    fontSize: markdownBody.fontSize * pointsPerPixel,
+    lineHeight: markdownBody.lineHeight / markdownBody.fontSize,
+  },
   markdownListItem: { flexDirection: "row", gap: 5 },
   markdownListItemSpacing: { marginTop: 2.5 },
   markdownListMarker: { width: 8 },
   markdownListContent: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 },
   markdownStrong: { fontWeight: 600 },
   markdownEmphasis: { fontStyle: "italic" },
-  credential: { color: colors.subtle, fontSize: 7.5, marginTop: 5 },
+  credential: { color: tertiaryTextColor, fontSize: 7.5, marginTop: 5 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 7 },
 });
 
@@ -230,35 +238,52 @@ function renderPdfInline(
 function PdfMarkdownBlocks({
   definitions,
   nodes,
-  primary = false,
 }: {
   readonly definitions: PdfMarkdownDefinitions;
   readonly nodes: RootContent[];
-  readonly primary?: boolean;
 }) {
-  return nodes.map((node, index) => {
+  const blocks = nodes.filter(
+    (node) => node.type !== "definition" && node.type !== "html" && node.type !== "thematicBreak",
+  );
+  return blocks.map((node, index) => {
     const key = `${node.type}-${node.position?.start.offset}-${node.position?.end.offset}`;
-    const blockStyle = primary ? styles.markdownBlockPrimary : styles.markdownBlock;
-    const spacing = index > 0 ? styles.markdownParagraphSpacing : undefined;
+    const previous = blocks[index - 1];
+    const marginTop =
+      previous?.type === "heading" && previous.depth <= markdownHeading.levels.length
+        ? markdownHeading.after * pointsPerPixel
+        : previous
+          ? markdownBody.paragraphGap * pointsPerPixel
+          : 0;
 
     switch (node.type) {
       case "paragraph":
-      case "heading":
+      case "heading": {
+        const headingStyle = node.type === "heading" ? markdownHeadingStyles[node.depth - 1] : null;
+        if (headingStyle) {
+          const { before, ...type } = headingStyle;
+          return (
+            <Text
+              key={key}
+              minPresenceAhead={
+                index < blocks.length - 1
+                  ? (markdownHeading.after + markdownBody.lineHeight) * pointsPerPixel
+                  : 0
+              }
+              style={{ ...type, marginTop: previous ? before : 0 }}
+            >
+              {renderPdfInline(node.children, definitions)}
+            </Text>
+          );
+        }
         return (
-          <Text key={key} style={spacing ? [blockStyle, spacing] : blockStyle}>
+          <Text key={key} style={[styles.markdownBlock, { marginTop }]}>
             {renderPdfInline(node.children, definitions)}
           </Text>
         );
+      }
       case "list":
         return (
-          <View
-            key={key}
-            style={
-              index === 0
-                ? styles.markdownList
-                : [styles.markdownList, styles.markdownParagraphSpacing]
-            }
-          >
+          <View key={key} style={{ marginTop: previous?.type === "heading" ? marginTop : 3 }}>
             {node.children.map((item, itemIndex) => (
               <View
                 key={`item-${item.position?.start.offset}-${item.position?.end.offset}`}
@@ -268,15 +293,11 @@ function PdfMarkdownBlocks({
                     : styles.markdownListItem
                 }
               >
-                <Text style={[styles.markdownListMarker, blockStyle]}>
+                <Text style={[styles.markdownListMarker, styles.markdownBlock]}>
                   {node.ordered ? `${(node.start ?? 1) + itemIndex}.` : "•"}
                 </Text>
                 <View style={styles.markdownListContent}>
-                  <PdfMarkdownBlocks
-                    definitions={definitions}
-                    nodes={item.children}
-                    primary={primary}
-                  />
+                  <PdfMarkdownBlocks definitions={definitions} nodes={item.children} />
                 </View>
               </View>
             ))}
@@ -284,13 +305,13 @@ function PdfMarkdownBlocks({
         );
       case "blockquote":
         return (
-          <View key={key} style={spacing ?? {}}>
-            <PdfMarkdownBlocks definitions={definitions} nodes={node.children} primary={primary} />
+          <View key={key} style={{ marginTop }}>
+            <PdfMarkdownBlocks definitions={definitions} nodes={node.children} />
           </View>
         );
       case "code":
         return (
-          <Text key={key} style={spacing ? [blockStyle, spacing] : blockStyle}>
+          <Text key={key} style={[styles.markdownBlock, { marginTop }]}>
             {node.value}
           </Text>
         );
@@ -302,11 +323,9 @@ function PdfMarkdownBlocks({
 
 function PdfMarkdown({
   children,
-  primary = false,
   style,
 }: {
   readonly children: string;
-  readonly primary?: boolean;
   readonly style?: React.ComponentProps<typeof View>["style"];
 }) {
   const root = fromMarkdown(children);
@@ -317,7 +336,7 @@ function PdfMarkdown({
   );
   return (
     <View style={style}>
-      <PdfMarkdownBlocks definitions={definitions} nodes={root.children} primary={primary} />
+      <PdfMarkdownBlocks definitions={definitions} nodes={root.children} />
     </View>
   );
 }
@@ -352,7 +371,7 @@ function PdfEntry({
   readonly secondaryMetadata?: string | null;
 }) {
   return (
-    <View style={styles.entry} wrap={false}>
+    <View style={styles.entry}>
       <View style={styles.entryMetadata}>
         {metadata ? <Text>{metadata}</Text> : null}
         {durationMetadata ? <Text style={styles.entryDuration}>({durationMetadata})</Text> : null}
@@ -466,11 +485,7 @@ function CvPdfDocument({
               {profile?.headline ? <Text style={styles.headline}>{profile.headline}</Text> : null}
             </View>
           </View>
-          {profile?.bio ? (
-            <PdfMarkdown primary style={styles.bio}>
-              {profile.bio}
-            </PdfMarkdown>
-          ) : null}
+          {profile?.bio ? <PdfMarkdown style={styles.bio}>{profile.bio}</PdfMarkdown> : null}
           {profileMetadata.length > 0 ? (
             <View style={styles.metadata}>
               {profileMetadata.map(({ key, value }) => (
