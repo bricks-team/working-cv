@@ -3,6 +3,24 @@ import { describe, expect, it } from "vitest";
 import { ResumeMarkdown } from "./resume-markdown";
 
 describe("ResumeMarkdown", () => {
+  it("renders Markdown heading levels one through five and keeps the following list", () => {
+    render(
+      <ResumeMarkdown>
+        {
+          "# Project\n\n## Design system\n\n### Implementation\n- Built accessible components\n\n#### Accessibility\n\n##### Keyboard navigation"
+        }
+      </ResumeMarkdown>,
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Project" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "Design system" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Implementation" }).nextElementSibling,
+    ).toBe(screen.getByRole("list"));
+    expect(screen.getByRole("heading", { level: 4, name: "Accessibility" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 5, name: "Keyboard navigation" })).toBeVisible();
+  });
+
   it("renders emphasis, links, and authored line breaks without raw HTML", () => {
     const { container } = render(
       <ResumeMarkdown>
