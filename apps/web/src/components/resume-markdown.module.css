@@ -6,6 +6,23 @@
   margin-block-start: var(--markdown-paragraph-gap);
 }
 
+.root pre,
+.root :not(pre) > code {
+  border-radius: var(--radius-item);
+  background-color: var(--background-neutral);
+}
+
+.root :not(pre) > code {
+  padding-inline: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.root pre {
+  margin-block: var(--markdown-heading-after);
+  padding: 0.5em;
+  overflow-x: auto;
+}
+
 .root :is(h1, h2, h3, h4, h5) {
   margin-block: var(--heading-space-before) var(--markdown-heading-after);
   color: var(--foreground-neutral);

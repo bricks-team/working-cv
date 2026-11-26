@@ -21,23 +21,26 @@ describe("ResumeMarkdown", () => {
     expect(screen.getByRole("heading", { level: 5, name: "Keyboard navigation" })).toBeVisible();
   });
 
-  it("renders emphasis, links, and authored line breaks without raw HTML", () => {
+  it("renders emphasis, links, code, and authored line breaks without raw HTML", () => {
     const { container } = render(
       <ResumeMarkdown>
         {
-          "Built **accessible workflows**\nAcross the product.\n\n[Portfolio](https://example.com) <script>alert(1)</script>"
+          "Built **accessible workflows** with `cocso-ui/react`\nAcross the product.\n\n[Portfolio](https://example.com) <code>raw HTML</code> <script>alert(1)</script>\n\n```\nconst value = 1;\n```"
         }
       </ResumeMarkdown>,
     );
 
     expect(screen.getByText("accessible workflows").tagName).toBe("STRONG");
+    expect(screen.getByText("cocso-ui/react").tagName).toBe("CODE");
+    expect(container.querySelector("pre > code")).toHaveTextContent("const value = 1;");
+    expect(container.querySelectorAll("code")).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Portfolio" })).toHaveAttribute(
       "rel",
       "noopener noreferrer",
     );
     expect(screen.getByText(/Built/).closest("p")).toBeInTheDocument();
     expect(container.querySelector("script")).not.toBeInTheDocument();
-    expect(screen.getByText("alert(1)")).toBeVisible();
+    expect(screen.getByText("raw HTML alert(1)")).toBeVisible();
   });
 
   it("keeps a lead paragraph and its list in one compact semantic flow", () => {
