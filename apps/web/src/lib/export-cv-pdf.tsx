@@ -82,9 +82,12 @@ const { primaryTextColor, secondaryTextColor, tertiaryTextColor } = createCvAppe
 );
 const { body: markdownBody, heading: markdownHeading } = cvMarkdownTypography;
 const pointsPerPixel = 72 / 96;
+const pdfMarkdownFontReductionPx = 1;
+const pdfBodyFontSize = (markdownBody.fontSize - pdfMarkdownFontReductionPx) * pointsPerPixel;
+const bodyLineHeightRatio = markdownBody.lineHeight / markdownBody.fontSize;
 const markdownHeadingStyles = markdownHeading.levels.map(({ before, fontSize, fontWeight }) => ({
   before: before * pointsPerPixel,
-  fontSize: fontSize * pointsPerPixel,
+  fontSize: (fontSize - pdfMarkdownFontReductionPx) * pointsPerPixel,
   fontWeight,
   lineHeight: markdownHeading.lineHeight,
 }));
@@ -153,8 +156,8 @@ const styles = StyleSheet.create({
   entrySubtitle: { color: secondaryTextColor, marginTop: 2 },
   body: { marginTop: 6 },
   markdownBlock: {
-    fontSize: markdownBody.fontSize * pointsPerPixel,
-    lineHeight: markdownBody.lineHeight / markdownBody.fontSize,
+    fontSize: pdfBodyFontSize,
+    lineHeight: bodyLineHeightRatio,
   },
   markdownListItem: { flexDirection: "row", gap: 5 },
   markdownListItemSpacing: { marginTop: 2.5 },
@@ -266,7 +269,7 @@ function PdfMarkdownBlocks({
               key={key}
               minPresenceAhead={
                 index < blocks.length - 1
-                  ? (markdownHeading.after + markdownBody.lineHeight) * pointsPerPixel
+                  ? markdownHeading.after * pointsPerPixel + pdfBodyFontSize * bodyLineHeightRatio
                   : 0
               }
               style={{ ...type, marginTop: previous ? before : 0 }}

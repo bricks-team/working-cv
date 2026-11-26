@@ -480,9 +480,9 @@ describe("exportCvPdf", () => {
     if (!page || !body || !employmentType[0]) throw new Error("Missing PDF content");
     expect(materializedStyle(page)).toMatchObject({ color: "#242321" });
     expect(materializedStyle(employmentType[0])).toMatchObject({ color: "#625F5A" });
-    expect(materializedStyle(body)).toMatchObject({ fontSize: 10.5 });
+    expect(materializedStyle(body)).toMatchObject({ fontSize: 9.75 });
     expect(materializedStyle(body)).not.toHaveProperty("color");
-    expect(headings.map(({ fontSize }) => fontSize)).toEqual([17.25, 14.25, 12, 10.5, 9.75]);
+    expect(headings.map(({ fontSize }) => fontSize)).toEqual([16.5, 13.5, 11.25, 9.75, 9]);
     expect(headings[2]).toMatchObject({ marginTop: 16.5 });
   });
 
