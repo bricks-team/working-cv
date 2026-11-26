@@ -4,7 +4,22 @@ import type { CSSProperties } from "react";
 import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import styles from "./resume-markdown.module.css";
 
-const allowedElements = ["a", "em", "h1", "h2", "h3", "h4", "h5", "li", "ol", "p", "strong", "ul"];
+const allowedElements = [
+  "a",
+  "code",
+  "em",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "li",
+  "ol",
+  "p",
+  "pre",
+  "strong",
+  "ul",
+];
 
 const { body, heading } = cvMarkdownTypography;
 const typography = {
