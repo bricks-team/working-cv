@@ -63,7 +63,8 @@
   }
 
   *::selection {
-    background: color-mix(in oklch, var(--foreground-neutral) 8%, transparent);
+    background-color: var(--foreground-neutral);
+    color: var(--background-layer);
   }
 }
 
