@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     flexBasis: 96,
     flexGrow: 0,
     flexShrink: 0,
-    fontSize: 7,
+    fontSize: 7.75,
     lineHeight: 1.45,
     maxWidth: 96,
     minWidth: 96,
