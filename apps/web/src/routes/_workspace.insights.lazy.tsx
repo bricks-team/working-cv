@@ -1,9 +1,4 @@
-import {
-  createLazyFileRoute,
-  getRouteApi,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
+import { createLazyFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo } from "react";
@@ -16,7 +11,6 @@ import {
   buildDailySeries,
   buildHourlySeries,
   INSIGHTS_RANGE_PRESETS,
-  parseInsightsSearch,
   presetDays,
   presetRange,
   ROLLING_WINDOW_HOURS,
@@ -29,7 +23,6 @@ import {
   type InsightsSearch,
 } from "./-insights-range";
 import { ViewsChart, type BucketViews } from "./-insights-views-chart";
-import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { useWorkspaceIdentity } from "./dashboard/-hooks/use-workspace-identity";
 
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
@@ -40,22 +33,7 @@ const insightsRoute = getRouteApi("/_workspace/insights");
 
 export const Route = createLazyFileRoute("/_workspace/insights")({
   component: InsightsRoute,
-  pendingComponent: InsightsPending,
 });
-
-function InsightsPending() {
-  const search = parseInsightsSearch(useRouterState({ select: (state) => state.location.search }));
-  return (
-    <LayoutSkeleton>
-      <InsightsPanel
-        range={searchRange(search, new Date())}
-        selectedPreset={searchPreset(search)}
-        stats={null}
-        loading
-      />
-    </LayoutSkeleton>
-  );
-}
 
 function rangeLabel(preset: InsightsRangePreset): string {
   const days = presetDays(preset);

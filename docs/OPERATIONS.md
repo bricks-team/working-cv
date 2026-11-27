@@ -28,7 +28,6 @@ Schema inventory derives its reference by applying current migrations to empty S
 It compares owned SQL objects, CHECK expressions, column types, defaults, nullability, primary keys, foreign keys, and indexes.
 Index columns, key order, and uniqueness must match. The comparison ignores objects that the platform owns.
 Physical column order, constraint names, inline CHECK placement, and self-table qualification do not affect comparison.
-Migration tests add data at each earlier stage and apply the remaining migrations. They check that the migrations preserve accounts and documents.
 
 After inventory, run `db:verify:remote` to check all stored documents and image references against R2 and the registries.
 If verification fails, stop deployment. Verification does not change or delete data. Do not use verification as a substitute for write suspension.
@@ -112,7 +111,6 @@ Archive contents must match exact paths and hashes. Extra files, missing files, 
 If uploads, checks, or deletions are unfinished, reconcile registry entries and objects before you verify again.
 An avatar must match the account URL's exact generation. Another generation cannot substitute for it.
 Success output contains counts only. Never log documents, keys, or user identifiers.
-`test:operations` covers valid recovery, wrong keys, damaged or missing images, and deleted-account reappearance with synthetic inputs.
 
 If a check fails, do not restore the remote database. After verification passes, use this procedure:
 

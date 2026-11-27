@@ -8,7 +8,6 @@
     "import",
     "react",
     "jsx-a11y",
-    "vitest",
     "node",
     "promise"
   ],
@@ -60,8 +59,15 @@
     "react/preserve-manual-memoization": "off",
     "react/purity": "off",
     "react/refs": "off",
-    "react/set-state-in-effect": "off",
-    "react/static-components": "off"
+    "react/set-state-in-effect": "error",
+    "react/static-components": "off",
+    "eslint/no-warning-comments": [
+      "error",
+      {
+        "terms": ["todo", "fixme", "xxx", "eslint-disable", "oxlint-disable"],
+        "location": "start"
+      }
+    ]
   },
   "overrides": [
     {
@@ -79,7 +85,7 @@
       }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
+      "files": ["**/*.stories.tsx"],
       "rules": {
         "eslint/no-shadow": "off",
         "eslint/no-underscore-dangle": "off",
@@ -89,23 +95,7 @@
         "typescript/no-floating-promises": "off",
         "unicorn/consistent-function-scoping": "off",
         "unicorn/no-array-sort": "off",
-        "unicorn/prefer-set-has": "off",
-        "vitest/no-conditional-expect": "off",
-        "vitest/require-mock-type-parameters": "off"
-      }
-    },
-    {
-      "files": ["**/*.test.mjs", "apps/web/e2e/**/*.ts"],
-      "rules": {
-        "typescript/no-floating-promises": "off"
-      }
-    },
-    {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.type-test.tsx"],
-      "rules": {
-        "design/semantic-utilities": "off",
-        "design/reduced-press-motion": "off",
-        "design/layout-prop-conflicts": "off"
+        "unicorn/prefer-set-has": "off"
       }
     },
     {

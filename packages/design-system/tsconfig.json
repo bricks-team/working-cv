@@ -1,14 +1,6 @@
 {
   "extends": "@working-cv/typescript-config/react-library.json",
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "vitest.setup.ts",
-    "vitest.config.ts",
-    "tokens/**/*.test.ts"
-  ],
-  "compilerOptions": {
-    "types": ["vitest/globals"]
-  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "compilerOptions": {},
   "exclude": ["node_modules"]
 }

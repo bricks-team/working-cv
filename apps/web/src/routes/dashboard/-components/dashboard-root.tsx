@@ -1,5 +1,4 @@
-import { Box, cn } from "@working-cv/design-system";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense } from "react";
 import { useFragment, useLazyLoadQuery } from "react-relay";
 import DashboardContentFragment from "~/__generated__/DashboardContent_viewer.graphql";
 import type { DashboardContent_viewer$key } from "~/__generated__/DashboardContent_viewer.graphql";
@@ -9,7 +8,6 @@ import { DashboardPanelSkeleton } from "./dashboard-skeleton";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardEditorSection } from "./dashboard-sections";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
-import styles from "./dashboard-root.module.css";
 
 interface DashboardRootProps {
   activeSection: DashboardEditorSection;
@@ -17,73 +15,15 @@ interface DashboardRootProps {
   handle: string;
 }
 
-const crossfadeDurationMs = 100;
-const instantPaintMs = 50;
-
-export function DashboardRoot({ activeSection, avatarUrl, handle }: DashboardRootProps) {
-  const [loadSettled, setLoadSettled] = useState(false);
-  const [skeletonMounted, setSkeletonMounted] = useState(true);
-  const mountedAt = useRef(0);
-  if (mountedAt.current === 0) {
-    mountedAt.current = performance.now();
-  }
-  const handleLoadSettled = useCallback(() => {
-    setLoadSettled(true);
-    if (
-      performance.now() - mountedAt.current < instantPaintMs ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setSkeletonMounted(false);
-    }
-  }, []);
-  useEffect(() => {
-    if (!loadSettled || !skeletonMounted) return;
-    const timeoutId = window.setTimeout(() => setSkeletonMounted(false), crossfadeDurationMs);
-    return () => window.clearTimeout(timeoutId);
-  }, [loadSettled, skeletonMounted]);
-
+export function DashboardRoot(props: DashboardRootProps) {
   return (
-    <Box className={styles.root}>
-      {skeletonMounted ? (
-        <Box
-          aria-hidden={loadSettled || undefined}
-          className={styles.skeleton}
-          data-dashboard-skeleton-layer=""
-          data-state={loadSettled ? "leaving" : "visible"}
-          onAnimationEnd={(event) => {
-            if (loadSettled && event.target === event.currentTarget) setSkeletonMounted(false);
-          }}
-        >
-          <DashboardPanelSkeleton
-            activeSection={activeSection}
-            username={handle}
-            avatarUrl={avatarUrl}
-          />
-        </Box>
-      ) : null}
-      <Box
-        aria-hidden={loadSettled ? undefined : true}
-        className={cn(styles.content, !loadSettled && "hidden")}
-      >
-        <Suspense fallback={null}>
-          <DashboardContent
-            activeSection={activeSection}
-            avatarUrl={avatarUrl}
-            handle={handle}
-            onLoadSettled={handleLoadSettled}
-          />
-        </Suspense>
-      </Box>
-    </Box>
+    <Suspense fallback={<DashboardPanelSkeleton activeSection={props.activeSection} />}>
+      <DashboardContent {...props} />
+    </Suspense>
   );
 }
 
-function DashboardContent({
-  activeSection,
-  avatarUrl,
-  handle,
-  onLoadSettled,
-}: DashboardRootProps & { readonly onLoadSettled: () => void }) {
+function DashboardContent({ activeSection, avatarUrl, handle }: DashboardRootProps) {
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
@@ -95,7 +35,6 @@ function DashboardContent({
       activeSection={activeSection}
       avatarUrl={avatarUrl}
       handle={handle}
-      onLoadSettled={onLoadSettled}
       viewer={data.viewer}
     />
   );
@@ -105,10 +44,8 @@ function DashboardViewer({
   activeSection,
   avatarUrl,
   handle,
-  onLoadSettled,
   viewer,
 }: DashboardRootProps & {
-  readonly onLoadSettled: () => void;
   readonly viewer: DashboardContent_viewer$key | null | undefined;
 }) {
   const data = useFragment(DashboardContentFragment, viewer);
@@ -128,7 +65,6 @@ function DashboardViewer({
       discoverable={Boolean(data.publicSnapshot?.discoverable)}
       publicUrlEnabled={data.publicSnapshot?.publicUrlEnabled ?? true}
       shareToken={data.shareToken ?? null}
-      onLoadSettled={onLoadSettled}
       published={Boolean(data.publicSnapshot)}
       preferredLocale={
         isLanguagePreference(data.preferredLocale ?? "")

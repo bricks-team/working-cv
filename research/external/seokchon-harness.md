@@ -43,10 +43,6 @@
 
 ## Local Evidence
 
-- `docs/testing.md`
-- `apps/web/e2e/public-cv-mobile.spec.ts`
-- `apps/web/src/lib/theme.test.ts`
-
 - `docs/issue-workflow.md`
 - `docs/technical-writing.md`
 - `docs/README.md`

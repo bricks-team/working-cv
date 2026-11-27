@@ -1,5 +1,5 @@
 import { Box, Button, Callout, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { m } from "~/paraglide/messages";
 
 interface AccountDeletionDialogProps {
@@ -18,19 +18,15 @@ export function AccountDeletionDialog({
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setConfirmation("");
-      setDeleting(false);
-    }
-  }, [open]);
-
   const matches = confirmation.trim() === username;
 
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
         if (!deleting) onOpenChange(nextOpen);
+      }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (!nextOpen) setConfirmation("");
       }}
       open={open}
     >

@@ -54,5 +54,4 @@
 - `apps/web/src/routes/dashboard/-components/month-range-fields.tsx`
 - `apps/web/src/routes/dashboard/-components/markdown-field-header.tsx`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.tsx`
-- `apps/web/src/routes/dashboard/-components/dashboard-root.module.css`
 - `apps/web/src/routes/dashboard/-components/dashboard-editor.module.css`

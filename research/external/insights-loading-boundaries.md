@@ -27,4 +27,3 @@
 ## Local Evidence
 
 - `apps/web/src/routes/_workspace.insights.lazy.tsx`
-- `apps/web/e2e/insights.spec.ts`

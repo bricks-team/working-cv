@@ -1,5 +1,5 @@
 {
   "extends": "@working-cv/typescript-config/react-library.json",
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules"]
 }

@@ -32,8 +32,6 @@
 
 - `docs/relay.md`
 - `apps/web/src/lib/relay/environment.ts`
-- `apps/web/src/lib/relay/environment.test.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts`
 - `apps/server/src/graphql/types.ts`
 - `apps/server/src/graphql/mutations.ts`
-- `apps/server/src/graphql/cv-document.test.ts`

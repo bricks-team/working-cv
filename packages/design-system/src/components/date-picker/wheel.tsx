@@ -1,4 +1,3 @@
-/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 import styles from "./date-picker.module.css";
 
@@ -68,14 +67,14 @@ function WheelColumn({
     settleRef.current = setTimeout(settle, SETTLE_DELAY);
   };
 
-  const moveTo = (next: number, event: KeyboardEvent<HTMLDivElement>) => {
+  const moveTo = (next: number, event: KeyboardEvent<HTMLInputElement>) => {
     const bounded = Math.min(options.length - 1, Math.max(0, next));
     event.preventDefault();
     scrollToIndex(bounded, !(prefersReducedMotion() || event.repeat));
     scheduleSettle();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowUp") moveTo(index - 1, event);
     if (event.key === "ArrowDown") moveTo(index + 1, event);
     if (event.key === "Home") moveTo(0, event);
@@ -83,36 +82,39 @@ function WheelColumn({
   };
 
   return (
-    <div
-      aria-label={label}
-      aria-valuemax={options.length - 1}
-      aria-valuemin={0}
-      aria-valuenow={index}
-      aria-valuetext={options[index]?.label}
-      className={styles.wheelColumn}
-      onKeyDown={handleKeyDown}
-      onScroll={scheduleSettle}
-      ref={columnRef}
-      role="spinbutton"
-      tabIndex={0}
-    >
-      {options.map((option, optionIndex) => (
-        <button
-          aria-hidden="true"
-          className={styles.wheelItem}
-          data-wheel-selected={option.value === value ? "" : undefined}
-          key={option.value}
-          onClick={() => {
-            scrollToIndex(optionIndex, !prefersReducedMotion());
-            scheduleSettle();
-          }}
-          tabIndex={-1}
-          type="button"
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <input
+        type="number"
+        className="sr-only"
+        aria-label={`${label}: ${options[index]?.label ?? value}`}
+        min={options.at(0)?.value}
+        max={options.at(-1)?.value}
+        value={value}
+        onKeyDown={handleKeyDown}
+        onChange={(event) => {
+          const option = options.find((item) => item.value === event.currentTarget.valueAsNumber);
+          if (option) onValueChange(option.value);
+        }}
+      />
+      <div className={styles.wheelColumn} onScroll={scheduleSettle} ref={columnRef}>
+        {options.map((option, optionIndex) => (
+          <button
+            aria-hidden="true"
+            className={styles.wheelItem}
+            data-wheel-selected={option.value === value ? "" : undefined}
+            key={option.value}
+            onClick={() => {
+              scrollToIndex(optionIndex, !prefersReducedMotion());
+              scheduleSettle();
+            }}
+            tabIndex={-1}
+            type="button"
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 

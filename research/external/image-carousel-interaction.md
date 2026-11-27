@@ -30,4 +30,3 @@
 ## Local Evidence
 
 - `apps/web/src/components/cv-image-lightbox.tsx`
-- `apps/web/src/components/cv-image-lightbox.test.tsx`

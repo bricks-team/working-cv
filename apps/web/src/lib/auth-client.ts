@@ -36,7 +36,7 @@ export const signOut = (input?: Parameters<typeof authClient.signOut>[0]) =>
             if (key.startsWith("working-cv:draft:")) sessionStorage.removeItem(key);
           }
         } catch {
-          // Storage can be unavailable after sign-out.
+          return input?.fetchOptions?.onSuccess?.(context);
         }
         return input?.fetchOptions?.onSuccess?.(context);
       },

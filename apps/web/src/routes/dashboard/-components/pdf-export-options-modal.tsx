@@ -6,7 +6,7 @@ import type {
   CvProject,
 } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
 import { cvPdfBackgrounds, type CvPdfAppearance, type CvPdfBackground } from "~/lib/pdf-appearance";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
@@ -215,12 +215,10 @@ export function PdfExportOptionsModal({
   onOpenChange,
   open,
 }: PdfExportOptionsModalProps) {
-  const [selection, setSelection] = useState(() => createDefaultCvPdfExportSelection(data));
+  const [selection, setSelection] = useState(
+    () => initialSelection ?? createDefaultCvPdfExportSelection(data),
+  );
   const [exporting, setExporting] = useState(false);
-
-  useEffect(() => {
-    if (open) setSelection(initialSelection ?? createDefaultCvPdfExportSelection(data));
-  }, [data, initialSelection, open]);
 
   const updateItemSelection = (key: SelectionIdsKey, id: string, checked: boolean) => {
     setSelection((current) => {

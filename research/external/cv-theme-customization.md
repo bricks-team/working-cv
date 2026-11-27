@@ -40,7 +40,5 @@
 - `apps/web/src/components/cv-theme-preview.tsx`
 - `apps/web/src/routes/dashboard/-components/pdf-export-options-modal.tsx`
 - `apps/web/src/lib/cv-appearance.ts`
-- `apps/web/src/lib/cv-appearance.test.ts`
 - `apps/web/src/lib/export-cv-pdf.tsx`
-- `apps/web/src/lib/export-cv-pdf.test.tsx`
 - `packages/cv-document/src/index.ts`

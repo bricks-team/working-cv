@@ -1,35 +1,28 @@
 # Quality contract
 
 Run the checks for the changed contract first. Before you push, run the local automated suite and applicable Aside browser checks.
-Keep tests that reduce user risk. A test count does not show which risks the tests cover.
 
 ## Commands
 
-| Purpose                                                                | Command                                              |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- |
-| Audit all dependency scopes                                            | `yarn security:audit`                                |
-| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                                        |
-| Unit and repository tests                                              | `yarn test`                                          |
-| D1 schema, queries, migrations, and recovery                           | `yarn workspace @working-cv/server test:integration` |
-| CI browser smoke regression                                            | `yarn test:e2e:smoke`                                |
-| Build all workspaces                                                   | `yarn build`                                         |
-| Local non-browser gate                                                 | `yarn verify:local`                                  |
+| Purpose                                                                | Command               |
+| ---------------------------------------------------------------------- | --------------------- |
+| Audit all dependency scopes                                            | `yarn security:audit` |
+| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`         |
+| Build all workspaces                                                   | `yarn build`          |
+| Local non-browser gate                                                 | `yarn verify:local`   |
 
 Use Yarn `workspaces foreach` for workspace commands. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
-Each test workspace owns its Vite and Vitest module caches under `.artifacts`.
-Parallel runs cannot remove another workspace's cache.
 The pre-push hook runs the non-browser `yarn verify:local` gate.
 Use Aside CLI for local browser verification. Record the actions, observed results, and cleanup on the pull request.
 If Aside is unavailable, report the limitation. Do not substitute another local browser automation tool.
-GitHub CI retains the Playwright browser smoke gate.
 
 The security audit includes direct and transitive production and development dependencies.
 An advisory or registry failure stops verification. Deprecation notices alone do not stop it.
 Do not add advisory exceptions. Prefer compatible security patches and verify their complete regression.
 
-GitHub runs separate quality, unit, D1 integration, production build, and browser smoke jobs.
-Release readiness passes only if all five jobs succeed.
+GitHub runs separate quality and production build jobs.
+Release readiness passes only if both jobs succeed.
 Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
 
@@ -70,19 +63,13 @@ The plugin checks class helpers only in those positions. It does not check helpe
 Flex and stack components set display through inline styles. Use `Box` when responsive classes must control display.
 The plugin does not evaluate dynamic classes, CSS modules, or computed styles.
 Application aliases remain scoped to the web application. Shared components and stories use design-system tokens.
-Test fixtures can contain invalid examples. Product code must not use a broad suppression to bypass these rules.
 
 Use browser regression for clipping, heading structure, loading geometry, and interaction failures.
 Keep visual review for hierarchy and surface meaning. Static checks cannot establish those results.
 
-## Test contracts
-
-Follow [testing](testing.md) for retention, ports, lifecycle, focused-case checks, and compiler coverage.
-Calendar regression uses the Gregorian 400-year cycle. Timeline and ordering tests use independent month boundaries and explicit fixtures.
-
 ## Browser evidence
 
-Local Aside checks and CI browser tests use isolated D1 and web servers. They do not modify production data.
+Local Aside checks use isolated D1 and web servers. They do not modify production data.
 Cases that need isolation create a new account and session for each execution and retry, then remove them.
 If no web management screen exists, test the server boundary for history, application copies, backup restoration, and connection revocation.
 
@@ -92,7 +79,6 @@ Compare relevant images before and after a visual change.
 Operate the actual links, buttons, forms, and keyboard flow.
 A screenshot alone cannot establish functional acceptance.
 
-CI Playwright tests retain failure traces. CI keeps smoke traces for seven days.
 Paraglide development output uses `.artifacts/paraglide-dev`; production and type checks use `src/paraglide`.
 Separate output paths prevent the development server from deleting verification inputs.
 

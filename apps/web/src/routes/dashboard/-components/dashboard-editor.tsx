@@ -32,11 +32,12 @@ import {
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
-import { useDashboardSectionTransition } from "../-hooks/use-dashboard-section-transition";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import styles from "./dashboard-editor.module.css";
 import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
+import { getLocale, baseLocale } from "~/paraglide/runtime";
+import { resolveBrowserLocale } from "~/lib/i18n/locale-strategy";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { useResetChanges } from "./editor-changes";
@@ -70,7 +71,6 @@ interface DashboardEditorProps {
   readonly publicUrlEnabled?: boolean;
   readonly shareToken?: string | null;
   readonly handle: string;
-  readonly onLoadSettled?: () => void;
   readonly published: boolean;
   readonly preferredLocale?: LanguagePreference;
 }
@@ -87,20 +87,19 @@ export function DashboardEditor({
   discoverable = false,
   publicUrlEnabled = true,
   shareToken = null,
-  onLoadSettled,
   preferredLocale = "auto",
   ...props
 }: DashboardEditorProps) {
   const [document, setDocument] = useState(() => loadDocument(documentPayload));
   const [initialDocumentRevision] = useState(documentRevision);
-  const [languageReady, setLanguageReady] = useState(false);
   useEffect(() => {
-    if (applyLanguagePreference(preferredLocale)) return;
-    setLanguageReady(true);
-    onLoadSettled?.();
-  }, [onLoadSettled, preferredLocale]);
-
-  if (!languageReady) return null;
+    applyLanguagePreference(preferredLocale);
+  }, [preferredLocale]);
+  const editorLocale =
+    preferredLocale === "auto"
+      ? (resolveBrowserLocale(navigator.languages) ?? baseLocale)
+      : preferredLocale;
+  if (getLocale() !== editorLocale) return null;
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
@@ -174,7 +173,6 @@ function DashboardEditorContent({
   const [previewError, setPreviewError] = useState<string | null>(null);
   const previewPublication = useRef<CvPublicationState | null>(null);
   const visibilityResult = useRef<((result: boolean) => void) | null>(null);
-  const { displayedSection, handleSectionChange } = useDashboardSectionTransition(activeSection);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const updateIdentity = useWorkspaceIdentity();
@@ -583,7 +581,13 @@ function DashboardEditorContent({
     <Box className={styles.ready} data-dashboard-ready="">
       <>
         <Suspense fallback={null}>
-          <DashboardPreviewTools document={document} onSectionChange={handleSectionChange} />
+          <DashboardPreviewTools
+            document={document}
+            onSectionChange={(section) => {
+              if (section !== activeSection)
+                void navigate({ to: "/dashboard", search: { section } });
+            }}
+          />
         </Suspense>
         {actions.publicationError ? (
           <Callout className="mb-dimension-3" tone="warning">
@@ -628,7 +632,7 @@ function DashboardEditorContent({
             updatePosition: actions.updatePosition,
             updateProject: actions.updateProject,
           }}
-          activeSection={displayedSection}
+          activeSection={activeSection}
           avatarFallback={currentHandle}
           avatarUrl={currentAvatarUrl}
           certifications={certifications}

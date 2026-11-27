@@ -56,7 +56,6 @@ export default defineConfig(({ command, mode }) => {
     ],
     resolve: {
       alias: [
-        // The browser decoder uses the DOM, which is unavailable in the PDF worker.
         {
           find: "decode-named-character-reference",
           replacement: fileURLToPath(import.meta.resolve("decode-named-character-reference")),

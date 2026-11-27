@@ -39,9 +39,6 @@
 
 - `.yarn/patches/@react-pdf-layout-npm-5.2.0-4074491509.patch`
 - `apps/web/src/lib/export-cv-pdf.tsx`
-- `apps/web/src/lib/export-cv-pdf.test.tsx`
 - `apps/web/src/routes/dashboard/-components/dashboard-editor.tsx`
-- `apps/web/e2e/critical-workflows.spec.ts`
-- `apps/web/e2e/pdf-export.spec.ts`
 - `apps/server/src/avatar-ingest.ts`
 - `research/internal/oauth-avatar-r2-ingest.md`

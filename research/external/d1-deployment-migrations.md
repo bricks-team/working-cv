@@ -29,17 +29,13 @@
 ## Provenance
 
 - Official Cloudflare documentation establishes migration ordering and noninteractive application.
-- Drizzle schema and integration tests own local table and column contracts.
+- The schema inventory check compares deployed tables and columns against the schema produced by local migrations.
 
 ## Local Evidence
 
 - `apps/server/package.json`
 - `apps/server/scripts/check-d1-migration-baseline.mjs`
 - `apps/server/scripts/check-d1-schema-inventory.mjs`
-- `apps/server/scripts/lib/d1-migrations.test.mjs`
 - `apps/server/scripts/lib/d1-schema-inventory.mjs`
 - `apps/server/scripts/verify-remote-data.ts`
-- `apps/server/scripts/lib/data-verification-worker.test.ts`
 - `apps/server/scripts/lib/data-verification-protocol.ts`
-- `apps/server/src/cv-image-lifecycle.test.ts`
-- `apps/server/src/media-write.test.ts`

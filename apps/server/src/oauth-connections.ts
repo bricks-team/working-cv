@@ -111,29 +111,27 @@ export async function revokeRuntimeOAuthGrants(
   const progress = createCleanupProgress(bindings, `working-cv:oauth-cleanup:${ownerHash}`);
   const stored = await progress.get();
   const parsed = stored ? (JSON.parse(stored) as { stage: number; cursor: string }) : null;
-  let stage =
+  const initialStage =
     parsed && Number.isInteger(parsed.stage) && parsed.stage >= 0 && parsed.stage < 3
       ? parsed.stage
       : 0;
-  let cursor = parsed && typeof parsed.cursor === "string" ? parsed.cursor : undefined;
+  const initialCursor = parsed && typeof parsed.cursor === "string" ? parsed.cursor : undefined;
   const prefixes = [`token:${userId}:`, `grant:${userId}:`, `${USAGE_PREFIX}${userId}:`];
-  for (; stage < prefixes.length; stage += 1) {
-    // eslint-disable-next-line no-await-in-loop
+  const cleanStage = async (stage: number, cursor?: string): Promise<boolean> => {
     const page = await namespace.list({ prefix: prefixes[stage], limit: 5, cursor });
-    // eslint-disable-next-line no-await-in-loop
     await page.keys.reduce<Promise<void>>(async (previous, { name }) => {
       await previous;
       await namespace.delete(name);
     }, Promise.resolve());
     if (!page.list_complete) {
-      // eslint-disable-next-line no-await-in-loop
       await progress.set(JSON.stringify({ stage, cursor: page.cursor }));
       return false;
     }
-    cursor = undefined;
-  }
-  await progress.delete();
-  return true;
+    if (stage + 1 < prefixes.length) return cleanStage(stage + 1);
+    await progress.delete();
+    return true;
+  };
+  return cleanStage(initialStage, initialCursor);
 }
 
 export async function resumeOrphanedOAuthState(bindings: ServerBindings): Promise<void> {

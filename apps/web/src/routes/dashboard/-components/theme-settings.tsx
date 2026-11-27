@@ -8,7 +8,7 @@ import {
   TextField,
 } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
 import {
   cvAppearancePresets,
@@ -53,10 +53,6 @@ function CustomThemeColor({ appearance, disabled, onChange }: ThemeSettingsProps
   const savedColor = normalizeCvAppearanceColor(appearance.backgroundColor);
   const [draft, setDraft] = useState(savedColor);
   const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    setDraft(savedColor);
-    setTouched(false);
-  }, [savedColor]);
   const color = normalizeCvAppearanceColor(draft.trim().replace(/^#?/, "#"));
   const valid = /^#[0-9A-F]{6}$/.test(color);
   const canApply = valid && color !== savedColor && !disabled;
@@ -166,7 +162,12 @@ export function ThemeSettings({
               ))}
             </RadioGroup.Root>
           </div>
-          <CustomThemeColor appearance={appearance} disabled={disabled} onChange={onChange} />
+          <CustomThemeColor
+            key={appearance.backgroundColor}
+            appearance={appearance}
+            disabled={disabled}
+            onChange={onChange}
+          />
         </div>
         <div className="min-w-0">
           <div className="mb-dimension-3 flex flex-wrap items-center justify-between gap-dimension-2">

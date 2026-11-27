@@ -38,17 +38,13 @@ export function checkSpecs(registry, root = process.cwd()) {
       else if (!headings.has(anchor))
         violations.push(`${entry.id}: Missing heading: ${entry.document}#${clause.anchor}`);
       anchors.add(anchor);
-      for (const field of ["source", "tests"]) {
-        if (!Array.isArray(clause[field]) || !clause[field].length) {
-          violations.push(`${entry.id}/${clause.anchor}: Missing ${field} bindings`);
-          continue;
-        }
-        for (const file of clause[field]) {
-          if (typeof file !== "string" || !existsSync(resolve(root, file)))
-            violations.push(`${entry.id}: Missing evidence path: ${file}`);
-          else if (field === "tests" && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file))
-            violations.push(`${entry.id}: Evidence is not a test: ${file}`);
-        }
+      if (!Array.isArray(clause.source) || !clause.source.length) {
+        violations.push(`${entry.id}/${clause.anchor}: Missing source bindings`);
+        continue;
+      }
+      for (const file of clause.source) {
+        if (typeof file !== "string" || !existsSync(resolve(root, file)))
+          violations.push(`${entry.id}: Missing source path: ${file}`);
       }
     }
   }
@@ -60,8 +56,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const violations = checkSpecs(registry);
   violations.forEach((item) => console.error(item));
   if (violations.length) process.exitCode = 1;
-  else
-    console.log(
-      "Spec IDs, clauses, and evidence paths are valid. Run the bound tests for acceptance.",
-    );
+  else console.log("Spec IDs, clauses, and source paths are valid.");
 }

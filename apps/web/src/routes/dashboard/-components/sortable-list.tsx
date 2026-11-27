@@ -20,7 +20,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripHorizontalIcon } from "@working-cv/icon";
 import { Box, cn, HStack, IconButton, VStack } from "@working-cv/design-system";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { m } from "~/paraglide/messages";
 
@@ -116,18 +116,13 @@ export function SortableList<T>({
   renderItem,
   onReorder,
 }: SortableListProps<T>) {
-  const [localItems, setLocalItems] = useState<T[]>(items);
+  const [order, setOrder] = useState<{ source: T[]; items: T[] } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
 
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
-
-  useEffect(() => {
-    if (!pendingRef.current) setLocalItems(items);
-  }, [items]);
+  const localItems = order && (pending || order.source === items) ? order.items : items;
 
   const localIds = localItems.map(keyExtractor);
   const activeItem = activeId
@@ -158,15 +153,14 @@ export function SortableList<T>({
       return;
     }
 
-    const previousItems = localItems;
     pendingRef.current = true;
     setPending(true);
-    setLocalItems((prev) => arrayMove(prev, oldIndex, newIndex));
+    setOrder({ source: items, items: arrayMove(localItems, oldIndex, newIndex) });
     try {
       const saved = await onReorder(oldIndex, newIndex);
-      if (saved === false) setLocalItems(itemsRef.current);
+      if (saved === false) setOrder(null);
     } catch {
-      setLocalItems(previousItems);
+      setOrder(null);
     } finally {
       pendingRef.current = false;
       setPending(false);

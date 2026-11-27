@@ -29,4 +29,3 @@
 - `apps/web/src/routes/dashboard/-components/avatar-crop-dialog.tsx`
 - `apps/web/src/routes/dashboard/-components/avatar-image.ts`
 - `apps/web/src/routes/dashboard/-components/profile-form.tsx`
-- `apps/web/e2e/critical-workflows.spec.ts`

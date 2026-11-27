@@ -70,7 +70,6 @@ Before publication, align policy notice and effective dates with the actual sche
 
 - `apps/server/src/cv-views.ts`
 - `apps/server/src/cv-view-dimensions.ts`
-- `apps/server/src/cv-views-storage.test.ts`
 - `apps/web/src/lib/cv-view-beacon.ts`
 - `apps/web/src/routes/_workspace.insights.lazy.tsx`
 - `apps/web/src/content/legals/privacy.2026-09-26.ko.md`

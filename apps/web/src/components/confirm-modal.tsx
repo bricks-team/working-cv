@@ -1,5 +1,5 @@
 import { Button, Dialog } from "@working-cv/design-system";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface ConfirmModalProps {
   cancelLabel: string;
@@ -22,11 +22,7 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
   const [retainedMessage, setRetainedMessage] = useState(message);
 
-  useEffect(() => {
-    if (open) {
-      setRetainedMessage(message);
-    }
-  }, [message, open]);
+  if (open && message !== retainedMessage) setRetainedMessage(message);
 
   return (
     <Dialog

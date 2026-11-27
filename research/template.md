@@ -27,8 +27,6 @@ Follow [technical writing](../docs/technical-writing.md).
 - Record the license, reviewed revision, and copying restrictions.
 
 ## Local Evidence
-
-- `packages/example/source.ts`
 ```
 
 ## Internal decision
@@ -45,6 +43,4 @@ Follow [technical writing](../docs/technical-writing.md).
 - Explain why this decision needs a document.
 
 ## Local Evidence
-
-- `apps/example/source.ts`
 ```

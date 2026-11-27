@@ -1,7 +1,7 @@
 # Behavior map
 
 Specs describe current observable contracts. Issues own acceptance results and unfinished work.
-The [registry](registry.json) links each clause to implementation and regression evidence.
+The [registry](registry.json) links each clause to implementation.
 
 | Contract                                             | Spec                                            |
 | ---------------------------------------------------- | ----------------------------------------------- |
@@ -9,4 +9,4 @@ The [registry](registry.json) links each clause to implementation and regression
 | Normalized state, request lifetime, and owner access | [Relay and GraphQL](relay.md)                   |
 
 Run `yarn quality:specs` after changing a spec, clause, or evidence path.
-The checker validates bindings and paths. It does not run tests or confirm acceptance.
+The checker validates bindings and paths. It does not confirm acceptance.

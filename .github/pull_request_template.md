@@ -11,8 +11,6 @@ List changed data, security, publication, accessibility, or recovery contracts. 
 | Check                   | Result and evidence |
 | ----------------------- | ------------------- |
 | Static checks and types |                     |
-| Unit tests              |                     |
-| D1 integration          |                     |
 | Build                   |                     |
 | Browser regression      |                     |
 

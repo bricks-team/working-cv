@@ -34,13 +34,10 @@ export async function verifyAllDataPages(
   >;
   await dataVerificationTargets.reduce<Promise<void>>(async (previous, target) => {
     await previous;
-    let cursor = "";
-    while (true) {
+    const verifyPage = async (cursor: string): Promise<void> => {
       assertActive();
-      // eslint-disable-next-line no-await-in-loop
       const response = await query({ target, cursor });
       if (!response.ok) throw new Error("Data verification page failed");
-      // eslint-disable-next-line no-await-in-loop
       const result = pageSchema.parse(await response.json());
       if (
         result.target !== target ||
@@ -50,9 +47,9 @@ export async function verifyAllDataPages(
         throw new Error("Invalid data verification page");
       counts[target] += result.count;
       if (!Number.isSafeInteger(counts[target])) throw new Error("Invalid data verification count");
-      cursor = result.cursor;
-      if (result.done) break;
-    }
+      if (!result.done) await verifyPage(result.cursor);
+    };
+    await verifyPage("");
   }, Promise.resolve());
   assertActive();
   if (counts.image_registry !== counts.image_objects)

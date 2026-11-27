@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Callout, Field, TextField, VStack } from "@working-cv/design-system";
 import { WorkingCvWordmark } from "@working-cv/icon";
-import { useNavigate } from "@tanstack/react-router";
+import { useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
@@ -12,13 +12,9 @@ import { authClient } from "~/lib/auth-client";
 
 export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
   const navigate = useNavigate();
-  const [isInteractive, setIsInteractive] = useState(false);
+  const isInteractive = useHydrated();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const usernameInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setIsInteractive(true);
-  }, []);
 
   useEffect(() => {
     if (isInteractive) usernameInputRef.current?.focus();

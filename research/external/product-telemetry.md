@@ -28,5 +28,4 @@
 ## Local Evidence
 
 - `apps/server/src/events.ts`
-- `apps/server/src/events.test.ts`
 - `apps/web/src/lib/telemetry.ts`

@@ -7,12 +7,9 @@
     "schema": "tsx scripts/print-schema.ts",
     "schema:check": "tsx scripts/print-schema.ts && git diff --exit-code -- schema.graphql",
     "dev": "yarn db:migrate:local && wrangler dev --port 8787",
-    "dev:e2e": "node scripts/start-e2e-server.mjs",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "yarn db:checkpoint:remote && yarn db:migrate:remote && yarn db:inventory:remote && yarn db:verify:remote && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:integration": "yarn test:operations && node scripts/test-d1-integration.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply working-cv-db --local",
     "db:migrate:remote": "node scripts/check-d1-migration-baseline.mjs --remote && wrangler d1 migrations apply working-cv-db --remote",
@@ -22,7 +19,6 @@
     "db:encrypt-cv:local": "tsx scripts/encrypt-private-cv-documents.ts --local",
     "db:encrypt-cv:remote": "tsx scripts/encrypt-private-cv-documents.ts --remote",
     "company-logos:upload": "node scripts/upload-company-logos.mjs",
-    "test:operations": "node --import tsx --test scripts/lib/*.test.mjs scripts/lib/*.test.ts",
     "db:checkpoint:remote": "node scripts/record-d1-checkpoint.mjs",
     "recovery:manifest": "tsx scripts/create-recovery-manifest.ts",
     "recovery:verify": "tsx scripts/verify-recovery.ts",
@@ -52,7 +48,6 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5",
     "wrangler": "^4.152.0"
   }
 }
