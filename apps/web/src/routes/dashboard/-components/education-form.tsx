@@ -1,5 +1,5 @@
 import type { CvEducation } from "@working-cv/cv-document";
-import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
@@ -32,7 +32,7 @@ export function EducationForm({
   onCancel,
   onSave,
 }: EducationFormProps) {
-  const draft = useEditorDraft(`education:${initial?.id ?? "new"}`, {
+  const changes = useEditorChanges(`education:${initial?.id ?? "new"}`, {
     currentlyStudying: Boolean(initial?.startDate && !initial.endDate),
     degree: initial?.degree ?? "",
     description: initial?.description ?? "",
@@ -46,7 +46,7 @@ export function EducationForm({
     startDate: initial?.startDate ?? "",
   });
   const form = useForm({
-    defaultValues: draft.defaultValues,
+    defaultValues: changes.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         degree: value.degree || null,
@@ -60,11 +60,11 @@ export function EducationForm({
         showInCv: value.showInCv,
         startDate: value.startDate || null,
       });
-      if (saved !== false) draft.saved(value);
+      if (saved !== false) changes.saved(value);
       if (!inDialog && !mode && saved !== false) {
         form.reset();
-        draft.track(form.state.values);
-        draft.saved(form.state.values);
+        changes.track(form.state.values);
+        changes.saved(form.state.values);
       }
     },
   });
@@ -83,19 +83,13 @@ export function EducationForm({
       }}
     >
       <form.Subscribe selector={(state) => state.values}>
-        {(values) => <DraftTracker values={values} track={draft.track} />}
+        {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
       <Dialog.Body
         inert={isSubmitting || undefined}
         className={inDialog ? undefined : "overflow-visible p-0"}
       >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
-          {draft.notice ? (
-            <DraftNotice
-              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
-              onDiscard={() => form.reset(draft.discard())}
-            />
-          ) : null}
           <form.Field
             name="institution"
             validators={{

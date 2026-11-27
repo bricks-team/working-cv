@@ -39,7 +39,7 @@ import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
-import { useDraftReset } from "./editor-draft";
+import { useResetChanges } from "./editor-changes";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
 const DashboardPreviewTools = lazy(async () => ({
@@ -150,7 +150,7 @@ function DashboardEditorContent({
   preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
-  const resetDrafts = useDraftReset();
+  const resetChanges = useResetChanges();
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
   const [commitSetDiscoverability] = useMutation<DashboardEditorSetCvDiscoverabilityMutation>(
@@ -563,12 +563,12 @@ function DashboardEditorContent({
   const handleDeleteAccount = useCallback(async () => {
     try {
       await deleteAccount();
-      resetDrafts();
+      resetChanges();
       window.location.href = "/";
     } catch {
       create({ message: m.dashboard_errors_account_delete_failed(), variant: "danger" });
     }
-  }, [create, resetDrafts]);
+  }, [create, resetChanges]);
 
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())

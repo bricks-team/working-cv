@@ -83,8 +83,6 @@ Visitors without an account may also contact us below to exercise rights concern
 
 Essential cookies are used for authentication and security. Blocking or deleting them may prevent login and other core functions. The Service does not currently use personalized advertising or advertising-tracking cookies.
 
-In-progress CV drafts may be held in the current tab’s session storage to survive a reload. Draft recovery is limited to 24 hours after saving; expired drafts are removed when next read. Relevant drafts are removed after saving, discarding, signing out or deleting the account. Recovering a local draft does not itself save or publish it on the server.
-
 ## 9. Security measures
 
 The Service applies appropriate technical and organizational measures, including encrypted storage of private CVs, protection in transit, user-specific authentication and access controls, restricted operational access, and input-file validation. These measures may be adjusted as security threats and the Service environment evolve.

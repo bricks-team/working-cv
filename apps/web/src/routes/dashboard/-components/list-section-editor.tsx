@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { SortableList } from "./sortable-list";
-import { useDraftGuard } from "./editor-draft";
+import { useLeaveGuard } from "./editor-changes";
 
 type EditTarget = { readonly id: string; readonly kind: "edit" } | { readonly kind: "new" } | null;
 
@@ -62,7 +62,7 @@ export function ListSectionEditor<TItem extends ListItem>({
 }: ListSectionEditorProps<TItem>) {
   const [editTarget, setEditTarget] = useState<EditTarget>(null);
   const [editorOpen, setEditorOpen] = useState(false);
-  const confirmLeave = useDraftGuard();
+  const confirmLeave = useLeaveGuard();
 
   const openEditor = (target: Exclude<EditTarget, null>) => {
     setEditTarget(target);
