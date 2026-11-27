@@ -2,33 +2,17 @@ import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import { Box, Button, Flex, HStack, Skeleton, Switch, VStack } from "@working-cv/design-system";
 import { PlusIcon } from "@working-cv/icon";
 import { LayoutSkeleton } from "~/components/layout-skeleton";
-import { ProfileForm } from "./profile-form";
-import { ProfileSettingsForm } from "./profile-settings-form";
 import { m } from "~/paraglide/messages";
-import { SortableRow } from "./sortable-list";
 import type { DashboardEditorSection } from "./dashboard-sections";
 
 const editorRows = ["first", "second", "third"];
-const ignoreSave = async () => false;
 
 function DashboardPanelPreview({
   activeSection,
-  username,
-  avatarUrl,
 }: {
   readonly activeSection: DashboardEditorSection;
-  readonly username?: string;
-  readonly avatarUrl?: string;
 }) {
-  if (activeSection === "settings") {
-    return (
-      <LayoutSkeleton>
-        <ProfileSettingsForm idPrefix="skeleton-settings-" username={username} />
-      </LayoutSkeleton>
-    );
-  }
-
-  if (activeSection !== "profile") {
+  if (activeSection !== "profile" && activeSection !== "settings") {
     return (
       <VStack gap="x3">
         {activeSection === "positions" ? (
@@ -71,7 +55,7 @@ function DashboardPanelPreview({
         </Flex>
         <VStack aria-hidden="true" inert gap="x2">
           {editorRows.map((row) => (
-            <SortableRow dragLabel="" key={row}>
+            <Box className="rounded-container border border-border p-dimension-3" key={row}>
               <HStack align="center" className="min-w-0 flex-1" gap="x2">
                 <Box className="grid min-w-0 flex-1 gap-dimension-2 px-dimension-1 py-dimension-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-dimension-2">
                   <VStack className="min-w-0" gap="x1">
@@ -85,7 +69,7 @@ function DashboardPanelPreview({
                   <Skeleton className="size-control-height-small shrink-0" />
                 </HStack>
               </HStack>
-            </SortableRow>
+            </Box>
           ))}
         </VStack>
       </VStack>
@@ -94,23 +78,20 @@ function DashboardPanelPreview({
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <LayoutSkeleton>
-        <ProfileForm
-          idPrefix="skeleton-profile-"
-          avatarUrl={avatarUrl}
-          initial={null}
-          onSave={ignoreSave}
-        />
-      </LayoutSkeleton>
+      <VStack aria-hidden="true" inert gap="x4" className="p-dimension-5">
+        {activeSection === "profile" ? <Skeleton className="size-16 rounded-container" /> : null}
+        {editorRows.map((row) => (
+          <VStack gap="x2" key={row}>
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-10 w-full" />
+          </VStack>
+        ))}
+      </VStack>
     </Box>
   );
 }
 
-export function DashboardPanelSkeleton(props: {
-  readonly activeSection: DashboardEditorSection;
-  readonly username?: string;
-  readonly avatarUrl?: string;
-}) {
+export function DashboardPanelSkeleton(props: { readonly activeSection: DashboardEditorSection }) {
   return (
     <Box>
       <div aria-hidden="true">

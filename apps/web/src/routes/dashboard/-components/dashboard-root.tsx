@@ -17,15 +17,7 @@ interface DashboardRootProps {
 
 export function DashboardRoot(props: DashboardRootProps) {
   return (
-    <Suspense
-      fallback={
-        <DashboardPanelSkeleton
-          activeSection={props.activeSection}
-          username={props.handle}
-          avatarUrl={props.avatarUrl}
-        />
-      }
-    >
+    <Suspense fallback={<DashboardPanelSkeleton activeSection={props.activeSection} />}>
       <DashboardContent {...props} />
     </Suspense>
   );

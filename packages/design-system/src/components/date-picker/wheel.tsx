@@ -86,7 +86,7 @@ function WheelColumn({
       <input
         type="number"
         className="sr-only"
-        aria-label={label}
+        aria-label={`${label}: ${options[index]?.label ?? value}`}
         min={options.at(0)?.value}
         max={options.at(-1)?.value}
         value={value}

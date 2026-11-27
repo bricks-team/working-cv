@@ -36,6 +36,8 @@ import { DashboardEditorPanel } from "./dashboard-editor-panel";
 import styles from "./dashboard-editor.module.css";
 import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
+import { getLocale, baseLocale } from "~/paraglide/runtime";
+import { resolveBrowserLocale } from "~/lib/i18n/locale-strategy";
 import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { useResetChanges } from "./editor-changes";
@@ -93,6 +95,11 @@ export function DashboardEditor({
   useEffect(() => {
     applyLanguagePreference(preferredLocale);
   }, [preferredLocale]);
+  const editorLocale =
+    preferredLocale === "auto"
+      ? (resolveBrowserLocale(navigator.languages) ?? baseLocale)
+      : preferredLocale;
+  if (getLocale() !== editorLocale) return null;
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>

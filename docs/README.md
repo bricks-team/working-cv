@@ -1,7 +1,7 @@
 # Knowledge map
 
 Use the table to find the document for your task.
-Source, and executable configuration define current behavior.
+Source and executable configuration define current behavior.
 
 | Task                                 | Owner                                                    |
 | ------------------------------------ | -------------------------------------------------------- |

@@ -29,7 +29,7 @@
 ## Provenance
 
 - Official Cloudflare documentation establishes migration ordering and noninteractive application.
-- Drizzle schema and integration tests own local table and column contracts.
+- The schema inventory check compares deployed tables and columns against the schema produced by local migrations.
 
 ## Local Evidence
 

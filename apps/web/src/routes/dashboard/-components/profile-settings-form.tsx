@@ -542,7 +542,6 @@ export function ProfileSettingsForm({
       {deletionReady ? (
         <Suspense fallback={null}>
           <AccountDeletionDialog
-            key={deletionOpen ? "open" : "closed"}
             onConfirm={async () => {
               await onDeleteAccount?.();
             }}

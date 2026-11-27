@@ -25,6 +25,9 @@ export function AccountDeletionDialog({
       onOpenChange={(nextOpen) => {
         if (!deleting) onOpenChange(nextOpen);
       }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (!nextOpen) setConfirmation("");
+      }}
       open={open}
     >
       <Dialog.Content size="small">
