@@ -2,7 +2,6 @@ import type { BetterAuthOptions } from "better-auth";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { resolveBrowserApi } from "~/lib/browser-api/client";
-import { clearEditorDrafts } from "~/lib/editor-draft-storage";
 
 interface AuthClientContract {
   options: BetterAuthOptions & {
@@ -32,7 +31,13 @@ export const signOut = (input?: Parameters<typeof authClient.signOut>[0]) =>
     fetchOptions: {
       ...input?.fetchOptions,
       onSuccess: (context) => {
-        clearEditorDrafts();
+        try {
+          for (const key of Object.keys(sessionStorage)) {
+            if (key.startsWith("working-cv:draft:")) sessionStorage.removeItem(key);
+          }
+        } catch {
+          // Storage can be unavailable after sign-out.
+        }
         return input?.fetchOptions?.onSuccess?.(context);
       },
     },

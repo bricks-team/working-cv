@@ -14,10 +14,10 @@ vi.mock("../-hooks/use-dashboard-section-transition", () => ({
     handleSectionChange: vi.fn(),
   }),
 }));
-vi.mock("./editor-draft", () => ({
-  EditorDraftProvider: ({ children }: { children: ReactNode }) => children,
-  useDraftGuard: () => () => true,
-  useDraftReset: () => vi.fn(),
+vi.mock("./editor-changes", () => ({
+  EditorChangesProvider: ({ children }: { children: ReactNode }) => children,
+  useLeaveGuard: () => () => true,
+  useResetChanges: () => vi.fn(),
 }));
 vi.mock("./dashboard-editor-panel", () => ({ DashboardEditorPanel: () => null }));
 vi.mock("./dashboard-preview", () => ({ CvPreviewDialog: () => null }));

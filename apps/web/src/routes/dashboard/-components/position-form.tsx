@@ -4,7 +4,7 @@ import {
   type EmploymentType,
   type CvPosition,
 } from "@working-cv/cv-document";
-import { DraftNotice, DraftTracker, useEditorDraft, useUnsavedWork } from "./editor-draft";
+import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
@@ -44,7 +44,7 @@ export function PositionForm({
 }: PositionFormProps) {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const gallery = useCvGalleryImages(initial?.images);
-  const draft = useEditorDraft(`position:${initial?.id ?? "new"}`, {
+  const changes = useEditorChanges(`position:${initial?.id ?? "new"}`, {
     company: initial?.company ?? "",
     companyId: initial?.companyId,
     currentlyWorking: !initial?.endDate,
@@ -57,7 +57,7 @@ export function PositionForm({
     startDate: initial?.startDate ?? "",
   });
   const form = useForm({
-    defaultValues: draft.defaultValues,
+    defaultValues: changes.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await gallery.persist((images) =>
         onSave({
@@ -73,11 +73,11 @@ export function PositionForm({
           startDate: value.startDate || null,
         }),
       );
-      if (saved) draft.saved(value);
+      if (saved) changes.saved(value);
       if (!inDialog && !mode && saved) {
         form.reset();
-        draft.track(form.state.values);
-        draft.saved(form.state.values);
+        changes.track(form.state.values);
+        changes.saved(form.state.values);
         gallery.reset();
       }
     },
@@ -99,19 +99,13 @@ export function PositionForm({
       }}
     >
       <form.Subscribe selector={(state) => state.values}>
-        {(values) => <DraftTracker values={values} track={draft.track} />}
+        {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
       <Dialog.Body
         inert={isSubmitting || undefined}
         className={inDialog ? undefined : "overflow-visible p-0"}
       >
         <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
-          {draft.notice ? (
-            <DraftNotice
-              onRestore={draft.pendingRecovery ? () => form.reset(draft.recover()) : undefined}
-              onDiscard={() => form.reset(draft.discard())}
-            />
-          ) : null}
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="company"

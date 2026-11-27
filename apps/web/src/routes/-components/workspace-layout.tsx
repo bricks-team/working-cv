@@ -8,10 +8,10 @@ import {
   getDashboardShellLabels,
 } from "../dashboard/-components/dashboard-shell-config";
 import {
-  EditorDraftProvider,
-  useDraftGuard,
-  useDraftReset,
-} from "../dashboard/-components/editor-draft";
+  EditorChangesProvider,
+  useLeaveGuard,
+  useResetChanges,
+} from "../dashboard/-components/editor-changes";
 import type { DashboardSection } from "../dashboard/-components/dashboard-sections";
 import {
   WorkspaceIdentityContext,
@@ -34,9 +34,9 @@ export function WorkspaceLayout() {
   return (
     <WorkspaceIdentityContext value={updateIdentity}>
       <WorkspaceProfileContext value={identity}>
-        <EditorDraftProvider owner={identity.handle}>
+        <EditorChangesProvider>
           <WorkspaceShell identity={identity} />
-        </EditorDraftProvider>
+        </EditorChangesProvider>
       </WorkspaceProfileContext>
     </WorkspaceIdentityContext>
   );
@@ -45,8 +45,8 @@ export function WorkspaceLayout() {
 function WorkspaceShell({ identity }: { readonly identity: WorkspaceIdentity }) {
   const location = useRouterState({ select: (state) => state.location });
   const navigate = useNavigate();
-  const confirmLeave = useDraftGuard();
-  const resetDrafts = useDraftReset();
+  const confirmLeave = useLeaveGuard();
+  const resetChanges = useResetChanges();
   const activeSection: DashboardSection =
     location.pathname === routes.insights
       ? "insights"
@@ -70,7 +70,7 @@ function WorkspaceShell({ identity }: { readonly identity: WorkspaceIdentity }) 
           void signOut({
             fetchOptions: {
               onSuccess: () => {
-                resetDrafts();
+                resetChanges();
                 window.location.href = "/";
               },
             },

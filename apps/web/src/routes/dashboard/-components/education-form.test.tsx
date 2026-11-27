@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { EditorDraftProvider } from "./editor-draft";
+import { EditorChangesProvider } from "./editor-changes";
 import { EducationForm } from "./education-form";
 
 const router = vi.hoisted(() => ({
@@ -46,9 +46,9 @@ it("requires an institution and submits normalized education data", async () => 
   const user = userEvent.setup();
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(
-    <EditorDraftProvider owner="education-test">
+    <EditorChangesProvider>
       <EducationForm onSave={onSave} />
-    </EditorDraftProvider>,
+    </EditorChangesProvider>,
   );
 
   expect(screen.getByRole("checkbox", { name: "itemVisibilityShowInCv" })).toBeChecked();

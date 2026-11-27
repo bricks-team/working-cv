@@ -6,6 +6,10 @@
   margin-block-start: var(--markdown-paragraph-gap);
 }
 
+.root :is(pre, code) {
+  font: inherit;
+}
+
 .root pre,
 .root :not(pre) > code {
   border-radius: var(--radius-item);

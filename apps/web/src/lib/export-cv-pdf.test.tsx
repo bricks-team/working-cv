@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, type ReactNode } from "react";
 import { setLocale } from "~/paraglide/runtime";
 
@@ -19,6 +19,7 @@ vi.mock("@react-pdf/renderer", () => ({
   pdf: renderer.pdf,
 }));
 
+import { renderCvPdfBlob, type CvPdfData } from "./render-cv-pdf";
 import { exportCvPdf } from "./export-cv-pdf";
 
 const registeredFonts = renderer.fontRegister.mock.calls.map(([configuration]) => configuration);
@@ -70,7 +71,21 @@ function materializedStyle(node: MaterializedNode) {
 }
 
 describe("exportCvPdf", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "Worker",
+      class extends EventTarget {
+        async postMessage({ data, avatar }: { data: CvPdfData; avatar?: string }) {
+          this.dispatchEvent(
+            new MessageEvent("message", { data: await renderCvPdfBlob(data, avatar) }),
+          );
+        }
+        terminate() {}
+      },
+    );
+  });
   afterEach(() => {
+    vi.unstubAllGlobals();
     setLocale("en", { reload: false });
     document.documentElement.removeAttribute("data-theme");
   });
@@ -480,9 +495,9 @@ describe("exportCvPdf", () => {
     if (!page || !body || !employmentType[0]) throw new Error("Missing PDF content");
     expect(materializedStyle(page)).toMatchObject({ color: "#242321" });
     expect(materializedStyle(employmentType[0])).toMatchObject({ color: "#625F5A" });
-    expect(materializedStyle(body)).toMatchObject({ fontSize: 10.5 });
+    expect(materializedStyle(body)).toMatchObject({ fontSize: 9.75 });
     expect(materializedStyle(body)).not.toHaveProperty("color");
-    expect(headings.map(({ fontSize }) => fontSize)).toEqual([17.25, 14.25, 12, 10.5, 9.75]);
+    expect(headings.map(({ fontSize }) => fontSize)).toEqual([16.5, 13.5, 11.25, 9.75, 9]);
     expect(headings[2]).toMatchObject({ marginTop: 16.5 });
   });
 

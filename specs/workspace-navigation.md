@@ -16,7 +16,8 @@ The active entry follows the URL, including back and forward navigation.
 
 ## Draft protection
 
-Unsaved or saving edits retain their navigation guard. Sign-out checks that guard before clearing owner drafts.
+Unsaved or saving edits retain their navigation guard. Sign-out checks that guard before leaving the workspace.
+The editor does not store or restore unsaved form values across reloads.
 Account image and username changes update shared navigation without a document reload.
 
 See [web guidance](../apps/web/AGENTS.md) for implementation ownership.

@@ -1,5 +1,5 @@
 import type { CvGalleryImage } from "@working-cv/cv-document";
-import { useUnsavedWork } from "./editor-draft";
+import { useUnsavedWork } from "./editor-changes";
 import { Button, Field, HStack, VStack } from "@working-cv/design-system";
 import { lazy, Suspense, useCallback, useId, useEffect, useRef, useState } from "react";
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";

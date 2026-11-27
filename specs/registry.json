@@ -23,11 +23,11 @@
       {
         "anchor": "draft-protection",
         "source": [
-          "apps/web/src/routes/dashboard/-components/editor-draft.tsx",
+          "apps/web/src/routes/dashboard/-components/editor-changes.tsx",
           "apps/web/src/routes/_workspace.tsx"
         ],
         "tests": [
-          "apps/web/src/routes/dashboard/-components/editor-draft.test.tsx",
+          "apps/web/src/routes/dashboard/-components/editor-changes.test.tsx",
           "apps/web/e2e/critical-workflows.spec.ts",
           "apps/web/e2e/workspace-navigation.spec.ts"
         ]
