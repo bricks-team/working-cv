@@ -22,7 +22,11 @@ for (const [locale, localizedText] of [
         certifications: [],
         educations: [],
         positions: [],
-        profile: { displayName: "Ada Lovelace Łukasz Nguyễn", headline },
+        profile: {
+          displayName: "Ada Lovelace Łukasz Nguyễn",
+          headline,
+          bio: "Before `inlineCode` after.",
+        },
         projects: [],
         username: "mixed-script-cv",
       });
@@ -50,5 +54,6 @@ for (const [locale, localizedText] of [
     );
     expect(text).toContain("Ada Lovelace Łukasz Nguyễn");
     expect(text).toContain(localizedText);
+    expect(text).toContain("Before inlineCode after.");
   });
 }

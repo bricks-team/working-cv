@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, type ReactNode } from "react";
 import { setLocale } from "~/paraglide/runtime";
 
@@ -19,6 +19,7 @@ vi.mock("@react-pdf/renderer", () => ({
   pdf: renderer.pdf,
 }));
 
+import { renderCvPdfBlob, type CvPdfData } from "./render-cv-pdf";
 import { exportCvPdf } from "./export-cv-pdf";
 
 const registeredFonts = renderer.fontRegister.mock.calls.map(([configuration]) => configuration);
@@ -70,7 +71,21 @@ function materializedStyle(node: MaterializedNode) {
 }
 
 describe("exportCvPdf", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "Worker",
+      class extends EventTarget {
+        async postMessage({ data, avatar }: { data: CvPdfData; avatar?: string }) {
+          this.dispatchEvent(
+            new MessageEvent("message", { data: await renderCvPdfBlob(data, avatar) }),
+          );
+        }
+        terminate() {}
+      },
+    );
+  });
   afterEach(() => {
+    vi.unstubAllGlobals();
     setLocale("en", { reload: false });
     document.documentElement.removeAttribute("data-theme");
   });

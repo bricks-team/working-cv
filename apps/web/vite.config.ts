@@ -2,6 +2,7 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { parseWebEnv } from "./src/constants/env-schema.ts";
@@ -51,10 +52,15 @@ export default defineConfig(({ command, mode }) => {
         strategy: ["cookie", "custom-browser-language", "preferredLanguage", "baseLocale"],
       }),
       tanstackStart(),
-      react(),
+      react({ exclude: [/node_modules/, /\/render-cv-pdf\.tsx$/] }),
     ],
     resolve: {
       alias: [
+        // The browser decoder uses the DOM, which is unavailable in the PDF worker.
+        {
+          find: "decode-named-character-reference",
+          replacement: fileURLToPath(import.meta.resolve("decode-named-character-reference")),
+        },
         { find: "~/paraglide", replacement: resolve(import.meta.dirname, paraglideDirectory) },
         { find: "~", replacement: resolve(import.meta.dirname, "src") },
       ],
