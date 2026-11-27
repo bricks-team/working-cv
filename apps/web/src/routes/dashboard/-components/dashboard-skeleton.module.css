@@ -1,0 +1,43 @@
+.biography {
+  height: 94px;
+}
+
+.publishing {
+  min-height: 685px;
+}
+
+.import {
+  min-height: 292px;
+}
+
+.export {
+  min-height: 313px;
+}
+
+.preferences {
+  min-height: 157px;
+}
+
+.account {
+  min-height: 130px;
+}
+
+@media (min-width: 640px) {
+  .publishing {
+    min-height: 442px;
+  }
+
+  .import,
+  .export {
+    min-height: 175px;
+  }
+
+  .preferences,
+  .account {
+    min-height: 88px;
+  }
+}
+
+.label {
+  height: 21px;
+}
