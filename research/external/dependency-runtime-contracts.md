@@ -47,17 +47,13 @@
 
 - `apps/server/src/oauth-consent-page.ts`
 - `apps/server/src/entry.ts`
-- `apps/server/src/entry-oauth.test.ts`
 - `apps/server/src/db/schema.ts`
 - `apps/server/drizzle/0013_auth-account-password.sql`
-- `apps/server/src/auth-session.test.ts`
 - `apps/web/vite.config.ts`
 - `apps/web/scripts/verify-client-bundle.mjs`
 - `apps/web/src/lib/session.functions.ts`
-- `apps/web/src/lib/session.functions.test.ts`
 - `package.json`
 - `.node-version`
 - `apps/server/src/graphql/handler.ts`
-- `apps/server/src/graphql/handler.test.ts`
 - `apps/server/.env.example`
 - `docs/development.md`

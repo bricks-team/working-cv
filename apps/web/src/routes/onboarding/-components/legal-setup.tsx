@@ -1,5 +1,6 @@
+import { useHydrated } from "@tanstack/react-router";
 import { Button, Callout, Checkbox, Text, VStack } from "@working-cv/design-system";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FocusedPageShell } from "~/components/focused-page-shell";
 import { ParaglideMessage } from "~/components/paraglide-message";
 import { routes } from "~/constants/routes";
@@ -8,13 +9,10 @@ import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 
 export function LegalSetup() {
-  const [isInteractive, setIsInteractive] = useState(false);
+  const isInteractive = useHydrated();
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  useEffect(() => {
-    setIsInteractive(true);
-  }, []);
 
   async function submit() {
     setLoading(true);

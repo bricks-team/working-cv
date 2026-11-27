@@ -24,4 +24,3 @@
 ## Local Evidence
 
 - `apps/web/src/routes/-insights-views-chart.tsx`
-- `apps/web/e2e/insights.spec.ts`

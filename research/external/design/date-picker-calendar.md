@@ -38,6 +38,4 @@
 - `packages/design-system/src/components/date-picker/grids.tsx`
 - `packages/design-system/src/components/date-picker/wheel.tsx`
 - `packages/design-system/src/components/date-picker/date-picker.module.css`
-- `packages/design-system/src/components/date-picker/calendar-date.test.ts`
-- `packages/design-system/src/components/date-picker/date-picker.test.tsx`
 - `apps/web/src/routes/-insights-range-picker.tsx`

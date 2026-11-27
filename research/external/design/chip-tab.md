@@ -32,6 +32,5 @@
 ## Local Evidence
 
 - `packages/design-system/src/components/chip-tab/chip-tab.tsx`
-- `packages/design-system/src/components/chip-tab/chip-tab.test.tsx`
 - `packages/design-system/tokens/semantic.css`
 - `packages/design-system/tokens/dark.css`

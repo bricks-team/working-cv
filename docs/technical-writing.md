@@ -17,7 +17,7 @@ Preserve product translations, legal notices, technical names, source attributio
 
 Keep each contract in one document. Link to that document instead of repeating its rules.
 The [classification](../config/documentation.json) assigns owners and identifies exclusions.
-Research notes own source interpretation. Specs own observable behavior and link to implementation and tests.
+Research notes own source interpretation. Specs own observable behavior and link to implementation.
 GitHub owns work status, acceptance results, dependencies, and remaining delivery gaps.
 
 Remove text that repeats code or another document. Remove accounts of completed work and text with no current reader.
@@ -25,7 +25,7 @@ Preserve security boundaries, recovery steps, compatibility constraints, source 
 
 ## Comments
 
-Use names, types, and tests instead of explanatory comments.
+Use names and types instead of explanatory comments.
 Put durable constraints in the document that owns the contract.
 Keep directives that tooling requires and notices that license terms require.
 Do not edit generated notices or comments in applied migrations.

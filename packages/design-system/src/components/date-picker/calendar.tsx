@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   addMonths,
   addYears,
@@ -204,10 +204,6 @@ export function YearCalendar({
     timeZone: "UTC",
     year: "numeric",
   });
-
-  useEffect(() => {
-    if (!wheelOpen) setDraftYear(viewDate.year);
-  }, [viewDate.year, wheelOpen]);
 
   return (
     <div className={styles.calendar}>

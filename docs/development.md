@@ -26,7 +26,6 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 Keep these values in the ignored local file. Retain encryption keys while you need their local data.
 The template uses API port 8787 and web port 3000.
 For manual social login, set the provider's client ID, secret, and local callback URL together.
-Browser tests provide isolated accounts and configuration.
 
 Wrangler loads secrets from `.env` beside its configuration.
 If `.dev.vars` exists, Wrangler ignores `.env`. Use one convention.
@@ -48,9 +47,5 @@ The API command applies local D1 migrations before starting Wrangler.
 | Storybook | `yarn workspace @working-cv/storybook dev` | `http://localhost:6006` |
 
 Follow the [browser verification contract](QUALITY.md#browser-evidence).
-For isolated browser fixtures, start `yarn workspace @working-cv/server dev:e2e` and the web development server.
-The fixture server resets its local test database. Do not point `E2E_PERSIST_TO` at retained data.
-Before you start fixture servers, stop development servers that use the same ports.
-To change test ports, set `E2E_SERVER_PORT` and `E2E_WEB_PORT` together.
 Follow [quality](QUALITY.md) for verification and dependency maintenance.
 Follow [operations](OPERATIONS.md) for remote deployment and recovery.

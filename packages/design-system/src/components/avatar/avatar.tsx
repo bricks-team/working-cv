@@ -4,7 +4,6 @@ import {
   isValidElement,
   type ComponentProps,
   type ReactNode,
-  useEffect,
   useContext,
   useMemo,
   useState,
@@ -55,9 +54,11 @@ function AvatarRoot({ children, className, size = "36", style, ...props }: Avata
     imageSource ? "loading" : "error",
   );
 
-  useEffect(() => {
+  const [previousSource, setPreviousSource] = useState(imageSource);
+  if (previousSource !== imageSource) {
+    setPreviousSource(imageSource);
     setImageStatus(imageSource ? "loading" : "error");
-  }, [imageSource]);
+  }
   const imageStatusContext = useMemo(
     () => ({ setStatus: setImageStatus, status: imageStatus }),
     [imageStatus],

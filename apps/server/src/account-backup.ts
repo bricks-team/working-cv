@@ -85,9 +85,7 @@ async function* serializeArray<T>(
   load: (entry: T) => Promise<unknown>,
 ): AsyncGenerator<string> {
   for (const [index, entry] of entries.entries()) {
-    // eslint-disable-next-line no-await-in-loop
-    const value = await load(entry);
-    yield (index ? "," : "") + JSON.stringify(value);
+    yield load(entry).then((value) => (index ? "," : "") + JSON.stringify(value));
   }
 }
 

@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
 import { Button, Callout, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
@@ -20,15 +21,13 @@ export function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
 
 export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   const [error, setError] = useState<string | null>(null);
-  const [isInteractive, setIsInteractive] = useState(false);
+  const isInteractive = useHydrated();
   const [isDevLoginPending, setIsDevLoginPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<
     (typeof authenticationProviders)[number]["id"] | null
   >(null);
 
   useEffect(() => {
-    setIsInteractive(true);
-
     function restoreActions() {
       setIsDevLoginPending(false);
       setPendingProvider(null);

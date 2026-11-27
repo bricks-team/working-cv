@@ -28,6 +28,4 @@
 ## Local Evidence
 
 - `apps/server/scripts/lib/remote-d1-query.ts`
-- `apps/server/scripts/lib/remote-d1-query.test.ts`
 - `apps/server/scripts/encrypt-private-cv-documents.ts`
-- `apps/server/scripts/lib/rotate-cv-documents.test.ts`

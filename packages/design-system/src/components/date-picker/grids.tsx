@@ -110,8 +110,7 @@ export function DayGrid({
             {row.cells.map((cell) => {
               const date = cell.date;
               if (!date) {
-                // oxlint-disable-next-line jsx-a11y/control-has-associated-label
-                return <td className={styles.emptyCell} key={cell.key} />;
+                return <td aria-hidden="true" className={styles.emptyCell} key={cell.key} />;
               }
               const disabled = isDateOutOfBounds(date, min, max);
               const state = getState(date);

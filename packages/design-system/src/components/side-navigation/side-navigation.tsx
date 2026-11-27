@@ -15,7 +15,6 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-  type TransitionEvent,
 } from "react";
 import { cn } from "../../cn";
 import { Box, Flex, VStack } from "../../layout";
@@ -25,8 +24,6 @@ type CollapsedUpdater = boolean | ((previous: boolean) => boolean);
 interface NavigationContextValue {
   collapsed: boolean;
   setCollapsed: (value: CollapsedUpdater) => void;
-  setTransitioning: (transitioning: boolean) => void;
-  transitioning: boolean;
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
@@ -53,7 +50,6 @@ function Provider({
   onCollapsedChange,
 }: SideNavigationProviderProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
-  const [transitioning, setTransitioning] = useState(false);
   const collapsed = controlled ?? uncontrolled;
   const collapsedRef = useRef(collapsed);
   collapsedRef.current = collapsed;
@@ -79,18 +75,7 @@ function Provider({
     return () => media.removeEventListener("change", handleChange);
   }, [controlled, setCollapsed]);
 
-  const previousCollapsed = useRef(collapsed);
-  useEffect(() => {
-    if (previousCollapsed.current !== collapsed) {
-      previousCollapsed.current = collapsed;
-      setTransitioning(true);
-    }
-  }, [collapsed]);
-
-  const value = useMemo(
-    () => ({ collapsed, setCollapsed, setTransitioning, transitioning }),
-    [collapsed, setCollapsed, transitioning],
-  );
+  const value = useMemo(() => ({ collapsed, setCollapsed }), [collapsed, setCollapsed]);
 
   return <NavigationContext value={value}>{children}</NavigationContext>;
 }
@@ -102,14 +87,8 @@ interface SideNavigationRootProps extends ComponentProps<"nav"> {
 }
 
 const Root = forwardRef<HTMLElement, SideNavigationRootProps>(
-  ({ className, onTransitionCancel, onTransitionEnd, tone = "neutral", ...props }, ref) => {
-    const { collapsed, setTransitioning } = useNavigation();
-    const settleTransition = (event: TransitionEvent<HTMLElement>) => {
-      if (event.target === event.currentTarget) {
-        setTransitioning(false);
-      }
-    };
-
+  ({ className, tone = "neutral", ...props }, ref) => {
+    const { collapsed } = useNavigation();
     return (
       <nav
         className={cn(
@@ -120,14 +99,6 @@ const Root = forwardRef<HTMLElement, SideNavigationRootProps>(
           className,
         )}
         data-side-navigation-state={collapsed ? "collapsed" : "expanded"}
-        onTransitionCancel={(event) => {
-          onTransitionCancel?.(event);
-          settleTransition(event);
-        }}
-        onTransitionEnd={(event) => {
-          onTransitionEnd?.(event);
-          settleTransition(event);
-        }}
         ref={ref}
         {...props}
       />
@@ -416,16 +387,9 @@ const ItemCollapsibleRoot = forwardRef<HTMLDivElement, SideNavigationItemCollaps
     { children, defaultOpen = false, disabled = false, onOpenChange, open: controlled, ...props },
     ref,
   ) => {
-    const { collapsed, transitioning } = useNavigation();
+    const { collapsed } = useNavigation();
     const [uncontrolled, setUncontrolled] = useState(defaultOpen);
-    const [mountReady, setMountReady] = useState(!collapsed && !transitioning);
-    const userOpen = controlled ?? uncontrolled;
-
-    useEffect(() => {
-      setMountReady(!collapsed);
-    }, [collapsed]);
-
-    const effectiveOpen = collapsed ? false : mountReady ? userOpen : false;
+    const effectiveOpen = !collapsed && (controlled ?? uncontrolled);
     const setOpen = useCallback(
       (next: boolean) => {
         if (controlled === undefined) setUncontrolled(next);

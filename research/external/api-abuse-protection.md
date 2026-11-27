@@ -41,10 +41,7 @@
 ## Local Evidence
 
 - `apps/server/src/request-security.ts`
-- `apps/server/src/request-security.test.ts`
 - `apps/web/src/lib/session.functions.ts`
-- `apps/web/src/lib/session.functions.test.ts`
-- `apps/web/e2e/privacy-flows.spec.ts`
 - `apps/server/src/request-body.ts`
 - `apps/server/src/graphql/request-limits.ts`
 - `apps/server/src/graphql/handler.ts`

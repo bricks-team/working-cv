@@ -17,4 +17,3 @@ Cloudflare Workers hosts the application.
 
 After a GraphQL change, run `yarn workspace @working-cv/web relay`.
 Verify authentication, onboarding, dashboard, public CV, locale, and theme changes through Aside CLI locally.
-Keep the existing Playwright regression tests in GitHub CI.

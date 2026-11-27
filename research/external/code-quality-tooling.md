@@ -86,13 +86,10 @@
 
 - `scripts/oxlint-design-plugin.mjs`
 - `scripts/oxlint-design-plugin.test.mjs`
-- `apps/web/e2e/page-design.spec.ts`
 
 - `apps/web/package.json`
 - `package.json`
 - `yarn.lock`
-- `apps/server/src/graphql/handler.test.ts`
-- `apps/web/e2e/security-boundaries.spec.ts`
 - `.oxlintrc.json`
 - `commitlint.config.ts`
 - `scripts/check-staged-files.mjs`

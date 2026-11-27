@@ -33,9 +33,6 @@
 ## Local Evidence
 
 - `apps/server/src/account.ts`
-- `apps/server/src/account-cleanup.test.ts`
 - `apps/server/src/cleanup-progress.ts`
 - `apps/server/src/oauth-connections.ts`
 - `apps/server/src/auth-storage.ts`
-- `apps/server/src/auth-storage.test.ts`
-- `apps/server/src/entry.test.ts`

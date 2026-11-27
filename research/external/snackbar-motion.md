@@ -25,4 +25,3 @@
 
 - `packages/design-system/src/components/snackbar/snackbar.tsx`
 - `packages/design-system/src/components/snackbar/snackbar.module.css`
-- `apps/web/e2e/critical-workflows.spec.ts`

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { DashboardPanelSkeleton } from "./dashboard/-components/dashboard-skeleton";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import type { DashboardEditorSection } from "./dashboard/-components/dashboard-sections";
 import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
@@ -23,6 +24,7 @@ export function getActiveSection(value: unknown): DashboardEditorSection | undef
 
 export const Route = createFileRoute("/_workspace/dashboard")({
   ssr: "data-only",
+  pendingComponent: DashboardPending,
   head: () =>
     createPageHead(m.page_title_dashboard(), {
       description: m.metadata_description(),
@@ -33,3 +35,8 @@ export const Route = createFileRoute("/_workspace/dashboard")({
     return section ? { section } : {};
   },
 });
+
+function DashboardPending() {
+  const search = useRouterState({ select: (state) => state.location.search });
+  return <DashboardPanelSkeleton activeSection={getActiveSection(search.section) ?? "profile"} />;
+}

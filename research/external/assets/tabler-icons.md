@@ -26,7 +26,6 @@
 
 ## Local Evidence
 
-- `packages/icon/src/icons.test.tsx`
 - `packages/icon/src/components/check-icon.tsx`
 - `packages/icon/src/components/close-icon.tsx`
 - `packages/icon/src/components/chevron-down-icon.tsx`

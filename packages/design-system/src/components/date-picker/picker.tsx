@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type ReactElement } from "react";
+import { useState, type ComponentProps, type ReactElement } from "react";
 import { Button } from "../button";
 import { Popover } from "../popover";
 import type { CalendarLabels } from "./calendar";
@@ -112,8 +112,6 @@ export function PickerPopover({
 
 export function usePickerOpen(disabled: boolean | undefined) {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (disabled) setOpen(false);
-  }, [disabled]);
+  if (disabled && open) setOpen(false);
   return [open, setOpen] as const;
 }

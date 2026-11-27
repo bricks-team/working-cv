@@ -55,10 +55,10 @@ export function createAvatarLifecycle({
       .where(and(eq(avatarObject.userId, userId), eq(avatarObject.state, "deleting")))
       .orderBy(asc(avatarObject.updatedAt), asc(avatarObject.objectKey))
       .limit(25);
-    for (const avatar of obsolete) {
-      // eslint-disable-next-line no-await-in-loop
+    await obsolete.reduce(async (previous, avatar) => {
+      await previous;
       await finishDeletion(avatar);
-    }
+    }, Promise.resolve());
   }
   return {
     async getCurrent(userId: string) {
@@ -191,33 +191,30 @@ export function createAvatarLifecycle({
         )
         .orderBy(asc(avatarObject.updatedAt), asc(avatarObject.objectKey))
         .limit(25);
-      const results = [];
-      for (const avatar of pending) {
-        results.push(
-          // eslint-disable-next-line no-await-in-loop
-          await (async () => {
-            const [claimed] = await db
-              .update(avatarObject)
-              .set({ state: "deleting", updatedAt: now() })
-              .where(
-                and(
-                  eq(avatarObject.objectKey, avatar.objectKey),
-                  or(
-                    eq(avatarObject.state, "deleting"),
-                    and(eq(avatarObject.state, "uploading"), lte(avatarObject.updatedAt, cutoff)),
-                    and(eq(avatarObject.state, "ready"), sql`NOT ${referenced}`),
-                  ),
+      const complete = await pending.reduce(async (previous, avatar) => {
+        const success = await previous;
+        try {
+          const [claimed] = await db
+            .update(avatarObject)
+            .set({ state: "deleting", updatedAt: now() })
+            .where(
+              and(
+                eq(avatarObject.objectKey, avatar.objectKey),
+                or(
+                  eq(avatarObject.state, "deleting"),
+                  and(eq(avatarObject.state, "uploading"), lte(avatarObject.updatedAt, cutoff)),
+                  and(eq(avatarObject.state, "ready"), sql`NOT ${referenced}`),
                 ),
-              )
-              .returning();
-            if (claimed) await finishDeletion(claimed);
-          })().then(
-            () => true,
-            () => false,
-          ),
-        );
-      }
-      if (results.includes(false)) throw new Error("Avatar cleanup is incomplete");
+              ),
+            )
+            .returning();
+          if (claimed) await finishDeletion(claimed);
+          return success;
+        } catch {
+          return false;
+        }
+      }, Promise.resolve(true));
+      if (!complete) throw new Error("Avatar cleanup is incomplete");
     },
   };
 }

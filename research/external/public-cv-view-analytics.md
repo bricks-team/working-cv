@@ -54,7 +54,6 @@
 ## Local Evidence
 
 - `apps/server/src/cv-views.ts`
-- `apps/server/src/cv-views.test.ts`
 - `apps/server/src/db/schema.ts`
 - `apps/web/src/lib/cv-view-beacon.ts`
 - `apps/web/src/lib/security-headers.ts`

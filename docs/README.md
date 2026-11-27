@@ -1,7 +1,7 @@
 # Knowledge map
 
 Use the table to find the document for your task.
-Source, tests, and executable configuration define current behavior.
+Source, and executable configuration define current behavior.
 
 | Task                                 | Owner                                                    |
 | ------------------------------------ | -------------------------------------------------------- |
@@ -15,7 +15,6 @@ Source, tests, and executable configuration define current behavior.
 | Change CV payloads or public fields  | [CV documents](../packages/cv-document/AGENTS.md)        |
 | Change username rules                | [Usernames](../packages/username/AGENTS.md)              |
 | Review external evidence             | [Research](../research/README.md)                        |
-| Write, retain, or remove tests       | [Testing](testing.md)                                    |
 | Select verification                  | [Quality](QUALITY.md) and workspace `package.json` files |
 | Deploy, rotate keys, or recover data | [Operations](OPERATIONS.md)                              |
 | Connect an MCP client                | [MCP](mcp.md)                                            |

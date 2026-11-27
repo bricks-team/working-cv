@@ -301,7 +301,7 @@
 .wheelColumn::-webkit-scrollbar {
   display: none;
 }
-.wheelColumn:focus-visible {
+input:focus-visible + .wheelColumn {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--focus-ring-width) * -1);
   border-radius: var(--radius-container);
