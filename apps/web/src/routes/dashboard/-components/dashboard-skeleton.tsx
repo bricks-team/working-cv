@@ -1,11 +1,30 @@
 import { DashboardPanelHeading } from "./dashboard-panel-heading";
-import { Box, Button, Flex, HStack, Skeleton, Switch, VStack } from "@working-cv/design-system";
+import {
+  Box,
+  Button,
+  Flex,
+  Grid,
+  HStack,
+  Skeleton,
+  Switch,
+  VStack,
+} from "@working-cv/design-system";
 import { PlusIcon } from "@working-cv/icon";
 import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { m } from "~/paraglide/messages";
 import type { DashboardEditorSection } from "./dashboard-sections";
 
-const editorRows = ["first", "second", "third"];
+import styles from "./dashboard-skeleton.module.css";
+import { dashboardEmptyListClassName } from "./dashboard-layout-measurement";
+
+const profileFieldPairs = ["identity", "contact", "location"];
+const settingsCards = {
+  publishing: ["username", "visibility", "share", "discoverability"],
+  import: ["file", "service"],
+  export: ["pdf", "data"],
+  preferences: ["language"],
+  account: ["delete"],
+} as const;
 
 function DashboardPanelPreview({
   activeSection,
@@ -53,50 +72,103 @@ function DashboardPanelPreview({
             </Button>
           </LayoutSkeleton>
         </Flex>
-        <VStack aria-hidden="true" inert gap="x2">
-          {editorRows.map((row) => (
-            <Box className="rounded-container border border-border p-dimension-3" key={row}>
-              <HStack align="center" className="min-w-0 flex-1" gap="x2">
-                <Box className="grid min-w-0 flex-1 gap-dimension-2 px-dimension-1 py-dimension-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-dimension-2">
-                  <VStack className="min-w-0" gap="x1">
-                    <Skeleton className="h-5 w-2/3" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </VStack>
-                  <Skeleton className="h-4 w-24" />
-                </Box>
-                <HStack gap="x1">
-                  <Skeleton className="size-control-height-small shrink-0" />
-                  <Skeleton className="size-control-height-small shrink-0" />
-                </HStack>
-              </HStack>
+        <Flex align="center" className={dashboardEmptyListClassName}>
+          <Skeleton className="mx-dimension-6 h-5 w-40 max-w-full" />
+        </Flex>
+      </VStack>
+    );
+  }
+
+  if (activeSection === "settings") {
+    return (
+      <Box>
+        <HStack gap="x2" className="mb-dimension-6">
+          <Skeleton className="h-dimension-10 w-20" />
+          <Skeleton className="h-dimension-10 w-20" />
+        </HStack>
+        <VStack gap="x6">
+          {Object.entries(settingsCards).map(([card, rows]) => (
+            <Box as="section" key={card}>
+              <VStack className="px-dimension-1 pb-dimension-2">
+                <Skeleton className={`w-24 ${styles.label}`} />
+              </VStack>
+              <VStack
+                className={`overflow-hidden rounded-container border border-border bg-background-layer-elevated p-dimension-5 ${styles[card]}`}
+                gap="x5"
+                justify="between"
+              >
+                {rows.map((row) => (
+                  <Grid
+                    className="items-center sm:grid-cols-[minmax(0,1fr)_auto]"
+                    gap="x2"
+                    key={row}
+                  >
+                    <VStack gap="x1">
+                      <Skeleton className="h-5 w-24" />
+                      <Skeleton className="h-4 w-48 max-w-full" />
+                    </VStack>
+                    <Skeleton className="h-control-height-medium w-24" />
+                  </Grid>
+                ))}
+              </VStack>
             </Box>
           ))}
         </VStack>
-      </VStack>
+      </Box>
     );
   }
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-      <VStack aria-hidden="true" inert gap="x4" className="p-dimension-5">
-        {activeSection === "profile" ? <Skeleton className="size-16 rounded-container" /> : null}
-        {editorRows.map((row) => (
-          <VStack gap="x2" key={row}>
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-10 w-full" />
+      <VStack className="p-dimension-5" gap="x5">
+        <HStack align="center" gap="x3">
+          <Skeleton className="size-dimension-10 shrink-0" radius="full" />
+          <VStack className="min-w-0 flex-1" gap="x1">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-3/4 max-w-52" />
           </VStack>
-        ))}
+          <Skeleton className="h-control-height-small w-16 shrink-0" />
+        </HStack>
+        <Box className="border-t border-border" />
+        <VStack gap="x4">
+          {profileFieldPairs.map((pair) => (
+            <Box key={pair}>
+              {pair === "contact" ? (
+                <VStack className="mb-dimension-4" gap="x2">
+                  <Skeleton className="h-7 w-24" />
+                  <Skeleton className={styles.biography} />
+                </VStack>
+              ) : null}
+              <Grid className="sm:grid-cols-2" gap="x4">
+                {["first", "second"].map((field) => (
+                  <VStack gap="x2" key={field}>
+                    <Skeleton className={`w-24 ${styles.label}`} />
+                    <Skeleton className="h-control-height-medium w-full" />
+                  </VStack>
+                ))}
+              </Grid>
+            </Box>
+          ))}
+        </VStack>
+        <HStack align="center" className="border-t border-border pt-dimension-5" justify="between">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-control-height-small w-24" />
+        </HStack>
       </VStack>
+      <HStack
+        className="border-t border-border bg-surface-subtle px-dimension-5 py-dimension-4"
+        justify="end"
+      >
+        <Skeleton className="h-control-height-medium w-24" />
+      </HStack>
     </Box>
   );
 }
 
 export function DashboardPanelSkeleton(props: { readonly activeSection: DashboardEditorSection }) {
   return (
-    <Box>
-      <div aria-hidden="true">
-        <DashboardPanelHeading section={props.activeSection} />
-      </div>
+    <Box aria-hidden="true" data-layout-skeleton="" inert>
+      <DashboardPanelHeading section={props.activeSection} />
       <DashboardPanelPreview {...props} />
     </Box>
   );

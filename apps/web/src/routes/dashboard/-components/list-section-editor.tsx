@@ -1,3 +1,4 @@
+import { dashboardEmptyListClassName } from "./dashboard-layout-measurement";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import {
   Badge,
@@ -116,11 +117,7 @@ export function ListSectionEditor<TItem extends ListItem>({
       <HStack justify="end">{addButton}</HStack>
 
       <Box
-        className={
-          items.length > 0
-            ? "min-w-0"
-            : "h-[calc(var(--dimension-16)+var(--dimension-8))] overflow-hidden rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2"
-        }
+        className={items.length > 0 ? "min-w-0" : dashboardEmptyListClassName}
         data-dashboard-list-empty={items.length === 0 ? "" : undefined}
         data-dashboard-list-card=""
       >
