@@ -12,7 +12,7 @@ Wrangler and Vite run with Node. Repository scripts and dependency installation 
 4. Generate GraphQL, Relay, and Paraglide outputs with `bun run codegen`.
 5. Install Aside CLI and verify access with `aside --version`.
 
-Bun does not load local environment files automatically. Vite and Wrangler load their own files.
+The repository disables Bun's automatic environment file loading with `env = false` in the root, web, and server Bun configuration files. Vite and Wrangler load their own environment files.
 
 ## Configure local authentication
 
