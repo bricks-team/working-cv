@@ -17,12 +17,12 @@
 - [Fast URI scheme advisory](https://github.com/fastify/fast-uri/security/advisories/GHSA-w74x-v6f9-j3xg)
 
 - [github.com GHSA qx66 fv34 fjm8](https://github.com/TanStack/router/security/advisories/GHSA-qx66-fv34-fjm8)
-- [Yarn workspace execution](https://yarnpkg.com/cli/workspaces/foreach)
+- [Bun workspace execution](https://bun.com/docs/pm/filter)
 - [github.com GHSA ch52 4w7c c8xp](https://github.com/advisories/GHSA-ch52-4w7c-c8xp)
 - [HTTP cache reuse upstream issue](https://github.com/kornelski/http-cache-semantics/issues/56)
-- [Yarn dependency audit](https://yarnpkg.com/cli/npm/audit)
-- [Yarn workspace dependency upgrades](https://yarnpkg.com/cli/up)
-- [Yarn release age gate](https://yarnpkg.com/configuration/yarnrc#npmMinimalAgeGate)
+- [Bun dependency audit](https://bun.com/docs/pm/cli/audit)
+- [Bun dependency updates](https://bun.com/docs/pm/cli/update)
+- [Bun release age gate](https://bun.com/docs/runtime/bunfig#install-minimumreleaseage)
 - [Oxlint 1.89 release](https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.89.0)
 - [Oxfmt 0.74 release](https://github.com/oxc-project/oxc/releases/tag/oxfmt_v0.74.0)
 - [github.com GHSA xjh9 v7x6 24jw](https://github.com/advisories/GHSA-xjh9-v7x6-24jw)
@@ -53,14 +53,14 @@
 - Resolve fast-uri to 3.1.9 within AJV's compatible range.
 - Miniflare still pins undici 7.29.1. Override only that descriptor with patched 7.30.1 until upstream removes the vulnerable pin.
 - Keep Wrangler, the Cloudflare Vite plugin, and Worker types compatible. Verify local D1, browser behavior, builds, and audit results.
-- Keep Yarn's release age gate. Review explicit upgrade ranges and refresh transitive resolutions only within their owning dependency contracts.
+- Keep the release age gate. Review explicit upgrade ranges and refresh transitive resolutions only within their owning dependency contracts.
 
 - Use patched TanStack server-function boundaries. Verify `react-start` 1.168.60 and `start-server-core` 1.169.39 or later in the lockfile.
 - Run audits, production builds, and browser checks. Follow `docs/QUALITY.md` for complete dependency auditing.
 - Keep multipart parsing disabled and update the affected dependencies. Test both the request boundary and package patch.
-- Use a narrow Yarn resolution only when upstream pins a vulnerable range or fixes require a different major.
+- Use a narrow Bun override only when upstream pins a vulnerable range or fixes require a different major.
 - Restrict the esbuild override to Drizzle Kit's old range. Run type, unit, and D1 integration checks. When Drizzle Kit fixes the range, remove the override.
-- Use Yarn workspace execution. Do not add a task runner with an unpatched vulnerable cache dependency.
+- Use Bun workspace filters. Do not add a task runner with an unpatched vulnerable cache dependency.
 - React Compiler is not enabled. Disable Compiler-specific refs, purity, effect-state, static-component, and manual-memoization diagnostics.
 - Retain hook dependency and call-order checks. Enable type-aware Oxlint and install `oxlint-tsgolint` explicitly.
 - Reject unused lint-disable directives. Limit commit scopes to repository workspaces.
@@ -89,7 +89,7 @@
 
 - `apps/web/package.json`
 - `package.json`
-- `yarn.lock`
+- `bun.lock`
 - `.oxlintrc.json`
 - `commitlint.config.ts`
 - `scripts/check-staged-files.mjs`

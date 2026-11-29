@@ -47,8 +47,8 @@
   ],
   "exclusions": [
     {
-      "pattern": ".yarn/**",
-      "reason": "Vendored tools and upstream patches retain their source notices."
+      "pattern": "patches/**",
+      "reason": "Upstream patches retain their source notices."
     },
     {
       "pattern": "apps/web/src/content/legals/**",

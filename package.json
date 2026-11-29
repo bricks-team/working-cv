@@ -9,28 +9,28 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "yarn workspaces foreach -Api --jobs unlimited --exclude @working-cv/root run dev",
-    "build": "yarn workspaces foreach -Ap --topological-dev --exclude @working-cv/root run build",
+    "dev": "bun run --filter '@working-cv/*' --filter '!@working-cv/root' --if-present --parallel dev",
+    "build": "bun run --filter '@working-cv/*' --filter '!@working-cv/root' --if-present build",
     "lint": "oxlint --report-unused-disable-directives --deny-warnings . && oxfmt --check .",
     "lint:fix": "oxlint --fix --report-unused-disable-directives --deny-warnings . && oxfmt .",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "codegen": "yarn workspace @working-cv/web paraglide && yarn workspace @working-cv/web relay",
-    "quality:no-excuse": "node scripts/check-no-excuse.mjs",
-    "quality:research": "node scripts/check-research.mjs",
-    "quality:messages": "node scripts/check-message-catalogs.mjs",
-    "quality:migrations": "node scripts/check-applied-migrations.mjs",
-    "quality:cv-properties": "node --test scripts/cv-properties.test.mjs",
-    "quality:boundaries": "node scripts/check-workspace-boundaries.mjs",
-    "verify": "yarn codegen && yarn verify:generated",
-    "verify:generated": "yarn lint && yarn workspace @working-cv/web relay:check:generated && yarn quality:no-excuse && yarn quality:research && yarn quality:boundaries && yarn quality:messages && yarn quality:writing && yarn quality:specs && yarn quality:cv-properties && yarn typecheck:generated",
-    "typecheck": "yarn codegen && yarn typecheck:generated",
-    "typecheck:generated": "yarn workspaces foreach -Ap --exclude @working-cv/root run typecheck --incremental false",
-    "verify:local": "yarn security:audit && yarn codegen && yarn verify:generated && yarn build && yarn workspace @working-cv/web verify:cloudflare",
+    "codegen": "bun run --filter @working-cv/web paraglide && bun run --filter @working-cv/web relay",
+    "quality:no-excuse": "bun scripts/check-no-excuse.mjs",
+    "quality:research": "bun scripts/check-research.mjs",
+    "quality:messages": "bun scripts/check-message-catalogs.mjs",
+    "quality:migrations": "bun scripts/check-applied-migrations.mjs",
+    "quality:cv-properties": "bun test ./scripts/cv-properties.test.mjs",
+    "quality:boundaries": "bun scripts/check-workspace-boundaries.mjs",
+    "verify": "bun run codegen && bun run verify:generated",
+    "verify:generated": "bun run lint && bun run --filter @working-cv/web relay:check:generated && bun run quality:no-excuse && bun run quality:research && bun run quality:boundaries && bun run quality:messages && bun run quality:writing && bun run quality:specs && bun run quality:cv-properties && bun run typecheck:generated",
+    "typecheck": "bun run codegen && bun run typecheck:generated",
+    "typecheck:generated": "bun run --filter '@working-cv/*' --filter '!@working-cv/root' --if-present typecheck --incremental false",
+    "verify:local": "bun run security:audit && bun run codegen && bun run verify:generated && bun run build && bun run --filter @working-cv/web verify:cloudflare",
     "prepare": "husky",
-    "security:audit": "yarn npm audit --all --recursive --no-deprecations",
-    "quality:writing": "node scripts/check-writing.mjs",
-    "quality:specs": "node scripts/check-specs.mjs"
+    "security:audit": "bun audit",
+    "quality:writing": "bun scripts/check-writing.mjs",
+    "quality:specs": "bun scripts/check-specs.mjs"
   },
   "devDependencies": {
     "@babel/parser": "^8.0.8",
@@ -49,14 +49,44 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.5"
   },
-  "resolutions": {
-    "@react-pdf/layout@npm:^5.2.0": "patch:@react-pdf/layout@npm%3A5.2.0#~/.yarn/patches/@react-pdf-layout-npm-5.2.0-4074491509.patch",
-    "esbuild@npm:~0.18.20": "npm:0.28.2",
-    "glob@npm:^13.0.1": "npm:14.0.2",
-    "undici@npm:7.29.1": "npm:7.30.1"
+  "overrides": {
+    "@react-pdf/layout@^5.2.0": {
+      ".": "5.2.0"
+    },
+    "esbuild@~0.18.20": {
+      ".": "0.28.2"
+    },
+    "glob@^13.0.1": {
+      ".": "14.0.2"
+    },
+    "undici@7.29.1": {
+      ".": "7.30.1"
+    }
   },
   "engines": {
     "node": ">=22.22.2 <23"
   },
-  "packageManager": "yarn@4.18.1"
+  "packageManager": "bun@1.4.5",
+  "packageExtensions": {
+    "@commitlint/load@*": {
+      "dependencies": {
+        "@types/node": "^26.6.5",
+        "typescript": "7.0.2"
+      }
+    },
+    "@tanstack/react-form@*": {
+      "dependencies": {
+        "react-dom": "^19.3.1"
+      }
+    },
+    "storybook@*": {
+      "dependencies": {
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+      }
+    }
+  },
+  "patchedDependencies": {
+    "@react-pdf/layout@5.2.0": "patches/@react-pdf%2Flayout@5.2.0.patch"
+  }
 }

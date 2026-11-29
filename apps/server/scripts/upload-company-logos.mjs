@@ -51,8 +51,11 @@ await Promise.all(
     const svgPath = join(directory, `${logo.companyId}.svg`);
     writeFileSync(svgPath, svg);
     execFileSync(
-      "yarn",
+      "bun",
       [
+        "--no-env-file",
+        "--silent",
+        "run",
         "wrangler",
         "r2",
         "object",

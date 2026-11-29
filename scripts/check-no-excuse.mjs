@@ -28,7 +28,6 @@ const IDENTIFIER_RULES = [
 export function isIgnored(file) {
   const parts = file.split(path.sep);
   return (
-    file.startsWith(".yarn/releases/") ||
     parts.some((part) => IGNORED_DIRS.has(part)) ||
     parts.includes("__generated__") ||
     file === "apps/web/src/routeTree.gen.ts" ||

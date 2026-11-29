@@ -22,13 +22,17 @@ const defaults: Dependencies = {
     return unstable_readConfig({ config: path }, { hideWarnings: true });
   },
   async runWrangler(args, options) {
-    const { stdout } = await executeFile("yarn", ["wrangler", ...args], {
-      ...options,
-      encoding: "utf8",
-      maxBuffer: 1024 * 1024,
-      timeout: 60_000,
-      windowsHide: true,
-    });
+    const { stdout } = await executeFile(
+      "bun",
+      ["--no-env-file", "--silent", "run", "wrangler", ...args],
+      {
+        ...options,
+        encoding: "utf8",
+        maxBuffer: 1024 * 1024,
+        timeout: 60_000,
+        windowsHide: true,
+      },
+    );
     return stdout;
   },
   fetch: (url, init) => fetch(url, init),

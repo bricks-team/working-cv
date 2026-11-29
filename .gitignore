@@ -15,14 +15,7 @@ coverage/
 .artifacts/
 playwright-report/
 test-results/
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
-.yarn/install-state.gz
-.pnp.*
+.yarn/
 
 .idea/
 

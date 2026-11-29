@@ -73,7 +73,7 @@ function executeLocal(query: string): RotationDocument[] {
   if (persistTo) args.push("--persist-to", persistTo);
   let output: string;
   try {
-    output = execFileSync("yarn", args, {
+    output = execFileSync("bun", ["--no-env-file", "--silent", "run", ...args], {
       cwd: serverRoot,
       encoding: "utf8",
       env: childEnv,
@@ -138,7 +138,7 @@ function executeKv(args: string[]) {
   ];
   if (persistTo) command.push("--persist-to", persistTo);
   try {
-    return execFileSync("yarn", command, {
+    return execFileSync("bun", ["--no-env-file", "--silent", "run", ...command], {
       cwd: serverRoot,
       encoding: "utf8",
       env: childEnv,

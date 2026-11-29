@@ -32,7 +32,7 @@ Do not edit generated notices or comments in applied migrations.
 
 ## Check
 
-Run `yarn quality:writing` for repository text. For a publication draft, run `yarn quality:writing -- /tmp/body.md`.
+Run `bun run quality:writing` for repository text. For a publication draft, run `bun run quality:writing -- /tmp/body.md`.
 The checker reads Markdown and JavaScript or TypeScript comments.
 It checks headings, links, duplicate paragraphs, sentence length, selected phrases, document ownership, and template instructions.
 It applies the 20-word limit to recognized commands regardless of list style. Other sentences have a 25-word limit.

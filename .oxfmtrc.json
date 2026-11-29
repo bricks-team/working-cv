@@ -6,8 +6,7 @@
     "**/__generated__/**",
     "**/routeTree.gen.ts",
     "**/schema.graphql",
-    ".yarn/**",
-    "yarn.lock",
+    "bun.lock",
     "**/*.tsbuildinfo"
   ]
 }

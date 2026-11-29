@@ -11,8 +11,19 @@ const output = requiredArgument("--output");
 function execute(args: string[]) {
   try {
     return execFileSync(
-      "yarn",
-      ["wrangler", "kv", "key", ...args, "--binding", "OAUTH_KV", "--remote"],
+      "bun",
+      [
+        "--no-env-file",
+        "--silent",
+        "run",
+        "wrangler",
+        "kv",
+        "key",
+        ...args,
+        "--binding",
+        "OAUTH_KV",
+        "--remote",
+      ],
       {
         cwd: serverRoot,
         encoding: "utf8",

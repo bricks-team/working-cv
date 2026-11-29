@@ -11,9 +11,9 @@ Cloudflare Workers hosts the application.
 - Declare public API addresses in `.env.development` and `.env.production`. Use ignored `.env.local` files for local overrides.
 - Reject missing or invalid API addresses before development or build starts.
 - Use `@working-cv/design-system` and `@working-cv/icon` for shared UI.
-- Run `yarn quality:messages` after catalog changes. The check uses the locales in `project.inlang/settings.json`.
+- Run `bun run quality:messages` after catalog changes. The check uses the locales in `project.inlang/settings.json`.
 - Read product text through Paraglide APIs.
 - `src/lib/theme.ts` owns the first theme paint. `ThemeProvider` owns runtime changes.
 
-After a GraphQL change, run `yarn workspace @working-cv/web relay`.
+After a GraphQL change, run `bun run --filter @working-cv/web relay`.
 Verify authentication, onboarding, dashboard, public CV, locale, and theme changes through Aside CLI locally.

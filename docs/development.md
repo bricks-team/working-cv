@@ -3,15 +3,16 @@
 ## Install tools and dependencies
 
 Use the latest release of the Node major version in [`.node-version`](../.node-version).
-The root [`package.json`](../package.json) specifies the Node range and Yarn version.
+The root [`package.json`](../package.json) pins Bun and declares the Node version range.
+Wrangler and Vite run with Node. Repository scripts and dependency installation use Bun.
 
 1. Select a compatible Node version.
-2. Enable Yarn with `corepack enable`.
-3. Run `yarn install --immutable` at the repository root.
-4. Generate GraphQL, Relay, and Paraglide outputs with `yarn codegen`.
+2. Install the pinned [Bun](https://bun.com/docs/installation) version.
+3. Run `bun install --frozen-lockfile` at the repository root.
+4. Generate GraphQL, Relay, and Paraglide outputs with `bun run codegen`.
 5. Install Aside CLI and verify access with `aside --version`.
 
-Without Corepack, run the committed Yarn release with Node. Find its `yarnPath` in [`.yarnrc.yml`](../.yarnrc.yml).
+Bun does not load local environment files automatically. Vite and Wrangler load their own files.
 
 ## Configure local authentication
 
@@ -37,14 +38,14 @@ Never put server secrets in a `VITE_` variable.
 
 ## Run the workspaces
 
-Run `yarn dev` to start the API, web application, and Storybook.
+Run `bun run dev` to start the API, web application, and Storybook.
 The API command applies local D1 migrations before starting Wrangler.
 
-| Workspace | Command                                    | Address                 |
-| --------- | ------------------------------------------ | ----------------------- |
-| API       | `yarn workspace @working-cv/server dev`    | `http://localhost:8787` |
-| Web       | `yarn workspace @working-cv/web dev`       | `http://localhost:3000` |
-| Storybook | `yarn workspace @working-cv/storybook dev` | `http://localhost:6006` |
+| Workspace | Command                                      | Address                 |
+| --------- | -------------------------------------------- | ----------------------- |
+| API       | `bun run --filter @working-cv/server dev`    | `http://localhost:8787` |
+| Web       | `bun run --filter @working-cv/web dev`       | `http://localhost:3000` |
+| Storybook | `bun run --filter @working-cv/storybook dev` | `http://localhost:6006` |
 
 Follow the [browser verification contract](QUALITY.md#browser-evidence).
 Follow [quality](QUALITY.md) for verification and dependency maintenance.
