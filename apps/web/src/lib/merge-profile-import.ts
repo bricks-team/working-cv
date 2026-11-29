@@ -1,4 +1,4 @@
-import type { CvDocument } from "@working-cv/cv-document";
+import { cvDocumentSchema, type CvDocument } from "@working-cv/cv-document";
 import type { ProfileImportData } from "./profile-import";
 
 function itemKey(values: readonly (string | null | undefined)[]) {
@@ -41,7 +41,7 @@ export function mergeProfileImportIntoDocument(
   document: CvDocument,
   imported: ProfileImportData,
   createId: () => string = () => crypto.randomUUID(),
-): CvDocument {
+): CvDocument | null {
   const positions = appendUnique({
     create: (item, id) => ({ ...item, id }),
     createId,
@@ -83,7 +83,7 @@ export function mergeProfileImportIntoDocument(
     profileLinks.push(link);
   }
 
-  return {
+  const merged = {
     ...document,
     certificationOrder: [
       ...(document.certificationOrder ?? []),
@@ -110,4 +110,5 @@ export function mergeProfileImportIntoDocument(
     projectOrder: [...document.projectOrder, ...projects.map(({ id }) => id)],
     projects: [...document.projects, ...projects],
   };
+  return cvDocumentSchema.safeParse(merged).success ? merged : null;
 }

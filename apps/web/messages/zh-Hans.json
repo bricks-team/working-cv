@@ -88,6 +88,7 @@
   "dashboard_snackbar_pdf_exported": "已下载PDF。",
   "dashboard_snackbar_pdf_ready": "PDF已准备就绪，可保存或分享。",
   "dashboard_snackbar_pdf_export_failed": "无法创建PDF，请重试。",
+  "dashboard_errors_import_validation": "所选项目包含无效数据或超出了简历限制。请调整选择后重试。",
   "dashboard_errors_save_failed": "无法保存个人资料，请重试。",
   "dashboard_errors_explore_visibility_update_failed": "无法更新探索页面的显示设置，请重试。",
   "dashboard_errors_experience_timeline_update_failed": "无法更新工作经历时间线的显示设置，请重试。",

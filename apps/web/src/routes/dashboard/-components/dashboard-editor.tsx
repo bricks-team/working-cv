@@ -239,6 +239,7 @@ function DashboardEditorContent({
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
         onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
+        onImportProfileDataError: (message) => create({ message, variant: "danger" }),
         onImportProfileDataSuccess: () =>
           create({ message: m.dashboard_snackbar_profile_data_imported() }),
         onSaveProfileSuccess: () => create({ message: m.dashboard_snackbar_profile_saved() }),

@@ -140,6 +140,7 @@ interface CvMutationCallbacks {
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
   onImportProfileDataSuccess?: () => void;
+  onImportProfileDataError?: (message: string) => void;
   onSaveProfileSuccess?: () => void;
   onSetExperienceTimelineVisibilityError?: () => void;
   onSetExperienceTimelineVisibilitySuccess?: (visible: boolean) => void;
@@ -208,6 +209,8 @@ export function useCvMutations({
 }: UseCvMutationsOptions) {
   const {
     onPublicationError,
+    onImportProfileDataError,
+    onImportProfileDataSuccess,
     onSetExperienceTimelineVisibilityError,
     onSetExperienceTimelineVisibilitySuccess,
   } = callbacks;
@@ -575,13 +578,16 @@ export function useCvMutations({
   );
 
   const importProfileData = useCallback(
-    (data: ProfileImportData) =>
-      persist(
-        mergeProfileImportIntoDocument(document, data),
-        callbacks.onImportProfileDataSuccess,
-        "dashboard.profile_data.import",
-      ),
-    [callbacks.onImportProfileDataSuccess, document, persist],
+    (data: ProfileImportData) => {
+      const merged = mergeProfileImportIntoDocument(document, data);
+      if (!merged) {
+        const error = m.dashboard_errors_import_validation();
+        onImportProfileDataError?.(error);
+        return Promise.resolve({ draftSaved: false, publicationSynced: false, error });
+      }
+      return persist(merged, onImportProfileDataSuccess, "dashboard.profile_data.import");
+    },
+    [onImportProfileDataError, onImportProfileDataSuccess, document, persist],
   );
 
   const publish = useCallback(

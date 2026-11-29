@@ -88,6 +88,7 @@
   "dashboard_snackbar_pdf_exported": "PDF downloaded.",
   "dashboard_snackbar_pdf_ready": "PDF is ready to save or share.",
   "dashboard_snackbar_pdf_export_failed": "Couldn't create the PDF. Please try again.",
+  "dashboard_errors_import_validation": "Some selected items are invalid or exceed CV limits. Adjust your selection and try again.",
   "dashboard_errors_save_failed": "Couldn't save profile. Please try again.",
   "dashboard_errors_explore_visibility_update_failed": "Couldn't update Explore visibility. Please try again.",
   "dashboard_errors_experience_timeline_update_failed": "Couldn't update the experience timeline. Please try again.",

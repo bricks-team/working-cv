@@ -134,3 +134,27 @@ test("reimport is idempotent without discarding URLs that differ by path or quer
   );
   assert.deepEqual(mergeProfileImportIntoDocument(document, imported), document);
 });
+
+test("import at the collection limit is atomic and a duplicate fits without consuming capacity", () => {
+  const projects = Array.from({ length: 200 }, (_, index) => ({
+    id: String(index),
+    title: `Project ${index}`,
+    showInCv: true,
+  }));
+  const document = { ...createEmptyCvDocument(), projects };
+  const input = {
+    certifications: [],
+    educations: [],
+    positions: [],
+    profile: null,
+    projects: [{ title: "Project 199", showInCv: true }],
+  };
+  assert.deepEqual(mergeProfileImportIntoDocument(document, input), document);
+  assert.equal(
+    mergeProfileImportIntoDocument(document, {
+      ...input,
+      projects: [{ title: "New project", showInCv: true }],
+    }),
+    null,
+  );
+});
