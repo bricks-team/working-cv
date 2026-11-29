@@ -5,7 +5,6 @@ import {
   type CvPosition,
   type CvProfile,
   type CvProject,
-  type CvDocument,
   defaultEmploymentType,
 } from "@working-cv/cv-document";
 
@@ -414,8 +413,8 @@ const employmentTypeLabels: Readonly<Record<string, EmploymentType>> = {
   프리랜서: "freelance",
 };
 
-function groupedPdfRows(items: readonly PositionedPdfText[]) {
-  const rows = new Map<number, PositionedPdfText[]>();
+function groupedPdfRows<T extends Pick<PositionedPdfText, "str" | "x" | "y">>(items: readonly T[]) {
+  const rows = new Map<number, T[]>();
   for (const item of items) {
     const key = Math.round(item.y * 2) / 2;
     const row = rows.get(key) ?? [];
@@ -424,15 +423,17 @@ function groupedPdfRows(items: readonly PositionedPdfText[]) {
   }
   return [...rows.entries()]
     .toSorted(([first], [second]) => second - first)
-    .map(([y, row]) => ({
-      items: row.toSorted((first, second) => first.x - second.x),
-      text: row
-        .toSorted((first, second) => first.x - second.x)
-        .map(({ str }) => str)
-        .join("")
-        .trim(),
-      y,
-    }))
+    .map(([y, row]) => {
+      const sorted = row.toSorted((first, second) => first.x - second.x);
+      return {
+        items: sorted,
+        text: sorted
+          .map(({ str }) => str)
+          .join("")
+          .trim(),
+        y,
+      };
+    })
     .filter(({ text }) => text);
 }
 
@@ -467,18 +468,34 @@ function workingCvRecords(
   splitX: number,
   sectionBottom: number,
 ) {
-  const dateItems = items
-    .filter(({ str, x }) => x < splitX && dateRange(str))
+  const records = items
+    .flatMap<{
+      y: number;
+      left: PositionedPdfText[];
+      main: PositionedPdfText[];
+      range: NonNullable<ReturnType<typeof dateRange>>;
+    }>(({ str, x, y }) => {
+      const range = x < splitX ? dateRange(str) : null;
+      return range ? [{ y, left: [], main: [], range }] : [];
+    })
     .toSorted((first, second) => second.y - first.y);
-  return dateItems.map((dateItem, index) => {
-    const nextDate = dateItems[index + 1];
-    const bottom = nextDate ? nextDate.y + 6 : sectionBottom;
-    return {
-      left: items.filter(({ x, y }) => x < splitX && y <= dateItem.y + 6 && y > bottom),
-      main: items.filter(({ x, y }) => x >= splitX && y <= dateItem.y + 6 && y > bottom),
-      range: dateRange(dateItem.str),
-    };
-  });
+
+  for (const item of items) {
+    if (item.y <= sectionBottom) continue;
+    let first = 0;
+    let last = records.length;
+    while (first < last) {
+      const middle = first + Math.floor((last - first) / 2);
+      const pivot = records[middle];
+      if (pivot && item.y <= pivot.y + 6) first = middle + 1;
+      else last = middle;
+    }
+    const record = records[first - 1];
+    if (!record) continue;
+    if (item.x < splitX) record.left.push(item);
+    else if (item.x >= splitX) record.main.push(item);
+  }
+  return records;
 }
 
 function workingCvLocation(items: readonly PositionedPdfText[]) {
@@ -512,8 +529,9 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   );
   const sectionHeadings = items
     .flatMap((item) => {
+      if (!(item.xRatio < 0.3)) return [];
       const kind = headingLookup.get(normalizeHeading(item.str));
-      return kind && item.xRatio < 0.3 ? [{ ...item, kind }] : [];
+      return kind ? [{ y: item.y, fontName: item.fontName, kind }] : [];
     })
     .toSorted((first, second) => second.y - first.y);
   const boldFontNames = new Set(sectionHeadings.map(({ fontName }) => fontName));
@@ -789,31 +807,18 @@ export function parseResumeText(text: string): ProfileImportDraft {
 }
 
 function pdfColumnLines(
-  items: readonly { str: string; transform: readonly number[]; width: number }[],
+  items: readonly { str: string; transform: readonly number[] }[],
   pageWidth: number,
   column: "main" | "sidebar",
 ) {
   const splitX = pageWidth / 3;
-  const rows = new Map<number, Array<{ str: string; x: number }>>();
-  for (const item of items) {
-    const x = item.transform[4] ?? 0;
-    const y = item.transform[5] ?? 0;
-    if ((column === "sidebar" && x >= splitX) || (column === "main" && x < splitX)) continue;
-    const row = Math.round(y * 2) / 2;
-    const current = rows.get(row) ?? [];
-    current.push({ str: item.str, x });
-    rows.set(row, current);
-  }
-  return [...rows.entries()]
-    .toSorted(([first], [second]) => second - first)
-    .map(([, row]) =>
-      row
-        .toSorted((first, second) => first.x - second.x)
-        .map(({ str }) => str)
-        .join("")
-        .trim(),
-    )
-    .filter(Boolean)
+  const fragments = items.flatMap(({ str, transform }) => {
+    const x = transform[4] ?? 0;
+    if ((column === "sidebar" && x >= splitX) || (column === "main" && x < splitX)) return [];
+    return [{ str, x, y: transform[5] ?? 0 }];
+  });
+  return groupedPdfRows(fragments)
+    .map(({ text }) => text)
     .join("\n");
 }
 
@@ -847,7 +852,7 @@ async function extractPdfText(file: File) {
         pageText += item.hasEOL ? "\n" : " ";
       }
       const items = content.items.flatMap((item) =>
-        "str" in item ? [{ str: item.str, transform: item.transform, width: item.width }] : [],
+        "str" in item ? [{ str: item.str, transform: item.transform }] : [],
       );
       return {
         linkedIn: isLinkedIn
@@ -973,106 +978,4 @@ export async function parseResumeFile(file: File) {
     if (error instanceof ProfileImportError) throw error;
     throw new ProfileImportError("invalid_file");
   }
-}
-
-function itemKey(values: readonly (string | null | undefined)[]) {
-  return values
-    .map((value) => value?.normalize("NFKC").trim().toLocaleLowerCase("en") ?? "")
-    .join("\u0000");
-}
-
-function appendUnique<Stored, Imported>({
-  create,
-  createId,
-  existing,
-  imported,
-  key,
-}: {
-  create: (item: Imported, id: string) => Stored;
-  createId: () => string;
-  existing: readonly Stored[];
-  imported: readonly Imported[];
-  key: (item: Stored | Imported) => string;
-}) {
-  const seen = new Set(existing.map(key));
-  return imported.flatMap<Stored>((item) => {
-    const nextKey = key(item);
-    if (seen.has(nextKey)) return [];
-    seen.add(nextKey);
-    return [create(item, createId())];
-  });
-}
-
-export function mergeProfileImportIntoDocument(
-  document: CvDocument,
-  imported: ProfileImportData,
-  createId: () => string = () => crypto.randomUUID(),
-): CvDocument {
-  const positions = appendUnique({
-    create: (item, id) => ({ ...item, id }),
-    createId,
-    existing: document.positions,
-    imported: imported.positions,
-    key: (item) => itemKey([item.company, item.role, item.startDate, item.endDate]),
-  });
-  const educations = appendUnique({
-    create: (item, id) => ({ ...item, id }),
-    createId,
-    existing: document.educations ?? [],
-    imported: imported.educations,
-    key: (item) =>
-      itemKey([item.institution, item.degree, item.fieldOfStudy, item.startDate, item.endDate]),
-  });
-  const certifications = appendUnique({
-    create: (item, id) => ({ ...item, id }),
-    createId,
-    existing: document.certifications ?? [],
-    imported: imported.certifications,
-    key: (item) => itemKey([item.name, item.issuer, item.credentialId]),
-  });
-  const projects = appendUnique({
-    create: (item, id) => ({ ...item, id }),
-    createId,
-    existing: document.projects,
-    imported: imported.projects,
-    key: (item) => itemKey([item.title, item.url, item.startDate]),
-  });
-  const currentProfile = document.profile ?? {};
-  const importedProfile = imported.profile ?? {};
-  const profileLinks = [...(currentProfile.links ?? [])];
-  const profileLinkUrls = new Set(profileLinks.map(({ url }) => itemKey([url])));
-  for (const link of importedProfile.links ?? []) {
-    const key = itemKey([link.url]);
-    if (profileLinkUrls.has(key)) continue;
-    profileLinkUrls.add(key);
-    profileLinks.push(link);
-  }
-
-  return {
-    ...document,
-    certificationOrder: [
-      ...(document.certificationOrder ?? []),
-      ...certifications.map(({ id }) => id),
-    ],
-    certifications: [...(document.certifications ?? []), ...certifications],
-    educationOrder: [...(document.educationOrder ?? []), ...educations.map(({ id }) => id)],
-    educations: [...(document.educations ?? []), ...educations],
-    positionOrder: [...document.positionOrder, ...positions.map(({ id }) => id)],
-    positions: [...document.positions, ...positions],
-    profile: imported.profile
-      ? {
-          ...currentProfile,
-          address: currentProfile.address || importedProfile.address || null,
-          bio: currentProfile.bio || importedProfile.bio || null,
-          displayName: currentProfile.displayName || importedProfile.displayName || null,
-          headline: currentProfile.headline || importedProfile.headline || null,
-          links: profileLinks,
-          location: currentProfile.location || importedProfile.location || null,
-          phone: currentProfile.phone || importedProfile.phone || null,
-          website: currentProfile.website || importedProfile.website || null,
-        }
-      : document.profile,
-    projectOrder: [...document.projectOrder, ...projects.map(({ id }) => id)],
-    projects: [...document.projects, ...projects],
-  };
 }

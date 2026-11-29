@@ -4,12 +4,13 @@ Run the checks for the changed contract first. Before you push, run the local au
 
 ## Commands
 
-| Purpose                                                                | Command               |
-| ---------------------------------------------------------------------- | --------------------- |
-| Audit all dependency scopes                                            | `yarn security:audit` |
-| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`         |
-| Build all workspaces                                                   | `yarn build`          |
-| Local non-browser gate                                                 | `yarn verify:local`   |
+| Purpose                                                                | Command                      |
+| ---------------------------------------------------------------------- | ---------------------------- |
+| Audit all dependency scopes                                            | `yarn security:audit`        |
+| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                |
+| Check CV document properties                                           | `yarn quality:cv-properties` |
+| Build all workspaces                                                   | `yarn build`                 |
+| Local non-browser gate                                                 | `yarn verify:local`          |
 
 Use Yarn `workspaces foreach` for workspace commands. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.

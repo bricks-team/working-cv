@@ -49,7 +49,8 @@ import {
 } from "~/lib/cv-document-store";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
-import { mergeProfileImportIntoDocument, type ProfileImportData } from "~/lib/profile-import";
+import type { ProfileImportData } from "~/lib/profile-import";
+import { mergeProfileImportIntoDocument } from "~/lib/merge-profile-import";
 import { removeCvImage } from "~/lib/browser-api/client";
 
 type ProfilePayload = CvProfile;
@@ -58,6 +59,74 @@ type PaperPayload = Omit<CvPaper, "id">;
 type EducationPayload = Omit<CvEducation, "id">;
 type PositionPayload = Omit<CvPosition, "id">;
 type ProjectPayload = Omit<CvProject, "id">;
+
+function normalizePosition(data: PositionPayload): PositionPayload {
+  return {
+    company: data.company,
+    companyId: data.companyId,
+    description: data.description ?? null,
+    endDate: data.endDate ?? null,
+    employmentType: data.employmentType,
+    images: data.images ?? [],
+    location: data.location ?? null,
+    role: data.role,
+    showInCv: data.showInCv,
+    startDate: data.startDate,
+  };
+}
+
+function normalizeEducation(data: EducationPayload): EducationPayload {
+  return {
+    degree: data.degree ?? null,
+    description: data.description ?? null,
+    endDate: data.endDate ?? null,
+    fieldOfStudy: data.fieldOfStudy ?? null,
+    doubleMajor: data.doubleMajor ?? null,
+    institution: data.institution,
+    institutionId: data.institutionId,
+    location: data.location ?? null,
+    showInCv: data.showInCv,
+    startDate: data.startDate ?? null,
+  };
+}
+
+function normalizeCertification(data: CertificationPayload): CertificationPayload {
+  return {
+    credentialId: data.credentialId ?? null,
+    endDate: data.endDate ?? null,
+    issuer: data.issuer,
+    name: data.name,
+    showInCv: data.showInCv,
+    startDate: data.startDate ?? null,
+    url: data.url ?? null,
+  };
+}
+
+function normalizePaper(data: PaperPayload): PaperPayload {
+  return {
+    authors: data.authors ?? null,
+    description: data.description ?? null,
+    venue: data.venue,
+    title: data.title,
+    showInCv: data.showInCv,
+    startDate: data.startDate ?? null,
+    url: data.url ?? null,
+  };
+}
+
+function normalizeProject(data: ProjectPayload): ProjectPayload {
+  return {
+    description: data.description ?? null,
+    endDate: data.endDate ?? null,
+    images: data.images ?? [],
+    kind: data.kind ?? null,
+    showInCv: data.showInCv,
+    startDate: data.startDate ?? null,
+    tags: data.tags ?? [],
+    title: data.title,
+    url: data.url ?? null,
+  };
+}
 
 interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;
@@ -392,19 +461,7 @@ export function useCvMutations({
   const addPosition = useCallback(
     (data: PositionPayload) =>
       persist(
-        addPositionToDocument(document, {
-          company: data.company,
-          companyId: data.companyId,
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          employmentType: data.employmentType,
-          id: crypto.randomUUID(),
-          images: data.images ?? [],
-          location: data.location ?? null,
-          role: data.role,
-          showInCv: data.showInCv,
-          startDate: data.startDate,
-        }),
+        addPositionToDocument(document, { ...normalizePosition(data), id: crypto.randomUUID() }),
         callbacks.onAddPositionSuccess,
         "dashboard.experience.add",
       ),
@@ -414,19 +471,7 @@ export function useCvMutations({
   const addEducation = useCallback(
     (data: EducationPayload) =>
       persist(
-        addEducationToDocument(document, {
-          degree: data.degree ?? null,
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          fieldOfStudy: data.fieldOfStudy ?? null,
-          doubleMajor: data.doubleMajor ?? null,
-          id: crypto.randomUUID(),
-          institution: data.institution,
-          institutionId: data.institutionId,
-          location: data.location ?? null,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-        }),
+        addEducationToDocument(document, { ...normalizeEducation(data), id: crypto.randomUUID() }),
         callbacks.onAddEducationSuccess,
         "dashboard.education.add",
       ),
@@ -436,18 +481,7 @@ export function useCvMutations({
   const updateEducation = useCallback(
     ({ id, data }: { id: string; data: EducationPayload }) =>
       persist(
-        updateEducationInDocument(document, id, {
-          degree: data.degree ?? null,
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          fieldOfStudy: data.fieldOfStudy ?? null,
-          doubleMajor: data.doubleMajor ?? null,
-          institution: data.institution,
-          institutionId: data.institutionId,
-          location: data.location ?? null,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-        }),
+        updateEducationInDocument(document, id, normalizeEducation(data)),
         () => callbacks.onUpdateEducationSuccess?.(id),
         "dashboard.education.update",
       ),
@@ -458,14 +492,8 @@ export function useCvMutations({
     (data: CertificationPayload) =>
       persist(
         addCertificationToDocument(document, {
-          credentialId: data.credentialId ?? null,
-          endDate: data.endDate ?? null,
+          ...normalizeCertification(data),
           id: crypto.randomUUID(),
-          issuer: data.issuer,
-          name: data.name,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          url: data.url ?? null,
         }),
         callbacks.onAddCertificationSuccess,
         "dashboard.certification.add",
@@ -476,15 +504,7 @@ export function useCvMutations({
   const updateCertification = useCallback(
     ({ id, data }: { id: string; data: CertificationPayload }) =>
       persist(
-        updateCertificationInDocument(document, id, {
-          credentialId: data.credentialId ?? null,
-          endDate: data.endDate ?? null,
-          issuer: data.issuer,
-          name: data.name,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          url: data.url ?? null,
-        }),
+        updateCertificationInDocument(document, id, normalizeCertification(data)),
         () => callbacks.onUpdateCertificationSuccess?.(id),
         "dashboard.certification.update",
       ),
@@ -494,16 +514,7 @@ export function useCvMutations({
   const addPaper = useCallback(
     (data: PaperPayload) =>
       persist(
-        addPaperToDocument(document, {
-          authors: data.authors ?? null,
-          description: data.description ?? null,
-          id: crypto.randomUUID(),
-          venue: data.venue,
-          title: data.title,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          url: data.url ?? null,
-        }),
+        addPaperToDocument(document, { ...normalizePaper(data), id: crypto.randomUUID() }),
         callbacks.onAddPaperSuccess,
         "dashboard.paper.add",
       ),
@@ -513,15 +524,7 @@ export function useCvMutations({
   const updatePaper = useCallback(
     ({ id, data }: { id: string; data: PaperPayload }) =>
       persist(
-        updatePaperInDocument(document, id, {
-          authors: data.authors ?? null,
-          description: data.description ?? null,
-          venue: data.venue,
-          title: data.title,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          url: data.url ?? null,
-        }),
+        updatePaperInDocument(document, id, normalizePaper(data)),
         () => callbacks.onUpdatePaperSuccess?.(id),
         "dashboard.paper.update",
       ),
@@ -531,18 +534,7 @@ export function useCvMutations({
   const updatePosition = useCallback(
     ({ id, data }: { id: string; data: PositionPayload }) =>
       persist(
-        updatePositionInDocument(document, id, {
-          company: data.company,
-          companyId: data.companyId,
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          employmentType: data.employmentType,
-          images: data.images ?? [],
-          location: data.location ?? null,
-          role: data.role,
-          showInCv: data.showInCv,
-          startDate: data.startDate,
-        }),
+        updatePositionInDocument(document, id, normalizePosition(data)),
         () => callbacks.onUpdatePositionSuccess?.(id),
         "dashboard.experience.update",
       ),
@@ -552,18 +544,7 @@ export function useCvMutations({
   const addProject = useCallback(
     (data: ProjectPayload) =>
       persist(
-        addProjectToDocument(document, {
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          id: crypto.randomUUID(),
-          images: data.images ?? [],
-          kind: data.kind ?? null,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          tags: data.tags ?? [],
-          title: data.title,
-          url: data.url ?? null,
-        }),
+        addProjectToDocument(document, { ...normalizeProject(data), id: crypto.randomUUID() }),
         callbacks.onAddProjectSuccess,
         "dashboard.project.add",
       ),
@@ -573,17 +554,7 @@ export function useCvMutations({
   const updateProject = useCallback(
     ({ id, data }: { id: string; data: ProjectPayload }) =>
       persist(
-        updateProjectInDocument(document, id, {
-          description: data.description ?? null,
-          endDate: data.endDate ?? null,
-          images: data.images ?? [],
-          kind: data.kind ?? null,
-          showInCv: data.showInCv,
-          startDate: data.startDate ?? null,
-          tags: data.tags ?? [],
-          title: data.title,
-          url: data.url ?? null,
-        }),
+        updateProjectInDocument(document, id, normalizeProject(data)),
         () => callbacks.onUpdateProjectSuccess?.(id),
         "dashboard.project.update",
       ),
