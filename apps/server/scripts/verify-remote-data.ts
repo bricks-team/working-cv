@@ -90,12 +90,16 @@ async function main() {
   }
   let accountId = config.account_id || process.env.CLOUDFLARE_ACCOUNT_ID;
   if (!accountId) {
-    const { stdout } = await executeFile("yarn", ["wrangler", "whoami", "--json"], {
-      cwd: serverRoot,
-      env: childEnv,
-      timeout: 60_000,
-      maxBuffer: 1024 * 1024,
-    });
+    const { stdout } = await executeFile(
+      "bun",
+      ["--no-env-file", "--silent", "run", "wrangler", "whoami", "--json"],
+      {
+        cwd: serverRoot,
+        env: childEnv,
+        timeout: 60_000,
+        maxBuffer: 1024 * 1024,
+      },
+    );
     const identity = JSON.parse(stdout) as { accounts?: Array<{ id: string }> };
     if (identity.accounts?.length !== 1) throw new Error("Explicit account selection is required");
     accountId = identity.accounts[0]?.id;
@@ -137,8 +141,11 @@ async function main() {
     );
     const port = await availablePort();
     child = spawn(
-      "yarn",
+      "bun",
       [
+        "--no-env-file",
+        "--silent",
+        "run",
         "wrangler",
         "dev",
         "--remote",

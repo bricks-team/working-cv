@@ -36,7 +36,7 @@ function executeInventory(query) {
 
   if (persistTo) args.push("--persist-to", persistTo);
 
-  const output = execFileSync("yarn", args, {
+  const output = execFileSync("bun", ["--no-env-file", "--silent", "run", ...args], {
     cwd: serverRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],

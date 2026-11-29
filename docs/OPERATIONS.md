@@ -9,7 +9,7 @@ Verify these targets in an isolated rehearsal each month and after storage or ke
 
 Pull request CI compares applied SQL files and their metadata with the protected base.
 Append new migration entries. Do not change or reorder existing entries.
-To run the same comparison locally, run `yarn quality:migrations origin/main`.
+To run the same comparison locally, run `bun run quality:migrations origin/main`.
 
 Baseline replacement requires separate operational authorization. Do not bypass the check in a migration pull request.
 Record the approved replacement, checkpoint, and recovery plan in the dedicated transition issue before the change.
@@ -18,7 +18,7 @@ Deploy server support for new CV document fields before deploying web writers.
 Open browser tabs keep the old document schema. That schema can reject documents with new fields.
 Reload those tabs to use the deployed reader. Do not remove unknown fields to force a stale client save.
 
-`yarn workspace @working-cv/server deploy` records a Time Travel bookmark in `.artifacts/recovery-checkpoints` before remote migrations.
+`bun run --filter @working-cv/server deploy` records a Time Travel bookmark in `.artifacts/recovery-checkpoints` before remote migrations.
 A checkpoint failure stops migration and deployment. Keep checkpoints outside Git in restricted operational storage.
 If deployment fails, check whether the previous Worker can use the changed schema. Use the result to decide whether to restore data.
 
@@ -67,7 +67,7 @@ The deletion requests remain for 35 days after the last cleanup attempt.
 Export this ledger immediately before recovery:
 
 ```sh
-yarn workspace @working-cv/server recovery:deletions:remote \
+bun run --filter @working-cv/server recovery:deletions:remote \
   --output /secure/recovery/deleted-users.json
 ```
 
@@ -81,7 +81,7 @@ Do not regenerate it from damaged inputs. Both manifest creation and verificatio
 The following paths represent operator-prepared isolated inputs:
 
 ```sh
-yarn workspace @working-cv/server recovery:manifest \
+bun run --filter @working-cv/server recovery:manifest \
   --database /secure/recovery/restored.sqlite \
   --assets /secure/recovery/assets \
   --checkpoint /secure/recovery/checkpoint.json \
@@ -97,7 +97,7 @@ Set `--auth-origin` to the original backup server origin so managed avatars rema
 The command opens SQLite read-only and does not modify remote services or inputs.
 
 ```sh
-yarn workspace @working-cv/server recovery:verify \
+bun run --filter @working-cv/server recovery:verify \
   --auth-origin https://api.working.cv \
   --database /secure/recovery/restored.sqlite \
   --assets /secure/recovery/assets \
@@ -132,7 +132,7 @@ Calculate failure rate per operation and latency from duration percentiles.
 A cron job can succeed while account cleanup remains pending. Inspect both outcomes.
 
 ```sh
-yarn workspace @working-cv/server wrangler tail --format json
+bun run --cwd apps/server wrangler tail --format json
 ```
 
 Filter Worker logs by `event=operation` and the applicable operation name.

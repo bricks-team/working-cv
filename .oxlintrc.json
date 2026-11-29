@@ -26,7 +26,6 @@
     "**/__generated__/**",
     "**/routeTree.gen.ts",
     "**/schema.graphql",
-    ".yarn/**",
     "**/*.tsbuildinfo"
   ],
   "rules": {

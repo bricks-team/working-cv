@@ -32,15 +32,15 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | yarn commitlint --verbose
-      - run: yarn commitlint --from origin/main --to HEAD --verbose
+        run: printf '%s\n' "$PR_TITLE" | bun --silent run commitlint --verbose
+      - run: bun --silent run commitlint --from origin/main --to HEAD --verbose
       - name: Check applied migrations against the protected base
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: yarn quality:migrations "$BASE_SHA"
-      - run: yarn security:audit
-      - run: yarn verify
+        run: bun run quality:migrations "$BASE_SHA"
+      - run: bun run security:audit
+      - run: bun run verify
 
   build:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
@@ -50,11 +50,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: yarn codegen
-      - run: yarn build
+      - run: bun run codegen
+      - run: bun run build
         env:
           VITE_SERVER_URL: https://api.working.cv
-      - run: yarn workspace @working-cv/web verify:cloudflare
+      - run: bun run --filter @working-cv/web verify:cloudflare
 
   readiness:
     if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false)

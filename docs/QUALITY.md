@@ -4,17 +4,17 @@ Run the checks for the changed contract first. Before you push, run the local au
 
 ## Commands
 
-| Purpose                                                                | Command                      |
-| ---------------------------------------------------------------------- | ---------------------------- |
-| Audit all dependency scopes                                            | `yarn security:audit`        |
-| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                |
-| Check CV document properties                                           | `yarn quality:cv-properties` |
-| Build all workspaces                                                   | `yarn build`                 |
-| Local non-browser gate                                                 | `yarn verify:local`          |
+| Purpose                                                                | Command                         |
+| ---------------------------------------------------------------------- | ------------------------------- |
+| Audit all dependency scopes                                            | `bun run security:audit`        |
+| Generate contracts, lint, format, ownership, writing, specs, and types | `bun run verify`                |
+| Check CV document properties                                           | `bun run quality:cv-properties` |
+| Build all workspaces                                                   | `bun run build`                 |
+| Local non-browser gate                                                 | `bun run verify:local`          |
 
-Use Yarn `workspaces foreach` for workspace commands. Exclude the root from recursive commands.
+Use Bun workspace filters for workspace commands. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
-The pre-push hook runs the non-browser `yarn verify:local` gate.
+The pre-push hook runs the non-browser `bun run verify:local` gate.
 Use Aside CLI for local browser verification. Record the actions, observed results, and cleanup on the pull request.
 If Aside is unavailable, report the limitation. Do not substitute another local browser automation tool.
 
@@ -30,24 +30,24 @@ Use Release readiness as the required merge check.
 ## Check PDF record boundaries
 
 Install [Z3](https://github.com/Z3Prover/z3/releases) and add its executable to your path.
-Run `node scripts/check-pdf-record-partition.mjs`.
+Run `bun scripts/check-pdf-record-partition.mjs`.
 This optional check uses Z3 to verify the record partition model and produce a boundary counterexample.
 
 ## Dependency maintenance
 
-Use the supported runtime and committed Yarn release described in [local development](development.md).
-Review registry metadata with `yarn npm info <package> --fields version,engines,peerDependencies` and check upstream release notes.
-Select an explicit version or range with `yarn up <package>@<range>` to update every workspace that uses it.
+Use the supported runtimes described in [local development](development.md).
+Review registry metadata with `bun info <package>` and check upstream release notes.
+Use `bun add <package>@<range>` in each workspace that declares the dependency. Keep its dependency scope unchanged.
 Keep coupled packages, including TanStack Start and its Router dependency, on compatible versions.
-Retain Yarn's minimum release age gate when selecting newly published versions.
+Keep the minimum release age in [`bunfig.toml`](../bunfig.toml).
 
-Use `yarn up -R <package>` to refresh matching transitive resolutions without changing workspace manifests.
+Use `bun update <package>` to refresh resolutions within their declared ranges.
 Review each resolution and patch against its consumer. Remove it when the upstream dependency no longer needs it.
 Record compatibility decisions and primary sources in [research](../research/README.md).
 
-Run `yarn install --immutable` after updating manifests and the lockfile.
-Inspect peer warnings and generated changes before running `yarn verify:local`.
-Include Cloudflare output verification with `yarn workspace @working-cv/web verify:cloudflare` after the production build.
+Run `bun install --frozen-lockfile` after updating manifests and the lockfile.
+Inspect peer warnings and generated changes before running `bun run verify:local`.
+Include Cloudflare output verification with `bun run --filter @working-cv/web verify:cloudflare` after the production build.
 
 ## Turn observed failures into lint rules
 

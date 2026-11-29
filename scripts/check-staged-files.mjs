@@ -16,20 +16,21 @@ export function createCheckCommands(files) {
   if (oxlintFiles.length > 0) {
     commands.push({
       args: [
+        "run",
         "oxlint",
         "--report-unused-disable-directives",
         "--deny-warnings",
         "--",
         ...oxlintFiles,
       ],
-      command: "yarn",
+      command: "bun",
     });
   }
 
   if (files.length > 0) {
     commands.push({
-      args: ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "--", ...files],
-      command: "yarn",
+      args: ["run", "oxfmt", "--check", "--no-error-on-unmatched-pattern", "--", ...files],
+      command: "bun",
     });
   }
 

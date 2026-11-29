@@ -17,6 +17,6 @@ This Worker owns authentication, GraphQL, CV storage, and D1 persistence.
 - Do not retain unused tables or runtime compatibility layers.
 
 After a GraphQL change, regenerate artifacts as described in the [web guide](../web/AGENTS.md).
-After a D1 change, generate an additional migration with `yarn workspace @working-cv/server db:generate`.
+After a D1 change, generate an additional migration with `bun run --filter @working-cv/server db:generate`.
 Follow the [applied migration check](../../docs/OPERATIONS.md#deployment-and-schema-checks).
 Update `.env.example` when the local environment contract changes. Never commit credentials.

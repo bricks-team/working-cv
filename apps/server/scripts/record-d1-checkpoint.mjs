@@ -4,8 +4,18 @@ import { resolve } from "node:path";
 
 const serverRoot = resolve(import.meta.dirname, "..");
 const output = execFileSync(
-  "yarn",
-  ["wrangler", "d1", "time-travel", "info", "working-cv-db", "--json"],
+  "bun",
+  [
+    "--no-env-file",
+    "--silent",
+    "run",
+    "wrangler",
+    "d1",
+    "time-travel",
+    "info",
+    "working-cv-db",
+    "--json",
+  ],
   {
     cwd: serverRoot,
     encoding: "utf8",

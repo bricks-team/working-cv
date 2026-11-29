@@ -37,7 +37,7 @@
 
 ## Local Evidence
 
-- `.yarn/patches/@react-pdf-layout-npm-5.2.0-4074491509.patch`
+- `patches/@react-pdf%2Flayout@5.2.0.patch`
 - `apps/web/src/lib/export-cv-pdf.tsx`
 - `apps/web/src/routes/dashboard/-components/dashboard-editor.tsx`
 - `apps/server/src/avatar-ingest.ts`

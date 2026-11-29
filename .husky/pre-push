@@ -1,1 +1,1 @@
-yarn verify:local
+bun run verify:local

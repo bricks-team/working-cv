@@ -5,7 +5,7 @@ Follow the nearest `AGENTS.md` for each changed path.
 
 ## Shared rules
 
-- Use Yarn, Oxfmt, and Oxlint.
+- Use Bun, Oxfmt, and Oxlint.
 - Use Aside CLI (`aside`) for local and agent browser verification.
 - If Aside is unavailable, report the limitation. Do not use another local browser automation tool.
 - Follow [issue delivery](docs/issue-workflow.md) to open a pull request.
