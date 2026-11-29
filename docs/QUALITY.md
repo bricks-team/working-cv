@@ -4,12 +4,13 @@ Run the checks for the changed contract first. Before you push, run the local au
 
 ## Commands
 
-| Purpose                                                                | Command               |
-| ---------------------------------------------------------------------- | --------------------- |
-| Audit all dependency scopes                                            | `yarn security:audit` |
-| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`         |
-| Build all workspaces                                                   | `yarn build`          |
-| Local non-browser gate                                                 | `yarn verify:local`   |
+| Purpose                                                                | Command                      |
+| ---------------------------------------------------------------------- | ---------------------------- |
+| Audit all dependency scopes                                            | `yarn security:audit`        |
+| Generate contracts, lint, format, ownership, writing, specs, and types | `yarn verify`                |
+| Check CV document properties                                           | `yarn quality:cv-properties` |
+| Build all workspaces                                                   | `yarn build`                 |
+| Local non-browser gate                                                 | `yarn verify:local`          |
 
 Use Yarn `workspaces foreach` for workspace commands. Exclude the root from recursive commands.
 Build in dependency order, including development dependencies. Run development servers in parallel.
@@ -25,6 +26,12 @@ GitHub runs separate quality and production build jobs.
 Release readiness passes only if both jobs succeed.
 Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
+
+## Check PDF record boundaries
+
+Install [Z3](https://github.com/Z3Prover/z3/releases) and add its executable to your path.
+Run `node scripts/check-pdf-record-partition.mjs`.
+This optional check uses Z3 to verify the record partition model and produce a boundary counterexample.
 
 ## Dependency maintenance
 

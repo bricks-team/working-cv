@@ -88,6 +88,7 @@
   "dashboard_snackbar_pdf_exported": "PDFをダウンロードしました。",
   "dashboard_snackbar_pdf_ready": "PDFを保存または共有できます。",
   "dashboard_snackbar_pdf_export_failed": "PDFを作成できませんでした。もう一度お試しください。",
+  "dashboard_errors_import_validation": "選択した項目に無効なデータがあるか、履歴書の上限を超えています。選択を見直して、もう一度お試しください。",
   "dashboard_errors_save_failed": "プロフィールを保存できませんでした。もう一度お試しください。",
   "dashboard_errors_explore_visibility_update_failed": "「探す」の表示設定を更新できませんでした。もう一度お試しください。",
   "dashboard_errors_experience_timeline_update_failed": "職歴タイムラインの表示設定を更新できませんでした。もう一度お試しください。",

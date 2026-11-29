@@ -88,6 +88,7 @@
   "dashboard_snackbar_pdf_exported": "PDF를 다운로드했어요.",
   "dashboard_snackbar_pdf_ready": "PDF를 저장하거나 공유할 수 있어요.",
   "dashboard_snackbar_pdf_export_failed": "PDF를 만들지 못했어요. 다시 시도해 주세요.",
+  "dashboard_errors_import_validation": "선택한 항목에 올바르지 않은 데이터가 있거나 이력서 한도를 초과했어요. 선택을 조정한 뒤 다시 시도해 주세요.",
   "dashboard_errors_save_failed": "프로필을 저장하지 못했어요. 다시 시도해 주세요.",
   "dashboard_errors_explore_visibility_update_failed": "둘러보기 표시를 변경하지 못했어요. 다시 시도해 주세요.",
   "dashboard_errors_experience_timeline_update_failed": "경력 타임라인 표시를 변경하지 못했어요. 다시 시도해 주세요.",

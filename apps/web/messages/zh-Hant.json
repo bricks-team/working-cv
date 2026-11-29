@@ -88,6 +88,7 @@
   "dashboard_snackbar_pdf_exported": "已下載 PDF。",
   "dashboard_snackbar_pdf_ready": "PDF 已可儲存或分享。",
   "dashboard_snackbar_pdf_export_failed": "無法建立 PDF。請再試一次。",
+  "dashboard_errors_import_validation": "所選項目包含無效資料或超出履歷限制。請調整選擇後再試一次。",
   "dashboard_errors_save_failed": "無法儲存個人檔案。請再試一次。",
   "dashboard_errors_explore_visibility_update_failed": "無法更新探索頁面的顯示設定。請再試一次。",
   "dashboard_errors_experience_timeline_update_failed": "無法更新工作經歷時間軸的顯示設定。請再試一次。",
