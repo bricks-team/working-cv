@@ -1,4 +1,8 @@
-import { createPublicCvDocument, type CvDocument } from "@working-cv/cv-document";
+import {
+  createPublicCvDocument,
+  resolveCvSectionLayout,
+  type CvDocument,
+} from "@working-cv/cv-document";
 import { orderItems } from "./order-items";
 
 export type CvReviewSection =
@@ -9,7 +13,8 @@ export type CvReviewSection =
   | "certifications"
   | "papers"
   | "awards"
-  | "appearance";
+  | "appearance"
+  | "sectionLayout";
 
 function reviewSections(document: CvDocument) {
   return {
@@ -21,6 +26,11 @@ function reviewSections(document: CvDocument) {
     awards: orderItems(document.awards ?? [], document.awardOrder ?? []),
     papers: orderItems(document.papers ?? [], document.paperOrder ?? []),
     appearance: document.appearance ?? null,
+    sectionLayout: document.sectionLayout
+      ? resolveCvSectionLayout(document.sectionLayout)
+          .filter((section) => section.enabled)
+          .map(({ id }) => id)
+      : null,
   };
 }
 

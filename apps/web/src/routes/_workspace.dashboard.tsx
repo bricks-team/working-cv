@@ -1,3 +1,4 @@
+import { cvSectionIds } from "@working-cv/cv-document";
 import { DashboardPanelSkeleton } from "./dashboard/-components/dashboard-skeleton";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import type { DashboardEditorSection } from "./dashboard/-components/dashboard-sections";
@@ -7,20 +8,13 @@ import { createPageHead } from "~/lib/page-metadata";
 
 const dashboardSections = [
   "profile",
-  "positions",
-  "educations",
-  "projects",
-  "certifications",
-  "papers",
-  "awards",
+  ...cvSectionIds,
   "settings",
 ] as const satisfies readonly DashboardEditorSection[];
 type DashboardSearch = { section?: DashboardEditorSection };
 
 export function getActiveSection(value: unknown): DashboardEditorSection | undefined {
-  return dashboardSections.includes(value as DashboardEditorSection)
-    ? (value as DashboardEditorSection)
-    : undefined;
+  return dashboardSections.find((section) => section === value);
 }
 
 export const Route = createFileRoute("/_workspace/dashboard")({

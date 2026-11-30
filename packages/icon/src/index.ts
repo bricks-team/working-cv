@@ -25,3 +25,5 @@ export * from "./components/school-filled-icon";
 export * from "./components/user-filled-icon";
 export * from "./components/working-cv-wordmark";
 export * from "./components/file-text-filled-icon";
+export * from "./components/certificate-filled-icon";
+export * from "./components/code-icon";

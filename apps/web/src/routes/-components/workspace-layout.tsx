@@ -57,7 +57,7 @@ function WorkspaceShell({ identity }: { readonly identity: WorkspaceIdentity }) 
   return (
     <DashboardShell
       {...getDashboardShellLabels()}
-      actions={getDashboardShellActions()}
+      actions={getDashboardShellActions(identity.sectionLayout)}
       activeSection={activeSection}
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}

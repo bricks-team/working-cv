@@ -1,4 +1,4 @@
-import type { CvDocument } from "@working-cv/cv-document";
+import { resolveCvSectionLayout, type CvDocument } from "@working-cv/cv-document";
 import { CheckIcon } from "@working-cv/icon";
 import { useId } from "react";
 import { Box, Button } from "@working-cv/design-system";
@@ -15,7 +15,6 @@ export function DashboardPreviewTools({
 }) {
   const titleId = useId();
   const completion = cvCompletionSteps(document);
-  const completed = Object.values(completion).filter(Boolean).length;
   const steps = [
     {
       done: completion.profile,
@@ -32,7 +31,14 @@ export function DashboardPreviewTools({
       label: m.dashboard_onboarding_contact(),
       section: "profile" as const,
     },
-  ];
+  ].filter(
+    ({ section }) =>
+      section === "profile" ||
+      resolveCvSectionLayout(document.sectionLayout).some(
+        ({ id, enabled }) => section === id && enabled,
+      ),
+  );
+  const completed = steps.filter(({ done }) => done).length;
   if (completed === steps.length) return null;
   return (
     <Box className="mb-dimension-4">

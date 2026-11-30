@@ -1,5 +1,8 @@
 import {
   cvContactLocation,
+  resolveCvSectionLayout,
+  type CvSectionId,
+  type CvSectionLayout,
   type CvAward,
   type CvCertification,
   type CvPaper,
@@ -25,7 +28,15 @@ import {
   Tooltip,
   VStack,
 } from "@working-cv/design-system";
-import { lazy, Suspense, useId, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useId,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
@@ -41,14 +52,7 @@ const CvImageLightbox = lazy(async () => ({
   default: (await import("~/components/cv-image-lightbox")).CvImageLightbox,
 }));
 
-export type CvSection =
-  | "papers"
-  | "awards"
-  | "certifications"
-  | "educations"
-  | "positions"
-  | "profile"
-  | "projects";
+export type CvSection = "profile" | CvSectionId;
 
 interface EditButtonProps {
   label: string;
@@ -82,6 +86,7 @@ interface CvViewProps {
   positions: CvPosition[];
   profile: CvProfile | null;
   projects: CvProject[];
+  sectionLayout?: CvSectionLayout;
   username: string;
   shareToken?: string;
 }
@@ -96,6 +101,7 @@ export function CvView({
   profile,
   positions,
   projects,
+  sectionLayout,
   username,
   shareToken,
   editable = false,
@@ -116,11 +122,9 @@ export function CvView({
   ].filter(({ value }) => Boolean(value));
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
-  const hasProjects = projects.length > 0;
   const hasCertifications = certifications.length > 0;
   const showPositions = hasPositions || editable;
   const showEducations = hasEducations || editable;
-  const showProjects = hasProjects || editable;
   const showCertifications = hasCertifications || editable;
   const recognitions = [
     {
@@ -160,6 +164,256 @@ export function CvView({
     "--stroke-neutral-muted": appearanceTheme.borderColor,
     backgroundColor: appearance.backgroundColor,
   } as CSSProperties;
+
+  const renderProjects = (section: "projects" | "openSource") => {
+    const items = projects.filter((project) => (project.section ?? "projects") === section);
+    const isOpenSource = section === "openSource";
+    return items.length > 0 || editable ? (
+      <CvEntriesSection
+        editLabel={isOpenSource ? m.cv_manage_open_source() : m.cv_manage_projects()}
+        editable={editable}
+        emptyLabel={isOpenSource ? m.cv_empty_open_source() : m.cv_empty_projects()}
+        hasItems={items.length > 0}
+        onEdit={() => onEditSection?.(section)}
+        title={isOpenSource ? m.cv_open_source() : m.cv_projects()}
+      >
+        {items.map((project) => (
+          <CvEntry
+            key={project.id}
+            {...formatCvEntryDateMetadata(project, m.cv_present())}
+            secondaryMetadata={project.kind}
+          >
+            <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+              {project.url ? (
+                <a
+                  className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                  href={sanitizeUrl(project.url)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {project.title}
+                </a>
+              ) : (
+                project.title
+              )}
+            </h3>
+            {project.description ? (
+              <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
+            ) : null}
+            {project.images?.length ? (
+              <CvImageGallery
+                images={project.images}
+                privateImages={privateImages}
+                localImageUrls={localImageUrls}
+                title={project.title}
+                username={username}
+                shareToken={shareToken}
+              />
+            ) : null}
+            {project.tags && project.tags.length > 0 ? (
+              <Flex className="mt-3" gap="x1.5" wrap="wrap">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} title={tag}>
+                    {tag}
+                  </Badge>
+                ))}
+              </Flex>
+            ) : null}
+          </CvEntry>
+        ))}
+      </CvEntriesSection>
+    ) : null;
+  };
+  const renderRecognition = (id: "papers" | "awards") => {
+    const recognition = recognitions.find(({ section }) => section === id);
+    if (!recognition) return null;
+    const { section, items, title, editLabel, emptyLabel } = recognition;
+    return items.length > 0 || editable ? (
+      <CvEntriesSection
+        key={section}
+        editLabel={editLabel}
+        editable={editable}
+        emptyStateClassName="px-dimension-6"
+        emptyLabel={emptyLabel}
+        hasItems={items.length > 0}
+        onEdit={() => onEditSection?.(section)}
+        title={title}
+      >
+        {items.map((item) => (
+          <CvEntry key={item.id} metadata={item.startDate}>
+            <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+              {item.url ? (
+                <a
+                  className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                  href={sanitizeUrl(item.url)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {item.title}
+                </a>
+              ) : (
+                item.title
+              )}
+            </h3>
+            <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+              {item.organization}
+            </p>
+            {item.description ? (
+              <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
+                {item.description}
+              </p>
+            ) : null}
+            {item.authors ? (
+              <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
+                {item.authors}
+              </p>
+            ) : null}
+          </CvEntry>
+        ))}
+      </CvEntriesSection>
+    ) : null;
+  };
+  const sections = {
+    positions: () =>
+      showPositions ? (
+        <CvEntriesSection
+          editLabel={m.cv_manage_experience()}
+          editable={editable}
+          emptyLabel={m.cv_empty_experience()}
+          hasItems={hasPositions}
+          onEdit={() => onEditSection?.("positions")}
+          summary={
+            profile?.showExperienceTimeline && hasPositions ? (
+              <ExperienceTimeline positions={positions} />
+            ) : null
+          }
+          title={m.cv_experience()}
+        >
+          {positions.map((position) => (
+            <CvEntry
+              key={position.id}
+              {...formatCvEntryDateMetadata(position, m.cv_present())}
+              secondaryMetadata={position.location}
+            >
+              <div
+                className="min-w-0 truncate sm:overflow-visible sm:whitespace-normal"
+                data-public-cv-entry-heading=""
+              >
+                <h3 className="inline font-medium text-base text-text-primary leading-snug sm:block sm:break-words">
+                  {position.company}
+                </h3>
+                <span aria-hidden="true" className="inline text-text-tertiary text-xs sm:hidden">
+                  {" · "}
+                </span>
+                <p
+                  className="inline text-sm text-text-secondary leading-relaxed sm:mt-dimension-0-5 sm:block sm:break-words"
+                  data-public-cv-entry-role=""
+                >
+                  {[position.role, formatEmploymentType(position.employmentType)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              {position.description ? (
+                <ResumeMarkdown className="mt-2">{position.description}</ResumeMarkdown>
+              ) : null}
+              {position.images?.length ? (
+                <CvImageGallery
+                  images={position.images}
+                  privateImages={privateImages}
+                  localImageUrls={localImageUrls}
+                  title={position.company}
+                  username={username}
+                  shareToken={shareToken}
+                />
+              ) : null}
+            </CvEntry>
+          ))}
+        </CvEntriesSection>
+      ) : null,
+    educations: () =>
+      showEducations ? (
+        <CvEntriesSection
+          editLabel={m.cv_manage_education()}
+          editable={editable}
+          emptyLabel={m.cv_empty_education()}
+          hasItems={hasEducations}
+          onEdit={() => onEditSection?.("educations")}
+          title={m.cv_education()}
+        >
+          {educations.map((education) => (
+            <CvEntry
+              key={education.id}
+              {...formatCvEntryDateMetadata(education, m.cv_present())}
+              secondaryMetadata={education.location}
+            >
+              <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                {education.institution}
+              </h3>
+              {education.degree || education.fieldOfStudy || education.doubleMajor ? (
+                <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                  {[
+                    education.degree,
+                    education.fieldOfStudy,
+                    education.doubleMajor
+                      ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              ) : null}
+              {education.description ? (
+                <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
+              ) : null}
+            </CvEntry>
+          ))}
+        </CvEntriesSection>
+      ) : null,
+    projects: () => renderProjects("projects"),
+    certifications: () =>
+      showCertifications ? (
+        <CvEntriesSection
+          editLabel={m.cv_manage_certifications()}
+          editable={editable}
+          emptyStateClassName="px-dimension-6"
+          emptyLabel={m.cv_empty_certifications()}
+          hasItems={hasCertifications}
+          onEdit={() => onEditSection?.("certifications")}
+          title={m.cv_certifications()}
+        >
+          {certifications.map((certification) => (
+            <CvEntry key={certification.id} metadata={formatCertificationDateRange(certification)}>
+              <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                {certification.url ? (
+                  <a
+                    className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                    href={sanitizeUrl(certification.url)}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {certification.name}
+                  </a>
+                ) : (
+                  certification.name
+                )}
+              </h3>
+              <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                {certification.issuer}
+              </p>
+              {certification.credentialId ? (
+                <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
+                  {m.cv_credential_id({ id: certification.credentialId })}
+                </p>
+              ) : null}
+            </CvEntry>
+          ))}
+        </CvEntriesSection>
+      ) : null,
+    papers: () => renderRecognition("papers"),
+    awards: () => renderRecognition("awards"),
+    openSource: () => renderProjects("openSource"),
+  } satisfies Record<CvSectionId, () => ReactNode>;
   return (
     <Flex
       className={cn(
@@ -265,247 +519,8 @@ export function CvView({
 
       <Box className="min-w-0">
         <VStack className="gap-12 sm:gap-16">
-          {showPositions ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_experience()}
-              editable={editable}
-              emptyLabel={m.cv_empty_experience()}
-              hasItems={hasPositions}
-              onEdit={() => onEditSection?.("positions")}
-              summary={
-                profile?.showExperienceTimeline && hasPositions ? (
-                  <ExperienceTimeline positions={positions} />
-                ) : null
-              }
-              title={m.cv_experience()}
-            >
-              {positions.map((position) => (
-                <CvEntry
-                  key={position.id}
-                  {...formatCvEntryDateMetadata(position, m.cv_present())}
-                  secondaryMetadata={position.location}
-                >
-                  <div
-                    className="min-w-0 truncate sm:overflow-visible sm:whitespace-normal"
-                    data-public-cv-entry-heading=""
-                  >
-                    <h3 className="inline font-medium text-base text-text-primary leading-snug sm:block sm:break-words">
-                      {position.company}
-                    </h3>
-                    <span
-                      aria-hidden="true"
-                      className="inline text-text-tertiary text-xs sm:hidden"
-                    >
-                      {" · "}
-                    </span>
-                    <p
-                      className="inline text-sm text-text-secondary leading-relaxed sm:mt-dimension-0-5 sm:block sm:break-words"
-                      data-public-cv-entry-role=""
-                    >
-                      {[position.role, formatEmploymentType(position.employmentType)]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  {position.description ? (
-                    <ResumeMarkdown className="mt-2">{position.description}</ResumeMarkdown>
-                  ) : null}
-                  {position.images?.length ? (
-                    <CvImageGallery
-                      images={position.images}
-                      privateImages={privateImages}
-                      localImageUrls={localImageUrls}
-                      title={position.company}
-                      username={username}
-                      shareToken={shareToken}
-                    />
-                  ) : null}
-                </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
-
-          {showEducations ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_education()}
-              editable={editable}
-              emptyLabel={m.cv_empty_education()}
-              hasItems={hasEducations}
-              onEdit={() => onEditSection?.("educations")}
-              title={m.cv_education()}
-            >
-              {educations.map((education) => (
-                <CvEntry
-                  key={education.id}
-                  {...formatCvEntryDateMetadata(education, m.cv_present())}
-                  secondaryMetadata={education.location}
-                >
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {education.institution}
-                  </h3>
-                  {education.degree || education.fieldOfStudy || education.doubleMajor ? (
-                    <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                      {[
-                        education.degree,
-                        education.fieldOfStudy,
-                        education.doubleMajor
-                          ? `${m.education_form_double_major()}: ${education.doubleMajor}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  ) : null}
-                  {education.description ? (
-                    <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
-                  ) : null}
-                </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
-
-          {showProjects ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_projects()}
-              editable={editable}
-              emptyLabel={m.cv_empty_projects()}
-              hasItems={hasProjects}
-              onEdit={() => onEditSection?.("projects")}
-              title={m.cv_projects()}
-            >
-              {projects.map((project) => (
-                <CvEntry
-                  key={project.id}
-                  {...formatCvEntryDateMetadata(project, m.cv_present())}
-                  secondaryMetadata={project.kind}
-                >
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {project.url ? (
-                      <a
-                        className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                        href={sanitizeUrl(project.url)}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        {project.title}
-                      </a>
-                    ) : (
-                      project.title
-                    )}
-                  </h3>
-                  {project.description ? (
-                    <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
-                  ) : null}
-                  {project.images?.length ? (
-                    <CvImageGallery
-                      images={project.images}
-                      privateImages={privateImages}
-                      localImageUrls={localImageUrls}
-                      title={project.title}
-                      username={username}
-                      shareToken={shareToken}
-                    />
-                  ) : null}
-                  {project.tags && project.tags.length > 0 ? (
-                    <Flex className="mt-3" gap="x1.5" wrap="wrap">
-                      {project.tags.map((tag) => (
-                        <Badge key={tag} title={tag}>
-                          {tag}
-                        </Badge>
-                      ))}
-                    </Flex>
-                  ) : null}
-                </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
-
-          {showCertifications ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_certifications()}
-              editable={editable}
-              emptyStateClassName="px-dimension-6"
-              emptyLabel={m.cv_empty_certifications()}
-              hasItems={hasCertifications}
-              onEdit={() => onEditSection?.("certifications")}
-              title={m.cv_certifications()}
-            >
-              {certifications.map((certification) => (
-                <CvEntry
-                  key={certification.id}
-                  metadata={formatCertificationDateRange(certification)}
-                >
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {certification.url ? (
-                      <a
-                        className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                        href={sanitizeUrl(certification.url)}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        {certification.name}
-                      </a>
-                    ) : (
-                      certification.name
-                    )}
-                  </h3>
-                  <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                    {certification.issuer}
-                  </p>
-                  {certification.credentialId ? (
-                    <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
-                      {m.cv_credential_id({ id: certification.credentialId })}
-                    </p>
-                  ) : null}
-                </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
-          {recognitions.map(({ section, items, title, editLabel, emptyLabel }) =>
-            items.length > 0 || editable ? (
-              <CvEntriesSection
-                key={section}
-                editLabel={editLabel}
-                editable={editable}
-                emptyStateClassName="px-dimension-6"
-                emptyLabel={emptyLabel}
-                hasItems={items.length > 0}
-                onEdit={() => onEditSection?.(section)}
-                title={title}
-              >
-                {items.map((item) => (
-                  <CvEntry key={item.id} metadata={item.startDate}>
-                    <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                      {item.url ? (
-                        <a
-                          className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                          href={sanitizeUrl(item.url)}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                        >
-                          {item.title}
-                        </a>
-                      ) : (
-                        item.title
-                      )}
-                    </h3>
-                    <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                      {item.organization}
-                    </p>
-                    {item.description ? (
-                      <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
-                        {item.description}
-                      </p>
-                    ) : null}
-                    {item.authors ? (
-                      <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
-                        {item.authors}
-                      </p>
-                    ) : null}
-                  </CvEntry>
-                ))}
-              </CvEntriesSection>
-            ) : null,
+          {resolveCvSectionLayout(sectionLayout).map(({ id, enabled }) =>
+            enabled ? <Fragment key={id}>{sections[id]()}</Fragment> : null,
           )}
         </VStack>
       </Box>

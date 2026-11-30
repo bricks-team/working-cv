@@ -1,9 +1,11 @@
+import type { CvSectionLayout } from "@working-cv/cv-document";
 import { createContext, useContext } from "react";
 
 export interface WorkspaceIdentity {
   readonly avatarUrl?: string;
   readonly handle: string;
   readonly publicUrlEnabled: boolean;
+  readonly sectionLayout?: CvSectionLayout;
 }
 
 export const WorkspaceProfileContext = createContext<WorkspaceIdentity | null>(null);

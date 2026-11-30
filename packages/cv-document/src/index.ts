@@ -130,6 +130,7 @@ const cvAwardSchema = z.strictObject({
 });
 export type CvAward = z.infer<typeof cvAwardSchema>;
 const cvProjectSchema = z.strictObject({
+  section: z.literal("openSource").optional(),
   description,
   endDate: month.nullish(),
   id: identifier,
@@ -142,6 +143,34 @@ const cvProjectSchema = z.strictObject({
   url: url.nullish(),
 });
 export type CvProject = z.infer<typeof cvProjectSchema>;
+
+export const cvSectionIds = [
+  "positions",
+  "educations",
+  "projects",
+  "certifications",
+  "papers",
+  "awards",
+  "openSource",
+] as const;
+export type CvSectionId = (typeof cvSectionIds)[number];
+
+const cvSectionLayoutSchema = z
+  .array(z.strictObject({ id: z.enum(cvSectionIds), enabled: z.boolean() }))
+  .max(cvSectionIds.length)
+  .refine((sections) => new Set(sections.map(({ id }) => id)).size === sections.length);
+
+export type CvSectionLayout = z.infer<typeof cvSectionLayoutSchema>;
+
+export function resolveCvSectionLayout(layout: CvSectionLayout = []): CvSectionLayout {
+  const configured = new Set(layout.map(({ id }) => id));
+  return [
+    ...layout,
+    ...cvSectionIds
+      .filter((id) => !configured.has(id))
+      .map((id) => ({ id, enabled: id !== "openSource" })),
+  ];
+}
 
 export const cvDocumentSchema = z
   .strictObject({
@@ -159,6 +188,7 @@ export const cvDocumentSchema = z
     projects: z.array(cvProjectSchema).max(200),
     positionOrder: z.array(identifier).max(200),
     projectOrder: z.array(identifier).max(200),
+    sectionLayout: cvSectionLayoutSchema.optional(),
   })
   .superRefine((document, context) => {
     for (const [items, order] of [
@@ -232,12 +262,32 @@ function visible<T extends { id: string; showInCv: boolean }>(items: T[], order:
 
 export function createPublicCvDocument(document: CvDocument): CvDocument {
   const parsed = parseCvDocument(document);
-  const positions = visible(parsed.positions, parsed.positionOrder);
-  const projects = visible(parsed.projects, parsed.projectOrder);
-  const educations = visible(parsed.educations ?? [], parsed.educationOrder ?? []);
-  const papers = visible(parsed.papers ?? [], parsed.paperOrder ?? []);
-  const awards = visible(parsed.awards ?? [], parsed.awardOrder ?? []);
-  const certifications = visible(parsed.certifications ?? [], parsed.certificationOrder ?? []);
+  const enabled = new Set(
+    resolveCvSectionLayout(parsed.sectionLayout)
+      .filter((section) => section.enabled)
+      .map(({ id }) => id),
+  );
+  const positions = visible(enabled.has("positions") ? parsed.positions : [], parsed.positionOrder);
+  const projects = visible(
+    parsed.projects.filter((project) => enabled.has(project.section ?? "projects")),
+    parsed.projectOrder,
+  );
+  const educations = visible(
+    enabled.has("educations") ? (parsed.educations ?? []) : [],
+    parsed.educationOrder ?? [],
+  );
+  const papers = visible(
+    enabled.has("papers") ? (parsed.papers ?? []) : [],
+    parsed.paperOrder ?? [],
+  );
+  const awards = visible(
+    enabled.has("awards") ? (parsed.awards ?? []) : [],
+    parsed.awardOrder ?? [],
+  );
+  const certifications = visible(
+    enabled.has("certifications") ? (parsed.certifications ?? []) : [],
+    parsed.certificationOrder ?? [],
+  );
   const snapshot = {
     ...parsed,
     ...(parsed.awards === undefined ? {} : { awards: awards.items }),

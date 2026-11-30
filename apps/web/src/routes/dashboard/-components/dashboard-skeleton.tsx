@@ -63,7 +63,7 @@ function DashboardPanelPreview({
                   ? m.dashboard_add_position()
                   : activeSection === "educations"
                     ? m.dashboard_add_education()
-                    : activeSection === "projects"
+                    : activeSection === "projects" || activeSection === "openSource"
                       ? m.dashboard_add_project()
                       : activeSection === "papers"
                         ? m.dashboard_add_paper()

@@ -8,6 +8,7 @@ import {
   cvPdfOptionsSchema,
   cvDocumentSchema,
   parseCvDocumentPayload,
+  resolveCvSectionLayout,
 } from "@working-cv/cv-document";
 import {
   dateRangeDurationInMonths,
@@ -228,4 +229,56 @@ test("publication preserves visible award order and excludes hidden awards", () 
   assert.deepEqual(cvPdfOptionsSchema.parse({ ...options, awardIds: [allowed.id] }).awardIds, [
     allowed.id,
   ]);
+});
+
+test("section layout keeps legacy defaults and excludes disabled entries only from publication", () => {
+  const regular = { id: "project", title: "Project", kind: null, showInCv: true };
+  const openSource = {
+    ...regular,
+    id: "contribution",
+    title: "Contribution",
+    section: "openSource",
+  };
+  const document = {
+    ...createEmptyCvDocument(),
+    projects: [regular, openSource],
+    projectOrder: [openSource.id, regular.id],
+  };
+
+  assert.deepEqual(
+    resolveCvSectionLayout()
+      .filter(({ enabled }) => enabled)
+      .map(({ id }) => id),
+    ["positions", "educations", "projects", "certifications", "papers", "awards"],
+  );
+  assert.deepEqual(createPublicCvDocument(document).projects, [regular]);
+
+  const sectionLayout = [
+    { id: "openSource", enabled: true },
+    { id: "projects", enabled: false },
+  ];
+  const configured = { ...document, sectionLayout };
+  const publicCv = createPublicCvDocument(configured);
+  assert.deepEqual(resolveCvSectionLayout(publicCv.sectionLayout).slice(0, 2), sectionLayout);
+  assert.deepEqual(publicCv.projects, [openSource]);
+  assert.deepEqual(publicCv.projectOrder, [openSource.id]);
+  assert.deepEqual(configured.projects, [regular, openSource]);
+  assert.deepEqual(
+    createPublicCvDocument({
+      ...configured,
+      sectionLayout: sectionLayout.map(({ id }) => ({ id, enabled: true })),
+    }).projectOrder,
+    document.projectOrder,
+  );
+
+  assert.equal(
+    cvDocumentSchema.safeParse({ ...document, sectionLayout: [sectionLayout[0], sectionLayout[0]] })
+      .success,
+    false,
+  );
+  assert.equal(
+    cvDocumentSchema.safeParse({ ...document, sectionLayout: [{ id: "unknown", enabled: true }] })
+      .success,
+    false,
+  );
 });

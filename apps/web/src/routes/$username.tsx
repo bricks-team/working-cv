@@ -67,6 +67,7 @@ function PublicCvRoute() {
       positions={data.positions}
       profile={data.profile}
       projects={data.projects}
+      sectionLayout={data.sectionLayout}
       appearance={data.appearance}
       username={username}
     />
