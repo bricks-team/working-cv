@@ -7,6 +7,7 @@ import type {
   CvPosition,
   CvProfile,
   CvProject,
+  CvSectionLayout,
   CvAppearance,
 } from "@working-cv/cv-document";
 import { Box } from "@working-cv/design-system";
@@ -30,6 +31,7 @@ import { PositionForm } from "./position-form";
 import { ProfileForm } from "./profile-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 import type { CvVisibility } from "./profile-settings-copy";
+import { CvSectionLayoutForm } from "./cv-section-layout-form";
 import { ProjectForm } from "./project-form";
 
 type ProfilePayload = CvProfile;
@@ -60,9 +62,14 @@ interface DashboardEditActions {
   readonly reorderAwards?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderProjects: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderProjects: (
+    section: "projects" | "openSource",
+    fromIndex: number,
+    toIndex: number,
+  ) => Promise<boolean> | void;
   readonly saveProfile: (data: ProfilePayload) => SaveResult;
   readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
+  readonly setSectionLayout: (layout: CvSectionLayout) => SaveResult;
   readonly setAppearance?: (appearance: CvAppearance) => SaveResult;
   readonly updateCertification?: (args: {
     readonly data: CertificationPayload;
@@ -88,6 +95,7 @@ interface DashboardEditPanelProps {
   readonly actions: DashboardEditActions;
   readonly fetchError?: string | null;
   readonly activeSection: DashboardEditorSection;
+  readonly sectionLayout?: CvSectionLayout;
   readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
@@ -118,6 +126,7 @@ interface DashboardEditPanelProps {
 
 export function DashboardEditPanel({
   activeSection,
+  sectionLayout,
   actions,
   fetchError,
   appearance,
@@ -171,6 +180,7 @@ export function DashboardEditPanel({
         .with("settings", () => (
           <section aria-label={m.dashboard_profile_settings()}>
             <PanelBody>
+              <CvSectionLayoutForm layout={sectionLayout} onSave={actions.setSectionLayout} />
               <ProfileSettingsForm
                 appearance={appearance}
                 previewName={profile?.displayName ?? undefined}
@@ -416,15 +426,21 @@ export function DashboardEditPanel({
             </PanelBody>
           </section>
         ))
-        .with("projects", () => (
-          <section aria-label={m.dashboard_projects()}>
+        .with("projects", "openSource", (section) => (
+          <section
+            aria-label={section === "openSource" ? m.cv_open_source() : m.dashboard_projects()}
+          >
             <PanelBody>
               <ListSectionEditor
                 error={fetchError}
-                addLabel={m.dashboard_add_project()}
+                addLabel={
+                  section === "openSource" ? m.cv_add_open_source() : m.dashboard_add_project()
+                }
                 deleteLabel={m.dashboard_delete()}
                 editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_projects()}
+                emptyLabel={
+                  section === "openSource" ? m.cv_empty_open_source() : m.cv_empty_projects()
+                }
                 getDescription={(project) => project.kind || project.url || null}
                 getMetadata={(project) =>
                   formatCvDateRange(project, m.cv_present(), {
@@ -432,8 +448,9 @@ export function DashboardEditPanel({
                   })
                 }
                 getTitle={(project) => project.title}
-                items={projects}
-                onReorder={actions.reorderProjects}
+                items={projects.filter((project) => (project.section ?? "projects") === section)}
+                key={section}
+                onReorder={(from, to) => actions.reorderProjects(section, from, to)}
                 onRequestDelete={actions.deleteProject}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
                   <ProjectForm
@@ -444,8 +461,13 @@ export function DashboardEditPanel({
                     onCancel={onCancel}
                     onSave={async (data) => {
                       const saved = item
-                        ? await actions.updateProject({ data, id: item.id })
-                        : await actions.addProject(data);
+                        ? await actions.updateProject({
+                            data: { ...data, section: item.section },
+                            id: item.id,
+                          })
+                        : await actions.addProject(
+                            section === "openSource" ? { ...data, section } : data,
+                          );
                       if (saved.draftSaved) onDone();
                       return saved.draftSaved;
                     }}

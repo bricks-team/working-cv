@@ -8,6 +8,7 @@ export function DashboardPanelHeading({ section }: { section: DashboardEditorSec
     positions: m.dashboard_experience(),
     educations: m.dashboard_education(),
     projects: m.dashboard_projects(),
+    openSource: m.cv_open_source(),
     certifications: m.dashboard_certifications(),
     papers: m.dashboard_papers(),
     awards: m.cv_awards(),

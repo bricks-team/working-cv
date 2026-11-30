@@ -8,6 +8,7 @@ import {
   type CvPosition,
   type CvProfile,
   type CvProject,
+  type CvSectionLayout,
 } from "@working-cv/cv-document";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { orderItems } from "~/lib/order-items";
@@ -21,6 +22,7 @@ interface PublicCvData {
   positions: CvPosition[];
   profile: CvProfile | null;
   projects: CvProject[];
+  sectionLayout?: CvSectionLayout;
 }
 
 export function parsePublicCvPayload(payload: string): PublicCvData {
@@ -33,6 +35,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
   }
 
   return {
+    sectionLayout: document.sectionLayout,
     appearance: document.appearance ?? defaultCvAppearance,
     certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? [])
       .filter((certification) => certification.showInCv)
@@ -75,6 +78,7 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
         startDate: project.startDate,
         endDate: project.endDate,
         kind: project.kind,
+        section: project.section,
         showInCv: project.showInCv,
         description: project.description,
         images: project.images ? project.images.map((image) => ({ ...image })) : [],

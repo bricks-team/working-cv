@@ -1,10 +1,12 @@
-import type {
-  CvPaper,
-  CvAward,
-  CvCertification,
-  CvEducation,
-  CvPosition,
-  CvProject,
+import {
+  resolveCvSectionLayout,
+  type CvSectionId,
+  type CvPaper,
+  type CvAward,
+  type CvCertification,
+  type CvEducation,
+  type CvPosition,
+  type CvProject,
 } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { useState } from "react";
@@ -249,6 +251,47 @@ export function PdfExportOptionsModal({
     }
   };
 
+  const groups = {
+    positions: {
+      title: m.cv_experience(),
+      items: positionOptions(data.positions),
+      selectionKey: "positionIds",
+    },
+    educations: {
+      title: m.cv_education(),
+      items: educationOptions(data.educations),
+      selectionKey: "educationIds",
+    },
+    projects: {
+      title: m.cv_projects(),
+      items: projectOptions(data.projects.filter((item) => item.section !== "openSource")),
+      selectionKey: "projectIds",
+    },
+    openSource: {
+      title: m.cv_open_source(),
+      items: projectOptions(data.projects.filter((item) => item.section === "openSource")),
+      selectionKey: "projectIds",
+    },
+    certifications: {
+      title: m.cv_certifications(),
+      items: certificationOptions(data.certifications),
+      selectionKey: "certificationIds",
+    },
+    papers: {
+      title: m.cv_papers(),
+      items: paperOptions(data.papers ?? []),
+      selectionKey: "paperIds",
+    },
+    awards: {
+      title: m.cv_awards(),
+      items: awardOptions(data.awards ?? []),
+      selectionKey: "awardIds",
+    },
+  } satisfies Record<
+    CvSectionId,
+    { title: string; items: OptionItem[]; selectionKey: SelectionIdsKey }
+  >;
+
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
@@ -286,50 +329,22 @@ export function PdfExportOptionsModal({
                 />
               </fieldset>
             ) : null}
-            <OptionGroup
-              disabled={exporting}
-              items={positionOptions(data.positions)}
-              onCheckedChange={(id, checked) => updateItemSelection("positionIds", id, checked)}
-              selectedIds={selection.positionIds}
-              title={m.cv_experience()}
-            />
-            <OptionGroup
-              disabled={exporting}
-              items={educationOptions(data.educations)}
-              onCheckedChange={(id, checked) => updateItemSelection("educationIds", id, checked)}
-              selectedIds={selection.educationIds}
-              title={m.cv_education()}
-            />
-            <OptionGroup
-              disabled={exporting}
-              items={projectOptions(data.projects)}
-              onCheckedChange={(id, checked) => updateItemSelection("projectIds", id, checked)}
-              selectedIds={selection.projectIds}
-              title={m.cv_projects()}
-            />
-            <OptionGroup
-              disabled={exporting}
-              items={certificationOptions(data.certifications)}
-              onCheckedChange={(id, checked) =>
-                updateItemSelection("certificationIds", id, checked)
-              }
-              selectedIds={selection.certificationIds}
-              title={m.cv_certifications()}
-            />{" "}
-            <OptionGroup
-              disabled={exporting}
-              items={paperOptions(data.papers ?? [])}
-              onCheckedChange={(id, checked) => updateItemSelection("paperIds", id, checked)}
-              selectedIds={selection.paperIds ?? []}
-              title={m.cv_papers()}
-            />
-            <OptionGroup
-              disabled={exporting}
-              items={awardOptions(data.awards ?? [])}
-              onCheckedChange={(id, checked) => updateItemSelection("awardIds", id, checked)}
-              selectedIds={selection.awardIds ?? []}
-              title={m.cv_awards()}
-            />
+            {resolveCvSectionLayout(data.sectionLayout).map(({ id, enabled }) => {
+              if (!enabled) return null;
+              const { title, items, selectionKey } = groups[id];
+              return (
+                <OptionGroup
+                  disabled={exporting}
+                  items={items}
+                  key={id}
+                  onCheckedChange={(itemId, checked) =>
+                    updateItemSelection(selectionKey, itemId, checked)
+                  }
+                  selectedIds={selection[selectionKey] ?? []}
+                  title={title}
+                />
+              );
+            })}
           </VStack>
         </Dialog.Body>
         <Dialog.Footer>

@@ -24,6 +24,7 @@ function sectionLabels(): Record<CvReviewSection, string> {
     papers: m.cv_papers(),
     awards: m.cv_awards(),
     appearance: m.dashboard_review_appearance(),
+    sectionLayout: m.cv_section_layout(),
   };
 }
 
@@ -100,6 +101,7 @@ export function CvPreviewDialog({
               </Callout>
             ) : null}
             <CvView
+              sectionLayout={visible.sectionLayout}
               appearance={visible.appearance}
               avatarUrl={avatarUrl}
               certifications={orderItems(

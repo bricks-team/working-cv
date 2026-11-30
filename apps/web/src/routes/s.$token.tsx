@@ -78,6 +78,7 @@ function ShareLinkCvRoute() {
       positions={data.positions}
       profile={data.profile}
       projects={data.projects}
+      sectionLayout={data.sectionLayout}
       username={username}
       shareToken={token}
     />

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0644721608c7a5b77cab755c8ec70a8c>>
+ * @generated SignedSource<<e7389b0c948618d68b86a928cd01baa8>>
  * @lightSyntaxTransform
  */
 
@@ -12,6 +12,9 @@ import { FragmentRefs } from "relay-runtime";
 export type DashboardQuery$variables = Record<PropertyKey, never>;
 export type DashboardQuery$data = {
   readonly viewer: {
+    readonly document: {
+      readonly payload: string;
+    } | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"DashboardContent_viewer">;
   } | null | undefined;
 };
@@ -51,6 +54,18 @@ return {
         "plural": false,
         "selections": [
           {
+            "alias": null,
+            "args": null,
+            "concreteType": "CvDocument",
+            "kind": "LinkedField",
+            "name": "document",
+            "plural": false,
+            "selections": [
+              (v0/*:: as any*/)
+            ],
+            "storageKey": null
+          },
+          {
             "args": null,
             "kind": "FragmentSpread",
             "name": "DashboardContent_viewer"
@@ -79,20 +94,6 @@ return {
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "preferredLocale",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
             "concreteType": "CvDocument",
             "kind": "LinkedField",
             "name": "document",
@@ -108,6 +109,20 @@ return {
               },
               (v1/*:: as any*/)
             ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "preferredLocale",
             "storageKey": null
           },
           {
@@ -157,16 +172,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "303cb099c87b17436ba8131fc90a2744",
+    "cacheID": "a373036ce3571824562e6c1cb7b01516",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    ...DashboardContent_viewer\n    id\n  }\n}\n\nfragment DashboardContent_viewer on Cv {\n  id\n  preferredLocale\n  document {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n    version\n  }\n  shareToken\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    document {\n      payload\n    }\n    ...DashboardContent_viewer\n    id\n  }\n}\n\nfragment DashboardContent_viewer on Cv {\n  id\n  preferredLocale\n  document {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n    version\n  }\n  shareToken\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6ee403e12f9bd4c928de1fb4ef943017";
+(node as any).hash = "cd3d9a7db54c1503fc545837282a6a4d";
 
 export default node;

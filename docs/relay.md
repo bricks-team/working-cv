@@ -40,6 +40,11 @@ Awards use optional `awards` and `awardOrder` fields. Each award has an identifi
 Awards can also include an issuer, description, URL, and month in `startDate`.
 Older documents can omit either section. D1 stores these sections in existing document, history, and public snapshot payloads.
 
+The optional `sectionLayout` lists section identifiers in display order with an enabled flag.
+Readers append unlisted sections in default order. Open source is off by default.
+Open-source contributions use project records with `section: "openSource"` and share the project order and image handling.
+Disabling a section keeps its draft entries but removes them from public snapshots and PDF exports.
+
 Profile contact email is optional and independent of account email. Published CVs and exported PDFs can show it.
 The editor uses `contactLocation` for the combined location or address. Legacy documents keep both original fields.
 If a user edits the combined field, the editor removes the legacy fields. Explore does not index the combined value.

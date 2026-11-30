@@ -13,17 +13,16 @@ export function createExperienceTimeline<T extends TimelineRange>(
   const ranges = positions.flatMap((position) => {
     const start = parseCvMonth(position.startDate);
     const end = position.endDate == null ? currentMonth : parseCvMonth(position.endDate);
-    if (start === null || end === null || (position.endDate != null && end < start)) return [];
+    if (start === null || end === null || end < start) return [];
     return [{ position, start, end }];
   });
   if (ranges.length === 0) return null;
 
   const firstYear = Math.floor(Math.min(...ranges.map(({ start }) => start)) / 12);
-  const lastYear = Math.floor(
-    Math.max(...ranges.map(({ start, end }) => Math.max(start, end))) / 12,
-  );
+  const lastMonth = Math.max(...ranges.map(({ end }) => end));
+  const lastYear = Math.floor(lastMonth / 12);
   const rangeStart = firstYear * 12;
-  const monthCount = (lastYear + 1) * 12 - rangeStart;
+  const monthCount = lastMonth + 1 - rangeStart;
   const offset = (month: number) => ((month - rangeStart) / monthCount) * 100;
   const step = Math.max(1, Math.ceil((lastYear - firstYear) / 4));
   const years = Array.from(
@@ -37,7 +36,7 @@ export function createExperienceTimeline<T extends TimelineRange>(
     entries: ranges.map(({ position, start, end }) => ({
       position,
       left: offset(start),
-      width: (Math.max(0, end - start + (position.endDate == null ? 1 : 0)) / monthCount) * 100,
+      width: ((end - start + 1) / monthCount) * 100,
     })),
   };
 }

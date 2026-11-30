@@ -27,7 +27,7 @@ function DashboardContent({ activeSection, avatarUrl, handle }: DashboardRootPro
   const data = useLazyLoadQuery<DashboardQueryType>(
     DashboardQueryRequest,
     {},
-    { fetchPolicy: "store-and-network" },
+    { fetchPolicy: "store-only" },
   );
 
   return (

@@ -8,13 +8,35 @@ import {
   cvPdfOptionsSchema,
   cvDocumentSchema,
   parseCvDocumentPayload,
+  resolveCvSectionLayout,
 } from "@working-cv/cv-document";
 import {
   dateRangeDurationInMonths,
   formatCertificationDateRange,
 } from "../apps/web/src/lib/cv-date.ts";
+import { cvCompletionSteps, reviewCvPublication } from "../apps/web/src/lib/cv-review.ts";
 import { orderItems } from "../apps/web/src/lib/order-items.ts";
+import { createExperienceTimeline } from "../apps/web/src/lib/experience-timeline.ts";
 import { mergeProfileImportIntoDocument } from "../apps/web/src/lib/merge-profile-import.ts";
+
+test("experience timeline includes the final month and ends at the latest plotted month", () => {
+  const positions = [
+    { startDate: "2026-02", endDate: "2026-02" },
+    { startDate: "2026-08", endDate: null },
+  ];
+  const timeline = createExperienceTimeline(positions, new Date("2026-11-15T12:00:00Z"));
+  const [completed, current] = timeline.entries;
+
+  assert.equal(completed.width, 100 / 11);
+  assert.equal(current.width, (4 / 11) * 100);
+  assert.ok(Math.abs(current.left + current.width - 100) < 1e-10);
+
+  const january = createExperienceTimeline(
+    [{ startDate: "2027-01", endDate: null }],
+    new Date("2027-01-15T12:00:00Z"),
+  );
+  assert.equal(january.entries[0].width, 100);
+});
 
 test("month durations include both displayed months; certification dates never imply current work", () => {
   for (const year of [1900, 1999, 2000, 2024, 2099]) {
@@ -228,4 +250,71 @@ test("publication preserves visible award order and excludes hidden awards", () 
   assert.deepEqual(cvPdfOptionsSchema.parse({ ...options, awardIds: [allowed.id] }).awardIds, [
     allowed.id,
   ]);
+});
+
+test("section layout keeps legacy defaults and excludes disabled entries only from publication", () => {
+  const regular = { id: "project", title: "Project", kind: null, showInCv: true };
+  const openSource = {
+    ...regular,
+    id: "contribution",
+    title: "Contribution",
+    section: "openSource",
+  };
+  const document = {
+    ...createEmptyCvDocument(),
+    projects: [regular, openSource],
+    projectOrder: [openSource.id, regular.id],
+  };
+
+  assert.deepEqual(
+    resolveCvSectionLayout()
+      .filter(({ enabled }) => enabled)
+      .map(({ id }) => id),
+    ["positions", "educations", "projects", "certifications", "papers", "awards"],
+  );
+  assert.deepEqual(createPublicCvDocument(document).projects, [regular]);
+  assert.equal(
+    reviewCvPublication(
+      { ...document, sectionLayout: resolveCvSectionLayout() },
+      document,
+    ).changedSections.includes("sectionLayout"),
+    false,
+  );
+  assert.equal(
+    cvCompletionSteps({
+      ...document,
+      sectionLayout: [{ id: "projects", enabled: false }],
+    }).experience,
+    false,
+  );
+  assert.equal(cvCompletionSteps(document).experience, true);
+
+  const sectionLayout = [
+    { id: "openSource", enabled: true },
+    { id: "projects", enabled: false },
+  ];
+  const configured = { ...document, sectionLayout };
+  const publicCv = createPublicCvDocument(configured);
+  assert.deepEqual(resolveCvSectionLayout(publicCv.sectionLayout).slice(0, 2), sectionLayout);
+  assert.deepEqual(publicCv.projects, [openSource]);
+  assert.deepEqual(publicCv.projectOrder, [openSource.id]);
+  assert.deepEqual(configured.projects, [regular, openSource]);
+  assert.deepEqual(
+    createPublicCvDocument({
+      ...configured,
+      sectionLayout: sectionLayout.map(({ id }) => ({ id, enabled: true })),
+    }).projectOrder,
+    document.projectOrder,
+  );
+
+  assert.equal(
+    cvDocumentSchema.safeParse({ ...document, sectionLayout: [sectionLayout[0], sectionLayout[0]] })
+      .success,
+    false,
+  );
+  assert.equal(
+    cvDocumentSchema.safeParse({ ...document, sectionLayout: [{ id: "unknown", enabled: true }] })
+      .success,
+    false,
+  );
 });

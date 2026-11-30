@@ -1,5 +1,9 @@
+import { Fragment, type ReactNode } from "react";
 import {
   cvContactLocation,
+  resolveCvSectionLayout,
+  type CvSectionId,
+  type CvSectionLayout,
   type CvAward,
   type CvCertification,
   type CvPaper,
@@ -180,6 +184,7 @@ export interface CvPdfData {
   readonly positions: CvPosition[];
   readonly profile: CvProfile | null;
   readonly projects: CvProject[];
+  readonly sectionLayout?: CvSectionLayout;
   readonly username: string;
 }
 
@@ -419,6 +424,7 @@ function CvPdfDocument({
   positions,
   profile,
   projects,
+  sectionLayout,
   username,
 }: CvPdfDocumentData) {
   const pdfTheme = cvPdfBackgrounds[appearance.background];
@@ -456,6 +462,7 @@ function CvPdfDocument({
     m.cv_experience(),
     m.cv_education(),
     m.cv_projects(),
+    m.cv_open_source(),
     m.cv_certifications(),
     m.cv_papers(),
     m.cv_awards(),
@@ -479,6 +486,152 @@ function CvPdfDocument({
       ? pdfFontFamilies.subset
       : pdfFontFamilies.full;
 
+  const recognitions = [
+    {
+      section: "papers",
+      title: m.cv_papers(),
+      items: papers.map((item) => ({ ...item, organization: item.venue })),
+    },
+    {
+      section: "awards",
+      title: m.cv_awards(),
+      items: awards.map((item) => ({ ...item, organization: item.issuer, authors: null })),
+    },
+  ];
+
+  const renderProjects = (section: "projects" | "openSource") => {
+    const items = projects.filter((project) => (project.section ?? "projects") === section);
+    const isOpenSource = section === "openSource";
+    return items.length > 0 ? (
+      <PdfSection
+        borderColor={pdfTheme.borderColor}
+        title={isOpenSource ? m.cv_open_source() : m.cv_projects()}
+      >
+        {items.map((project) => (
+          <PdfEntry key={project.id} {...dateMetadata(project)} secondaryMetadata={project.kind}>
+            {project.url ? (
+              <Link src={sanitizeUrl(project.url)} style={[styles.entryTitle, styles.link]}>
+                {project.title}
+              </Link>
+            ) : (
+              <Text style={styles.entryTitle}>{project.title}</Text>
+            )}
+            {project.description ? (
+              <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
+            ) : null}
+            {project.tags?.length ? (
+              <PdfTags backgroundColor={pdfTheme.tagBackgroundColor} values={project.tags} />
+            ) : null}
+          </PdfEntry>
+        ))}
+      </PdfSection>
+    ) : null;
+  };
+  const renderRecognition = (id: "papers" | "awards") => {
+    const recognition = recognitions.find(({ section }) => section === id);
+    if (!recognition) return null;
+    const { items, title } = recognition;
+    return items.length > 0 ? (
+      <PdfSection borderColor={pdfTheme.borderColor} key={title} title={title}>
+        {items.map((item) => (
+          <PdfEntry key={item.id} metadata={item.startDate}>
+            {item.url ? (
+              <Link src={sanitizeUrl(item.url)} style={[styles.entryTitle, styles.link]}>
+                {item.title}
+              </Link>
+            ) : (
+              <Text style={styles.entryTitle}>{item.title}</Text>
+            )}
+            {item.organization ? (
+              <Text style={styles.entrySubtitle}>{item.organization}</Text>
+            ) : null}
+            {item.description ? <Text style={styles.entrySubtitle}>{item.description}</Text> : null}
+            {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
+          </PdfEntry>
+        ))}
+      </PdfSection>
+    ) : null;
+  };
+  const sections = {
+    positions: () =>
+      positions.length > 0 ? (
+        <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_experience()}>
+          {positions.map((position) => (
+            <PdfEntry
+              key={position.id}
+              {...dateMetadata(position)}
+              secondaryMetadata={position.location}
+            >
+              <Text style={styles.entryTitle}>{position.company}</Text>
+              <Text style={styles.entrySubtitle}>
+                {[position.role, formatEmploymentType(position.employmentType)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+              {position.description ? (
+                <PdfMarkdown style={styles.body}>{position.description}</PdfMarkdown>
+              ) : null}
+            </PdfEntry>
+          ))}
+        </PdfSection>
+      ) : null,
+    educations: () =>
+      educations.length > 0 ? (
+        <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_education()}>
+          {educations.map((education) => (
+            <PdfEntry
+              key={education.id}
+              {...dateMetadata(education)}
+              secondaryMetadata={education.location}
+            >
+              <Text style={styles.entryTitle}>{education.institution}</Text>
+              {education.degree || education.fieldOfStudy || education.doubleMajor ? (
+                <Text style={styles.entrySubtitle}>
+                  {[
+                    education.degree,
+                    education.fieldOfStudy,
+                    education.doubleMajor
+                      ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Text>
+              ) : null}
+              {education.description ? (
+                <PdfMarkdown style={styles.body}>{education.description}</PdfMarkdown>
+              ) : null}
+            </PdfEntry>
+          ))}
+        </PdfSection>
+      ) : null,
+    projects: () => renderProjects("projects"),
+    certifications: () =>
+      certifications.length > 0 ? (
+        <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_certifications()}>
+          {certifications.map((certification) => (
+            <PdfEntry key={certification.id} metadata={formatCertificationDateRange(certification)}>
+              {certification.url ? (
+                <Link src={sanitizeUrl(certification.url)} style={[styles.entryTitle, styles.link]}>
+                  {certification.name}
+                </Link>
+              ) : (
+                <Text style={styles.entryTitle}>{certification.name}</Text>
+              )}
+              <Text style={styles.entrySubtitle}>{certification.issuer}</Text>
+              {certification.credentialId ? (
+                <Text style={styles.credential}>
+                  {m.cv_credential_id({ id: certification.credentialId })}
+                </Text>
+              ) : null}
+            </PdfEntry>
+          ))}
+        </PdfSection>
+      ) : null,
+    papers: () => renderRecognition("papers"),
+    awards: () => renderRecognition("awards"),
+    openSource: () => renderProjects("openSource"),
+  } satisfies Record<CvSectionId, () => ReactNode>;
   return (
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
       <Page
@@ -519,143 +672,8 @@ function CvPdfDocument({
         </View>
 
         <View style={styles.sections}>
-          {positions.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_experience()}>
-              {positions.map((position) => (
-                <PdfEntry
-                  key={position.id}
-                  {...dateMetadata(position)}
-                  secondaryMetadata={position.location}
-                >
-                  <Text style={styles.entryTitle}>{position.company}</Text>
-                  <Text style={styles.entrySubtitle}>
-                    {[position.role, formatEmploymentType(position.employmentType)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
-                  {position.description ? (
-                    <PdfMarkdown style={styles.body}>{position.description}</PdfMarkdown>
-                  ) : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
-          {educations.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_education()}>
-              {educations.map((education) => (
-                <PdfEntry
-                  key={education.id}
-                  {...dateMetadata(education)}
-                  secondaryMetadata={education.location}
-                >
-                  <Text style={styles.entryTitle}>{education.institution}</Text>
-                  {education.degree || education.fieldOfStudy || education.doubleMajor ? (
-                    <Text style={styles.entrySubtitle}>
-                      {[
-                        education.degree,
-                        education.fieldOfStudy,
-                        education.doubleMajor
-                          ? `${m.education_form_double_major()}: ${education.doubleMajor}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Text>
-                  ) : null}
-                  {education.description ? (
-                    <PdfMarkdown style={styles.body}>{education.description}</PdfMarkdown>
-                  ) : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
-          {projects.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_projects()}>
-              {projects.map((project) => (
-                <PdfEntry
-                  key={project.id}
-                  {...dateMetadata(project)}
-                  secondaryMetadata={project.kind}
-                >
-                  {project.url ? (
-                    <Link src={sanitizeUrl(project.url)} style={[styles.entryTitle, styles.link]}>
-                      {project.title}
-                    </Link>
-                  ) : (
-                    <Text style={styles.entryTitle}>{project.title}</Text>
-                  )}
-                  {project.description ? (
-                    <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
-                  ) : null}
-                  {project.tags?.length ? (
-                    <PdfTags backgroundColor={pdfTheme.tagBackgroundColor} values={project.tags} />
-                  ) : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-
-          {certifications.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_certifications()}>
-              {certifications.map((certification) => (
-                <PdfEntry
-                  key={certification.id}
-                  metadata={formatCertificationDateRange(certification)}
-                >
-                  {certification.url ? (
-                    <Link
-                      src={sanitizeUrl(certification.url)}
-                      style={[styles.entryTitle, styles.link]}
-                    >
-                      {certification.name}
-                    </Link>
-                  ) : (
-                    <Text style={styles.entryTitle}>{certification.name}</Text>
-                  )}
-                  <Text style={styles.entrySubtitle}>{certification.issuer}</Text>
-                  {certification.credentialId ? (
-                    <Text style={styles.credential}>
-                      {m.cv_credential_id({ id: certification.credentialId })}
-                    </Text>
-                  ) : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
-          {[
-            {
-              title: m.cv_papers(),
-              items: papers.map((item) => ({ ...item, organization: item.venue })),
-            },
-            {
-              title: m.cv_awards(),
-              items: awards.map((item) => ({ ...item, organization: item.issuer, authors: null })),
-            },
-          ].map(({ title, items }) =>
-            items.length > 0 ? (
-              <PdfSection borderColor={pdfTheme.borderColor} key={title} title={title}>
-                {items.map((item) => (
-                  <PdfEntry key={item.id} metadata={item.startDate}>
-                    {item.url ? (
-                      <Link src={sanitizeUrl(item.url)} style={[styles.entryTitle, styles.link]}>
-                        {item.title}
-                      </Link>
-                    ) : (
-                      <Text style={styles.entryTitle}>{item.title}</Text>
-                    )}
-                    {item.organization ? (
-                      <Text style={styles.entrySubtitle}>{item.organization}</Text>
-                    ) : null}
-                    {item.description ? (
-                      <Text style={styles.entrySubtitle}>{item.description}</Text>
-                    ) : null}
-                    {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
-                  </PdfEntry>
-                ))}
-              </PdfSection>
-            ) : null,
+          {resolveCvSectionLayout(sectionLayout).map(({ id, enabled }) =>
+            enabled ? <Fragment key={id}>{sections[id]()}</Fragment> : null,
           )}
         </View>
       </Page>

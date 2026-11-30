@@ -1,5 +1,6 @@
 import {
   parseCvDocument,
+  resolveCvSectionLayout,
   type CvDocument,
   createEmptyCvDocument,
   type CvProfile,
@@ -18,7 +19,7 @@ import RotateCvShareTokenMutation from "~/__generated__/DashboardEditorRotateCvS
 import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
-import type { DashboardEditorSection } from "./dashboard-sections";
+import { resolveDashboardSection, type DashboardEditorSection } from "./dashboard-sections";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations, type CvPublicationState } from "~/hooks/use-cv-mutations";
@@ -135,7 +136,7 @@ interface DashboardEditorContentProps {
 }
 
 function DashboardEditorContent({
-  activeSection,
+  activeSection: requestedSection,
   avatarUrl,
   document,
   documentRevision,
@@ -149,6 +150,7 @@ function DashboardEditorContent({
   preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
+  const activeSection = resolveDashboardSection(requestedSection, document.sectionLayout);
   const resetChanges = useResetChanges();
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
@@ -205,30 +207,38 @@ function DashboardEditorContent({
     [document],
   );
   const profile = document.profile as CvProfile | null;
-  const cvPdfData = useMemo<CvPdfData>(
-    () => ({
+  const cvPdfData = useMemo<CvPdfData>(() => {
+    const enabled = new Set(
+      resolveCvSectionLayout(document.sectionLayout)
+        .filter((section) => section.enabled)
+        .map(({ id }) => id),
+    );
+    return {
       avatarUrl: currentAvatarUrl,
-      certifications: certifications.filter((item) => item.showInCv),
-      papers: papers.filter((item) => item.showInCv),
-      awards: awards.filter((item) => item.showInCv),
-      educations: educations.filter((item) => item.showInCv),
-      positions: positions.filter((item) => item.showInCv),
+      certifications: enabled.has("certifications")
+        ? certifications.filter((item) => item.showInCv)
+        : [],
+      papers: enabled.has("papers") ? papers.filter((item) => item.showInCv) : [],
+      awards: enabled.has("awards") ? awards.filter((item) => item.showInCv) : [],
+      educations: enabled.has("educations") ? educations.filter((item) => item.showInCv) : [],
+      positions: enabled.has("positions") ? positions.filter((item) => item.showInCv) : [],
       profile,
-      projects: projects.filter((item) => item.showInCv),
+      projects: projects.filter((item) => item.showInCv && enabled.has(item.section ?? "projects")),
+      sectionLayout: document.sectionLayout,
       username: currentHandle,
-    }),
-    [
-      papers,
-      awards,
-      certifications,
-      currentAvatarUrl,
-      currentHandle,
-      educations,
-      positions,
-      profile,
-      projects,
-    ],
-  );
+    };
+  }, [
+    papers,
+    awards,
+    certifications,
+    currentAvatarUrl,
+    currentHandle,
+    document.sectionLayout,
+    educations,
+    positions,
+    profile,
+    projects,
+  ]);
   const actions = useCvMutations({
     callbacks: useMemo(
       () => ({
@@ -309,11 +319,19 @@ function DashboardEditorContent({
   );
 
   const handleReorderProjects = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const reordered = arrayMove(projects, fromIndex, toIndex);
+    async (section: "projects" | "openSource", fromIndex: number, toIndex: number) => {
+      const reordered = arrayMove(
+        projects.filter((project) => (project.section ?? "projects") === section),
+        fromIndex,
+        toIndex,
+      ).values();
       const result = await actions.reorder(
         "projects",
-        reordered.map((item) => item.id),
+        projects.map((item) =>
+          (item.section ?? "projects") === section
+            ? (reordered.next().value?.id ?? item.id)
+            : item.id,
+        ),
       );
       return result.draftSaved;
     },
@@ -650,6 +668,7 @@ function DashboardEditorContent({
             saveProfile: actions.saveProfile,
             setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
             setAppearance: actions.setAppearance,
+            setSectionLayout: actions.setSectionLayout,
             updateCertification: actions.updateCertification,
             updatePaper: actions.updatePaper,
             updateAward: actions.updateAward,
@@ -658,6 +677,7 @@ function DashboardEditorContent({
             updateProject: actions.updateProject,
           }}
           activeSection={activeSection}
+          sectionLayout={document.sectionLayout}
           avatarFallback={currentHandle}
           avatarUrl={currentAvatarUrl}
           certifications={certifications}

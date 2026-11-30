@@ -1,6 +1,8 @@
 import {
   BriefcaseFilledIcon,
   AwardFilledIcon,
+  CertificateFilledIcon,
+  CodeIcon,
   FileTextFilledIcon,
   ChartBarFilledIcon,
   ChevronDownIcon,
@@ -54,13 +56,14 @@ interface DashboardUserMenuProps {
 }
 
 const sectionIcons: Record<CvSection, ReactNode> = {
-  certifications: <AwardFilledIcon />,
+  certifications: <CertificateFilledIcon />,
   papers: <FileTextFilledIcon />,
   awards: <AwardFilledIcon />,
   educations: <SchoolFilledIcon />,
   positions: <BriefcaseFilledIcon />,
   profile: <UserFilledIcon />,
   projects: <FolderFilledIcon />,
+  openSource: <CodeIcon />,
 };
 
 export function DashboardNavigationContent({

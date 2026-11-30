@@ -3,6 +3,9 @@ import { graphql } from "react-relay";
 export const dashboardQueryDocument = graphql`
   query DashboardQuery {
     viewer {
+      document {
+        payload
+      }
       ...DashboardContent_viewer
     }
   }

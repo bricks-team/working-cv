@@ -1,37 +1,31 @@
+import {
+  resolveCvSectionLayout,
+  type CvSectionId,
+  type CvSectionLayout,
+} from "@working-cv/cv-document";
 import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { DashboardAction } from "./dashboard-navigation-content";
 
-export function getDashboardShellActions(): readonly DashboardAction[] {
+export function getDashboardSectionLabels(): Record<CvSectionId, string> {
+  return {
+    positions: m.dashboard_actions_experience(),
+    educations: m.dashboard_actions_education(),
+    projects: m.dashboard_actions_projects(),
+    certifications: m.dashboard_actions_certifications(),
+    papers: m.dashboard_actions_papers(),
+    awards: m.cv_awards(),
+    openSource: m.cv_open_source(),
+  };
+}
+
+export function getDashboardShellActions(layout?: CvSectionLayout): readonly DashboardAction[] {
+  const labels = getDashboardSectionLabels();
   return [
-    {
-      label: m.dashboard_actions_profile(),
-      section: "profile",
-    },
-    {
-      label: m.dashboard_actions_experience(),
-      section: "positions",
-    },
-    {
-      label: m.dashboard_actions_education(),
-      section: "educations",
-    },
-    {
-      label: m.dashboard_actions_projects(),
-      section: "projects",
-    },
-    {
-      label: m.dashboard_actions_certifications(),
-      section: "certifications",
-    },
-    {
-      label: m.dashboard_actions_papers(),
-      section: "papers",
-    },
-    {
-      label: m.cv_awards(),
-      section: "awards",
-    },
+    { label: m.dashboard_actions_profile(), section: "profile" },
+    ...resolveCvSectionLayout(layout)
+      .filter(({ enabled }) => enabled)
+      .map(({ id }) => ({ label: labels[id], section: id })),
   ];
 }
 
