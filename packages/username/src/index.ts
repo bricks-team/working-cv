@@ -17,6 +17,7 @@ const PRODUCT_RESERVED_USERNAMES = [
   "login",
   "logout",
   "mcp",
+  "me",
   "onboarding",
   "en",
   "ko",

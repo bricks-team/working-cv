@@ -1,7 +1,7 @@
 import { createLazyFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useDeferredValue, useMemo } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
@@ -23,7 +23,6 @@ import {
   type InsightsSearch,
 } from "./-insights-range";
 import { ViewsChart, type BucketViews } from "./-insights-views-chart";
-import { useWorkspaceIdentity } from "./dashboard/-hooks/use-workspace-identity";
 
 const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 
@@ -70,24 +69,13 @@ function InsightsRoute() {
   const { preset, from, to } = search;
   const range = useMemo(() => searchRange({ preset, from, to }, new Date()), [preset, from, to]);
   const deferredRange = useDeferredValue(range);
-  const updateIdentity = useWorkspaceIdentity();
-  const handlePublicUrlEnabled = useCallback(
-    (publicUrlEnabled: boolean) => updateIdentity({ publicUrlEnabled }),
-    [updateIdentity],
-  );
-
   return (
     <Suspense
       fallback={
         <InsightsPanel range={range} selectedPreset={searchPreset(search)} stats={null} loading />
       }
     >
-      <InsightsResolved
-        range={range}
-        queryRange={deferredRange}
-        search={search}
-        onPublicUrlEnabled={handlePublicUrlEnabled}
-      />
+      <InsightsResolved range={range} queryRange={deferredRange} search={search} />
     </Suspense>
   );
 }
@@ -96,19 +84,15 @@ function InsightsResolved({
   range,
   queryRange,
   search,
-  onPublicUrlEnabled,
 }: {
   range: InsightsRange;
   queryRange: InsightsRange;
   search: InsightsSearch;
-  onPublicUrlEnabled: (enabled: boolean) => void;
 }) {
   const result = useLazyLoadQuery<InsightsRouteQueryType>(InsightsRouteQueryRequest, queryRange, {
     fetchPolicy: "network-only",
     networkCacheConfig: { force: true },
   });
-  const publicUrlEnabled = result.viewer?.publicSnapshot?.publicUrlEnabled ?? false;
-  useEffect(() => onPublicUrlEnabled(publicUrlEnabled), [onPublicUrlEnabled, publicUrlEnabled]);
   return (
     <InsightsPanel
       range={range}

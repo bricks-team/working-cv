@@ -182,9 +182,8 @@ function DashboardEditorContent({
     updateIdentity({
       handle: currentHandle,
       avatarUrl: currentAvatarUrl,
-      publicUrlEnabled: visibility === "public",
     });
-  }, [currentHandle, currentAvatarUrl, updateIdentity, visibility]);
+  }, [currentHandle, currentAvatarUrl, updateIdentity]);
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
@@ -522,7 +521,6 @@ function DashboardEditorContent({
           });
         });
         setCurrentHandle(changed);
-        void navigate({ replace: true, search: { section: "settings" }, to: "/dashboard" });
         create({ message: m.dashboard_snackbar_username_updated() });
         return true;
       } catch {
@@ -530,7 +528,7 @@ function DashboardEditorContent({
         return false;
       }
     },
-    [commitChangeUsername, create, navigate],
+    [commitChangeUsername, create],
   );
 
   const handlePreferredLocaleChange = useCallback(
@@ -619,15 +617,17 @@ function DashboardEditorContent({
   return (
     <Box className={styles.ready} data-dashboard-ready="">
       <>
-        <Suspense fallback={null}>
-          <DashboardPreviewTools
-            document={document}
-            onSectionChange={(section) => {
-              if (section !== activeSection)
-                void navigate({ to: "/dashboard", search: { section } });
-            }}
-          />
-        </Suspense>
+        {activeSection !== "settings" ? (
+          <Suspense fallback={null}>
+            <DashboardPreviewTools
+              document={document}
+              onSectionChange={(section) => {
+                if (section !== activeSection)
+                  void navigate({ to: "/dashboard", search: { section } });
+              }}
+            />
+          </Suspense>
+        ) : null}
         {actions.publicationError ? (
           <Callout className="mb-dimension-3" tone="warning">
             <p>{actions.publicationError}</p>

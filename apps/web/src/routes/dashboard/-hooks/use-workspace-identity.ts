@@ -3,7 +3,6 @@ import { createContext, useContext } from "react";
 export interface WorkspaceIdentity {
   readonly avatarUrl?: string;
   readonly handle: string;
-  readonly publicUrlEnabled: boolean;
 }
 
 export const WorkspaceProfileContext = createContext<WorkspaceIdentity | null>(null);

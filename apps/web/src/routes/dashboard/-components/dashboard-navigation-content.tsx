@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { routes } from "~/constants/routes";
 import {
   BriefcaseFilledIcon,
   AwardFilledIcon,
@@ -45,13 +47,10 @@ function shouldHandleInApp(event: MouseEvent): boolean {
 }
 
 interface DashboardUserMenuProps {
-  readonly active: boolean;
   readonly avatarUrl?: string;
   readonly handle: string;
   readonly onNavigate?: () => void;
-  readonly onProfileSettings: () => void;
   readonly onSignOut: () => void;
-  readonly profileSettingsLabel: string;
   readonly signOutLabel: string;
 }
 
@@ -159,11 +158,17 @@ export function DashboardNavigationContent({
 interface DashboardNavigationFooterProps extends DashboardUserMenuProps {
   readonly profileHref?: string;
   readonly profileLabel: string;
+  readonly activeSection: DashboardSection;
+  readonly meLabel: string;
+  readonly profileSettingsLabel: string;
 }
 
 export function DashboardNavigationFooter({
   profileHref,
   profileLabel,
+  activeSection,
+  meLabel,
+  profileSettingsLabel,
   ...userMenuProps
 }: DashboardNavigationFooterProps) {
   return (
@@ -185,19 +190,38 @@ export function DashboardNavigationFooter({
           <SideNavigation.ItemLabel>{profileLabel}</SideNavigation.ItemLabel>
         </SideNavigation.Item>
       ) : null}
+      <SideNavigation.Item
+        current={activeSection === "me"}
+        onClick={userMenuProps.onNavigate}
+        render={<Link aria-label={meLabel} to={routes.me} />}
+      >
+        <SideNavigation.ItemPrefixIcon svg={<FileTextFilledIcon />} />
+        <SideNavigation.ItemLabel>{meLabel}</SideNavigation.ItemLabel>
+      </SideNavigation.Item>
+      <SideNavigation.Item
+        current={activeSection === "settings"}
+        onClick={userMenuProps.onNavigate}
+        render={
+          <Link
+            aria-label={profileSettingsLabel}
+            to={routes.dashboard}
+            search={{ section: "settings" }}
+          />
+        }
+      >
+        <SideNavigation.ItemPrefixIcon svg={<UserFilledIcon />} />
+        <SideNavigation.ItemLabel>{profileSettingsLabel}</SideNavigation.ItemLabel>
+      </SideNavigation.Item>
       <DashboardUserMenu {...userMenuProps} />
     </SideNavigation.Footer>
   );
 }
 
 function DashboardUserMenu({
-  active,
   avatarUrl,
   handle,
   onNavigate,
-  onProfileSettings,
   onSignOut,
-  profileSettingsLabel,
   signOutLabel,
 }: DashboardUserMenuProps) {
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
@@ -210,14 +234,13 @@ function DashboardUserMenu({
         <Menu.Trigger
           render={
             <button
-              aria-current={active ? "page" : undefined}
               aria-label={handle}
               data-dashboard-account-menu-trigger=""
               className={cn(
                 "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-control-small px-dimension-1-5 text-left outline-none transition-[background-color,box-shadow,transform] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover motion-safe:active:scale-[0.99] active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-11 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0",
-                (active || menuOpen) && "bg-background-transparent-selected",
+                menuOpen && "bg-background-transparent-selected",
               )}
-              title={profileSettingsLabel}
+              title={handle}
               type="button"
             />
           }
@@ -235,9 +258,6 @@ function DashboardUserMenu({
           <span className="flex min-w-0 flex-1 flex-col group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
             <span className="truncate font-medium text-body-small text-foreground-neutral leading-5">
               @{handle}
-            </span>
-            <span className="truncate text-caption text-foreground-muted leading-4">
-              {profileSettingsLabel}
             </span>
           </span>
           <span
@@ -257,16 +277,6 @@ function DashboardUserMenu({
           matchReferenceWidth
           side="top"
         >
-          <Menu.Item
-            onClick={() => {
-              onNavigate?.();
-              onProfileSettings();
-            }}
-            prefix={<UserFilledIcon />}
-          >
-            {profileSettingsLabel}
-          </Menu.Item>
-          <Menu.Separator />
           <Menu.Item
             onClick={() => {
               onNavigate?.();

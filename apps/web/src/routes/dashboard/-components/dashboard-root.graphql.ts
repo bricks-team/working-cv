@@ -5,6 +5,10 @@ export const dashboardQueryDocument = graphql`
     viewer {
       document {
         payload
+        version
+      }
+      publicSnapshot {
+        publicUrlEnabled
       }
       ...DashboardContent_viewer
     }

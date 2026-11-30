@@ -9,6 +9,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { Suspense, useCallback, useState } from "react";
+import { CvViewSkeleton } from "~/components/cv-view-skeleton";
 import { routes } from "~/constants/routes";
 import { signOut } from "~/lib/auth-client";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
@@ -39,7 +40,6 @@ export function WorkspaceLayout() {
   const [identity, setIdentity] = useState<WorkspaceIdentity>(() => ({
     avatarUrl: session.user.image ?? undefined,
     handle: session.user.username ?? "",
-    publicUrlEnabled: false,
   }));
   const updateIdentity = useCallback((patch: Partial<WorkspaceIdentity>) => {
     setIdentity((current) => ({ ...current, ...patch }));
@@ -70,6 +70,7 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
   return (
     <WorkspaceShell
       identity={identity}
+      publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
       sectionLayout={payload ? parseCvDocument(JSON.parse(payload)).sectionLayout : undefined}
     />
   );
@@ -78,11 +79,13 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
 function WorkspaceShell({
   identity,
   sectionLayout,
+  publicUrlEnabled = false,
   loading = false,
 }: {
   readonly identity: WorkspaceIdentity;
   readonly sectionLayout?: CvSectionLayout;
   readonly loading?: boolean;
+  readonly publicUrlEnabled?: boolean;
 }) {
   const location = useRouterState({ select: (state) => state.location });
   const navigate = useNavigate();
@@ -93,7 +96,9 @@ function WorkspaceShell({
       ? "insights"
       : location.pathname === routes.mcp
         ? "mcp"
-        : (location.search.section ?? "profile");
+        : location.pathname === routes.me
+          ? "me"
+          : (location.search.section ?? "profile");
 
   const activeSection = loading
     ? requestedSection
@@ -108,7 +113,9 @@ function WorkspaceShell({
       handle={identity.handle}
       editorPanel={
         loading ? (
-          activeSection === "insights" || activeSection === "mcp" ? null : (
+          activeSection === "me" ? (
+            <CvViewSkeleton />
+          ) : activeSection === "insights" || activeSection === "mcp" ? null : (
             <DashboardPanelSkeleton activeSection={activeSection} />
           )
         ) : (
@@ -130,7 +137,7 @@ function WorkspaceShell({
           });
       }}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}
-      profileHref={identity.publicUrlEnabled ? `/${identity.handle}` : undefined}
+      profileHref={publicUrlEnabled ? `/${identity.handle}` : undefined}
     />
   );
 }

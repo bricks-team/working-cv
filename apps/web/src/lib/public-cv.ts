@@ -1,6 +1,7 @@
 import {
   parseCvDocument,
   type CvAppearance,
+  type CvDocument,
   type CvCertification,
   type CvPaper,
   type CvAward,
@@ -34,6 +35,10 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     throw new Error("Invalid public CV payload");
   }
 
+  return toCvViewData(document);
+}
+
+export function toCvViewData(document: CvDocument): PublicCvData {
   return {
     sectionLayout: document.sectionLayout,
     appearance: document.appearance ?? defaultCvAppearance,

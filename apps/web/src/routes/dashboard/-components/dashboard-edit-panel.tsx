@@ -180,8 +180,10 @@ export function DashboardEditPanel({
         .with("settings", () => (
           <section aria-label={m.dashboard_profile_settings()}>
             <PanelBody>
-              <CvSectionLayoutForm layout={sectionLayout} onSave={actions.setSectionLayout} />
               <ProfileSettingsForm
+                layoutEditor={
+                  <CvSectionLayoutForm layout={sectionLayout} onSave={actions.setSectionLayout} />
+                }
                 appearance={appearance}
                 previewName={profile?.displayName ?? undefined}
                 previewHeadline={profile?.headline ?? undefined}

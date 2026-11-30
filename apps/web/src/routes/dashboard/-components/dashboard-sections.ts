@@ -1,9 +1,9 @@
 import { resolveCvSectionLayout, type CvSectionLayout } from "@working-cv/cv-document";
 import type { CvSection } from "~/components/cv-view";
 
-export type DashboardSection = CvSection | "insights" | "mcp" | "settings";
+export type DashboardSection = CvSection | "insights" | "mcp" | "me" | "settings";
 
-export type DashboardEditorSection = Exclude<DashboardSection, "insights" | "mcp">;
+export type DashboardEditorSection = Exclude<DashboardSection, "insights" | "mcp" | "me">;
 
 export function resolveDashboardSection<T extends DashboardSection>(
   section: T,

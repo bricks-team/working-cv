@@ -28,7 +28,7 @@ export function CvSectionLayoutForm({
   return (
     <form
       aria-labelledby={titleId}
-      className="mb-dimension-6 space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-4"
+      className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-4"
       onSubmit={async (event) => {
         event.preventDefault();
         if (!changed || saving) return;
@@ -58,23 +58,19 @@ export function CvSectionLayoutForm({
           setDraft(arrayMove(sections, from, to));
         }}
         renderItem={({ id, enabled }) => (
-          <div className="flex items-center justify-between gap-dimension-2">
-            <span className="min-w-0 break-words text-label font-medium">{labels[id]}</span>
-            <Switch
-              aria-label={labels[id]}
-              checked={enabled}
-              className="shrink-0"
-              disabled={saving}
-              onCheckedChange={(checked) => {
-                setSaved(false);
-                setDraft(
-                  sections.map((section) =>
-                    section.id === id ? { id, enabled: checked } : section,
-                  ),
-                );
-              }}
-            />
-          </div>
+          <Switch
+            checked={enabled}
+            className="w-full min-w-0 justify-between gap-dimension-2 break-words"
+            disabled={saving}
+            label={labels[id]}
+            labelPosition="start"
+            onCheckedChange={(checked) => {
+              setSaved(false);
+              setDraft(
+                sections.map((section) => (section.id === id ? { id, enabled: checked } : section)),
+              );
+            }}
+          />
         )}
       />
       <div className="flex flex-wrap items-center gap-dimension-3">

@@ -2,7 +2,7 @@ import { type CvDocument, parseCvDocument } from "@working-cv/cv-document";
 import { useState } from "react";
 import { Button, Callout, Dialog, VStack } from "@working-cv/design-system";
 import { reviewCvPublication, type CvReviewSection } from "~/lib/cv-review";
-import { orderItems } from "~/lib/order-items";
+import { toCvViewData } from "~/lib/public-cv";
 import { CvView } from "~/components/cv-view";
 import { m } from "~/paraglide/messages";
 
@@ -101,22 +101,11 @@ export function CvPreviewDialog({
               </Callout>
             ) : null}
             <CvView
-              sectionLayout={visible.sectionLayout}
-              appearance={visible.appearance}
+              {...toCvViewData(visible)}
               avatarUrl={avatarUrl}
-              certifications={orderItems(
-                visible.certifications ?? [],
-                visible.certificationOrder ?? [],
-              )}
-              papers={orderItems(visible.papers ?? [], visible.paperOrder ?? [])}
-              awards={orderItems(visible.awards ?? [], visible.awardOrder ?? [])}
-              educations={orderItems(visible.educations ?? [], visible.educationOrder ?? [])}
               embedded
-              positions={orderItems(visible.positions, visible.positionOrder)}
               privateImages
               localImageUrls={localImageUrls}
-              profile={visible.profile}
-              projects={orderItems(visible.projects, visible.projectOrder)}
               username={username}
             />
           </VStack>
