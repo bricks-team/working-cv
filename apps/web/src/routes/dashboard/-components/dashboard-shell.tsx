@@ -182,6 +182,7 @@ export function DashboardShell({
                 render={
                   <IconButton
                     aria-label={openNavigationLabel}
+                    className="ml-[calc((var(--component-icon-medium)_-_var(--control-height-xlarge))/2)]"
                     icon={<PanelLeftIcon />}
                     size="xlarge"
                   />
