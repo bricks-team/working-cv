@@ -1,10 +1,12 @@
-import type {
-  CvCertification,
-  CvPaper,
-  CvEducation,
-  CvPosition,
-  CvProfile,
-  CvProject,
+import {
+  cvContactLocation,
+  type CvAward,
+  type CvCertification,
+  type CvPaper,
+  type CvEducation,
+  type CvPosition,
+  type CvProfile,
+  type CvProject,
 } from "@working-cv/cv-document";
 import {
   Document,
@@ -173,6 +175,7 @@ export interface CvPdfData {
   readonly avatarUrl?: string;
   readonly certifications: CvCertification[];
   readonly papers?: CvPaper[];
+  readonly awards?: CvAward[];
   readonly educations: CvEducation[];
   readonly positions: CvPosition[];
   readonly profile: CvProfile | null;
@@ -411,6 +414,7 @@ function CvPdfDocument({
   avatar,
   certifications,
   papers = [],
+  awards = [],
   educations,
   positions,
   profile,
@@ -424,9 +428,9 @@ function CvPdfDocument({
     ? [{ label: m.profile_form_website(), url: profile.website }, ...(profile.links ?? [])]
     : (profile?.links ?? []);
   const profileMetadata = [
-    { key: "location", value: profile?.location },
+    { key: "location", value: cvContactLocation(profile) },
     { key: "phone", value: profile?.phone },
-    { key: "address", value: profile?.address },
+    { key: "email", value: profile?.email },
   ].filter(({ value }) => Boolean(value));
   const dateMetadata = (value: { startDate?: string | null; endDate?: string | null }) => {
     const parts = formatCvDateRangeParts(value, presentLabel, {
@@ -441,6 +445,7 @@ function CvPdfDocument({
     JSON.stringify({
       certifications,
       papers,
+      awards,
       educations,
       positions,
       profile,
@@ -453,6 +458,7 @@ function CvPdfDocument({
     m.cv_projects(),
     m.cv_certifications(),
     m.cv_papers(),
+    m.cv_awards(),
     presentLabel,
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
     ...positions.map((position) => formatEmploymentType(position.employmentType)),
@@ -618,26 +624,39 @@ function CvPdfDocument({
               ))}
             </PdfSection>
           ) : null}
-          {papers.length > 0 ? (
-            <PdfSection borderColor={pdfTheme.borderColor} title={m.cv_papers()}>
-              {papers.map((paper) => (
-                <PdfEntry key={paper.id} metadata={paper.startDate}>
-                  {paper.url ? (
-                    <Link src={sanitizeUrl(paper.url)} style={[styles.entryTitle, styles.link]}>
-                      {paper.title}
-                    </Link>
-                  ) : (
-                    <Text style={styles.entryTitle}>{paper.title}</Text>
-                  )}
-                  <Text style={styles.entrySubtitle}>{paper.venue}</Text>
-                  {paper.description ? (
-                    <Text style={styles.entrySubtitle}>{paper.description}</Text>
-                  ) : null}
-                  {paper.authors ? <Text style={styles.credential}>{paper.authors}</Text> : null}
-                </PdfEntry>
-              ))}
-            </PdfSection>
-          ) : null}
+          {[
+            {
+              title: m.cv_papers(),
+              items: papers.map((item) => ({ ...item, organization: item.venue })),
+            },
+            {
+              title: m.cv_awards(),
+              items: awards.map((item) => ({ ...item, organization: item.issuer, authors: null })),
+            },
+          ].map(({ title, items }) =>
+            items.length > 0 ? (
+              <PdfSection borderColor={pdfTheme.borderColor} key={title} title={title}>
+                {items.map((item) => (
+                  <PdfEntry key={item.id} metadata={item.startDate}>
+                    {item.url ? (
+                      <Link src={sanitizeUrl(item.url)} style={[styles.entryTitle, styles.link]}>
+                        {item.title}
+                      </Link>
+                    ) : (
+                      <Text style={styles.entryTitle}>{item.title}</Text>
+                    )}
+                    {item.organization ? (
+                      <Text style={styles.entrySubtitle}>{item.organization}</Text>
+                    ) : null}
+                    {item.description ? (
+                      <Text style={styles.entrySubtitle}>{item.description}</Text>
+                    ) : null}
+                    {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
+                  </PdfEntry>
+                ))}
+              </PdfSection>
+            ) : null,
+          )}
         </View>
       </Page>
     </Document>
@@ -645,13 +664,22 @@ function CvPdfDocument({
 }
 
 export function renderCvPdfBlob(data: CvPdfData, avatar?: string) {
-  const { papers = [], certifications, educations, positions, projects, ...documentData } = data;
+  const {
+    papers = [],
+    awards = [],
+    certifications,
+    educations,
+    positions,
+    projects,
+    ...documentData
+  } = data;
   return pdf(
     <CvPdfDocument
       {...documentData}
       avatar={avatar}
       certifications={certifications.filter((item) => item.showInCv)}
       papers={papers.filter((item) => item.showInCv)}
+      awards={awards.filter((item) => item.showInCv)}
       educations={educations.filter((item) => item.showInCv)}
       positions={positions.filter((item) => item.showInCv)}
       projects={projects.filter((item) => item.showInCv)}

@@ -1,5 +1,6 @@
 import type {
   CvPaper,
+  CvAward,
   CvCertification,
   CvEducation,
   CvPosition,
@@ -18,6 +19,7 @@ import { m } from "~/paraglide/messages";
 
 type SelectionIdsKey =
   | "paperIds"
+  | "awardIds"
   | "certificationIds"
   | "educationIds"
   | "positionIds"
@@ -82,6 +84,14 @@ function certificationOptions(items: readonly CvCertification[]): OptionItem[] {
 function paperOptions(items: readonly CvPaper[]): OptionItem[] {
   return items.map((item) => ({
     description: item.venue,
+    id: item.id,
+    label: item.title,
+  }));
+}
+
+function awardOptions(items: readonly CvAward[]): OptionItem[] {
+  return items.map((item) => ({
+    description: item.issuer,
     id: item.id,
     label: item.title,
   }));
@@ -312,6 +322,13 @@ export function PdfExportOptionsModal({
               onCheckedChange={(id, checked) => updateItemSelection("paperIds", id, checked)}
               selectedIds={selection.paperIds ?? []}
               title={m.cv_papers()}
+            />
+            <OptionGroup
+              disabled={exporting}
+              items={awardOptions(data.awards ?? [])}
+              onCheckedChange={(id, checked) => updateItemSelection("awardIds", id, checked)}
+              selectedIds={selection.awardIds ?? []}
+              title={m.cv_awards()}
             />
           </VStack>
         </Dialog.Body>

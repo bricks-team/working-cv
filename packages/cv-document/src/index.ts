@@ -3,6 +3,7 @@ import { z } from "zod";
 export const accountBackupMaxBytes = 160 * 1024 * 1024;
 
 export const cvDocumentMaxBytes = 1_000_000;
+export const cvContactLocationMaxLength = 662;
 
 export const employmentTypes = [
   "full-time",
@@ -49,7 +50,9 @@ const images = z.array(cvGalleryImageSchema).max(3).optional();
 const cvProfileSchema = z.strictObject({
   address: shortText,
   bio: description,
+  contactLocation: z.string().max(cvContactLocationMaxLength).nullish(),
   displayName: z.string().max(160).nullish(),
+  email: z.email().max(254).nullish(),
   headline: z.string().max(160).nullish(),
   links: z.array(cvLinkSchema).max(30).optional(),
   location: z.string().max(160).nullish(),
@@ -58,6 +61,13 @@ const cvProfileSchema = z.strictObject({
   website: url.nullish(),
 });
 export type CvProfile = z.infer<typeof cvProfileSchema>;
+
+export function cvContactLocation(profile: CvProfile | null | undefined): string | null {
+  if (!profile) return null;
+  if (profile.contactLocation !== undefined) return profile.contactLocation?.trim() || null;
+  const parts = [profile.location?.trim(), profile.address?.trim()].filter(Boolean);
+  return [...new Set(parts)].join(", ") || null;
+}
 
 const cvPositionSchema = z.strictObject({
   company: z.string().min(1).max(500),
@@ -109,6 +119,16 @@ const cvPaperSchema = z.strictObject({
   url: url.nullish(),
 });
 export type CvPaper = z.infer<typeof cvPaperSchema>;
+const cvAwardSchema = z.strictObject({
+  description,
+  id: identifier,
+  issuer: shortText,
+  title: z.string().min(1).max(500),
+  showInCv: z.boolean(),
+  startDate: month.nullish(),
+  url: url.nullish(),
+});
+export type CvAward = z.infer<typeof cvAwardSchema>;
 const cvProjectSchema = z.strictObject({
   description,
   endDate: month.nullish(),
@@ -126,6 +146,8 @@ export type CvProject = z.infer<typeof cvProjectSchema>;
 export const cvDocumentSchema = z
   .strictObject({
     appearance: cvAppearanceSchema.optional(),
+    awardOrder: z.array(identifier).max(200).optional(),
+    awards: z.array(cvAwardSchema).max(200).optional(),
     paperOrder: z.array(identifier).max(200).optional(),
     papers: z.array(cvPaperSchema).max(200).optional(),
     certificationOrder: z.array(identifier).max(200).optional(),
@@ -145,6 +167,7 @@ export const cvDocumentSchema = z
       [document.educations ?? [], document.educationOrder ?? []],
       [document.certifications ?? [], document.certificationOrder ?? []],
       [document.papers ?? [], document.paperOrder ?? []],
+      [document.awards ?? [], document.awardOrder ?? []],
     ] as const) {
       const ids = new Set(items.map((item) => item.id));
       if (
@@ -213,9 +236,12 @@ export function createPublicCvDocument(document: CvDocument): CvDocument {
   const projects = visible(parsed.projects, parsed.projectOrder);
   const educations = visible(parsed.educations ?? [], parsed.educationOrder ?? []);
   const papers = visible(parsed.papers ?? [], parsed.paperOrder ?? []);
+  const awards = visible(parsed.awards ?? [], parsed.awardOrder ?? []);
   const certifications = visible(parsed.certifications ?? [], parsed.certificationOrder ?? []);
   const snapshot = {
     ...parsed,
+    ...(parsed.awards === undefined ? {} : { awards: awards.items }),
+    ...(parsed.awardOrder === undefined ? {} : { awardOrder: awards.order }),
     ...(parsed.papers === undefined ? {} : { papers: papers.items }),
     ...(parsed.paperOrder === undefined ? {} : { paperOrder: papers.order }),
     positions: positions.items,
@@ -246,6 +272,7 @@ export const cvPdfOptionsSchema = z.strictObject({
     background: z.enum(["white", "sand", "mist", "blush", "lavender"]),
   }),
   paperIds: z.array(identifier).max(200).optional(),
+  awardIds: z.array(identifier).max(200).optional(),
   certificationIds: z.array(identifier).max(200),
   educationIds: z.array(identifier).max(200),
   includeAvatar: z.boolean(),

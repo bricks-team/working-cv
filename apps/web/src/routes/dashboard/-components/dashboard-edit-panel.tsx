@@ -2,6 +2,7 @@ import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import type {
   CvCertification,
   CvPaper,
+  CvAward,
   CvEducation,
   CvPosition,
   CvProfile,
@@ -20,7 +21,7 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { m } from "~/paraglide/messages";
 import { DASHBOARD_LAYOUT_PANEL, DASHBOARD_LAYOUT_SECTION } from "./dashboard-layout-measurement";
 import type { DashboardEditorSection } from "./dashboard-sections";
-import { PaperForm } from "./paper-form";
+import { RecognitionForm } from "./recognition-form";
 import { CertificationForm } from "./certification-form";
 import { EducationForm } from "./education-form";
 import { ExperienceTimelineSetting } from "./experience-timeline-setting";
@@ -34,6 +35,7 @@ import { ProjectForm } from "./project-form";
 type ProfilePayload = CvProfile;
 type CertificationPayload = Omit<CvCertification, "id">;
 type PaperPayload = Omit<CvPaper, "id">;
+type AwardPayload = Omit<CvAward, "id">;
 type EducationPayload = Omit<CvEducation, "id">;
 type PositionPayload = Omit<CvPosition, "id">;
 type ProjectPayload = Omit<CvProject, "id">;
@@ -42,17 +44,20 @@ type SaveResult = Promise<CvSaveResult>;
 interface DashboardEditActions {
   readonly addCertification?: (data: CertificationPayload) => SaveResult;
   readonly addPaper?: (data: PaperPayload) => SaveResult;
+  readonly addAward?: (data: AwardPayload) => SaveResult;
   readonly addEducation?: (data: EducationPayload) => SaveResult;
   readonly addPosition: (data: PositionPayload) => SaveResult;
   readonly addProject: (data: ProjectPayload) => SaveResult;
   readonly importProfileData?: (data: ProfileImportData) => SaveResult;
   readonly deleteCertification?: (id: string) => void;
   readonly deletePaper?: (id: string) => void;
+  readonly deleteAward?: (id: string) => void;
   readonly deleteEducation?: (id: string) => void;
   readonly deletePosition: (id: string) => void;
   readonly deleteProject: (id: string) => void;
   readonly reorderCertifications?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderPapers?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
+  readonly reorderAwards?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   readonly reorderProjects: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
@@ -64,6 +69,7 @@ interface DashboardEditActions {
     readonly id: string;
   }) => SaveResult;
   readonly updatePaper?: (args: { readonly data: PaperPayload; readonly id: string }) => SaveResult;
+  readonly updateAward?: (args: { readonly data: AwardPayload; readonly id: string }) => SaveResult;
   readonly updateEducation?: (args: {
     readonly data: EducationPayload;
     readonly id: string;
@@ -87,6 +93,7 @@ interface DashboardEditPanelProps {
   readonly avatarUrl?: string;
   readonly certifications?: CvCertification[];
   readonly papers?: CvPaper[];
+  readonly awards?: CvAward[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
@@ -118,6 +125,7 @@ export function DashboardEditPanel({
   avatarUrl,
   certifications = [],
   papers = [],
+  awards = [],
   discoverable = false,
   shareToken = null,
   visibility = "private",
@@ -297,7 +305,7 @@ export function DashboardEditPanel({
                 onReorder={actions.reorderPapers ?? (() => undefined)}
                 onRequestDelete={actions.deletePaper ?? (() => undefined)}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <PaperForm
+                  <RecognitionForm
                     initial={item ?? undefined}
                     inDialog={inDialog}
                     key={item?.id ?? "paper-new"}
@@ -307,6 +315,42 @@ export function DashboardEditPanel({
                       const saved = item
                         ? await actions.updatePaper?.({ data, id: item.id })
                         : await actions.addPaper?.(data);
+                      if (saved?.draftSaved) onDone();
+                      return saved?.draftSaved ?? false;
+                    }}
+                  />
+                )}
+              />
+            </PanelBody>
+          </section>
+        ))
+        .with("awards", () => (
+          <section aria-label={m.cv_awards()}>
+            <PanelBody>
+              <ListSectionEditor
+                error={fetchError}
+                addLabel={m.award_form_add()}
+                deleteLabel={m.dashboard_delete()}
+                editLabel={m.dashboard_edit()}
+                emptyLabel={m.cv_empty_awards()}
+                getDescription={(award) => award.issuer ?? null}
+                getMetadata={(award) => award.startDate ?? null}
+                getTitle={(award) => award.title}
+                items={awards}
+                onReorder={actions.reorderAwards ?? (() => undefined)}
+                onRequestDelete={actions.deleteAward ?? (() => undefined)}
+                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  <RecognitionForm
+                    kind="award"
+                    initial={item ?? undefined}
+                    inDialog={inDialog}
+                    key={item?.id ?? "award-new"}
+                    mode={mode === "edit" ? "edit" : undefined}
+                    onCancel={onCancel}
+                    onSave={async (data) => {
+                      const saved = item
+                        ? await actions.updateAward?.({ data, id: item.id })
+                        : await actions.addAward?.(data);
                       if (saved?.draftSaved) onDone();
                       return saved?.draftSaved ?? false;
                     }}

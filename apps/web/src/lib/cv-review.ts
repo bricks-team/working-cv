@@ -8,6 +8,7 @@ export type CvReviewSection =
   | "educations"
   | "certifications"
   | "papers"
+  | "awards"
   | "appearance";
 
 function reviewSections(document: CvDocument) {
@@ -17,6 +18,7 @@ function reviewSections(document: CvDocument) {
     projects: orderItems(document.projects, document.projectOrder),
     educations: orderItems(document.educations ?? [], document.educationOrder ?? []),
     certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? []),
+    awards: orderItems(document.awards ?? [], document.awardOrder ?? []),
     papers: orderItems(document.papers ?? [], document.paperOrder ?? []),
     appearance: document.appearance ?? null,
   };
@@ -39,6 +41,7 @@ export function reviewCvPublication(document: CvDocument, published: CvDocument 
     ...(document.educations ?? []),
     ...(document.certifications ?? []),
     ...(document.papers ?? []),
+    ...(document.awards ?? []),
   ];
   return {
     document: next,
@@ -54,7 +57,10 @@ export function cvCompletionSteps(document: CvDocument) {
       (entry) => entry.showInCv,
     ),
     contact: Boolean(
-      document.profile?.website || document.profile?.phone || document.profile?.links?.length,
+      document.profile?.website ||
+      document.profile?.phone ||
+      document.profile?.email ||
+      document.profile?.links?.length,
     ),
   };
 }

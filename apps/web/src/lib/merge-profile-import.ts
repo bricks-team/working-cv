@@ -97,12 +97,18 @@ export function mergeProfileImportIntoDocument(
     profile: imported.profile
       ? {
           ...currentProfile,
-          address: currentProfile.address || importedProfile.address || null,
+          address:
+            currentProfile.contactLocation === undefined
+              ? currentProfile.address || importedProfile.address || null
+              : currentProfile.address,
           bio: currentProfile.bio || importedProfile.bio || null,
           displayName: currentProfile.displayName || importedProfile.displayName || null,
           headline: currentProfile.headline || importedProfile.headline || null,
           links: profileLinks,
-          location: currentProfile.location || importedProfile.location || null,
+          location:
+            currentProfile.contactLocation === undefined
+              ? currentProfile.location || importedProfile.location || null
+              : currentProfile.location,
           phone: currentProfile.phone || importedProfile.phone || null,
           website: currentProfile.website || importedProfile.website || null,
         }

@@ -3,6 +3,9 @@ import { test } from "node:test";
 import {
   createEmptyCvDocument,
   createPublicCvDocument,
+  cvContactLocation,
+  cvContactLocationMaxLength,
+  cvPdfOptionsSchema,
   cvDocumentSchema,
   parseCvDocumentPayload,
 } from "@working-cv/cv-document";
@@ -157,4 +160,72 @@ test("import at the collection limit is atomic and a duplicate fits without cons
     }),
     null,
   );
+});
+
+test("combined contact location preserves older documents and respects clearing", () => {
+  const empty = createEmptyCvDocument();
+  for (const profile of [
+    { address: "1 Main St" },
+    { location: "Seoul" },
+    { location: "Seoul", address: "Seoul" },
+    { location: "Seoul", address: "1 Main St" },
+  ]) {
+    const legacy = { ...empty, profile };
+    assert.deepEqual(parseCvDocumentPayload(JSON.stringify(legacy), 1), legacy);
+    assert.equal(
+      cvContactLocation(legacy.profile),
+      [...new Set([profile.location, profile.address].filter(Boolean))].join(", "),
+    );
+    assert.equal(cvContactLocation({ ...profile, contactLocation: null }), null);
+    assert.equal(cvContactLocation({ ...profile, contactLocation: "Busan" }), "Busan");
+  }
+  const contactLocation = cvContactLocation({
+    location: "x".repeat(160),
+    address: "a".repeat(500),
+  });
+  assert.equal(contactLocation.length, cvContactLocationMaxLength);
+  const profile = { contactLocation, email: "cv+sample@example.com" };
+  assert.deepEqual(
+    parseCvDocumentPayload(JSON.stringify({ ...empty, profile }), 1).profile,
+    profile,
+  );
+  assert.equal(
+    cvDocumentSchema.safeParse({ ...empty, profile: { email: "not-an-email" } }).success,
+    false,
+  );
+});
+
+test("publication preserves visible award order and excludes hidden awards", () => {
+  const allowed = {
+    id: "allowed",
+    title: "Award",
+    issuer: "Example Org",
+    startDate: "2025-02",
+    showInCv: true,
+  };
+  const other = { ...allowed, id: "other", title: "Other" };
+  const hidden = { ...allowed, id: "hidden", showInCv: false };
+  const document = {
+    ...createEmptyCvDocument(),
+    awards: [allowed, other, hidden],
+    awardOrder: [other.id, hidden.id, allowed.id],
+  };
+  const publicDocument = createPublicCvDocument(
+    parseCvDocumentPayload(JSON.stringify(document), 1),
+  );
+  assert.deepEqual(publicDocument.awards, [allowed, other]);
+  assert.deepEqual(publicDocument.awardOrder, [other.id, allowed.id]);
+  assert.equal(cvDocumentSchema.safeParse({ ...document, awardOrder: ["missing"] }).success, false);
+  const options = {
+    appearance: { background: "white" },
+    certificationIds: [],
+    educationIds: [],
+    includeAvatar: false,
+    positionIds: [],
+    projectIds: [],
+  };
+  assert.deepEqual(cvPdfOptionsSchema.parse(options), options);
+  assert.deepEqual(cvPdfOptionsSchema.parse({ ...options, awardIds: [allowed.id] }).awardIds, [
+    allowed.id,
+  ]);
 });

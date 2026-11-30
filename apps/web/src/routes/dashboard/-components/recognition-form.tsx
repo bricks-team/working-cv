@@ -1,4 +1,4 @@
-import type { CvPaper } from "@working-cv/cv-document";
+import type { CvAward, CvPaper } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -17,19 +17,33 @@ import { SelectorIcon } from "@working-cv/icon";
 import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
-interface PaperFormProps {
+type RecognitionFormProps = {
   readonly inDialog?: boolean;
-  readonly initial?: CvPaper;
   readonly mode?: "edit";
   readonly onCancel?: () => void;
-  readonly onSave: (data: Omit<CvPaper, "id">) => Promise<boolean | void>;
-}
+} & (
+  | {
+      readonly kind?: "paper";
+      readonly initial?: CvPaper;
+      readonly onSave: (data: Omit<CvPaper, "id">) => Promise<boolean | void>;
+    }
+  | {
+      readonly kind: "award";
+      readonly initial?: CvAward;
+      readonly onSave: (data: Omit<CvAward, "id">) => Promise<boolean | void>;
+    }
+);
 
-export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }: PaperFormProps) {
-  const changes = useEditorChanges(`paper:${initial?.id ?? "new"}`, {
-    authors: initial?.authors ?? "",
+export function RecognitionForm(props: RecognitionFormProps) {
+  const { inDialog = false, initial, mode, onCancel } = props;
+  const isAward = props.kind === "award";
+  const prefix = isAward ? "award" : "paper";
+  const dateLabel = isAward ? m.award_form_date() : m.paper_form_issue_date();
+  const changes = useEditorChanges(`${prefix}:${initial?.id ?? "new"}`, {
+    authors: props.kind === "award" ? "" : (props.initial?.authors ?? ""),
     description: initial?.description ?? "",
-    venue: initial?.venue ?? "",
+    organization:
+      props.kind === "award" ? (props.initial?.issuer ?? "") : (props.initial?.venue ?? ""),
     title: initial?.title ?? "",
     showInCv: initial?.showInCv ?? true,
     startDate: initial?.startDate ?? "",
@@ -38,15 +52,16 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
   const form = useForm({
     defaultValues: changes.defaultValues,
     onSubmit: async ({ value }) => {
-      const saved = await onSave({
-        authors: value.authors || null,
+      const data = {
         description: value.description || null,
-        venue: value.venue,
-        title: value.title,
+        title: isAward ? value.title.trim() : value.title,
         showInCv: value.showInCv,
         startDate: value.startDate || null,
         url: value.url || null,
-      });
+      };
+      const saved = await (props.kind === "award"
+        ? props.onSave({ ...data, issuer: value.organization.trim() || null })
+        : props.onSave({ ...data, authors: value.authors || null, venue: value.organization }));
       if (saved !== false) changes.saved(value);
       if (!inDialog && !mode && saved !== false) {
         form.reset();
@@ -57,7 +72,7 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
   });
 
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
-  useUnsavedWork("saving:paper", isSubmitting);
+  useUnsavedWork(`saving:${prefix}`, isSubmitting);
 
   return (
     <Box
@@ -82,19 +97,23 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
               name="title"
               validators={{
                 onSubmit: ({ value }) =>
-                  !value.trim() ? m.paper_form_title_required() : undefined,
+                  !value.trim()
+                    ? isAward
+                      ? m.award_form_title_required()
+                      : m.paper_form_title_required()
+                    : undefined,
               }}
             >
               {(field) => (
                 <Field.Root
-                  controlId="paper-title"
+                  controlId={`${prefix}-title`}
                   invalid={field.state.meta.errors.length > 0}
                   required
                 >
-                  <Field.Label>{m.paper_form_title()}</Field.Label>
+                  <Field.Label>{isAward ? m.award_form_title() : m.paper_form_title()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={m.paper_form_title_placeholder()}
+                    placeholder={isAward ? undefined : m.paper_form_title_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}
@@ -105,13 +124,15 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
                 </Field.Root>
               )}
             </form.Field>
-            <form.Field name="venue">
+            <form.Field name="organization">
               {(field) => (
-                <Field.Root controlId="paper-venue">
-                  <Field.Label>{m.paper_form_venue()}</Field.Label>
+                <Field.Root controlId={`${prefix}-venue`}>
+                  <Field.Label>
+                    {isAward ? m.award_form_issuer() : m.paper_form_venue()}
+                  </Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={m.paper_form_venue_placeholder()}
+                    placeholder={isAward ? undefined : m.paper_form_venue_placeholder()}
                     stretch
                     type="text"
                     value={field.state.value}
@@ -126,10 +147,10 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
 
           <form.Field name="startDate">
             {(field) => (
-              <Field.Root controlId="paper-date">
-                <Field.Label>{m.paper_form_issue_date()}</Field.Label>
+              <Field.Root controlId={`${prefix}-date`}>
+                <Field.Label>{dateLabel}</Field.Label>
                 <MonthPicker
-                  ariaLabel={m.paper_form_issue_date()}
+                  ariaLabel={dateLabel}
                   className="w-full"
                   labels={{
                     monthWheel: m.date_picker_month(),
@@ -149,8 +170,8 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
                   }
                   trigger={
                     <Button
-                      aria-label={`${m.paper_form_issue_date()} ${field.state.value}`}
-                      id="paper-date"
+                      aria-label={`${dateLabel} ${field.state.value}`}
+                      id={`${prefix}-date`}
                       type="button"
                       variant="control"
                       weight="regular"
@@ -158,7 +179,7 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
                       suffix={<SelectorIcon />}
                       data-placeholder={field.state.value ? undefined : ""}
                     >
-                      {field.state.value || m.paper_form_issue_date()}
+                      {field.state.value || dateLabel}
                     </Button>
                   }
                 />
@@ -167,7 +188,7 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
           </form.Field>
           <form.Field name="description">
             {(field) => (
-              <Field.Root controlId="paper-description">
+              <Field.Root controlId={`${prefix}-description`}>
                 <Field.Label>{m.paper_form_description()}</Field.Label>
                 <Textarea
                   value={field.state.value}
@@ -179,24 +200,26 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
           </form.Field>
 
           <Grid className="sm:grid-cols-2" gap="x4">
-            <form.Field name="authors">
-              {(field) => (
-                <Field.Root controlId="paper-authors">
-                  <Field.Label>{m.paper_form_authors()}</Field.Label>
-                  <TextField
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={m.paper_form_authors_placeholder()}
-                    stretch
-                    type="text"
-                    value={field.state.value}
-                  />
-                </Field.Root>
-              )}
-            </form.Field>
+            {isAward ? null : (
+              <form.Field name="authors">
+                {(field) => (
+                  <Field.Root controlId={`${prefix}-authors`}>
+                    <Field.Label>{m.paper_form_authors()}</Field.Label>
+                    <TextField
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      placeholder={m.paper_form_authors_placeholder()}
+                      stretch
+                      type="text"
+                      value={field.state.value}
+                    />
+                  </Field.Root>
+                )}
+              </form.Field>
+            )}
             <form.Field name="url">
               {(field) => (
-                <Field.Root controlId="paper-url">
-                  <Field.Label>{m.paper_form_url()}</Field.Label>
+                <Field.Root controlId={`${prefix}-url`}>
+                  <Field.Label>{isAward ? m.award_form_url() : m.paper_form_url()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
                     placeholder={m.paper_form_url_placeholder()}
@@ -212,7 +235,7 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
             {(field) => (
               <Checkbox
                 checked={field.state.value}
-                id="paper-show-in-cv"
+                id={`${prefix}-show-in-cv`}
                 label={m.item_visibility_show_in_cv()}
                 onCheckedChange={field.handleChange}
               />
@@ -227,7 +250,13 @@ export function PaperForm({ inDialog = false, initial, mode, onCancel, onSave }:
           </Button>
         ) : null}
         <Button loading={isSubmitting} type="submit">
-          {mode === "edit" ? m.paper_form_update() : m.paper_form_add()}
+          {isAward
+            ? mode === "edit"
+              ? m.award_form_update()
+              : m.award_form_add()
+            : mode === "edit"
+              ? m.paper_form_update()
+              : m.paper_form_add()}
         </Button>
       </Dialog.Footer>
     </Box>

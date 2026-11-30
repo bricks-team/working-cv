@@ -1,12 +1,14 @@
-import type {
-  CvCertification,
-  CvPaper,
-  CvGalleryImage,
-  CvEducation,
-  CvPosition,
-  CvProfile,
-  CvProject,
-  CvAppearance,
+import {
+  cvContactLocation,
+  type CvAward,
+  type CvCertification,
+  type CvPaper,
+  type CvGalleryImage,
+  type CvEducation,
+  type CvPosition,
+  type CvProfile,
+  type CvProject,
+  type CvAppearance,
 } from "@working-cv/cv-document";
 import { ExternalLinkIcon, PencilIcon } from "@working-cv/icon";
 import {
@@ -41,6 +43,7 @@ const CvImageLightbox = lazy(async () => ({
 
 export type CvSection =
   | "papers"
+  | "awards"
   | "certifications"
   | "educations"
   | "positions"
@@ -69,6 +72,7 @@ interface CvViewProps {
   avatarUrl?: string;
   certifications?: CvCertification[];
   papers?: CvPaper[];
+  awards?: CvAward[];
   editable?: boolean;
   embedded?: boolean;
   privateImages?: boolean;
@@ -87,6 +91,7 @@ export function CvView({
   avatarUrl,
   certifications = [],
   papers = [],
+  awards = [],
   educations = [],
   profile,
   positions,
@@ -105,20 +110,34 @@ export function CvView({
     ? [{ label: m.profile_form_website(), url: profile.website }, ...links]
     : links;
   const profileMetadata = [
-    { kind: "location" as const, value: profile?.location },
+    { kind: "location" as const, value: cvContactLocation(profile) },
     { kind: "phone" as const, value: profile?.phone },
-    { kind: "address" as const, value: profile?.address },
+    { kind: "email" as const, value: profile?.email },
   ].filter(({ value }) => Boolean(value));
   const hasPositions = positions.length > 0;
   const hasEducations = educations.length > 0;
   const hasProjects = projects.length > 0;
   const hasCertifications = certifications.length > 0;
-  const hasPapers = papers.length > 0;
   const showPositions = hasPositions || editable;
   const showEducations = hasEducations || editable;
   const showProjects = hasProjects || editable;
   const showCertifications = hasCertifications || editable;
-  const showPapers = hasPapers || editable;
+  const recognitions = [
+    {
+      section: "papers" as const,
+      items: papers.map((item) => ({ ...item, organization: item.venue })),
+      title: m.cv_papers(),
+      editLabel: m.cv_manage_papers(),
+      emptyLabel: m.cv_empty_papers(),
+    },
+    {
+      section: "awards" as const,
+      items: awards.map((item) => ({ ...item, organization: item.issuer, authors: null })),
+      title: m.cv_awards(),
+      editLabel: m.cv_manage_awards(),
+      emptyLabel: m.cv_empty_awards(),
+    },
+  ];
   const appearanceTheme = createCvAppearancePalette(appearance.backgroundColor);
   const appearanceStyle = {
     "--cv-background": appearance.backgroundColor,
@@ -207,10 +226,14 @@ export function CvView({
           >
             {profileMetadata.map(({ kind, value }) => (
               <span className="min-w-0 max-w-full break-words text-text-tertiary" key={kind}>
-                {kind === "phone" ? (
+                {kind !== "location" && value ? (
                   <a
                     className="underline decoration-text-tertiary underline-offset-4"
-                    href={`tel:${value}`}
+                    href={
+                      kind === "phone"
+                        ? `tel:${value}`
+                        : `mailto:${encodeURIComponent(value).replace("%40", "@")}`
+                    }
                   >
                     {value}
                   </a>
@@ -438,49 +461,52 @@ export function CvView({
               ))}
             </CvEntriesSection>
           ) : null}
-          {showPapers ? (
-            <CvEntriesSection
-              editLabel={m.cv_manage_papers()}
-              editable={editable}
-              emptyStateClassName="px-dimension-6"
-              emptyLabel={m.cv_empty_papers()}
-              hasItems={hasPapers}
-              onEdit={() => onEditSection?.("papers")}
-              title={m.cv_papers()}
-            >
-              {papers.map((paper) => (
-                <CvEntry key={paper.id} metadata={paper.startDate}>
-                  <h3 className="break-words font-medium text-base text-text-primary leading-snug">
-                    {paper.url ? (
-                      <a
-                        className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
-                        href={sanitizeUrl(paper.url)}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        {paper.title}
-                      </a>
-                    ) : (
-                      paper.title
-                    )}
-                  </h3>
-                  <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
-                    {paper.venue}
-                  </p>
-                  {paper.description ? (
-                    <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
-                      {paper.description}
+          {recognitions.map(({ section, items, title, editLabel, emptyLabel }) =>
+            items.length > 0 || editable ? (
+              <CvEntriesSection
+                key={section}
+                editLabel={editLabel}
+                editable={editable}
+                emptyStateClassName="px-dimension-6"
+                emptyLabel={emptyLabel}
+                hasItems={items.length > 0}
+                onEdit={() => onEditSection?.(section)}
+                title={title}
+              >
+                {items.map((item) => (
+                  <CvEntry key={item.id} metadata={item.startDate}>
+                    <h3 className="break-words font-medium text-base text-text-primary leading-snug">
+                      {item.url ? (
+                        <a
+                          className="underline decoration-text-secondary underline-offset-4 transition-[color,text-decoration-color] duration-fast ease-easing-standard [@media(hover:hover)]:hover:text-text-secondary [@media(hover:hover)]:hover:decoration-text-primary motion-reduce:transition-none"
+                          href={sanitizeUrl(item.url)}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {item.title}
+                        </a>
+                      ) : (
+                        item.title
+                      )}
+                    </h3>
+                    <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
+                      {item.organization}
                     </p>
-                  ) : null}
-                  {paper.authors ? (
-                    <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
-                      {paper.authors}
-                    </p>
-                  ) : null}
-                </CvEntry>
-              ))}
-            </CvEntriesSection>
-          ) : null}
+                    {item.description ? (
+                      <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
+                        {item.description}
+                      </p>
+                    ) : null}
+                    {item.authors ? (
+                      <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
+                        {item.authors}
+                      </p>
+                    ) : null}
+                  </CvEntry>
+                ))}
+              </CvEntriesSection>
+            ) : null,
+          )}
         </VStack>
       </Box>
     </Flex>
