@@ -1,7 +1,10 @@
+import { useRouterState } from "@tanstack/react-router";
+import { cvSectionIds } from "@working-cv/cv-document";
 import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import {
   Box,
   Button,
+  ChipTab,
   Flex,
   Grid,
   HStack,
@@ -10,26 +13,130 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { PlusIcon } from "@working-cv/icon";
+import { cvAppearancePresets } from "~/lib/cv-appearance";
 import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { m } from "~/paraglide/messages";
+import { resolveSettingsTab, SettingsTabList, type SettingsTab } from "./settings-tabs";
+import { getDashboardSectionLabels } from "./dashboard-shell-config";
 import type { DashboardEditorSection } from "./dashboard-sections";
 
 import styles from "./dashboard-skeleton.module.css";
 import { dashboardEmptyListClassName } from "./dashboard-layout-measurement";
 
 const profileFieldPairs = ["identity", "contact", "location"];
-const settingsCards = {
-  publishing: ["username", "visibility", "share", "discoverability"],
-  import: ["file", "service"],
-  export: ["pdf", "data"],
-  preferences: ["language"],
-  account: ["delete"],
-} as const;
+function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
+  const labels = getDashboardSectionLabels();
+  return (
+    <Box className="@container">
+      <LayoutSkeleton>
+        <ChipTab.Root value={tab} size="large">
+          <SettingsTabList />
+        </ChipTab.Root>
+      </LayoutSkeleton>
+      <Box data-settings-skeleton-content="">
+        {tab === "layout" ? (
+          <Box className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-4">
+            <LayoutSkeleton>
+              <h3 className="text-label font-semibold">{m.cv_section_layout()}</h3>
+            </LayoutSkeleton>
+            <LayoutSkeleton>
+              <p className="text-body-small">{m.cv_section_layout_description()}</p>
+            </LayoutSkeleton>
+            <ol className="divide-y divide-border">
+              {cvSectionIds.map((id) => (
+                <li className="flex items-center gap-dimension-2 py-dimension-2" key={id}>
+                  <Skeleton className="size-control-height-small" />
+                  <LayoutSkeleton>
+                    <span className="text-label font-medium">{labels[id]}</span>
+                  </LayoutSkeleton>
+                  <Skeleton className="ml-auto h-6 w-[38px] shrink-0" radius="full" />
+                </li>
+              ))}
+            </ol>
+            <LayoutSkeleton>
+              <Button disabled>{m.cv_section_layout_save()}</Button>
+            </LayoutSkeleton>
+          </Box>
+        ) : tab === "theme" ? (
+          <SettingsCardSkeleton appearance="theme" rows={3} />
+        ) : tab === "visibility" ? (
+          <SettingsCardSkeleton appearance="publishing" rows={5} />
+        ) : (
+          <VStack gap="x6">
+            {tab === "data" ? (
+              <>
+                <SettingsCardSkeleton appearance="import" rows={2} />
+                <SettingsCardSkeleton appearance="export" rows={2} />
+              </>
+            ) : (
+              <>
+                <SettingsCardSkeleton appearance="preferences" rows={1} />
+                <SettingsCardSkeleton appearance="account" rows={1} />
+              </>
+            )}
+          </VStack>
+        )}
+      </Box>
+    </Box>
+  );
+}
+
+function SettingsCardSkeleton({
+  appearance,
+  rows,
+}: {
+  readonly appearance: "theme" | "publishing" | "import" | "export" | "preferences" | "account";
+  readonly rows: number;
+}) {
+  return (
+    <Box as="section" className={styles[appearance]}>
+      <Box className="px-dimension-1 pb-dimension-2">
+        <Skeleton className={`w-24 ${styles.label}`} />
+      </Box>
+      <VStack
+        className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
+        gap="x5"
+        justify="between"
+      >
+        {appearance === "theme" ? (
+          <Grid className="gap-dimension-8 @min-[47rem]:grid-cols-2">
+            <VStack gap="x6">
+              <Skeleton className="h-5 w-24" />
+              <Grid className="grid-cols-2 @min-[26rem]:grid-cols-3" gap="x3">
+                {Object.keys(cvAppearancePresets).map((preset) => (
+                  <Skeleton className="h-20" key={preset} />
+                ))}
+              </Grid>
+              <Skeleton className="h-control-height-medium w-full" />
+            </VStack>
+            <Skeleton className="h-60 w-full" />
+          </Grid>
+        ) : (
+          Array.from({ length: rows }, (_, row) => (
+            <Grid
+              className="items-center @min-[26rem]:grid-cols-[minmax(0,1fr)_auto]"
+              gap="x2"
+              key={row}
+            >
+              <VStack gap="x1">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-4 w-48 max-w-full" />
+              </VStack>
+              <Skeleton className="h-control-height-medium w-24" />
+            </Grid>
+          ))
+        )}
+      </VStack>
+    </Box>
+  );
+}
 
 function DashboardPanelPreview({
   activeSection,
+  settingsTab,
 }: {
   readonly activeSection: DashboardEditorSection;
+  readonly settingsTab: SettingsTab;
 }) {
   if (activeSection !== "profile" && activeSection !== "settings") {
     return (
@@ -83,44 +190,7 @@ function DashboardPanelPreview({
     );
   }
 
-  if (activeSection === "settings") {
-    return (
-      <Box>
-        <HStack gap="x2" className="mb-dimension-6">
-          <Skeleton className="h-dimension-10 w-20" />
-          <Skeleton className="h-dimension-10 w-20" />
-        </HStack>
-        <VStack gap="x6">
-          {Object.entries(settingsCards).map(([card, rows]) => (
-            <Box as="section" key={card}>
-              <VStack className="px-dimension-1 pb-dimension-2">
-                <Skeleton className={`w-24 ${styles.label}`} />
-              </VStack>
-              <VStack
-                className={`overflow-hidden rounded-container border border-border bg-background-layer-elevated p-dimension-5 ${styles[card]}`}
-                gap="x5"
-                justify="between"
-              >
-                {rows.map((row) => (
-                  <Grid
-                    className="items-center sm:grid-cols-[minmax(0,1fr)_auto]"
-                    gap="x2"
-                    key={row}
-                  >
-                    <VStack gap="x1">
-                      <Skeleton className="h-5 w-24" />
-                      <Skeleton className="h-4 w-48 max-w-full" />
-                    </VStack>
-                    <Skeleton className="h-control-height-medium w-24" />
-                  </Grid>
-                ))}
-              </VStack>
-            </Box>
-          ))}
-        </VStack>
-      </Box>
-    );
-  }
+  if (activeSection === "settings") return <SettingsPanelSkeleton tab={settingsTab} />;
 
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
@@ -177,10 +247,13 @@ function DashboardPanelPreview({
 }
 
 export function DashboardPanelSkeleton(props: { readonly activeSection: DashboardEditorSection }) {
+  const settingsTab = useRouterState({
+    select: (state) => resolveSettingsTab(state.location.search.tab),
+  });
   return (
     <Box aria-hidden="true" data-layout-skeleton="" inert>
       <DashboardPanelHeading section={props.activeSection} />
-      <DashboardPanelPreview {...props} />
+      <DashboardPanelPreview {...props} settingsTab={settingsTab} />
     </Box>
   );
 }

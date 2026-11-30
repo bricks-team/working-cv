@@ -20,6 +20,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as WorkspaceDashboardRouteImport } from './routes/_workspace.dashboard'
 import { Route as WorkspaceInsightsRouteImport } from './routes/_workspace.insights'
 import { Route as WorkspaceMcpRouteImport } from './routes/_workspace.mcp'
+import { Route as WorkspaceMeRouteImport } from './routes/_workspace.me'
 import { Route as LegalsPrivacyRouteImport } from './routes/legals/privacy'
 import { Route as LegalsTermsRouteImport } from './routes/legals/terms'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
@@ -84,6 +85,11 @@ const WorkspaceMcpRoute = WorkspaceMcpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceMeRoute = WorkspaceMeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => WorkspaceRoute,
+} as any).lazy(() => import('./routes/_workspace.me.lazy').then((d) => d.Route))
 const LegalsPrivacyRoute = LegalsPrivacyRouteImport.update({
   id: '/legals/privacy',
   path: '/legals/privacy',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof WorkspaceDashboardRoute
   '/insights': typeof WorkspaceInsightsRoute
   '/mcp': typeof WorkspaceMcpRoute
+  '/me': typeof WorkspaceMeRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof WorkspaceDashboardRoute
   '/insights': typeof WorkspaceInsightsRoute
   '/mcp': typeof WorkspaceMcpRoute
+  '/me': typeof WorkspaceMeRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_workspace/dashboard': typeof WorkspaceDashboardRoute
   '/_workspace/insights': typeof WorkspaceInsightsRoute
   '/_workspace/mcp': typeof WorkspaceMcpRoute
+  '/_workspace/me': typeof WorkspaceMeRoute
   '/legals/privacy': typeof LegalsPrivacyRoute
   '/legals/terms': typeof LegalsTermsRoute
   '/onboarding/getting-started': typeof OnboardingGettingStartedRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/insights'
     | '/mcp'
+    | '/me'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/insights'
     | '/mcp'
+    | '/me'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_workspace/dashboard'
     | '/_workspace/insights'
     | '/_workspace/mcp'
+    | '/_workspace/me'
     | '/legals/privacy'
     | '/legals/terms'
     | '/onboarding/getting-started'
@@ -310,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceMcpRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/me': {
+      id: '/_workspace/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof WorkspaceMeRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/legals/privacy': {
       id: '/legals/privacy'
       path: '/legals/privacy'
@@ -366,12 +385,14 @@ interface WorkspaceRouteChildren {
   WorkspaceDashboardRoute: typeof WorkspaceDashboardRoute
   WorkspaceInsightsRoute: typeof WorkspaceInsightsRoute
   WorkspaceMcpRoute: typeof WorkspaceMcpRoute
+  WorkspaceMeRoute: typeof WorkspaceMeRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceDashboardRoute: WorkspaceDashboardRoute,
   WorkspaceInsightsRoute: WorkspaceInsightsRoute,
   WorkspaceMcpRoute: WorkspaceMcpRoute,
+  WorkspaceMeRoute: WorkspaceMeRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(

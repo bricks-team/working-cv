@@ -41,6 +41,7 @@ interface DashboardShellProps {
   readonly mcpHref: string;
   readonly mcpLabel: string;
   readonly profileLabel: string;
+  readonly meLabel: string;
   readonly profileSettingsLabel: string;
   readonly sectionHref?: (section: CvSection) => string;
   readonly sectionsLabel: string;
@@ -72,6 +73,7 @@ export function DashboardShell({
   mcpHref,
   mcpLabel,
   profileLabel,
+  meLabel,
   profileSettingsLabel,
   sectionHref,
   sectionsLabel,
@@ -112,10 +114,10 @@ export function DashboardShell({
     sectionsLabel,
   };
   const userMenuProps = {
-    active: activeSection === "settings",
+    activeSection,
+    meLabel,
     avatarUrl,
     handle,
-    onProfileSettings: () => onAction("settings"),
     onSignOut,
     profileSettingsLabel,
     signOutLabel,
@@ -167,7 +169,9 @@ export function DashboardShell({
               ? insightsLabel
               : activeSection === "mcp"
                 ? mcpLabel
-                : title}
+                : activeSection === "me"
+                  ? meLabel
+                  : title}
           </h1>
           <header
             className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"

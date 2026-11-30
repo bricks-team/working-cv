@@ -1,3 +1,4 @@
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { CvAppearance } from "@working-cv/cv-document";
 import {
   Box,
@@ -21,6 +22,7 @@ import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { ThemeSettings } from "./theme-settings";
+import { resolveSettingsTab, SettingsTabList } from "./settings-tabs";
 import {
   cvVisibilities,
   exploreVisibilityDescription,
@@ -85,6 +87,7 @@ function SectionDivider() {
 
 interface ProfileSettingsFormProps {
   readonly idPrefix?: string;
+  readonly layoutEditor: ReactNode;
   readonly previewName?: string;
   readonly previewHeadline?: string;
   readonly discoverable?: boolean;
@@ -108,6 +111,7 @@ interface ProfileSettingsFormProps {
 
 export function ProfileSettingsForm({
   idPrefix = "",
+  layoutEditor,
   previewName,
   previewHeadline,
   discoverable = false,
@@ -128,6 +132,11 @@ export function ProfileSettingsForm({
   username: initialUsername = "",
   visibility: initialVisibility = "private",
 }: ProfileSettingsFormProps) {
+  const tab = useSearch({
+    from: "/_workspace/dashboard",
+    select: (search) => resolveSettingsTab(search.tab),
+  });
+  const navigate = useNavigate({ from: "/dashboard" });
   const [appearance, setAppearance] = useState(initialAppearance);
   const [changingAppearance, setChangingAppearance] = useState(false);
   const [changingUsername, setChangingUsername] = useState(false);
@@ -277,11 +286,18 @@ export function ProfileSettingsForm({
 
   return (
     <Box>
-      <ChipTab.Root defaultValue="profile" size="large">
-        <ChipTab.List aria-label={m.profile_form_settings_tabs()} className="mb-dimension-6">
-          <ChipTab.Trigger value="profile">{m.profile_form_profile_settings()}</ChipTab.Trigger>
-          <ChipTab.Trigger value="theme">{m.profile_form_theme_settings()}</ChipTab.Trigger>
-        </ChipTab.List>
+      <ChipTab.Root
+        value={tab}
+        onValueChange={(value) =>
+          void navigate({
+            search: { section: "settings", tab: resolveSettingsTab(value) },
+            resetScroll: false,
+          })
+        }
+        size="large"
+      >
+        <SettingsTabList />
+        <ChipTab.Panel value="layout">{layoutEditor}</ChipTab.Panel>
         <ChipTab.Panel value="theme">
           <SettingsSection title={m.profile_form_theme_settings()}>
             <ThemeSettings
@@ -293,142 +309,143 @@ export function ProfileSettingsForm({
             />
           </SettingsSection>
         </ChipTab.Panel>
-        <ChipTab.Panel value="profile">
-          <VStack gap="x6">
-            <SettingsSection title={m.profile_form_section_publishing()}>
-              <Field.Root controlId={`${idPrefix}username`} data-dashboard-settings-row="">
-                <Field.Label>{m.profile_form_username()}</Field.Label>
-                <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
-                  <TextField
-                    onChange={(event) => setUsername(event.target.value)}
-                    stretch
-                    value={username}
-                  />
-                  <Button
-                    disabled={!onUsernameChange || changingUsername || username === initialUsername}
-                    loading={changingUsername}
-                    onClick={() => void updateUsername()}
-                    type="button"
-                    variant="outline"
-                  >
-                    {m.profile_form_save_username()}
-                  </Button>
-                </Flex>
-                <Field.Footer>
-                  <Field.Description>
-                    {publicUrlDescription(username || "username", visibility)}
-                  </Field.Description>
-                </Field.Footer>
-              </Field.Root>
-              <SectionDivider />
-              <SettingsRow
-                description={visibilityDescription(visibility)}
-                descriptionId={`${idPrefix}cv-visibility-description`}
-                title={m.profile_form_visibility()}
-              >
-                <Select.Root
-                  disabled={!onVisibilityChange || changingVisibility}
-                  onValueChange={(value) =>
-                    void updateVisibility(typeof value === "string" ? value : null)
-                  }
-                  value={visibility}
-                >
-                  <Select.Trigger
-                    aria-describedby={`${idPrefix}cv-visibility-description`}
-                    aria-label={m.profile_form_visibility()}
-                    render={
-                      <Button
-                        suffix={<SelectorIcon />}
-                        type="button"
-                        variant="outline"
-                        weight="regular"
-                      />
-                    }
-                  >
-                    <Select.Value>{visibilityLabel(visibility)}</Select.Value>
-                  </Select.Trigger>
-                  <Select.Portal>
-                    <Select.Positioner align="end">
-                      <Select.Popup>
-                        <Select.List>
-                          {cvVisibilities.map((value) => (
-                            <Select.Item key={value} value={value}>
-                              {visibilityLabel(value)}
-                            </Select.Item>
-                          ))}
-                        </Select.List>
-                      </Select.Popup>
-                    </Select.Positioner>
-                  </Select.Portal>
-                </Select.Root>
-              </SettingsRow>
-              <SectionDivider />
-              <Box className="min-w-0" data-dashboard-settings-row="">
-                <p className="text-label font-medium">{m.profile_form_share_link()}</p>
-                <p className="mt-dimension-1 text-body-small text-foreground-muted">
-                  {m.profile_form_share_link_description()}
-                </p>
-              </Box>
-              <Flex
-                className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
-                data-dashboard-settings-row=""
-                gap="x2"
-              >
+        <ChipTab.Panel value="visibility">
+          <SettingsSection title={m.profile_form_section_publishing()}>
+            <Field.Root controlId={`${idPrefix}username`} data-dashboard-settings-row="">
+              <Field.Label>{m.profile_form_username()}</Field.Label>
+              <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                 <TextField
-                  aria-label={m.profile_form_share_link()}
-                  readOnly
+                  onChange={(event) => setUsername(event.target.value)}
                   stretch
-                  value={shareLink || m.profile_form_share_link_unavailable()}
+                  value={username}
                 />
                 <Button
-                  disabled={!shareLink}
-                  loading={copyingShareLink}
-                  onClick={() => void copyShareLink()}
+                  disabled={!onUsernameChange || changingUsername || username === initialUsername}
+                  loading={changingUsername}
+                  onClick={() => void updateUsername()}
                   type="button"
                   variant="outline"
                 >
-                  <span aria-live="polite">
-                    {shareLinkCopied
-                      ? m.profile_form_share_link_copied()
-                      : m.profile_form_share_link_copy()}
-                  </span>
-                </Button>
-                <Button
-                  disabled={!onRotateShareToken || rotatingShareToken || !published}
-                  loading={rotatingShareToken}
-                  onClick={() => void rotateShareToken()}
-                  type="button"
-                  variant="outline"
-                >
-                  {m.profile_form_share_link_rotate()}
+                  {m.profile_form_save_username()}
                 </Button>
               </Flex>
-              {copyFailed ? (
-                <Callout className="mt-dimension-3" tone="critical">
-                  {m.clipboard_copy_failed()}
-                </Callout>
-              ) : null}
-              <SectionDivider />
-              <SettingsRow
-                description={exploreVisibilityDescription(visibility)}
-                descriptionId={`${idPrefix}explore-visibility-description`}
-                title={m.profile_form_explore_visibility()}
+              <Field.Footer>
+                <Field.Description>
+                  {publicUrlDescription(username || "username", visibility)}
+                </Field.Description>
+              </Field.Footer>
+            </Field.Root>
+            <SectionDivider />
+            <SettingsRow
+              description={visibilityDescription(visibility)}
+              descriptionId={`${idPrefix}cv-visibility-description`}
+              title={m.profile_form_visibility()}
+            >
+              <Select.Root
+                disabled={!onVisibilityChange || changingVisibility}
+                onValueChange={(value) =>
+                  void updateVisibility(typeof value === "string" ? value : null)
+                }
+                value={visibility}
               >
-                <Switch
-                  aria-describedby={`${idPrefix}explore-visibility-description`}
-                  aria-label={m.profile_form_explore_visibility()}
-                  checked={isDiscoverable}
-                  disabled={
-                    changingDiscoverability ||
-                    changingVisibility ||
-                    visibility !== "public" ||
-                    !onDiscoverabilityChange
+                <Select.Trigger
+                  aria-describedby={`${idPrefix}cv-visibility-description`}
+                  aria-label={m.profile_form_visibility()}
+                  render={
+                    <Button
+                      suffix={<SelectorIcon />}
+                      type="button"
+                      variant="outline"
+                      weight="regular"
+                    />
                   }
-                  onCheckedChange={(checked) => void updateDiscoverability(checked)}
-                />
-              </SettingsRow>
-            </SettingsSection>
-
+                >
+                  <Select.Value>{visibilityLabel(visibility)}</Select.Value>
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner align="end">
+                    <Select.Popup>
+                      <Select.List>
+                        {cvVisibilities.map((value) => (
+                          <Select.Item key={value} value={value}>
+                            {visibilityLabel(value)}
+                          </Select.Item>
+                        ))}
+                      </Select.List>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+            </SettingsRow>
+            <SectionDivider />
+            <Box className="min-w-0" data-dashboard-settings-row="">
+              <p className="text-label font-medium">{m.profile_form_share_link()}</p>
+              <p className="mt-dimension-1 text-body-small text-foreground-muted">
+                {m.profile_form_share_link_description()}
+              </p>
+            </Box>
+            <Flex
+              className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
+              data-dashboard-settings-row=""
+              gap="x2"
+            >
+              <TextField
+                aria-label={m.profile_form_share_link()}
+                readOnly
+                stretch
+                value={shareLink || m.profile_form_share_link_unavailable()}
+              />
+              <Button
+                disabled={!shareLink}
+                loading={copyingShareLink}
+                onClick={() => void copyShareLink()}
+                type="button"
+                variant="outline"
+              >
+                <span aria-live="polite">
+                  {shareLinkCopied
+                    ? m.profile_form_share_link_copied()
+                    : m.profile_form_share_link_copy()}
+                </span>
+              </Button>
+              <Button
+                disabled={!onRotateShareToken || rotatingShareToken || !published}
+                loading={rotatingShareToken}
+                onClick={() => void rotateShareToken()}
+                type="button"
+                variant="outline"
+              >
+                {m.profile_form_share_link_rotate()}
+              </Button>
+            </Flex>
+            {copyFailed ? (
+              <Callout className="mt-dimension-3" tone="critical">
+                {m.clipboard_copy_failed()}
+              </Callout>
+            ) : null}
+            <SectionDivider />
+            <SettingsRow
+              description={exploreVisibilityDescription(visibility)}
+              descriptionId={`${idPrefix}explore-visibility-description`}
+              title={m.profile_form_explore_visibility()}
+            >
+              <Switch
+                aria-describedby={`${idPrefix}explore-visibility-description`}
+                aria-label={m.profile_form_explore_visibility()}
+                checked={isDiscoverable}
+                disabled={
+                  changingDiscoverability ||
+                  changingVisibility ||
+                  visibility !== "public" ||
+                  !onDiscoverabilityChange
+                }
+                onCheckedChange={(checked) => void updateDiscoverability(checked)}
+              />
+            </SettingsRow>
+          </SettingsSection>
+        </ChipTab.Panel>
+        <ChipTab.Panel value="data">
+          <VStack gap="x6">
             <SettingsSection title={m.profile_form_section_import()}>
               <ResumeFileImport onImport={onImportProfileData} />
               <SectionDivider />
@@ -469,7 +486,10 @@ export function ProfileSettingsForm({
                 </Button>
               </SettingsRow>
             </SettingsSection>
-
+          </VStack>
+        </ChipTab.Panel>
+        <ChipTab.Panel value="account">
+          <VStack gap="x6">
             <SettingsSection title={m.profile_form_section_preferences()}>
               <SettingsRow
                 description={m.profile_form_language_description()}

@@ -2,39 +2,67 @@
   height: 94px;
 }
 
-.publishing {
-  min-height: 685px;
-}
-
-.import {
-  min-height: 292px;
-}
-
-.export {
-  min-height: 313px;
-}
-
-.preferences {
-  min-height: 157px;
-}
-
+.publishing,
+.theme,
+.import,
+.export,
+.preferences,
 .account {
-  min-height: 130px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
-@media (min-width: 640px) {
+.publishing {
+  min-height: 714px;
+}
+.theme {
+  min-height: 1161px;
+}
+.import {
+  min-height: 300px;
+}
+.export {
+  min-height: 294px;
+}
+.preferences {
+  min-height: 186px;
+}
+.account {
+  min-height: 159px;
+}
+
+@container (min-width: 26rem) {
   .publishing {
-    min-height: 442px;
+    min-height: 513px;
   }
-
-  .import,
+  .theme {
+    min-height: 981px;
+  }
+  .import {
+    min-height: 204px;
+  }
   .export {
-    min-height: 175px;
+    min-height: 225px;
   }
-
   .preferences,
   .account {
-    min-height: 88px;
+    min-height: 138px;
+  }
+}
+
+@container (min-width: 47rem) {
+  .publishing {
+    min-height: 471px;
+  }
+  .theme {
+    min-height: 604px;
+  }
+  .export {
+    min-height: 204px;
+  }
+  .preferences,
+  .account {
+    min-height: 117px;
   }
 }
 

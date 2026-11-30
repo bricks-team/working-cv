@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3589c6e7aee32c94d952844a1f24b730>>
+ * @generated SignedSource<<8a07de1e33a4489fd68514f2e5079723>>
  * @lightSyntaxTransform
  */
 
@@ -15,9 +15,6 @@ export type InsightsRouteQuery$variables = {
 };
 export type InsightsRouteQuery$data = {
   readonly viewer: {
-    readonly publicSnapshot: {
-      readonly publicUrlEnabled: boolean;
-    } | null | undefined;
     readonly viewStats: {
       readonly asOf: string;
       readonly breakdown: ReadonlyArray<{
@@ -66,36 +63,18 @@ var v0 = [
 v1 = {
   "alias": null,
   "args": null,
-  "concreteType": "PublicCv",
-  "kind": "LinkedField",
-  "name": "publicSnapshot",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "publicUrlEnabled",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "views",
   "storageKey": null
 },
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "views",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "uniques",
   "storageKey": null
 },
-v4 = {
+v3 = {
   "alias": null,
   "args": [
     {
@@ -148,7 +127,7 @@ v4 = {
           "name": "value",
           "storageKey": null
         },
-        (v2/*:: as any*/)
+        (v1/*:: as any*/)
       ],
       "storageKey": null
     },
@@ -181,8 +160,8 @@ v4 = {
           "name": "day",
           "storageKey": null
         },
-        (v3/*:: as any*/),
-        (v2/*:: as any*/)
+        (v2/*:: as any*/),
+        (v1/*:: as any*/)
       ],
       "storageKey": null
     },
@@ -201,8 +180,8 @@ v4 = {
           "name": "hour",
           "storageKey": null
         },
-        (v3/*:: as any*/),
-        (v2/*:: as any*/)
+        (v2/*:: as any*/),
+        (v1/*:: as any*/)
       ],
       "storageKey": null
     }
@@ -224,8 +203,7 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          (v1/*:: as any*/),
-          (v4/*:: as any*/)
+          (v3/*:: as any*/)
         ],
         "storageKey": null
       }
@@ -247,8 +225,7 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          (v1/*:: as any*/),
-          (v4/*:: as any*/),
+          (v3/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -262,16 +239,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9c9e56a21a74a211d9cadc176469358e",
+    "cacheID": "357cae94be2adcdf325676f08e3fe50b",
     "id": null,
     "metadata": {},
     "name": "InsightsRouteQuery",
     "operationKind": "query",
-    "text": "query InsightsRouteQuery(\n  $from: String\n  $hours: Int\n  $to: String\n) {\n  viewer {\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    viewStats(from: $from, hours: $hours, to: $to) {\n      asOf\n      breakdown {\n        dimension\n        value\n        views\n      }\n      totalViews\n      windowUniques\n      days {\n        day\n        uniques\n        views\n      }\n      hours {\n        hour\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query InsightsRouteQuery(\n  $from: String\n  $hours: Int\n  $to: String\n) {\n  viewer {\n    viewStats(from: $from, hours: $hours, to: $to) {\n      asOf\n      breakdown {\n        dimension\n        value\n        views\n      }\n      totalViews\n      windowUniques\n      days {\n        day\n        uniques\n        views\n      }\n      hours {\n        hour\n        uniques\n        views\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b3046b7b724c20420d595a2feb413fde";
+(node as any).hash = "3888bb90e0f82912ff61157b0ffd039f";
 
 export default node;
