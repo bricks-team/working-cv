@@ -12,6 +12,7 @@ const dashboardSections = [
   "projects",
   "certifications",
   "papers",
+  "awards",
   "settings",
 ] as const satisfies readonly DashboardEditorSection[];
 type DashboardSearch = { section?: DashboardEditorSection };

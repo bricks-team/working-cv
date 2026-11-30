@@ -3,6 +3,7 @@ import {
   type CvAppearance,
   type CvCertification,
   type CvPaper,
+  type CvAward,
   type CvEducation,
   type CvPosition,
   type CvProfile,
@@ -15,6 +16,7 @@ interface PublicCvData {
   appearance: CvAppearance;
   certifications: CvCertification[];
   papers: CvPaper[];
+  awards: CvAward[];
   educations: CvEducation[];
   positions: CvPosition[];
   profile: CvProfile | null;
@@ -35,6 +37,9 @@ export function parsePublicCvPayload(payload: string): PublicCvData {
     certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? [])
       .filter((certification) => certification.showInCv)
       .map((certification) => ({ ...certification })),
+    awards: orderItems(document.awards ?? [], document.awardOrder ?? []).filter(
+      (award) => award.showInCv,
+    ),
     papers: orderItems(document.papers ?? [], document.paperOrder ?? [])
       .filter((paper) => paper.showInCv)
       .map((paper) => ({ ...paper })),

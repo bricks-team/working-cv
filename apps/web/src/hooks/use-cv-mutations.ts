@@ -1,6 +1,8 @@
 import {
   type CvCertification,
   type CvPaper,
+  type CvAward,
+  cvContactLocation,
   type CvEducation,
   type CvPosition,
   type CvProfile,
@@ -30,11 +32,13 @@ import type { useCvMutationsUnpublishMutation } from "~/__generated__/useCvMutat
 import {
   addCertificationToDocument,
   addPaperToDocument,
+  addAwardToDocument,
   addEducationToDocument,
   addPositionToDocument,
   addProjectToDocument,
   deleteCertificationFromDocument,
   deletePaperFromDocument,
+  deleteAwardFromDocument,
   deleteEducationFromDocument,
   deletePositionFromDocument,
   deleteProjectFromDocument,
@@ -42,6 +46,7 @@ import {
   updateAppearanceInDocument,
   updateCertificationInDocument,
   updatePaperInDocument,
+  updateAwardInDocument,
   updateEducationInDocument,
   updatePositionInDocument,
   updateProfileInDocument,
@@ -55,6 +60,7 @@ import { removeCvImage } from "~/lib/browser-api/client";
 
 type ProfilePayload = CvProfile;
 type CertificationPayload = Omit<CvCertification, "id">;
+type AwardPayload = Omit<CvAward, "id">;
 type PaperPayload = Omit<CvPaper, "id">;
 type EducationPayload = Omit<CvEducation, "id">;
 type PositionPayload = Omit<CvPosition, "id">;
@@ -131,11 +137,13 @@ function normalizeProject(data: ProjectPayload): ProjectPayload {
 interface CvMutationCallbacks {
   onAddCertificationSuccess?: () => void;
   onAddPaperSuccess?: () => void;
+  onAddAwardSuccess?: () => void;
   onAddEducationSuccess?: () => void;
   onAddPositionSuccess?: () => void;
   onAddProjectSuccess?: () => void;
   onDeleteCertificationSuccess?: () => void;
   onDeletePaperSuccess?: () => void;
+  onDeleteAwardSuccess?: () => void;
   onDeleteEducationSuccess?: () => void;
   onDeletePositionSuccess?: () => void;
   onDeleteProjectSuccess?: () => void;
@@ -148,6 +156,7 @@ interface CvMutationCallbacks {
   onSetAppearanceSuccess?: () => void;
   onUpdateCertificationSuccess?: (id: string) => void;
   onUpdatePaperSuccess?: (id: string) => void;
+  onUpdateAwardSuccess?: (id: string) => void;
   onUpdateEducationSuccess?: (id: string) => void;
   onUpdatePositionSuccess?: (id: string) => void;
   onUpdateProjectSuccess?: (id: string) => void;
@@ -240,7 +249,7 @@ export function useCvMutations({
   documentRef.current = document;
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
-    type: "paper" | "certification" | "education" | "position" | "project";
+    type: "award" | "paper" | "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
@@ -419,12 +428,20 @@ export function useCvMutations({
     (data: ProfilePayload) =>
       persist(
         updateProfileInDocument(document, {
-          address: data.address ?? null,
+          ...((data.contactLocation ?? null) === cvContactLocation(document.profile)
+            ? {}
+            : {
+                address: undefined,
+                location: undefined,
+                contactLocation: data.contactLocation ?? null,
+              }),
+          ...(data.email || document.profile?.email !== undefined
+            ? { email: data.email ?? null }
+            : {}),
           bio: data.bio ?? null,
           displayName: data.displayName ?? null,
           headline: data.headline ?? null,
           links: data.links ?? [],
-          location: data.location ?? null,
           phone: data.phone ?? null,
           website: data.website ?? null,
         }),
@@ -534,6 +551,26 @@ export function useCvMutations({
     [callbacks, document, persist],
   );
 
+  const addAward = useCallback(
+    (data: AwardPayload) =>
+      persist(
+        addAwardToDocument(document, { ...data, id: crypto.randomUUID() }),
+        callbacks.onAddAwardSuccess,
+        "dashboard.award.add",
+      ),
+    [callbacks.onAddAwardSuccess, document, persist],
+  );
+
+  const updateAward = useCallback(
+    ({ id, data }: { id: string; data: AwardPayload }) =>
+      persist(
+        updateAwardInDocument(document, id, data),
+        () => callbacks.onUpdateAwardSuccess?.(id),
+        "dashboard.award.update",
+      ),
+    [callbacks, document, persist],
+  );
+
   const updatePosition = useCallback(
     ({ id, data }: { id: string; data: PositionPayload }) =>
       persist(
@@ -566,7 +603,7 @@ export function useCvMutations({
 
   const reorder = useCallback(
     (
-      section: "papers" | "certifications" | "educations" | "positions" | "projects",
+      section: "awards" | "papers" | "certifications" | "educations" | "positions" | "projects",
       order: string[],
     ) =>
       persist(
@@ -699,6 +736,10 @@ export function useCvMutations({
     setPendingDelete({ id, type: "paper" });
   }, []);
 
+  const requestDeleteAward = useCallback((id: string) => {
+    setPendingDelete({ id, type: "award" });
+  }, []);
+
   const cancelDelete = useCallback(() => setPendingDelete(null), []);
 
   const confirmDelete = useCallback(() => {
@@ -724,6 +765,15 @@ export function useCvMutations({
             deletePaperFromDocument(document, id),
             callbacks.onDeletePaperSuccess,
             "dashboard.paper.delete",
+          ] as const,
+      )
+      .with(
+        "award",
+        () =>
+          [
+            deleteAwardFromDocument(document, id),
+            callbacks.onDeleteAwardSuccess,
+            "dashboard.award.delete",
           ] as const,
       )
       .with(
@@ -772,6 +822,7 @@ export function useCvMutations({
     acceptServerDocument,
     addCertification,
     addPaper,
+    addAward,
     addEducation,
     addPosition,
     addProject,
@@ -788,6 +839,7 @@ export function useCvMutations({
     retryPublication,
     requestDeleteCertification,
     requestDeletePaper,
+    requestDeleteAward,
     requestDeleteEducation,
     requestDeletePosition,
     requestDeleteProject,
@@ -797,6 +849,7 @@ export function useCvMutations({
     unpublish,
     updateCertification,
     updatePaper,
+    updateAward,
     updateEducation,
     updatePosition,
     updateProject,

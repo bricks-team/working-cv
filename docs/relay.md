@@ -36,7 +36,13 @@ Keep document writes atomic. Before you split document fields into mutations, re
 
 Papers use optional `papers` and `paperOrder` document fields. Each paper requires an identifier, title, and visibility.
 Optional fields include authors, venue, description, URL, and publication month in `startDate`.
-Existing documents can omit both paper fields. D1 stores papers in the existing document, history, and public snapshot payloads.
+Awards use optional `awards` and `awardOrder` fields. Each award has an identifier, title, and visibility.
+Awards can also include an issuer, description, URL, and month in `startDate`.
+Older documents can omit either section. D1 stores these sections in existing document, history, and public snapshot payloads.
+
+Profile contact email is optional and independent of account email. Published CVs and exported PDFs can show it.
+The editor uses `contactLocation` for the combined location or address. Legacy documents keep both original fields.
+If a user edits the combined field, the editor removes the legacy fields. Explore does not index the combined value.
 Binary images, authentication, and streamed backups use HTTP endpoints. GraphQL owns CV data and owner metadata.
 
 ## Lists and request limits

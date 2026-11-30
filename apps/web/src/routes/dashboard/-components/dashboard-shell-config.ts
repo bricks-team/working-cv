@@ -28,6 +28,10 @@ export function getDashboardShellActions(): readonly DashboardAction[] {
       label: m.dashboard_actions_papers(),
       section: "papers",
     },
+    {
+      label: m.cv_awards(),
+      section: "awards",
+    },
   ];
 }
 

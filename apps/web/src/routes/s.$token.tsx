@@ -73,6 +73,7 @@ function ShareLinkCvRoute() {
       avatarUrl={avatarUrl}
       certifications={data.certifications}
       papers={data.papers}
+      awards={data.awards}
       educations={data.educations}
       positions={data.positions}
       profile={data.profile}

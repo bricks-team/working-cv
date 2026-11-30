@@ -1,4 +1,9 @@
-import type { CvLink, CvProfile } from "@working-cv/cv-document";
+import {
+  cvContactLocation,
+  cvContactLocationMaxLength,
+  type CvLink,
+  type CvProfile,
+} from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -39,9 +44,9 @@ interface ProfileFormProps {
 }
 
 type ProfileFormValues = {
-  address: string;
   bio: string;
   displayName: string;
+  email: string;
   headline: string;
   links: LinkWithId[];
   location: string;
@@ -72,12 +77,12 @@ export function ProfileForm({
   const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const defaultValues: ProfileFormValues = {
-    address: initial?.address ?? "",
     bio: initial?.bio ?? "",
     displayName: initial?.displayName ?? "",
+    email: initial?.email ?? "",
     headline: initial?.headline ?? "",
     links: (initial?.links ?? []).map((link) => ({ ...link, _id: nextLinkId.current++ })),
-    location: initial?.location ?? "",
+    location: cvContactLocation(initial) ?? "",
     phone: initial?.phone ?? "",
     website: initial?.website ?? "",
   };
@@ -99,12 +104,12 @@ export function ProfileForm({
       setSaving(true);
       try {
         const saved = await onSave({
-          address: value.address || null,
+          contactLocation: value.location.trim() || null,
+          email: value.email.trim() || null,
           bio: value.bio || null,
           displayName: value.displayName || null,
           headline: value.headline || null,
           links: value.links.map((link) => omit(link, ["_id"])),
-          location: value.location || null,
           phone: value.phone || null,
           website: value.website || null,
         });
@@ -328,15 +333,22 @@ export function ProfileForm({
                 value={values.phone}
               />
             </Field.Root>
-            <Field.Root controlId={`${idPrefix}address`}>
-              <Field.Label>{m.profile_form_address()}</Field.Label>
+            <Field.Root controlId={`${idPrefix}email`}>
+              <Field.Label>{m.profile_form_email()}</Field.Label>
               <TextField
-                onChange={(e) => setValue("address", e.target.value)}
-                placeholder={m.profile_form_address_placeholder()}
+                aria-describedby={`${idPrefix}email-description`}
+                autoComplete="off"
+                maxLength={254}
+                onChange={(event) => setValue("email", event.target.value)}
                 stretch
-                type="text"
-                value={values.address}
+                type="email"
+                value={values.email}
               />
+              <Field.Footer>
+                <Field.Description id={`${idPrefix}email-description`}>
+                  {m.profile_form_email_description()}
+                </Field.Description>
+              </Field.Footer>
             </Field.Root>
           </Grid>
 
@@ -344,6 +356,7 @@ export function ProfileForm({
             <Field.Root controlId={`${idPrefix}location`}>
               <Field.Label>{m.profile_form_location()}</Field.Label>
               <TextField
+                maxLength={cvContactLocationMaxLength}
                 onChange={(e) => setValue("location", e.target.value)}
                 placeholder={m.profile_form_location_placeholder()}
                 stretch

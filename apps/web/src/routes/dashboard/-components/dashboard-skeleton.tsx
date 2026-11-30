@@ -67,7 +67,9 @@ function DashboardPanelPreview({
                       ? m.dashboard_add_project()
                       : activeSection === "papers"
                         ? m.dashboard_add_paper()
-                        : m.dashboard_add_certification()}
+                        : activeSection === "awards"
+                          ? m.award_form_add()
+                          : m.dashboard_add_certification()}
               </Button.Label>
             </Button>
           </LayoutSkeleton>
@@ -144,6 +146,13 @@ function DashboardPanelPreview({
                   <VStack gap="x2" key={field}>
                     <Skeleton className={`w-24 ${styles.label}`} />
                     <Skeleton className="h-control-height-medium w-full" />
+                    {pair === "contact" && field === "second" ? (
+                      <LayoutSkeleton>
+                        <Box className="px-dimension-0-5">
+                          <p className="text-caption">{m.profile_form_email_description()}</p>
+                        </Box>
+                      </LayoutSkeleton>
+                    ) : null}
                   </VStack>
                 ))}
               </Grid>

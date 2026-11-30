@@ -56,6 +56,7 @@ interface DashboardUserMenuProps {
 const sectionIcons: Record<CvSection, ReactNode> = {
   certifications: <AwardFilledIcon />,
   papers: <FileTextFilledIcon />,
+  awards: <AwardFilledIcon />,
   educations: <SchoolFilledIcon />,
   positions: <BriefcaseFilledIcon />,
   profile: <UserFilledIcon />,

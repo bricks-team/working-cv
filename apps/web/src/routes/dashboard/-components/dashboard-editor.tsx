@@ -200,12 +200,17 @@ function DashboardEditorContent({
     () => orderItems(document.papers ?? [], document.paperOrder ?? []),
     [document],
   );
+  const awards = useMemo(
+    () => orderItems(document.awards ?? [], document.awardOrder ?? []),
+    [document],
+  );
   const profile = document.profile as CvProfile | null;
   const cvPdfData = useMemo<CvPdfData>(
     () => ({
       avatarUrl: currentAvatarUrl,
       certifications: certifications.filter((item) => item.showInCv),
       papers: papers.filter((item) => item.showInCv),
+      awards: awards.filter((item) => item.showInCv),
       educations: educations.filter((item) => item.showInCv),
       positions: positions.filter((item) => item.showInCv),
       profile,
@@ -214,6 +219,7 @@ function DashboardEditorContent({
     }),
     [
       papers,
+      awards,
       certifications,
       currentAvatarUrl,
       currentHandle,
@@ -229,12 +235,14 @@ function DashboardEditorContent({
         onAddCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_added() }),
         onAddPaperSuccess: () => create({ message: m.dashboard_snackbar_paper_added() }),
+        onAddAwardSuccess: () => create({ message: m.dashboard_snackbar_award_added() }),
         onAddEducationSuccess: () => create({ message: m.dashboard_snackbar_education_added() }),
         onAddPositionSuccess: () => create({ message: m.dashboard_snackbar_position_added() }),
         onAddProjectSuccess: () => create({ message: m.dashboard_snackbar_project_added() }),
         onDeleteCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_deleted() }),
         onDeletePaperSuccess: () => create({ message: m.dashboard_snackbar_paper_deleted() }),
+        onDeleteAwardSuccess: () => create({ message: m.dashboard_snackbar_award_deleted() }),
         onDeleteEducationSuccess: () =>
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
@@ -261,6 +269,7 @@ function DashboardEditorContent({
         onUpdateCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_updated() }),
         onUpdatePaperSuccess: () => create({ message: m.dashboard_snackbar_paper_updated() }),
+        onUpdateAwardSuccess: () => create({ message: m.dashboard_snackbar_award_updated() }),
         onUpdateEducationSuccess: () =>
           create({ message: m.dashboard_snackbar_education_updated() }),
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
@@ -341,6 +350,16 @@ function DashboardEditorContent({
       return result.draftSaved;
     },
     [actions, papers],
+  );
+  const handleReorderAwards = useCallback(
+    async (fromIndex: number, toIndex: number) => {
+      const result = await actions.reorder(
+        "awards",
+        arrayMove(awards, fromIndex, toIndex).map((item) => item.id),
+      );
+      return result.draftSaved;
+    },
+    [actions, awards],
   );
 
   const handleAvatarChange = useCallback(
@@ -572,6 +591,7 @@ function DashboardEditorContent({
   const confirmDeleteMessage = match(actions.pendingDelete)
     .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
     .with({ type: "paper" }, () => m.dashboard_confirm_delete_paper())
+    .with({ type: "award" }, () => m.dashboard_confirm_delete_award())
     .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
     .with({ type: "position" }, () => m.dashboard_confirm_delete_position())
     .with({ type: "project" }, () => m.dashboard_confirm_delete_project())
@@ -610,17 +630,20 @@ function DashboardEditorContent({
           actions={{
             addCertification: actions.addCertification,
             addPaper: actions.addPaper,
+            addAward: actions.addAward,
             addEducation: actions.addEducation,
             addPosition: actions.addPosition,
             addProject: actions.addProject,
             importProfileData: actions.importProfileData,
             deleteCertification: actions.requestDeleteCertification,
             deletePaper: actions.requestDeletePaper,
+            deleteAward: actions.requestDeleteAward,
             deleteEducation: actions.requestDeleteEducation,
             deletePosition: actions.requestDeletePosition,
             deleteProject: actions.requestDeleteProject,
             reorderCertifications: handleReorderCertifications,
             reorderPapers: handleReorderPapers,
+            reorderAwards: handleReorderAwards,
             reorderEducations: handleReorderEducations,
             reorderPositions: handleReorderPositions,
             reorderProjects: handleReorderProjects,
@@ -629,6 +652,7 @@ function DashboardEditorContent({
             setAppearance: actions.setAppearance,
             updateCertification: actions.updateCertification,
             updatePaper: actions.updatePaper,
+            updateAward: actions.updateAward,
             updateEducation: actions.updateEducation,
             updatePosition: actions.updatePosition,
             updateProject: actions.updateProject,
@@ -638,6 +662,7 @@ function DashboardEditorContent({
           avatarUrl={currentAvatarUrl}
           certifications={certifications}
           papers={papers}
+          awards={awards}
           educations={educations}
           fetchError={actions.fetchError}
           onPreferredLocaleChange={handlePreferredLocaleChange}

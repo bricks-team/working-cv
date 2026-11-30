@@ -67,7 +67,10 @@ async function publicationDocument(ctx: GraphQLContext, expectedRevision: number
       version: 1,
       displayName: document.profile?.displayName?.trim() || null,
       headline: document.profile?.headline?.trim() || null,
-      location: document.profile?.location?.trim() || null,
+      location:
+        document.profile?.contactLocation === undefined
+          ? document.profile?.location?.trim() || null
+          : null,
       documentRevision: stored.revision,
       updatedAt: new Date(),
     },
