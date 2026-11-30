@@ -15,7 +15,27 @@ import {
   formatCertificationDateRange,
 } from "../apps/web/src/lib/cv-date.ts";
 import { orderItems } from "../apps/web/src/lib/order-items.ts";
+import { createExperienceTimeline } from "../apps/web/src/lib/experience-timeline.ts";
 import { mergeProfileImportIntoDocument } from "../apps/web/src/lib/merge-profile-import.ts";
+
+test("experience timeline includes the final month and ends at the latest plotted month", () => {
+  const positions = [
+    { startDate: "2026-02", endDate: "2026-02" },
+    { startDate: "2026-08", endDate: null },
+  ];
+  const timeline = createExperienceTimeline(positions, new Date("2026-11-15T12:00:00Z"));
+  const [completed, current] = timeline.entries;
+
+  assert.equal(completed.width, 100 / 11);
+  assert.equal(current.width, (4 / 11) * 100);
+  assert.ok(Math.abs(current.left + current.width - 100) < 1e-10);
+
+  const january = createExperienceTimeline(
+    [{ startDate: "2027-01", endDate: null }],
+    new Date("2027-01-15T12:00:00Z"),
+  );
+  assert.equal(january.entries[0].width, 100);
+});
 
 test("month durations include both displayed months; certification dates never imply current work", () => {
   for (const year of [1900, 1999, 2000, 2024, 2099]) {
