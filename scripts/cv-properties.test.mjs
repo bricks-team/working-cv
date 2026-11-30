@@ -14,6 +14,7 @@ import {
   dateRangeDurationInMonths,
   formatCertificationDateRange,
 } from "../apps/web/src/lib/cv-date.ts";
+import { cvCompletionSteps, reviewCvPublication } from "../apps/web/src/lib/cv-review.ts";
 import { orderItems } from "../apps/web/src/lib/order-items.ts";
 import { createExperienceTimeline } from "../apps/web/src/lib/experience-timeline.ts";
 import { mergeProfileImportIntoDocument } from "../apps/web/src/lib/merge-profile-import.ts";
@@ -272,6 +273,21 @@ test("section layout keeps legacy defaults and excludes disabled entries only fr
     ["positions", "educations", "projects", "certifications", "papers", "awards"],
   );
   assert.deepEqual(createPublicCvDocument(document).projects, [regular]);
+  assert.equal(
+    reviewCvPublication(
+      { ...document, sectionLayout: resolveCvSectionLayout() },
+      document,
+    ).changedSections.includes("sectionLayout"),
+    false,
+  );
+  assert.equal(
+    cvCompletionSteps({
+      ...document,
+      sectionLayout: [{ id: "projects", enabled: false }],
+    }).experience,
+    false,
+  );
+  assert.equal(cvCompletionSteps(document).experience, true);
 
   const sectionLayout = [
     { id: "openSource", enabled: true },

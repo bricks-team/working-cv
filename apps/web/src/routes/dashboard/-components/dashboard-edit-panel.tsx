@@ -449,6 +449,7 @@ export function DashboardEditPanel({
                 }
                 getTitle={(project) => project.title}
                 items={projects.filter((project) => (project.section ?? "projects") === section)}
+                key={section}
                 onReorder={(from, to) => actions.reorderProjects(section, from, to)}
                 onRequestDelete={actions.deleteProject}
                 renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (

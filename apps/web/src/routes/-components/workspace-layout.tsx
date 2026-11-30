@@ -1,5 +1,14 @@
-import { getRouteApi, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { parseCvDocument, type CvSectionLayout } from "@working-cv/cv-document";
+import { useLazyLoadQuery } from "react-relay";
+import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
+import {
+  ClientOnly,
+  getRouteApi,
+  Outlet,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
+import { Suspense, useCallback, useState } from "react";
 import { routes } from "~/constants/routes";
 import { signOut } from "~/lib/auth-client";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
@@ -12,7 +21,11 @@ import {
   useLeaveGuard,
   useResetChanges,
 } from "../dashboard/-components/editor-changes";
-import type { DashboardSection } from "../dashboard/-components/dashboard-sections";
+import {
+  resolveDashboardSection,
+  type DashboardSection,
+} from "../dashboard/-components/dashboard-sections";
+import { DashboardPanelSkeleton } from "../dashboard/-components/dashboard-skeleton";
 import {
   WorkspaceIdentityContext,
   WorkspaceProfileContext,
@@ -31,37 +44,77 @@ export function WorkspaceLayout() {
   const updateIdentity = useCallback((patch: Partial<WorkspaceIdentity>) => {
     setIdentity((current) => ({ ...current, ...patch }));
   }, []);
+  const fallback = <WorkspaceShell identity={identity} loading />;
   return (
     <WorkspaceIdentityContext value={updateIdentity}>
       <WorkspaceProfileContext value={identity}>
         <EditorChangesProvider>
-          <WorkspaceShell identity={identity} />
+          <ClientOnly fallback={fallback}>
+            <Suspense fallback={fallback}>
+              <WorkspaceNavigation identity={identity} />
+            </Suspense>
+          </ClientOnly>
         </EditorChangesProvider>
       </WorkspaceProfileContext>
     </WorkspaceIdentityContext>
   );
 }
 
-function WorkspaceShell({ identity }: { readonly identity: WorkspaceIdentity }) {
+function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentity }) {
+  const data = useLazyLoadQuery<DashboardQuery>(
+    DashboardQueryRequest,
+    {},
+    { fetchPolicy: "store-and-network" },
+  );
+  const payload = data.viewer?.document?.payload;
+  return (
+    <WorkspaceShell
+      identity={identity}
+      sectionLayout={payload ? parseCvDocument(JSON.parse(payload)).sectionLayout : undefined}
+    />
+  );
+}
+
+function WorkspaceShell({
+  identity,
+  sectionLayout,
+  loading = false,
+}: {
+  readonly identity: WorkspaceIdentity;
+  readonly sectionLayout?: CvSectionLayout;
+  readonly loading?: boolean;
+}) {
   const location = useRouterState({ select: (state) => state.location });
   const navigate = useNavigate();
   const confirmLeave = useLeaveGuard();
   const resetChanges = useResetChanges();
-  const activeSection: DashboardSection =
+  const requestedSection: DashboardSection =
     location.pathname === routes.insights
       ? "insights"
       : location.pathname === routes.mcp
         ? "mcp"
         : (location.search.section ?? "profile");
 
+  const activeSection = loading
+    ? requestedSection
+    : resolveDashboardSection(requestedSection, sectionLayout);
+
   return (
     <DashboardShell
       {...getDashboardShellLabels()}
-      actions={getDashboardShellActions(identity.sectionLayout)}
+      actions={loading ? [] : getDashboardShellActions(sectionLayout)}
       activeSection={activeSection}
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}
-      editorPanel={<Outlet />}
+      editorPanel={
+        loading ? (
+          activeSection === "insights" || activeSection === "mcp" ? null : (
+            <DashboardPanelSkeleton activeSection={activeSection} />
+          )
+        ) : (
+          <Outlet />
+        )
+      }
       onAction={(section) => void navigate({ to: routes.dashboard, search: { section } })}
       onInsights={() => void navigate({ to: routes.insights })}
       onMcp={() => void navigate({ to: routes.mcp })}

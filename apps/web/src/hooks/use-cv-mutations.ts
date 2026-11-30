@@ -847,7 +847,8 @@ export function useCvMutations({
     requestDeleteProject,
     saveProfile,
     setAppearance,
-    setSectionLayout: (sectionLayout: CvSectionLayout) => persist({ ...document, sectionLayout }),
+    setSectionLayout: (sectionLayout: CvSectionLayout) =>
+      persist({ ...document, sectionLayout }, undefined, "dashboard.section_layout.update"),
     setExperienceTimelineVisibility,
     unpublish,
     updateCertification,

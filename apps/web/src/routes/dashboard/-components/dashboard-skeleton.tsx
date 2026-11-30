@@ -63,13 +63,15 @@ function DashboardPanelPreview({
                   ? m.dashboard_add_position()
                   : activeSection === "educations"
                     ? m.dashboard_add_education()
-                    : activeSection === "projects" || activeSection === "openSource"
+                    : activeSection === "projects"
                       ? m.dashboard_add_project()
-                      : activeSection === "papers"
-                        ? m.dashboard_add_paper()
-                        : activeSection === "awards"
-                          ? m.award_form_add()
-                          : m.dashboard_add_certification()}
+                      : activeSection === "openSource"
+                        ? m.cv_add_open_source()
+                        : activeSection === "papers"
+                          ? m.dashboard_add_paper()
+                          : activeSection === "awards"
+                            ? m.award_form_add()
+                            : m.dashboard_add_certification()}
               </Button.Label>
             </Button>
           </LayoutSkeleton>

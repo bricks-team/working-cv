@@ -19,7 +19,7 @@ import RotateCvShareTokenMutation from "~/__generated__/DashboardEditorRotateCvS
 import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/DashboardEditorRotateCvShareTokenMutation.graphql";
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
-import type { DashboardEditorSection } from "./dashboard-sections";
+import { resolveDashboardSection, type DashboardEditorSection } from "./dashboard-sections";
 import type { CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
 import { useCvMutations, type CvPublicationState } from "~/hooks/use-cv-mutations";
@@ -150,11 +150,7 @@ function DashboardEditorContent({
   preferredLocale,
   setDocument,
 }: DashboardEditorContentProps) {
-  const activeSection = resolveCvSectionLayout(document.sectionLayout).some(
-    ({ id, enabled }) => id === requestedSection && !enabled,
-  )
-    ? "settings"
-    : requestedSection;
+  const activeSection = resolveDashboardSection(requestedSection, document.sectionLayout);
   const resetChanges = useResetChanges();
   const [commitChangeUsername] =
     useMutation<DashboardEditorChangeUsernameMutation>(ChangeUsernameMutation);
@@ -187,9 +183,8 @@ function DashboardEditorContent({
       handle: currentHandle,
       avatarUrl: currentAvatarUrl,
       publicUrlEnabled: visibility === "public",
-      sectionLayout: document.sectionLayout,
     });
-  }, [currentHandle, currentAvatarUrl, document.sectionLayout, updateIdentity, visibility]);
+  }, [currentHandle, currentAvatarUrl, updateIdentity, visibility]);
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
