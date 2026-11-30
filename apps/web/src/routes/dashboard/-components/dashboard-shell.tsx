@@ -174,16 +174,18 @@ export function DashboardShell({
                   : title}
           </h1>
           <header
-            className="sticky top-0 z-20 hidden h-14 shrink-0 items-center justify-between border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"
+            className="sticky top-0 z-20 hidden h-14 shrink-0 items-center gap-dimension-2 border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"
             data-dashboard-mobile-header=""
           >
-            <HStack align="center" aria-label={homeLabel} as="a" href="/">
-              <WorkingCvWordmark className="h-3 w-auto" />
-            </HStack>
-
             <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
               <Dialog.Trigger
-                render={<IconButton aria-label={openNavigationLabel} icon={<PanelLeftIcon />} />}
+                render={
+                  <IconButton
+                    aria-label={openNavigationLabel}
+                    icon={<PanelLeftIcon />}
+                    size="xlarge"
+                  />
+                }
               />
               <Dialog.Content className="top-0 left-0 h-dvh max-h-none w-side-navigation-width-expanded max-w-full translate-x-0 translate-y-0 overscroll-contain rounded-none border-0 bg-transparent !p-0 shadow-none data-starting-style:-translate-x-full data-ending-style:-translate-x-full data-starting-style:scale-100 data-ending-style:scale-100 data-starting-style:opacity-100 data-ending-style:opacity-100 data-starting-style:will-change-transform data-ending-style:will-change-transform transition-transform duration-normal ease-easing-drawer motion-reduce:transition-none motion-reduce:duration-0">
                 <Dialog.Title className="sr-only">{sectionsLabel}</Dialog.Title>
@@ -219,6 +221,9 @@ export function DashboardShell({
                 </SideNavigation.Provider>
               </Dialog.Content>
             </Dialog.Root>
+            <HStack align="center" aria-label={homeLabel} as="a" href="/">
+              <WorkingCvWordmark className="h-3 w-auto" />
+            </HStack>
           </header>
 
           <Box
