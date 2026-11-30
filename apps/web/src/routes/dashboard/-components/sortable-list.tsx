@@ -20,7 +20,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripHorizontalIcon } from "@working-cv/icon";
 import { Box, cn, HStack, IconButton, VStack } from "@working-cv/design-system";
 import type { ReactNode } from "react";
-import { useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { m } from "~/paraglide/messages";
 
@@ -29,14 +29,18 @@ interface RowProps {
   dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
   dragLabel: string;
   overlay?: boolean;
+  compact: boolean;
 }
 
-export function SortableRow({ children, dragHandleProps, dragLabel, overlay = false }: RowProps) {
+function SortableRow({ children, dragHandleProps, dragLabel, compact, overlay = false }: RowProps) {
   return (
     <HStack
       align="center"
       className={cn(
-        "group/item h-[calc(var(--dimension-16)+var(--dimension-8))] w-full min-w-0 max-w-full rounded-container border border-border bg-background-layer-elevated px-dimension-3 py-dimension-3 transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
+        "group/item w-full min-w-0 max-w-full bg-background-layer-elevated transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none",
+        compact
+          ? "py-dimension-2"
+          : "h-[calc(var(--dimension-16)+var(--dimension-8))] rounded-container border border-border px-dimension-3 py-dimension-3 sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
         overlay
           ? "bg-background-layer-elevated shadow-elevation-overlay"
           : "focus-within:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:bg-background-neutral-weak-hover",
@@ -73,9 +77,10 @@ interface SortableItemProps {
   dragLabel: string;
   id: string;
   disabled: boolean;
+  compact: boolean;
 }
 
-function SortableItem({ id, children, dragLabel, disabled }: SortableItemProps) {
+function SortableItem({ id, children, dragLabel, disabled, compact }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled,
@@ -94,6 +99,7 @@ function SortableItem({ id, children, dragLabel, disabled }: SortableItemProps) 
       data-dragging={isDragging || undefined}
     >
       <SortableRow
+        compact={compact}
         dragHandleProps={{ ...attributes, ...listeners, disabled }}
         dragLabel={dragLabel}
       >
@@ -105,6 +111,9 @@ function SortableItem({ id, children, dragLabel, disabled }: SortableItemProps) 
 
 interface SortableListProps<T> {
   items: T[];
+  compact?: boolean;
+  disabled?: boolean;
+  getItemLabel?: (item: T) => string;
   keyExtractor: (item: T) => string;
   onReorder: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
   renderItem: (item: T) => ReactNode;
@@ -112,10 +121,14 @@ interface SortableListProps<T> {
 
 export function SortableList<T>({
   items,
+  compact = false,
+  disabled = false,
+  getItemLabel,
   keyExtractor,
   renderItem,
   onReorder,
 }: SortableListProps<T>) {
+  const contextId = useId();
   const [order, setOrder] = useState<{ source: T[]; items: T[] } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
@@ -143,7 +156,7 @@ export function SortableList<T>({
     setActiveId(null);
     setDragWidth(null);
 
-    if (pendingRef.current || !over || active.id === over.id) {
+    if (disabled || pendingRef.current || !over || active.id === over.id) {
       return;
     }
 
@@ -204,6 +217,7 @@ export function SortableList<T>({
     <DndContext
       accessibility={{ announcements }}
       collisionDetection={closestCenter}
+      id={contextId}
       modifiers={[restrictToVerticalAxis]}
       onDragCancel={handleDragCancel}
       onDragEnd={(event) => void handleDragEnd(event)}
@@ -211,11 +225,21 @@ export function SortableList<T>({
       sensors={sensors}
     >
       <SortableContext items={localIds} strategy={verticalListSortingStrategy}>
-        <VStack as="ul" className="w-full min-w-0" gap="x2">
+        <VStack
+          as={compact ? "ol" : "ul"}
+          className={cn("w-full min-w-0", compact && "divide-y divide-border")}
+          gap={compact ? undefined : "x2"}
+        >
           {localItems.map((item) => {
             const key = keyExtractor(item);
             return (
-              <SortableItem disabled={pending} dragLabel={dragLabel} id={key} key={key}>
+              <SortableItem
+                compact={compact}
+                disabled={disabled || pending}
+                dragLabel={getItemLabel ? `${dragLabel}: ${getItemLabel(item)}` : dragLabel}
+                id={key}
+                key={key}
+              >
                 {renderItem(item)}
               </SortableItem>
             );
@@ -237,7 +261,7 @@ export function SortableList<T>({
                 inert
                 style={dragWidth === null ? undefined : { width: dragWidth }}
               >
-                <SortableRow dragLabel={dragLabel} overlay>
+                <SortableRow compact={compact} dragLabel={dragLabel} overlay>
                   {renderItem(activeItem)}
                 </SortableRow>
               </Box>

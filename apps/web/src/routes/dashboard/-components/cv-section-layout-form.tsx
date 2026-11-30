@@ -1,12 +1,12 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { resolveCvSectionLayout, type CvSectionLayout } from "@working-cv/cv-document";
-import { Button, IconButton, Switch } from "@working-cv/design-system";
-import { ChevronDownIcon } from "@working-cv/icon";
+import { Button, Switch } from "@working-cv/design-system";
 import { useId, useState } from "react";
 import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { m } from "~/paraglide/messages";
 import { getDashboardSectionLabels } from "./dashboard-shell-config";
 import { useUnsavedWork } from "./editor-changes";
+import { SortableList } from "./sortable-list";
 
 export function CvSectionLayoutForm({
   layout,
@@ -47,13 +47,24 @@ export function CvSectionLayoutForm({
         {m.cv_section_layout()}
       </h3>
       <p className="text-body-small text-foreground-muted">{m.cv_section_layout_description()}</p>
-      <ol className="divide-y divide-border">
-        {sections.map(({ id, enabled }, index) => (
-          <li className="flex items-center justify-between gap-dimension-2 py-dimension-2" key={id}>
+      <SortableList
+        compact
+        disabled={saving}
+        getItemLabel={({ id }) => labels[id]}
+        items={sections}
+        keyExtractor={({ id }) => id}
+        onReorder={(from, to) => {
+          setSaved(false);
+          setDraft(arrayMove(sections, from, to));
+        }}
+        renderItem={({ id, enabled }) => (
+          <div className="flex items-center justify-between gap-dimension-2">
+            <span className="min-w-0 break-words text-label font-medium">{labels[id]}</span>
             <Switch
+              aria-label={labels[id]}
               checked={enabled}
+              className="shrink-0"
               disabled={saving}
-              label={labels[id]}
               onCheckedChange={(checked) => {
                 setSaved(false);
                 setDraft(
@@ -63,33 +74,9 @@ export function CvSectionLayoutForm({
                 );
               }}
             />
-            <div className="flex shrink-0 gap-dimension-1">
-              <IconButton
-                aria-label={m.cv_section_move_up({ section: labels[id] })}
-                disabled={saving || index === 0}
-                onClick={() => {
-                  setSaved(false);
-                  setDraft(arrayMove(sections, index, index - 1));
-                }}
-                type="button"
-                icon={<ChevronDownIcon className="rotate-180" />}
-                variant="ghost"
-              />
-              <IconButton
-                aria-label={m.cv_section_move_down({ section: labels[id] })}
-                disabled={saving || index === sections.length - 1}
-                onClick={() => {
-                  setSaved(false);
-                  setDraft(arrayMove(sections, index, index + 1));
-                }}
-                type="button"
-                icon={<ChevronDownIcon />}
-                variant="ghost"
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
+          </div>
+        )}
+      />
       <div className="flex flex-wrap items-center gap-dimension-3">
         <Button disabled={!changed} loading={saving} type="submit">
           {m.cv_section_layout_save()}

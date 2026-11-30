@@ -577,8 +577,6 @@
   "cv_manage_open_source": "オープンソースへの貢献を管理",
   "cv_section_layout": "履歴書のセクション",
   "cv_section_layout_description": "編集メニューと履歴書に表示する項目や順序を設定します。非表示にしても登録内容は保持されます。",
-  "cv_section_move_up": "{section}を上へ移動",
-  "cv_section_move_down": "{section}を下へ移動",
   "cv_section_layout_save": "構成を保存",
   "cv_section_layout_saved": "構成を保存しました。",
   "cv_awards": "受賞歴",
