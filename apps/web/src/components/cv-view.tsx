@@ -718,7 +718,7 @@ function CvEntry({
   return (
     <Grid
       as="article"
-      className="gap-y-dimension-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-dimension-8"
+      className="gap-y-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
       <Box className="min-w-0">
