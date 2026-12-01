@@ -98,6 +98,7 @@ export function DashboardShell({
     desktopMediaQuery.addEventListener("change", closeMobileNavigation);
     return () => desktopMediaQuery.removeEventListener("change", closeMobileNavigation);
   }, []);
+  const previewColumn = activeSection === "me" && "flex flex-1 flex-col";
   const navigationProps = {
     actions,
     activeSection,
@@ -228,11 +229,11 @@ export function DashboardShell({
           </header>
 
           <Box
-            className="min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6"
+            className={cn("min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6", previewColumn)}
             data-dashboard-content=""
           >
-            <Box className="mx-auto w-full max-w-4xl">
-              <section>
+            <Box className={cn("mx-auto w-full max-w-4xl", previewColumn)}>
+              <section className={cn(previewColumn)}>
                 <h2 className="sr-only">{editorLabel}</h2>
                 {editorPanel}
               </section>
