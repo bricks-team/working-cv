@@ -15,6 +15,7 @@ import {
   type DashboardAction,
 } from "./dashboard-navigation-content";
 import type { CvSection } from "~/components/cv-view";
+import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
 interface DashboardShellProps {
@@ -35,6 +36,7 @@ interface DashboardShellProps {
   readonly onMcp?: () => void;
   readonly onSignOut: () => void;
   readonly openNavigationLabel: string;
+  readonly previewBackgroundColor?: string;
   readonly profileHref?: string;
   readonly insightsHref: string;
   readonly insightsLabel: string;
@@ -67,6 +69,7 @@ export function DashboardShell({
   onMcp,
   onSignOut,
   openNavigationLabel,
+  previewBackgroundColor,
   profileHref,
   insightsHref,
   insightsLabel,
@@ -99,6 +102,13 @@ export function DashboardShell({
     return () => desktopMediaQuery.removeEventListener("change", closeMobileNavigation);
   }, []);
   const previewColumn = activeSection === "me" && "flex flex-1 flex-col";
+  const previewStyle =
+    activeSection === "me" && previewBackgroundColor
+      ? {
+          backgroundColor: previewBackgroundColor,
+          color: createCvAppearancePalette(previewBackgroundColor).secondaryTextColor,
+        }
+      : undefined;
   const navigationProps = {
     actions,
     activeSection,
@@ -231,6 +241,7 @@ export function DashboardShell({
           <Box
             className={cn("min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6", previewColumn)}
             data-dashboard-content=""
+            style={previewStyle}
           >
             <Box className={cn("mx-auto w-full max-w-4xl", previewColumn)}>
               <section className={cn(previewColumn)}>
