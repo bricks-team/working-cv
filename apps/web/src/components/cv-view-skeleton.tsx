@@ -4,7 +4,7 @@ import { m } from "~/paraglide/messages";
 function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean }) {
   return (
     <Grid
-      className="gap-y-dimension-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-dimension-8"
+      className="gap-y-dimension-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-cv-skeleton-entry=""
     >
       <VStack className="gap-0">
