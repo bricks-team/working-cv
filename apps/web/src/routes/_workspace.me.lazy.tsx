@@ -37,6 +37,7 @@ function MyCv() {
         createPublicCvDocument(parseCvDocumentPayload(document.payload, document.version)),
       )}
       avatarUrl={avatarUrl}
+      layout="workspace"
       privateImages
       username={handle}
     />

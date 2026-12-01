@@ -103,7 +103,7 @@ export function CvPreviewDialog({
             <CvView
               {...toCvViewData(visible)}
               avatarUrl={avatarUrl}
-              embedded
+              layout="dialog"
               privateImages
               localImageUrls={localImageUrls}
               username={username}
