@@ -12,6 +12,7 @@ import { Suspense, useCallback, useState } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { routes } from "~/constants/routes";
 import { signOut } from "~/lib/auth-client";
+import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
 import {
   getDashboardShellActions,
@@ -67,22 +68,28 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
     { fetchPolicy: "store-and-network" },
   );
   const payload = data.viewer?.document?.payload;
+  const document = payload ? parseCvDocument(JSON.parse(payload)) : undefined;
   return (
     <WorkspaceShell
       identity={identity}
+      previewBackgroundColor={
+        document ? (document.appearance ?? defaultCvAppearance).backgroundColor : undefined
+      }
       publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
-      sectionLayout={payload ? parseCvDocument(JSON.parse(payload)).sectionLayout : undefined}
+      sectionLayout={document?.sectionLayout}
     />
   );
 }
 
 function WorkspaceShell({
   identity,
+  previewBackgroundColor,
   sectionLayout,
   publicUrlEnabled = false,
   loading = false,
 }: {
   readonly identity: WorkspaceIdentity;
+  readonly previewBackgroundColor?: string;
   readonly sectionLayout?: CvSectionLayout;
   readonly loading?: boolean;
   readonly publicUrlEnabled?: boolean;
@@ -138,6 +145,7 @@ function WorkspaceShell({
       }}
       sectionHref={(section) => `${routes.dashboard}?section=${section}`}
       profileHref={publicUrlEnabled ? `/${identity.handle}` : undefined}
+      previewBackgroundColor={previewBackgroundColor}
     />
   );
 }
