@@ -72,9 +72,7 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
   return (
     <WorkspaceShell
       identity={identity}
-      previewBackgroundColor={
-        document ? (document.appearance ?? defaultCvAppearance).backgroundColor : undefined
-      }
+      previewBackgroundColor={(document?.appearance ?? defaultCvAppearance).backgroundColor}
       publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
       sectionLayout={document?.sectionLayout}
     />
