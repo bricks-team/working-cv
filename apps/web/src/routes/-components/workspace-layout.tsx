@@ -9,7 +9,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { Suspense, useCallback, useState } from "react";
-import { CvViewSkeleton } from "~/components/cv-view-skeleton";
+import { MyCvPending } from "./my-cv-pending";
 import { routes } from "~/constants/routes";
 import { signOut } from "~/lib/auth-client";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
@@ -114,7 +114,7 @@ function WorkspaceShell({
       editorPanel={
         loading ? (
           activeSection === "me" ? (
-            <CvViewSkeleton />
+            <MyCvPending />
           ) : activeSection === "insights" || activeSection === "mcp" ? null : (
             <DashboardPanelSkeleton activeSection={activeSection} />
           )
