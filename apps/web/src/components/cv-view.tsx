@@ -78,7 +78,7 @@ interface CvViewProps {
   papers?: CvPaper[];
   awards?: CvAward[];
   editable?: boolean;
-  embedded?: boolean;
+  layout?: "page" | "workspace" | "dialog";
   privateImages?: boolean;
   localImageUrls?: Readonly<Record<string, string>>;
   educations?: CvEducation[];
@@ -105,7 +105,7 @@ export function CvView({
   username,
   shareToken,
   editable = false,
-  embedded = false,
+  layout = "page",
   privateImages = editable,
   localImageUrls,
   onEditSection,
@@ -418,9 +418,9 @@ export function CvView({
     <Flex
       className={cn(
         "relative isolate mx-auto w-full max-w-4xl min-w-0 gap-10 px-global-gutter py-dimension-10 sm:gap-14 sm:px-dimension-8",
-        embedded
-          ? "rounded-container"
-          : "min-h-svh before:pointer-events-none before:fixed before:inset-0 before:-z-[1] before:bg-[var(--cv-background)] before:content-[''] sm:py-20 lg:px-0 lg:py-24",
+        layout === "dialog" ? "rounded-container" : "min-h-svh sm:py-20 lg:px-0 lg:py-24",
+        layout === "page" &&
+          "before:pointer-events-none before:fixed before:inset-0 before:-z-[1] before:bg-[var(--cv-background)] before:content-['']",
       )}
       data-cv-theme={appearance.backgroundColor}
       data-public-cv=""
