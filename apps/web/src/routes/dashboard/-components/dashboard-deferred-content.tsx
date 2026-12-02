@@ -27,9 +27,7 @@ function LoadingContent({
   failed = false,
   onRetry,
   onCancel,
-  title,
 }: {
-  readonly title?: string;
   readonly failed?: boolean;
   readonly onRetry?: () => void;
   readonly onCancel?: () => void;
@@ -55,7 +53,7 @@ function LoadingContent({
       <Dialog.Content size="small">
         <Dialog.Close aria-label={m.dashboard_review_close()} />
         <Dialog.Header>
-          <Dialog.Title>{title ?? m.dashboard_review_title()}</Dialog.Title>
+          <Dialog.Title>{m.dashboard_review_title()}</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>{content}</Dialog.Body>
         <Dialog.Footer>
@@ -72,11 +70,9 @@ export function DashboardDeferredContent<Props extends object>({
   load,
   componentProps,
   onCancel,
-  loadingTitle,
 }: {
   readonly load: () => Promise<{ default: ComponentType<Props> }>;
   readonly componentProps: Props;
-  readonly loadingTitle?: string;
   readonly onCancel?: () => void;
 }) {
   const [attempt, setAttempt] = useState(0);
@@ -92,11 +88,10 @@ export function DashboardDeferredContent<Props extends object>({
           failed
           onRetry={() => setAttempt((current) => current + 1)}
           onCancel={onCancel}
-          title={loadingTitle}
         />
       }
     >
-      <Suspense fallback={<LoadingContent onCancel={onCancel} title={loadingTitle} />}>
+      <Suspense fallback={<LoadingContent onCancel={onCancel} />}>
         <Deferred {...componentProps} />
       </Suspense>
     </ContentBoundary>

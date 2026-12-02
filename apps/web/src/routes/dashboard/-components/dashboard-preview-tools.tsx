@@ -41,7 +41,7 @@ export function DashboardPreviewTools({
   const completed = steps.filter(({ done }) => done).length;
   if (completed === steps.length) return null;
   return (
-    <Box className="mb-dimension-4">
+    <Box className="mt-dimension-4">
       <section
         aria-labelledby={titleId}
         className="rounded-container border border-stroke-neutral p-dimension-4"

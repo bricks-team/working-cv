@@ -8,7 +8,7 @@ import {
 import { arrayMove } from "@dnd-kit/sortable";
 import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
@@ -34,6 +34,8 @@ import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
 import { DashboardEditorPanel } from "./dashboard-editor-panel";
+import { DashboardPreviewTools } from "./dashboard-preview-tools";
+import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import styles from "./dashboard-editor.module.css";
 import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
@@ -44,17 +46,11 @@ import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { useResetChanges } from "./editor-changes";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
-const DashboardPreviewTools = lazy(async () => ({
-  default: (await import("./dashboard-preview-tools")).DashboardPreviewTools,
-}));
 const loadCvPreview = async () => ({
   default: (await import("./dashboard-preview")).CvPreviewDialog,
 });
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
-const loadPdfExportOptions = async () => ({
-  default: (await import("./pdf-export-options-modal")).PdfExportOptionsModal,
-});
 
 function accountExportFilename(username: string) {
   const date = new Date().toISOString().slice(0, 10);
@@ -617,17 +613,6 @@ function DashboardEditorContent({
   return (
     <Box className={styles.ready} data-dashboard-ready="">
       <>
-        {activeSection !== "settings" ? (
-          <Suspense fallback={null}>
-            <DashboardPreviewTools
-              document={document}
-              onSectionChange={(section) => {
-                if (section !== activeSection)
-                  void navigate({ to: "/dashboard", search: { section } });
-              }}
-            />
-          </Suspense>
-        ) : null}
         {actions.publicationError ? (
           <Callout className="mb-dimension-3" tone="warning">
             <p>{actions.publicationError}</p>
@@ -706,6 +691,15 @@ function DashboardEditorContent({
           appearance={document.appearance ?? defaultCvAppearance}
           username={currentHandle}
         />
+        {activeSection !== "settings" ? (
+          <DashboardPreviewTools
+            document={document}
+            onSectionChange={(section) => {
+              if (section !== activeSection)
+                void navigate({ to: "/dashboard", search: { section } });
+            }}
+          />
+        ) : null}
       </>
 
       <ConfirmModal
@@ -735,17 +729,12 @@ function DashboardEditorContent({
         />
       ) : null}
       {pdfExportOptionsOpen ? (
-        <DashboardDeferredContent
-          load={loadPdfExportOptions}
-          onCancel={() => setPdfExportOptionsOpen(false)}
-          loadingTitle={m.profile_form_export_pdf_options_title()}
-          componentProps={{
-            data: cvPdfData,
-            initialSelection: pdfSelection ?? undefined,
-            onConfirm: handleExportPdfSelection,
-            onOpenChange: setPdfExportOptionsOpen,
-            open: true,
-          }}
+        <PdfExportOptionsModal
+          data={cvPdfData}
+          initialSelection={pdfSelection ?? undefined}
+          onConfirm={handleExportPdfSelection}
+          onOpenChange={setPdfExportOptionsOpen}
+          open
         />
       ) : null}
     </Box>
