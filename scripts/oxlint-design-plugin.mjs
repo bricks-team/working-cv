@@ -67,35 +67,39 @@ function staticClasses(check) {
 }
 
 function tokenError(utility, declarations) {
-  const radius = /^rounded(?:-(?:ss|se|es|ee|tl|tr|bl|br|s|e|t|r|b|l))?(?:-(.+))?$/.exec(utility);
-  if (radius && !semanticRadii.has(`--radius-${radius[1] ?? ""}`))
+  const radius = /^rounded(?:-(?:ss|se|es|ee|tl|tr|bl|br|s|e|t|r|b|l))?(?:-(?<name>.+))?$/.exec(
+    utility,
+  );
+  if (radius && !semanticRadii.has(`--radius-${radius.groups.name ?? ""}`))
     return "Use a declared semantic radius, such as rounded-control or rounded-container.";
   const color =
-    /^(?:text|bg|border(?:-[xysetrbl])?|divide|outline|ring(?:-offset)?|fill|stroke|decoration)-((?:background|foreground|stroke|focus|surface|text|border|primary|divider)(?:-[\w-]+)?)$/.exec(
+    /^(?:text|bg|border(?:-[xysetrbl])?|divide|outline|ring(?:-offset)?|fill|stroke|decoration)-(?<name>(?:background|foreground|stroke|focus|surface|text|border|primary|divider)(?:-[\w-]+)?)$/.exec(
       utility,
-    );
-  if (color && !declarations.has(`--color-${color[1]}`))
-    return `The color token --color-${color[1]} is not declared.`;
+    )?.groups.name;
+  if (color && !declarations.has(`--color-${color}`))
+    return `The color token --color-${color} is not declared.`;
   const dimension =
-    /^(?:[mp][xysetrbl]?|gap(?:-[xy])?|w|h|size|min-[wh]|max-[wh]|top|right|bottom|left|start|end|inset(?:-[xy])?)-((?:dimension|control-height|component-icon|side-navigation-width)-[\w-]+)$/.exec(
+    /^(?:[mp][xysetrbl]?|gap(?:-[xy])?|w|h|size|min-[wh]|max-[wh]|top|right|bottom|left|start|end|inset(?:-[xy])?)-(?<name>(?:dimension|control-height|component-icon|side-navigation-width)-[\w-]+)$/.exec(
       utility,
-    );
-  if (dimension && !declarations.has(`--spacing-${dimension[1]}`))
-    return `The spacing token --spacing-${dimension[1]} is not declared.`;
-  const duration = /^duration-(.+)$/.exec(utility);
+    )?.groups.name;
+  if (dimension && !declarations.has(`--spacing-${dimension}`))
+    return `The spacing token --spacing-${dimension} is not declared.`;
+  const duration = /^duration-(?<name>.+)$/.exec(utility)?.groups.name;
   if (
     duration &&
-    duration[1] !== "0" &&
-    !duration[1].startsWith("[var(") &&
-    !declarations.has(`--duration-${duration[1]}`)
+    duration !== "0" &&
+    !duration.startsWith("[var(") &&
+    !declarations.has(`--duration-${duration}`)
   )
     return "Use a declared duration, such as duration-fast or duration-normal.";
   if (utility === "text-md") return "text-md is not a typography token. Use text-body.";
-  const typography = /^text-((?:body|caption|heading|title|label|field)(?:-[\w-]+)?)$/.exec(
-    utility,
-  );
-  if (typography && !declarations.has(`--text-${typography[1]}`))
-    return `The typography token --text-${typography[1]} is not declared.`;
+  if (
+    /^(?:text-(?:body|caption|heading|title|label|field)(?:-[\w-]+)?|(?:text|leading)-t\d+)$/.test(
+      utility,
+    ) &&
+    !declarations.has(`--${utility}`)
+  )
+    return `The typography token --${utility} is not declared.`;
   return null;
 }
 

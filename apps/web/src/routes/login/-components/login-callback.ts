@@ -1,5 +1,11 @@
 import { resolveBrowserApi } from "~/lib/browser-api/client";
 
+export function validateAuthCallbackSearch(search: Record<string, unknown>): {
+  callbackUrl?: string;
+} {
+  return { callbackUrl: parseLoginCallbackUrl(search.callbackUrl) };
+}
+
 export function parseLoginCallbackUrl(value: unknown): string | undefined {
   if (typeof value !== "string") return;
   try {

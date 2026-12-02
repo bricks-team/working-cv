@@ -159,7 +159,8 @@ export function createGuardedMediaBucket(
       if (property === "put")
         return (key: string, value: Parameters<R2Bucket["put"]>[1], options?: R2PutOptions) => {
           const userId =
-            parseAvatarObjectKey(key)?.userId ?? /^cv-images\/([^/]+)\/[^/]+\.webp$/.exec(key)?.[1];
+            parseAvatarObjectKey(key)?.userId ??
+            /^cv-images\/(?<userId>[^/]+)\/[^/]+\.webp$/.exec(key)?.groups?.userId;
           if (!userId) throw new Error("Invalid account media key");
           return createRuntimeMediaWriteService(bindings, accountIsActive).write(userId, key, () =>
             target.put(key, value, options),

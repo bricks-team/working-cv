@@ -6,20 +6,23 @@ export const MEDIA_JOURNAL_PREFIX = "working-cv:media-write:";
 export async function verifyMediaJournalKeys({
   activeKeyId,
   cipher,
-  entries,
+  keys,
+  read,
 }: {
   activeKeyId: string;
   cipher: CvDocumentCipher;
-  entries: readonly { name: string; payload: string }[];
+  keys: readonly { name: string }[];
+  read: (name: string) => Promise<string | null>;
 }) {
-  await forEachBatch(entries, async ({ name, payload }) => {
+  await forEachBatch(keys, async ({ name }) => {
     if (!name.startsWith(MEDIA_JOURNAL_PREFIX)) throw new Error("Invalid media journal key");
-    if (encryptedCvDocumentKeyId(payload) !== activeKeyId) {
+    const payload = await read(name);
+    if (!payload || encryptedCvDocumentKeyId(payload) !== activeKeyId) {
       throw new Error(
         "Pending media cleanup still requires an inactive key; retain previous keys until cleanup is reconciled",
       );
     }
     await cipher.decrypt(payload, `media-write:${name.slice(MEDIA_JOURNAL_PREFIX.length)}`, 1);
   });
-  return entries.length;
+  return keys.length;
 }

@@ -200,7 +200,7 @@ export function ProjectForm({
                 <Field.Label>{m.project_form_tags()}</Field.Label>
                 <TagPickerField
                   ariaLabel={m.project_form_tags()}
-                  candidates={[...projectTagCandidates]}
+                  candidates={projectTagCandidates}
                   onValueChange={field.handleChange}
                   placeholder={m.project_form_tags_placeholder()}
                   value={field.state.value}

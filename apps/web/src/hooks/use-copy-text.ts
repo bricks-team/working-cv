@@ -1,20 +1,20 @@
 import { useState } from "react";
 
 export function useCopyText(value: string) {
-  const [copying, setCopying] = useState(false);
-  const [result, setResult] = useState<{ value: string; state: "copied" | "failed" } | null>(null);
+  const [result, setResult] = useState<{
+    value: string;
+    state: "copying" | "copied" | "failed";
+  } | null>(null);
+  const copying = result?.state === "copying";
 
   const copy = async () => {
     if (!value || copying) return;
-    setCopying(true);
-    setResult(null);
+    setResult({ value, state: "copying" });
     try {
       await navigator.clipboard.writeText(value);
       setResult({ value, state: "copied" });
     } catch {
       setResult({ value, state: "failed" });
-    } finally {
-      setCopying(false);
     }
   };
 

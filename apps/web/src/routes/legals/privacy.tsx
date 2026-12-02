@@ -21,9 +21,9 @@ const contentMap = {
 
 export const Route = createFileRoute("/legals/privacy")({
   component: PrivacyPolicyPage,
-  head: () =>
-    createPageHead(m.page_title_privacy(), {
-      description: m.metadata_description(),
+  head: ({ match: { search } }) =>
+    createPageHead(m.page_title_privacy({}, { locale: search.lang }), {
+      description: m.metadata_description({}, { locale: search.lang }),
       pathname: routes.legals.privacy,
     }),
   validateSearch: validateDocumentLanguageSearch,
@@ -41,7 +41,6 @@ function PrivacyPolicyPage() {
       onLocaleChange={(nextLocale) =>
         void navigate({ replace: true, search: { lang: nextLocale }, to: "/legals/privacy" })
       }
-      title={m.page_title_privacy({}, { locale })}
     />
   );
 }

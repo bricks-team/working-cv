@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
-import { promisify } from "node:util";
+import { parseArgs, promisify } from "node:util";
 
 type QueryParameters = Array<string | number | null>;
 type RemoteD1Query = (sql: string, params?: QueryParameters) => Promise<unknown[]>;
@@ -42,6 +42,41 @@ function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
+}
+
+export function readD1Target() {
+  const {
+    values: { local, remote, "persist-to": directories },
+  } = parseArgs({
+    options: {
+      local: { type: "boolean", default: false },
+      remote: { type: "boolean", default: false },
+      "persist-to": { type: "string", multiple: true },
+    },
+  });
+  if (remote === local) throw new Error("Choose exactly one D1 target with --local or --remote");
+  const persistTo = directories?.[0];
+  if (directories && (directories.length !== 1 || !persistTo))
+    throw new Error("Pass --persist-to once with a directory");
+  if (remote && persistTo) throw new Error("--persist-to is only valid with --local");
+  return { remote, persistTo };
+}
+
+export function readD1Rows(statements: unknown, count: number): unknown[] {
+  if (!Array.isArray(statements) || statements.length !== count) {
+    throw new Error("Unexpected D1 statement count");
+  }
+  return statements.flatMap((statement: unknown) => {
+    const { success, results } = record(statement);
+    if (
+      success !== true ||
+      !Array.isArray(results) ||
+      results.some((row: unknown) => row === null || typeof row !== "object" || Array.isArray(row))
+    ) {
+      throw new Error("Invalid D1 statement result");
+    }
+    return results;
+  });
 }
 
 function credentialHeaders(value: unknown): Record<string, string> {
@@ -141,19 +176,10 @@ export async function createRemoteD1Query(
       });
       if (!response.ok) throw new Error();
       const body = record(await response.json());
-      if (
-        body.success !== true ||
-        !Array.isArray(body.result) ||
-        body.result.length === 0 ||
-        (Array.isArray(body.errors) && body.errors.length > 0)
-      ) {
+      if (body.success !== true || (Array.isArray(body.errors) && body.errors.length > 0)) {
         throw new Error();
       }
-      return body.result.flatMap((result: unknown) => {
-        const statement = record(result);
-        if (statement.success !== true || !Array.isArray(statement.results)) throw new Error();
-        return statement.results;
-      });
+      return readD1Rows(body.result, 1);
     } catch {
       throw new Error("Remote D1 query failed; inspect the operation outcome before retrying");
     }

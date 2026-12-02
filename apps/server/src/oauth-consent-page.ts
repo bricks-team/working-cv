@@ -35,7 +35,7 @@ input[type=checkbox]{accent-color:var(--brand);height:18px;margin:2px 0 0;width:
 .optional{color:var(--foreground-muted);font-size:12px}
 .actions{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:24px}
 button{border:1px solid transparent;border-radius:10px;cursor:pointer;font:600 14px/1.25 var(--font-sans);min-height:40px;padding:10px 14px;transition:background-color 100ms cubic-bezier(.2,0,0,1),scale 100ms cubic-bezier(.2,0,0,1)}
-button:active{scale:.96}
+@media (prefers-reduced-motion:no-preference){button:active{scale:.96}}
 button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 .approve{background:var(--brand);color:var(--on-brand)}
 .deny{background:var(--background-neutral);color:var(--foreground-neutral)}

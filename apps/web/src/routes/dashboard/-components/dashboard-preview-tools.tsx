@@ -15,29 +15,31 @@ export function DashboardPreviewTools({
 }) {
   const titleId = useId();
   const completion = cvCompletionSteps(document);
+  const layout = resolveCvSectionLayout(document.sectionLayout);
+  const experienceSection = (["positions", "educations", "projects", "openSource"] as const).find(
+    (section) => layout.some(({ id, enabled }) => id === section && enabled),
+  );
   const steps = [
     {
       done: completion.profile,
       label: m.dashboard_onboarding_profile(),
       section: "profile" as const,
     },
-    {
-      done: completion.experience,
-      label: m.dashboard_onboarding_experience(),
-      section: "positions" as const,
-    },
+    ...(experienceSection
+      ? [
+          {
+            done: completion.experience,
+            label: m.dashboard_onboarding_experience(),
+            section: experienceSection,
+          },
+        ]
+      : []),
     {
       done: completion.contact,
       label: m.dashboard_onboarding_contact(),
       section: "profile" as const,
     },
-  ].filter(
-    ({ section }) =>
-      section === "profile" ||
-      resolveCvSectionLayout(document.sectionLayout).some(
-        ({ id, enabled }) => section === id && enabled,
-      ),
-  );
+  ];
   const completed = steps.filter(({ done }) => done).length;
   if (completed === steps.length) return null;
   return (

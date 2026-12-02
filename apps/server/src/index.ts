@@ -89,14 +89,14 @@ export function createServer({
   };
 }
 
-const runtimeByDatabase = new WeakMap<D1Database, ReturnType<typeof createServer>>();
+const runtimeByBindings = new WeakMap<ServerBindings, ReturnType<typeof createServer>>();
 
 function getRuntime(bindings: ServerBindings) {
-  const database = requireDbBinding(bindings.DB);
-  const cached = runtimeByDatabase.get(database);
+  const cached = runtimeByBindings.get(bindings);
   if (cached) {
     return cached;
   }
+  requireDbBinding(bindings.DB);
   const server = createServer({
     allowedOrigins: parseServerEnv(bindings).WEB_ORIGINS,
     handleAccount: createRuntimeAccountHandler(bindings),
@@ -110,7 +110,7 @@ function getRuntime(bindings: ServerBindings) {
     handleGraphQL: createGraphQLHandler(bindings),
     handleLegalAcceptance: createLegalAcceptanceHandler(bindings),
   });
-  runtimeByDatabase.set(database, server);
+  runtimeByBindings.set(bindings, server);
   return server;
 }
 

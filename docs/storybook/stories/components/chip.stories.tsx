@@ -10,7 +10,7 @@ function ChipCatalog() {
       <Chip.Toggle defaultChecked>
         <Chip.Label>Toggle chip</Chip.Label>
       </Chip.Toggle>
-      <Chip.RadioRoot defaultValue="first">
+      <Chip.RadioRoot aria-label="Position" defaultValue="first">
         <Chip.RadioItem value="first">
           <Chip.Label>First</Chip.Label>
         </Chip.RadioItem>

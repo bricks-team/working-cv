@@ -1,9 +1,9 @@
-import { getAuth, getActiveSession, isActiveUser } from "~/auth";
+import { getActiveSession, isActiveUser } from "~/auth";
 import { createCvDocumentCipher, type CvDocumentCipher } from "~/cv-document-crypto";
 import { type Database, getDb } from "~/db";
 import { cvDocumentKeyringFromEnv, parseServerEnv, type ServerBindings } from "~/env";
 
-type Session = Awaited<ReturnType<Awaited<ReturnType<typeof getAuth>>["api"]["getSession"]>>;
+type Session = Awaited<ReturnType<typeof getActiveSession>>;
 
 export interface GraphQLContext {
   bindings: ServerBindings;

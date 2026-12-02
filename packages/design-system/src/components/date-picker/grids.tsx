@@ -38,35 +38,35 @@ function stateAttributes(state: CellState, today: boolean, disabled: boolean) {
 }
 
 export function DayGrid({
-  focused,
   getState,
   gridLabel,
   locale,
   max,
   min,
-  month,
   onFocusChange,
+  onPageChange,
   onSelect,
   today,
+  viewDate,
   weekDayLabels: labels,
   weekStartsOn,
 }: {
-  focused: CalendarDate;
   getState: CellStateResolver;
   gridLabel: string;
   locale: string;
   max?: CalendarDate;
   min?: CalendarDate;
-  month: CalendarDate;
   onFocusChange: (date: CalendarDate) => void;
+  onPageChange: (month: CalendarDate) => void;
   onSelect: (date: CalendarDate) => void;
   today: CalendarDate;
+  viewDate: CalendarDate;
   weekDayLabels: readonly { key: string; long: string; short: string }[];
   weekStartsOn: WeekDay;
 }) {
   const dayFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" });
   const numberFormatter = new Intl.NumberFormat(locale);
-  const weeks = buildMonthWeeks(month, weekStartsOn);
+  const weeks = buildMonthWeeks(viewDate, weekStartsOn);
 
   const moveFocus = (date: CalendarDate, event: KeyboardEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -80,8 +80,11 @@ export function DayGrid({
     if (event.key === "ArrowDown") moveFocus(addDays(date, 7), event);
     if (event.key === "Home") moveFocus(startOfWeek(date, weekStartsOn), event);
     if (event.key === "End") moveFocus(addDays(startOfWeek(date, weekStartsOn), 6), event);
-    if (event.key === "PageUp") moveFocus(addMonths(date, event.shiftKey ? -12 : -1), event);
-    if (event.key === "PageDown") moveFocus(addMonths(date, event.shiftKey ? 12 : 1), event);
+    if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+      const months = event.shiftKey ? 12 : 1;
+      onPageChange(addMonths(date, event.key === "PageUp" ? -months : months));
+    }
   };
 
   const rows = weeks.map((week) => {
@@ -90,7 +93,7 @@ export function DayGrid({
       key: date ? dateKey(date) : `${labels[index]?.key ?? index}-blank`,
     }));
     const anchor = week.find((date) => date != null);
-    return { cells, key: anchor ? `week-${dateKey(anchor)}` : `${dateKey(month)}-week` };
+    return { cells, key: anchor ? `week-${dateKey(anchor)}` : `${dateKey(viewDate)}-week` };
   });
 
   return (
@@ -125,7 +128,7 @@ export function DayGrid({
                     data-calendar-date={dateKey(date)}
                     onClick={() => !disabled && onSelect(date)}
                     onKeyDown={handleKeyDown(date)}
-                    tabIndex={isSameDate(date, focused) ? 0 : -1}
+                    tabIndex={isSameDate(date, viewDate) ? 0 : -1}
                     type="button"
                     {...attributes}
                   >

@@ -490,7 +490,7 @@
   "profile_form_visibility_unlisted": "링크가 있는 사람",
   "profile_form_visibility_public": "전체 공개",
   "profile_form_visibility_private_description": "이력서가 편집기 안에만 남아요. 공개 주소와 공유 링크 모두 열리지 않아요.",
-  "profile_form_visibility_unlisted_description": "공유 링크를 보낸 사람만 볼 수 있어요. 검색 결과에는 나오지 않아요.",
+  "profile_form_visibility_unlisted_description": "공유 링크만 있으면 전달받은 사람도 이력서를 볼 수 있어요. 검색 엔진에는 이 페이지를 검색 결과에 표시하지 않도록 요청해요.",
   "profile_form_visibility_public_description": "주소를 아는 누구나 볼 수 있고 검색 결과에도 나올 수 있어요.",
   "dashboard_snackbar_unlisted": "이제 공유 링크로만 이력서를 열 수 있어요.",
   "dashboard_snackbar_appearance_updated": "이력서 테마를 저장했어요.",

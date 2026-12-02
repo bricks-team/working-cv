@@ -4,9 +4,7 @@ import { routes } from "~/constants/routes";
 import { getServerSession } from "~/lib/session.functions";
 import { createPageHead } from "~/lib/page-metadata";
 import { m } from "~/paraglide/messages";
-import { parseLoginCallbackUrl } from "./-components/login-callback";
-
-type LoginSearch = { callbackUrl?: string };
+import { validateAuthCallbackSearch } from "./-components/login-callback";
 
 export const Route = createFileRoute("/login")({
   beforeLoad: async ({ search }) => {
@@ -24,10 +22,7 @@ export const Route = createFileRoute("/login")({
       description: m.metadata_description(),
       pathname: routes.login,
     }),
-  validateSearch: (search: Record<string, unknown>): LoginSearch => {
-    const callbackUrl = parseLoginCallbackUrl(search.callbackUrl);
-    return callbackUrl ? { callbackUrl } : {};
-  },
+  validateSearch: validateAuthCallbackSearch,
 });
 
 function LoginRoute() {

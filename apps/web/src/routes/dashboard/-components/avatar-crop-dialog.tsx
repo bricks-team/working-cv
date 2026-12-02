@@ -7,8 +7,8 @@ import styles from "./avatar-crop-dialog.module.css";
 import { m } from "~/paraglide/messages";
 
 interface AvatarCropDialogProps {
-  readonly file: File | null;
-  readonly imageUrl: string | null;
+  readonly file: File;
+  readonly imageUrl: string;
   readonly onCancel: () => void;
   readonly onCloseComplete: () => void;
   readonly onSave: (file: File) => Promise<boolean>;
@@ -29,19 +29,12 @@ export function AvatarCropDialog({
   const [saving, setSaving] = useState(false);
   const [zoom, setZoom] = useState(1);
 
-  const reset = useCallback(() => {
-    setCrop({ x: 0, y: 0 });
-    setCropArea(null);
-    setError(null);
-    setZoom(1);
-  }, []);
-
   const cancel = useCallback(() => {
     if (!saving) onCancel();
   }, [onCancel, saving]);
 
   const save = useCallback(async () => {
-    if (!file || !imageUrl || !cropArea || saving) return;
+    if (!cropArea || saving) return;
     setError(null);
     setSaving(true);
     try {
@@ -64,10 +57,7 @@ export function AvatarCropDialog({
         if (!nextOpen) cancel();
       }}
       onOpenChangeComplete={(nextOpen) => {
-        if (!nextOpen) {
-          reset();
-          onCloseComplete();
-        }
+        if (!nextOpen) onCloseComplete();
       }}
       open={open}
     >
@@ -85,20 +75,18 @@ export function AvatarCropDialog({
                 "relative aspect-square w-full overflow-hidden rounded-container bg-background-neutral",
               )}
             >
-              {imageUrl ? (
-                <Cropper
-                  aspect={1}
-                  crop={crop}
-                  cropShape="round"
-                  image={imageUrl}
-                  onCropChange={setCrop}
-                  onCropComplete={(_, pixels) => setCropArea(pixels)}
-                  onZoomChange={setZoom}
-                  restrictPosition
-                  showGrid={false}
-                  zoom={zoom}
-                />
-              ) : null}
+              <Cropper
+                aspect={1}
+                crop={crop}
+                cropShape="round"
+                image={imageUrl}
+                onCropChange={setCrop}
+                onCropComplete={(_, pixels) => setCropArea(pixels)}
+                onZoomChange={setZoom}
+                restrictPosition
+                showGrid={false}
+                zoom={zoom}
+              />
             </Box>
             <Field.Root controlId="avatar-zoom">
               <Field.Label htmlFor="avatar-zoom">{m.profile_form_avatar_zoom()}</Field.Label>

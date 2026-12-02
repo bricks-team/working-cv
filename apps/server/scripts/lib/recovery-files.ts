@@ -1,12 +1,24 @@
 import { constants } from "node:fs";
 import { lstat, readFile, readdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 
-export function requiredArgument(name: string): string {
-  const index = process.argv.indexOf(name);
-  const value = index < 0 ? undefined : process.argv[index + 1];
-  if (!value || value.startsWith("--")) throw new Error(`Missing ${name}`);
-  return resolve(value);
+export function recoveryArguments<Name extends string>(...names: Name[]): Record<Name, string> {
+  const { values } = parseArgs({
+    options: Object.fromEntries(
+      names.map((name) => [name, { type: "string", multiple: true } as const]),
+    ),
+  });
+  return Object.fromEntries(
+    names.map((name) => {
+      const valuesForName = values[name];
+      if (valuesForName?.length !== 1 || !valuesForName[0])
+        throw new Error(`Pass --${name} once with a value`);
+      return [name, valuesForName[0]];
+    }),
+  ) as Record<Name, string>;
 }
 
 export async function readRecoveryAsset(directory: string, key: string) {
@@ -61,13 +73,20 @@ export async function listRecoveryAssetKeys(directory: string): Promise<string[]
   return visitRecoveryDirectory(directory);
 }
 
-export async function assertStandaloneDatabase(path: string) {
-  const wal = await stat(`${path}-wal`).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  });
+export async function openRecoveryDatabase(path: string) {
+  const [wal, journal] = await Promise.all(
+    ["-wal", "-journal"].map((suffix) =>
+      stat(path + suffix).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+      }),
+    ),
+  );
   if (wal && wal.size > 0)
     throw new Error(
       "Checkpoint and close the recovery database before archiving its standalone file",
     );
+  const url = pathToFileURL(path);
+  if (!journal?.size) url.searchParams.set("immutable", "1");
+  return new DatabaseSync(url.href, { readOnly: true });
 }

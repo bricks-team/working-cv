@@ -2,6 +2,7 @@ import type { CvGalleryImage } from "@working-cv/cv-document";
 import { Box, Button, Grid } from "@working-cv/design-system";
 import { useState } from "react";
 import { CvImageLightbox } from "~/components/cv-image-lightbox";
+import { withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 
 interface PreviewImage extends CvGalleryImage {
@@ -13,7 +14,7 @@ export function DashboardCvImageGallery({
   onRemove,
 }: {
   readonly images: readonly PreviewImage[];
-  readonly onRemove: (id: string) => void;
+  readonly onRemove: (image: PreviewImage) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const galleryTitle = m.cv_gallery_label();
@@ -21,11 +22,11 @@ export function DashboardCvImageGallery({
   return (
     <>
       <Grid className="grid-cols-3" gap="x2">
-        {images.map((image, index) => (
+        {withUniqueKey(images, (image) => image.id).map(({ key, value: image }, index) => (
           <Box
             className="relative aspect-[4/3] overflow-hidden rounded-container border border-stroke-neutral-weak bg-background-neutral-weak"
             data-cv-gallery-card=""
-            key={image.id}
+            key={key}
           >
             <button
               aria-label={m.cv_gallery_open({ index: index + 1, title: galleryTitle })}
@@ -45,7 +46,7 @@ export function DashboardCvImageGallery({
             <Button
               aria-label={m.cv_gallery_remove({ index: index + 1 })}
               className="absolute top-dimension-1 right-dimension-1 bg-background-layer-elevated hover:bg-background-neutral-weak-hover active:bg-background-neutral-weak-pressed data-[pressed]:bg-background-neutral-weak-pressed"
-              onClick={() => onRemove(image.id)}
+              onClick={() => onRemove(image)}
               size="xsmall"
               type="button"
               variant="secondary"

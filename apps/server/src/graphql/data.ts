@@ -7,6 +7,7 @@ import type { GraphQLContext } from "./context";
 export interface CvSource {
   document?: CvDocumentSource;
   avatarUrl?: string | null;
+  preferredLocale?: string;
   publicSnapshot?: PublicCvSource;
   userId: string;
   username?: string | null;
@@ -18,14 +19,10 @@ export interface CvDocumentSource {
   version: number;
 }
 
-export interface PublicCvSource {
-  documentRevision: number;
-  discoverable: boolean;
-  payload: string;
-  publicUrlEnabled: boolean;
-  shareToken?: string | null;
-  version: number;
-}
+export type PublicCvSource = Pick<
+  typeof publicCv.$inferSelect,
+  "documentRevision" | "discoverable" | "payload" | "publicUrlEnabled" | "version"
+>;
 
 export interface PublicCvListingSource {
   avatarUrl?: string | null;
@@ -256,55 +253,22 @@ export async function loadCvDocument(ctx: GraphQLContext) {
   };
 }
 
-export async function loadCv(ctx: GraphQLContext): Promise<CvSource | null> {
-  const owner = await ownerData(ctx).profile();
-  return owner ? { avatarUrl: owner.image, userId: owner.id, username: owner.username } : null;
-}
-
 export async function loadPublicCv(ctx: GraphQLContext) {
   return ownerData(ctx).publication();
 }
 
 const publicCvColumns = {
   avatarUrl: user.image,
-  documentRevision: publicCv.documentRevision,
-  discoverable: publicCv.discoverable,
-  payload: publicCv.payload,
-  publicUrlEnabled: publicCv.publicUrlEnabled,
-  shareToken: publicCv.shareToken,
+  publicSnapshot: {
+    documentRevision: publicCv.documentRevision,
+    discoverable: publicCv.discoverable,
+    payload: publicCv.payload,
+    publicUrlEnabled: publicCv.publicUrlEnabled,
+    version: publicCv.version,
+  },
   userId: user.id,
   username: user.username,
-  version: publicCv.version,
 };
-
-type PublicCvRow = {
-  documentRevision: number;
-  avatarUrl: string | null;
-  discoverable: boolean;
-  payload: string;
-  publicUrlEnabled: boolean;
-  shareToken: string | null;
-  userId: string;
-  username: string | null;
-  version: number;
-};
-
-function toCvSource(row: PublicCvRow | undefined): CvSource | null {
-  return row
-    ? {
-        avatarUrl: row.avatarUrl,
-        publicSnapshot: {
-          documentRevision: row.documentRevision,
-          discoverable: row.discoverable,
-          payload: row.payload,
-          publicUrlEnabled: row.publicUrlEnabled,
-          version: row.version,
-        },
-        userId: row.userId,
-        username: row.username,
-      }
-    : null;
-}
 
 export async function loadPublicCvByUsername(
   ctx: GraphQLContext,
@@ -322,9 +286,7 @@ export async function loadPublicCvByUsername(
       ),
     )
     .limit(1);
-  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId))
-    ? toCvSource(result)
-    : null;
+  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId)) ? result : null;
 }
 
 export async function loadPublicCvByShareToken(
@@ -337,9 +299,7 @@ export async function loadPublicCvByShareToken(
     .innerJoin(user, eq(user.id, publicCv.userId))
     .where(and(eq(publicCv.shareToken, shareToken), isNull(user.deletionRequestedAt)))
     .limit(1);
-  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId))
-    ? toCvSource(result)
-    : null;
+  return result && !(await isAccountDeletionRecorded(ctx.bindings, result.userId)) ? result : null;
 }
 
 const publicCvListingColumns = {
@@ -351,10 +311,21 @@ const publicCvListingColumns = {
   username: user.username,
 };
 
-function toListings(
-  rows: readonly { username: string | null }[],
-): (PublicCvListingSource & { username: string })[] {
-  return rows.filter((row): row is typeof row & { username: string } => Boolean(row.username));
+async function visibleListings(
+  ctx: GraphQLContext,
+  rows: readonly (Omit<PublicCvListingSource, "username"> & {
+    userId: string;
+    username: string | null;
+  })[],
+): Promise<PublicCvListingSource[]> {
+  const listings = await Promise.all(
+    rows.map(async ({ userId, username, ...listing }) =>
+      username && !(await isAccountDeletionRecorded(ctx.bindings, userId))
+        ? { ...listing, username }
+        : null,
+    ),
+  );
+  return listings.filter((listing) => listing !== null);
 }
 
 export async function loadDiscoverableCvs(
@@ -372,21 +343,13 @@ export async function loadDiscoverableCvs(
         isNull(user.deletionRequestedAt),
         eq(publicCv.discoverable, true),
         eq(publicCv.publicUrlEnabled, true),
-        cursor ? gt(user.username, cursor) : undefined,
+        gt(user.username, cursor ?? ""),
       ),
     )
     .orderBy(asc(user.username))
     .limit(safeLimit + 1);
-  const visibleRows = await Promise.all(
-    rows
-      .slice(0, safeLimit)
-      .map(async (row) =>
-        (await isAccountDeletionRecorded(ctx.bindings, row.userId)) ? null : row,
-      ),
-  );
-  const items = toListings(visibleRows.filter((row) => row !== null));
   return {
-    items,
+    items: await visibleListings(ctx, rows.slice(0, safeLimit)),
     nextCursor: rows.length > safeLimit ? (rows.at(safeLimit - 1)?.username ?? null) : null,
   };
 }
@@ -404,14 +367,10 @@ export async function loadRecentCvs(
         eq(publicCv.discoverable, true),
         eq(publicCv.publicUrlEnabled, true),
         isNull(user.deletionRequestedAt),
+        gt(user.username, ""),
       ),
     )
     .orderBy(desc(publicCv.updatedAt))
     .limit(Math.min(Math.max(limit, 1), 24));
-  const visibleRows = await Promise.all(
-    rows.map(async (row) =>
-      (await isAccountDeletionRecorded(ctx.bindings, row.userId)) ? null : row,
-    ),
-  );
-  return toListings(visibleRows.filter((row) => row !== null));
+  return visibleListings(ctx, rows);
 }

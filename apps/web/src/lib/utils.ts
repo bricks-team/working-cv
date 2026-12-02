@@ -1,4 +1,4 @@
-const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
+import { isCvLinkProtocol } from "@working-cv/cv-document";
 
 export function sanitizeUrl(url: string): string {
   const trimmed = url.trim();
@@ -12,7 +12,7 @@ export function sanitizeUrl(url: string): string {
 
   try {
     const parsed = new URL(trimmed);
-    if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
+    if (!isCvLinkProtocol(parsed.protocol)) {
       return "";
     }
   } catch {
@@ -23,7 +23,7 @@ export function sanitizeUrl(url: string): string {
 }
 
 export function withUniqueKey<T>(
-  items: T[],
+  items: readonly T[],
   getBaseKey: (item: T) => string = String,
 ): { key: string; value: T }[] {
   const usedKeys = new Set<string>();

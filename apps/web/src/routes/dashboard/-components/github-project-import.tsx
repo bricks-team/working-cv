@@ -102,7 +102,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
             <Dialog.Description>{m.profile_form_github_review_description()}</Dialog.Description>
             <Dialog.Close aria-label={m.profile_form_github_review_close()} />
           </Dialog.Header>
-          <Dialog.Body>
+          <Dialog.Body inert={importing || undefined}>
             <VStack gap="x4">
               <form
                 onSubmit={(event) => {
@@ -161,7 +161,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
               {m.profile_form_cancel()}
             </Dialog.Close>
             <Button
-              disabled={selected.size === 0 || importing}
+              disabled={selected.size === 0 || loading || importing}
               loading={importing}
               onClick={() => void importSelection()}
               type="button"

@@ -25,6 +25,16 @@ export function parseAvatarObjectKey(key: string): { userId: string; generation:
     : null;
 }
 
+export function avatarOwnerFromPath(pathname: string): string | null {
+  const owner = /^\/avatars\/(?<owner>[^/]+)$/.exec(pathname)?.groups?.owner;
+  if (!owner) return null;
+  try {
+    return decodeURIComponent(owner);
+  } catch {
+    return null;
+  }
+}
+
 export function avatarObjectKeyFromUrl(imageUrl: string, userId: string): string | null {
   try {
     const url = new URL(imageUrl);
@@ -88,11 +98,8 @@ export function isManagedAvatarUrl(imageUrl: string, authOrigin: string) {
   try {
     const url = new URL(imageUrl);
     const auth = new URL(authOrigin);
-    const owner = /^\/avatars\/([^/]+)$/.exec(url.pathname)?.[1];
-    return (
-      url.origin === auth.origin &&
-      Boolean(owner && avatarObjectKeyFromUrl(imageUrl, decodeURIComponent(owner)))
-    );
+    const owner = avatarOwnerFromPath(url.pathname);
+    return url.origin === auth.origin && Boolean(owner && avatarObjectKeyFromUrl(imageUrl, owner));
   } catch {
     return false;
   }

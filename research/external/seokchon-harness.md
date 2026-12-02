@@ -16,19 +16,17 @@
 
 ## Adopt
 
-- Retain tests by distinct owned behavior. Preserve generated-output, parser, and configuration contracts when their risks differ.
-- Register cleanup with acquired resources. Restore shared runtime state afterward and select fake clock functions explicitly.
-- Enforce focused-case rejection and distinguish execution from compiler coverage.
+- Distinguish execution from compiler coverage. Run the CV property checks for document behavior and the type checker for type errors.
 
 - Track implementation through issues and a Kanban board. Keep delivery results on GitHub.
 - Give each document a contract owner. Keep entry maps short and link source evidence.
-- Bind observable behavior clauses to implementation and regression paths.
+- Bind observable behavior clauses to implementation paths.
 - Check authored technical prose and preserve exclusions explicitly. Automated checks do not certify complete STE compliance.
 - Keep the current apps, packages, and workspace guidance. They define this product's runtime boundaries.
 
 ## Do Not Adopt
 
-- Keep this repository's JSX and Node test entries. Do not replace them with mobile-only loaders or an unused affected-test graph.
+- Do not add Vitest lifecycle hooks, mobile-only loaders, or focused-test checks for retired test suites.
 
 - Native mobile verification, backend handoff synchronization, account whitelists, wiki transfers, and disabled CI serve another product's constraints.
 - Do not add their packages, directory hierarchy, or historical transfer infrastructure without a local consumer.
@@ -44,6 +42,7 @@
 ## Local Evidence
 
 - `docs/issue-workflow.md`
+- `docs/QUALITY.md`
 - `docs/technical-writing.md`
 - `docs/README.md`
 - `specs/README.md`

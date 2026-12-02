@@ -12,13 +12,14 @@ When the pull request is ready and you have recorded local evidence, move the is
 After merge and successful required checks, move the issue to **Done**.
 If work is blocked, record the blocker and the condition that permits work to resume.
 
-| Priority                                                                                                      | Use for                   |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| P0                                                                                                            | Urgent production failure |
-| P1                                                                                                            | User defect               |
-| P2                                                                                                            | Planned improvement       |
-| P3                                                                                                            | Optional work             |
-| Keep dependencies and unverified acceptance on the issue. Do not copy task status into product docs or specs. |
+| Priority | Use for                   |
+| -------- | ------------------------- |
+| P0       | Urgent production failure |
+| P1       | User defect               |
+| P2       | Planned improvement       |
+| P3       | Optional work             |
+
+Keep dependencies and unverified acceptance on the issue. Do not copy task status into product docs or specs.
 
 ## Deliver work
 

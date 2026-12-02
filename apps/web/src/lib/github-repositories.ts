@@ -35,14 +35,15 @@ function githubRepositoryUrl(value: unknown) {
 
 export function parseGitHubUsername(value: string) {
   const trimmed = value.trim();
-  let username = trimmed;
-  try {
-    const url = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
-    if (url.hostname === "github.com" || url.hostname === "www.github.com") {
+  let username = trimmed.replace(/^@/, "");
+  if (trimmed.includes("/")) {
+    try {
+      const url = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+      if (url.hostname !== "github.com" && url.hostname !== "www.github.com") return null;
       username = url.pathname.split("/").find(Boolean) ?? "";
+    } catch {
+      return null;
     }
-  } catch {
-    username = trimmed.replace(/^@/, "");
   }
   return /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username) ? username : null;
 }
@@ -76,12 +77,12 @@ export async function fetchGitHubRepositories(
         createdAt: typeof item.created_at === "string" ? item.created_at : "",
         fork: item.fork === true,
         htmlUrl,
-        language: typeof item.language === "string" ? item.language.slice(0, 100) : null,
+        language: typeof item.language === "string" ? item.language.slice(0, 80) : null,
         name: item.name.slice(0, 200),
         topics: Array.isArray(item.topics)
           ? item.topics
               .filter((topic): topic is string => typeof topic === "string")
-              .map((topic) => topic.slice(0, 100))
+              .map((topic) => topic.slice(0, 80))
               .slice(0, 7)
           : [],
       },

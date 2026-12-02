@@ -7,5 +7,7 @@ interface DocumentLanguageSearch {
 export function validateDocumentLanguageSearch(
   search: Record<string, unknown>,
 ): DocumentLanguageSearch {
-  return typeof search.lang === "string" && isLocale(search.lang) ? { lang: search.lang } : {};
+  return {
+    lang: typeof search.lang === "string" && isLocale(search.lang) ? search.lang : undefined,
+  };
 }

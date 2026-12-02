@@ -137,16 +137,25 @@ export function CertificationForm({
             </form.Field>
           </Grid>
 
-          <MonthRangeFields
-            endDate={form.state.values.endDate}
-            endDateLabel={m.certification_form_expiration_date()}
-            endDatePlaceholder={m.certification_form_no_expiration()}
-            onEndDateChange={(value) => form.setFieldValue("endDate", value)}
-            onStartDateChange={(value) => form.setFieldValue("startDate", value)}
-            startDate={form.state.values.startDate}
-            startDateLabel={m.certification_form_issue_date()}
-            startDatePlaceholder={m.certification_form_issue_date_placeholder()}
-          />
+          <form.Subscribe
+            selector={(state) => ({
+              endDate: state.values.endDate,
+              startDate: state.values.startDate,
+            })}
+          >
+            {({ endDate, startDate }) => (
+              <MonthRangeFields
+                endDate={endDate}
+                endDateLabel={m.certification_form_expiration_date()}
+                endDatePlaceholder={m.certification_form_no_expiration()}
+                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
+                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
+                startDate={startDate}
+                startDateLabel={m.certification_form_issue_date()}
+                startDatePlaceholder={m.certification_form_issue_date_placeholder()}
+              />
+            )}
+          </form.Subscribe>
 
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field name="credentialId">

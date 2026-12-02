@@ -169,16 +169,17 @@ export const cvDocument = sqliteTable(
     check(
       "cv_document_encrypted_payload_check",
       sql`json_valid(${table.payload})
-        AND json_type(${table.payload}, '$.version') = 'integer'
+        AND json_type(${table.payload}, '$.version') IS 'integer'
         AND json_extract(${table.payload}, '$.version') = 1
-        AND json_type(${table.payload}, '$.keyId') = 'text'
+        AND json_type(${table.payload}, '$.keyId') IS 'text'
         AND length(json_extract(${table.payload}, '$.keyId')) BETWEEN 1 AND 32
         AND json_extract(${table.payload}, '$.keyId') NOT GLOB '*[^A-Za-z0-9_-]*'
-        AND json_type(${table.payload}, '$.nonce') = 'text'
+        AND json_type(${table.payload}, '$.nonce') IS 'text'
         AND length(json_extract(${table.payload}, '$.nonce')) = 16
         AND json_extract(${table.payload}, '$.nonce') NOT GLOB '*[^A-Za-z0-9_-]*'
-        AND json_type(${table.payload}, '$.ciphertext') = 'text'
+        AND json_type(${table.payload}, '$.ciphertext') IS 'text'
         AND length(json_extract(${table.payload}, '$.ciphertext')) >= 22
+        AND length(json_extract(${table.payload}, '$.ciphertext')) % 4 != 1
         AND json_extract(${table.payload}, '$.ciphertext') NOT GLOB '*[^A-Za-z0-9_-]*'`,
     ),
     check("cv_document_version_check", sql`${table.version} = 1`),

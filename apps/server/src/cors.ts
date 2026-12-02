@@ -16,7 +16,7 @@ export function createCorsPolicy(origins: string): CorsPolicy {
   };
 }
 
-function responseWithCors(request: Request, response: Response, policy: CorsPolicy): Response {
+export function withCors(request: Request, response: Response, policy: CorsPolicy): Response {
   const { pathname } = new URL(request.url);
   if (
     (request.method === "GET" || request.method === "HEAD") &&
@@ -31,17 +31,15 @@ function responseWithCors(request: Request, response: Response, policy: CorsPoli
   );
   for (const name of corsHeaders) headers.delete(name);
   const origin = request.headers.get("origin");
-  if (!origin || !policy.origins.has(origin)) {
-    return new Response(response.body, {
-      headers,
-      status: response.status,
-      statusText: response.statusText,
-    });
+  if (origin && policy.origins.has(origin)) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("access-control-allow-credentials", "true");
   }
-
-  headers.set("access-control-allow-origin", origin);
-  headers.set("access-control-allow-credentials", "true");
-  headers.append("vary", "Origin");
+  const variesByOrigin = headers
+    .get("vary")
+    ?.split(",")
+    .some((name) => ["*", "origin"].includes(name.trim().toLowerCase()));
+  if (!variesByOrigin) headers.append("vary", "Origin");
   return new Response(response.body, {
     headers,
     status: response.status,
@@ -56,7 +54,7 @@ export function handleCors(request: Request, policy: CorsPolicy): Response | nul
 
   const origin = request.headers.get("origin");
   if (!origin || !policy.origins.has(origin)) {
-    return new Response(null, { status: 403 });
+    return new Response(null, { status: 403, headers: { vary: "Origin" } });
   }
 
   const requestedHeaders = request.headers.get("access-control-request-headers");
@@ -65,11 +63,7 @@ export function handleCors(request: Request, policy: CorsPolicy): Response | nul
     "access-control-allow-methods": ALLOWED_METHODS,
     "access-control-allow-headers": requestedHeaders ?? DEFAULT_ALLOWED_HEADERS,
     "access-control-allow-origin": origin,
-    vary: "Origin",
+    vary: "Origin, Access-Control-Request-Headers",
   });
   return new Response(null, { headers, status: 204 });
-}
-
-export function withCors(request: Request, response: Response, policy: CorsPolicy): Response {
-  return responseWithCors(request, response, policy);
 }

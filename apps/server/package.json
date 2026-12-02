@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "schema": "bun scripts/print-schema.ts",
-    "schema:check": "bun scripts/print-schema.ts && git diff --exit-code -- schema.graphql",
+    "schema:check": "bun scripts/print-schema.ts --check && git diff --exit-code -- schema.graphql",
     "dev": "bun run db:migrate:local && wrangler dev --port 8787",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "bun run db:checkpoint:remote && bun run db:migrate:remote && bun run db:inventory:remote && bun run db:verify:remote && wrangler deploy",

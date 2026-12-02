@@ -1,9 +1,7 @@
 import {
   parseCvDocument,
   resolveCvSectionLayout,
-  type CvDocument,
   createEmptyCvDocument,
-  type CvProfile,
 } from "@working-cv/cv-document";
 import { arrayMove } from "@dnd-kit/sortable";
 import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
@@ -72,23 +70,7 @@ interface DashboardEditorProps {
   readonly preferredLocale?: LanguagePreference;
 }
 
-function loadDocument(payload: string | null | undefined): CvDocument {
-  if (!payload) return createEmptyCvDocument();
-  return parseCvDocument(JSON.parse(payload));
-}
-
-export function DashboardEditor({
-  documentPayload,
-  documentRevision = 0,
-  publishedRevision = documentRevision,
-  discoverable = false,
-  publicUrlEnabled = true,
-  shareToken = null,
-  preferredLocale = "auto",
-  ...props
-}: DashboardEditorProps) {
-  const [document, setDocument] = useState(() => loadDocument(documentPayload));
-  const [initialDocumentRevision] = useState(documentRevision);
+export function DashboardEditor({ preferredLocale = "auto", ...props }: DashboardEditorProps) {
   useEffect(() => {
     applyLanguagePreference(preferredLocale);
   }, [preferredLocale]);
@@ -100,52 +82,28 @@ export function DashboardEditor({
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
-      <DashboardEditorContent
-        {...props}
-        discoverable={discoverable}
-        publicUrlEnabled={publicUrlEnabled}
-        shareToken={shareToken}
-        document={document}
-        documentRevision={initialDocumentRevision}
-        publishedRevision={publishedRevision}
-        preferredLocale={preferredLocale}
-        setDocument={setDocument}
-      />
+      <DashboardEditorContent {...props} preferredLocale={preferredLocale} />
     </SnackbarProvider>
   );
-}
-
-interface DashboardEditorContentProps {
-  readonly activeSection: DashboardEditorSection;
-  readonly avatarUrl?: string;
-  readonly document: CvDocument;
-  readonly documentRevision: number;
-  readonly publishedRevision: number;
-  readonly publishedPayload?: string | null;
-  readonly discoverable: boolean;
-  readonly publicUrlEnabled: boolean;
-  readonly shareToken: string | null;
-  readonly handle: string;
-  readonly published: boolean;
-  readonly preferredLocale: LanguagePreference;
-  readonly setDocument: React.Dispatch<React.SetStateAction<CvDocument>>;
 }
 
 function DashboardEditorContent({
   activeSection: requestedSection,
   avatarUrl,
-  document,
-  documentRevision,
-  publishedRevision,
+  documentPayload,
+  documentRevision = 0,
+  publishedRevision = documentRevision,
   publishedPayload,
-  discoverable,
-  publicUrlEnabled,
-  shareToken,
+  discoverable = false,
+  publicUrlEnabled = true,
+  shareToken = null,
   handle,
   published,
   preferredLocale,
-  setDocument,
-}: DashboardEditorContentProps) {
+}: DashboardEditorProps & { readonly preferredLocale: LanguagePreference }) {
+  const [document, setDocument] = useState(() =>
+    documentPayload ? parseCvDocument(JSON.parse(documentPayload)) : createEmptyCvDocument(),
+  );
   const activeSection = resolveDashboardSection(requestedSection, document.sectionLayout);
   const resetChanges = useResetChanges();
   const [commitChangeUsername] =
@@ -159,27 +117,18 @@ function DashboardEditorContent({
   const [commitRotateShareToken] = useMutation<DashboardEditorRotateCvShareTokenMutation>(
     RotateCvShareTokenMutation,
   );
-  const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
-  const [visibility, setVisibility] = useState<CvVisibility>(
-    published ? (publicUrlEnabled ? "public" : "unlisted") : "private",
-  );
-  const [currentHandle, setCurrentHandle] = useState(handle);
-  const [currentAvatarUrl, setCurrentAvatarUrl] = useState(avatarUrl);
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
   const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
-  const [previewIntent, setPreviewIntent] = useState<"retry" | "public" | "unlisted" | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
-  const previewPublication = useRef<CvPublicationState | null>(null);
+  const [preview, setPreview] = useState<
+    | { intent: "retry" }
+    | { intent: "public" | "unlisted"; expectedPublication: CvPublicationState | null }
+    | null
+  >(null);
   const visibilityResult = useRef<((result: boolean) => void) | null>(null);
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const updateIdentity = useWorkspaceIdentity();
-  useEffect(() => {
-    updateIdentity({
-      handle: currentHandle,
-      avatarUrl: currentAvatarUrl,
-    });
-  }, [currentHandle, currentAvatarUrl, updateIdentity]);
+  useEffect(() => () => visibilityResult.current?.(false), []);
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
@@ -201,7 +150,7 @@ function DashboardEditorContent({
     () => orderItems(document.awards ?? [], document.awardOrder ?? []),
     [document],
   );
-  const profile = document.profile as CvProfile | null;
+  const profile = document.profile;
   const cvPdfData = useMemo<CvPdfData>(() => {
     const enabled = new Set(
       resolveCvSectionLayout(document.sectionLayout)
@@ -209,7 +158,7 @@ function DashboardEditorContent({
         .map(({ id }) => id),
     );
     return {
-      avatarUrl: currentAvatarUrl,
+      avatarUrl,
       certifications: enabled.has("certifications")
         ? certifications.filter((item) => item.showInCv)
         : [],
@@ -220,14 +169,14 @@ function DashboardEditorContent({
       profile,
       projects: projects.filter((item) => item.showInCv && enabled.has(item.section ?? "projects")),
       sectionLayout: document.sectionLayout,
-      username: currentHandle,
+      username: handle,
     };
   }, [
     papers,
     awards,
     certifications,
-    currentAvatarUrl,
-    currentHandle,
+    avatarUrl,
+    handle,
     document.sectionLayout,
     educations,
     positions,
@@ -280,7 +229,6 @@ function DashboardEditorContent({
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
         onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
         onPublishSuccess: (reachableAtPublicUrl: boolean) => {
-          setVisibility(reachableAtPublicUrl ? "public" : "unlisted");
           create({
             message: reachableAtPublicUrl
               ? m.dashboard_snackbar_published()
@@ -295,7 +243,7 @@ function DashboardEditorContent({
     document,
     documentRevision,
     publishedRevision,
-    published: visibility !== "private",
+    published,
     shareToken,
     publicUrlEnabled,
     setDocument,
@@ -379,63 +327,43 @@ function DashboardEditorContent({
     async (file: File) => {
       try {
         const nextAvatarUrl = await uploadAvatar(file);
-        setCurrentAvatarUrl(nextAvatarUrl);
+        updateIdentity({ avatarUrl: nextAvatarUrl });
         create({ message: m.dashboard_snackbar_avatar_updated() });
         return true;
       } catch {
         return false;
       }
     },
-    [create],
+    [create, updateIdentity],
   );
 
   const handleAvatarRemove = useCallback(async () => {
     try {
       await removeAvatar();
-      setCurrentAvatarUrl(undefined);
+      updateIdentity({ avatarUrl: undefined });
       create({ message: m.dashboard_snackbar_avatar_removed() });
       return true;
     } catch {
       return false;
     }
-  }, [create]);
+  }, [create, updateIdentity]);
 
   const closePreview = (open: boolean) => {
     if (open) return;
-    setPreviewIntent(null);
-    setPreviewError(null);
+    setPreview(null);
     visibilityResult.current?.(false);
     visibilityResult.current = null;
   };
 
-  const confirmPublication = async () => {
-    const succeeded =
-      previewIntent === "retry"
-        ? await actions.retryPublication()
-        : await actions.publish(previewIntent === "public", previewPublication.current);
-    if (succeeded) {
-      if (previewIntent === "unlisted") setIsDiscoverable(false);
-      visibilityResult.current?.(true);
-      visibilityResult.current = null;
-    } else setPreviewError(m.dashboard_review_failed());
-    return succeeded;
-  };
-
-  const handleVisibilityChange = async (nextVisibility: CvVisibility) => {
-    if (nextVisibility !== "private") {
-      previewPublication.current = shareToken ? { shareToken, publicUrlEnabled } : null;
-      setPreviewError(null);
-      setPreviewIntent(nextVisibility);
-      return new Promise<boolean>((resolve) => {
-        visibilityResult.current = resolve;
+  const handleVisibilityChange = (nextVisibility: CvVisibility) => {
+    if (nextVisibility === "private") return actions.unpublish();
+    return new Promise<boolean>((resolve) => {
+      visibilityResult.current = resolve;
+      setPreview({
+        intent: nextVisibility,
+        expectedPublication: shareToken ? { shareToken, publicUrlEnabled } : null,
       });
-    }
-    const succeeded = await actions.unpublish();
-    if (succeeded) {
-      setVisibility("private");
-      setIsDiscoverable(false);
-    }
-    return succeeded;
+    });
   };
 
   const handleDiscoverabilityChange = useCallback(
@@ -452,7 +380,6 @@ function DashboardEditorContent({
               resolve(false);
               return;
             }
-            setIsDiscoverable(nextDiscoverable);
             create({
               message: nextDiscoverable
                 ? m.dashboard_snackbar_explore_shown()
@@ -516,7 +443,7 @@ function DashboardEditorContent({
             onError: reject,
           });
         });
-        setCurrentHandle(changed);
+        updateIdentity({ handle: changed });
         create({ message: m.dashboard_snackbar_username_updated() });
         return true;
       } catch {
@@ -524,7 +451,7 @@ function DashboardEditorContent({
         return false;
       }
     },
-    [commitChangeUsername, create],
+    [commitChangeUsername, create, updateIdentity],
   );
 
   const handlePreferredLocaleChange = useCallback(
@@ -578,17 +505,17 @@ function DashboardEditorContent({
   );
 
   const handleExportPdfIntent = useCallback(() => {
-    void loadCvPdfExporter();
+    void loadCvPdfExporter().catch(() => undefined);
   }, []);
 
   const handleExportData = useCallback(async () => {
     try {
-      downloadBlob(await exportAccountData(), accountExportFilename(currentHandle));
+      downloadBlob(await exportAccountData(), accountExportFilename(handle));
       create({ message: m.dashboard_snackbar_data_exported() });
     } catch {
       create({ message: m.dashboard_errors_data_export_failed(), variant: "danger" });
     }
-  }, [create, currentHandle]);
+  }, [create, handle]);
 
   const handleDeleteAccount = useCallback(async () => {
     try {
@@ -618,10 +545,7 @@ function DashboardEditorContent({
             <p>{actions.publicationError}</p>
             <Button
               loading={actions.publishing}
-              onClick={() => {
-                setPreviewError(null);
-                setPreviewIntent("retry");
-              }}
+              onClick={() => setPreview({ intent: "retry" })}
               type="button"
               variant="outline"
             >
@@ -663,8 +587,8 @@ function DashboardEditorContent({
           }}
           activeSection={activeSection}
           sectionLayout={document.sectionLayout}
-          avatarFallback={currentHandle}
-          avatarUrl={currentAvatarUrl}
+          avatarFallback={handle}
+          avatarUrl={avatarUrl}
           certifications={certifications}
           papers={papers}
           awards={awards}
@@ -684,12 +608,12 @@ function DashboardEditorContent({
           onUsernameChange={handleUsernameChange}
           positions={positions}
           profile={profile}
-          discoverable={isDiscoverable}
+          discoverable={discoverable}
           preferredLocale={preferredLocale}
-          visibility={visibility}
+          visibility={published ? (publicUrlEnabled ? "public" : "unlisted") : "private"}
           projects={projects}
           appearance={document.appearance ?? defaultCvAppearance}
-          username={currentHandle}
+          username={handle}
         />
         {activeSection !== "settings" ? (
           <DashboardPreviewTools
@@ -711,19 +635,28 @@ function DashboardEditorContent({
         open={actions.pendingDelete !== null}
         title={m.dashboard_confirm_title()}
       />
-      {previewIntent !== null ? (
+      {preview ? (
         <DashboardDeferredContent
           load={loadCvPreview}
           onCancel={() => closePreview(false)}
           componentProps={{
             document,
-            avatarUrl: currentAvatarUrl,
-            username: currentHandle,
+            avatarUrl,
+            username: handle,
             publishedPayload,
             open: true,
             onOpenChange: closePreview,
-            onConfirm: confirmPublication,
-            error: previewError,
+            onConfirm: async () => {
+              const succeeded =
+                preview.intent === "retry"
+                  ? await actions.retryPublication()
+                  : await actions.publish(preview.intent === "public", preview.expectedPublication);
+              if (succeeded) {
+                visibilityResult.current?.(true);
+                visibilityResult.current = null;
+              }
+              return succeeded;
+            },
             confirmLabel: m.dashboard_review_publish(),
           }}
         />

@@ -33,7 +33,8 @@ If `.dev.vars` exists, Wrangler ignores `.env`. Use one convention.
 See [Cloudflare's local secret handling](https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets).
 
 [`apps/web/.env.development`](../apps/web/.env.development) declares the web application's API URL.
-To override the API URL, use the ignored `apps/web/.env.local` file. Keep the API and allowed web origins consistent.
+To override the API URL for one run, set `VITE_SERVER_URL` in the shell before starting Vite.
+Keep the API and allowed web origins consistent.
 Never put server secrets in a `VITE_` variable.
 
 ## Run the workspaces

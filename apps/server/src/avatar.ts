@@ -1,17 +1,16 @@
 import { getActiveSession, isActiveUser } from "./auth";
 import {
   avatarObjectKeyFromUrl,
+  avatarOwnerFromPath,
   isSupportedAvatarContentType,
   matchesImageSignature,
   MAX_AVATAR_BYTES,
   PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./avatar-shared";
-import type { ServerBindings } from "./env";
 import { createRuntimeAvatarLifecycle, type AvatarLifecycle } from "./avatar-lifecycle";
-import { requireAvatarBucket } from "./env";
+import { requireAvatarBucket, type ServerBindings } from "./env";
 import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 
-const AVATAR_ROUTE_PATTERN = /^\/avatars\/([^/]+)$/;
 interface AvatarSession {
   user: { id: string };
 }
@@ -27,14 +26,6 @@ function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
-async function requireSession(
-  request: Request,
-  getSession: AvatarHandlerDependencies["getSession"],
-) {
-  const session = await getSession(request.headers);
-  return session ?? jsonError("Authentication required", 401);
-}
-
 export function createAvatarHandler({
   accountIsActive,
   bucket,
@@ -45,15 +36,11 @@ export function createAvatarHandler({
     const url = new URL(request.url);
 
     if (request.method === "GET") {
-      const match = AVATAR_ROUTE_PATTERN.exec(url.pathname);
-      if (!match) return new Response("Not Found", { status: 404 });
-      const userId = match[1];
-      if (!userId) return new Response("Not Found", { status: 404 });
-      if (!(await accountIsActive(decodeURIComponent(userId)))) {
+      const ownerId = avatarOwnerFromPath(url.pathname);
+      if (!ownerId || !(await accountIsActive(ownerId))) {
         return new Response("Not Found", { status: 404 });
       }
 
-      const ownerId = decodeURIComponent(userId);
       const key = avatarObjectKeyFromUrl(request.url, ownerId);
       if (!key || !(await lifecycle.isReadable(ownerId, key)))
         return new Response("Not Found", { status: 404 });
@@ -73,8 +60,8 @@ export function createAvatarHandler({
       return new Response("Not Found", { status: 404 });
     }
 
-    const session = await requireSession(request, getSession);
-    if (session instanceof Response) return session;
+    const session = await getSession(request.headers);
+    if (!session) return jsonError("Authentication required", 401);
 
     const owner = await lifecycle.getCurrent(session.user.id);
     if (!owner) return jsonError("Account is unavailable", 401);
@@ -108,9 +95,7 @@ export function createAvatarHandler({
         error instanceof RequestBodyTooLargeError ? 413 : 400,
       );
     }
-    if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_BYTES) {
-      return jsonError("Avatar must be between 1 byte and 1 MB", body.byteLength === 0 ? 400 : 413);
-    }
+    if (body.byteLength === 0) return jsonError("Avatar must be between 1 byte and 1 MB", 400);
     if (!matchesImageSignature(body, contentType)) {
       return jsonError("Avatar content does not match its image type", 415);
     }

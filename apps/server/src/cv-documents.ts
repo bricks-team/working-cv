@@ -3,7 +3,7 @@ import { createPublicCvDocument, parseCvDocumentPayload } from "@working-cv/cv-d
 import type { GraphQLContext } from "./graphql/context";
 import { validationError } from "./graphql/inputs";
 import { observeOperation } from "./operation-logging";
-import { ownerData } from "./db/owner-data";
+import { ownerData, type PublicationState } from "./db/owner-data";
 
 export function documentConflict(): never {
   throw new GraphQLError("The CV changed. Reload the latest document before saving.", {
@@ -34,17 +34,13 @@ export async function saveCvDocument(
     const { userId } = data;
     assertRevision(input.expectedRevision);
     const document = parseDocumentPayload(input.payload, input.version);
-    const payload = await ctx.documentCipher.encrypt(JSON.stringify(document), userId, 1);
+    const payload = JSON.stringify(document);
+    const encrypted = await ctx.documentCipher.encrypt(payload, userId, 1);
     const revision = input.expectedRevision + 1;
-    if (!(await data.saveDocument(payload, document, input.expectedRevision, source)))
+    if (!(await data.saveDocument(encrypted, document, input.expectedRevision, source)))
       documentConflict();
-    return { userId, document: { payload: JSON.stringify(document), version: 1, revision } };
+    return { userId, document: { payload, version: 1, revision } };
   });
-}
-
-interface PublicationState {
-  shareToken: string;
-  publicUrlEnabled: boolean;
 }
 
 async function publicationDocument(ctx: GraphQLContext, expectedRevision: number) {

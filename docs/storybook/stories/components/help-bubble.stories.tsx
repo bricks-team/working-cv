@@ -1,11 +1,8 @@
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
 import { HelpBubble, IconButton } from "@working-cv/design-system";
+import type { Meta, StoryObj } from "@storybook/react";
 
-export default {
-  title: "Components/Help Bubble",
-};
-
-export function Default() {
+function HelpBubbleExample() {
   return (
     <HelpBubble.Root>
       <HelpBubble.Trigger
@@ -23,3 +20,11 @@ export function Default() {
     </HelpBubble.Root>
   );
 }
+
+const meta = { title: "Components/Help Bubble", component: HelpBubbleExample } satisfies Meta<
+  typeof HelpBubbleExample
+>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default: Story = {};
+export const Dark: Story = { parameters: { theme: "dark" } };

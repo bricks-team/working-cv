@@ -212,8 +212,8 @@ export function CvView({
             ) : null}
             {project.tags && project.tags.length > 0 ? (
               <Flex className="mt-3" gap="x1.5" wrap="wrap">
-                {project.tags.map((tag) => (
-                  <Badge key={tag} title={tag}>
+                {withUniqueKey(project.tags).map(({ key, value: tag }) => (
+                  <Badge key={key} title={tag}>
                     {tag}
                   </Badge>
                 ))}
@@ -554,11 +554,11 @@ function CvImageGallery({
   return (
     <>
       <Grid className="mt-dimension-3 grid-cols-3" gap="x2">
-        {images.map((image, index) => (
+        {withUniqueKey(images, (image) => image.id).map(({ key, value: image }, index) => (
           <button
             aria-label={m.cv_gallery_open({ index: index + 1, title })}
             className="aspect-[4/3] cursor-zoom-in overflow-hidden rounded-container bg-background-neutral-weak outline-none transition-opacity duration-fast hover:opacity-90 focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
-            key={image.id}
+            key={key}
             onClick={() => setActiveIndex(index)}
             type="button"
           >
@@ -616,7 +616,7 @@ function CvEntriesSection({
         action={editable ? <EditButton label={editLabel} onClick={onEdit} /> : null}
         title={title}
       />
-      {summary ? <Box className="mb-7 sm:mb-9">{summary}</Box> : null}
+      {summary ? <Box className="mb-7 empty:hidden sm:mb-9">{summary}</Box> : null}
       {hasItems ? (
         <VStack className="gap-7 sm:gap-8">{children}</VStack>
       ) : (

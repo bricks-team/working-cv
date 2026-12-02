@@ -9,9 +9,9 @@ import { validateDocumentLanguageSearch } from "~/lib/i18n/document-language";
 
 export const Route = createFileRoute("/faq")({
   component: FaqPage,
-  head: () =>
-    createPageHead(m.page_title_faq(), {
-      description: m.faq_description(),
+  head: ({ match: { search } }) =>
+    createPageHead(m.page_title_faq({}, { locale: search.lang }), {
+      description: m.faq_description({}, { locale: search.lang }),
       pathname: routes.faq,
     }),
   validateSearch: validateDocumentLanguageSearch,
@@ -28,7 +28,6 @@ function FaqPage() {
       onLocaleChange={(nextLocale) =>
         void navigate({ replace: true, search: { lang: nextLocale }, to: "/faq" })
       }
-      title={m.page_title_faq({}, { locale })}
     >
       <FaqContent locale={locale} />
     </DocumentPage>

@@ -5,10 +5,10 @@ Cloudflare Workers hosts the application.
 
 - Follow the [Relay contract](../../docs/relay.md) for server state and generated operations.
 - Keep routes in `src/routes`. Prefix route-specific folders with `-`, such as `-components` or `-hooks`.
-- The `_workspace` pathless route owns authentication and persistent navigation for dashboard, insights, and MCP pages.
+- The `_workspace` pathless route owns authentication and persistent navigation for dashboard, My CV, insights, and MCP pages.
 - Keep page loading boundaries inside that layout. When only search parameters change, do not reload the shared session.
 - Access authentication and APIs through `VITE_SERVER_URL`. Do not import database code or server secrets.
-- Declare public API addresses in `.env.development` and `.env.production`. Use ignored `.env.local` files for local overrides.
+- Declare public API addresses in `.env.development` and `.env.production`. Use ignored `.env.development.local` or `.env.production.local` files for mode-specific overrides.
 - Reject missing or invalid API addresses before development or build starts.
 - Use `@working-cv/design-system` and `@working-cv/icon` for shared UI.
 - Run `bun run quality:messages` after catalog changes. The check uses the locales in `project.inlang/settings.json`.

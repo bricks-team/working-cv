@@ -7,6 +7,7 @@ import {
   type CvProject,
   defaultEmploymentType,
 } from "@working-cv/cv-document";
+import type { PDFPageProxy } from "pdfjs-dist";
 
 type ImportedPosition = Omit<CvPosition, "id">;
 type ImportedEducation = Omit<CvEducation, "id">;
@@ -53,7 +54,17 @@ const sectionNames: Readonly<Record<SectionKind, readonly string[]>> = {
     "證書",
     "證照",
   ],
-  education: ["education", "학력", "학력·교육", "교육", "学歴", "教育", "教育经历", "教育經歷"],
+  education: [
+    "education",
+    "학력",
+    "학력·교육",
+    "교육",
+    "学歴",
+    "教育",
+    "教育经历",
+    "教育經歷",
+    "學歷與進修",
+  ],
   experience: [
     "experience",
     "work experience",
@@ -87,6 +98,31 @@ const headingLookup = new Map(
   ),
 );
 
+const workingCvHeadingLookup = new Map<string, SectionKind | "unimported">(headingLookup);
+for (const heading of [
+  "certifications & training",
+  "자격·수료",
+  "資格・研修",
+  "证书与培训",
+  "證照與訓練",
+  "open source",
+  "오픈소스",
+  "オープンソース",
+  "开源",
+  "開放原始碼",
+  "papers",
+  "논문",
+  "論文",
+  "论文",
+  "awards",
+  "수상 경력",
+  "受賞歴",
+  "获奖经历",
+  "得獎經歷",
+]) {
+  workingCvHeadingLookup.set(heading, "unimported");
+}
+
 function cleanLine(value: string) {
   return value.replace(/^[\s\u2022·▪◦●○◆◇■□▶▷➤*-]+/, "").trim();
 }
@@ -103,63 +139,76 @@ function normalizeHeading(value: string) {
     .toLocaleLowerCase("en");
 }
 
-const monthNumbers: Readonly<Record<string, number>> = {
-  jan: 1,
-  january: 1,
-  feb: 2,
-  february: 2,
-  mar: 3,
-  march: 3,
-  apr: 4,
-  april: 4,
-  may: 5,
-  jun: 6,
-  june: 6,
-  jul: 7,
-  july: 7,
-  aug: 8,
-  august: 8,
-  sep: 9,
-  sept: 9,
-  september: 9,
-  oct: 10,
-  october: 10,
-  nov: 11,
-  november: 11,
-  dec: 12,
-  december: 12,
-};
+const monthNumbers = new Map(
+  Object.entries({
+    jan: 1,
+    january: 1,
+    feb: 2,
+    february: 2,
+    mar: 3,
+    march: 3,
+    apr: 4,
+    april: 4,
+    may: 5,
+    jun: 6,
+    june: 6,
+    jul: 7,
+    july: 7,
+    aug: 8,
+    august: 8,
+    sep: 9,
+    sept: 9,
+    september: 9,
+    oct: 10,
+    october: 10,
+    nov: 11,
+    november: 11,
+    dec: 12,
+    december: 12,
+  }),
+);
 
-function month(value: string | undefined) {
-  if (!value) return null;
-  const named = /([a-z]+)\s+((?:19|20)\d{2})/i.exec(value);
-  const namedMonth = named?.[1] ? monthNumbers[named[1].toLocaleLowerCase("en")] : null;
-  if (namedMonth && named?.[2]) {
-    return `${named[2]}-${String(namedMonth).padStart(2, "0")}`;
-  }
-  const numeric = /((?:19|20)\d{2})(?:\s*[년年./-]\s*(1[0-2]|0?[1-9])(?:\s*월)?)?/.exec(value);
-  if (numeric) {
-    return `${numeric[1]}-${String(Number(numeric[2] ?? 1)).padStart(2, "0")}`;
-  }
-  return null;
+function month(match: RegExpMatchArray | undefined) {
+  const { year, monthName, monthNumber } = match?.groups ?? {};
+  if (!year) return null;
+  const number = monthNumber ?? monthNumbers.get(monthName?.toLowerCase() ?? "") ?? 1;
+  return `${year}-${String(number).padStart(2, "0")}`;
 }
 
 function dateRange(value: string) {
-  const dates = value.match(
-    /(?:19|20)\d{2}(?:\s*[년年./-]\s*(?:1[0-2]|0?[1-9])(?:\s*월)?)?|[a-z]+\s+(?:19|20)\d{2}/gi,
+  const [start, end] = value.matchAll(
+    /(?:(?<monthName>[a-z]+)\s+)?(?<year>(?:19|20)\d{2})(?:\s*[년年./-]\s*(?<monthNumber>1[0-2]|0?[1-9])(?!\d)(?:\s*월)?)?/gi,
   );
-  const startDate = month(dates?.[0]);
+  const startDate = month(start);
   if (!startDate) return null;
-  const endDate = /present|current|now|현재|재직|現在|至今|迄今/i.test(value)
-    ? null
-    : month(dates?.[1]);
+  const endDate = /present|current|now|현재|재직|現在|至今|迄今/i.test(value) ? null : month(end);
   return { endDate, startDate };
 }
 
-function splitBlocks(lines: readonly string[]) {
+const locationPrefix = /^(?:location|위치|근무지|勤務地|地點|地点)\s*[:：]\s*/i;
+
+function isLocationLine(line: string) {
+  return (
+    locationPrefix.test(line) ||
+    /^(?:remote|hybrid|on[- ]site|재택|원격|リモート|远程|遠端)$/i.test(line) ||
+    /^[\p{L}\p{M}. -]+[,，]\s*[\p{L}\p{M}. -]+$/u.test(line)
+  );
+}
+
+function recordDateRange(line: string) {
+  const dateText = line.replace(/^(?:dates?|기간|期間|时间|時間)\s*[:：]\s*/i, "");
+  const [firstWord] = dateText.toLowerCase().split(/[.\s]+/, 1);
+  if (!/^(?:19|20)\d{2}/.test(dateText) && !monthNumbers.has(firstWord ?? "")) return null;
+  return dateRange(dateText);
+}
+
+function sectionBlocks(
+  sections: ReadonlyMap<SectionKind, string[]>,
+  section: Exclude<SectionKind, "profile">,
+) {
   const blocks: string[][] = [];
   let current: string[] = [];
-  for (const line of lines) {
+  for (const line of sections.get(section) ?? []) {
     if (!line.trim()) {
       if (current.length) blocks.push(current);
       current = [];
@@ -169,22 +218,31 @@ function splitBlocks(lines: readonly string[]) {
   }
   if (current.length) blocks.push(current);
   return blocks.flatMap((block) => {
-    if (block.length < 6) return [block];
-    const ranges = block.flatMap((line, index) => (dateRange(line) ? [index] : []));
+    const ranges = block.flatMap((line, index) => (recordDateRange(line) ? [index] : []));
     if (ranges.length < 2) return [block];
-    return ranges.map((rangeIndex, index) => {
-      const previousRange = ranges[index - 1];
-      const nextRange = ranges[index + 1];
-      return block.slice(previousRange == null ? 0 : previousRange + 1, nextRange ?? block.length);
+    const starts = ranges.map((dateIndex, index) => {
+      if (index === 0) return 0;
+      if (ranges[0] === 0) return dateIndex;
+      const hasLocation =
+        (section === "experience" || section === "education") &&
+        isLocationLine(block[dateIndex - 1] ?? "");
+      const headerLines = section === "projects" ? 1 : hasLocation ? 3 : 2;
+      return Math.max((ranges[index - 1] ?? -1) + 1, dateIndex - headerLines);
     });
+    return starts.map((start, index) => block.slice(start, starts[index + 1]));
   });
 }
 
-function withoutDateLine(block: readonly string[]) {
-  const dateIndex = block.findIndex((line) => dateRange(line));
-  const range = dateIndex >= 0 ? dateRange(block[dateIndex] ?? "") : null;
+function withoutDateLine(block: readonly string[], allowsLocation = false) {
+  const dateIndex = block.findIndex((line) => recordDateRange(line));
+  const range = dateIndex >= 0 ? recordDateRange(block[dateIndex] ?? "") : null;
+  const locationIndex =
+    allowsLocation && dateIndex === 3 && isLocationLine(block[2] ?? "") ? 2 : -1;
   return {
-    lines: block.filter((_, index) => index !== dateIndex).filter(Boolean),
+    lines: block
+      .filter((_, index) => index !== dateIndex && index !== locationIndex)
+      .filter(Boolean),
+    location: cleanText(block[locationIndex]?.replace(locationPrefix, ""), 200),
     range,
   };
 }
@@ -292,11 +350,6 @@ function parseLinkedInEducations(lines: readonly string[]) {
   });
 }
 
-function normalizeImportedUrl(value: string) {
-  const trimmed = value.trim().replace(/[),.;]+$/, "");
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
-
 function parseLinkedInContact(sidebarText: string) {
   const lines = repairWrappedYears(sidebarText.replace(/\r\n?/g, "\n").split("\n"));
   const links: NonNullable<CvProfile["links"]> = [];
@@ -304,16 +357,26 @@ function parseLinkedInContact(sidebarText: string) {
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? "";
-    const urlMatch = /(?:https?:\/\/|www\.)[^\s(]+/i.exec(line);
-    if (!urlMatch) continue;
+    const matchedUrl = /(?<url>(?:https?:\/\/|www\.)[^\s(]+)/i.exec(line)?.groups?.url;
+    if (!matchedUrl) continue;
+    const trimmed = matchedUrl.replace(/[),.;]+$/, "");
+    const url = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    if (url.length > 2048) continue;
+    let hostname: string;
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      continue;
+    }
     const nextLine = lines[index + 1] ?? "";
-    const label = /\(([^)]+)\)/.exec(line)?.[1] ?? /^\(([^)]+)\)$/.exec(nextLine)?.[1];
-    const url = normalizeImportedUrl(urlMatch[0]);
+    const label =
+      /\((?<label>[^)]+)\)/.exec(line)?.groups?.label ??
+      /^\((?<label>[^)]+)\)$/.exec(nextLine)?.groups?.label;
     if (/personal/i.test(label ?? "")) {
       website = url;
       continue;
     }
-    links.push({ label: label || new URL(url).hostname.replace(/^www\./, ""), url });
+    links.push({ label: (label || hostname.replace(/^www\./, "")).slice(0, 160), url });
   }
 
   return { links, website };
@@ -351,10 +414,10 @@ export function parseLinkedInResumeText({
   const profile = displayName
     ? {
         bio,
-        displayName: cleanText(displayName, 200),
-        headline: cleanText(headline, 200),
+        displayName: cleanText(displayName, 160),
+        headline: cleanText(headline, 160),
         links,
-        location: cleanText(location, 200),
+        location: cleanText(location, 160),
         website,
       }
     : null;
@@ -394,24 +457,20 @@ interface WorkingCvPdfPage {
   width: number;
 }
 
-const employmentTypeLabels: Readonly<Record<string, EmploymentType>> = {
-  apprenticeship: "apprenticeship",
-  contract: "contract",
-  freelance: "freelance",
-  "full-time": "full-time",
-  internship: "internship",
-  "part-time": "part-time",
-  seasonal: "seasonal",
-  "self-employed": "self-employed",
-  계약직: "contract",
-  계절직: "seasonal",
-  견습직: "apprenticeship",
-  인턴십: "internship",
-  자영업: "self-employed",
-  정규직: "full-time",
-  파트타임: "part-time",
-  프리랜서: "freelance",
-};
+const employmentTypeLabels = new Map<string, EmploymentType>();
+for (const [type, ...labels] of [
+  ["apprenticeship", "견습직", "見習い", "学徒制", "學徒制"],
+  ["contract", "계약직", "契約社員", "合同制", "約聘"],
+  ["freelance", "프리랜서", "フリーランス", "自由职业", "自由接案"],
+  ["full-time", "정규직", "正社員", "全职", "全職"],
+  ["internship", "인턴십", "インターンシップ", "实习", "實習"],
+  ["part-time", "파트타임", "パート・アルバイト", "兼职", "兼職"],
+  ["seasonal", "계절직", "季節雇用", "季节性工作", "季節性工作"],
+  ["self-employed", "자영업", "自営業", "个体经营", "自營工作者"],
+] as const) {
+  employmentTypeLabels.set(type, type);
+  for (const label of labels) employmentTypeLabels.set(label, type);
+}
 
 function groupedPdfRows<T extends Pick<PositionedPdfText, "str" | "x" | "y">>(items: readonly T[]) {
   const rows = new Map<number, T[]>();
@@ -506,14 +565,11 @@ function workingCvLocation(items: readonly PositionedPdfText[]) {
   );
 }
 
-function workingCvEmployment(value: string | undefined) {
-  return employmentTypeLabels[value?.trim().toLocaleLowerCase("en") ?? ""] ?? defaultEmploymentType;
-}
-
 export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): ProfileImportDraft {
   const firstPage = pages[0];
   if (!firstPage) throw new ProfileImportError("no_supported_data");
   const totalPages = pages.length;
+  const metadataWidthRatio = 0.24;
   const items = pages.flatMap((page, index) =>
     page.items.map((item) => ({
       ...item,
@@ -527,12 +583,19 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
       y: (totalPages - index - 1) * 10_000 + link.y,
     })),
   );
-  const sectionHeadings = items
-    .flatMap((item) => {
-      if (!(item.xRatio < 0.3)) return [];
-      const kind = headingLookup.get(normalizeHeading(item.str));
-      return kind ? [{ y: item.y, fontName: item.fontName, kind }] : [];
-    })
+  const candidates = items.flatMap((item) => {
+    if (!(item.xRatio < metadataWidthRatio)) return [];
+    const kind = workingCvHeadingLookup.get(normalizeHeading(item.str));
+    return kind ? [{ y: item.y, fontName: item.fontName, height: item.height, kind }] : [];
+  });
+  const knownHeadingHeights = new Set(
+    candidates.filter(({ kind }) => kind !== "unimported").map(({ height }) => height),
+  );
+  const sectionHeadings = candidates
+    .filter(
+      ({ kind, height }) =>
+        kind !== "unimported" || knownHeadingHeights.size === 0 || knownHeadingHeights.has(height),
+    )
     .toSorted((first, second) => second.y - first.y);
   const boldFontNames = new Set(sectionHeadings.map(({ fontName }) => fontName));
 
@@ -551,7 +614,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const experience = sectionItems("experience");
   const positions = workingCvRecords(
     experience.items,
-    firstPage.width * 0.24,
+    firstPage.width * metadataWidthRatio,
     experience.bottom,
   ).flatMap<ImportedPosition>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
@@ -568,7 +631,8 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
           main.filter(({ y }) => y < descriptionY - 2),
           boldFontNames,
         ),
-        employmentType: workingCvEmployment(employmentType),
+        employmentType:
+          employmentTypeLabels.get(employmentType?.toLowerCase() ?? "") ?? defaultEmploymentType,
         endDate: range.endDate,
         location: workingCvLocation(left),
         role: role.slice(0, 200),
@@ -581,7 +645,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const education = sectionItems("education");
   const educations = workingCvRecords(
     education.items,
-    firstPage.width * 0.24,
+    firstPage.width * metadataWidthRatio,
     education.bottom,
   ).flatMap<ImportedEducation>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
@@ -610,7 +674,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const projectSection = sectionItems("projects");
   const projects = workingCvRecords(
     projectSection.items,
-    firstPage.width * 0.24,
+    firstPage.width * metadataWidthRatio,
     projectSection.bottom,
   ).flatMap<ImportedProject>(({ left, main, range }) => {
     const rows = groupedPdfRows(main);
@@ -661,10 +725,10 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const profile = displayNameItem
     ? {
         bio: cleanText(bio, 10_000),
-        displayName: cleanText(displayNameItem.str, 200),
-        headline: cleanText(headlineItem?.str, 200),
+        displayName: cleanText(displayNameItem.str, 160),
+        headline: cleanText(headlineItem?.str, 160),
         links: profileLinks.slice(1).map(({ label, url }) => ({ label, url })),
-        location: cleanText(location, 200),
+        location: cleanText(location, 160),
         website: websiteLink?.url ?? null,
       }
     : null;
@@ -699,51 +763,47 @@ export function parseResumeText(text: string): ProfileImportDraft {
     if (active) sections.get(active)?.push(rawLine);
   }
 
-  const positions = splitBlocks(sections.get("experience") ?? []).flatMap<ImportedPosition>(
-    (block) => {
-      const { lines, range } = withoutDateLine(block);
-      if (!range || lines.length < 2) {
-        if (block.some(Boolean)) skippedSections += 1;
-        return [];
-      }
-      const [company, role, ...description] = lines;
-      if (!company || !role) return [];
-      return [
-        {
-          company: company.slice(0, 200),
-          description: cleanText(description.join("\n"), 10_000),
-          employmentType: defaultEmploymentType,
-          endDate: range.endDate,
-          location: null,
-          role: role.slice(0, 200),
-          showInCv: true,
-          startDate: range.startDate,
-        },
-      ];
-    },
-  );
+  const positions = sectionBlocks(sections, "experience").flatMap<ImportedPosition>((block) => {
+    const { lines, range, location } = withoutDateLine(block, true);
+    if (!range || lines.length < 2) {
+      if (block.some(Boolean)) skippedSections += 1;
+      return [];
+    }
+    const [company, role, ...description] = lines;
+    if (!company || !role) return [];
+    return [
+      {
+        company: company.slice(0, 200),
+        description: cleanText(description.join("\n"), 10_000),
+        employmentType: defaultEmploymentType,
+        endDate: range.endDate,
+        location,
+        role: role.slice(0, 200),
+        showInCv: true,
+        startDate: range.startDate,
+      },
+    ];
+  });
 
-  const educations = splitBlocks(sections.get("education") ?? []).flatMap<ImportedEducation>(
-    (block) => {
-      const { lines, range } = withoutDateLine(block);
-      const [institution, degree, ...description] = lines;
-      if (!institution) return [];
-      return [
-        {
-          degree: cleanText(degree, 200),
-          description: cleanText(description.join("\n"), 10_000),
-          endDate: range?.endDate ?? null,
-          fieldOfStudy: null,
-          institution: institution.slice(0, 200),
-          location: null,
-          showInCv: true,
-          startDate: range?.startDate ?? null,
-        },
-      ];
-    },
-  );
+  const educations = sectionBlocks(sections, "education").flatMap<ImportedEducation>((block) => {
+    const { lines, range, location } = withoutDateLine(block, true);
+    const [institution, degree, ...description] = lines;
+    if (!institution) return [];
+    return [
+      {
+        degree: cleanText(degree, 200),
+        description: cleanText(description.join("\n"), 10_000),
+        endDate: range?.endDate ?? null,
+        fieldOfStudy: null,
+        institution: institution.slice(0, 200),
+        location,
+        showInCv: true,
+        startDate: range?.startDate ?? null,
+      },
+    ];
+  });
 
-  const projects = splitBlocks(sections.get("projects") ?? []).flatMap<ImportedProject>((block) => {
+  const projects = sectionBlocks(sections, "projects").flatMap<ImportedProject>((block) => {
     const { lines, range } = withoutDateLine(block);
     const [title, ...description] = lines;
     if (!title) return [];
@@ -761,24 +821,24 @@ export function parseResumeText(text: string): ProfileImportDraft {
     ];
   });
 
-  const certifications = splitBlocks(
-    sections.get("certifications") ?? [],
-  ).flatMap<ImportedCertification>((block) => {
-    const { lines, range } = withoutDateLine(block);
-    const [name, issuer] = lines;
-    if (!name || !issuer) return [];
-    return [
-      {
-        credentialId: null,
-        endDate: range?.endDate ?? null,
-        issuer: issuer.slice(0, 200),
-        name: name.slice(0, 200),
-        showInCv: true,
-        startDate: range?.startDate ?? null,
-        url: null,
-      },
-    ];
-  });
+  const certifications = sectionBlocks(sections, "certifications").flatMap<ImportedCertification>(
+    (block) => {
+      const { lines, range } = withoutDateLine(block);
+      const [name, issuer] = lines;
+      if (!name || !issuer) return [];
+      return [
+        {
+          credentialId: null,
+          endDate: range?.endDate ?? null,
+          issuer: issuer.slice(0, 200),
+          name: name.slice(0, 200),
+          showInCv: true,
+          startDate: range?.startDate ?? null,
+          url: null,
+        },
+      ];
+    },
+  );
 
   const bio = cleanText(
     (sections.get("profile") ?? []).map(cleanLine).filter(Boolean).join("\n"),
@@ -829,98 +889,102 @@ async function extractPdfText(file: File) {
   ]);
   GlobalWorkerOptions.workerSrc = workerUrl;
   const loadingTask = getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
-  const document = await loadingTask.promise;
-  const metadata = await document.getMetadata();
-  const info = metadata.info as { Author?: unknown; Creator?: unknown; Subject?: unknown };
-  const isLinkedIn =
-    typeof info.Author === "string" && info.Author.toLocaleLowerCase("en") === "linkedin";
-  const isWorkingCv =
-    typeof info.Creator === "string" &&
-    info.Creator.toLocaleLowerCase("en") === "react-pdf" &&
-    info.Subject === "Curriculum vitae";
-  const pages = await Promise.all(
-    Array.from({ length: document.numPages }, async (_, index) => {
-      const page = await document.getPage(index + 1);
-      const [content, annotations] = await Promise.all([
-        page.getTextContent(),
-        isWorkingCv ? page.getAnnotations() : Promise.resolve([]),
-      ]);
-      let pageText = "";
-      for (const item of content.items) {
-        if (!("str" in item)) continue;
-        pageText += item.str;
-        pageText += item.hasEOL ? "\n" : " ";
-      }
-      const items = content.items.flatMap((item) =>
-        "str" in item ? [{ str: item.str, transform: item.transform }] : [],
+  try {
+    const document = await loadingTask.promise;
+    const { info } = await document.getMetadata();
+    const readPages = <T>(read: (page: PDFPageProxy) => Promise<T>) =>
+      Promise.all(
+        Array.from({ length: document.numPages }, async (_, index) =>
+          read(await document.getPage(index + 1)),
+        ),
       );
+
+    if (
+      "Author" in info &&
+      typeof info.Author === "string" &&
+      info.Author.toLowerCase() === "linkedin"
+    ) {
+      const columns = await readPages(async (page) => {
+        const items = (await page.getTextContent()).items.filter((item) => "str" in item);
+        return {
+          main: pdfColumnLines(items, page.view[2] ?? 0, "main"),
+          sidebar: pdfColumnLines(items, page.view[2] ?? 0, "sidebar"),
+        };
+      });
       return {
-        linkedIn: isLinkedIn
-          ? {
-              main: pdfColumnLines(items, page.view[2] ?? 0, "main"),
-              sidebar: pdfColumnLines(items, page.view[2] ?? 0, "sidebar"),
-            }
-          : null,
-        text: pageText.trim(),
-        workingCv: isWorkingCv
-          ? {
-              height: page.view[3] ?? 0,
-              items: content.items.flatMap((item) =>
-                "str" in item && item.str.trim()
-                  ? [
-                      {
-                        fontName: item.fontName,
-                        height: item.height,
-                        str: item.str,
-                        x: item.transform[4] ?? 0,
-                        y: item.transform[5] ?? 0,
-                      },
-                    ]
-                  : [],
-              ),
-              links: annotations.flatMap((annotation) => {
-                const candidate = annotation as {
-                  overlaidText?: unknown;
-                  rect?: unknown;
-                  unsafeUrl?: unknown;
-                  url?: unknown;
-                };
-                const url =
-                  typeof candidate.url === "string"
-                    ? candidate.url
-                    : typeof candidate.unsafeUrl === "string"
-                      ? candidate.unsafeUrl
-                      : null;
-                const rect = Array.isArray(candidate.rect) ? candidate.rect : null;
-                return url && typeof candidate.overlaidText === "string" && rect
-                  ? [
-                      {
-                        label: candidate.overlaidText,
-                        url,
-                        y: typeof rect[1] === "number" ? rect[1] : 0,
-                      },
-                    ]
-                  : [];
-              }),
-              width: page.view[2] ?? 0,
-            }
-          : null,
-      };
-    }),
-  );
-  await loadingTask.destroy();
-  return {
-    linkedIn: isLinkedIn
-      ? {
-          main: pages.map(({ linkedIn }) => linkedIn?.main ?? "").join("\n"),
-          sidebar: pages.map(({ linkedIn }) => linkedIn?.sidebar ?? "").join("\n"),
-        }
-      : null,
-    text: pages.map(({ text }) => text).join("\n\n"),
-    workingCv: isWorkingCv
-      ? pages.flatMap(({ workingCv }) => (workingCv ? [workingCv] : []))
-      : null,
-  };
+        kind: "linkedin",
+        main: columns.map(({ main }) => main).join("\n"),
+        sidebar: columns.map(({ sidebar }) => sidebar).join("\n"),
+      } as const;
+    }
+    if (
+      "Creator" in info &&
+      typeof info.Creator === "string" &&
+      info.Creator.toLowerCase() === "react-pdf" &&
+      "Subject" in info &&
+      info.Subject === "Curriculum vitae"
+    ) {
+      const pages = await readPages(async (page) => {
+        const [content, annotations] = await Promise.all([
+          page.getTextContent(),
+          page.getAnnotations(),
+        ]);
+        return {
+          height: page.view[3] ?? 0,
+          width: page.view[2] ?? 0,
+          items: content.items.flatMap((item) =>
+            "str" in item && item.str.trim()
+              ? [
+                  {
+                    fontName: item.fontName,
+                    height: item.height,
+                    str: item.str,
+                    x: item.transform[4] ?? 0,
+                    y: item.transform[5] ?? 0,
+                  },
+                ]
+              : [],
+          ),
+          links: annotations.flatMap((annotation) => {
+            const candidate = annotation as {
+              overlaidText?: unknown;
+              rect?: unknown;
+              unsafeUrl?: unknown;
+              url?: unknown;
+            };
+            const url =
+              typeof candidate.url === "string"
+                ? candidate.url
+                : typeof candidate.unsafeUrl === "string"
+                  ? candidate.unsafeUrl
+                  : null;
+            const rect = Array.isArray(candidate.rect) ? candidate.rect : null;
+            return url && typeof candidate.overlaidText === "string" && rect
+              ? [
+                  {
+                    label: candidate.overlaidText,
+                    url,
+                    y: typeof rect[1] === "number" ? rect[1] : 0,
+                  },
+                ]
+              : [];
+          }),
+        };
+      });
+      return { kind: "working-cv", pages } as const;
+    }
+
+    const pages = await readPages(async (page) => {
+      let text = "";
+      for (const item of (await page.getTextContent()).items) {
+        if ("str" in item) text += item.str + (item.hasEOL ? "\n" : " ");
+      }
+      return text.trim();
+    });
+    return { kind: "text", text: pages.join("\n\n") } as const;
+  } finally {
+    await loadingTask.destroy();
+  }
 }
 
 async function extractDocxText(file: File) {
@@ -934,8 +998,8 @@ async function extractDocxText(file: File) {
           entry.name === "word/document.xml" && entry.originalSize <= maximumTextLength * 10,
       },
       (error, entries) => {
-        const document = entries["word/document.xml"];
-        if (error || !document) reject(new ProfileImportError("invalid_file"));
+        const document = error ? undefined : entries["word/document.xml"];
+        if (!document) reject(new ProfileImportError("invalid_file"));
         else resolve(document);
       },
     );
@@ -949,10 +1013,17 @@ async function extractDocxText(file: File) {
     .replace(/<w:br\b[^>]*\/?\s*>/g, "\n")
     .replace(/<\/w:p\s*>/g, "\n")
     .replace(/<[^>]+>/g, "")
-    .replace(/&#x([\da-f]+);/gi, (_, value: string) =>
-      String.fromCodePoint(Number.parseInt(value, 16)),
+    .replace(
+      /&#(?:x(?<hex>[\da-f]+)|(?<decimal>\d+));/gi,
+      (
+        _entity,
+        _hex,
+        _decimal,
+        _offset,
+        _xml,
+        { hex, decimal }: { hex?: string; decimal?: string },
+      ) => String.fromCodePoint(hex === undefined ? Number(decimal) : Number.parseInt(hex, 16)),
     )
-    .replace(/&#(\d+);/g, (_, value: string) => String.fromCodePoint(Number(value)))
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
@@ -968,9 +1039,14 @@ export async function parseResumeFile(file: File) {
   try {
     if (extension === "pdf") {
       const extracted = await extractPdfText(file);
-      if (extracted.linkedIn) return parseLinkedInResumeText(extracted.linkedIn);
-      if (extracted.workingCv) return parseWorkingCvPdfPages(extracted.workingCv);
-      return parseResumeText(extracted.text);
+      switch (extracted.kind) {
+        case "linkedin":
+          return parseLinkedInResumeText(extracted);
+        case "working-cv":
+          return parseWorkingCvPdfPages(extracted.pages);
+        case "text":
+          return parseResumeText(extracted.text);
+      }
     }
     if (extension === "docx") return parseResumeText(await extractDocxText(file));
     throw new ProfileImportError("invalid_file");

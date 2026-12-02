@@ -2,7 +2,6 @@ import { and, asc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import type { CvDocument } from "@working-cv/cv-document";
 import { parseDocumentPayload } from "./cv-documents";
 import { getActiveSession, getAuth, revokeUserSessions } from "./auth";
-import { createCvDocumentCipher } from "./cv-document-crypto";
 import { getDb } from "./db";
 import {
   account,
@@ -19,16 +18,11 @@ import { recordAccountDeletion } from "./account-deletion-ledger";
 import { createCleanupProgress } from "./cleanup-progress";
 import { observeOperation } from "./operation-logging";
 import {
+  createBackupDecryptor,
   createRuntimeAccountBackupStream,
   createRuntimeAccountImageImportHandler,
 } from "./account-backup";
-import {
-  cvDocumentKeyringFromEnv,
-  parseServerEnv,
-  requireAvatarBucket,
-  requireDbBinding,
-  type ServerBindings,
-} from "./env";
+import { parseServerEnv, requireAvatarBucket, type ServerBindings } from "./env";
 
 const ACCOUNT_ROUTE = "/api/account";
 const EXPORT_ROUTE = "/api/account/export";
@@ -217,21 +211,6 @@ async function deleteObjectsByPrefix(
   if (listed.truncated) throw new Error("Account media cleanup is incomplete");
 }
 
-const accountCipherByDatabase = new WeakMap<
-  D1Database,
-  ReturnType<typeof createCvDocumentCipher>
->();
-
-function getAccountCipher(bindings: ServerBindings) {
-  const database = requireDbBinding(bindings.DB);
-  const cached = accountCipherByDatabase.get(database);
-  if (cached) return cached;
-  const env = parseServerEnv(bindings);
-  const cipher = createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
-  accountCipherByDatabase.set(database, cipher);
-  return cipher;
-}
-
 export async function deleteRuntimeUserData(bindings: ServerBindings, userId: string) {
   const database = getDb(bindings.DB);
   const remove = createAccountDeletionService({
@@ -390,12 +369,7 @@ export async function loadRuntimeAccountExport(
       ? {
           revision: stored.revision,
           version: stored.version,
-          payload: parseDocumentPayload(
-            await (
-              await getAccountCipher(bindings)
-            ).decrypt(stored.payload, userId, stored.version),
-            stored.version,
-          ),
+          payload: await createBackupDecryptor(parseServerEnv(bindings), userId)(stored),
         }
       : null,
     exportedAt: new Date().toISOString(),

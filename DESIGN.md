@@ -25,7 +25,7 @@ Use semantic tokens. Before adding a local color, size, shadow, or duration, che
 - Stroke tokens distinguish controls, separators, and focus.
 
 Dark themes must distinguish canvas, panels, inset surfaces, borders, and skeletons.
-Public CVs retain a near-monochrome document surface.
+Public CVs default to a white document surface. Owners can choose a different background.
 
 ## Typography
 
@@ -78,7 +78,7 @@ Form triggers remain static. Keep color feedback available under reduced motion.
 Public information and explore pages share the application header, content width, and title spacing.
 Layout props use inline styles. Use `Flex` without conflicting props when responsive classes own direction, alignment, wrapping, or gaps.
 
-Public CVs use one document flow, a consistent left edge, and a maximum width of 768px.
+Public CVs use one document flow, a consistent left edge, and a maximum width of 56rem.
 Stack columns before reducing text size on narrow screens.
 Desktop navigation is 240px wide, or 56px when collapsed.
 The document scrolls vertically. Navigation stays fixed to the viewport. Mark the current entry with `aria-current="page"`.
@@ -89,11 +89,10 @@ Use borders and tonal changes for structure. Use shadows only for actual elevati
 ## Dates and loading
 
 Document dates use `YYYY-MM`.
-A finished experience line ends at the start of its ending month. An ongoing line includes the entire current UTC month.
-Future ongoing experience retains its description and has zero line length.
-Equal end and start months meet at one boundary without overlap.
+Experience lines and displayed durations include both endpoint months. For ongoing experience, the ending month is the current UTC month.
+A future ongoing experience remains in the CV but has no timeline entry.
+A position that starts and ends in the same month spans one month on the chart.
 Year labels sit at January boundaries. The first year has no internal separator.
-The displayed duration counts both the start and end months. The line length uses the month boundaries above.
 If a certificate has no expiration date, show only its issue month.
 
 Skeletons follow the actual responsive layout.

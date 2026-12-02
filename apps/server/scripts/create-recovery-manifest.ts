@@ -1,27 +1,30 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { DatabaseSync } from "node:sqlite";
+import { resolve } from "node:path";
+import { z } from "zod";
 import {
-  assertStandaloneDatabase,
+  openRecoveryDatabase,
   listRecoveryAssetKeys,
   readRecoveryAsset,
-  requiredArgument,
+  recoveryArguments,
 } from "./lib/recovery-files";
 import { forEachBatch } from "./lib/for-each-batch";
 import { recoveryManifestSchema, sha256 } from "./lib/recovery-verification";
 
-const databasePath = requiredArgument("--database");
-await assertStandaloneDatabase(databasePath);
-const assetDirectory = requiredArgument("--assets");
-const output = requiredArgument("--output");
-const checkpoint = JSON.parse(await readFile(requiredArgument("--checkpoint"), "utf8")) as {
-  bookmark?: unknown;
-  recordedAt?: unknown;
-};
+const args = recoveryArguments("database", "assets", "output", "checkpoint");
+const databasePath = resolve(args.database);
+const checkpoint = z
+  .object({
+    version: z.literal(1),
+    database: z.literal("working-cv-db"),
+    bookmark: recoveryManifestSchema.shape.bookmark,
+    recordedAt: recoveryManifestSchema.shape.checkpointAt,
+  })
+  .parse(JSON.parse(await readFile(args.checkpoint, "utf8")));
 const assets: Array<{ key: string; sha256: string }> = [];
-await forEachBatch(await listRecoveryAssetKeys(assetDirectory), async (key) => {
-  assets.push({ key, sha256: sha256(await readRecoveryAsset(assetDirectory, key)) });
+await forEachBatch(await listRecoveryAssetKeys(args.assets), async (key) => {
+  assets.push({ key, sha256: sha256(await readRecoveryAsset(args.assets, key)) });
 });
-const database = new DatabaseSync(databasePath, { readOnly: true });
+const database = await openRecoveryDatabase(databasePath);
 try {
   const requiredKeyIds = [
     ...new Set(
@@ -42,7 +45,10 @@ try {
     requiredKeyIds,
     assets,
   });
-  await writeFile(output, JSON.stringify(manifest, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+  await writeFile(args.output, JSON.stringify(manifest, null, 2) + "\n", {
+    flag: "wx",
+    mode: 0o600,
+  });
   console.log(
     `Recovery manifest recorded (${assets.length} assets, ${requiredKeyIds.length} key IDs).`,
   );

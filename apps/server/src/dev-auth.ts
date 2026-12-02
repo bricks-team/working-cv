@@ -25,23 +25,23 @@ export function createDevAuthHandler(bindings: ServerBindings): DevAuthHandler {
     const database = requireDbBinding(bindings.DB);
     const signature = await makeSignature(DEV_SESSION_TOKEN, env.BETTER_AUTH_SECRET);
 
-    await database
-      .prepare(
-        `INSERT INTO user (id, name, email, email_verified, username)
+    await database.batch([
+      database
+        .prepare(
+          `INSERT INTO user (id, name, email, email_verified, username)
          VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, email = excluded.email,
            email_verified = excluded.email_verified, username = excluded.username;`,
-      )
-      .bind(DEV_USER_ID, "Development User", "dev@example.com", 1, "dev-user")
-      .run();
-    await database.prepare("DELETE FROM session WHERE user_id = ?;").bind(DEV_USER_ID).run();
-    await database
-      .prepare(
-        `INSERT INTO session (id, expires_at, token, user_id)
+        )
+        .bind(DEV_USER_ID, "Development User", "dev@example.com", 1, "dev-user"),
+      database.prepare("DELETE FROM session WHERE user_id = ?;").bind(DEV_USER_ID),
+      database
+        .prepare(
+          `INSERT INTO session (id, expires_at, token, user_id)
          VALUES (?, ?, ?, ?);`,
-      )
-      .bind(DEV_SESSION_ID, DEV_SESSION_EXPIRES_AT, DEV_SESSION_TOKEN, DEV_USER_ID)
-      .run();
+        )
+        .bind(DEV_SESSION_ID, DEV_SESSION_EXPIRES_AT, DEV_SESSION_TOKEN, DEV_USER_ID),
+    ]);
 
     return Response.json(
       { ok: true },

@@ -1,7 +1,7 @@
 import { createLazyFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, useDeferredValue, useMemo } from "react";
+import { lazy, Suspense, useDeferredValue, useMemo } from "react";
 import { useLazyLoadQuery } from "react-relay";
 import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphql";
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
@@ -106,16 +106,18 @@ function InsightsResolved({
 const CUSTOM_RANGE_VALUE = "custom";
 
 function RangeControls({
-  onSelect,
   range,
   selectedPreset,
   disabled = false,
 }: {
   readonly disabled?: boolean;
-  readonly onSelect: (search: InsightsSearch) => void;
   readonly range: InsightsRange;
   readonly selectedPreset: InsightsRangePreset | null;
 }) {
+  const navigate = useNavigate();
+  const selectRange = (search: InsightsSearch) => {
+    void navigate({ replace: true, search, to: routes.insights });
+  };
   const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", new Date()));
   const customLabel =
     selectedPreset === null && calendarRange
@@ -126,7 +128,7 @@ function RangeControls({
     <ChipTab.Root
       onValueChange={(value) => {
         const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
-        if (preset) onSelect({ preset });
+        if (preset) selectRange({ preset });
       }}
       value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
@@ -147,7 +149,7 @@ function RangeControls({
             disabled={disabled}
             from={calendarRange?.from ?? ""}
             maxDate={new Date()}
-            onChange={onSelect}
+            onChange={selectRange}
             selected={selectedPreset === null}
             to={calendarRange?.to ?? ""}
             value={CUSTOM_RANGE_VALUE}
@@ -171,15 +173,6 @@ function InsightsPanel({
   readonly loading?: boolean;
   readonly busy?: boolean;
 }) {
-  const navigate = useNavigate();
-
-  const selectRange = useCallback(
-    (search: InsightsSearch) => {
-      void navigate({ replace: true, search, to: routes.insights });
-    },
-    [navigate],
-  );
-
   const pending = loading || busy;
   const calendarRange = toDayRange(range);
   const series: BucketViews[] = calendarRange
@@ -239,12 +232,7 @@ function InsightsPanel({
           </Flex>
           <p className="mt-dimension-1 text-body-small text-foreground-muted">{windowLabel}</p>
         </Box>
-        <RangeControls
-          disabled={loading}
-          onSelect={selectRange}
-          range={range}
-          selectedPreset={selectedPreset}
-        />
+        <RangeControls disabled={loading} range={range} selectedPreset={selectedPreset} />
       </Flex>
       <Box
         aria-busy={pending || undefined}
@@ -312,7 +300,7 @@ function InsightsPanel({
                   </thead>
                   <tbody>
                     {rows.map((entry) => (
-                      <tr className="border-border border-b" key={entry.label}>
+                      <tr className="border-border border-b" key={entry.bucket}>
                         <th className="py-2 font-normal text-text-primary" scope="row">
                           {entry.label}
                         </th>

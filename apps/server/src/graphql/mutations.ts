@@ -1,5 +1,4 @@
 import { publishCvDocument, saveCvDocument, syncPublishedCvDocument } from "~/cv-documents";
-import { GraphQLError } from "graphql";
 import { ownerData } from "~/db/owner-data";
 import { builder } from "./builder";
 import {
@@ -11,14 +10,7 @@ import {
 } from "./inputs";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
-import { loadCv } from "./data";
 import { isLanguagePreference } from "~/language-preference";
-
-function assertUsername(value: string): void {
-  if (!isValidUsername(value)) {
-    throw validationError("Invalid username");
-  }
-}
 
 builder.mutationType({
   fields: (t) => ({
@@ -28,15 +20,10 @@ builder.mutationType({
       resolve: async (_root, { input }, ctx) => {
         const data = ownerData(ctx);
         const username = normalizeUsername(input.username);
-        assertUsername(username);
-        try {
-          await data.updateProfile({ username });
-        } catch {
-          throw new GraphQLError("Username is unavailable", {
-            extensions: { code: "BAD_USER_INPUT" },
-          });
-        }
-        return loadCv(ctx);
+        if (!isValidUsername(username)) throw validationError("Invalid username");
+        const profile = await data.updateProfile({ username });
+        if (!profile && (await data.profile())) throw validationError("Username is unavailable");
+        return profile;
       },
     }),
     setPreferredLocale: t.field({
@@ -47,8 +34,7 @@ builder.mutationType({
         if (!isLanguagePreference(locale)) {
           throw validationError("Unsupported language preference");
         }
-        await data.updateProfile({ preferredLocale: locale });
-        return loadCv(ctx);
+        return data.updateProfile({ preferredLocale: locale });
       },
     }),
     saveDocument: t.field({
@@ -73,9 +59,7 @@ builder.mutationType({
         const data = ownerData(ctx);
         const result = await data.setDiscoverability(discoverable);
         if (!result.meta.changes) {
-          throw new GraphQLError("Publish the CV before enabling discovery", {
-            extensions: { code: "BAD_USER_INPUT" },
-          });
+          throw validationError("Publish the CV before enabling discovery");
         }
         return { userId: data.userId };
       },
@@ -86,9 +70,7 @@ builder.mutationType({
         const data = ownerData(ctx);
         const result = await data.rotateShareToken();
         if (!result.meta.changes) {
-          throw new GraphQLError("Publish the CV before creating a share link", {
-            extensions: { code: "BAD_USER_INPUT" },
-          });
+          throw validationError("Publish the CV before creating a share link");
         }
         return { userId: data.userId };
       },

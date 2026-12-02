@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { DatabaseSync } from "node:sqlite";
+import { resolve } from "node:path";
 import { createCvDocumentCipher } from "../src/cv-document-crypto";
 import { assertD1Schema, readD1Schema } from "./lib/d1-schema-inventory.mjs";
 import {
-  assertStandaloneDatabase,
+  openRecoveryDatabase,
   listRecoveryAssetKeys,
   readRecoveryAsset,
-  requiredArgument,
+  recoveryArguments,
 } from "./lib/recovery-files";
 import {
   deletionLedgerSchema,
@@ -15,19 +15,13 @@ import {
   verifyRecoveryData,
 } from "./lib/recovery-verification";
 
-const databasePath = requiredArgument("--database");
-const authOriginIndex = process.argv.indexOf("--auth-origin");
-const authOrigin = authOriginIndex > 1 ? process.argv[authOriginIndex + 1] : undefined;
-if (!authOrigin || authOrigin.startsWith("--")) throw new Error("Missing --auth-origin");
-await assertStandaloneDatabase(databasePath);
-const assetDirectory = requiredArgument("--assets");
-const manifest = recoveryManifestSchema.parse(
-  JSON.parse(await readFile(requiredArgument("--manifest"), "utf8")),
-);
+const args = recoveryArguments("database", "auth-origin", "assets", "manifest", "deleted-users");
+const databasePath = resolve(args.database);
+const manifest = recoveryManifestSchema.parse(JSON.parse(await readFile(args.manifest, "utf8")));
 const deletionLedger = deletionLedgerSchema.parse(
-  JSON.parse(await readFile(requiredArgument("--deleted-users"), "utf8")),
+  JSON.parse(await readFile(args["deleted-users"], "utf8")),
 );
-const actualAssetKeys = new Set(await listRecoveryAssetKeys(assetDirectory));
+const actualAssetKeys = new Set(await listRecoveryAssetKeys(args.assets));
 if (
   actualAssetKeys.size !== manifest.assets.length ||
   manifest.assets.some(({ key }) => !actualAssetKeys.has(key))
@@ -46,7 +40,7 @@ const cipher = await createCvDocumentCipher({
     ]),
   ),
 });
-const database = new DatabaseSync(databasePath, { readOnly: true });
+const database = await openRecoveryDatabase(databasePath);
 try {
   assertD1Schema(readD1Schema((sql: string) => database.prepare(sql).all()));
   if (database.prepare("PRAGMA integrity_check").get()?.integrity_check !== "ok")
@@ -73,9 +67,9 @@ try {
     )
     .all() as Array<{ userId: string; objectKey: string; avatarUrl: string; state: string }>;
   const result = await verifyRecoveryData({
-    authOrigin,
+    authOrigin: args["auth-origin"],
     avatars,
-    assets: (key) => readRecoveryAsset(assetDirectory, key),
+    assets: (key) => readRecoveryAsset(args.assets, key),
     cipher,
     deletionLedger,
     documents,

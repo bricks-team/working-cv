@@ -5,20 +5,10 @@ import {
   assertCurrentD1MigrationBaseline,
   CURRENT_D1_MIGRATIONS,
 } from "./lib/d1-migration-baseline.mjs";
+import { readD1Rows, readD1Target } from "./lib/remote-d1-query.ts";
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const remote = process.argv.includes("--remote");
-const local = process.argv.includes("--local");
-
-if (remote === local) {
-  throw new Error("Choose exactly one D1 target with --local or --remote");
-}
-
-const persistToIndex = process.argv.indexOf("--persist-to");
-const persistTo = persistToIndex === -1 ? undefined : process.argv[persistToIndex + 1];
-
-if (remote && persistTo) throw new Error("--persist-to is only valid with --local");
-if (persistToIndex !== -1 && !persistTo) throw new Error("--persist-to requires a directory");
+const { remote, persistTo } = readD1Target();
 
 function execute(query) {
   const args = [
@@ -38,11 +28,7 @@ function execute(query) {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
   });
-  const results = JSON.parse(output);
-  if (!Array.isArray(results) || results.some((result) => !result.success)) {
-    throw new Error("D1 migration baseline query failed");
-  }
-  return results.flatMap((result) => result.results ?? []);
+  return readD1Rows(JSON.parse(output), 1);
 }
 
 const migrationTable = execute(

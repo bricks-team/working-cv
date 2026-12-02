@@ -202,23 +202,18 @@ async function createAuth(bindings: ServerBindings) {
   });
 }
 
-const authByDatabase = new WeakMap<D1Database, Promise<Auth>>();
+const authByBindings = new WeakMap<ServerBindings, Promise<Auth>>();
 
 export function getAuth(bindings: ServerBindings): Promise<Auth> {
-  if (!bindings.DB) {
-    return createAuth(bindings);
-  }
-  const cached = authByDatabase.get(bindings.DB);
+  const cached = authByBindings.get(bindings);
   if (cached) {
     return cached;
   }
   const pending = createAuth(bindings).catch((error) => {
-    if (bindings.DB) {
-      authByDatabase.delete(bindings.DB);
-    }
+    authByBindings.delete(bindings);
     throw error;
   });
-  authByDatabase.set(bindings.DB, pending);
+  authByBindings.set(bindings, pending);
   return pending;
 }
 

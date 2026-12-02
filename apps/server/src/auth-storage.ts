@@ -15,7 +15,7 @@ export function createGuardedOAuthNamespace(
           value: Parameters<KVNamespace["put"]>[1],
           options?: KVNamespacePutOptions,
         ) => {
-          const owner = /^(?:grant|token):([^:]+):/.exec(key)?.[1];
+          const owner = /^(?:grant|token):(?<owner>[^:]+):/.exec(key)?.groups?.owner;
           if (!owner) return target.put(key, value, options);
           if (!(await accountIsActive(owner))) throw new Error("Account is unavailable");
           await createRuntimeMediaWriteService(bindings, accountIsActive).write(

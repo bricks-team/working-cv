@@ -14,7 +14,7 @@ const authenticationProviders = [
   { id: "twitter", Icon: LogoX, label: m.auth_continue_with_x },
 ] as const;
 
-export function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
+function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
   const dashboardUrl = new URL("/dashboard", window.location.origin).toString();
   return parseLoginCallbackUrl(requestedCallbackUrl) ?? dashboardUrl;
 }
@@ -22,15 +22,14 @@ export function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
 export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   const [error, setError] = useState<string | null>(null);
   const isInteractive = useHydrated();
-  const [isDevLoginPending, setIsDevLoginPending] = useState(false);
-  const [pendingProvider, setPendingProvider] = useState<
-    (typeof authenticationProviders)[number]["id"] | null
+  const [pendingAction, setPendingAction] = useState<
+    (typeof authenticationProviders)[number]["id"] | "dev" | null
   >(null);
+  const actionsDisabled = !isInteractive || pendingAction !== null;
 
   useEffect(() => {
     function restoreActions() {
-      setIsDevLoginPending(false);
-      setPendingProvider(null);
+      setPendingAction(null);
     }
 
     window.addEventListener("pageshow", restoreActions);
@@ -38,20 +37,20 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
   }, []);
 
   async function handleDevLogin() {
-    setIsDevLoginPending(true);
+    setPendingAction("dev");
     setError(null);
     try {
       await requestBrowser("/api/dev/login", { method: "POST" });
       window.location.assign(getPostAuthCallbackURL(callbackUrl));
     } catch {
       setError(m.auth_error());
-      setIsDevLoginPending(false);
+      setPendingAction(null);
     }
   }
 
   async function handleProvider(id: (typeof authenticationProviders)[number]["id"]) {
     setError(null);
-    setPendingProvider(id);
+    setPendingAction(id);
     try {
       await signIn.social({
         provider: id,
@@ -59,13 +58,13 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
         fetchOptions: {
           onError: () => {
             setError(m.auth_error());
-            setPendingProvider(null);
+            setPendingAction(null);
           },
         },
       });
     } catch {
       setError(m.auth_error());
-      setPendingProvider(null);
+      setPendingAction(null);
     }
   }
 
@@ -75,8 +74,8 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
       {import.meta.env.DEV ? (
         <Button
           className="justify-center"
-          disabled={!isInteractive || pendingProvider !== null}
-          loading={isDevLoginPending}
+          disabled={actionsDisabled}
+          loading={pendingAction === "dev"}
           onClick={handleDevLogin}
           size="medium"
           variant="outline"
@@ -88,8 +87,8 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
         <Button
           className="justify-center"
           key={id}
-          disabled={!isInteractive || isDevLoginPending || pendingProvider !== null}
-          loading={pendingProvider === id}
+          disabled={actionsDisabled}
+          loading={pendingAction === id}
           onClick={() => void handleProvider(id)}
           prefix={<Icon />}
           size="medium"

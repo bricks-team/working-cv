@@ -8,13 +8,13 @@ import { Avatar, Box, Menu, SideNavigation } from "@working-cv/design-system";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-function AccountMenu({ collapsed }: { collapsed: boolean }) {
+function AccountMenu() {
   return (
     <Menu.Root>
       <Menu.Trigger
         render={
           <button
-            aria-label="account"
+            aria-label="working.cv account"
             className="flex w-full items-center gap-3 rounded-control bg-transparent p-2 text-left outline-none transition-colors hover:bg-background-transparent-hover"
             type="button"
           />
@@ -23,9 +23,9 @@ function AccountMenu({ collapsed }: { collapsed: boolean }) {
         <Avatar className="shrink-0" size="36">
           <Avatar.Fallback>W</Avatar.Fallback>
         </Avatar>
-        {!collapsed && (
-          <span className="text-t4 leading-t4 text-foreground-neutral">working.cv</span>
-        )}
+        <span className="text-body-small text-foreground-neutral group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
+          working.cv
+        </span>
       </Menu.Trigger>
       <Menu.Content align="start" side="right" sideOffset={4}>
         <Menu.Item>Profile</Menu.Item>
@@ -38,6 +38,7 @@ function AccountMenu({ collapsed }: { collapsed: boolean }) {
 }
 
 const meta: Meta<typeof SideNavigation.Root> = {
+  args: { "aria-label": "Main" },
   component: SideNavigation.Root,
   decorators: [
     (Story) => (
@@ -72,17 +73,17 @@ function SideNavItems() {
 }
 
 export const Default: Story = {
-  render: () => (
+  render: (args) => (
     <SideNavigation.Provider>
-      <SideNavigation.Root aria-label="Main" className="h-full w-60">
+      <SideNavigation.Root {...args}>
         <SideNavigation.Header>
-          <SideNavigation.Trigger aria-label="Toggle">
+          <SideNavigation.Trigger aria-label="Toggle navigation">
             <PanelLeftIcon />
           </SideNavigation.Trigger>
         </SideNavigation.Header>
         <SideNavItems />
         <SideNavigation.Footer>
-          <AccountMenu collapsed={false} />
+          <AccountMenu />
         </SideNavigation.Footer>
       </SideNavigation.Root>
     </SideNavigation.Provider>
@@ -90,27 +91,18 @@ export const Default: Story = {
 };
 
 export const Collapsed: Story = {
-  render: () => (
-    <SideNavigation.Provider collapsed>
-      <SideNavigation.Root aria-label="Main" className="h-[calc(100vh-2rem)]">
+  args: { className: "h-[calc(100vh-2rem)]" },
+  render: (args) => (
+    <SideNavigation.Provider defaultCollapsed>
+      <SideNavigation.Root {...args}>
         <SideNavigation.Header>
-          <SideNavigation.Trigger aria-label="Toggle">
+          <SideNavigation.Trigger aria-label="Toggle navigation">
             <PanelLeftIcon />
           </SideNavigation.Trigger>
         </SideNavigation.Header>
-        <SideNavigation.Content>
-          <SideNavigation.Item current>
-            <SideNavigation.ItemPrefixIcon svg={<BriefcaseFilledIcon />} />
-          </SideNavigation.Item>
-          <SideNavigation.Item>
-            <SideNavigation.ItemPrefixIcon svg={<FolderFilledIcon />} />
-          </SideNavigation.Item>
-          <SideNavigation.Item>
-            <SideNavigation.ItemPrefixIcon svg={<UserFilledIcon />} />
-          </SideNavigation.Item>
-        </SideNavigation.Content>
+        <SideNavItems />
         <SideNavigation.Footer>
-          <AccountMenu collapsed />
+          <AccountMenu />
         </SideNavigation.Footer>
       </SideNavigation.Root>
     </SideNavigation.Provider>
@@ -118,22 +110,24 @@ export const Collapsed: Story = {
 };
 
 export const Collapsible: Story = {
-  render: function CollapsibleStory() {
+  args: { className: "outline-none" },
+  render: function CollapsibleStory(args) {
     const [collapsed, setCollapsed] = useState(false);
     return (
       <SideNavigation.Provider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-        <SideNavigation.Root
-          aria-label="Main"
-          className="h-[calc(100vh-480px)] w-auto outline-none"
-        >
+        <SideNavigation.Root {...args}>
           <SideNavigation.Header>
-            <SideNavigation.Trigger aria-label="Toggle" className={collapsed ? "px-2" : ""}>
+            <SideNavigation.Trigger
+              aria-expanded={!collapsed}
+              aria-label="Toggle navigation"
+              className={collapsed ? "px-2" : ""}
+            >
               <PanelLeftIcon />
             </SideNavigation.Trigger>
           </SideNavigation.Header>
           <SideNavItems />
           <SideNavigation.Footer>
-            <AccountMenu collapsed={collapsed} />
+            <AccountMenu />
           </SideNavigation.Footer>
         </SideNavigation.Root>
       </SideNavigation.Provider>

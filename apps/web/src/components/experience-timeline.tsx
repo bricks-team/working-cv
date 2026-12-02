@@ -24,9 +24,13 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
       data-experience-timeline=""
       gap="x4"
     >
-      <Box className="relative h-6 text-caption text-text-tertiary tabular-nums">
+      <Box className="relative mx-dimension-3 h-6 border-x border-transparent text-caption text-text-tertiary tabular-nums">
         {ticks.map(({ year, offset }) => (
-          <span className="absolute bottom-0" key={year} style={{ left: `${offset}%` }}>
+          <span
+            className="absolute bottom-0"
+            key={year}
+            style={{ left: `min(${offset}%, calc(100% - 4ch))` }}
+          >
             {year}
           </span>
         ))}
@@ -35,14 +39,18 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
         className="relative rounded-control border border-stroke-neutral bg-background-layer px-dimension-3 py-dimension-3"
         gap="x2"
       >
-        {ticks.slice(1).map(({ year, offset }) => (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-2 border-stroke-neutral border-l"
-            key={year}
-            style={{ left: `${offset}%` }}
-          />
-        ))}
+        <Box
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-dimension-3 inset-y-2"
+        >
+          {ticks.slice(1).map(({ year, offset }) => (
+            <span
+              className="absolute inset-y-0 border-stroke-neutral border-l"
+              key={year}
+              style={{ left: `${offset}%` }}
+            />
+          ))}
+        </Box>
         {entries.map(({ position, left, width }, index) => {
           const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
           return (

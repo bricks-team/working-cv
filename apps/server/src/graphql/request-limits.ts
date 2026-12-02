@@ -7,6 +7,7 @@ import {
   type DocumentNode,
   type SelectionSetNode,
 } from "graphql";
+import { MAX_VIEW_STATS_DAYS, MAX_VIEW_STATS_HOURS } from "../cv-views";
 
 const LIST_COST: Record<string, number> = {
   history: 50,
@@ -17,8 +18,8 @@ const LIST_COST: Record<string, number> = {
   schools: 8,
   recentCvs: 24,
   items: 24,
-  days: 30,
-  hours: 720,
+  days: MAX_VIEW_STATS_DAYS,
+  hours: MAX_VIEW_STATS_HOURS,
   breakdown: 100,
 };
 
@@ -75,11 +76,6 @@ export function checkGraphQLRequest(payload: unknown): DocumentNode {
       } else {
         if (mutationRoot && ++mutationFields > 1)
           throw new GraphQLError("Only one mutation field is allowed per request");
-        for (const argument of selection.arguments ?? []) {
-          if (argument.value.kind === Kind.LIST && argument.value.values.length > 20) {
-            throw new GraphQLError("GraphQL input list is too large");
-          }
-        }
         if (["document", "publicSnapshot"].includes(selection.name.value)) cost += 100 * multiplier;
         if (cost > 5_000) throw new GraphQLError("GraphQL operation is too expensive");
         if (selection.selectionSet) {

@@ -8,18 +8,10 @@ import {
   type CvProfile,
   type CvProject,
   type CvSectionLayout,
-  parseCvDocument,
   type CvDocument,
   type CvAppearance,
 } from "@working-cv/cv-document";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import PublishMutation from "~/__generated__/useCvMutationsPublishMutation.graphql";
@@ -190,7 +182,6 @@ export interface CvPublicationState {
 }
 
 interface PublicationAttempt {
-  readonly documentEpoch: number;
   readonly expectedRevision: number;
   readonly expectedPublication: CvPublicationState | null;
   readonly publicUrlEnabled?: boolean;
@@ -226,60 +217,41 @@ export function useCvMutations({
     onSetExperienceTimelineVisibilitySuccess,
   } = callbacks;
   const [commitSave] = useMutation<useCvMutationsSaveMutation>(SaveMutation);
-  const [commitPublish] = useMutation<useCvMutationsPublishMutation>(PublishMutation);
-  const [commitSync] = useMutation<useCvMutationsSyncMutation>(SyncMutation);
+  const [commitPublish, publishing] = useMutation<useCvMutationsPublishMutation>(PublishMutation);
+  const [commitSync, syncing] = useMutation<useCvMutationsSyncMutation>(SyncMutation);
   const [commitUnpublish] = useMutation<useCvMutationsUnpublishMutation>(UnpublishMutation);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [publicationError, setPublicationError] = useState<string | null>(
     published && publishedRevision < documentRevision ? m.dashboard_publication_pending() : null,
   );
-  const [publishing, setPublishing] = useState(false);
-  const revisionRef = useRef(documentRevision);
-  const documentEpochRef = useRef(0);
-  const [currentRevision, setCurrentRevision] = useState(documentRevision);
-  const documentRef = useRef(document);
+  const savedDocument = useRef({ document, revision: documentRevision });
   const savingRef = useRef(false);
   const publicationBusyRef = useRef(false);
   const publicationNeedsReview = useRef(published && publishedRevision < documentRevision);
-  const publicationRef = useRef<CvPublicationState | null>(
-    shareToken ? { shareToken, publicUrlEnabled } : null,
+  const publication = useMemo<CvPublicationState | null>(
+    () => (shareToken ? { shareToken, publicUrlEnabled } : null),
+    [shareToken, publicUrlEnabled],
   );
   const pendingPublicationRef = useRef<PublicationAttempt | null>(null);
-  useEffect(() => {
-    publicationRef.current = shareToken ? { shareToken, publicUrlEnabled } : null;
-  }, [shareToken, publicUrlEnabled]);
-  documentRef.current = document;
   const [pendingDelete, setPendingDelete] = useState<{
     id: string;
     type: "award" | "paper" | "certification" | "education" | "position" | "project";
   } | null>(null);
 
   const publishDocument = useCallback(
-    (
-      attempt: PublicationAttempt = {
-        documentEpoch: documentEpochRef.current,
-        expectedRevision: revisionRef.current,
-        expectedPublication: publicationRef.current,
-      },
-    ) =>
+    (attempt: PublicationAttempt) =>
       new Promise<boolean>((resolve) => {
-        const isCurrent = () =>
-          attempt.documentEpoch === documentEpochRef.current &&
-          attempt.expectedRevision === revisionRef.current;
-        if (publicationBusyRef.current || !isCurrent()) {
+        if (
+          publicationBusyRef.current ||
+          attempt.expectedRevision !== savedDocument.current.revision
+        ) {
           resolve(false);
           return;
         }
         publicationBusyRef.current = true;
-        setPublishing(true);
         pendingPublicationRef.current = attempt;
         const finish = (succeeded: boolean, conflict = false) => {
           publicationBusyRef.current = false;
-          setPublishing(false);
-          if (!isCurrent()) {
-            resolve(false);
-            return;
-          }
           setPublicationError(
             succeeded
               ? null
@@ -294,11 +266,9 @@ export function useCvMutations({
           resolve(succeeded);
         };
         const fail = (conflict = false) => {
-          if (isCurrent()) {
-            onPublicationError?.(
-              conflict ? m.dashboard_save_conflict() : m.dashboard_errors_publish_failed(),
-            );
-          }
+          onPublicationError?.(
+            conflict ? m.dashboard_save_conflict() : m.dashboard_errors_publish_failed(),
+          );
           finish(false, conflict);
         };
         const completed = (
@@ -311,18 +281,10 @@ export function useCvMutations({
             | undefined,
           errors: readonly unknown[] | null | undefined,
         ) => {
-          if (!isCurrent()) {
-            finish(false);
-            return;
-          }
           if (errors?.length || !cv?.shareToken || !cv.publicSnapshot) {
             fail(errors?.some(isConflict));
             return;
           }
-          publicationRef.current = {
-            shareToken: cv.shareToken,
-            publicUrlEnabled: cv.publicSnapshot.publicUrlEnabled,
-          };
           attempt.onSuccess?.();
           finish(true);
         };
@@ -361,31 +323,29 @@ export function useCvMutations({
   const persist = useCallback(
     (nextDocument: CvDocument, onSuccess?: () => void, eventName?: string, onError?: () => void) =>
       new Promise<CvSaveResult>((resolve) => {
-        if (savingRef.current || publicationBusyRef.current || document !== documentRef.current) {
+        if (
+          savingRef.current ||
+          publicationBusyRef.current ||
+          document !== savedDocument.current.document
+        ) {
           const error = m.dashboard_save_in_progress();
           setFetchError(error);
           resolve({ draftSaved: false, publicationSynced: false, error });
           return;
         }
-        const documentEpoch = documentEpochRef.current;
-        const expectedRevision = revisionRef.current;
-        const isCurrent = (revision = expectedRevision) =>
-          documentEpoch === documentEpochRef.current && revision === revisionRef.current;
         savingRef.current = true;
         setFetchError(null);
         const fail = (conflict = false) => {
           savingRef.current = false;
           const error = conflict ? m.dashboard_save_conflict() : m.dashboard_errors_save_failed();
-          if (isCurrent()) {
-            if (onError) onError();
-            else setFetchError(error);
-          }
+          if (onError) onError();
+          else setFetchError(error);
           resolve({ draftSaved: false, publicationSynced: false, error });
         };
         commitSave({
           variables: {
             input: {
-              expectedRevision,
+              expectedRevision: savedDocument.current.revision,
               payload: JSON.stringify(nextDocument),
               version: 1,
             },
@@ -394,36 +354,29 @@ export function useCvMutations({
             const revision = response.saveDocument?.document?.revision;
             if (errors?.length || revision == null) {
               fail(errors?.some(isConflict));
-            } else if (!isCurrent()) {
-              savingRef.current = false;
-              resolve({ draftSaved: true, publicationSynced: false });
             } else {
-              revisionRef.current = revision;
-              setCurrentRevision(revision);
-              documentRef.current = nextDocument;
+              savedDocument.current = { document: nextDocument, revision };
               setDocument(nextDocument);
               void (
                 published && !publicationNeedsReview.current
-                  ? publishDocument()
+                  ? publishDocument({
+                      expectedRevision: revision,
+                      expectedPublication: publication,
+                    })
                   : Promise.resolve(!published)
-              ).then((snapshotSaved) => {
+              ).then((publicationSynced) => {
                 savingRef.current = false;
-                if (isCurrent(revision)) {
-                  setFetchError(null);
-                  if (eventName) trackMutation(eventName);
-                  onSuccess?.();
-                }
-                resolve({
-                  draftSaved: true,
-                  publicationSynced: snapshotSaved && isCurrent(revision),
-                });
+                setFetchError(null);
+                if (eventName) trackMutation(eventName);
+                onSuccess?.();
+                resolve({ draftSaved: true, publicationSynced });
               });
             }
           },
           onError: () => fail(),
         });
       }),
-    [commitSave, document, publishDocument, published, setDocument],
+    [commitSave, document, publication, publishDocument, published, setDocument],
   );
 
   const saveProfile = useCallback(
@@ -630,22 +583,20 @@ export function useCvMutations({
   );
 
   const publish = useCallback(
-    async (nextPublicUrlEnabled: boolean, expectedPublication = publicationRef.current) => {
+    async (nextPublicUrlEnabled: boolean, expectedPublication = publication) => {
       if (savingRef.current || publicationBusyRef.current) return false;
-      const documentEpoch = documentEpochRef.current;
-      const initialRevision = revisionRef.current;
+      const initialRevision = savedDocument.current.revision;
       if (initialRevision === 0) {
-        const saved = await persist(documentRef.current);
+        const saved = await persist(savedDocument.current.document);
         if (
           !saved.draftSaved ||
-          documentEpoch !== documentEpochRef.current ||
-          revisionRef.current !== initialRevision + 1
+          savingRef.current ||
+          savedDocument.current.revision !== initialRevision + 1
         )
           return false;
       }
       return publishDocument({
-        documentEpoch,
-        expectedRevision: revisionRef.current,
+        expectedRevision: savedDocument.current.revision,
         expectedPublication,
         publicUrlEnabled: nextPublicUrlEnabled,
         onSuccess: () => {
@@ -654,34 +605,16 @@ export function useCvMutations({
         },
       });
     },
-    [callbacks, persist, publishDocument],
+    [callbacks, persist, publication, publishDocument],
   );
 
   const retryPublication = useCallback(() => {
     if (savingRef.current) return Promise.resolve(false);
     return publishDocument({
-      ...(pendingPublicationRef.current ?? { expectedPublication: publicationRef.current }),
-      documentEpoch: documentEpochRef.current,
-      expectedRevision: revisionRef.current,
+      ...(pendingPublicationRef.current ?? { expectedPublication: publication }),
+      expectedRevision: savedDocument.current.revision,
     });
-  }, [publishDocument]);
-
-  const acceptServerDocument = useCallback(
-    (saved: { readonly payload: string; readonly revision: number }) => {
-      if (saved.revision <= revisionRef.current) return;
-      const nextDocument = parseCvDocument(JSON.parse(saved.payload));
-      documentEpochRef.current += 1;
-      pendingPublicationRef.current = null;
-      revisionRef.current = saved.revision;
-      setCurrentRevision(saved.revision);
-      documentRef.current = nextDocument;
-      setDocument(nextDocument);
-      setFetchError(null);
-      publicationNeedsReview.current = published;
-      setPublicationError(published ? m.dashboard_publication_pending() : null);
-    },
-    [published, setDocument],
-  );
+  }, [publication, publishDocument]);
 
   const unpublish = useCallback(
     () =>
@@ -701,7 +634,6 @@ export function useCvMutations({
             } else {
               setFetchError(null);
               setPublicationError(null);
-              publicationRef.current = null;
               pendingPublicationRef.current = null;
               trackMutation("dashboard.publication.unpublish");
               callbacks.onUnpublishSuccess?.();
@@ -821,7 +753,6 @@ export function useCvMutations({
   }, [callbacks, document, pendingDelete, persist]);
 
   return {
-    acceptServerDocument,
     addCertification,
     addPaper,
     addAward,
@@ -830,12 +761,11 @@ export function useCvMutations({
     addProject,
     cancelDelete,
     confirmDelete,
-    currentRevision,
     fetchError,
     importProfileData,
     pendingDelete,
     publicationError,
-    publishing,
+    publishing: publishing || syncing,
     publish,
     reorder,
     retryPublication,

@@ -96,6 +96,7 @@ function normalizeSnapshot(snapshot) {
         .map((row) =>
           Object.fromEntries(
             Object.entries(row)
+              .toSorted(([left], [right]) => left.localeCompare(right))
               .filter(
                 ([key]) =>
                   !(section === "columns" && key === "position") &&

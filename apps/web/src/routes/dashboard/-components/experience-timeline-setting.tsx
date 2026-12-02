@@ -13,20 +13,15 @@ interface ExperienceTimelineSettingProps {
 export function ExperienceTimelineSetting({
   onChange,
   positions,
-  visible: initialVisible,
+  visible,
 }: ExperienceTimelineSettingProps) {
-  const [open, setOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
-  const [visible, setVisible] = useState(initialVisible);
 
   const updateVisibility = useCallback(
     async (nextVisible: boolean) => {
       setUpdating(true);
       try {
-        const updated = await onChange(nextVisible);
-        if (updated !== false) {
-          setVisible(nextVisible);
-        }
+        await onChange(nextVisible);
       } finally {
         setUpdating(false);
       }
@@ -35,7 +30,7 @@ export function ExperienceTimelineSetting({
   );
 
   return (
-    <>
+    <Dialog.Root>
       <VStack
         className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
         gap="x3"
@@ -56,49 +51,50 @@ export function ExperienceTimelineSetting({
             onCheckedChange={(checked) => void updateVisibility(checked)}
           />
         </HStack>
-        <Button
-          className="-ml-dimension-2 self-start"
-          data-telemetry-click="dashboard.experience_timeline.preview"
-          onClick={() => setOpen(true)}
-          size="small"
-          type="button"
-          variant="ghost"
+        <Dialog.Trigger
+          render={
+            <Button
+              className="-ml-dimension-2 self-start"
+              data-telemetry-click="dashboard.experience_timeline.preview"
+              size="small"
+              type="button"
+              variant="ghost"
+            />
+          }
         >
           {m.profile_form_experience_timeline_preview()}
-        </Button>
+        </Dialog.Trigger>
       </VStack>
 
-      <Dialog.Root onOpenChange={setOpen} open={open}>
-        <Dialog.Content size="medium">
-          <Dialog.Close />
-          <Dialog.Header>
-            <Dialog.Title>{m.profile_form_experience_timeline_preview_title()}</Dialog.Title>
-            <Dialog.Description>
-              {m.profile_form_experience_timeline_preview_description()}
-            </Dialog.Description>
-          </Dialog.Header>
-          <Dialog.Body>
-            {positions.some((position) => position.startDate) ? (
-              <Box className="rounded-container bg-background-neutral-weak p-dimension-4 sm:p-dimension-5">
-                <ExperienceTimeline positions={positions} />
-              </Box>
-            ) : (
-              <VStack
-                align="start"
-                className="rounded-container bg-background-neutral-weak px-dimension-4 py-dimension-6 text-left sm:px-dimension-5 sm:py-dimension-8"
-                gap="x2"
-              >
-                <p className="text-label font-medium">
-                  {m.profile_form_experience_timeline_preview_empty_title()}
-                </p>
-                <p className="max-w-sm text-body-small text-foreground-muted">
-                  {m.profile_form_experience_timeline_preview_empty_description()}
-                </p>
-              </VStack>
-            )}
-          </Dialog.Body>
-        </Dialog.Content>
-      </Dialog.Root>
-    </>
+      <Dialog.Content size="medium">
+        <Dialog.Close />
+        <Dialog.Header>
+          <Dialog.Title>{m.profile_form_experience_timeline_preview_title()}</Dialog.Title>
+          <Dialog.Description>
+            {m.profile_form_experience_timeline_preview_description()}
+          </Dialog.Description>
+        </Dialog.Header>
+        <Dialog.Body>
+          {positions.some((position) => position.startDate) ? (
+            <Box className="rounded-container bg-background-neutral-weak p-dimension-4 sm:p-dimension-5">
+              <ExperienceTimeline positions={positions} />
+            </Box>
+          ) : (
+            <VStack
+              align="start"
+              className="rounded-container bg-background-neutral-weak px-dimension-4 py-dimension-6 text-left sm:px-dimension-5 sm:py-dimension-8"
+              gap="x2"
+            >
+              <p className="text-label font-medium">
+                {m.profile_form_experience_timeline_preview_empty_title()}
+              </p>
+              <p className="max-w-sm text-body-small text-foreground-muted">
+                {m.profile_form_experience_timeline_preview_empty_description()}
+              </p>
+            </VStack>
+          )}
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

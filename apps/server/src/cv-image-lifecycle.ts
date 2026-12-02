@@ -57,11 +57,18 @@ export function createCvImageLifecycle({
     await db.delete(cvImage).where(and(identity(image), eq(cvImage.state, "deleting")));
   }
   async function checkDeletion(image: CvImageRecord): Promise<204 | 409> {
-    const referenced = await isImageReferenced(image.userId, image.imageId);
+    const checking = and(identity(image), eq(cvImage.state, "checking"));
+    let referenced: boolean;
+    try {
+      referenced = await isImageReferenced(image.userId, image.imageId);
+    } catch (error) {
+      await db.update(cvImage).set({ state: "ready", updatedAt: now() }).where(checking);
+      throw error;
+    }
     const [reserved] = await db
       .update(cvImage)
       .set({ state: referenced ? "ready" : "deleting", updatedAt: now() })
-      .where(and(identity(image), eq(cvImage.state, "checking")))
+      .where(checking)
       .returning();
     if (!reserved || referenced) return 409;
     await finishDeletion(reserved);

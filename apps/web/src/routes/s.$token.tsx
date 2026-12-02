@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { fetchQuery } from "react-relay";
 import ShareLinkCvRouteQueryRequest from "~/__generated__/ShareLinkCvRouteQuery.graphql";
 import type { ShareLinkCvRouteQuery as ShareLinkCvRouteQueryType } from "~/__generated__/ShareLinkCvRouteQuery.graphql";
 import { CvView } from "~/components/cv-view";
@@ -8,7 +7,7 @@ import { NotFoundContent } from "~/components/not-found-content";
 import { useCvViewBeacon } from "~/lib/cv-view-beacon";
 import { createCvPageHead } from "~/lib/page-metadata";
 import { parsePublicCvPayload } from "~/lib/public-cv";
-import { getCurrentEnvironment } from "~/lib/relay/environment";
+import { fetchRouteQuery } from "~/lib/relay/environment";
 import { m } from "~/paraglide/messages";
 
 const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
@@ -18,15 +17,15 @@ export function isShareTokenParam(token: string): boolean {
 }
 
 export const Route = createFileRoute("/s/$token")({
-  loader: async ({ params }) => {
+  loader: async ({ params, abortController }) => {
     if (!isShareTokenParam(params.token)) {
       return { avatarUrl: undefined, data: null, username: "" };
     }
-    const result = await fetchQuery<ShareLinkCvRouteQueryType>(
-      getCurrentEnvironment(),
+    const result = await fetchRouteQuery<ShareLinkCvRouteQueryType>(
       ShareLinkCvRouteQueryRequest,
       { token: params.token },
-    ).toPromise();
+      abortController.signal,
+    );
     const snapshot = result?.cvByShareToken?.publicSnapshot;
     const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
     const username = result?.cvByShareToken?.username ?? "";

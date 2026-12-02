@@ -9,6 +9,7 @@ import {
   safeParse,
   string,
   url,
+  type InferOutput,
 } from "valibot";
 import { parseCvDocumentKeyring, type CvDocumentKeyringInput } from "./cv-document-crypto";
 
@@ -50,28 +51,7 @@ const serverEnvSchema = object({
   LINKEDIN_CLIENT_SECRET: optionalCredential,
 });
 
-interface ServerEnv {
-  BETTER_AUTH_SECRET: string;
-  BETTER_AUTH_URL: string;
-  CV_DOCUMENT_ACTIVE_KEY_ID: string;
-  CV_DOCUMENT_KEY_V1?: string;
-  CV_DOCUMENT_KEY_V2?: string;
-  CV_DOCUMENT_KEY_V3?: string;
-  CV_DOCUMENT_KEY_V4?: string;
-  CV_DOCUMENT_KEY_V5?: string;
-  CV_DOCUMENT_KEY_V6?: string;
-  CV_DOCUMENT_KEY_V7?: string;
-  CV_DOCUMENT_KEY_V8?: string;
-  DISCORD_CLIENT_ID?: string;
-  DISCORD_CLIENT_SECRET?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  LINKEDIN_CLIENT_ID?: string;
-  LINKEDIN_CLIENT_SECRET?: string;
-  TWITTER_CLIENT_ID?: string;
-  TWITTER_CLIENT_SECRET?: string;
-  WEB_ORIGINS: string;
-}
+export type ServerEnv = InferOutput<typeof serverEnvSchema>;
 
 export interface ServerBindings {
   API_RATE_LIMITER?: RateLimit;

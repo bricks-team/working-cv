@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { requestBrowser } from "~/lib/browser-api/client";
+import { telemetryAllowed } from "~/lib/telemetry";
 
 const ReferrerContext = createContext<{ current: string | null }>({ current: null });
 
@@ -26,22 +27,6 @@ export function referrerOrigin(value: string): string {
   }
 }
 
-function whenActivated(run: () => void) {
-  const doc = document as Document & { prerendering?: boolean };
-  if (!doc.prerendering) {
-    run();
-    return () => {};
-  }
-  doc.addEventListener("prerenderingchange", run, { once: true });
-  return () => doc.removeEventListener("prerenderingchange", run);
-}
-
-function countingAllowed() {
-  if (typeof navigator === "undefined") return false;
-  const privacyNavigator = navigator as Navigator & { globalPrivacyControl?: boolean };
-  return navigator.doNotTrack !== "1" && privacyNavigator.globalPrivacyControl !== true;
-}
-
 function reportCvView(username: string, referrer: string) {
   return requestBrowser("/api/cv-views", {
     body: JSON.stringify({ username, referrer: referrerOrigin(referrer) }),
@@ -55,16 +40,17 @@ export function useCvViewBeacon(username: string, enabled: boolean) {
   const referrer = useContext(ReferrerContext);
   const reportedUsername = useRef<string | null>(null);
   useEffect(() => {
-    if (!enabled || !countingAllowed()) return;
-    let cancelled = false;
-    const cleanup = whenActivated(() => {
-      if (cancelled || reportedUsername.current === username) return;
+    if (!enabled || !telemetryAllowed()) return;
+    const report = () => {
+      if (reportedUsername.current === username) return;
       reportedUsername.current = username;
       void reportCvView(username, referrer.current ?? document.referrer);
-    });
-    return () => {
-      cancelled = true;
-      cleanup();
     };
+    const doc = document as Document & { prerendering?: boolean };
+    if (doc.prerendering) {
+      doc.addEventListener("prerenderingchange", report, { once: true });
+      return () => doc.removeEventListener("prerenderingchange", report);
+    }
+    report();
   }, [enabled, username, referrer]);
 }

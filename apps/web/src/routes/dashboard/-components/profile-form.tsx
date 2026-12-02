@@ -1,13 +1,12 @@
 import {
   cvContactLocation,
   cvContactLocationMaxLength,
-  type CvLink,
   type CvProfile,
 } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { arrayMove } from "@dnd-kit/sortable";
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Avatar,
   Box,
@@ -27,12 +26,6 @@ import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
 import { m } from "~/paraglide/messages";
 
-interface LinkWithId extends CvLink {
-  _id: number;
-}
-
-type LinkEditTarget = { kind: "add" } | { id: number; kind: "edit" } | null;
-
 interface ProfileFormProps {
   idPrefix?: string;
   avatarFallback?: string;
@@ -42,17 +35,6 @@ interface ProfileFormProps {
   onAvatarRemove?: () => Promise<boolean>;
   onSave: (data: CvProfile) => Promise<boolean | void>;
 }
-
-type ProfileFormValues = {
-  bio: string;
-  displayName: string;
-  email: string;
-  headline: string;
-  links: LinkWithId[];
-  location: string;
-  phone: string;
-  website: string;
-};
 
 const MAX_AVATAR_SOURCE_BYTES = 20 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -71,26 +53,22 @@ export function ProfileForm({
   onAvatarRemove = rejectAvatarChange,
   onSave,
 }: ProfileFormProps) {
-  const nextLinkId = useRef(0);
   const avatarInputRef = useRef<HTMLInputElement>(null);
-  const linkTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [linkEditTarget, setLinkEditTarget] = useState<LinkEditTarget>(null);
-  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
-  const defaultValues: ProfileFormValues = {
+  const [linkDialog, setLinkDialog] = useState<{
+    session: number;
+    linkId?: number;
+    trigger: HTMLButtonElement;
+  } | null>(null);
+  const changes = useEditorChanges("profile", {
     bio: initial?.bio ?? "",
     displayName: initial?.displayName ?? "",
     email: initial?.email ?? "",
     headline: initial?.headline ?? "",
-    links: (initial?.links ?? []).map((link) => ({ ...link, _id: nextLinkId.current++ })),
+    links: (initial?.links ?? []).map((link, index) => ({ ...link, _id: index })),
     location: cvContactLocation(initial) ?? "",
     phone: initial?.phone ?? "",
     website: initial?.website ?? "",
-  };
-  const changes = useEditorChanges("profile", defaultValues);
-  const [values, setValues] = useState(changes.defaultValues);
-  nextLinkId.current = Math.max(nextLinkId.current, ...values.links.map((link) => link._id + 1));
-  const [saving, setSaving] = useState(false);
-  useUnsavedWork("saving:profile", saving);
+  });
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarCropOpen, setAvatarCropOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -101,78 +79,26 @@ export function ProfileForm({
   const form = useForm({
     defaultValues: changes.defaultValues,
     onSubmit: async ({ value }) => {
-      setSaving(true);
-      try {
-        const saved = await onSave({
-          contactLocation: value.location.trim() || null,
-          email: value.email.trim() || null,
-          bio: value.bio || null,
-          displayName: value.displayName || null,
-          headline: value.headline || null,
-          links: value.links.map((link) => omit(link, ["_id"])),
-          phone: value.phone || null,
-          website: value.website || null,
-        });
-        if (saved !== false) changes.saved(value);
-      } finally {
-        setSaving(false);
-      }
+      const saved = await onSave({
+        contactLocation: value.location.trim() || null,
+        email: value.email.trim() || null,
+        bio: value.bio || null,
+        displayName: value.displayName || null,
+        headline: value.headline || null,
+        links: value.links.map((link) => omit(link, ["_id"])),
+        phone: value.phone || null,
+        website: value.website || null,
+      });
+      if (saved !== false) changes.saved(value);
     },
   });
-  const setValue = useCallback(
-    <T extends keyof ProfileFormValues>(field: T, value: ProfileFormValues[T]) => {
-      setValues((current) => ({ ...current, [field]: value }));
-      form.setFieldValue(field as never, value as never);
-    },
-    [form],
-  );
+  const values = useStore(form.store, (state) => state.values);
+  const saving = useStore(form.store, (state) => state.isSubmitting);
+  useUnsavedWork("saving:profile", saving);
 
-  const openLinkDialog = useCallback(
-    (target: Exclude<LinkEditTarget, null>, trigger: HTMLButtonElement) => {
-      linkTriggerRef.current = trigger;
-      setLinkEditTarget(target);
-      setLinkDialogOpen(true);
-    },
-    [],
-  );
-
-  const closeLinkDialog = useCallback(() => {
-    setLinkDialogOpen(false);
-  }, []);
-
-  const finishLinkDialogClose = useCallback(() => {
-    setLinkEditTarget(null);
-    queueMicrotask(() => linkTriggerRef.current?.focus());
-  }, []);
-
-  const saveLink = useCallback(
-    (target: Exclude<LinkEditTarget, null>, value: CvLink) => {
-      const links = form.getFieldValue("links");
-      setValue(
-        "links",
-        target.kind === "add"
-          ? [...links, { ...value, _id: nextLinkId.current++ }]
-          : links.map((link) => (link._id === target.id ? { ...link, ...value } : link)),
-      );
-      closeLinkDialog();
-    },
-    [closeLinkDialog, form, setValue],
-  );
-
-  const removeLink = useCallback(
-    (index: number) =>
-      setValue(
-        "links",
-        values.links.filter((_, i) => i !== index),
-      ),
-    [setValue, values.links],
-  );
-
-  const reorderLinks = useCallback(
-    (fromIndex: number, toIndex: number) =>
-      setValue("links", arrayMove(values.links, fromIndex, toIndex)),
-    [setValue, values.links],
-  );
+  function openLinkDialog(trigger: HTMLButtonElement, linkId?: number) {
+    setLinkDialog((previous) => ({ session: (previous?.session ?? 0) + 1, linkId, trigger }));
+  }
 
   useEffect(
     () => () => {
@@ -294,7 +220,7 @@ export function ProfileForm({
             <Field.Root controlId={`${idPrefix}displayName`}>
               <Field.Label>{m.profile_form_display_name()}</Field.Label>
               <TextField
-                onChange={(e) => setValue("displayName", e.target.value)}
+                onChange={(e) => form.setFieldValue("displayName", e.target.value)}
                 stretch
                 type="text"
                 value={values.displayName}
@@ -303,7 +229,7 @@ export function ProfileForm({
             <Field.Root controlId={`${idPrefix}headline`}>
               <Field.Label>{m.profile_form_headline()}</Field.Label>
               <TextField
-                onChange={(e) => setValue("headline", e.target.value)}
+                onChange={(e) => form.setFieldValue("headline", e.target.value)}
                 placeholder={m.profile_form_headline_placeholder()}
                 stretch
                 type="text"
@@ -315,7 +241,7 @@ export function ProfileForm({
           <Field.Root controlId={`${idPrefix}bio`}>
             <MarkdownFieldHeader label={m.profile_form_bio()} />
             <Textarea
-              onChange={(e) => setValue("bio", e.target.value)}
+              onChange={(e) => form.setFieldValue("bio", e.target.value)}
               rows={3}
               stretch
               value={values.bio}
@@ -326,7 +252,7 @@ export function ProfileForm({
             <Field.Root controlId={`${idPrefix}phone`}>
               <Field.Label>{m.profile_form_phone()}</Field.Label>
               <TextField
-                onChange={(e) => setValue("phone", e.target.value)}
+                onChange={(e) => form.setFieldValue("phone", e.target.value)}
                 placeholder={m.profile_form_phone_placeholder()}
                 stretch
                 type="tel"
@@ -339,7 +265,7 @@ export function ProfileForm({
                 aria-describedby={`${idPrefix}email-description`}
                 autoComplete="off"
                 maxLength={254}
-                onChange={(event) => setValue("email", event.target.value)}
+                onChange={(event) => form.setFieldValue("email", event.target.value)}
                 stretch
                 type="email"
                 value={values.email}
@@ -357,7 +283,7 @@ export function ProfileForm({
               <Field.Label>{m.profile_form_location()}</Field.Label>
               <TextField
                 maxLength={cvContactLocationMaxLength}
-                onChange={(e) => setValue("location", e.target.value)}
+                onChange={(e) => form.setFieldValue("location", e.target.value)}
                 placeholder={m.profile_form_location_placeholder()}
                 stretch
                 type="text"
@@ -367,7 +293,7 @@ export function ProfileForm({
             <Field.Root controlId={`${idPrefix}website`}>
               <Field.Label>{m.profile_form_website()}</Field.Label>
               <TextField
-                onChange={(e) => setValue("website", e.target.value)}
+                onChange={(e) => form.setFieldValue("website", e.target.value)}
                 placeholder={m.profile_form_website_placeholder()}
                 stretch
                 type="url"
@@ -394,7 +320,7 @@ export function ProfileForm({
               <Button
                 disabled={saving}
                 prefix={<PlusIcon />}
-                onClick={(event) => openLinkDialog({ kind: "add" }, event.currentTarget)}
+                onClick={(event) => openLinkDialog(event.currentTarget)}
                 size="small"
                 type="button"
                 variant="outline"
@@ -406,9 +332,10 @@ export function ProfileForm({
               <SortableList
                 items={values.links}
                 keyExtractor={(link) => String(link._id)}
-                onReorder={reorderLinks}
+                onReorder={(from, to) =>
+                  form.setFieldValue("links", (links) => arrayMove(links, from, to))
+                }
                 renderItem={(link) => {
-                  const index = values.links.findIndex((item) => item._id === link._id);
                   return (
                     <HStack
                       align="center"
@@ -419,9 +346,7 @@ export function ProfileForm({
                       <Button
                         static
                         className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent [&>span]:w-full"
-                        onClick={(event) =>
-                          openLinkDialog({ id: link._id, kind: "edit" }, event.currentTarget)
-                        }
+                        onClick={(event) => openLinkDialog(event.currentTarget, link._id)}
                         size="small"
                         type="button"
                         variant="ghost"
@@ -443,9 +368,7 @@ export function ProfileForm({
                           aria-label={`${m.profile_form_edit_link()} ${link.label}`}
                           disabled={saving}
                           icon={<PencilIcon />}
-                          onClick={(event) =>
-                            openLinkDialog({ id: link._id, kind: "edit" }, event.currentTarget)
-                          }
+                          onClick={(event) => openLinkDialog(event.currentTarget, link._id)}
                           size="small"
                           type="button"
                         />
@@ -453,7 +376,11 @@ export function ProfileForm({
                           aria-label={`${m.profile_form_remove()} ${link.label}`}
                           disabled={saving}
                           icon={<CloseIcon />}
-                          onClick={() => removeLink(index)}
+                          onClick={() =>
+                            form.setFieldValue("links", (links) =>
+                              links.filter(({ _id }) => _id !== link._id),
+                            )
+                          }
                           size="small"
                           type="button"
                           variant="ghost"
@@ -478,25 +405,28 @@ export function ProfileForm({
         </Button>
       </HStack>
 
-      <ProfileLinkDialog
-        initial={
-          linkEditTarget?.kind === "edit"
-            ? values.links.find((link) => link._id === linkEditTarget.id)
-            : undefined
-        }
-        mode={linkEditTarget?.kind === "edit" ? "edit" : "add"}
-        onCancel={closeLinkDialog}
-        onCloseComplete={finishLinkDialogClose}
-        onSave={(value) => {
-          if (linkEditTarget) {
-            saveLink(linkEditTarget, value);
-          }
-        }}
-        open={linkDialogOpen}
-      />
+      {linkDialog ? (
+        <ProfileLinkDialog
+          key={linkDialog.session}
+          initial={values.links.find((link) => link._id === linkDialog.linkId)}
+          mode={linkDialog.linkId === undefined ? "add" : "edit"}
+          onCloseComplete={() => setLinkDialog(null)}
+          onSave={(value) => {
+            form.setFieldValue("links", (links) =>
+              linkDialog.linkId === undefined
+                ? [...links, { ...value, _id: Math.max(-1, ...links.map((link) => link._id)) + 1 }]
+                : links.map((link) =>
+                    link._id === linkDialog.linkId ? { ...link, ...value } : link,
+                  ),
+            );
+          }}
+          trigger={linkDialog.trigger}
+        />
+      ) : null}
       {avatarSelection ? (
         <Suspense fallback={null}>
           <AvatarCropDialog
+            key={avatarSelection.imageUrl}
             file={avatarSelection.file}
             imageUrl={avatarSelection.imageUrl}
             onCancel={closeAvatarCrop}

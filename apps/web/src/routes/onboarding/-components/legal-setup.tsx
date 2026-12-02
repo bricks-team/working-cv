@@ -11,12 +11,11 @@ import { getLocale } from "~/paraglide/runtime";
 export function LegalSetup() {
   const isInteractive = useHydrated();
   const [accepted, setAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const loading = status === "submitting";
 
   async function submit() {
-    setLoading(true);
-    setError(false);
+    setStatus("submitting");
     try {
       await requestBrowser("/api/legal-acceptance", {
         method: "POST",
@@ -30,8 +29,7 @@ export function LegalSetup() {
       });
       window.location.reload();
     } catch {
-      setError(true);
-      setLoading(false);
+      setStatus("error");
     }
   }
   return (
@@ -39,7 +37,7 @@ export function LegalSetup() {
       <VStack gap="x4">
         <h1 className="text-title font-semibold text-text-primary">{m.legal_setup_title()}</h1>
         <Text>{m.legal_setup_description()}</Text>
-        {error ? <Callout tone="critical">{m.auth_error()}</Callout> : null}
+        {status === "error" ? <Callout tone="critical">{m.auth_error()}</Callout> : null}
         <Checkbox
           className="mb-2 items-start"
           checked={accepted}

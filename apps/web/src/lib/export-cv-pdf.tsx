@@ -28,16 +28,7 @@ function formatTimestamp(value: Date) {
     .join("");
 }
 
-async function canvasToPng(canvas: HTMLCanvasElement) {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Avatar conversion failed"))),
-      "image/png",
-    );
-  });
-}
-
-async function blobToDataUrl(blob: Blob) {
+function blobToDataUrl(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.addEventListener("error", () => reject(reader.error ?? new Error("Avatar read failed")));
@@ -58,18 +49,25 @@ async function loadPdfAvatar(avatarUrl: string) {
   const blob = await response.blob();
   if (blob.type === "image/png" || blob.type === "image/jpeg") return blobToDataUrl(blob);
 
+  const canvas = globalThis.document.createElement("canvas");
   const bitmap = await createImageBitmap(blob);
   try {
-    const canvas = globalThis.document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Avatar conversion context is unavailable");
     context.drawImage(bitmap, 0, 0);
-    return await blobToDataUrl(await canvasToPng(canvas));
   } finally {
     bitmap.close();
   }
+  return blobToDataUrl(
+    await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (png) => (png ? resolve(png) : reject(new Error("Avatar conversion failed"))),
+        "image/png",
+      );
+    }),
+  );
 }
 
 let cachedPdfAvatar:

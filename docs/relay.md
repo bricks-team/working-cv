@@ -8,18 +8,21 @@ Each query belongs to a route or page root. If a child needs its own data, put i
 Keep GraphQL definitions in adjacent `*.graphql.ts` files. Import generated artifacts at runtime.
 Pass fragment references to consumers. Read them with `useFragment`.
 
-When you return to the editor, use `store-and-network`. During background refresh, keep each draft paired with its original revision.
+During background refresh, keep each draft paired with its original revision.
 Preserve the draft on save failure. If revisions conflict, read the document again. Then explicitly merge or retry.
 Keep Suspense boundaries inside persistent navigation. Range changes can defer query variables to keep the previous chart visible.
 
 Start routes serialize loader data. Do not serialize a `PreloadedQuery` or Relay environment through them.
-Dashboard and insights start their queries in client page roots. This adds one fetch after the authenticated route loads.
+After authentication, the workspace layout starts the dashboard query with `store-and-network`. The editor and My CV read it with `store-only`.
+Insights starts its own range query in the page.
 Before adding route preloading, define query retention, disposal, SSR isolation, and hydration.
 
 ## Store and transport
 
 Use one browser environment and a fresh environment for each server request.
-Do not add a response cache beside Relay's normalized store.
+Keep GraphQL responses in Relay. Only company and school autocomplete cache display lists separately.
+Each autocomplete retains up to 50 lists, keyed by locale and search text.
+The same directory record can have different display names in different locales.
 The network observable cancels HTTP requests when Relay disposes operations.
 Keep server responses private and non-cacheable. Pass GraphQL errors to Relay callers.
 A full-document logout discards browser state. Do not reuse the environment across authenticated identities.

@@ -1,3 +1,5 @@
+import { forEachBatch } from "./for-each-batch";
+
 export interface RotationDocument {
   id: string;
   payload: string;
@@ -10,29 +12,6 @@ export const rotationTargets = [
   { table: "cv_document_revision", identity: "json_array(user_id, revision)" },
   { table: "cv_variant", identity: "id" },
 ] as const;
-
-export function sqlString(value: string): string {
-  return `'${value.replaceAll("'", "''")}'`;
-}
-
-export function rotationCompareAndSwapSql(
-  target: (typeof rotationTargets)[number],
-  document: RotationDocument,
-  payload: string,
-) {
-  return `UPDATE ${target.table} SET payload = ${sqlString(payload)} WHERE ${target.identity} = ${sqlString(document.id)} AND version = ${document.version} AND payload = ${sqlString(document.payload)} RETURNING ${target.identity} AS id;`;
-}
-
-export function rotationCompareAndSwapQuery(
-  target: (typeof rotationTargets)[number],
-  document: RotationDocument,
-  payload: string,
-) {
-  return {
-    sql: `UPDATE ${target.table} SET payload = ? WHERE ${target.identity} = ? AND version = ? AND payload = ? RETURNING ${target.identity} AS id;`,
-    params: [payload, document.id, document.version, document.payload],
-  };
-}
 
 interface RotationDependencies {
   activeKeyId: string;
@@ -76,7 +55,7 @@ export async function rotateCvDocuments(dependencies: RotationDependencies) {
   ): Promise<void> {
     const documents = await list(cursor);
     if (documents.length === 0) return;
-    await Promise.all(documents.map((document) => visit(document)));
+    await forEachBatch(documents, visit);
     const last = documents[documents.length - 1];
     if (!last || last.id <= cursor) throw new Error("CV rotation cursor did not advance");
     await scan(visit, last.id);

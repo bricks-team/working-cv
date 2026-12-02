@@ -1,11 +1,12 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   addMonths,
-  addYears,
   clampDate,
   dateKey,
+  daysInMonth,
   fromLocalDate,
   isMonthOutOfBounds,
+  isSameMonth,
   resolveWeekStartsOn,
   startOfMonth,
   toUtcDate,
@@ -27,32 +28,15 @@ export interface CalendarLabels {
   yearWheel: string;
 }
 
-export interface CalendarProps {
+interface CalendarProps {
+  defaultViewDate?: CalendarDate;
+  getState: CellStateResolver;
   labels: CalendarLabels;
   locale: string;
   max?: CalendarDate;
   min?: CalendarDate;
-  viewDate: CalendarDate;
-}
-
-function useWheel(viewDate: CalendarDate, setViewDate: (date: CalendarDate) => void) {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(viewDate);
-  return {
-    draft,
-    open,
-    setYear: (year: number) => setDraft((current) => ({ ...current, year })),
-    setMonth: (month: number) => setDraft((current) => ({ ...current, month })),
-    toggle: () => {
-      if (open) {
-        setOpen(false);
-        setViewDate(draft);
-        return;
-      }
-      setDraft(viewDate);
-      setOpen(true);
-    },
-  };
+  onSelect: (date: CalendarDate) => void;
+  value?: CalendarDate | null;
 }
 
 function yearOptions(locale: string, around: number, min?: CalendarDate, max?: CalendarDate) {
@@ -82,88 +66,109 @@ export function Calendar({
   min,
   onSelect,
   value,
-}: Omit<CalendarProps, "viewDate"> & {
-  defaultViewDate?: CalendarDate;
-  getState: CellStateResolver;
-  onSelect: (date: CalendarDate) => void;
-  value?: CalendarDate | null;
-}) {
+}: CalendarProps) {
   const today = fromLocalDate(new Date());
-  const initial = startOfMonth(clampDate(value ?? defaultViewDate ?? today, min, max));
-  const [viewDate, setViewDate] = useState(initial);
-  const [focused, setFocused] = useState(value ?? initial);
-  const wheel = useWheel(viewDate, setViewDate);
+  const [cursor, setCursor] = useState(() => {
+    const initial = clampDate(value ?? startOfMonth(defaultViewDate ?? today), min, max);
+    return { month: startOfMonth(initial), preferredDay: initial.day };
+  });
+  const viewDate = clampDate(
+    {
+      ...cursor.month,
+      day: Math.min(cursor.preferredDay, daysInMonth(cursor.month.year, cursor.month.month)),
+    },
+    min,
+    max,
+  );
+  const focusKey = dateKey(viewDate);
+  const [wheelDraft, setWheelDraft] = useState<CalendarDate | null>(null);
   const wheelId = useId();
   const gridRef = useRef<HTMLDivElement>(null);
   const shouldRestoreFocus = useRef(false);
+
+  const showMonth = (month: CalendarDate) => {
+    setCursor({
+      month: startOfMonth(clampDate(month, min, max)),
+      preferredDay: cursor.preferredDay,
+    });
+  };
 
   const weekStartsOn = resolveWeekStartsOn(locale);
   const monthLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     timeZone: "UTC",
     year: "numeric",
-  }).format(toUtcDate(wheel.open ? wheel.draft : viewDate));
-
-  const focusDate = (next: CalendarDate) => {
-    setFocused(next);
-    if (next.month !== viewDate.month || next.year !== viewDate.year)
-      setViewDate(startOfMonth(next));
-    shouldRestoreFocus.current = true;
-  };
+  }).format(toUtcDate(wheelDraft ?? viewDate));
 
   useLayoutEffect(() => {
     if (!shouldRestoreFocus.current) return;
     shouldRestoreFocus.current = false;
     gridRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-calendar-date="${dateKey(focused)}"]`)
+      ?.querySelector<HTMLButtonElement>(`[data-calendar-date="${focusKey}"]`)
       ?.focus();
-  }, [focused]);
+  }, [focusKey]);
 
   return (
     <div className={styles.calendar}>
       <CalendarHeader
-        expanded={wheel.open}
+        expanded={wheelDraft !== null}
         label={monthLabel}
-        nextDisabled={isMonthOutOfBounds(addMonths(viewDate, 1), min, max) || wheel.open}
+        nextDisabled={isMonthOutOfBounds(addMonths(viewDate, 1), min, max) || wheelDraft !== null}
         nextLabel={labels.next}
-        onNext={() => setViewDate(addMonths(viewDate, 1))}
-        onPrevious={() => setViewDate(addMonths(viewDate, -1))}
-        onToggle={wheel.toggle}
-        previousDisabled={isMonthOutOfBounds(addMonths(viewDate, -1), min, max) || wheel.open}
+        onNext={() => showMonth(addMonths(viewDate, 1))}
+        onPrevious={() => showMonth(addMonths(viewDate, -1))}
+        onToggle={() => {
+          if (wheelDraft && !isSameMonth(viewDate, wheelDraft)) {
+            showMonth(wheelDraft);
+          }
+          setWheelDraft(wheelDraft ? null : startOfMonth(viewDate));
+        }}
+        previousDisabled={
+          isMonthOutOfBounds(addMonths(viewDate, -1), min, max) || wheelDraft !== null
+        }
         previousLabel={labels.previous}
         toggleLabel={labels.toggle}
         wheelId={wheelId}
       />
-      {wheel.open ? (
+      {wheelDraft ? (
         <WheelPanel
           id={wheelId}
           label={labels.toggle}
           month={{
             label: labels.monthWheel,
-            onChange: wheel.setMonth,
+            onChange: (month) => setWheelDraft((draft) => draft && { ...draft, month }),
             options: monthOptions(locale),
-            value: wheel.draft.month,
+            value: wheelDraft.month,
           }}
           year={{
             label: labels.yearWheel,
-            onChange: wheel.setYear,
+            onChange: (year) => setWheelDraft((draft) => draft && { ...draft, year }),
             options: yearOptions(locale, viewDate.year, min, max),
-            value: wheel.draft.year,
+            value: wheelDraft.year,
           }}
         />
       ) : (
         <div ref={gridRef}>
           <DayGrid
-            focused={focused}
             getState={getState}
             gridLabel={monthLabel}
             locale={locale}
             max={max}
             min={min}
-            month={viewDate}
-            onFocusChange={focusDate}
+            onFocusChange={(next) => {
+              const target = clampDate(next, min, max);
+              if (dateKey(target) === focusKey) return;
+              shouldRestoreFocus.current = true;
+              setCursor({ month: startOfMonth(target), preferredDay: target.day });
+            }}
+            onPageChange={(next) => {
+              if (isMonthOutOfBounds(next, min, max)) return;
+              shouldRestoreFocus.current = true;
+              showMonth(next);
+            }}
             onSelect={onSelect}
             today={today}
+            viewDate={viewDate}
             weekDayLabels={weekDayLabels(locale, weekStartsOn)}
             weekStartsOn={weekStartsOn}
           />
@@ -182,22 +187,16 @@ export function YearCalendar({
   min,
   onSelect,
   value,
-}: Omit<CalendarProps, "viewDate"> & {
-  defaultViewDate?: CalendarDate;
-  getState: CellStateResolver;
-  onSelect: (date: CalendarDate) => void;
-  value?: CalendarDate | null;
-}) {
+}: CalendarProps) {
   const today = fromLocalDate(new Date());
-  const initial = startOfMonth(clampDate(value ?? defaultViewDate ?? today, min, max));
-  const [viewDate, setViewDate] = useState(initial);
-  const [wheelOpen, setWheelOpen] = useState(false);
-  const [draftYear, setDraftYear] = useState(initial.year);
+  const [viewYear, setViewYear] = useState(
+    () => clampDate(value ?? defaultViewDate ?? today, min, max).year,
+  );
+  const [draftYear, setDraftYear] = useState<number | null>(null);
   const wheelId = useId();
 
-  const years = yearOptions(locale, viewDate.year, min, max);
   const yearLabel = new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric" }).format(
-    toUtcDate({ day: 1, month: 1, year: wheelOpen ? draftYear : viewDate.year }),
+    toUtcDate({ day: 1, month: 1, year: draftYear ?? viewYear }),
   );
   const optionFormatter = new Intl.DateTimeFormat(locale, {
     month: "long",
@@ -208,34 +207,29 @@ export function YearCalendar({
   return (
     <div className={styles.calendar}>
       <CalendarHeader
-        expanded={wheelOpen}
+        expanded={draftYear !== null}
         label={yearLabel}
-        nextDisabled={isMonthOutOfBounds(addYears(viewDate, 1), min, max) || wheelOpen}
+        nextDisabled={(max !== undefined && viewYear >= max.year) || draftYear !== null}
         nextLabel={labels.next}
-        onNext={() => setViewDate(addYears(viewDate, 1))}
-        onPrevious={() => setViewDate(addYears(viewDate, -1))}
+        onNext={() => setViewYear(viewYear + 1)}
+        onPrevious={() => setViewYear(viewYear - 1)}
         onToggle={() => {
-          if (wheelOpen) {
-            setWheelOpen(false);
-            setViewDate((current) => ({ ...current, year: draftYear }));
-            return;
-          }
-          setDraftYear(viewDate.year);
-          setWheelOpen(true);
+          if (draftYear !== null) setViewYear(draftYear);
+          setDraftYear(draftYear === null ? viewYear : null);
         }}
-        previousDisabled={isMonthOutOfBounds(addYears(viewDate, -1), min, max) || wheelOpen}
+        previousDisabled={(min !== undefined && viewYear <= min.year) || draftYear !== null}
         previousLabel={labels.previous}
         toggleLabel={labels.toggle}
         wheelId={wheelId}
       />
-      {wheelOpen ? (
+      {draftYear !== null ? (
         <WheelPanel
           id={wheelId}
           label={labels.toggle}
           year={{
             label: labels.yearWheel,
             onChange: setDraftYear,
-            options: years,
+            options: yearOptions(locale, viewYear, min, max),
             value: draftYear,
           }}
         />
@@ -249,7 +243,7 @@ export function YearCalendar({
           onSelect={onSelect}
           optionLabel={(date) => optionFormatter.format(toUtcDate(date))}
           today={today}
-          year={viewDate.year}
+          year={viewYear}
         />
       )}
     </div>
