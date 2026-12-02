@@ -22,7 +22,14 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
           type="button"
           variant="secondary"
         >
-          <span aria-live="polite">{copied ? m.mcp_copied() : m.mcp_copy()}</span>
+          <span className="grid">
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+              {copied ? m.mcp_copy() : m.mcp_copied()}
+            </span>
+            <span aria-live="polite" className="col-start-1 row-start-1">
+              {copied ? m.mcp_copied() : m.mcp_copy()}
+            </span>
+          </span>
         </Button>
       </Flex>
       <pre className="mt-dimension-3 overflow-x-auto rounded-control bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">

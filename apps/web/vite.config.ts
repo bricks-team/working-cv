@@ -45,6 +45,14 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     plugins: [
+      {
+        name: "pretendard-optional-font-display",
+        enforce: "pre",
+        transform(source, id) {
+          if (!id.endsWith("/pretendardvariable-dynamic-subset.css")) return;
+          return source.replaceAll("font-display: swap", "font-display: optional");
+        },
+      },
       cloudflare({ viteEnvironment: { name: "ssr" } }),
       paraglideVitePlugin({
         project: "./project.inlang",

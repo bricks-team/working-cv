@@ -140,11 +140,9 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(var(--dimension-1));
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
