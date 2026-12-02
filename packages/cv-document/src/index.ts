@@ -4,6 +4,8 @@ export const accountBackupMaxBytes = 160 * 1024 * 1024;
 
 export const cvDocumentMaxBytes = 1_000_000;
 export const cvContactLocationMaxLength = 662;
+export const cvResumeLimit = 20;
+export const cvResumeNameMaxLength = 80;
 
 export const employmentTypes = [
   "full-time",

@@ -1,16 +1,21 @@
 import { parseCvDocumentPayload, type CvSectionLayout } from "@working-cv/cv-document";
+import { Button, EmptyState } from "@working-cv/design-system";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import {
   ClientOnly,
   getRouteApi,
+  Link,
   Outlet,
   useNavigate,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { Suspense, useReducer } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { routes } from "~/constants/routes";
+import { m } from "~/paraglide/messages";
+import type { ResumeSelectorData } from "../dashboard/-components/resume-selector";
 import { signOut } from "~/lib/auth-client";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { getActiveSection } from "../_workspace.dashboard";
@@ -60,9 +65,10 @@ export function WorkspaceLayout() {
 }
 
 function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentity }) {
+  const { resume } = workspaceRoute.useSearch();
   const data = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    {},
+    { resumeId: resume },
     { fetchPolicy: "store-and-network" },
   );
   const stored = data.viewer?.document;
@@ -70,8 +76,12 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
   return (
     <WorkspaceShell
       identity={identity}
+      resumeSelector={{
+        resumes: data.viewer?.savedVersions ?? [],
+        revision: stored?.revision ?? (resume ? null : 0),
+      }}
       previewBackgroundColor={(document?.appearance ?? defaultCvAppearance).backgroundColor}
-      publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
+      publicUrlEnabled={!resume && (data.viewer?.publicSnapshot?.publicUrlEnabled ?? false)}
       sectionLayout={document?.sectionLayout}
     />
   );
@@ -79,12 +89,14 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
 
 function WorkspaceShell({
   identity,
+  resumeSelector,
   previewBackgroundColor,
   sectionLayout,
   publicUrlEnabled = false,
   loading = false,
 }: {
   readonly identity: WorkspaceIdentity;
+  readonly resumeSelector?: ResumeSelectorData;
   readonly previewBackgroundColor?: string;
   readonly sectionLayout?: CvSectionLayout;
   readonly loading?: boolean;
@@ -101,6 +113,7 @@ function WorkspaceShell({
             : (getActiveSection(location.search.section) ?? "profile"),
   });
   const navigate = useNavigate();
+  const router = useRouter();
   const confirmLeave = useLeaveGuard();
   const resetChanges = useResetChanges();
   const activeSection = loading
@@ -110,6 +123,9 @@ function WorkspaceShell({
   return (
     <DashboardShell
       {...getDashboardShellLabels()}
+      resumeSelector={resumeSelector}
+      insightsHref={router.buildLocation({ to: routes.insights }).href}
+      mcpHref={router.buildLocation({ to: routes.mcp }).href}
       actions={loading ? [] : getDashboardShellActions(sectionLayout)}
       activeSection={activeSection}
       avatarUrl={identity.avatarUrl}
@@ -121,6 +137,15 @@ function WorkspaceShell({
           ) : activeSection === "insights" || activeSection === "mcp" ? null : (
             <DashboardPanelSkeleton activeSection={activeSection} />
           )
+        ) : resumeSelector?.revision === null ? (
+          <EmptyState
+            title={m.workspace_resume_missing()}
+            action={
+              <Button.Link render={<Link to={routes.dashboard} search={{ resume: undefined }} />}>
+                {m.workspace_resume_open_default()}
+              </Button.Link>
+            }
+          />
         ) : (
           <Outlet />
         )
@@ -139,7 +164,9 @@ function WorkspaceShell({
             },
           });
       }}
-      sectionHref={(section) => `${routes.dashboard}?section=${section}`}
+      sectionHref={(section) =>
+        router.buildLocation({ to: routes.dashboard, search: { section } }).href
+      }
       profileHref={publicUrlEnabled ? `/${identity.handle}` : undefined}
       previewBackgroundColor={previewBackgroundColor}
     />

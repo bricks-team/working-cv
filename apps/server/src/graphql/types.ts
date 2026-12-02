@@ -161,8 +161,13 @@ builder.node(CvRef, {
     document: t.field({
       type: CvDocumentRef,
       nullable: true,
-      resolve: (parent, _args, ctx) =>
-        ctx.userId === parent.userId ? (parent.document ?? loadCvDocument(ctx)) : null,
+      args: { resumeId: t.arg.id() },
+      resolve: (parent, { resumeId }, ctx) => {
+        if (ctx.userId !== parent.userId) return null;
+        if (parent.document && (parent.resumeId ?? null) === (resumeId ?? null))
+          return parent.document;
+        return loadCvDocument(ctx, resumeId);
+      },
     }),
     preferredLocale: t.string({
       nullable: true,

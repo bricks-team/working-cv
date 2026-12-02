@@ -14,10 +14,11 @@ export const Route = createLazyFileRoute("/_workspace/me")({
 });
 
 function MyCv() {
+  const { resume } = Route.useSearch();
   const { avatarUrl, handle } = useWorkspaceProfile();
   const { viewer } = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    {},
+    { resumeId: resume },
     { fetchPolicy: "store-only" },
   );
   const document = viewer?.document;

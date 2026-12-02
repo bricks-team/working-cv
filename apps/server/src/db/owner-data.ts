@@ -1,6 +1,6 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { GraphQLError } from "graphql";
-import type { CvDocument } from "@working-cv/cv-document";
+import { cvResumeLimit, type CvDocument } from "@working-cv/cv-document";
 import type { Database } from "./index";
 import { cvDocument, cvDocumentRevision, cvVariant, publicCv, user } from "./schema";
 import { cvImagesReady, getReadableCvImage } from "../cv-image-lifecycle";
@@ -49,6 +49,13 @@ export function requireOwnerId(ctx: Pick<OwnerContext, "userId">): string {
 export function ownerData(ctx: OwnerContext) {
   const userId = requireOwnerId(ctx);
   const db = ctx.db;
+  const variant = (id: string) =>
+    db.query.cvVariant.findFirst({
+      where: and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)),
+    });
+  function writableDocument(document: CvDocument) {
+    return sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL) AND ${cvImagesReady(userId, document)}`;
+  }
   function currentDocument(revision: number, document: CvDocument) {
     return sql`EXISTS (SELECT 1 FROM cv_document INNER JOIN user ON user.id = cv_document.user_id
       WHERE cv_document.user_id = ${userId} AND cv_document.revision = ${revision} AND user.deletion_requested_at IS NULL) AND ${cvImagesReady(userId, document)}`;
@@ -63,7 +70,10 @@ export function ownerData(ctx: OwnerContext) {
         .limit(1);
       return profile ?? null;
     },
-    document: async () => db.query.cvDocument.findFirst({ where: eq(cvDocument.userId, userId) }),
+    document: async (resumeId?: string | null) =>
+      resumeId == null
+        ? db.query.cvDocument.findFirst({ where: eq(cvDocument.userId, userId) })
+        : variant(resumeId),
     publication: async () => db.query.publicCv.findFirst({ where: eq(publicCv.userId, userId) }),
     updateProfile: async (values: { username?: string; preferredLocale?: string }) => {
       const [profile] = await db
@@ -133,16 +143,9 @@ export function ownerData(ctx: OwnerContext) {
         })
         .from(cvVariant)
         .where(eq(cvVariant.userId, userId))
-        .orderBy(desc(cvVariant.updatedAt))
-        .limit(20),
-    variant: async (id: string) => {
-      const [stored] = await db
-        .select()
-        .from(cvVariant)
-        .where(and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)))
-        .limit(1);
-      return stored;
-    },
+        .orderBy(desc(cvVariant.updatedAt), cvVariant.id)
+        .limit(cvResumeLimit),
+    variant,
     deleteVariant: async (id: string) => {
       const removed = await db
         .delete(cvVariant)
@@ -169,10 +172,26 @@ export function ownerData(ctx: OwnerContext) {
       document: CvDocument,
       expectedRevision: number,
       source: string,
+      resumeId?: string | null,
     ) {
       const revision = expectedRevision + 1;
       const now = new Date();
-      const activeOwner = sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL) AND ${cvImagesReady(userId, document)}`;
+      const activeOwner = writableDocument(document);
+      if (resumeId != null) {
+        const written = await db
+          .update(cvVariant)
+          .set({ payload, revision, updatedAt: now })
+          .where(
+            and(
+              eq(cvVariant.userId, userId),
+              eq(cvVariant.id, resumeId),
+              eq(cvVariant.revision, expectedRevision),
+              activeOwner,
+            ),
+          )
+          .returning({ id: cvVariant.id });
+        return written.length > 0;
+      }
       const write =
         expectedRevision === 0
           ? db
@@ -279,19 +298,25 @@ export function ownerData(ctx: OwnerContext) {
         id: string;
         name: string;
         locale: string;
-        expectedRevision: number;
+        expectedRevision?: number | null;
+        copyFromId?: string | null;
         pdfOptions: string | null;
       },
       document: CvDocument,
+      payload: string,
     ) {
       const now = Math.floor(Date.now() / 1000);
+      const sourceRevision =
+        input.copyFromId == null
+          ? sql`COALESCE((SELECT revision FROM cv_document WHERE user_id = ${userId}), 0)`
+          : sql`(SELECT revision FROM cv_variant WHERE user_id = ${userId} AND id = ${input.copyFromId})`;
       const written = await db
         .insert(cvVariant)
-        .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, payload, version, ${input.pdfOptions}, ${now}, ${now}
-        FROM cv_document WHERE user_id = ${userId} AND revision = ${input.expectedRevision}
-        AND EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND deletion_requested_at IS NULL)
-        AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < 20
-        AND ${cvImagesReady(userId, document)}`)
+        .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, ${payload}, 1, ${input.pdfOptions}, ${now}, ${now}, 1
+        WHERE ${writableDocument(document)}
+        AND ${input.expectedRevision == null ? sql`1` : sql`${sourceRevision} = ${input.expectedRevision}`}
+        AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < ${cvResumeLimit}`)
+        .onConflictDoNothing()
         .returning({ id: cvVariant.id });
       return written.length > 0;
     },

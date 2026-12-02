@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6f09df9380dd5674cead4b59a0aeafb9>>
+ * @generated SignedSource<<e0621957f4f86ee3579b5a596f0af607>>
  * @lightSyntaxTransform
  */
 
@@ -15,6 +15,7 @@ export type CvDocumentInput = {
 };
 export type useCvMutationsSaveMutation$variables = {
   input: CvDocumentInput;
+  resumeId?: string | null | undefined;
 };
 export type useCvMutationsSaveMutation$data = {
   readonly saveDocument: {
@@ -37,9 +38,19 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "input"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "resumeId"
   }
 ],
-v1 = [
+v1 = {
+  "kind": "Variable",
+  "name": "resumeId",
+  "variableName": "resumeId"
+},
+v2 = [
   {
     "alias": null,
     "args": [
@@ -47,7 +58,8 @@ v1 = [
         "kind": "Variable",
         "name": "input",
         "variableName": "input"
-      }
+      },
+      (v1/*:: as any*/)
     ],
     "concreteType": "Cv",
     "kind": "LinkedField",
@@ -63,7 +75,9 @@ v1 = [
       },
       {
         "alias": null,
-        "args": null,
+        "args": [
+          (v1/*:: as any*/)
+        ],
         "concreteType": "CvDocument",
         "kind": "LinkedField",
         "name": "document",
@@ -103,7 +117,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "useCvMutationsSaveMutation",
-    "selections": (v1/*:: as any*/),
+    "selections": (v2/*:: as any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -112,19 +126,19 @@ return {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
     "name": "useCvMutationsSaveMutation",
-    "selections": (v1/*:: as any*/)
+    "selections": (v2/*:: as any*/)
   },
   "params": {
-    "cacheID": "f7b64d74f2a37bcb7009ffae17c3383d",
+    "cacheID": "c2953eb8974c28662414777ecaa93a35",
     "id": null,
     "metadata": {},
     "name": "useCvMutationsSaveMutation",
     "operationKind": "mutation",
-    "text": "mutation useCvMutationsSaveMutation(\n  $input: CvDocumentInput!\n) {\n  saveDocument(input: $input) {\n    id\n    document {\n      payload\n      version\n      revision\n    }\n  }\n}\n"
+    "text": "mutation useCvMutationsSaveMutation(\n  $input: CvDocumentInput!\n  $resumeId: ID\n) {\n  saveDocument(input: $input, resumeId: $resumeId) {\n    id\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8bb22bf5984a5d75e393127fd1b4f073";
+(node as any).hash = "fedc4870dfef1ac90df11df85573793d";
 
 export default node;

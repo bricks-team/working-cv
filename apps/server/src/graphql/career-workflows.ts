@@ -108,9 +108,11 @@ builder.mutationFields((t) => ({
   saveCvVariant: t.field({
     type: CvRef,
     args: {
+      id: t.arg.id(),
+      copyFromId: t.arg.id(),
       name: t.arg.string({ required: true }),
       locale: t.arg.string({ required: true }),
-      expectedRevision: t.arg.int({ required: true }),
+      expectedRevision: t.arg.int(),
       pdfOptions: t.arg.string(),
     },
     resolve: async (_, args, ctx) => {

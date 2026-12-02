@@ -1,25 +1,30 @@
 import { graphql } from "react-relay";
 
 export const dashboardQueryDocument = graphql`
-  query DashboardQuery {
+  query DashboardQuery($resumeId: ID) {
     viewer {
-      document {
+      savedVersions {
+        id
+        name
+      }
+      document(resumeId: $resumeId) {
         payload
         version
+        revision
       }
       publicSnapshot {
         publicUrlEnabled
       }
-      ...DashboardContent_viewer
+      ...DashboardContent_viewer @arguments(resumeId: $resumeId)
     }
   }
 `;
 
 export const dashboardContentFragment = graphql`
-  fragment DashboardContent_viewer on Cv {
+  fragment DashboardContent_viewer on Cv @argumentDefinitions(resumeId: { type: "ID" }) {
     id
     preferredLocale
-    document {
+    document(resumeId: $resumeId) {
       payload
       revision
       version

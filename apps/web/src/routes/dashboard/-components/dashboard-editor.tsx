@@ -56,6 +56,7 @@ function accountExportFilename(username: string) {
 }
 
 interface DashboardEditorProps {
+  readonly resumeId?: string;
   readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
   readonly documentPayload?: string | null;
@@ -88,6 +89,7 @@ export function DashboardEditor({ preferredLocale = "auto", ...props }: Dashboar
 }
 
 function DashboardEditorContent({
+  resumeId,
   activeSection: requestedSection,
   avatarUrl,
   documentPayload,
@@ -184,6 +186,7 @@ function DashboardEditorContent({
     projects,
   ]);
   const actions = useCvMutations({
+    resumeId,
     callbacks: useMemo(
       () => ({
         onAddCertificationSuccess: () =>

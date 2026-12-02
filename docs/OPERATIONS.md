@@ -162,7 +162,7 @@ Do not restore incomplete downloads.
 Web settings provide backup download, without a JSON import screen.
 The server provides authenticated `/api/account/import/images/:id` and GraphQL `restoreBackupDocument`.
 Restoration checks the current revision and image references, then replaces only the private document. Publication remains unchanged.
-Owners can read and restore application copies and history through GraphQL. No web management screen provides these actions.
+Owners can create and edit named résumés from the workspace sidebar. These private documents use the application-copy storage and are included in account exports and key rotation. Restoring a copy onto the default résumé or restoring a historical revision remains a separate GraphQL action.
 
 ## Unfinished external writes
 

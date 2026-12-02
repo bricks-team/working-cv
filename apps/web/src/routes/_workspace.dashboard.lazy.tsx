@@ -17,6 +17,7 @@ function DashboardRoute() {
   return (
     <DashboardRoot
       activeSection={section}
+      resumeId={search.resume}
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}
     />

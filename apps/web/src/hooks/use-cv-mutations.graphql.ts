@@ -31,10 +31,10 @@ export const syncPublishedCvMutationDocument = graphql`
 `;
 
 export const saveCvMutationDocument = graphql`
-  mutation useCvMutationsSaveMutation($input: CvDocumentInput!) {
-    saveDocument(input: $input) {
+  mutation useCvMutationsSaveMutation($input: CvDocumentInput!, $resumeId: ID) {
+    saveDocument(input: $input, resumeId: $resumeId) {
       id
-      document {
+      document(resumeId: $resumeId) {
         payload
         version
         revision

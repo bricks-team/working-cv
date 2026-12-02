@@ -18,6 +18,7 @@ import { Avatar, Box, Menu, SideNavigation } from "@working-cv/design-system";
 import type { MouseEvent, ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
+import { ResumeSelector, type ResumeSelectorData } from "./resume-selector";
 
 export interface DashboardAction {
   readonly label: string;
@@ -25,6 +26,7 @@ export interface DashboardAction {
 }
 
 interface DashboardNavigationContentProps {
+  readonly resumeSelector?: ResumeSelectorData;
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
@@ -66,6 +68,7 @@ const sectionIcons: Record<CvSection, ReactNode> = {
 };
 
 export function DashboardNavigationContent({
+  resumeSelector,
   actions,
   activeSection,
   analyticsLabel,
@@ -83,6 +86,9 @@ export function DashboardNavigationContent({
 }: DashboardNavigationContentProps) {
   return (
     <SideNavigation.Content>
+      <SideNavigation.Group>
+        <ResumeSelector data={resumeSelector} onNavigate={onNavigate} />
+      </SideNavigation.Group>
       <SideNavigation.Group>
         <SideNavigation.GroupLabel>{sectionsLabel}</SideNavigation.GroupLabel>
         {actions.map((action) => (

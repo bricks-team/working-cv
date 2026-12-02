@@ -6,6 +6,7 @@ import type { GraphQLContext } from "./context";
 
 export interface CvSource {
   document?: CvDocumentSource;
+  resumeId?: string | null;
   avatarUrl?: string | null;
   preferredLocale?: string;
   publicSnapshot?: PublicCvSource;
@@ -237,10 +238,10 @@ export async function searchSchools(
   });
 }
 
-export async function loadCvDocument(ctx: GraphQLContext) {
+export async function loadCvDocument(ctx: GraphQLContext, resumeId?: string | null) {
   const data = ownerData(ctx);
   const { userId } = data;
-  const storedDocument = await data.document();
+  const storedDocument = await data.document(resumeId);
   if (!storedDocument) return null;
   return {
     payload: await ctx.documentCipher.decrypt(

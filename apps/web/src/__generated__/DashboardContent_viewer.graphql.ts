@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7f4140f1cd751118edbb5f9f6afbc52a>>
+ * @generated SignedSource<<39399becee5b58ab2bcfd2a994a0aecf>>
  * @lightSyntaxTransform
  */
 
@@ -40,7 +40,13 @@ var v0 = {
   "storageKey": null
 };
 return {
-  "argumentDefinitions": [],
+  "argumentDefinitions": [
+    {
+      "defaultValue": null,
+      "kind": "LocalArgument",
+      "name": "resumeId"
+    }
+  ],
   "kind": "Fragment",
   "metadata": null,
   "name": "DashboardContent_viewer",
@@ -61,7 +67,13 @@ return {
     },
     {
       "alias": null,
-      "args": null,
+      "args": [
+        {
+          "kind": "Variable",
+          "name": "resumeId",
+          "variableName": "resumeId"
+        }
+      ],
       "concreteType": "CvDocument",
       "kind": "LinkedField",
       "name": "document",
@@ -131,6 +143,6 @@ return {
 };
 })();
 
-(node as any).hash = "826aefb82869e78a46224d9508cc6f25";
+(node as any).hash = "5b9252a8ca630f2f4eb6bdc7bd2dff18";
 
 export default node;
