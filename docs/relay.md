@@ -32,6 +32,8 @@ A full-document logout discards browser state. Do not reuse the environment acro
 Pothos owns the Node interface and global IDs. `node(id)` must return the same fields as the matching `viewer` object.
 Private Node refetch requires the authenticated owner. Public CV lookups expose only the published snapshot and public identity.
 Mutation results include `Cv.id` and changed fields so Relay updates existing records.
+Read and save the same `document(resumeId:)`. Omit the ID for the default résumé. Each named résumé has its own revision.
+To create a blank résumé, omit the source revision from `saveCvVariant`. To copy, pass the selected revision and the source ID, if named.
 Username and language mutations return `Cv`. An MCP alias preserves the language tool's `locale` result name.
 
 The versioned CV document is shared by web, GraphQL, MCP, encryption, history, and backup.

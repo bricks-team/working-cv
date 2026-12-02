@@ -3,7 +3,6 @@ import {
   type CvSectionId,
   type CvSectionLayout,
 } from "@working-cv/cv-document";
-import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { DashboardAction } from "./dashboard-navigation-content";
 
@@ -36,9 +35,7 @@ export function getDashboardShellLabels() {
     closeNavigationLabel: m.dashboard_navigation_close(),
     collapseNavigationLabel: m.dashboard_navigation_collapse(),
     editorLabel: m.dashboard_editor(),
-    insightsHref: routes.insights,
     insightsLabel: m.dashboard_actions_insights(),
-    mcpHref: routes.mcp,
     meLabel: m.dashboard_view_my_cv(),
     mcpLabel: m.dashboard_mcp(),
     expandNavigationLabel: m.dashboard_navigation_expand(),

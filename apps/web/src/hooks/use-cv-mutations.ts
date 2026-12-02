@@ -47,6 +47,7 @@ import {
 } from "~/lib/cv-document-store";
 import { m } from "~/paraglide/messages";
 import { trackMutation } from "~/lib/telemetry";
+import { isConflict } from "~/lib/relay/is-conflict";
 import type { ProfileImportData } from "~/lib/profile-import";
 import { mergeProfileImportIntoDocument } from "~/lib/merge-profile-import";
 import { removeCvImage } from "~/lib/browser-api/client";
@@ -160,6 +161,7 @@ interface CvMutationCallbacks {
 }
 
 interface UseCvMutationsOptions {
+  resumeId?: string;
   callbacks?: CvMutationCallbacks;
   document: CvDocument;
   documentRevision?: number;
@@ -188,18 +190,8 @@ interface PublicationAttempt {
   readonly onSuccess?: () => void;
 }
 
-function isConflict(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("extensions" in error)) return false;
-  const extensions = error.extensions;
-  return (
-    typeof extensions === "object" &&
-    extensions !== null &&
-    "code" in extensions &&
-    extensions.code === "CONFLICT"
-  );
-}
-
 export function useCvMutations({
+  resumeId,
   callbacks = {},
   document,
   documentRevision = 0,
@@ -344,6 +336,7 @@ export function useCvMutations({
         };
         commitSave({
           variables: {
+            resumeId,
             input: {
               expectedRevision: savedDocument.current.revision,
               payload: JSON.stringify(nextDocument),
@@ -376,7 +369,7 @@ export function useCvMutations({
           onError: () => fail(),
         });
       }),
-    [commitSave, document, publication, publishDocument, published, setDocument],
+    [commitSave, document, publication, publishDocument, published, resumeId, setDocument],
   );
 
   const saveProfile = useCallback(

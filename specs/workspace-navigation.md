@@ -13,6 +13,8 @@ Section entries have real URLs and support keyboard activation, modified clicks,
 Ordinary clicks use the router and do not request another document.
 Changes to a section URL's search parameters do not rerun the shared session loader.
 The active entry follows the URL, including back and forward navigation.
+The résumé selector appears above the section list on desktop and in the mobile drawer. Without a résumé ID, the workspace opens the existing default résumé. A named résumé has its own edit revision and keeps its selection across sections, private preview, and reloads.
+Creating a named résumé asks once whether to start blank or copy the selected résumé's saved contents. A copy has no public link. Editing or exporting it does not change the source document or the default résumé's publication.
 
 ## Draft protection
 

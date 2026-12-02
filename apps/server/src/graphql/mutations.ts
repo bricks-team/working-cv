@@ -39,8 +39,8 @@ builder.mutationType({
     }),
     saveDocument: t.field({
       type: CvRef,
-      args: { input: t.arg({ type: CvDocumentInput, required: true }) },
-      resolve: (_root, { input }, ctx) => saveCvDocument(ctx, input),
+      args: { input: t.arg({ type: CvDocumentInput, required: true }), resumeId: t.arg.id() },
+      resolve: (_root, { input, resumeId }, ctx) => saveCvDocument(ctx, { ...input, resumeId }),
     }),
     publishCv: t.field({
       type: CvRef,

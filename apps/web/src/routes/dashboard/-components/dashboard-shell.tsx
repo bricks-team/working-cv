@@ -17,8 +17,10 @@ import {
 import type { CvSection } from "~/components/cv-view";
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
+import type { ResumeSelectorData } from "./resume-selector";
 
 interface DashboardShellProps {
+  readonly resumeSelector?: ResumeSelectorData;
   readonly actions: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
@@ -52,6 +54,7 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({
+  resumeSelector,
   activeSection,
   actions,
   analyticsLabel,
@@ -110,6 +113,7 @@ export function DashboardShell({
         }
       : undefined;
   const navigationProps = {
+    resumeSelector,
     actions,
     activeSection,
     analyticsLabel,

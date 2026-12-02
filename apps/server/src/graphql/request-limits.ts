@@ -8,10 +8,11 @@ import {
   type SelectionSetNode,
 } from "graphql";
 import { MAX_VIEW_STATS_DAYS, MAX_VIEW_STATS_HOURS } from "../cv-views";
+import { cvResumeLimit } from "@working-cv/cv-document";
 
 const LIST_COST: Record<string, number> = {
   history: 50,
-  savedVersions: 20,
+  savedVersions: cvResumeLimit,
   connections: 100,
   nodes: 20,
   companies: 8,

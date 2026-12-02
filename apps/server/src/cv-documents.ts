@@ -26,7 +26,7 @@ export function parseDocumentPayload(payload: string, version: number) {
 
 export async function saveCvDocument(
   ctx: GraphQLContext,
-  input: { payload: string; version: number; expectedRevision: number },
+  input: { payload: string; version: number; expectedRevision: number; resumeId?: string | null },
   source = ctx.session ? "web" : "mcp",
 ) {
   return observeOperation("cv.save", async () => {
@@ -37,9 +37,17 @@ export async function saveCvDocument(
     const payload = JSON.stringify(document);
     const encrypted = await ctx.documentCipher.encrypt(payload, userId, 1);
     const revision = input.expectedRevision + 1;
-    if (!(await data.saveDocument(encrypted, document, input.expectedRevision, source)))
+    if (
+      !(await data.saveDocument(
+        encrypted,
+        document,
+        input.expectedRevision,
+        source,
+        input.resumeId,
+      ))
+    )
       documentConflict();
-    return { userId, document: { payload, version: 1, revision } };
+    return { userId, resumeId: input.resumeId, document: { payload, version: 1, revision } };
   });
 }
 

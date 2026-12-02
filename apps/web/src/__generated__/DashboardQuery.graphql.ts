@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c22b57e6c37d32f7e2f3018d3d111fa0>>
+ * @generated SignedSource<<429c78777285314744823e4a35f2eb44>>
  * @lightSyntaxTransform
  */
 
@@ -9,16 +9,23 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type DashboardQuery$variables = Record<PropertyKey, never>;
+export type DashboardQuery$variables = {
+  resumeId?: string | null | undefined;
+};
 export type DashboardQuery$data = {
   readonly viewer: {
     readonly document: {
       readonly payload: string;
+      readonly revision: number;
       readonly version: number;
     } | null | undefined;
     readonly publicSnapshot: {
       readonly publicUrlEnabled: boolean;
     } | null | undefined;
+    readonly savedVersions: ReadonlyArray<{
+      readonly id: string;
+      readonly name: string;
+    }>;
     readonly " $fragmentSpreads": FragmentRefs<"DashboardContent_viewer">;
   } | null | undefined;
 };
@@ -28,21 +35,80 @@ export type DashboardQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "resumeId"
+  }
+],
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "CvVariant",
+  "kind": "LinkedField",
+  "name": "savedVersions",
+  "plural": true,
+  "selections": [
+    (v1/*:: as any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "name",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v3 = [
+  {
+    "kind": "Variable",
+    "name": "resumeId",
+    "variableName": "resumeId"
+  }
+],
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "payload",
   "storageKey": null
 },
-v1 = {
+v5 = {
   "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "version",
+  "args": (v3/*:: as any*/),
+  "concreteType": "CvDocument",
+  "kind": "LinkedField",
+  "name": "document",
+  "plural": false,
+  "selections": [
+    (v4/*:: as any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "version",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "revision",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 },
-v2 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -51,7 +117,7 @@ v2 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "DashboardQuery",
@@ -64,19 +130,8 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "CvDocument",
-            "kind": "LinkedField",
-            "name": "document",
-            "plural": false,
-            "selections": [
-              (v0/*:: as any*/),
-              (v1/*:: as any*/)
-            ],
-            "storageKey": null
-          },
+          (v2/*:: as any*/),
+          (v5/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -85,12 +140,12 @@ return {
             "name": "publicSnapshot",
             "plural": false,
             "selections": [
-              (v2/*:: as any*/)
+              (v6/*:: as any*/)
             ],
             "storageKey": null
           },
           {
-            "args": null,
+            "args": (v3/*:: as any*/),
             "kind": "FragmentSpread",
             "name": "DashboardContent_viewer"
           }
@@ -103,7 +158,7 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
     "name": "DashboardQuery",
     "selections": [
@@ -115,26 +170,8 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "CvDocument",
-            "kind": "LinkedField",
-            "name": "document",
-            "plural": false,
-            "selections": [
-              (v0/*:: as any*/),
-              (v1/*:: as any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "revision",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
+          (v2/*:: as any*/),
+          (v5/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -143,8 +180,8 @@ return {
             "name": "publicSnapshot",
             "plural": false,
             "selections": [
-              (v2/*:: as any*/),
-              (v0/*:: as any*/),
+              (v6/*:: as any*/),
+              (v4/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -162,13 +199,7 @@ return {
             ],
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
+          (v1/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -189,16 +220,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "eaa1048016725e6e70f12f2d54485873",
+    "cacheID": "347e75161d67d009723847fd48f7b1a5",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer\n    id\n  }\n}\n\nfragment DashboardContent_viewer on Cv {\n  id\n  preferredLocale\n  document {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n"
+    "text": "query DashboardQuery(\n  $resumeId: ID\n) {\n  viewer {\n    savedVersions {\n      id\n      name\n    }\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer_3JsoTa\n    id\n  }\n}\n\nfragment DashboardContent_viewer_3JsoTa on Cv {\n  id\n  preferredLocale\n  document(resumeId: $resumeId) {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n"
   }
 };
 })();
 
-(node as any).hash = "93db8f318858c7b93da457fcea09036a";
+(node as any).hash = "f8588969a4ea68e43ec81ad9fce8d36b";
 
 export default node;

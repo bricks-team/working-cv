@@ -224,6 +224,7 @@ export const cvVariant = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
+    revision: integer("revision").notNull().default(1),
   },
   (table) => [
     index("cv_variant_user_id_idx").on(table.userId),
