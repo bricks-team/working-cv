@@ -8,6 +8,7 @@ import {
   Menu,
   SideNavigation,
   TextField,
+  VStack,
 } from "@working-cv/design-system";
 import { FileTextFilledIcon, PlusIcon, SelectorIcon } from "@working-cv/icon";
 import { useId, useState } from "react";
@@ -173,27 +174,29 @@ function CreateResumeDialog({
           <Dialog.Title>{m.workspace_resume_create()}</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>
-          <Dialog.Description className="break-words">
-            {sourceName
-              ? m.workspace_resume_copy_prompt({ name: sourceName })
-              : m.workspace_resume_missing()}
-          </Dialog.Description>
-          <Field.Root controlId={controlId}>
-            <Field.Label>{m.workspace_resume_name()}</Field.Label>
-            <TextField
-              disabled={pending}
-              maxLength={cvResumeNameMaxLength}
-              required
-              stretch
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </Field.Root>
-          {error ? (
-            <Callout tone="critical" role="alert">
-              {error}
-            </Callout>
-          ) : null}
+          <VStack gap="x4">
+            <Dialog.Description className="mt-0 break-words">
+              {sourceName
+                ? m.workspace_resume_copy_prompt({ name: sourceName })
+                : m.workspace_resume_missing()}
+            </Dialog.Description>
+            <Field.Root controlId={controlId}>
+              <Field.Label>{m.workspace_resume_name()}</Field.Label>
+              <TextField
+                disabled={pending}
+                maxLength={cvResumeNameMaxLength}
+                required
+                stretch
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </Field.Root>
+            {error ? (
+              <Callout tone="critical" role="alert">
+                {error}
+              </Callout>
+            ) : null}
+          </VStack>
         </Dialog.Body>
         <Dialog.Close aria-label={m.dashboard_confirm_cancel()} disabled={pending} />
         <Dialog.Footer className="flex-wrap">
