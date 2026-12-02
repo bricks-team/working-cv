@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "cb2b326f-e99b-45da-ab9f-87545fb9b7cb",
+  "id": "3c80b822-9a5e-48ad-bfd7-436daa85c0e2",
   "prevId": "95c9cb90-d90c-4852-beac-561e3e71295a",
   "tables": {
     "account": {
@@ -641,7 +641,7 @@
       "checkConstraints": {
         "cv_document_encrypted_payload_check": {
           "name": "cv_document_encrypted_payload_check",
-          "value": "json_valid(\"cv_document\".\"payload\")\n        AND json_type(\"cv_document\".\"payload\", '$.version') IS 'integer'\n        AND json_extract(\"cv_document\".\"payload\", '$.version') = 1\n        AND json_type(\"cv_document\".\"payload\", '$.keyId') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.keyId')) BETWEEN 1 AND 32\n        AND json_extract(\"cv_document\".\"payload\", '$.keyId') NOT GLOB '*[^A-Za-z0-9_-]*'\n        AND json_type(\"cv_document\".\"payload\", '$.nonce') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.nonce')) = 16\n        AND json_extract(\"cv_document\".\"payload\", '$.nonce') NOT GLOB '*[^A-Za-z0-9_-]*'\n        AND json_type(\"cv_document\".\"payload\", '$.ciphertext') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.ciphertext')) >= 22\n        AND json_extract(\"cv_document\".\"payload\", '$.ciphertext') NOT GLOB '*[^A-Za-z0-9_-]*'"
+          "value": "json_valid(\"cv_document\".\"payload\")\n        AND json_type(\"cv_document\".\"payload\", '$.version') IS 'integer'\n        AND json_extract(\"cv_document\".\"payload\", '$.version') = 1\n        AND json_type(\"cv_document\".\"payload\", '$.keyId') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.keyId')) BETWEEN 1 AND 32\n        AND json_extract(\"cv_document\".\"payload\", '$.keyId') NOT GLOB '*[^A-Za-z0-9_-]*'\n        AND json_type(\"cv_document\".\"payload\", '$.nonce') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.nonce')) = 16\n        AND json_extract(\"cv_document\".\"payload\", '$.nonce') NOT GLOB '*[^A-Za-z0-9_-]*'\n        AND json_type(\"cv_document\".\"payload\", '$.ciphertext') IS 'text'\n        AND length(json_extract(\"cv_document\".\"payload\", '$.ciphertext')) >= 22\n        AND length(json_extract(\"cv_document\".\"payload\", '$.ciphertext')) % 4 != 1\n        AND json_extract(\"cv_document\".\"payload\", '$.ciphertext') NOT GLOB '*[^A-Za-z0-9_-]*'"
         },
         "cv_document_version_check": {
           "name": "cv_document_version_check",

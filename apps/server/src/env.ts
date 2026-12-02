@@ -51,7 +51,7 @@ const serverEnvSchema = object({
   LINKEDIN_CLIENT_SECRET: optionalCredential,
 });
 
-type ServerEnv = InferOutput<typeof serverEnvSchema>;
+export type ServerEnv = InferOutput<typeof serverEnvSchema>;
 
 export interface ServerBindings {
   API_RATE_LIMITER?: RateLimit;

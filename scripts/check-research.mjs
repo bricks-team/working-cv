@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { repositoryFiles } from "./check-writing.mjs";
 
@@ -73,14 +74,12 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
   for (const evidencePath of evidencePaths) {
     if (
       evidencePath.startsWith("/") ||
+      resolve(evidencePath) === process.cwd() ||
       evidencePath.split("/").includes("..") ||
       !pathExists(evidencePath)
     ) {
       violations.push(
-        violation(
-          "research-local-evidence-path",
-          `Local evidence path does not exist: ${evidencePath}`,
-        ),
+        violation("research-local-evidence-path", `Invalid local evidence path: ${evidencePath}`),
       );
     }
   }

@@ -3,6 +3,7 @@ import {
   addMonths,
   clampDate,
   dateKey,
+  daysInMonth,
   fromLocalDate,
   isMonthOutOfBounds,
   isSameMonth,
@@ -67,13 +68,30 @@ export function Calendar({
   value,
 }: CalendarProps) {
   const today = fromLocalDate(new Date());
-  const [viewDate, setViewDate] = useState(() =>
-    clampDate(value ?? startOfMonth(defaultViewDate ?? today), min, max),
+  const [cursor, setCursor] = useState(() => {
+    const initial = clampDate(value ?? startOfMonth(defaultViewDate ?? today), min, max);
+    return { month: startOfMonth(initial), preferredDay: initial.day };
+  });
+  const viewDate = clampDate(
+    {
+      ...cursor.month,
+      day: Math.min(cursor.preferredDay, daysInMonth(cursor.month.year, cursor.month.month)),
+    },
+    min,
+    max,
   );
+  const focusKey = dateKey(viewDate);
   const [wheelDraft, setWheelDraft] = useState<CalendarDate | null>(null);
   const wheelId = useId();
   const gridRef = useRef<HTMLDivElement>(null);
   const shouldRestoreFocus = useRef(false);
+
+  const showMonth = (month: CalendarDate) => {
+    setCursor({
+      month: startOfMonth(clampDate(month, min, max)),
+      preferredDay: cursor.preferredDay,
+    });
+  };
 
   const weekStartsOn = resolveWeekStartsOn(locale);
   const monthLabel = new Intl.DateTimeFormat(locale, {
@@ -86,9 +104,9 @@ export function Calendar({
     if (!shouldRestoreFocus.current) return;
     shouldRestoreFocus.current = false;
     gridRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-calendar-date="${dateKey(viewDate)}"]`)
+      ?.querySelector<HTMLButtonElement>(`[data-calendar-date="${focusKey}"]`)
       ?.focus();
-  }, [viewDate]);
+  }, [focusKey]);
 
   return (
     <div className={styles.calendar}>
@@ -97,11 +115,11 @@ export function Calendar({
         label={monthLabel}
         nextDisabled={isMonthOutOfBounds(addMonths(viewDate, 1), min, max) || wheelDraft !== null}
         nextLabel={labels.next}
-        onNext={() => setViewDate(clampDate(addMonths(viewDate, 1), min, max))}
-        onPrevious={() => setViewDate(clampDate(addMonths(viewDate, -1), min, max))}
+        onNext={() => showMonth(addMonths(viewDate, 1))}
+        onPrevious={() => showMonth(addMonths(viewDate, -1))}
         onToggle={() => {
           if (wheelDraft && !isSameMonth(viewDate, wheelDraft)) {
-            setViewDate(clampDate(wheelDraft, min, max));
+            showMonth(wheelDraft);
           }
           setWheelDraft(wheelDraft ? null : startOfMonth(viewDate));
         }}
@@ -138,8 +156,15 @@ export function Calendar({
             max={max}
             min={min}
             onFocusChange={(next) => {
+              const target = clampDate(next, min, max);
+              if (dateKey(target) === focusKey) return;
               shouldRestoreFocus.current = true;
-              setViewDate(next);
+              setCursor({ month: startOfMonth(target), preferredDay: target.day });
+            }}
+            onPageChange={(next) => {
+              if (isMonthOutOfBounds(next, min, max)) return;
+              shouldRestoreFocus.current = true;
+              showMonth(next);
             }}
             onSelect={onSelect}
             today={today}

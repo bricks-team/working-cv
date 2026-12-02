@@ -179,6 +179,7 @@ export const cvDocument = sqliteTable(
         AND json_extract(${table.payload}, '$.nonce') NOT GLOB '*[^A-Za-z0-9_-]*'
         AND json_type(${table.payload}, '$.ciphertext') IS 'text'
         AND length(json_extract(${table.payload}, '$.ciphertext')) >= 22
+        AND length(json_extract(${table.payload}, '$.ciphertext')) % 4 != 1
         AND json_extract(${table.payload}, '$.ciphertext') NOT GLOB '*[^A-Za-z0-9_-]*'`,
     ),
     check("cv_document_version_check", sql`${table.version} = 1`),

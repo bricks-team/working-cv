@@ -18,9 +18,9 @@ import { recordAccountDeletion } from "./account-deletion-ledger";
 import { createCleanupProgress } from "./cleanup-progress";
 import { observeOperation } from "./operation-logging";
 import {
+  createBackupDecryptor,
   createRuntimeAccountBackupStream,
   createRuntimeAccountImageImportHandler,
-  decryptBackupPayload,
 } from "./account-backup";
 import { parseServerEnv, requireAvatarBucket, type ServerBindings } from "./env";
 
@@ -369,7 +369,7 @@ export async function loadRuntimeAccountExport(
       ? {
           revision: stored.revision,
           version: stored.version,
-          payload: await decryptBackupPayload(bindings, userId, stored),
+          payload: await createBackupDecryptor(parseServerEnv(bindings), userId)(stored),
         }
       : null,
     exportedAt: new Date().toISOString(),

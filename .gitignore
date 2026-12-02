@@ -3,6 +3,7 @@ dist/
 coverage/
 .env
 .env.local
+.env.*.local
 .env.production
 !apps/web/.env.production
 .DS_Store

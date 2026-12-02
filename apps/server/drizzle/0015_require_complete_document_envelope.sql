@@ -16,6 +16,7 @@ CREATE TABLE `__new_cv_document` (
         AND json_extract("payload", '$.nonce') NOT GLOB '*[^A-Za-z0-9_-]*'
         AND json_type("payload", '$.ciphertext') IS 'text'
         AND length(json_extract("payload", '$.ciphertext')) >= 22
+        AND length(json_extract("payload", '$.ciphertext')) % 4 != 1
         AND json_extract("payload", '$.ciphertext') NOT GLOB '*[^A-Za-z0-9_-]*'),
 	CONSTRAINT "cv_document_version_check" CHECK("version" = 1)
 );

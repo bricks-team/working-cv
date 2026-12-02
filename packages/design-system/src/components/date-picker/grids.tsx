@@ -44,6 +44,7 @@ export function DayGrid({
   max,
   min,
   onFocusChange,
+  onPageChange,
   onSelect,
   today,
   viewDate,
@@ -56,6 +57,7 @@ export function DayGrid({
   max?: CalendarDate;
   min?: CalendarDate;
   onFocusChange: (date: CalendarDate) => void;
+  onPageChange: (month: CalendarDate) => void;
   onSelect: (date: CalendarDate) => void;
   today: CalendarDate;
   viewDate: CalendarDate;
@@ -78,8 +80,11 @@ export function DayGrid({
     if (event.key === "ArrowDown") moveFocus(addDays(date, 7), event);
     if (event.key === "Home") moveFocus(startOfWeek(date, weekStartsOn), event);
     if (event.key === "End") moveFocus(addDays(startOfWeek(date, weekStartsOn), 6), event);
-    if (event.key === "PageUp") moveFocus(addMonths(date, event.shiftKey ? -12 : -1), event);
-    if (event.key === "PageDown") moveFocus(addMonths(date, event.shiftKey ? 12 : 1), event);
+    if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+      const months = event.shiftKey ? 12 : 1;
+      onPageChange(addMonths(date, event.key === "PageUp" ? -months : months));
+    }
   };
 
   const rows = weeks.map((week) => {

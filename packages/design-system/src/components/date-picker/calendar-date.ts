@@ -59,7 +59,7 @@ export function addMonths(date: CalendarDate, months: number): CalendarDate {
   return { day: Math.min(date.day, daysInMonth(year, month)), month, year };
 }
 
-function daysInMonth(year: number, month: number): number {
+export function daysInMonth(year: number, month: number): number {
   const probe = new Date(0);
   probe.setUTCFullYear(year, month, 0);
   return probe.getUTCDate();

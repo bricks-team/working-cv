@@ -23,11 +23,11 @@
 ## Provenance
 
 - Pretendard `v1.3.9` uses SIL Open Font License 1.1.
-- Vite changes the stylesheet's display policy without modifying the installed fonts. The source repository does not duplicate font binaries.
+- PostCSS sets the display policy without modifying the installed fonts. The source repository does not duplicate font binaries.
 
 ## Local Evidence
 
 - `apps/web/src/routes/__root.tsx`
-- `apps/web/vite.config.ts`
+- `apps/web/postcss.config.mjs`
 - `packages/design-system/tokens/scale.css`
 - `DESIGN.md`

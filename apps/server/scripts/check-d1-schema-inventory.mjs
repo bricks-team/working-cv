@@ -26,7 +26,11 @@ function executeInventory(queries) {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
   });
-  return readD1Rows(JSON.parse(output), queries.length);
+  try {
+    return readD1Rows(JSON.parse(output), queries.length);
+  } catch (cause) {
+    throw new Error(`D1 schema inventory query failed: ${output.trim()}`, { cause });
+  }
 }
 
 assertD1Schema(readD1Schema((query) => executeInventory([query]), executeInventory));

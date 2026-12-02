@@ -185,10 +185,30 @@ function dateRange(value: string) {
   return { endDate, startDate };
 }
 
-function splitBlocks(lines: readonly string[]) {
+const locationPrefix = /^(?:location|위치|근무지|勤務地|地點|地点)\s*[:：]\s*/i;
+
+function isLocationLine(line: string) {
+  return (
+    locationPrefix.test(line) ||
+    /^(?:remote|hybrid|on[- ]site|재택|원격|リモート|远程|遠端)$/i.test(line) ||
+    /^[\p{L}\p{M}. -]+[,，]\s*[\p{L}\p{M}. -]+$/u.test(line)
+  );
+}
+
+function recordDateRange(line: string) {
+  const dateText = line.replace(/^(?:dates?|기간|期間|时间|時間)\s*[:：]\s*/i, "");
+  const [firstWord] = dateText.toLowerCase().split(/[.\s]+/, 1);
+  if (!/^(?:19|20)\d{2}/.test(dateText) && !monthNumbers.has(firstWord ?? "")) return null;
+  return dateRange(dateText);
+}
+
+function sectionBlocks(
+  sections: ReadonlyMap<SectionKind, string[]>,
+  section: Exclude<SectionKind, "profile">,
+) {
   const blocks: string[][] = [];
   let current: string[] = [];
-  for (const line of lines) {
+  for (const line of sections.get(section) ?? []) {
     if (!line.trim()) {
       if (current.length) blocks.push(current);
       current = [];
@@ -198,22 +218,31 @@ function splitBlocks(lines: readonly string[]) {
   }
   if (current.length) blocks.push(current);
   return blocks.flatMap((block) => {
-    if (block.length < 6) return [block];
-    const ranges = block.flatMap((line, index) => (dateRange(line) ? [index] : []));
+    const ranges = block.flatMap((line, index) => (recordDateRange(line) ? [index] : []));
     if (ranges.length < 2) return [block];
-    const headerLength = ranges[0] ?? 0;
-    const starts = ranges.map((dateIndex, index) =>
-      Math.max((ranges[index - 1] ?? -1) + 1, dateIndex - headerLength),
-    );
+    const starts = ranges.map((dateIndex, index) => {
+      if (index === 0) return 0;
+      if (ranges[0] === 0) return dateIndex;
+      const hasLocation =
+        (section === "experience" || section === "education") &&
+        isLocationLine(block[dateIndex - 1] ?? "");
+      const headerLines = section === "projects" ? 1 : hasLocation ? 3 : 2;
+      return Math.max((ranges[index - 1] ?? -1) + 1, dateIndex - headerLines);
+    });
     return starts.map((start, index) => block.slice(start, starts[index + 1]));
   });
 }
 
-function withoutDateLine(block: readonly string[]) {
-  const dateIndex = block.findIndex((line) => dateRange(line));
-  const range = dateIndex >= 0 ? dateRange(block[dateIndex] ?? "") : null;
+function withoutDateLine(block: readonly string[], allowsLocation = false) {
+  const dateIndex = block.findIndex((line) => recordDateRange(line));
+  const range = dateIndex >= 0 ? recordDateRange(block[dateIndex] ?? "") : null;
+  const locationIndex =
+    allowsLocation && dateIndex === 3 && isLocationLine(block[2] ?? "") ? 2 : -1;
   return {
-    lines: block.filter((_, index) => index !== dateIndex).filter(Boolean),
+    lines: block
+      .filter((_, index) => index !== dateIndex && index !== locationIndex)
+      .filter(Boolean),
+    location: cleanText(block[locationIndex]?.replace(locationPrefix, ""), 200),
     range,
   };
 }
@@ -734,51 +763,47 @@ export function parseResumeText(text: string): ProfileImportDraft {
     if (active) sections.get(active)?.push(rawLine);
   }
 
-  const positions = splitBlocks(sections.get("experience") ?? []).flatMap<ImportedPosition>(
-    (block) => {
-      const { lines, range } = withoutDateLine(block);
-      if (!range || lines.length < 2) {
-        if (block.some(Boolean)) skippedSections += 1;
-        return [];
-      }
-      const [company, role, ...description] = lines;
-      if (!company || !role) return [];
-      return [
-        {
-          company: company.slice(0, 200),
-          description: cleanText(description.join("\n"), 10_000),
-          employmentType: defaultEmploymentType,
-          endDate: range.endDate,
-          location: null,
-          role: role.slice(0, 200),
-          showInCv: true,
-          startDate: range.startDate,
-        },
-      ];
-    },
-  );
+  const positions = sectionBlocks(sections, "experience").flatMap<ImportedPosition>((block) => {
+    const { lines, range, location } = withoutDateLine(block, true);
+    if (!range || lines.length < 2) {
+      if (block.some(Boolean)) skippedSections += 1;
+      return [];
+    }
+    const [company, role, ...description] = lines;
+    if (!company || !role) return [];
+    return [
+      {
+        company: company.slice(0, 200),
+        description: cleanText(description.join("\n"), 10_000),
+        employmentType: defaultEmploymentType,
+        endDate: range.endDate,
+        location,
+        role: role.slice(0, 200),
+        showInCv: true,
+        startDate: range.startDate,
+      },
+    ];
+  });
 
-  const educations = splitBlocks(sections.get("education") ?? []).flatMap<ImportedEducation>(
-    (block) => {
-      const { lines, range } = withoutDateLine(block);
-      const [institution, degree, ...description] = lines;
-      if (!institution) return [];
-      return [
-        {
-          degree: cleanText(degree, 200),
-          description: cleanText(description.join("\n"), 10_000),
-          endDate: range?.endDate ?? null,
-          fieldOfStudy: null,
-          institution: institution.slice(0, 200),
-          location: null,
-          showInCv: true,
-          startDate: range?.startDate ?? null,
-        },
-      ];
-    },
-  );
+  const educations = sectionBlocks(sections, "education").flatMap<ImportedEducation>((block) => {
+    const { lines, range, location } = withoutDateLine(block, true);
+    const [institution, degree, ...description] = lines;
+    if (!institution) return [];
+    return [
+      {
+        degree: cleanText(degree, 200),
+        description: cleanText(description.join("\n"), 10_000),
+        endDate: range?.endDate ?? null,
+        fieldOfStudy: null,
+        institution: institution.slice(0, 200),
+        location,
+        showInCv: true,
+        startDate: range?.startDate ?? null,
+      },
+    ];
+  });
 
-  const projects = splitBlocks(sections.get("projects") ?? []).flatMap<ImportedProject>((block) => {
+  const projects = sectionBlocks(sections, "projects").flatMap<ImportedProject>((block) => {
     const { lines, range } = withoutDateLine(block);
     const [title, ...description] = lines;
     if (!title) return [];
@@ -796,24 +821,24 @@ export function parseResumeText(text: string): ProfileImportDraft {
     ];
   });
 
-  const certifications = splitBlocks(
-    sections.get("certifications") ?? [],
-  ).flatMap<ImportedCertification>((block) => {
-    const { lines, range } = withoutDateLine(block);
-    const [name, issuer] = lines;
-    if (!name || !issuer) return [];
-    return [
-      {
-        credentialId: null,
-        endDate: range?.endDate ?? null,
-        issuer: issuer.slice(0, 200),
-        name: name.slice(0, 200),
-        showInCv: true,
-        startDate: range?.startDate ?? null,
-        url: null,
-      },
-    ];
-  });
+  const certifications = sectionBlocks(sections, "certifications").flatMap<ImportedCertification>(
+    (block) => {
+      const { lines, range } = withoutDateLine(block);
+      const [name, issuer] = lines;
+      if (!name || !issuer) return [];
+      return [
+        {
+          credentialId: null,
+          endDate: range?.endDate ?? null,
+          issuer: issuer.slice(0, 200),
+          name: name.slice(0, 200),
+          showInCv: true,
+          startDate: range?.startDate ?? null,
+          url: null,
+        },
+      ];
+    },
+  );
 
   const bio = cleanText(
     (sections.get("profile") ?? []).map(cleanLine).filter(Boolean).join("\n"),

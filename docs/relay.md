@@ -20,8 +20,8 @@ Before adding route preloading, define query retention, disposal, SSR isolation,
 ## Store and transport
 
 Use one browser environment and a fresh environment for each server request.
-Do not cache GraphQL responses outside Relay.
-Company and school autocomplete retain up to 50 display lists each, keyed by locale and search text.
+Keep GraphQL responses in Relay. Only company and school autocomplete cache display lists separately.
+Each autocomplete retains up to 50 lists, keyed by locale and search text.
 The same directory record can have different display names in different locales.
 The network observable cancels HTTP requests when Relay disposes operations.
 Keep server responses private and non-cacheable. Pass GraphQL errors to Relay callers.
