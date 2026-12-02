@@ -9,9 +9,9 @@ import { validateDocumentLanguageSearch } from "~/lib/i18n/document-language";
 
 export const Route = createFileRoute("/support")({
   component: SupportPage,
-  head: () =>
-    createPageHead(m.page_title_support(), {
-      description: m.support_description(),
+  head: ({ match: { search } }) =>
+    createPageHead(m.page_title_support({}, { locale: search.lang }), {
+      description: m.support_description({}, { locale: search.lang }),
       pathname: routes.support,
     }),
   validateSearch: validateDocumentLanguageSearch,
@@ -28,7 +28,6 @@ function SupportPage() {
       onLocaleChange={(nextLocale) =>
         void navigate({ replace: true, search: { lang: nextLocale }, to: "/support" })
       }
-      title={m.page_title_support({}, { locale })}
     >
       <SupportContent locale={locale} />
     </DocumentPage>

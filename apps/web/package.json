@@ -6,7 +6,7 @@
   "scripts": {
     "relay:schema": "bun run --filter @working-cv/server schema",
     "relay": "bun run relay:schema && relay-compiler",
-    "relay:check": "bun run relay:schema && bun run relay:check:generated",
+    "relay:check": "bun run --filter @working-cv/server schema:check && bun run relay:check:generated",
     "relay:check:generated": "relay-compiler --validate && git diff --exit-code -- ../server/schema.graphql src/__generated__",
     "relay:watch": "bun run relay:schema && relay-compiler --watch",
     "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie custom-browser-language preferredLanguage baseLocale",

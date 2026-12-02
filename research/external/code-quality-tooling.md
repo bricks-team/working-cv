@@ -45,7 +45,7 @@
 - Use github-slugger for GitHub heading anchors. Pass the rendered heading text and reuse the slugger within each document.
 - Use the configured Inlang plugin version to parse message catalogs. Compare inputs and markup names across locales.
 
-- Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Exercise the installed CLI in regression tests because this API remains alpha.
+- Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Verify rule changes with the installed CLI.
 - Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
 - Separate static authoring checks from browser evidence for focus, reduced motion, and narrow-screen reflow.
 - Assert keyboard focus after Tab before sending Enter through the page keyboard. Locator activation can focus the target itself.
@@ -61,7 +61,8 @@
 - Use a narrow Bun override only when upstream pins a vulnerable range or fixes require a different major.
 - Restrict the esbuild override to Drizzle Kit's old range. Run type, unit, and D1 integration checks. When Drizzle Kit fixes the range, remove the override.
 - Use Bun workspace filters. Do not add a task runner with an unpatched vulnerable cache dependency.
-- React Compiler is not enabled. Disable Compiler-specific refs, purity, effect-state, static-component, and manual-memoization diagnostics.
+- React Compiler is not enabled. Oxlint rejects synchronous state updates in effects through `react/set-state-in-effect`.
+- Compiler-specific refs, purity, static-component, and manual-memoization diagnostics are disabled.
 - Retain hook dependency and call-order checks. Enable type-aware Oxlint and install `oxlint-tsgolint` explicitly.
 - Reject unused lint-disable directives. Limit commit scopes to repository workspaces.
 - Keep Husky as the local hook runner and disable it during CI installation.
@@ -85,7 +86,6 @@
 ## Local Evidence
 
 - `scripts/oxlint-design-plugin.mjs`
-- `scripts/oxlint-design-plugin.test.mjs`
 
 - `apps/web/package.json`
 - `package.json`

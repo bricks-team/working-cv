@@ -58,6 +58,7 @@
     "react/preserve-manual-memoization": "off",
     "react/purity": "off",
     "react/refs": "off",
+    "react/rules-of-hooks": "error",
     "react/set-state-in-effect": "error",
     "react/static-components": "off",
     "eslint/no-warning-comments": [

@@ -15,7 +15,7 @@ import {
   SideNavigation,
   VStack,
 } from "@working-cv/design-system";
-import { useEffect, useRef, useState } from "react";
+import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react";
 
 function AccountMenu({ collapsed }: { collapsed: boolean }) {
@@ -111,41 +111,31 @@ function NavigationItems({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function DesktopNavigation({
-  collapsed = false,
-  tone = "neutral",
-}: {
-  collapsed?: boolean;
-  tone?: "neutral" | "transparent";
-}) {
-  const [isCollapsed, setIsCollapsed] = useState(collapsed);
-  const previousArg = useRef(collapsed);
-
-  useEffect(() => {
-    if (previousArg.current === collapsed) return;
-    previousArg.current = collapsed;
-    setIsCollapsed(collapsed);
-  }, [collapsed]);
-
-  return (
-    <SideNavigation.Provider collapsed={isCollapsed} onCollapsedChange={setIsCollapsed}>
-      <Flex style={{ minHeight: 520 }}>
-        <SideNavigation.Root aria-label="Primary navigation" tone={tone}>
-          <NavigationItems collapsed={isCollapsed} />
-        </SideNavigation.Root>
-        <SideNavigation.Inset style={{ padding: "var(--dimension-6)" }}>
-          Page content
-        </SideNavigation.Inset>
-      </Flex>
-    </SideNavigation.Provider>
-  );
-}
+type NavigationArgs = { collapsed: boolean; tone: "neutral" | "transparent" };
 
 const meta = {
   args: { collapsed: false, tone: "neutral" },
-  component: DesktopNavigation,
+  argTypes: { tone: { options: ["neutral", "transparent"], control: "select" } },
+  render: function DesktopNavigation({ collapsed, tone }) {
+    const [, updateArgs] = useArgs<NavigationArgs>();
+    return (
+      <SideNavigation.Provider
+        collapsed={collapsed}
+        onCollapsedChange={(next) => updateArgs({ collapsed: next })}
+      >
+        <Flex style={{ minHeight: 520 }}>
+          <SideNavigation.Root aria-label="Primary navigation" tone={tone}>
+            <NavigationItems collapsed={collapsed} />
+          </SideNavigation.Root>
+          <SideNavigation.Inset style={{ padding: "var(--dimension-6)" }}>
+            Page content
+          </SideNavigation.Inset>
+        </Flex>
+      </SideNavigation.Provider>
+    );
+  },
   title: "Catalog/SideNavigation",
-} satisfies Meta<typeof DesktopNavigation>;
+} satisfies Meta<NavigationArgs>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

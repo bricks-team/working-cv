@@ -2,18 +2,20 @@ import { Button, Stack } from "@working-cv/design-system";
 import type { Meta, StoryObj } from "@storybook/react";
 import { VariantTable } from "./variant-table";
 
+const variants = ["primary", "secondary", "outline", "ghost", "critical"] as const;
+const sizes = ["xsmall", "small", "medium", "large", "xlarge", "xxlarge"] as const;
+
 function ButtonCatalog() {
   return (
     <Stack gap="x4">
       <VariantTable
-        Component={Button}
-        variantMap={{
-          variant: ["primary", "secondary", "outline", "ghost", "critical"],
-          size: ["xsmall", "small", "medium", "large", "xlarge", "xxlarge"],
-        }}
-      >
-        Button
-      </VariantTable>
+        rows={variants.flatMap((variant) => sizes.map((size) => ({ variant, size })))}
+        render={({ variant, size }) => (
+          <Button variant={variant} size={size}>
+            Button
+          </Button>
+        )}
+      />
       <Stack direction="row" gap="x2" wrap="wrap">
         <Button loading>Saving</Button>
         <Button disabled>Disabled</Button>

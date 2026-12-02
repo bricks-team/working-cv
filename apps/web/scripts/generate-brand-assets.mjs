@@ -46,35 +46,34 @@ const siteWordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 9"
 await writeFile(resolve(publicDir, "favicon.svg"), favicon);
 await writeFile(resolve(publicDir, "working-cv-wordmark.svg"), siteWordmark);
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
-
-async function render(markup, width, height, outputPath, omitBackground = false) {
-  await page.setViewportSize({ height, width });
-  await page.setContent(markup);
-  await page.screenshot({ omitBackground, path: outputPath });
-}
-
-async function renderFavicon(size, outputPath) {
-  await render(
-    `<style>html,body,svg{display:block;width:100%;height:100%;margin:0}</style>${favicon}`,
-    size,
-    size,
-    outputPath,
-    true,
-  );
-}
-
 const favicon16Path = resolve(publicDir, "favicon-16x16.png");
 const favicon32Path = resolve(publicDir, "favicon-32x32.png");
-const appleTouchIconPath = resolve(publicDir, "apple-touch-icon.png");
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
 
-await renderFavicon(16, favicon16Path);
-await renderFavicon(32, favicon32Path);
-await renderFavicon(180, appleTouchIconPath);
+  async function render(markup, width, height, outputPath, omitBackground = false) {
+    await page.setViewportSize({ height, width });
+    await page.setContent(markup);
+    await page.screenshot({ omitBackground, path: outputPath });
+  }
 
-await render(
-  `<!doctype html>
+  async function renderFavicon(size, outputPath) {
+    await render(
+      `<style>html,body,svg{display:block;width:100%;height:100%;margin:0}</style>${favicon}`,
+      size,
+      size,
+      outputPath,
+      true,
+    );
+  }
+
+  await renderFavicon(16, favicon16Path);
+  await renderFavicon(32, favicon32Path);
+  await renderFavicon(180, resolve(publicDir, "apple-touch-icon.png"));
+
+  await render(
+    `<!doctype html>
   <style>
     html, body { width: 100%; height: 100%; margin: 0; }
     body {
@@ -85,12 +84,13 @@ await render(
     svg { width: 520px; height: auto; }
   </style>
   ${introWordmark}`,
-  1200,
-  630,
-  resolve(publicDir, "og-image.png"),
-);
-
-await browser.close();
+    1200,
+    630,
+    resolve(publicDir, "og-image.png"),
+  );
+} finally {
+  await browser.close();
+}
 
 const favicon16 = await readFile(favicon16Path);
 const favicon32 = await readFile(favicon32Path);

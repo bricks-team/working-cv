@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { requiredArgument } from "./lib/recovery-files";
+import { recoveryArguments } from "./lib/recovery-files";
 import { deletionLedgerSchema } from "./lib/recovery-verification";
 
 const prefix = "working-cv:account-deletion:";
 const serverRoot = resolve(import.meta.dirname, "..");
-const output = requiredArgument("--output");
+const { output } = recoveryArguments("output");
 function execute(args: string[]) {
   try {
     return execFileSync(

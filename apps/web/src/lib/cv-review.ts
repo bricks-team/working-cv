@@ -32,6 +32,17 @@ function reviewSections(document: CvDocument) {
   };
 }
 
+function entryCount(document: CvDocument) {
+  return (
+    document.positions.length +
+    document.projects.length +
+    (document.educations?.length ?? 0) +
+    (document.certifications?.length ?? 0) +
+    (document.papers?.length ?? 0) +
+    (document.awards?.length ?? 0)
+  );
+}
+
 export function reviewCvPublication(document: CvDocument, published: CvDocument | null) {
   const next = createPublicCvDocument(document);
   const currentSections = reviewSections(next);
@@ -52,18 +63,10 @@ export function reviewCvPublication(document: CvDocument, published: CvDocument 
       ? currentSections[key].length > 0
       : Boolean(currentSections[key]);
   });
-  const entries = [
-    ...document.positions,
-    ...document.projects,
-    ...(document.educations ?? []),
-    ...(document.certifications ?? []),
-    ...(document.papers ?? []),
-    ...(document.awards ?? []),
-  ];
   return {
     document: next,
     changedSections,
-    hiddenCount: entries.filter((entry) => !entry.showInCv).length,
+    hiddenCount: entryCount(document) - entryCount(next),
   };
 }
 

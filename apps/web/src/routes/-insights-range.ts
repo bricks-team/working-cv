@@ -46,7 +46,9 @@ export function toCalendarDate(value: string): Date | null {
 
 export function toLocalHourLabel(hour: string): string {
   const parsed = new Date(`${hour}:00:00.000Z`);
-  return Number.isNaN(parsed.getTime()) ? hour : `${pad(parsed.getHours())}:00`;
+  return Number.isNaN(parsed.getTime())
+    ? hour
+    : `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
 }
 
 export function presetDays(preset: InsightsRangePreset): number | null {
@@ -90,9 +92,8 @@ function readDay(value: unknown): string | undefined {
 export function parseInsightsSearch(search: Record<string, unknown>): InsightsSearch {
   const from = readDay(search.from);
   const to = readDay(search.to);
-  if (from && to && from <= to) return { from, to };
-  const preset = readPreset(search.preset);
-  return preset ? { preset } : {};
+  if (from && to && from <= to) return { from, to, preset: undefined };
+  return { from: undefined, to: undefined, preset: readPreset(search.preset) };
 }
 
 export function searchRange(search: InsightsSearch, now: Date): InsightsRange {

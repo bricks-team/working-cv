@@ -1,4 +1,5 @@
 import { and, asc, eq, gt, isNull } from "drizzle-orm";
+import { cvDocumentImageIds, parseCvDocumentPayload } from "@working-cv/cv-document";
 import { isAccountDeletionRecorded } from "./account-deletion-ledger";
 import { getActiveSession, isActiveUser } from "./auth";
 import { createGuardedMediaBucket } from "./media-write";
@@ -23,38 +24,33 @@ import {
 
 const MAX_CV_IMAGE_BYTES = 750 * 1024;
 const PRIVATE_ROUTE_PATTERN =
-  /^\/api\/cv-images\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
+  /^\/api\/cv-images\/(?<imageId>[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 const PUBLIC_ROUTE_PATTERN =
-  /^\/cv-images\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
-const SHARED_ROUTE_PATTERN = /^\/cv-images\/shared\/([^/]+)\/([0-9a-f-]{36})$/;
+  /^\/cv-images\/(?<sharePrefix>shared\/)?(?<identifier>[^/]+)\/(?<imageId>[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 const PUBLIC_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
 interface CvImageSession {
   user: { id: string };
 }
 
+type PublishedImageSource = Pick<typeof publicCv.$inferSelect, "payload" | "userId" | "version">;
+
 interface CvImageHandlerDependencies {
   isActiveUser: (userId: string) => Promise<boolean>;
-  bucket: Pick<R2Bucket, "delete" | "get" | "list" | "put">;
-  getPublicCv: (username: string) => Promise<{ payload: string; userId: string } | null>;
-  getSharedCv: (token: string) => Promise<{ payload: string; userId: string } | null>;
+  bucket: Pick<R2Bucket, "get" | "put">;
+  getPublicCv: (username: string) => Promise<PublishedImageSource | null>;
+  getSharedCv: (token: string) => Promise<PublishedImageSource | null>;
   lifecycle: CvImageLifecycle;
   getImage: (userId: string, imageId: string) => Promise<CvImageRecord | null>;
   getSession: (headers: Headers) => Promise<CvImageSession | null>;
 }
 
-function payloadReferencesImage(payload: string, imageId: string) {
-  try {
-    const value = JSON.parse(payload) as {
-      positions?: Array<{ images?: Array<{ id?: unknown }> }>;
-      projects?: Array<{ images?: Array<{ id?: unknown }> }>;
-    };
-    return [...(value.positions ?? []), ...(value.projects ?? [])].some((item) =>
-      item.images?.some((image) => image.id === imageId),
-    );
-  } catch {
-    return false;
-  }
+function payloadReferencesImage(payload: string, version: number, imageId: string) {
+  return cvDocumentImageIds(parseCvDocumentPayload(payload, version)).has(imageId);
+}
+
+function imageNotFound() {
+  return new Response("Not Found", { status: 404 });
 }
 
 function imageResponse(object: R2ObjectBody, cacheControl: string) {
@@ -82,29 +78,33 @@ export function createCvImageHandler({
 }: CvImageHandlerDependencies) {
   return async function handleCvImage(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const publicMatch = PUBLIC_ROUTE_PATTERN.exec(url.pathname);
-    const sharedMatch = SHARED_ROUTE_PATTERN.exec(url.pathname);
-    if (request.method === "GET" && (publicMatch || sharedMatch)) {
-      const username = publicMatch?.[1] ?? sharedMatch?.[1];
-      const imageId = publicMatch?.[2] ?? sharedMatch?.[2];
-      if (!username || !imageId) return new Response("Not Found", { status: 404 });
-      const cv = sharedMatch
-        ? isShareToken(username)
-          ? await getSharedCv(username)
-          : null
-        : await getPublicCv(decodeURIComponent(username));
-      if (!cv || !payloadReferencesImage(cv.payload, imageId)) {
-        return new Response("Not Found", { status: 404 });
+    const route = PUBLIC_ROUTE_PATTERN.exec(url.pathname)?.groups;
+    if (request.method === "GET" && route?.identifier && route.imageId) {
+      let identifier: string;
+      try {
+        identifier = route.sharePrefix ? route.identifier : decodeURIComponent(route.identifier);
+      } catch {
+        return imageNotFound();
       }
-      const image = await getImage(cv.userId, imageId);
+      const cv = route.sharePrefix
+        ? isShareToken(identifier)
+          ? await getSharedCv(identifier)
+          : null
+        : await getPublicCv(identifier);
+      if (!cv) return imageNotFound();
+      try {
+        if (!payloadReferencesImage(cv.payload, cv.version, route.imageId)) return imageNotFound();
+      } catch {
+        return imageNotFound();
+      }
+      const image = await getImage(cv.userId, route.imageId);
       const object = image ? await bucket.get(image.objectKey) : null;
-      return object
-        ? imageResponse(object, PUBLIC_CACHE_CONTROL)
-        : new Response("Not Found", { status: 404 });
+      return object ? imageResponse(object, PUBLIC_CACHE_CONTROL) : imageNotFound();
     }
 
-    if (url.pathname !== "/api/cv-images" && !PRIVATE_ROUTE_PATTERN.test(url.pathname)) {
-      return new Response("Not Found", { status: 404 });
+    const imageId = PRIVATE_ROUTE_PATTERN.exec(url.pathname)?.groups?.imageId;
+    if (url.pathname !== "/api/cv-images" && !imageId) {
+      return imageNotFound();
     }
     const session = await getSession(request.headers);
     if (!session) return jsonError("Authentication required", 401);
@@ -157,15 +157,11 @@ export function createCvImageHandler({
       }
     }
 
-    const privateMatch = PRIVATE_ROUTE_PATTERN.exec(url.pathname);
-    const imageId = privateMatch?.[1];
     if (!imageId) return new Response("Method Not Allowed", { status: 405 });
     if (request.method === "GET") {
       const image = await getImage(session.user.id, imageId);
       const object = image ? await bucket.get(image.objectKey) : null;
-      return object
-        ? imageResponse(object, "private, no-cache")
-        : new Response("Not Found", { status: 404 });
+      return object ? imageResponse(object, "private, no-cache") : imageNotFound();
     }
     if (request.method === "DELETE") {
       const status = await lifecycle.remove(session.user.id, imageId);
@@ -184,7 +180,7 @@ export function createRuntimeCvImageHandler(bindings: ServerBindings) {
     bucket: createGuardedMediaBucket(bindings, (userId) => isActiveUser(bindings, userId)),
     getPublicCv: async (username) => {
       const [result] = await database
-        .select({ payload: publicCv.payload, userId: user.id })
+        .select({ payload: publicCv.payload, userId: user.id, version: publicCv.version })
         .from(user)
         .innerJoin(publicCv, eq(publicCv.userId, user.id))
         .where(
@@ -199,7 +195,7 @@ export function createRuntimeCvImageHandler(bindings: ServerBindings) {
     },
     getSharedCv: async (token) => {
       const [result] = await database
-        .select({ payload: publicCv.payload, userId: user.id })
+        .select({ payload: publicCv.payload, userId: user.id, version: publicCv.version })
         .from(user)
         .innerJoin(publicCv, eq(publicCv.userId, user.id))
         .where(and(eq(publicCv.shareToken, token), isNull(user.deletionRequestedAt)))
@@ -230,11 +226,11 @@ export async function isRuntimeCvImageReferenced(
 ) {
   const database = getDb(bindings.DB);
   const [snapshot] = await database
-    .select({ payload: publicCv.payload })
+    .select({ payload: publicCv.payload, version: publicCv.version })
     .from(publicCv)
     .where(eq(publicCv.userId, userId))
     .limit(1);
-  if (snapshot && payloadReferencesImage(snapshot.payload, imageId)) return true;
+  if (snapshot && payloadReferencesImage(snapshot.payload, snapshot.version, imageId)) return true;
 
   const cipher = await createCvDocumentCipher(cvDocumentKeyringFromEnv(parseServerEnv(bindings)));
   async function documentsReferenceImage(
@@ -246,6 +242,7 @@ export async function isRuntimeCvImageReferenced(
     if (
       payloadReferencesImage(
         await cipher.decrypt(document.payload, userId, document.version),
+        document.version,
         imageId,
       )
     )

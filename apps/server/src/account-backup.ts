@@ -30,7 +30,7 @@ import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
 import { createGuardedMediaBucket } from "./media-write";
 
 const IMPORT_IMAGE_ROUTE =
-  /^\/api\/account\/import\/images\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
+  /^\/api\/account\/import\/images\/(?<imageId>[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 
 export interface BackupImage {
   base64: string;
@@ -142,6 +142,29 @@ export function createAccountBackupStream(
   });
 }
 
+const backupCiphers = new WeakMap<ServerBindings, ReturnType<typeof createCvDocumentCipher>>();
+
+export async function decryptBackupPayload(
+  bindings: ServerBindings,
+  userId: string,
+  stored: { payload: string; version: number },
+) {
+  let cipher = backupCiphers.get(bindings);
+  if (!cipher) {
+    cipher = createCvDocumentCipher(cvDocumentKeyringFromEnv(parseServerEnv(bindings))).catch(
+      (error) => {
+        backupCiphers.delete(bindings);
+        throw error;
+      },
+    );
+    backupCiphers.set(bindings, cipher);
+  }
+  return parseDocumentPayload(
+    await (await cipher).decrypt(stored.payload, userId, stored.version),
+    stored.version,
+  );
+}
+
 export function createRuntimeAccountBackupStream(
   bindings: ServerBindings,
   userId: string,
@@ -151,7 +174,6 @@ export function createRuntimeAccountBackupStream(
   const database = getDb(bindings.DB);
   const bucket = requireAvatarBucket(bindings.AVATARS);
   const env = parseServerEnv(bindings);
-  const cipher = createCvDocumentCipher(cvDocumentKeyringFromEnv(env));
   return createAccountBackupStream(data, {
     loadAvatar: async () => {
       const key = getManagedAvatarObjectKey(data.account.image, userId, env.BETTER_AUTH_URL);
@@ -183,10 +205,7 @@ export function createRuntimeAccountBackupStream(
       if (!stored) throw new Error("A backup revision is missing");
       return {
         ...entry,
-        payload: parseDocumentPayload(
-          await (await cipher).decrypt(stored.payload, userId, stored.version),
-          stored.version,
-        ),
+        payload: await decryptBackupPayload(bindings, userId, stored),
       };
     },
     loadVersion: async (entry) => {
@@ -207,10 +226,7 @@ export function createRuntimeAccountBackupStream(
       if (!stored) throw new Error("A saved backup version is missing");
       return {
         ...entry,
-        payload: parseDocumentPayload(
-          await (await cipher).decrypt(stored.payload, userId, stored.version),
-          stored.version,
-        ),
+        payload: await decryptBackupPayload(bindings, userId, stored),
       };
     },
   });
@@ -232,7 +248,7 @@ export function createAccountImageImportHandler({
   getImage,
 }: ImageImportDependencies) {
   return async (request: Request): Promise<Response> => {
-    const imageId = IMPORT_IMAGE_ROUTE.exec(new URL(request.url).pathname)?.[1];
+    const imageId = IMPORT_IMAGE_ROUTE.exec(new URL(request.url).pathname)?.groups?.imageId;
     if (!imageId) return new Response("Not Found", { status: 404 });
     if (request.method !== "PUT")
       return new Response("Method Not Allowed", { status: 405, headers: { allow: "PUT" } });

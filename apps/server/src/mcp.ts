@@ -1,5 +1,6 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { graphql } from "graphql";
+import { maskError } from "graphql-yoga";
 import { z } from "zod";
 import { cvDocumentSchema } from "@working-cv/cv-document";
 import { deleteRuntimeUserData, loadRuntimeAccountExport } from "./account";
@@ -27,6 +28,8 @@ interface McpPrincipal {
   userId: string;
 }
 
+class PublicToolError extends Error {}
+
 function jsonResult(value: unknown) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
@@ -48,7 +51,7 @@ function encodeBase64(buffer: ArrayBuffer) {
 
 function requireScope(principal: McpPrincipal, scope: string) {
   if (!principal.scopes.includes(scope)) {
-    throw new Error(`The ${scope} permission is required`);
+    throw new PublicToolError(`The ${scope} permission is required`);
   }
 }
 
@@ -65,11 +68,14 @@ async function executeOperation(
     variableValues,
   });
   if (result.errors?.length) {
-    throw new Error(
+    throw new PublicToolError(
       result.errors
-        .map(({ extensions, message }) =>
-          typeof extensions.code === "string" ? `${extensions.code}: ${message}` : message,
-        )
+        .map((error) => {
+          const masked = maskError(error, "The operation failed", false);
+          if (masked !== error) return masked.message;
+          const { code } = error.extensions;
+          return typeof code === "string" ? `${code}: ${error.message}` : error.message;
+        })
         .join("; "),
     );
   }
@@ -87,9 +93,28 @@ function registerTools(
       requireScope(principal, scope);
       return jsonResult(await operation());
     } catch (error) {
-      return errorResult(error instanceof Error ? error.message : "The operation failed");
+      return errorResult(error instanceof PublicToolError ? error.message : "The operation failed");
     }
   };
+  const getSession = async () => ({ user: { id: principal.userId } });
+  const createOwnerAvatarHandler = () =>
+    createAvatarHandler({
+      accountIsActive,
+      bucket: createGuardedMediaBucket(bindings, accountIsActive),
+      getSession,
+      lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
+    });
+  const createOwnerCvImageHandler = () =>
+    createCvImageHandler({
+      isActiveUser: accountIsActive,
+      bucket: createGuardedMediaBucket(bindings, accountIsActive),
+      getPublicCv: async () => null,
+      getSharedCv: async () => null,
+      lifecycle: createRuntimeCvImageLifecycle(bindings),
+      getImage: (userId, requestedImageId) =>
+        getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
+      getSession,
+    });
 
   server.registerTool(
     "get_cv",
@@ -362,12 +387,7 @@ function registerTools(
     ({ base64, contentType }) =>
       run(MCP_EDIT_SCOPE, async () => {
         const body = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-        const handler = createAvatarHandler({
-          accountIsActive,
-          bucket: createGuardedMediaBucket(bindings, accountIsActive),
-          getSession: async () => ({ user: { id: principal.userId } }),
-          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
-        });
+        const handler = createOwnerAvatarHandler();
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", {
             body,
@@ -375,7 +395,7 @@ function registerTools(
             method: "PUT",
           }),
         );
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new PublicToolError(await response.text());
         return response.json();
       }),
   );
@@ -385,16 +405,11 @@ function registerTools(
     { description: "Remove the authenticated user's profile avatar." },
     () =>
       run(MCP_MEDIA_DELETE_SCOPE, async () => {
-        const handler = createAvatarHandler({
-          accountIsActive,
-          bucket: createGuardedMediaBucket(bindings, accountIsActive),
-          getSession: async () => ({ user: { id: principal.userId } }),
-          lifecycle: createRuntimeAvatarLifecycle(bindings, accountIsActive),
-        });
+        const handler = createOwnerAvatarHandler();
         const response = await handler(
           new Request("https://api.working.cv/api/avatar", { method: "DELETE" }),
         );
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new PublicToolError(await response.text());
         return { removed: true };
       }),
   );
@@ -408,16 +423,7 @@ function registerTools(
     ({ base64 }) =>
       run(MCP_EDIT_SCOPE, async () => {
         const body = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-        const handler = createCvImageHandler({
-          isActiveUser: accountIsActive,
-          bucket: createGuardedMediaBucket(bindings, accountIsActive),
-          getPublicCv: async () => null,
-          getSharedCv: async () => null,
-          lifecycle: createRuntimeCvImageLifecycle(bindings),
-          getImage: (userId, requestedImageId) =>
-            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
-          getSession: async () => ({ user: { id: principal.userId } }),
-        });
+        const handler = createOwnerCvImageHandler();
         const response = await handler(
           new Request("https://api.working.cv/api/cv-images", {
             body,
@@ -425,7 +431,7 @@ function registerTools(
             method: "POST",
           }),
         );
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new PublicToolError(await response.text());
         return response.json();
       }),
   );
@@ -438,20 +444,11 @@ function registerTools(
     },
     ({ imageId }) =>
       run(MCP_READ_SCOPE, async () => {
-        const handler = createCvImageHandler({
-          isActiveUser: accountIsActive,
-          bucket: createGuardedMediaBucket(bindings, accountIsActive),
-          getPublicCv: async () => null,
-          getSharedCv: async () => null,
-          lifecycle: createRuntimeCvImageLifecycle(bindings),
-          getImage: (userId, requestedImageId) =>
-            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
-          getSession: async () => ({ user: { id: principal.userId } }),
-        });
+        const handler = createOwnerCvImageHandler();
         const response = await handler(
           new Request(`https://api.working.cv/api/cv-images/${encodeURIComponent(imageId)}`),
         );
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new PublicToolError(await response.text());
         return {
           base64: encodeBase64(await response.arrayBuffer()),
           contentType: response.headers.get("content-type") ?? "image/webp",
@@ -467,22 +464,13 @@ function registerTools(
     },
     ({ imageId }) =>
       run(MCP_MEDIA_DELETE_SCOPE, async () => {
-        const handler = createCvImageHandler({
-          isActiveUser: accountIsActive,
-          bucket: createGuardedMediaBucket(bindings, accountIsActive),
-          getPublicCv: async () => null,
-          getSharedCv: async () => null,
-          lifecycle: createRuntimeCvImageLifecycle(bindings),
-          getImage: (userId, requestedImageId) =>
-            getReadableCvImage(getDb(bindings.DB), userId, requestedImageId),
-          getSession: async () => ({ user: { id: principal.userId } }),
-        });
+        const handler = createOwnerCvImageHandler();
         const response = await handler(
           new Request(`https://api.working.cv/api/cv-images/${encodeURIComponent(imageId)}`, {
             method: "DELETE",
           }),
         );
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) throw new PublicToolError(await response.text());
         return { removed: true };
       }),
   );

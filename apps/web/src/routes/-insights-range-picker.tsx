@@ -1,5 +1,4 @@
-import { ChipTab, DateRangePicker, type DateRange } from "@working-cv/design-system";
-import { useState } from "react";
+import { ChipTab, DateRangePicker } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 import { fromCalendarDate, toCalendarDate } from "./-insights-range";
@@ -23,33 +22,24 @@ export default function InsightsRangePicker({
   to,
   value,
 }: InsightsRangePickerProps) {
-  const [draft, setDraft] = useState<DateRange | null>(null);
-  const [startDate, endDate] = draft ?? [toCalendarDate(from), toCalendarDate(to)];
-  const commit = (next: DateRange) => {
-    const [nextStart, nextEnd] = next;
-    if (nextStart && nextEnd) {
-      setDraft(null);
-      onChange({ from: fromCalendarDate(nextStart), to: fromCalendarDate(nextEnd) });
-      return;
-    }
-    setDraft(next);
-  };
-
   return (
     <DateRangePicker
       ariaLabel={m.insights_range_picker_label()}
-      endDate={endDate}
+      disabled={disabled}
+      endDate={toCalendarDate(to)}
       labels={{
         monthWheel: m.date_picker_month(),
         toggle: m.date_picker_month_year(),
         yearWheel: m.date_picker_year(),
       }}
       locale={getLocale()}
-      maxDate={maxDate}
+      maxDate={new Date(maxDate.getUTCFullYear(), maxDate.getUTCMonth(), maxDate.getUTCDate())}
       nextLabel={m.date_picker_next()}
-      onChange={commit}
+      onChange={([start, end]) => {
+        if (start && end) onChange({ from: fromCalendarDate(start), to: fromCalendarDate(end) });
+      }}
       previousLabel={m.date_picker_previous()}
-      startDate={startDate}
+      startDate={toCalendarDate(from)}
       trigger={
         <ChipTab.Trigger disabled={disabled} value={value}>
           {selected ? m.insights_range_custom_value({ from, to }) : m.insights_range_custom()}

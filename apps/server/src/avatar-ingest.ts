@@ -53,15 +53,15 @@ export async function ingestRemoteAvatar({
     headers: { accept: "image/jpeg,image/png,image/webp,image/*;q=0.8" },
     redirect: "follow",
   });
-  if (!response.ok) return null;
+  try {
+    if (!response.ok) return null;
+    const contentType = response.headers.get("content-type")?.split(";", 1)[0]?.trim();
+    if (!contentType || !isSupportedAvatarContentType(contentType)) return null;
 
-  const contentType = response.headers.get("content-type")?.split(";", 1)[0]?.trim();
-  if (!contentType || !isSupportedAvatarContentType(contentType)) return null;
-
-  const body = await readBoundedBytes(response, MAX_AVATAR_BYTES).catch(() => null);
-  if (!body) return null;
-  if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_BYTES) return null;
-  if (!matchesImageSignature(body, contentType)) return null;
-
-  return storeAvatar(body, contentType);
+    const body = await readBoundedBytes(response, MAX_AVATAR_BYTES).catch(() => null);
+    if (!body || !matchesImageSignature(body, contentType)) return null;
+    return storeAvatar(body, contentType);
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel().catch(() => undefined);
+  }
 }

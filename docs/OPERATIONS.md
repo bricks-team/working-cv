@@ -18,7 +18,7 @@ Deploy server support for new CV document fields before deploying web writers.
 Open browser tabs keep the old document schema. That schema can reject documents with new fields.
 Reload those tabs to use the deployed reader. Do not remove unknown fields to force a stale client save.
 
-`bun run --filter @working-cv/server deploy` records a Time Travel bookmark in `.artifacts/recovery-checkpoints` before remote migrations.
+`bun run --filter @working-cv/server deploy` records a Time Travel bookmark in `apps/server/.artifacts/recovery-checkpoints` before remote migrations.
 A checkpoint failure stops migration and deployment. Keep checkpoints outside Git in restricted operational storage.
 If deployment fails, check whether the previous Worker can use the changed schema. Use the result to decide whether to restore data.
 
@@ -34,14 +34,14 @@ If verification fails, stop deployment. Verification does not change or delete d
 This check uses a remote development session with expiry, a temporary token, and the existing Worker keys.
 It returns aggregates only. Keys, document contents, and cursors stay private.
 Documents use five entries per request. Avatar references, registries, and R2 listings use 100 entries per request.
-Every page must complete within 30 minutes. A failed page or expired session fails the complete check.
+Each page request times out after 60 seconds. All pages must finish within the same 30-minute session.
 The session does not change production Worker versions or routes. Remove temporary local files and processes afterward.
 
 ## Key rotation
 
 Install the new key without removing earlier decryption keys. Before you rotate data, switch all writers to the new active key.
 `db:encrypt-cv:remote` rotates current documents, history, and application copies.
-It updates only unchanged ciphertext. On conflict, it reads the latest value and retries at most five times.
+It updates only unchanged ciphertext. On conflict, it reads the latest value. Rotation allows five attempts per document, including the first.
 The final check requires every row to decrypt with the active key.
 It also checks `OAUTH_KV` records under `working-cv:media-write:` against their key and additional authenticated data.
 These cleanup records cannot rotate safely because KV lacks atomic compare-and-update.
@@ -175,7 +175,7 @@ The 15-minute job examines the oldest 25 pending images and retries failed delet
 It takes over uploads or checks interrupted for 15 minutes with a new operation identifier.
 Generation keys and operation comparisons prevent late completion or deletion from overwriting a newer upload.
 
-An avatar URL's `v` value equals its path's generation UUID.
+An avatar URL's `v` value identifies the generation in the R2 object key.
 The `avatar_object` registry uses `uploading`, `ready`, and `deleting`.
 Only a completed generation matching current `user.image` is readable.
 Backups use the snapshot URL's exact generation. They cannot substitute another object from the same account.

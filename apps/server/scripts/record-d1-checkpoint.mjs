@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 
+parseArgs();
 const serverRoot = resolve(import.meta.dirname, "..");
 const output = execFileSync(
   "bun",

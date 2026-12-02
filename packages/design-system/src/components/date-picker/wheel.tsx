@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import styles from "./date-picker.module.css";
 
 const ITEM_SIZE = 44;
@@ -16,6 +16,16 @@ function prefersReducedMotion() {
   );
 }
 
+function scrollToIndex(column: HTMLDivElement | null, index: number, smooth: boolean) {
+  if (!column) return;
+  const top = index * ITEM_SIZE;
+  if (typeof column.scrollTo === "function") {
+    column.scrollTo({ behavior: smooth ? "smooth" : "auto", top });
+  } else {
+    column.scrollTop = top;
+  }
+}
+
 function WheelColumn({
   label,
   onValueChange,
@@ -28,49 +38,40 @@ function WheelColumn({
   value: number;
 }) {
   const columnRef = useRef<HTMLDivElement>(null);
-  const settleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const onSettled = useRef<(column: HTMLDivElement) => void>(null);
   const index = Math.max(
     0,
     options.findIndex((option) => option.value === value),
   );
 
-  const scrollToIndex = useCallback((next: number, smooth: boolean) => {
-    const column = columnRef.current;
-    if (!column) return;
-    const top = next * ITEM_SIZE;
-    if (typeof column.scrollTo === "function") {
-      column.scrollTo({ behavior: smooth ? "smooth" : "auto", top });
-      return;
-    }
-    column.scrollTop = top;
-  }, []);
+  useLayoutEffect(() => {
+    onSettled.current = (column) => {
+      const nearest = Math.min(
+        options.length - 1,
+        Math.max(0, Math.round(column.scrollTop / ITEM_SIZE)),
+      );
+      const next = options[nearest];
+      if (next && next.value !== value) onValueChange(next.value);
+    };
+  }, [onValueChange, options, value]);
 
-  useEffect(() => {
-    scrollToIndex(index, false);
-  }, [index, scrollToIndex]);
-
-  useEffect(() => () => clearTimeout(settleRef.current), []);
-
-  const settle = () => {
-    const column = columnRef.current;
-    if (!column) return;
-    const nearest = Math.min(
-      options.length - 1,
-      Math.max(0, Math.round(column.scrollTop / ITEM_SIZE)),
-    );
-    const next = options[nearest];
-    if (next && next.value !== value) onValueChange(next.value);
-  };
+  useLayoutEffect(() => {
+    scrollToIndex(columnRef.current, index, false);
+    return () => clearTimeout(settleTimer.current);
+  }, [index]);
 
   const scheduleSettle = () => {
-    clearTimeout(settleRef.current);
-    settleRef.current = setTimeout(settle, SETTLE_DELAY);
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      if (columnRef.current) onSettled.current?.(columnRef.current);
+    }, SETTLE_DELAY);
   };
 
   const moveTo = (next: number, event: KeyboardEvent<HTMLInputElement>) => {
     const bounded = Math.min(options.length - 1, Math.max(0, next));
     event.preventDefault();
-    scrollToIndex(bounded, !(prefersReducedMotion() || event.repeat));
+    scrollToIndex(columnRef.current, bounded, !(prefersReducedMotion() || event.repeat));
     scheduleSettle();
   };
 
@@ -104,7 +105,7 @@ function WheelColumn({
             data-wheel-selected={option.value === value ? "" : undefined}
             key={option.value}
             onClick={() => {
-              scrollToIndex(optionIndex, !prefersReducedMotion());
+              scrollToIndex(columnRef.current, optionIndex, !prefersReducedMotion());
               scheduleSettle();
             }}
             tabIndex={-1}

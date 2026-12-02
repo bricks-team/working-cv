@@ -1,21 +1,17 @@
 import { requireAvatarBucket, type ServerBindings } from "./env";
 
-const COMPANY_LOGO_ROUTE_PATTERN = /^\/company-logos\/([a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/;
+const COMPANY_LOGO_ROUTE_PATTERN = /^\/company-logos\/(?<companyId>[a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/;
 const PUBLIC_COMPANY_LOGO_CACHE_CONTROL = "public, max-age=31536000, immutable";
-
-export function companyLogoObjectKey(companyId: string): string {
-  return `company-logos/${companyId}.svg`;
-}
 
 export function createCompanyLogoHandler(bucket: Pick<R2Bucket, "get">) {
   return async function handleCompanyLogo(request: Request): Promise<Response> {
     if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
 
-    const match = COMPANY_LOGO_ROUTE_PATTERN.exec(new URL(request.url).pathname);
-    const companyId = match?.[1];
+    const companyId = COMPANY_LOGO_ROUTE_PATTERN.exec(new URL(request.url).pathname)?.groups
+      ?.companyId;
     if (!companyId) return new Response("Not Found", { status: 404 });
 
-    const object = await bucket.get(companyLogoObjectKey(companyId));
+    const object = await bucket.get(`company-logos/${companyId}.svg`);
     if (!object) return new Response("Not Found", { status: 404 });
 
     const headers = new Headers();

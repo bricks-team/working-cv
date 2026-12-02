@@ -1,8 +1,7 @@
-import { parse } from "@babel/parser";
 import { readFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { repositoryFiles } from "./check-writing.mjs";
+import { parseSourceFile, repositoryFiles } from "./check-writing.mjs";
 
 const forbiddenWebImports = [
   "@working-cv/server",
@@ -17,10 +16,7 @@ const forbiddenWebImports = [
 ];
 
 export function findForbiddenWebImports(source, file) {
-  const plugins = [];
-  if (/\.[cm]?tsx?$/.test(file)) plugins.push("typescript");
-  if (/\.[jt]sx$/.test(file)) plugins.push("jsx");
-  const tree = parse(source, { sourceType: "unambiguous", plugins });
+  const tree = parseSourceFile(source, file);
   const server = resolve("apps/server");
   const violations = [];
   const visit = (node) => {

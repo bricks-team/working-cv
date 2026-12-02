@@ -1,3 +1,5 @@
+import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
+import { useRender } from "@base-ui/react/use-render";
 import {
   cloneElement,
   createContext,
@@ -6,24 +8,23 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type MouseEventHandler,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type UIEvent,
 } from "react";
 import { cn } from "../../cn";
 import { Box, Flex, VStack } from "../../layout";
 
-type CollapsedUpdater = boolean | ((previous: boolean) => boolean);
-
 interface NavigationContextValue {
   collapsed: boolean;
-  setCollapsed: (value: CollapsedUpdater) => void;
+  setCollapsed: (collapsed: boolean) => void;
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
@@ -51,29 +52,28 @@ function Provider({
 }: SideNavigationProviderProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
   const collapsed = controlled ?? uncontrolled;
-  const collapsedRef = useRef(collapsed);
-  collapsedRef.current = collapsed;
-
+  const isControlled = controlled !== undefined;
   const setCollapsed = useCallback(
-    (value: CollapsedUpdater) => {
-      const next = typeof value === "function" ? value(collapsedRef.current) : value;
-      if (controlled === undefined) {
-        setUncontrolled(next);
-      }
+    (next: boolean) => {
+      if (!isControlled) setUncontrolled(next);
       onCollapsedChange?.(next);
     },
-    [controlled, onCollapsedChange],
+    [isControlled, onCollapsedChange],
   );
 
+  const onBreakpointChange = useRef(setCollapsed);
+  useLayoutEffect(() => {
+    onBreakpointChange.current = setCollapsed;
+  }, [setCollapsed]);
+
   useEffect(() => {
-    if (controlled !== undefined || typeof window.matchMedia !== "function") return;
+    if (isControlled || typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(min-width: 1024px)");
-    const syncCollapsed = (matches: boolean) => setCollapsed(!matches);
-    const handleChange = (event: MediaQueryListEvent) => syncCollapsed(event.matches);
-    if (!media.matches) setCollapsed(true);
+    const handleChange = (event: MediaQueryListEvent) => onBreakpointChange.current(!event.matches);
+    if (!media.matches) onBreakpointChange.current(true);
     media.addEventListener("change", handleChange);
     return () => media.removeEventListener("change", handleChange);
-  }, [controlled, setCollapsed]);
+  }, [isControlled]);
 
   const value = useMemo(() => ({ collapsed, setCollapsed }), [collapsed, setCollapsed]);
 
@@ -121,6 +121,7 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
     const { collapsed, setCollapsed } = useNavigation();
     return (
       <button
+        aria-expanded={!collapsed}
         className={cn(
           "absolute top-2 right-2 inline-flex aspect-square size-control-height-medium cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent p-0 text-foreground-placeholder outline-none transition-[color,right,transform] duration-normal [@media(hover:hover)]:hover:bg-background-transparent-hover active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:right-1/2 group-data-[side-navigation-state=collapsed]/side-navigation:translate-x-1/2 [&>svg]:size-4",
           className,
@@ -129,7 +130,7 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) {
-            setCollapsed((previous) => !previous);
+            setCollapsed(!collapsed);
           }
         }}
         ref={ref}
@@ -141,21 +142,11 @@ const Trigger = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
 );
 Trigger.displayName = "SideNavigation.Trigger";
 
-function assignRef<Value>(ref: Ref<Value> | undefined, value: Value | null) {
-  if (typeof ref === "function") {
-    ref(value);
-  } else if (ref) {
-    ref.current = value;
-  }
-}
-
 const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
   ({ className, onScroll, ...props }, forwardedRef) => {
-    const localRef = useRef<HTMLDivElement>(null);
     const [scrolled, setScrolled] = useState(false);
 
-    useEffect(() => {
-      const element = localRef.current;
+    const observeScroll = useCallback((element: HTMLDivElement | null) => {
       if (!element) return;
       const check = () => setScrolled(element.scrollTop > 0);
       check();
@@ -165,24 +156,21 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
       return () => observer.disconnect();
     }, []);
 
-    return (
-      <Box
-        className={cn(
+    return useRender({
+      ref: [observeScroll, forwardedRef],
+      props: {
+        className: cn(
           "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
-        )}
-        data-scrolled={scrolled ? "" : undefined}
-        onScroll={(event) => {
+        ),
+        "data-scrolled": scrolled ? "" : undefined,
+        onScroll(event: UIEvent<HTMLDivElement>) {
           setScrolled(event.currentTarget.scrollTop > 0);
           onScroll?.(event);
-        }}
-        ref={(node) => {
-          localRef.current = node;
-          assignRef(forwardedRef, node);
-        }}
-        {...props}
-      />
-    );
+        },
+        ...props,
+      },
+    });
   },
 );
 Content.displayName = "SideNavigation.Content";
@@ -274,23 +262,28 @@ const Item = forwardRef<HTMLElement, SideNavigationItemProps>(
 
     const element =
       render && isValidElement(render) ? (
-        cloneElement(render, {
-          ...sharedProps,
-          "aria-disabled": disabled || undefined,
-          ref,
-          tabIndex: disabled ? -1 : render.props.tabIndex,
-        })
+        cloneElement(
+          render,
+          {
+            ...sharedProps,
+            "aria-disabled": disabled || undefined,
+            tabIndex: disabled ? -1 : (render.props.tabIndex ?? props.tabIndex),
+          },
+          children,
+        )
       ) : (
         <button
           {...sharedProps}
           disabled={disabled}
           onClick={handleClick as MouseEventHandler<HTMLButtonElement>}
-          ref={ref as Ref<HTMLButtonElement>}
           type="button"
-        />
+        >
+          {children}
+        </button>
       );
 
-    return <ItemContext value={state}>{cloneElement(element, { children })}</ItemContext>;
+    const item = useRender({ render: element, ref });
+    return <ItemContext value={state}>{item}</ItemContext>;
   },
 );
 Item.displayName = "SideNavigation.Item";
@@ -404,14 +397,9 @@ const ItemCollapsibleRoot = forwardRef<HTMLDivElement, SideNavigationItemCollaps
 
     return (
       <CollapsibleContext value={value}>
-        <Box
-          data-disabled={disabled ? "" : undefined}
-          data-open={effectiveOpen ? "" : undefined}
-          ref={ref}
-          {...props}
-        >
+        <BaseCollapsible.Root disabled={disabled} open={effectiveOpen} ref={ref} {...props}>
           {children}
-        </Box>
+        </BaseCollapsible.Root>
       </CollapsibleContext>
     );
   },
@@ -466,43 +454,21 @@ type SideNavigationItemCollapsibleContentProps = Omit<
 const ItemCollapsibleContent = forwardRef<
   HTMLDivElement,
   SideNavigationItemCollapsibleContentProps
->(({ className, style, ...props }, forwardedRef) => {
+>(({ className, ...props }, ref) => {
   const { open } = useCollapsible();
-  const localRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    const element = localRef.current;
-    if (!element) return;
-    const measure = () => setHeight(element.scrollHeight);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <Box
+    <BaseCollapsible.Panel
       {...props}
       className={cn(
-        "overflow-hidden opacity-0 transition-[height,opacity] duration-normal motion-reduce:transition-none data-[open]:opacity-100",
+        "h-[var(--collapsible-panel-height)] overflow-hidden transition-[height,opacity] duration-normal data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0 motion-reduce:transition-none",
         className,
       )}
       aria-hidden={!open}
       data-collapsible=""
-      data-open={open ? "" : undefined}
       inert={!open}
-      ref={(node) => {
-        localRef.current = node;
-        assignRef(forwardedRef, node);
-      }}
-      style={
-        {
-          height: open ? `${height}px` : 0,
-          ...style,
-        } as CSSProperties
-      }
+      keepMounted
+      ref={ref}
     />
   );
 });

@@ -21,9 +21,9 @@ const contentMap = {
 
 export const Route = createFileRoute("/legals/terms")({
   component: TermsPage,
-  head: () =>
-    createPageHead(m.page_title_terms(), {
-      description: m.metadata_description(),
+  head: ({ match: { search } }) =>
+    createPageHead(m.page_title_terms({}, { locale: search.lang }), {
+      description: m.metadata_description({}, { locale: search.lang }),
       pathname: routes.legals.terms,
     }),
   validateSearch: validateDocumentLanguageSearch,
@@ -41,7 +41,6 @@ function TermsPage() {
       onLocaleChange={(nextLocale) =>
         void navigate({ replace: true, search: { lang: nextLocale }, to: "/legals/terms" })
       }
-      title={m.page_title_terms({}, { locale })}
     />
   );
 }

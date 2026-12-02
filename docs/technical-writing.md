@@ -27,13 +27,13 @@ Preserve security boundaries, recovery steps, compatibility constraints, source 
 
 Use names and types instead of explanatory comments.
 Put durable constraints in the document that owns the contract.
-Keep directives that tooling requires and notices that license terms require.
+Keep required tooling directives, JavaScript type annotations in JSDoc, and license notices.
 Do not edit generated notices or comments in applied migrations.
 
 ## Check
 
 Run `bun run quality:writing` for repository text. For a publication draft, run `bun run quality:writing -- /tmp/body.md`.
-The checker reads Markdown and JavaScript or TypeScript comments.
+The checker reads Markdown prose and rejects explanatory comments in CSS, JavaScript, and TypeScript.
 It checks headings, links, duplicate paragraphs, sentence length, selected phrases, document ownership, and template instructions.
 It applies the 20-word limit to recognized commands regardless of list style. Other sentences have a 25-word limit.
 For ambiguous sentences, check the correct limit by hand. Review meaning, voice, and terminology by hand.

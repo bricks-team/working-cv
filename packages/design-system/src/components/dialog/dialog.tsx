@@ -8,6 +8,7 @@ import {
   useState,
   type ComponentProps,
   type CSSProperties,
+  type ReactNode,
   type UIEventHandler,
 } from "react";
 import { cn } from "../../cn";
@@ -65,6 +66,12 @@ function layerZIndex(base: "modal" | "overlay", layer: number) {
   return `calc(var(--z-${base}) + ${layer} * var(--z-index-dialog-layer-step))`;
 }
 
+function BodyScrollProvider({ children }: { children: ReactNode }) {
+  const [bodyScrolled, setBodyScrolled] = useState(false);
+  const value = useMemo(() => ({ bodyScrolled, setBodyScrolled }), [bodyScrolled]);
+  return <DialogBodyScrollContext value={value}>{children}</DialogBodyScrollContext>;
+}
+
 function Content({
   children,
   className,
@@ -73,8 +80,6 @@ function Content({
   ...props
 }: ComponentProps<typeof BaseDialog.Popup> & { size?: DialogSize }) {
   const layer = useContext(DialogLayerContext);
-  const [bodyScrolled, setBodyScrolled] = useState(false);
-  const bodyScrollContextValue = useMemo(() => ({ bodyScrolled, setBodyScrolled }), [bodyScrolled]);
   const backdropZIndex = layerZIndex("overlay", layer);
   const popupZIndex = layerZIndex("modal", layer);
   const floatingZIndex = `calc(${popupZIndex} + 1)`;
@@ -107,9 +112,7 @@ function Content({
           }
           {...props}
         >
-          <DialogBodyScrollContext value={bodyScrollContextValue}>
-            {children}
-          </DialogBodyScrollContext>
+          <BodyScrollProvider>{children}</BodyScrollProvider>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </DialogLayerContext>

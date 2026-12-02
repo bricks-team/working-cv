@@ -27,25 +27,34 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
   const draftId = useId();
   useUnsavedWork(
     `gallery:${draftId}`,
-    images.some((image) => Boolean(image.file)) ||
-      JSON.stringify(images.map(({ id }) => id)) !==
-        JSON.stringify(initialImages.current.map(({ id }) => id)),
+    processing ||
+      images.length !== initialImages.current.length ||
+      images.some(
+        (image, index) => image.file !== undefined || image.id !== initialImages.current[index]?.id,
+      ),
   );
-  const imagesRef = useRef(images);
-  imagesRef.current = images;
-
-  useEffect(
-    () => () => {
-      for (const image of imagesRef.current) if (image.file) URL.revokeObjectURL(image.previewUrl);
-    },
-    [],
-  );
+  const previewUrls = useRef<Map<string, string> | null>(null);
+  useEffect(() => {
+    const urls = new Map<string, string>();
+    previewUrls.current = urls;
+    return () => {
+      previewUrls.current = null;
+      for (const url of urls.values()) URL.revokeObjectURL(url);
+    };
+  }, []);
+  const releasePreview = useCallback((id: string) => {
+    const urls = previewUrls.current;
+    const url = urls?.get(id);
+    if (url) {
+      urls?.delete(id);
+      URL.revokeObjectURL(url);
+    }
+  }, []);
 
   const addFiles = useCallback(
     async (files: readonly File[]) => {
       const available = 3 - images.length;
       const selected = files.slice(0, available);
-      if (files.length > available) setError(m.cv_gallery_limit_error());
       if (selected.some((file) => !SUPPORTED_TYPES.has(file.type))) {
         setError(m.cv_gallery_type_error());
         return;
@@ -57,17 +66,16 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
       setProcessing(true);
       try {
         const processed = await Promise.all(selected.map(processCvGalleryImage));
-        setImages((current) => [
-          ...current,
-          ...processed.map(({ file, height, width }) => ({
-            file,
-            height,
-            id: crypto.randomUUID(),
-            previewUrl: URL.createObjectURL(file),
-            width,
-          })),
-        ]);
-        setError(null);
+        const urls = previewUrls.current;
+        if (!urls) return;
+        const additions = processed.map(({ file, height, width }) => {
+          const id = crypto.randomUUID();
+          const previewUrl = URL.createObjectURL(file);
+          urls.set(id, previewUrl);
+          return { file, height, id, previewUrl, width };
+        });
+        setImages((current) => [...current, ...additions]);
+        setError(files.length > available ? m.cv_gallery_limit_error() : null);
       } catch {
         setError(m.cv_gallery_processing_error());
       } finally {
@@ -77,14 +85,14 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
     [images.length],
   );
 
-  const remove = useCallback((id: string) => {
-    setImages((current) => {
-      const removed = current.find((image) => image.id === id);
-      if (removed?.file) URL.revokeObjectURL(removed.previewUrl);
-      return current.filter((image) => image.id !== id);
-    });
-    setError(null);
-  }, []);
+  const remove = useCallback(
+    (removed: DraftImage) => {
+      releasePreview(removed.id);
+      setImages((current) => current.filter((image) => image !== removed));
+      setError(null);
+    },
+    [releasePreview],
+  );
 
   const persist = useCallback(
     async (save: (images: CvGalleryImage[]) => Promise<boolean>) => {
@@ -118,7 +126,7 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
             .filter(({ id }) => !retained.has(id))
             .map(({ id }) => removeCvImage(id)),
         );
-        for (const image of images) if (image.file) URL.revokeObjectURL(image.previewUrl);
+        for (const image of images) releasePreview(image.id);
         initialImages.current = persisted;
         setImages(persisted.map((image) => ({ ...image, previewUrl: cvImageUrl(image.id) })));
         return true;
@@ -128,15 +136,15 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
         return false;
       }
     },
-    [images],
+    [images, releasePreview],
   );
 
   const reset = useCallback(() => {
-    for (const image of images) if (image.file) URL.revokeObjectURL(image.previewUrl);
+    for (const image of images) releasePreview(image.id);
     initialImages.current = [];
     setImages([]);
     setError(null);
-  }, [images]);
+  }, [images, releasePreview]);
 
   return { addFiles, error, images, persist, processing, remove, reset };
 }
@@ -174,6 +182,8 @@ export function CvGalleryField({
         accept="image/png,image/jpeg,image/webp"
         className="sr-only"
         data-cv-gallery-input=""
+        disabled={processing || images.length >= 3}
+        id="cv-gallery-images"
         multiple
         onChange={(event) => {
           const files = [...(event.currentTarget.files ?? [])];

@@ -1,5 +1,9 @@
 import { Box, Flex, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
+import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import { m } from "~/paraglide/messages";
+
+const { fontSize, lineHeight } = cvMarkdownTypography.body;
+const markdownLineStyle = { lineHeight: `calc(1em + ${(lineHeight - fontSize) / 16}rem)` };
 
 function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean }) {
   return (
@@ -30,7 +34,7 @@ function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean })
             }
           />
         </Box>
-        <Skeleton className="mt-2 block h-[2lh] text-sm leading-relaxed w-full" />
+        <Skeleton className="mt-2 block h-[2lh] w-full text-sm" style={markdownLineStyle} />
       </Box>
     </Grid>
   );
@@ -59,7 +63,7 @@ function CvSectionSkeleton({
 
 export function CvViewSkeleton() {
   return (
-    <Box className="min-h-dvh w-full">
+    <Box className="min-h-svh w-full">
       <output aria-busy="true" aria-label={m.cv_loading()} className="sr-only">
         {m.cv_loading()}
       </output>
@@ -76,7 +80,10 @@ export function CvViewSkeleton() {
               <Skeleton className="block h-[1lh] text-sm leading-snug w-full max-w-72 sm:text-base" />
             </Box>
           </HStack>
-          <Skeleton className="mt-dimension-4 block h-[3lh] text-sm leading-relaxed w-full sm:mt-dimension-5 sm:text-base" />
+          <Skeleton
+            className="mt-dimension-4 block h-[3lh] w-full text-sm sm:mt-dimension-5 sm:text-base"
+            style={markdownLineStyle}
+          />
         </Box>
         <VStack className="gap-12 sm:gap-16">
           <CvSectionSkeleton entryCount={2} inlineSummary />

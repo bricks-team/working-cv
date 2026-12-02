@@ -20,7 +20,6 @@ import {
 } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import { formatEmploymentType } from "~/lib/employment-type";
-import { useState } from "react";
 import { m } from "~/paraglide/messages";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
@@ -42,7 +41,6 @@ export function PositionForm({
   onCancel,
   onSave,
 }: PositionFormProps) {
-  const [submitAttempted, setSubmitAttempted] = useState(false);
   const gallery = useCvGalleryImages(initial?.images);
   const changes = useEditorChanges(`position:${initial?.id ?? "new"}`, {
     company: initial?.company ?? "",
@@ -84,6 +82,8 @@ export function PositionForm({
   });
 
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  const submitAttempted = useStore(form.store, (state) => state.submissionAttempts > 0);
+  const companyId = useStore(form.store, (state) => state.values.companyId);
   useUnsavedWork("saving:position", isSubmitting);
 
   return (
@@ -94,7 +94,6 @@ export function PositionForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (gallery.processing) return;
-        setSubmitAttempted(true);
         void form.handleSubmit();
       }}
     >
@@ -127,11 +126,11 @@ export function PositionForm({
                   <CompanyCombobox
                     ariaDescribedBy="company-error"
                     ariaLabel={m.position_form_company()}
-                    companyId={form.state.values.companyId}
+                    companyId={companyId}
                     invalid={field.state.meta.errors.length > 0}
-                    onChange={(name, companyId) => {
+                    onChange={(name, nextCompanyId) => {
                       field.handleChange(name);
-                      form.setFieldValue("companyId", companyId);
+                      form.setFieldValue("companyId", nextCompanyId);
                     }}
                     placeholder={m.position_form_company_placeholder()}
                     value={field.state.value}

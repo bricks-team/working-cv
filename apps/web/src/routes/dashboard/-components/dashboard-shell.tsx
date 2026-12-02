@@ -159,7 +159,6 @@ export function DashboardShell({
               </HStack>
             </Flex>
             <SideNavigation.Trigger
-              aria-expanded={!navigationCollapsed}
               aria-label={navigationCollapsed ? expandNavigationLabel : collapseNavigationLabel}
               className="top-dimension-1-5"
             >

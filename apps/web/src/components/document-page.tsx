@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Box, Flex } from "@working-cv/design-system";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { routes } from "~/constants/routes";
@@ -15,31 +15,17 @@ type DocumentPageProps =
       readonly locale: Locale;
       readonly markdown?: never;
       readonly onLocaleChange: (locale: Locale) => void;
-      readonly title: string;
     }
   | {
       readonly children?: never;
       readonly locale: Locale;
       readonly markdown: string;
       readonly onLocaleChange: (locale: Locale) => void;
-      readonly title: string;
     };
 
-export function DocumentPage({
-  children,
-  locale,
-  markdown,
-  onLocaleChange,
-  title,
-}: DocumentPageProps) {
-  const pageRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    document.title = title;
-    pageRef.current?.setAttribute("data-document-page-ready", "");
-  }, [title]);
-
+export function DocumentPage({ children, locale, markdown, onLocaleChange }: DocumentPageProps) {
   return (
-    <Box className="flex min-h-dvh w-full flex-col bg-background-layer" lang={locale} ref={pageRef}>
+    <Box className="flex min-h-dvh w-full flex-col bg-background-layer" lang={locale}>
       <SiteHeader homeLabel={m.explore_home({}, { locale })}>
         <LegalLanguageSelector locale={locale} onLocaleChange={onLocaleChange} />
       </SiteHeader>
@@ -49,9 +35,9 @@ export function DocumentPage({
           <article className="prose-article">
             <Markdown
               components={{
-                table: ({ children: tableChildren, ...props }) => (
+                table: ({ children: tableChildren }) => (
                   <div className="overflow-x-auto">
-                    <table {...props}>{tableChildren}</table>
+                    <table>{tableChildren}</table>
                   </div>
                 ),
               }}

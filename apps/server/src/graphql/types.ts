@@ -18,7 +18,6 @@ import {
   type PublicCvSource,
   type PublicCvListingPageSource,
   type PublicCvListingSource,
-  loadCv,
   loadCvDocument,
   loadPublicCv,
   loadPublicCvByShareToken,
@@ -150,9 +149,15 @@ SchoolSearchResultRef.implement({
 export const CvRef = builder.objectRef<CvSource>("Cv");
 builder.node(CvRef, {
   id: { resolve: (parent) => parent.userId },
-  loadOne: (id, ctx) => (ctx.userId === id ? loadCv(ctx) : null),
+  loadOne: (id, ctx) => (ctx.userId === id ? ownerData(ctx).profile() : null),
   fields: (t) => ({
-    avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
+    avatarUrl: t.string({
+      nullable: true,
+      resolve: async (parent, _args, ctx) =>
+        parent.avatarUrl === undefined && parent.userId === ctx.userId
+          ? (await ownerData(ctx).profile())?.avatarUrl
+          : parent.avatarUrl,
+    }),
     document: t.field({
       type: CvDocumentRef,
       nullable: true,
@@ -163,8 +168,7 @@ builder.node(CvRef, {
       nullable: true,
       resolve: async (parent, _args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
-        const owner = await ownerData(ctx).profile();
-        return owner?.preferredLocale ?? null;
+        return parent.preferredLocale ?? (await ownerData(ctx).profile())?.preferredLocale ?? null;
       },
     }),
     publicSnapshot: t.field({
@@ -181,7 +185,13 @@ builder.node(CvRef, {
         return (await loadPublicCv(ctx))?.shareToken ?? null;
       },
     }),
-    username: t.exposeString("username", { nullable: true }),
+    username: t.string({
+      nullable: true,
+      resolve: async (parent, _args, ctx) =>
+        parent.username === undefined && parent.userId === ctx.userId
+          ? (await ownerData(ctx).profile())?.username
+          : parent.username,
+    }),
     viewStats: t.field({
       type: CvViewStatsRef,
       nullable: true,
@@ -199,10 +209,11 @@ builder.node(CvRef, {
         const totalViews = await data.viewTotal();
         if (args.hours != null) {
           const { since } = resolveViewStatsHours(args.hours, now);
+          const until = utcHour(now);
           const [hours, windowUniques, breakdown] = await Promise.all([
-            data.viewHours(since),
-            data.viewWindowUniques(since),
-            data.viewBreakdown(since, utcHour(now)),
+            data.viewHours(since, until),
+            data.viewWindowUniques(since, until),
+            data.viewBreakdown(since, until),
           ]);
           return { asOf, breakdown, days: [], hours, totalViews, windowUniques };
         }
@@ -221,7 +232,7 @@ builder.queryType({
     viewer: t.field({
       type: CvRef,
       nullable: true,
-      resolve: (_root, _args, ctx) => (ctx.userId ? loadCv(ctx) : null),
+      resolve: (_root, _args, ctx) => (ctx.userId ? ownerData(ctx).profile() : null),
     }),
     cvByUsername: t.field({
       type: CvRef,

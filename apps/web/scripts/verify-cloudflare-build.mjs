@@ -32,15 +32,39 @@ if (immutableAssets.some((name) => !/-[A-Za-z0-9_-]{8,}\.[^.]+$/.test(name))) {
 }
 
 const { default: handler } = await import(server);
-const privacyResponse = await handler.fetch(new Request("https://www.working.cv/legals/privacy"));
-const privacyHtml = await privacyResponse.text();
-if (
-  privacyResponse.status !== 200 ||
-  !privacyHtml.includes("<title>Privacy Policy | working.cv</title>") ||
-  !privacyHtml.includes("Privacy Policy")
-) {
-  throw new Error("Cloudflare server bundle did not SSR the privacy route");
+
+function readPageHeading(html) {
+  let heading = "";
+  new HTMLRewriter()
+    .on("main h1", {
+      text(chunk) {
+        heading += chunk.text;
+      },
+    })
+    .transform(html);
+  return heading.trim();
 }
+
+await Promise.all(
+  [
+    ["/legals/privacy", "Privacy Policy"],
+    ["/legals/privacy?lang=ko", "개인정보 처리방침"],
+  ].map(async ([path, heading]) => {
+    const response = await handler.fetch(
+      new Request(new URL(path, "https://www.working.cv"), {
+        headers: { "accept-language": "en" },
+      }),
+    );
+    const html = await response.text();
+    if (
+      response.status !== 200 ||
+      !html.includes(`<title>${heading} | working.cv</title>`) ||
+      readPageHeading(html) !== heading
+    ) {
+      throw new Error(`Cloudflare server bundle did not SSR the privacy route: ${path}`);
+    }
+  }),
+);
 
 const originalFetch = globalThis.fetch;
 let forwardedCookie;
@@ -97,7 +121,7 @@ try {
   if (
     cvResponse.status !== 200 ||
     !cvHtml.includes("<title>Server Rendered Person | working.cv</title>") ||
-    !cvHtml.includes("Server Rendered Person")
+    readPageHeading(cvHtml) !== "Server Rendered Person"
   ) {
     throw new Error("Cloudflare server bundle did not SSR the public CV route");
   }

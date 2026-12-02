@@ -37,33 +37,28 @@ export function CvPreviewDialog({
   onOpenChange,
   onConfirm,
   confirmLabel,
-  error: externalError,
   localImageUrls,
-  failureLabel,
 }: PreviewProps & {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly onConfirm?: () => Promise<boolean>;
   readonly confirmLabel?: string;
-  readonly error?: string | null;
-  readonly failureLabel?: string;
 }) {
-  const [publishing, setPublishing] = useState(false);
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState<"idle" | "publishing" | "failed">("idle");
+  const publishing = status === "publishing";
   const published = publishedPayload ? parseCvDocument(JSON.parse(publishedPayload)) : null;
   const review = reviewCvPublication(document, published);
   const labels = sectionLabels();
   const visible = review.document;
   const confirm = async () => {
     if (!onConfirm || publishing) return;
-    setPublishing(true);
-    setError(false);
+    setStatus("publishing");
     try {
-      if (await onConfirm()) onOpenChange(false);
+      const succeeded = await onConfirm();
+      setStatus(succeeded ? "idle" : "failed");
+      if (succeeded) onOpenChange(false);
     } catch {
-      setError(true);
-    } finally {
-      setPublishing(false);
+      setStatus("failed");
     }
   };
   return (
@@ -71,7 +66,7 @@ export function CvPreviewDialog({
       open={open}
       onOpenChange={(nextOpen) => {
         if (!publishing) {
-          setError(false);
+          setStatus("idle");
           onOpenChange(nextOpen);
         }
       }}
@@ -95,9 +90,9 @@ export function CvPreviewDialog({
                 <p>{m.dashboard_review_hidden({ count: review.hiddenCount })}</p>
               ) : null}
             </Callout>
-            {error || externalError ? (
+            {status === "failed" ? (
               <Callout role="alert" tone="critical">
-                {externalError || failureLabel || m.dashboard_review_failed()}
+                {m.dashboard_review_failed()}
               </Callout>
             ) : null}
             <CvView

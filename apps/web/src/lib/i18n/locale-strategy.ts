@@ -27,7 +27,7 @@ function parseAcceptLanguage(value: string | null) {
     .split(",")
     .map((entry) => {
       const [languageTag = "", quality = "q=1"] = entry.trim().split(";");
-      return { languageTag, quality: Number(quality.replace(/^q=/, "")) };
+      return { languageTag, quality: Number(quality.trim().replace(/^q=/i, "")) };
     })
     .filter(({ quality }) => quality > 0)
     .toSorted((left, right) => right.quality - left.quality)

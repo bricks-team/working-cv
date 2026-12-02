@@ -16,7 +16,7 @@ const FLUSH_DELAY = 250;
 let queue: ProductEvent[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
-function telemetryAllowed() {
+export function telemetryAllowed() {
   if (typeof navigator === "undefined") return false;
   const privacyNavigator = navigator as Navigator & { globalPrivacyControl?: boolean };
   return navigator.doNotTrack !== "1" && privacyNavigator.globalPrivacyControl !== true;
@@ -66,7 +66,8 @@ export function TelemetryProvider({ children }: { readonly children: ReactNode }
         ? null
         : new IntersectionObserver((entries) => {
             for (const entry of entries) {
-              if (!entry.isIntersecting || seen.has(entry.target)) continue;
+              if (!entry.isIntersecting || !entry.target.isConnected || seen.has(entry.target))
+                continue;
               const name = entry.target.getAttribute("data-telemetry-shown");
               if (!name) continue;
               seen.add(entry.target);
@@ -76,7 +77,7 @@ export function TelemetryProvider({ children }: { readonly children: ReactNode }
           });
 
     const observeElement = (element: Element) => {
-      if (seen.has(element)) return;
+      if (!element.isConnected || seen.has(element)) return;
       if (intersectionObserver) {
         intersectionObserver.observe(element);
         return;
@@ -87,18 +88,22 @@ export function TelemetryProvider({ children }: { readonly children: ReactNode }
       trackEvent("shown", name);
     };
 
-    const observeDocument = (root: Document) => {
-      root.querySelectorAll("[data-telemetry-shown]").forEach(observeElement);
+    const selector = "[data-telemetry-shown]";
+    const visitSubtree = (node: Node, visit: (element: Element) => void) => {
+      if (!(node instanceof Element)) return;
+      if (node.matches(selector)) visit(node);
+      node.querySelectorAll(selector).forEach(visit);
     };
-    observeDocument(document);
+    document.querySelectorAll(selector).forEach(observeElement);
 
     const mutationObserver = new MutationObserver((records) => {
       for (const record of records) {
-        record.addedNodes.forEach((node) => {
-          if (!(node instanceof Element)) return;
-          if (node.matches("[data-telemetry-shown]")) observeElement(node);
-          node.querySelectorAll("[data-telemetry-shown]").forEach(observeElement);
-        });
+        if (intersectionObserver) {
+          record.removedNodes.forEach((node) =>
+            visitSubtree(node, (element) => intersectionObserver.unobserve(element)),
+          );
+        }
+        record.addedNodes.forEach((node) => visitSubtree(node, observeElement));
       }
     });
     mutationObserver.observe(document.body, { childList: true, subtree: true });

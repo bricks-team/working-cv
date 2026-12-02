@@ -27,7 +27,7 @@
 ## Provenance
 
 - The original review checked OAuth Provider 0.10.3 dist/oauth-provider.js and official source for internal key and revocation contracts.
-- The current dependency is 1.2.3. Regression tests protect this internal dependency during upgrades.
+- Before upgrading the provider, verify its token and grant key formats against account cleanup. The server manifest declares the dependency.
 - No upstream implementation code is copied.
 
 ## Local Evidence
@@ -36,3 +36,4 @@
 - `apps/server/src/cleanup-progress.ts`
 - `apps/server/src/oauth-connections.ts`
 - `apps/server/src/auth-storage.ts`
+- `apps/server/package.json`

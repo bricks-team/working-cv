@@ -1,10 +1,11 @@
-import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core";
+import type { DragEndEvent, DragOverEvent } from "@dnd-kit/core";
 import {
   closestCenter,
   DndContext,
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
+  useDndContext,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -119,6 +120,36 @@ interface SortableListProps<T> {
   renderItem: (item: T) => ReactNode;
 }
 
+function SortableOverlay<T>({
+  compact,
+  dragLabel,
+  items,
+  keyExtractor,
+  renderItem,
+}: Pick<SortableListProps<T>, "items" | "keyExtractor" | "renderItem"> & {
+  compact: boolean;
+  dragLabel: string;
+}) {
+  const { active } = useDndContext();
+  const activeItem = active && items.find((item) => keyExtractor(item) === active.id);
+  return (
+    <DragOverlay
+      dropAnimation={{
+        duration: 200,
+        easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+      }}
+    >
+      {activeItem ? (
+        <Box aria-hidden="true" inert>
+          <SortableRow compact={compact} dragLabel={dragLabel} overlay>
+            {renderItem(activeItem)}
+          </SortableRow>
+        </Box>
+      ) : null}
+    </DragOverlay>
+  );
+}
+
 export function SortableList<T>({
   items,
   compact = false,
@@ -129,33 +160,18 @@ export function SortableList<T>({
   onReorder,
 }: SortableListProps<T>) {
   const contextId = useId();
-  const [order, setOrder] = useState<{ source: T[]; items: T[] } | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [dragWidth, setDragWidth] = useState<number | null>(null);
-
+  const [order, setOrder] = useState<{ source: T[]; items: T[]; pending: boolean } | null>(null);
   const pendingRef = useRef(false);
-  const [pending, setPending] = useState(false);
+  const pending = order?.pending ?? false;
   const localItems = order && (pending || order.source === items) ? order.items : items;
-
-  const localIds = localItems.map(keyExtractor);
-  const activeItem = activeId
-    ? (localItems.find((item) => keyExtractor(item) === activeId) ?? null)
-    : null;
+  const localIds = useMemo(() => localItems.map(keyExtractor), [keyExtractor, localItems]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  function handleDragStart({ active }: DragStartEvent) {
-    setActiveId(String(active.id));
-    setDragWidth(active.rect.current.initial?.width ?? null);
-  }
-
   async function handleDragEnd({ active, over }: DragEndEvent) {
-    setActiveId(null);
-    setDragWidth(null);
-
     if (disabled || pendingRef.current || !over || active.id === over.id) {
       return;
     }
@@ -167,22 +183,16 @@ export function SortableList<T>({
     }
 
     pendingRef.current = true;
-    setPending(true);
-    setOrder({ source: items, items: arrayMove(localItems, oldIndex, newIndex) });
+    const next = { source: items, items: arrayMove(localItems, oldIndex, newIndex) };
+    setOrder({ ...next, pending: true });
     try {
       const saved = await onReorder(oldIndex, newIndex);
-      if (saved === false) setOrder(null);
+      setOrder(saved === false ? null : { ...next, pending: false });
     } catch {
       setOrder(null);
     } finally {
       pendingRef.current = false;
-      setPending(false);
     }
-  }
-
-  function handleDragCancel() {
-    setActiveId(null);
-    setDragWidth(null);
   }
 
   const dragLabel = m.accessibility_drag_to_reorder();
@@ -219,9 +229,7 @@ export function SortableList<T>({
       collisionDetection={closestCenter}
       id={contextId}
       modifiers={[restrictToVerticalAxis]}
-      onDragCancel={handleDragCancel}
       onDragEnd={(event) => void handleDragEnd(event)}
-      onDragStart={handleDragStart}
       sensors={sensors}
     >
       <SortableContext items={localIds} strategy={verticalListSortingStrategy}>
@@ -249,24 +257,13 @@ export function SortableList<T>({
 
       {typeof document !== "undefined" &&
         createPortal(
-          <DragOverlay
-            dropAnimation={{
-              duration: 200,
-              easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-            }}
-          >
-            {activeItem ? (
-              <Box
-                aria-hidden="true"
-                inert
-                style={dragWidth === null ? undefined : { width: dragWidth }}
-              >
-                <SortableRow compact={compact} dragLabel={dragLabel} overlay>
-                  {renderItem(activeItem)}
-                </SortableRow>
-              </Box>
-            ) : null}
-          </DragOverlay>,
+          <SortableOverlay
+            compact={compact}
+            dragLabel={dragLabel}
+            items={localItems}
+            keyExtractor={keyExtractor}
+            renderItem={renderItem}
+          />,
           document.body,
         )}
     </DndContext>

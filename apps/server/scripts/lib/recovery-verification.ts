@@ -71,10 +71,9 @@ export async function verifyRecoveryData({
 }) {
   if (!["http:", "https:"].includes(new URL(authOrigin).protocol))
     throw new Error("Invalid recovery avatar origin");
-  if (Date.now() - new Date(manifest.checkpointAt).getTime() > 30 * 24 * 60 * 60 * 1000) {
-    throw new Error(
-      "Recovery checkpoint is older than the supported deletion-ledger recovery window",
-    );
+  const checkpointAge = Date.now() - Date.parse(manifest.checkpointAt);
+  if (checkpointAge < 0 || checkpointAge > 30 * 24 * 60 * 60 * 1000) {
+    throw new Error("Recovery checkpoint is outside the supported deletion-ledger recovery window");
   }
   const deleted = new Set(deletionLedger.map(({ userIdHash }) => userIdHash));
   const owners = new Set(users.map(({ id }) => id));
@@ -91,7 +90,7 @@ export async function verifyRecoveryData({
   if (assetKeys.size !== manifest.assets.length)
     throw new Error("Recovery manifest has duplicate assets");
   await forEachBatch(manifest.assets, async (asset) => {
-    const owner = /^(?:avatars|cv-images)\/([^/]+)(?:\/|$)/.exec(asset.key)?.[1];
+    const owner = /^(?:avatars|cv-images)\/(?<owner>[^/]+)(?:\/|$)/.exec(asset.key)?.groups?.owner;
     if (owner && (!owners.has(owner) || deleted.has(sha256(new TextEncoder().encode(owner))))) {
       throw new Error("Restored asset belongs to a deleted or missing account");
     }

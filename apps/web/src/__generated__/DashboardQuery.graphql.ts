@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bfbf1eb1d77d4c60a12ca5440d5719f5>>
+ * @generated SignedSource<<c22b57e6c37d32f7e2f3018d3d111fa0>>
  * @lightSyntaxTransform
  */
 
@@ -158,8 +158,7 @@ return {
                 "kind": "ScalarField",
                 "name": "discoverable",
                 "storageKey": null
-              },
-              (v1/*:: as any*/)
+              }
             ],
             "storageKey": null
           },
@@ -190,12 +189,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "81ea728aa8fa39ad32202b40e94932bf",
+    "cacheID": "eaa1048016725e6e70f12f2d54485873",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery {\n  viewer {\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer\n    id\n  }\n}\n\nfragment DashboardContent_viewer on Cv {\n  id\n  preferredLocale\n  document {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n    version\n  }\n  shareToken\n}\n"
+    "text": "query DashboardQuery {\n  viewer {\n    document {\n      payload\n      version\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer\n    id\n  }\n}\n\nfragment DashboardContent_viewer on Cv {\n  id\n  preferredLocale\n  document {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n"
   }
 };
 })();

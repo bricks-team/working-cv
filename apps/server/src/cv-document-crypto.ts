@@ -92,7 +92,7 @@ export function parseCvDocumentKeyring(value: CvDocumentKeyringInput): ParsedKey
   }
 }
 
-function parseEnvelope(value: string): CvDocumentEnvelope {
+function parseEnvelope(value: string) {
   const parsed: unknown = JSON.parse(value);
   if (
     !isRecord(parsed) ||
@@ -110,12 +110,7 @@ function parseEnvelope(value: string): CvDocumentEnvelope {
   if (nonce.byteLength !== NONCE_BYTES || ciphertext.byteLength < 16) {
     throw new Error("Invalid encrypted CV document");
   }
-  return {
-    ciphertext: parsed.ciphertext,
-    keyId: parsed.keyId,
-    nonce: parsed.nonce,
-    version: parsed.version,
-  };
+  return { ciphertext, keyId: parsed.keyId, nonce };
 }
 
 export function encryptedCvDocumentKeyId(value: string): string {
@@ -150,12 +145,12 @@ export async function createCvDocumentCipher(
         const plaintext = await crypto.subtle.decrypt(
           {
             additionalData: additionalData(userId, documentVersion, envelope.keyId),
-            iv: decodeBase64Url(envelope.nonce),
+            iv: envelope.nonce,
             name: ALGORITHM,
             tagLength: 128,
           },
           key,
-          decodeBase64Url(envelope.ciphertext),
+          envelope.ciphertext,
         );
         return new TextDecoder("utf-8", { fatal: true }).decode(plaintext);
       } catch {

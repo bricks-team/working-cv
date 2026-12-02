@@ -1,8 +1,10 @@
 import { viewDimensions, type ViewDimensions } from "./cv-view-dimensions";
-import { and, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
+import { isAccountDeletionRecorded } from "./account-deletion-ledger";
+import { parseServerEnv, type ServerBindings } from "./env";
 import { getDb, type Database } from "./db";
 import {
   cvViewBreakdown,
@@ -15,12 +17,11 @@ import {
   user,
 } from "./db/schema";
 
-const MAX_VIEW_STATS_DAYS = 365;
+export const MAX_VIEW_STATS_DAYS = 365;
 export const DEFAULT_VIEW_STATS_DAYS = 30;
 const DEFAULT_VIEW_STATS_HOURS = 24;
 
-const MAX_VIEW_STATS_HOURS = 48;
-import { parseServerEnv, type ServerBindings } from "./env";
+export const MAX_VIEW_STATS_HOURS = 48;
 
 const VIEW_ROUTE = "/api/cv-views";
 const MAX_BODY_SIZE = 512;
@@ -346,11 +347,18 @@ export async function loadCvViewHours(
   db: Database,
   userId: string,
   since: string,
+  until: string,
 ): Promise<CvViewHour[]> {
   return db
     .select({ hour: cvViewHourly.hour, uniques: cvViewHourly.uniques, views: cvViewHourly.views })
     .from(cvViewHourly)
-    .where(and(eq(cvViewHourly.userId, userId), gte(cvViewHourly.hour, since)))
+    .where(
+      and(
+        eq(cvViewHourly.userId, userId),
+        gte(cvViewHourly.hour, since),
+        lte(cvViewHourly.hour, until),
+      ),
+    )
     .orderBy(desc(cvViewHourly.hour));
 }
 
@@ -358,11 +366,18 @@ export async function loadCvViewWindowUniques(
   db: Database,
   userId: string,
   since: string,
+  until: string,
 ): Promise<number> {
   const [row] = await db
     .select({ uniques: sql<number>`count(distinct ${cvViewVisitorHour.visitorHash})` })
     .from(cvViewVisitorHour)
-    .where(and(eq(cvViewVisitorHour.userId, userId), gte(cvViewVisitorHour.hour, since)));
+    .where(
+      and(
+        eq(cvViewVisitorHour.userId, userId),
+        gte(cvViewVisitorHour.hour, since),
+        lte(cvViewVisitorHour.hour, until),
+      ),
+    );
   return row?.uniques ?? 0;
 }
 
@@ -400,9 +415,9 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
         .select({ id: user.id })
         .from(user)
         .innerJoin(publicCv, eq(publicCv.userId, user.id))
-        .where(eq(user.username, username))
+        .where(and(eq(user.username, username), isNull(user.deletionRequestedAt)))
         .limit(1);
-      return row?.id ?? null;
+      return row && !(await isAccountDeletionRecorded(bindings, row.id)) ? row.id : null;
     },
     visitorHash: (parts) => hasher(parts),
   });

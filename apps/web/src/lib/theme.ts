@@ -8,8 +8,13 @@ export const THEME_BOOTSTRAP_BACKGROUNDS = {
   light: "oklch(1 0 none)",
 } as const;
 
-export function readThemePreference(stored: string | null): ThemePreference {
-  return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+export function readThemePreference(): ThemePreference {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === "light" || stored === "dark" ? stored : "system";
+  } catch {
+    return "system";
+  }
 }
 
 export function resolveTheme(preference: ThemePreference, prefersDark: boolean): ResolvedTheme {
@@ -19,22 +24,31 @@ export function resolveTheme(preference: ThemePreference, prefersDark: boolean):
   return preference;
 }
 
-export function applyResolvedTheme(
-  theme: ResolvedTheme,
-  options?: { interimBackground?: boolean },
-) {
+export function applyResolvedTheme(theme: ResolvedTheme) {
   const root = document.documentElement;
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
-  if (options?.interimBackground) {
-    root.style.backgroundColor = THEME_BOOTSTRAP_BACKGROUNDS[theme];
-  }
+  root.style.backgroundColor = "";
 }
 
 export function getThemeBootstrapScript(storageKey: string = THEME_STORAGE_KEY): string {
-  const key = JSON.stringify(storageKey);
-  const lightBg = JSON.stringify(THEME_BOOTSTRAP_BACKGROUNDS.light);
-  const darkBg = JSON.stringify(THEME_BOOTSTRAP_BACKGROUNDS.dark);
-
-  return `(function(){try{var stored=localStorage.getItem(${key});var preference=stored==="light"||stored==="dark"||stored==="system"?stored:"system";var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;var theme=preference==="system"?(prefersDark?"dark":"light"):preference;var root=document.documentElement;root.dataset.theme=theme;root.style.colorScheme=theme;root.style.backgroundColor=theme==="dark"?${darkBg}:${lightBg};}catch(e){}})();`;
+  return `(function () {
+    try {
+      let theme;
+      try {
+        theme = localStorage.getItem(${JSON.stringify(storageKey)});
+      } catch {
+        theme = null;
+      }
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      const root = document.documentElement;
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      root.style.backgroundColor = theme === "dark"
+        ? ${JSON.stringify(THEME_BOOTSTRAP_BACKGROUNDS.dark)}
+        : ${JSON.stringify(THEME_BOOTSTRAP_BACKGROUNDS.light)};
+    } catch {}
+  })();`;
 }

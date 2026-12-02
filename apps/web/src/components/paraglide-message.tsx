@@ -8,7 +8,7 @@ interface ParaglideMessageProps {
 
 export function ParaglideMessage({ markup, message }: ParaglideMessageProps) {
   const root: ReactNode[] = [];
-  const stack: { children: ReactNode[]; name: string }[] = [];
+  const stack: ReactNode[][] = [];
   let children = root;
 
   for (const part of message.parts()) {
@@ -17,7 +17,7 @@ export function ParaglideMessage({ markup, message }: ParaglideMessageProps) {
       continue;
     }
     if (part.type === "markup-start") {
-      stack.push({ children, name: part.name });
+      stack.push(children);
       children = [];
       continue;
     }
@@ -32,12 +32,12 @@ export function ParaglideMessage({ markup, message }: ParaglideMessageProps) {
     const parent = stack.pop();
     if (!parent) continue;
     const render = markup[part.name];
-    parent.children.push(
-      <Fragment key={`${part.name}-${parent.children.length}`}>
+    parent.push(
+      <Fragment key={`${part.name}-${parent.length}`}>
         {render ? render({ children }) : children}
       </Fragment>,
     );
-    children = parent.children;
+    children = parent;
   }
 
   return <>{root}</>;

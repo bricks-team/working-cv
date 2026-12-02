@@ -1,4 +1,5 @@
 import { cvDocumentSchema, type CvDocument } from "@working-cv/cv-document";
+import { orderItems } from "./order-items";
 import type { ProfileImportData } from "./profile-import";
 
 function itemKey(values: readonly (string | null | undefined)[]) {
@@ -15,26 +16,33 @@ function importUrlKey(url: string) {
   }
 }
 
-function appendUnique<Stored, Imported>({
-  create,
+function appendUnique<Item>({
   createId,
-  existing,
+  existing = [],
   imported,
   key,
+  order = [],
 }: {
-  create: (item: Imported, id: string) => Stored;
   createId: () => string;
-  existing: readonly Stored[];
-  imported: readonly Imported[];
-  key: (item: Stored | Imported) => string;
+  existing?: (Item & { id: string })[];
+  imported: readonly Item[];
+  key: (item: Item) => string;
+  order?: string[];
 }) {
+  if (!imported.length) return null;
   const seen = new Set(existing.map(key));
-  return imported.flatMap<Stored>((item) => {
+  const additions = imported.flatMap((item) => {
     const nextKey = key(item);
     if (seen.has(nextKey)) return [];
     seen.add(nextKey);
-    return [create(item, createId())];
+    const id = createId();
+    return [{ ...item, id }];
   });
+  if (!additions.length) return null;
+  return {
+    items: [...existing, ...additions],
+    order: [...orderItems(existing, order), ...additions].map(({ id }) => id),
+  };
 }
 
 export function mergeProfileImportIntoDocument(
@@ -43,78 +51,73 @@ export function mergeProfileImportIntoDocument(
   createId: () => string = () => crypto.randomUUID(),
 ): CvDocument | null {
   const positions = appendUnique({
-    create: (item, id) => ({ ...item, id }),
     createId,
     existing: document.positions,
     imported: imported.positions,
     key: (item) => itemKey([item.company, item.role, item.startDate, item.endDate]),
+    order: document.positionOrder,
   });
   const educations = appendUnique({
-    create: (item, id) => ({ ...item, id }),
     createId,
-    existing: document.educations ?? [],
+    existing: document.educations,
     imported: imported.educations,
     key: (item) =>
       itemKey([item.institution, item.degree, item.fieldOfStudy, item.startDate, item.endDate]),
+    order: document.educationOrder,
   });
   const certifications = appendUnique({
-    create: (item, id) => ({ ...item, id }),
     createId,
-    existing: document.certifications ?? [],
+    existing: document.certifications,
     imported: imported.certifications,
     key: (item) => itemKey([item.name, item.issuer, item.credentialId]),
+    order: document.certificationOrder,
   });
   const projects = appendUnique({
-    create: (item, id) => ({ ...item, id }),
     createId,
     existing: document.projects,
     imported: imported.projects,
     key: (item) =>
       JSON.stringify([itemKey([item.title, item.startDate]), importUrlKey(item.url ?? "")]),
+    order: document.projectOrder,
   });
-  const currentProfile = document.profile ?? {};
-  const importedProfile = imported.profile ?? {};
-  const profileLinks = [...(currentProfile.links ?? [])];
-  const profileLinkUrls = new Set(profileLinks.map(({ url }) => importUrlKey(url)));
-  for (const link of importedProfile.links ?? []) {
-    const key = importUrlKey(link.url);
-    if (profileLinkUrls.has(key)) continue;
-    profileLinkUrls.add(key);
-    profileLinks.push(link);
-  }
-
   const merged = {
     ...document,
-    certificationOrder: [
-      ...(document.certificationOrder ?? []),
-      ...certifications.map(({ id }) => id),
-    ],
-    certifications: [...(document.certifications ?? []), ...certifications],
-    educationOrder: [...(document.educationOrder ?? []), ...educations.map(({ id }) => id)],
-    educations: [...(document.educations ?? []), ...educations],
-    positionOrder: [...document.positionOrder, ...positions.map(({ id }) => id)],
-    positions: [...document.positions, ...positions],
-    profile: imported.profile
-      ? {
-          ...currentProfile,
-          address:
-            currentProfile.contactLocation === undefined
-              ? currentProfile.address || importedProfile.address || null
-              : currentProfile.address,
-          bio: currentProfile.bio || importedProfile.bio || null,
-          displayName: currentProfile.displayName || importedProfile.displayName || null,
-          headline: currentProfile.headline || importedProfile.headline || null,
-          links: profileLinks,
-          location:
-            currentProfile.contactLocation === undefined
-              ? currentProfile.location || importedProfile.location || null
-              : currentProfile.location,
-          phone: currentProfile.phone || importedProfile.phone || null,
-          website: currentProfile.website || importedProfile.website || null,
-        }
-      : document.profile,
-    projectOrder: [...document.projectOrder, ...projects.map(({ id }) => id)],
-    projects: [...document.projects, ...projects],
+    ...(certifications && {
+      certificationOrder: certifications.order,
+      certifications: certifications.items,
+    }),
+    ...(educations && { educationOrder: educations.order, educations: educations.items }),
+    ...(positions && { positionOrder: positions.order, positions: positions.items }),
+    ...(projects && { projectOrder: projects.order, projects: projects.items }),
   };
+  const importedProfile = imported.profile;
+  if (importedProfile) {
+    const currentProfile = document.profile ?? {};
+    const links = [...(currentProfile.links ?? [])];
+    const urls = new Set(links.map(({ url }) => importUrlKey(url)));
+    for (const link of importedProfile.links ?? []) {
+      const key = importUrlKey(link.url);
+      if (urls.has(key)) continue;
+      urls.add(key);
+      links.push(link);
+    }
+    merged.profile = {
+      ...currentProfile,
+      address:
+        currentProfile.contactLocation === undefined
+          ? currentProfile.address || importedProfile.address || null
+          : currentProfile.address,
+      bio: currentProfile.bio || importedProfile.bio || null,
+      displayName: currentProfile.displayName || importedProfile.displayName || null,
+      headline: currentProfile.headline || importedProfile.headline || null,
+      links,
+      location:
+        currentProfile.contactLocation === undefined
+          ? currentProfile.location || importedProfile.location || null
+          : currentProfile.location,
+      phone: currentProfile.phone || importedProfile.phone || null,
+      website: currentProfile.website || importedProfile.website || null,
+    };
+  }
   return cvDocumentSchema.safeParse(merged).success ? merged : null;
 }

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { repositoryFiles } from "./check-writing.mjs";
 
 const externalSections = [
   ["research-sources", "Sources"],
@@ -63,19 +62,20 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
   }
 
   const evidence = sectionContent(source, "Local Evidence");
-  const evidencePaths = [
-    ...(evidence?.matchAll(
-      /`(?<path>(?:apps|packages|docs|research)\/[^`]+|DESIGN\.md|AGENTS\.md)`/g,
-    ) ?? []),
-  ];
+  const evidencePaths = [...(evidence?.matchAll(/`(?<path>[^`\n]+)`/g) ?? [])]
+    .map((match) => match.groups.path)
+    .filter((candidate) => /[./]/.test(candidate) || pathExists(candidate));
   if (evidence && evidencePaths.length === 0) {
     violations.push(
       violation("research-local-evidence-path", "Local Evidence needs a repository-relative path"),
     );
   }
-  for (const match of evidencePaths) {
-    const evidencePath = match.groups.path;
-    if (!pathExists(evidencePath)) {
+  for (const evidencePath of evidencePaths) {
+    if (
+      evidencePath.startsWith("/") ||
+      evidencePath.split("/").includes("..") ||
+      !pathExists(evidencePath)
+    ) {
       violations.push(
         violation(
           "research-local-evidence-path",
@@ -89,24 +89,9 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
 }
 
 export function researchFiles(root = process.cwd()) {
-  return execFileSync(
-    "git",
-    [
-      "-C",
-      root,
-      "ls-files",
-      "-co",
-      "--exclude-standard",
-      "--",
-      "research/external",
-      "research/internal",
-    ],
-    { encoding: "utf8" },
-  )
-    .split("\n")
+  return repositoryFiles(root, ["research/external", "research/internal"])
     .filter((file) => file.endsWith(".md"))
-    .filter((file) => existsSync(resolve(root, file)))
-    .toSorted();
+    .toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 }
 
 function researchType(file) {

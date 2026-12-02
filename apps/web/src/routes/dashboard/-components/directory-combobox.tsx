@@ -1,5 +1,5 @@
 import { Combobox } from "@working-cv/design-system";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useCompanySearch } from "~/hooks/use-company-search";
 import { useSchoolSearch } from "~/hooks/use-school-search";
 import { m } from "~/paraglide/messages";
@@ -37,7 +37,6 @@ function DirectoryCombobox({
   value,
 }: DirectoryComboboxProps) {
   const [open, setOpen] = useState(false);
-  const selectedReference = useRef({ id: directoryId, name: value });
   const selectedItem = useMemo<DirectoryItem | null>(() => {
     const directoryItem = items.find((item) => item.id === directoryId);
     if (directoryItem) return directoryItem;
@@ -51,10 +50,6 @@ function DirectoryCombobox({
   }, [items, directoryId, value]);
   const canShowPopup = open && value.trim().length >= 2 && (isSearching || items.length > 0);
 
-  useEffect(() => {
-    if (directoryId) selectedReference.current = { id: directoryId, name: value };
-  }, [directoryId, value]);
-
   return (
     <Combobox.Root
       autoHighlight
@@ -66,16 +61,12 @@ function DirectoryCombobox({
       modal={false}
       onInputValueChange={(nextValue, { reason }) => {
         if (reason === "item-press") return;
-        const selected = selectedReference.current;
-        onChange(nextValue, selected.name === nextValue ? selected.id : undefined);
-        if (selected.name !== nextValue)
-          selectedReference.current = { id: undefined, name: nextValue };
+        onChange(nextValue, nextValue === value ? directoryId : undefined);
         setOpen(true);
       }}
       onOpenChange={setOpen}
       onValueChange={(item: DirectoryItem | null) => {
         if (!item) return;
-        selectedReference.current = { id: item.id, name: item.name };
         onChange(item.name, item.id);
         setOpen(false);
       }}

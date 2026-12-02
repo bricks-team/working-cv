@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 
+parseArgs();
 const bucket = "working-cv-avatars";
 const cacheControl = "public, max-age=31536000, immutable";
 const logos = [
@@ -36,20 +38,24 @@ await Promise.all(
     const response = await fetch(logo.sourceUrl);
     if (!response.ok) throw new Error(`${logo.companyId}: download failed (${response.status})`);
 
+    const archive = Buffer.from(await response.arrayBuffer());
     const directory = mkdtempSync(join(tmpdir(), `working-cv-${logo.companyId}-`));
-    const archivePath = join(directory, "brand-assets.zip");
-    writeFileSync(archivePath, Buffer.from(await response.arrayBuffer()));
-    const svg = execFileSync("unzip", ["-p", archivePath, logo.archiveMember], {
-      maxBuffer: 2 * 1024 * 1024,
-    });
+    let svg;
+    try {
+      const archivePath = join(directory, "brand-assets.zip");
+      writeFileSync(archivePath, archive);
+      svg = execFileSync("unzip", ["-p", archivePath, logo.archiveMember], {
+        maxBuffer: 2 * 1024 * 1024,
+      });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
     const checksum = createHash("sha256").update(svg).digest("hex");
     if (checksum !== logo.checksum) {
       throw new Error(`${logo.companyId}: checksum mismatch (${checksum})`);
     }
     assertSafeSvg(svg, logo.companyId);
 
-    const svgPath = join(directory, `${logo.companyId}.svg`);
-    writeFileSync(svgPath, svg);
     execFileSync(
       "bun",
       [
@@ -61,8 +67,7 @@ await Promise.all(
         "object",
         "put",
         `${bucket}/company-logos/${logo.companyId}.svg`,
-        "--file",
-        svgPath,
+        "--pipe",
         "--content-type",
         "image/svg+xml",
         "--cache-control",
@@ -70,7 +75,7 @@ await Promise.all(
         "--remote",
         "--force",
       ],
-      { stdio: "inherit" },
+      { input: svg, stdio: ["pipe", "inherit", "inherit"] },
     );
   }),
 );

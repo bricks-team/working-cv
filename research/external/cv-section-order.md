@@ -10,7 +10,7 @@
 
 ## Adopt
 
-- Public CVs and PDFs render profile, experience, education, projects, and certifications in that order.
+- Keep the profile first. After it, public CVs and PDFs follow the owner's order for enabled sections.
 - Keep sidebar and output order consistent so editing positions match document positions.
 
 ## Do Not Adopt
@@ -21,12 +21,13 @@
 ## Provenance
 
 - JSON Resume defines basics, work, education, skills, and projects in sequence, and its official theme follows that order.
-- This product has no skills section and places education, projects, and certifications after experience.
+- The default order places education, projects, certifications, papers, and awards after experience. Open source is optional and disabled by default.
 - Europass places personal details, work, education, skills, and additional information in sequence. Projects belong to additional information.
 
 ## Local Evidence
 
 - `apps/web/src/components/cv-view.tsx`
-- `apps/web/src/lib/export-cv-pdf.tsx`
+- `apps/web/src/lib/render-cv-pdf.tsx`
+- `packages/cv-document/src/index.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-shell-config.ts`
 - `apps/web/src/routes/_workspace.dashboard.tsx`

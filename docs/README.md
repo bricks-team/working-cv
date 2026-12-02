@@ -20,6 +20,6 @@ Source and executable configuration define current behavior.
 | Connect an MCP client                | [MCP](mcp.md)                                            |
 | Select and track work                | [Issue delivery](issue-workflow.md)                      |
 | Write or remove repository text      | [Technical writing](technical-writing.md)                |
-| Find behavior and test bindings      | [Specs](../specs/README.md)                              |
+| Find behavior and source bindings    | [Specs](../specs/README.md)                              |
 
 For document ownership, follow [technical writing](technical-writing.md).

@@ -15,7 +15,7 @@
 ## Adopt
 
 - Invalidate the router when retrying a failed loader. Resetting the error boundary alone does not reload route data.
-- Keep workspace authentication in the critical route. Load shared layout through a lazy route file. Keep the SSR fallback in the critical route.
+- Keep workspace authentication in the critical route. The lazy workspace layout renders the shared shell while its client query loads.
 
 - Render permitted CommonMark elements for CV descriptions and skip raw HTML.
 - Keep legal Markdown versions in filenames and render GFM tables consistently.
@@ -43,6 +43,7 @@
 - `apps/web/src/routes/__root.tsx`
 - `apps/web/src/routes/$username.tsx`
 - `apps/web/src/routes/_workspace.dashboard.tsx`
+- `apps/web/src/routes/-components/workspace-layout.tsx`
 - `apps/web/src/router.tsx`
 - `apps/web/vite.config.ts`
 - `apps/web/src/lib/page-metadata.ts`

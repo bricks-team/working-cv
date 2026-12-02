@@ -17,11 +17,12 @@ export function CvSectionLayoutForm({
 }) {
   const titleId = useId();
   const [draft, setDraft] = useState<CvSectionLayout | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const sections = draft ?? resolveCvSectionLayout(layout);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const saving = status === "saving";
+  const savedLayout = resolveCvSectionLayout(layout);
+  const sections = draft ?? savedLayout;
   const labels = getDashboardSectionLabels();
-  const changed = JSON.stringify(sections) !== JSON.stringify(resolveCvSectionLayout(layout));
+  const changed = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedLayout);
   useUnsavedWork("section-layout", changed);
   useUnsavedWork("saving:section-layout", saving);
 
@@ -32,14 +33,14 @@ export function CvSectionLayoutForm({
       onSubmit={async (event) => {
         event.preventDefault();
         if (!changed || saving) return;
-        setSaving(true);
+        setStatus("saving");
         try {
-          if ((await onSave(sections)).draftSaved) {
-            setDraft(null);
-            setSaved(true);
-          }
-        } finally {
-          setSaving(false);
+          const { draftSaved } = await onSave(sections);
+          if (draftSaved) setDraft(null);
+          setStatus(draftSaved ? "saved" : "idle");
+        } catch (error) {
+          setStatus("idle");
+          throw error;
         }
       }}
     >
@@ -54,7 +55,7 @@ export function CvSectionLayoutForm({
         items={sections}
         keyExtractor={({ id }) => id}
         onReorder={(from, to) => {
-          setSaved(false);
+          setStatus("idle");
           setDraft(arrayMove(sections, from, to));
         }}
         renderItem={({ id, enabled }) => (
@@ -65,7 +66,7 @@ export function CvSectionLayoutForm({
             label={labels[id]}
             labelPosition="start"
             onCheckedChange={(checked) => {
-              setSaved(false);
+              setStatus("idle");
               setDraft(
                 sections.map((section) => (section.id === id ? { id, enabled: checked } : section)),
               );
@@ -78,7 +79,7 @@ export function CvSectionLayoutForm({
           {m.cv_section_layout_save()}
         </Button>
         <output className="text-body-small text-foreground-muted">
-          {saved ? m.cv_section_layout_saved() : null}
+          {status === "saved" ? m.cv_section_layout_saved() : null}
         </output>
       </div>
     </form>

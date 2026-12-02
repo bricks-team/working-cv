@@ -35,6 +35,10 @@ const sizes = await Promise.all(
       };
     }),
 );
+if (sizes.length === 0) {
+  throw new Error("Client build did not produce any JavaScript chunks");
+}
+
 const oversized = sizes.filter(({ asset, size, source }) => {
   const featureBudget = featureBudgets.find(
     ({ marker, pattern }) => pattern.test(asset) && (!marker || source.includes(marker)),

@@ -1,16 +1,11 @@
-import { requireOwnerId } from "~/db/owner-data";
+import { ownerData, requireOwnerId } from "~/db/owner-data";
+import type { cvVariant } from "~/db/schema";
 import { restoreBackupDocument } from "~/account-backup";
 import { CvDocumentInput } from "./inputs";
 import { builder } from "./builder";
 import { CvDocumentRef, CvRef } from "./types";
 import { loadCvHistory, loadCvRevision, restoreCvRevision } from "~/cv-documents";
-import {
-  applyCvVariant,
-  deleteCvVariant,
-  listCvVariants,
-  loadCvVariant,
-  saveCvVariant,
-} from "~/cv-variants";
+import { applyCvVariant, deleteCvVariant, listCvVariants, saveCvVariant } from "~/cv-variants";
 import {
   listRuntimeOAuthConnections,
   revokeRuntimeOAuthConnection,
@@ -27,8 +22,9 @@ HistoryRef.implement({
   }),
 });
 
-const VariantRef =
-  builder.objectRef<Awaited<ReturnType<typeof listCvVariants>>[number]>("CvVariant");
+const VariantRef = builder.objectRef<
+  Awaited<ReturnType<typeof listCvVariants>>[number] | typeof cvVariant.$inferSelect
+>("CvVariant");
 VariantRef.implement({
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
@@ -37,7 +33,13 @@ VariantRef.implement({
     updatedAt: t.string({ nullable: false, resolve: (entry) => entry.updatedAt.toISOString() }),
     pdfOptions: t.exposeString("pdfOptions"),
     payload: t.string({
-      resolve: async (entry, _, ctx) => (await loadCvVariant(ctx, entry.id))?.payload,
+      resolve: async (entry, _, ctx) => {
+        const data = ownerData(ctx);
+        const stored = "payload" in entry ? entry : await data.variant(entry.id);
+        return stored
+          ? ctx.documentCipher.decrypt(stored.payload, data.userId, stored.version)
+          : null;
+      },
     }),
   }),
 });
@@ -77,7 +79,7 @@ builder.queryField("cvVariant", (t) =>
   t.field({
     type: VariantRef,
     args: { id: t.arg.id({ required: true }) },
-    resolve: (_, { id }, ctx) => loadCvVariant(ctx, String(id)),
+    resolve: (_, { id }, ctx) => ownerData(ctx).variant(String(id)),
   }),
 );
 

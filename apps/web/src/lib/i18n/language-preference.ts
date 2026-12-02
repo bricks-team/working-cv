@@ -1,4 +1,4 @@
-import { cookieMaxAge, cookieName, isLocale, type Locale } from "~/paraglide/runtime";
+import { baseLocale, cookieMaxAge, cookieName, isLocale, type Locale } from "~/paraglide/runtime";
 import { resolveBrowserLocale } from "./locale-strategy";
 
 const automaticLanguagePreference = "auto" as const;
@@ -36,7 +36,7 @@ export function applyLanguagePreference(
   const current = readLanguagePreferenceCookie();
   const appliedPreference = readAppliedLanguagePreference();
   const next = preference === automaticLanguagePreference ? null : preference;
-  const browserLocale = resolveBrowserLocale(navigator.languages);
+  const browserLocale = resolveBrowserLocale(navigator.languages) ?? baseLocale;
   const automaticLocaleIsCurrent = current === null || current === browserLocale;
   if (
     preference === automaticLanguagePreference &&

@@ -14,13 +14,19 @@ import {
 } from "../cv-views";
 
 const DOCUMENT_HISTORY_LIMIT = 50;
+const profileColumns = {
+  avatarUrl: user.image,
+  preferredLocale: user.preferredLocale,
+  userId: user.id,
+  username: user.username,
+};
 
 type OwnerContext = { db: Database; userId: string | null };
 type PublicationValues = Pick<
   typeof publicCv.$inferSelect,
   "payload" | "version" | "displayName" | "headline" | "location" | "documentRevision" | "updatedAt"
 > & { updatedAt: Date };
-type PublicationState = { shareToken: string; publicUrlEnabled: boolean };
+export type PublicationState = { shareToken: string; publicUrlEnabled: boolean };
 
 function publicationValues(input: PublicationValues): PublicationValues {
   return {
@@ -49,22 +55,35 @@ export function ownerData(ctx: OwnerContext) {
   }
   return {
     userId,
-    profile: async () =>
-      db.query.user.findFirst({
-        columns: { id: true, image: true, username: true, preferredLocale: true },
-        where: eq(user.id, userId),
-      }),
+    profile: async () => {
+      const [profile] = await db
+        .select(profileColumns)
+        .from(user)
+        .where(eq(user.id, userId))
+        .limit(1);
+      return profile ?? null;
+    },
     document: async () => db.query.cvDocument.findFirst({ where: eq(cvDocument.userId, userId) }),
     publication: async () => db.query.publicCv.findFirst({ where: eq(publicCv.userId, userId) }),
-    updateProfile: async (values: { username?: string; preferredLocale?: string }) =>
-      db
+    updateProfile: async (values: { username?: string; preferredLocale?: string }) => {
+      const [profile] = await db
         .update(user)
         .set({
           username: values.username,
           preferredLocale: values.preferredLocale,
           updatedAt: new Date(),
         })
-        .where(eq(user.id, userId)),
+        .where(
+          and(
+            eq(user.id, userId),
+            values.username === undefined
+              ? undefined
+              : sql`NOT EXISTS (SELECT 1 FROM ${user} WHERE ${user.username} = ${values.username} AND ${user.id} != ${userId})`,
+          ),
+        )
+        .returning(profileColumns);
+      return profile ?? null;
+    },
     setDiscoverability: async (discoverable: boolean) =>
       db
         .update(publicCv)
@@ -141,8 +160,9 @@ export function ownerData(ctx: OwnerContext) {
     readableImage: (imageId: string) => getReadableCvImage(db, userId, imageId),
     viewTotal: () => loadCvViewTotal(db, userId),
     viewDays: (since: string, until?: string) => loadCvViewDays(db, userId, since, until),
-    viewHours: (since: string) => loadCvViewHours(db, userId, since),
-    viewWindowUniques: (since: string) => loadCvViewWindowUniques(db, userId, since),
+    viewHours: (since: string, until: string) => loadCvViewHours(db, userId, since, until),
+    viewWindowUniques: (since: string, until: string) =>
+      loadCvViewWindowUniques(db, userId, since, until),
     viewBreakdown: (since: string, until: string) => loadCvViewBreakdown(db, userId, since, until),
     async saveDocument(
       payload: string,
@@ -204,11 +224,10 @@ export function ownerData(ctx: OwnerContext) {
       input: PublicationValues,
       document: CvDocument,
       publicUrlEnabled: boolean,
-      previousState?: PublicationState | null,
+      previous?: PublicationState | null,
     ) {
       const values = publicationValues(input);
       const currentDocumentPredicate = currentDocument(values.documentRevision, document);
-      const previous = previousState;
       const written = previous
         ? await db
             .update(publicCv)

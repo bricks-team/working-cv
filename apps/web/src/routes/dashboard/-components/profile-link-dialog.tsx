@@ -1,37 +1,35 @@
 import type { CvLink } from "@working-cv/cv-document";
 import { useForm } from "@tanstack/react-form";
 import { Box, Button, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
-import { useEffect } from "react";
+import { useState } from "react";
 import { m } from "~/paraglide/messages";
 
 interface ProfileLinkDialogProps {
   initial?: CvLink;
   mode: "add" | "edit";
-  onCancel: () => void;
   onCloseComplete: () => void;
   onSave: (link: CvLink) => void;
-  open: boolean;
+  trigger: HTMLButtonElement;
 }
 
 export function ProfileLinkDialog({
   initial,
   mode,
-  onCancel,
   onCloseComplete,
   onSave,
-  open,
+  trigger,
 }: ProfileLinkDialogProps) {
+  const [open, setOpen] = useState(true);
   const form = useForm({
     defaultValues: { label: initial?.label ?? "", url: initial?.url ?? "" },
-    onSubmit: ({ value }) => onSave({ label: value.label.trim(), url: value.url.trim() }),
+    onSubmit: ({ value }) => {
+      onSave({ label: value.label.trim(), url: value.url.trim() });
+      setOpen(false);
+    },
   });
 
-  useEffect(() => {
-    if (open) form.reset({ label: initial?.label ?? "", url: initial?.url ?? "" });
-  }, [form, initial?.label, initial?.url, open]);
-
   const dismiss = () => {
-    if (!form.state.isDirty || window.confirm(m.dashboard_unsaved_link_confirm())) onCancel();
+    if (!form.state.isDirty || window.confirm(m.dashboard_unsaved_link_confirm())) setOpen(false);
   };
 
   return (
@@ -44,13 +42,14 @@ export function ProfileLinkDialog({
       }}
       open={open}
     >
-      <Dialog.Content size="small">
+      <Dialog.Content finalFocus={() => trigger} size="small">
         <Dialog.Close />
         <Box
           as="form"
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
+            event.stopPropagation();
             void form.handleSubmit();
           }}
         >

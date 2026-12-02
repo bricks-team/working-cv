@@ -28,7 +28,6 @@ function createSelection(draft: ProfileImportDraft) {
 export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<ProfileImportDraft | null>(null);
-  const [positions, setPositions] = useState<ProfileImportDraft["positions"]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [parsing, setParsing] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -51,7 +50,6 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
       const profileImport = await import("~/lib/profile-import");
       const nextDraft = await profileImport.parseResumeFile(file);
       setDraft(nextDraft);
-      setPositions(nextDraft.positions);
       setSelected(createSelection(nextDraft));
     } catch (caught) {
       const code = caught instanceof Error && "code" in caught ? caught.code : "invalid_file";
@@ -79,15 +77,17 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         educations: draft.educations.filter((_, index) =>
           selected.has(selectionKey("education", index)),
         ),
-        positions: positions.filter((_, index) => selected.has(selectionKey("position", index))),
+        positions: draft.positions.filter((_, index) =>
+          selected.has(selectionKey("position", index)),
+        ),
         profile: selected.has("profile") ? draft.profile : null,
         projects: draft.projects.filter((_, index) => selected.has(selectionKey("project", index))),
       });
-      if (result !== false) setDraft(null);
+      if (result !== false) setDraft((current) => (current === draft ? null : current));
     } finally {
       setImporting(false);
     }
-  }, [draft, onImport, positions, selected]);
+  }, [draft, onImport, selected]);
 
   return (
     <>
@@ -117,6 +117,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         aria-hidden="true"
         className="sr-only"
         data-resume-file-input=""
+        disabled={parsing || !onImport}
         onChange={(event) => void parseFile(event.currentTarget.files?.[0])}
         tabIndex={-1}
         type="file"
@@ -134,7 +135,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
             <Dialog.Description>{m.profile_form_resume_review_description()}</Dialog.Description>
             <Dialog.Close aria-label={m.profile_form_resume_review_close()} />
           </Dialog.Header>
-          <Dialog.Body>
+          <Dialog.Body inert={importing || undefined}>
             {draft ? (
               <VStack gap="x5">
                 {draft.warnings.skippedSections > 0 ? (
@@ -157,9 +158,9 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
                     />
                   </ImportGroup>
                 ) : null}
-                {positions.length ? (
+                {draft.positions.length ? (
                   <ImportGroup title={m.profile_form_import_positions_section()}>
-                    {positions.map((position, index) => {
+                    {draft.positions.map((position, index) => {
                       const key = selectionKey("position", index);
                       return (
                         <Box
@@ -177,12 +178,16 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
                           <Select.Root
                             disabled={!selected.has(key)}
                             onValueChange={(value) =>
-                              setPositions((current) =>
-                                current.map((item, itemIndex) =>
-                                  itemIndex === index
-                                    ? { ...item, employmentType: value as EmploymentType }
-                                    : item,
-                                ),
+                              setDraft(
+                                (current) =>
+                                  current && {
+                                    ...current,
+                                    positions: current.positions.map((item, itemIndex) =>
+                                      itemIndex === index
+                                        ? { ...item, employmentType: value as EmploymentType }
+                                        : item,
+                                    ),
+                                  },
                               )
                             }
                             value={position.employmentType}

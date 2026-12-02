@@ -3,11 +3,10 @@ import { Avatar, Box, Button, cn, Skeleton } from "@working-cv/design-system";
 import { SiteHeader } from "~/components/site-header";
 import type { ReactNode } from "react";
 import styles from "./-components/explore.module.css";
-import { fetchQuery } from "react-relay";
 import ExploreRouteQueryRequest from "~/__generated__/ExploreRouteQuery.graphql";
 import type { ExploreRouteQuery as ExploreRouteQueryType } from "~/__generated__/ExploreRouteQuery.graphql";
 import { createPageHead } from "~/lib/page-metadata";
-import { getCurrentEnvironment } from "~/lib/relay/environment";
+import { fetchRouteQuery } from "~/lib/relay/environment";
 import { m } from "~/paraglide/messages";
 
 const RECENT_LIMIT = 15;
@@ -26,10 +25,14 @@ export const Route = createFileRoute("/explore")({
       description: m.explore_description(),
       pathname: "/explore",
     }),
-  loader: async () =>
-    fetchQuery<ExploreRouteQueryType>(getCurrentEnvironment(), ExploreRouteQueryRequest, {
-      limit: RECENT_LIMIT,
-    }).toPromise(),
+  loader: ({ abortController }) =>
+    fetchRouteQuery<ExploreRouteQueryType>(
+      ExploreRouteQueryRequest,
+      {
+        limit: RECENT_LIMIT,
+      },
+      abortController.signal,
+    ),
   pendingComponent: () => <ExploreSkeleton />,
 });
 

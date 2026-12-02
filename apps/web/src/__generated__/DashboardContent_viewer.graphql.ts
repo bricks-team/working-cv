@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<93c7c3d8dfffcaa28caccc0ac852d1c1>>
+ * @generated SignedSource<<7f4140f1cd751118edbb5f9f6afbc52a>>
  * @lightSyntaxTransform
  */
 
@@ -22,7 +22,6 @@ export type DashboardContent_viewer$data = {
     readonly documentRevision: number;
     readonly payload: string;
     readonly publicUrlEnabled: boolean;
-    readonly version: number;
   } | null | undefined;
   readonly shareToken: string | null | undefined;
   readonly " $fragmentType": "DashboardContent_viewer";
@@ -38,13 +37,6 @@ var v0 = {
   "args": null,
   "kind": "ScalarField",
   "name": "payload",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "version",
   "storageKey": null
 };
 return {
@@ -83,7 +75,13 @@ return {
           "name": "revision",
           "storageKey": null
         },
-        (v1/*:: as any*/)
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "version",
+          "storageKey": null
+        }
       ],
       "storageKey": null
     },
@@ -116,8 +114,7 @@ return {
           "kind": "ScalarField",
           "name": "publicUrlEnabled",
           "storageKey": null
-        },
-        (v1/*:: as any*/)
+        }
       ],
       "storageKey": null
     },
@@ -134,6 +131,6 @@ return {
 };
 })();
 
-(node as any).hash = "f4464bb6ee7c0c31c18f19955b19acb2";
+(node as any).hash = "826aefb82869e78a46224d9508cc6f25";
 
 export default node;

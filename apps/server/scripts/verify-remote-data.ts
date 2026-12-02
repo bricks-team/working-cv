@@ -109,8 +109,8 @@ async function main() {
   await mkdir(artifacts, { recursive: true, mode: 0o700 });
   const directory = await mkdtemp(resolve(artifacts, "cv-verification-preview-"));
   let child: ChildProcess | undefined;
-  process.once("SIGINT", cancel);
-  process.once("SIGTERM", cancel);
+  process.on("SIGINT", cancel);
+  process.on("SIGTERM", cancel);
   try {
     const token = Array.from(randomBytes(32), (byte) => byte.toString(16).padStart(2, "0")).join(
       "",
@@ -182,6 +182,7 @@ async function main() {
         controller.signal.aborted ||
         startupError ||
         child?.exitCode !== null ||
+        child.signalCode !== null ||
         Date.now() > startupDeadline
       ) {
         throw new Error("Temporary verification Worker did not start");
@@ -193,7 +194,8 @@ async function main() {
         response = undefined;
       }
       if (!response || response.status === 503) {
-        await delay(1_000);
+        await response?.body?.cancel();
+        await delay(1_000, undefined, { signal: controller.signal });
         return validateReady(page);
       }
       return response;
@@ -212,10 +214,13 @@ async function main() {
     );
     console.log(JSON.stringify(result));
   } finally {
-    process.removeListener("SIGINT", cancel);
-    process.removeListener("SIGTERM", cancel);
-    if (child) await stop(child);
-    await rm(directory, { recursive: true, force: true });
+    try {
+      if (child) await stop(child);
+      await rm(directory, { recursive: true, force: true });
+    } finally {
+      process.removeListener("SIGINT", cancel);
+      process.removeListener("SIGTERM", cancel);
+    }
   }
 }
 

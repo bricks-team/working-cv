@@ -44,23 +44,17 @@ export async function saveCvVariant(
   return { id };
 }
 
-export async function loadCvVariant(ctx: GraphQLContext, id: string) {
-  const data = ownerData(ctx);
-  const { userId } = data;
-  const stored = await data.variant(id);
-  if (!stored) return null;
-  return {
-    ...stored,
-    payload: await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
-  };
-}
-
 export async function applyCvVariant(ctx: GraphQLContext, id: string, expectedRevision: number) {
-  const stored = await loadCvVariant(ctx, id);
+  const data = ownerData(ctx);
+  const stored = await data.variant(id);
   if (!stored) throw validationError("Saved version not found");
   return saveCvDocument(
     ctx,
-    { payload: stored.payload, version: stored.version, expectedRevision },
+    {
+      payload: await ctx.documentCipher.decrypt(stored.payload, data.userId, stored.version),
+      version: stored.version,
+      expectedRevision,
+    },
     "saved-version",
   );
 }

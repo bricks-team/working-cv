@@ -70,6 +70,7 @@ export function EducationForm({
   });
 
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  const institutionId = useStore(form.store, (state) => state.values.institutionId);
   useUnsavedWork("saving:education", isSubmitting);
 
   return (
@@ -107,11 +108,11 @@ export function EducationForm({
                 <SchoolCombobox
                   ariaDescribedBy="education-institution-error"
                   ariaLabel={m.education_form_institution()}
-                  institutionId={form.state.values.institutionId}
+                  institutionId={institutionId}
                   invalid={field.state.meta.errors.length > 0}
-                  onChange={(name, institutionId) => {
+                  onChange={(name, nextInstitutionId) => {
                     field.handleChange(name);
-                    form.setFieldValue("institutionId", institutionId);
+                    form.setFieldValue("institutionId", nextInstitutionId);
                   }}
                   placeholder={m.education_form_institution_placeholder()}
                   value={field.state.value}

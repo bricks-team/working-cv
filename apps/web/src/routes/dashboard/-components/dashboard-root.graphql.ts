@@ -29,7 +29,6 @@ export const dashboardContentFragment = graphql`
       documentRevision
       discoverable
       publicUrlEnabled
-      version
     }
     shareToken
   }

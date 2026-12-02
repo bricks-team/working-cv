@@ -1,11 +1,16 @@
-import { writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { schema } from "../src/graphql/schema";
 import { printSchemaContract } from "../src/graphql/schema-output";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outPath = resolve(here, "../schema.graphql");
+const { values } = parseArgs({ options: { check: { type: "boolean" } } });
+const outPath = resolve(import.meta.dirname, "../schema.graphql");
+const contract = printSchemaContract(schema);
 
-writeFileSync(outPath, printSchemaContract(schema), "utf8");
-process.stdout.write(`Wrote ${outPath}\n`);
+if (values.check) {
+  if (readFileSync(outPath, "utf8") !== contract) throw new Error("schema.graphql is out of date");
+} else {
+  writeFileSync(outPath, contract, "utf8");
+  console.log(`Wrote ${outPath}`);
+}

@@ -19,7 +19,7 @@ import { orderItems } from "../apps/web/src/lib/order-items.ts";
 import { createExperienceTimeline } from "../apps/web/src/lib/experience-timeline.ts";
 import { mergeProfileImportIntoDocument } from "../apps/web/src/lib/merge-profile-import.ts";
 
-test("experience timeline includes the final month and ends at the latest plotted month", () => {
+await test("experience timeline includes the final month and ends at the latest plotted month", () => {
   const positions = [
     { startDate: "2026-02", endDate: "2026-02" },
     { startDate: "2026-08", endDate: null },
@@ -38,7 +38,7 @@ test("experience timeline includes the final month and ends at the latest plotte
   assert.equal(january.entries[0].width, 100);
 });
 
-test("month durations include both displayed months; certification dates never imply current work", () => {
+await test("month durations include both displayed months; certification dates never imply current work", () => {
   for (const year of [1900, 1999, 2000, 2024, 2099]) {
     for (let month = 0; month < 12; month += 1) {
       const startDate = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
@@ -58,7 +58,7 @@ test("month durations include both displayed months; certification dates never i
   assert.equal(dateRangeDurationInMonths({ startDate: "2024-02", endDate: "2024-01" }), null);
 });
 
-test("partial order retains every item once before and after publication", () => {
+await test("partial order retains every item once before and after publication", () => {
   const asset = { id: "00000000-0000-4000-8000-000000000001", height: 30, width: 30 };
   const rows = [
     { id: "one", projectOrder: [], title: "One" },
@@ -110,7 +110,7 @@ test("partial order retains every item once before and after publication", () =>
   );
 });
 
-test("version one keeps legacy optional groups and round trips appearance without altering CV data", () => {
+await test("version one keeps legacy optional groups and round trips appearance without altering CV data", () => {
   const legacy = {
     profile: { displayName: "박하나", headline: "Études", links: [] },
     positions: [],
@@ -126,7 +126,7 @@ test("version one keeps legacy optional groups and round trips appearance withou
   }
 });
 
-test("reimport is idempotent without discarding URLs that differ by path or query case", () => {
+await test("reimport is idempotent without discarding URLs that differ by path or query case", () => {
   const imported = {
     certifications: [],
     educations: [],
@@ -160,7 +160,7 @@ test("reimport is idempotent without discarding URLs that differ by path or quer
   assert.deepEqual(mergeProfileImportIntoDocument(document, imported), document);
 });
 
-test("import at the collection limit is atomic and a duplicate fits without consuming capacity", () => {
+await test("import at the collection limit is atomic and a duplicate fits without consuming capacity", () => {
   const projects = Array.from({ length: 200 }, (_, index) => ({
     id: String(index),
     title: `Project ${index}`,
@@ -184,7 +184,7 @@ test("import at the collection limit is atomic and a duplicate fits without cons
   );
 });
 
-test("combined contact location preserves older documents and respects clearing", () => {
+await test("combined contact location preserves older documents and respects clearing", () => {
   const empty = createEmptyCvDocument();
   for (const profile of [
     { address: "1 Main St" },
@@ -217,7 +217,7 @@ test("combined contact location preserves older documents and respects clearing"
   );
 });
 
-test("publication preserves visible award order and excludes hidden awards", () => {
+await test("publication preserves visible award order and excludes hidden awards", () => {
   const allowed = {
     id: "allowed",
     title: "Award",
@@ -252,7 +252,7 @@ test("publication preserves visible award order and excludes hidden awards", () 
   ]);
 });
 
-test("section layout keeps legacy defaults and excludes disabled entries only from publication", () => {
+await test("section layout keeps legacy defaults and excludes disabled entries only from publication", () => {
   const regular = { id: "project", title: "Project", kind: null, showInCv: true };
   const openSource = {
     ...regular,

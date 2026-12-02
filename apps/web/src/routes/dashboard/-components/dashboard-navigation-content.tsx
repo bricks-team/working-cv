@@ -14,8 +14,8 @@ import {
   SchoolFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, Box, cn, Menu, SideNavigation } from "@working-cv/design-system";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { Avatar, Box, Menu, SideNavigation } from "@working-cv/design-system";
+import type { MouseEvent, ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
 
@@ -224,35 +224,22 @@ function DashboardUserMenu({
   onSignOut,
   signOutLabel,
 }: DashboardUserMenuProps) {
-  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const imageSrc = avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : undefined;
-
   return (
-    <Menu.Root onOpenChange={setMenuOpen} open={menuOpen}>
+    <Menu.Root>
       <Box className="min-w-0">
         <Menu.Trigger
           render={
             <button
               aria-label={handle}
               data-dashboard-account-menu-trigger=""
-              className={cn(
-                "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-control-small px-dimension-1-5 text-left outline-none transition-[background-color,box-shadow,transform] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover motion-safe:active:scale-[0.99] active:bg-background-transparent-pressed focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-11 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0",
-                menuOpen && "bg-background-transparent-selected",
-              )}
+              className="group/account-menu flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-control-small px-dimension-1-5 text-left outline-none transition-[background-color,box-shadow,transform] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover motion-safe:active:scale-[0.99] active:bg-background-transparent-pressed data-[popup-open]:bg-background-transparent-selected focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-11 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0"
               title={handle}
               type="button"
             />
           }
         >
           <Avatar className="shrink-0" size="32">
-            {imageSrc ? (
-              <Avatar.Image
-                alt={handle}
-                onError={() => setFailedAvatarUrl(imageSrc)}
-                src={imageSrc}
-              />
-            ) : null}
+            {avatarUrl ? <Avatar.Image alt={handle} src={avatarUrl} /> : null}
             <Avatar.Fallback>{handle.charAt(0).toUpperCase()}</Avatar.Fallback>
           </Avatar>
           <span className="flex min-w-0 flex-1 flex-col group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
@@ -262,10 +249,7 @@ function DashboardUserMenu({
           </span>
           <span
             aria-hidden="true"
-            className={cn(
-              "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-transform duration-fast ease-easing-standard motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:hidden",
-              menuOpen && "rotate-180",
-            )}
+            className="inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-transform duration-fast ease-easing-standard group-data-[popup-open]/account-menu:rotate-180 motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:hidden"
             data-account-menu-chevron=""
           >
             <ChevronDownIcon size={14} />

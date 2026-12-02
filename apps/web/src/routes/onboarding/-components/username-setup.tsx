@@ -7,7 +7,8 @@ import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
-import { getUsernameError, normalizeUsername } from "~/lib/forms/validators";
+import { normalizeUsername } from "@working-cv/username";
+import { getUsernameError } from "~/lib/forms/validators";
 import { authClient } from "~/lib/auth-client";
 
 export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {

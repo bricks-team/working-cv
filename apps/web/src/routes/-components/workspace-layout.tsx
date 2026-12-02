@@ -1,4 +1,4 @@
-import { parseCvDocument, type CvSectionLayout } from "@working-cv/cv-document";
+import { parseCvDocumentPayload, type CvSectionLayout } from "@working-cv/cv-document";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import {
@@ -8,11 +8,12 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useReducer } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { routes } from "~/constants/routes";
 import { signOut } from "~/lib/auth-client";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
+import { getActiveSection } from "../_workspace.dashboard";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
 import {
   getDashboardShellActions,
@@ -38,13 +39,10 @@ const workspaceRoute = getRouteApi("/_workspace");
 
 export function WorkspaceLayout() {
   const { session } = workspaceRoute.useLoaderData();
-  const [identity, setIdentity] = useState<WorkspaceIdentity>(() => ({
-    avatarUrl: session.user.image ?? undefined,
-    handle: session.user.username ?? "",
-  }));
-  const updateIdentity = useCallback((patch: Partial<WorkspaceIdentity>) => {
-    setIdentity((current) => ({ ...current, ...patch }));
-  }, []);
+  const [identity, updateIdentity] = useReducer(
+    (current: WorkspaceIdentity, patch: Partial<WorkspaceIdentity>) => ({ ...current, ...patch }),
+    { avatarUrl: session.user.image ?? undefined, handle: session.user.username ?? "" },
+  );
   const fallback = <WorkspaceShell identity={identity} loading />;
   return (
     <WorkspaceIdentityContext value={updateIdentity}>
@@ -67,8 +65,8 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
     {},
     { fetchPolicy: "store-and-network" },
   );
-  const payload = data.viewer?.document?.payload;
-  const document = payload ? parseCvDocument(JSON.parse(payload)) : undefined;
+  const stored = data.viewer?.document;
+  const document = stored ? parseCvDocumentPayload(stored.payload, stored.version) : undefined;
   return (
     <WorkspaceShell
       identity={identity}
@@ -92,19 +90,19 @@ function WorkspaceShell({
   readonly loading?: boolean;
   readonly publicUrlEnabled?: boolean;
 }) {
-  const location = useRouterState({ select: (state) => state.location });
+  const requestedSection = useRouterState({
+    select: ({ location }): DashboardSection =>
+      location.pathname === routes.insights
+        ? "insights"
+        : location.pathname === routes.mcp
+          ? "mcp"
+          : location.pathname === routes.me
+            ? "me"
+            : (getActiveSection(location.search.section) ?? "profile"),
+  });
   const navigate = useNavigate();
   const confirmLeave = useLeaveGuard();
   const resetChanges = useResetChanges();
-  const requestedSection: DashboardSection =
-    location.pathname === routes.insights
-      ? "insights"
-      : location.pathname === routes.mcp
-        ? "mcp"
-        : location.pathname === routes.me
-          ? "me"
-          : (location.search.section ?? "profile");
-
   const activeSection = loading
     ? requestedSection
     : resolveDashboardSection(requestedSection, sectionLayout);

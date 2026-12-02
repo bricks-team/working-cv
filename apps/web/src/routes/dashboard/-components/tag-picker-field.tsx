@@ -35,7 +35,6 @@ export function TagPickerField({
     () => normalizedCandidates.map((candidate) => candidate.value),
     [normalizedCandidates],
   );
-  const candidateSet = useMemo(() => new Set(candidateValues), [candidateValues]);
   const availableCandidates = useMemo(
     () => candidateValues.filter((candidate) => !value.includes(candidate)),
     [candidateValues, value],
@@ -43,7 +42,7 @@ export function TagPickerField({
   const normalizedDraft = draft.trim();
   const canCreate =
     normalizedDraft.length > 0 &&
-    !candidateSet.has(normalizedDraft) &&
+    !candidateLabels.has(normalizedDraft) &&
     !value.includes(normalizedDraft);
   const items = useMemo(
     () =>

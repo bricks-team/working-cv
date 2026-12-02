@@ -1,5 +1,9 @@
 import {
   Environment,
+  fetchQuery,
+  type GraphQLTaggedNode,
+  type OperationType,
+  type Subscription,
   type FetchFunction,
   type GraphQLResponse,
   Network,
@@ -48,4 +52,30 @@ export function getCurrentEnvironment() {
   }
   clientEnvironment ??= createEnvironment();
   return clientEnvironment;
+}
+
+export function fetchRouteQuery<T extends OperationType>(
+  query: GraphQLTaggedNode,
+  variables: T["variables"],
+  signal: AbortSignal,
+) {
+  return new Promise<T["response"] | undefined>((resolve, reject) => {
+    signal.throwIfAborted();
+    let subscription: Subscription;
+    const abort = () => {
+      subscription.unsubscribe();
+      reject(signal.reason);
+    };
+    fetchQuery<T>(getCurrentEnvironment(), query, variables)
+      .finally(() => signal.removeEventListener("abort", abort))
+      .subscribe({
+        start(active) {
+          subscription = active;
+          signal.addEventListener("abort", abort, { once: true });
+        },
+        next: resolve,
+        error: reject,
+        complete: () => resolve(undefined),
+      });
+  });
 }

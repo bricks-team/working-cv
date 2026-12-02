@@ -2,7 +2,8 @@ import type { CvGalleryImage } from "@working-cv/cv-document";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@working-cv/icon";
 import { Dialog, IconButton } from "@working-cv/design-system";
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useSyncExternalStore, type KeyboardEvent } from "react";
+import { withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 
 interface CvImageLightboxProps {
@@ -20,23 +21,24 @@ export function CvImageLightbox({
   onClose,
   title,
 }: CvImageLightboxProps) {
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [viewportRef, emblaApi] = useEmblaCarousel({
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
     loop: images.length > 1,
     startIndex: initialIndex,
   });
-  useEffect(() => {
-    if (!emblaApi) return;
-    const updateSelection = () => setSelectedIndex(emblaApi.selectedScrollSnap());
-    updateSelection();
-    emblaApi.on("select", updateSelection);
-    emblaApi.on("reInit", updateSelection);
-    return () => {
-      emblaApi.off("select", updateSelection);
-      emblaApi.off("reInit", updateSelection);
-    };
-  }, [emblaApi]);
+  const selectedIndex = useSyncExternalStore(
+    useCallback(
+      (notify: () => void) => {
+        emblaApi?.on("select", notify).on("reInit", notify);
+        return () => {
+          emblaApi?.off("select", notify).off("reInit", notify);
+        };
+      },
+      [emblaApi],
+    ),
+    () => emblaApi?.selectedScrollSnap() ?? initialIndex,
+    () => initialIndex,
+  );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowLeft") {
@@ -48,6 +50,7 @@ export function CvImageLightbox({
     }
   };
 
+  const slides = withUniqueKey(images, (image) => image.id);
   const positionLabel = m.cv_gallery_position({
     current: selectedIndex + 1,
     total: images.length,
@@ -81,11 +84,11 @@ export function CvImageLightbox({
         <Dialog.Body className="overflow-hidden bg-black p-0">
           <div className="h-full overflow-hidden" data-cv-gallery-viewport ref={viewportRef}>
             <div className="flex h-full touch-pan-y touch-pinch-zoom">
-              {images.map((image, index) => (
+              {slides.map(({ key, value: image }, index) => (
                 <div
                   aria-hidden={index === selectedIndex ? undefined : true}
                   className="flex min-w-0 flex-[0_0_100%] items-center justify-center px-dimension-4 py-20 sm:px-dimension-16"
-                  key={image.id}
+                  key={key}
                 >
                   <img
                     alt=""
@@ -122,14 +125,14 @@ export function CvImageLightbox({
                 aria-hidden="true"
                 className="absolute inset-x-0 bottom-[max(var(--dimension-5),env(safe-area-inset-bottom))] flex justify-center gap-dimension-2"
               >
-                {images.map((image, index) => (
+                {slides.map(({ key }, index) => (
                   <span
                     className={
                       index === selectedIndex
                         ? "size-dimension-2 rounded-pill bg-white"
                         : "size-dimension-2 rounded-pill bg-white/35"
                     }
-                    key={image.id}
+                    key={key}
                   />
                 ))}
               </div>

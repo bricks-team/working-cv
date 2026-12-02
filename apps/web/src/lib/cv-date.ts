@@ -49,12 +49,11 @@ export function dateRangeDurationInMonths(range: DateRange, now = new Date()) {
 
 export function parseCvMonth(value?: string | null) {
   if (!value) return null;
-  const match = /^(\d{4})-(\d{2})$/.exec(value);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
-  return year * 12 + month - 1;
+  const groups = /^(?<year>\d{4})-(?<month>\d{2})$/.exec(value)?.groups;
+  if (!groups) return null;
+  const month = Number(groups.month);
+  if (month < 1 || month > 12) return null;
+  return Number(groups.year) * 12 + month - 1;
 }
 
 function dateKeys(range: DateRange) {

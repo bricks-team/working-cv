@@ -109,6 +109,22 @@ interface ProfileSettingsFormProps {
   readonly visibility?: CvVisibility;
 }
 
+function usePendingSetting<T>(saved: T, onChange?: (next: T) => Promise<boolean | void>) {
+  const [pending, setPending] = useState<T | null>(null);
+  async function change(next: T) {
+    if (!onChange) return;
+    setPending(next);
+    try {
+      return await onChange(next);
+    } catch {
+      return false;
+    } finally {
+      setPending(null);
+    }
+  }
+  return { change, changing: pending !== null, value: pending ?? saved };
+}
+
 export function ProfileSettingsForm({
   idPrefix = "",
   layoutEditor,
@@ -137,22 +153,17 @@ export function ProfileSettingsForm({
     select: (search) => resolveSettingsTab(search.tab),
   });
   const navigate = useNavigate({ from: "/dashboard" });
-  const [appearance, setAppearance] = useState(initialAppearance);
-  const [changingAppearance, setChangingAppearance] = useState(false);
+  const appearance = usePendingSetting(initialAppearance, onAppearanceChange);
+  const visibility = usePendingSetting(initialVisibility, onVisibilityChange);
+  const preferredLocale = usePendingSetting(initialPreferredLocale, onPreferredLocaleChange);
+  const discoverability = usePendingSetting(discoverable, onDiscoverabilityChange);
   const [changingUsername, setChangingUsername] = useState(false);
-  const [changingVisibility, setChangingVisibility] = useState(false);
-  const [changingDiscoverability, setChangingDiscoverability] = useState(false);
   const [exportingData, setExportingData] = useState(false);
-  const [exportingPdf, setExportingPdf] = useState(false);
-  const [deletionOpen, setDeletionOpen] = useState(false);
-  const [deletionReady, setDeletionReady] = useState(false);
-  const [visibility, setVisibility] = useState(initialVisibility);
-  const [preferredLocale, setPreferredLocale] = useState(initialPreferredLocale);
-  const [changingPreferredLocale, setChangingPreferredLocale] = useState(false);
-  const [isDiscoverable, setIsDiscoverable] = useState(discoverable);
+  const [deletionDialog, setDeletionDialog] = useState<"unloaded" | "closed" | "open">("unloaded");
   const [rotatingShareToken, setRotatingShareToken] = useState(false);
-  const [username, setUsername] = useState(initialUsername);
-  const published = visibility !== "private";
+  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
+  const username = usernameDraft ?? initialUsername;
+  const published = visibility.value !== "private";
   const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const {
     copy: copyShareLink,
@@ -160,79 +171,19 @@ export function ProfileSettingsForm({
     copying: copyingShareLink,
     failed: copyFailed,
   } = useCopyText(shareLink);
-  const selectedLanguageLabel = languageLabel(preferredLocale);
-
-  const updateAppearance = useCallback(
-    async (nextAppearance: CvAppearance) => {
-      if (!onAppearanceChange) return;
-      const previousAppearance = appearance;
-      setAppearance(nextAppearance);
-      setChangingAppearance(true);
-      try {
-        const updated = await onAppearanceChange(nextAppearance);
-        if (updated === false) setAppearance(previousAppearance);
-      } catch {
-        setAppearance(previousAppearance);
-      } finally {
-        setChangingAppearance(false);
-      }
-    },
-    [appearance, onAppearanceChange],
-  );
+  const prepareDeletionDialog = () =>
+    setDeletionDialog((current) => (current === "unloaded" ? "closed" : current));
 
   const updateUsername = useCallback(async () => {
     if (!onUsernameChange) return;
     setChangingUsername(true);
     try {
-      const updated = await onUsernameChange(username);
-      if (updated === false) {
-        setUsername(initialUsername);
-      }
+      await onUsernameChange(username);
+      setUsernameDraft((current) => (current === username ? null : current));
     } finally {
       setChangingUsername(false);
     }
-  }, [initialUsername, onUsernameChange, username]);
-
-  const updateVisibility = useCallback(
-    async (next: string | null) => {
-      if (!onVisibilityChange || !next || !cvVisibilities.includes(next as CvVisibility)) return;
-      const nextVisibility = next as CvVisibility;
-      const previousVisibility = visibility;
-      setChangingVisibility(true);
-      setVisibility(nextVisibility);
-      try {
-        const updated = await onVisibilityChange(nextVisibility);
-        if (updated === false) {
-          setVisibility(previousVisibility);
-          return;
-        }
-        if (nextVisibility !== "public") setIsDiscoverable(false);
-      } catch {
-        setVisibility(previousVisibility);
-      } finally {
-        setChangingVisibility(false);
-      }
-    },
-    [onVisibilityChange, visibility],
-  );
-
-  const updateDiscoverability = useCallback(
-    async (nextDiscoverable: boolean) => {
-      if (!onDiscoverabilityChange) return;
-      const previousDiscoverable = isDiscoverable;
-      setChangingDiscoverability(true);
-      setIsDiscoverable(nextDiscoverable);
-      try {
-        const updated = await onDiscoverabilityChange(nextDiscoverable);
-        if (updated === false) setIsDiscoverable(previousDiscoverable);
-      } catch {
-        setIsDiscoverable(previousDiscoverable);
-      } finally {
-        setChangingDiscoverability(false);
-      }
-    },
-    [isDiscoverable, onDiscoverabilityChange],
-  );
+  }, [onUsernameChange, username]);
 
   const rotateShareToken = useCallback(async () => {
     if (!onRotateShareToken) return;
@@ -244,16 +195,6 @@ export function ProfileSettingsForm({
     }
   }, [onRotateShareToken]);
 
-  const exportPdf = useCallback(async () => {
-    if (!onExportPdf) return;
-    setExportingPdf(true);
-    try {
-      await onExportPdf();
-    } finally {
-      setExportingPdf(false);
-    }
-  }, [onExportPdf]);
-
   const exportData = useCallback(async () => {
     if (!onExportData) return;
     setExportingData(true);
@@ -263,26 +204,6 @@ export function ProfileSettingsForm({
       setExportingData(false);
     }
   }, [onExportData]);
-
-  const updatePreferredLocale = useCallback(
-    async (nextPreference: string | null) => {
-      if (!onPreferredLocaleChange || !nextPreference || !isLanguagePreference(nextPreference)) {
-        return;
-      }
-      const previousPreference = preferredLocale;
-      setPreferredLocale(nextPreference);
-      setChangingPreferredLocale(true);
-      try {
-        const updated = await onPreferredLocaleChange(nextPreference);
-        if (updated === false) setPreferredLocale(previousPreference);
-      } catch {
-        setPreferredLocale(previousPreference);
-      } finally {
-        setChangingPreferredLocale(false);
-      }
-    },
-    [onPreferredLocaleChange, preferredLocale],
-  );
 
   return (
     <Box>
@@ -301,11 +222,11 @@ export function ProfileSettingsForm({
         <ChipTab.Panel value="theme">
           <SettingsSection title={m.profile_form_theme_settings()}>
             <ThemeSettings
-              appearance={appearance}
+              appearance={appearance.value}
               name={previewName}
               headline={previewHeadline}
-              disabled={!onAppearanceChange || changingAppearance}
-              onChange={(nextAppearance) => void updateAppearance(nextAppearance)}
+              disabled={!onAppearanceChange || appearance.changing}
+              onChange={(nextAppearance) => void appearance.change(nextAppearance)}
             />
           </SettingsSection>
         </ChipTab.Panel>
@@ -315,7 +236,7 @@ export function ProfileSettingsForm({
               <Field.Label>{m.profile_form_username()}</Field.Label>
               <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                 <TextField
-                  onChange={(event) => setUsername(event.target.value)}
+                  onChange={(event) => setUsernameDraft(event.target.value)}
                   stretch
                   value={username}
                 />
@@ -331,22 +252,23 @@ export function ProfileSettingsForm({
               </Flex>
               <Field.Footer>
                 <Field.Description>
-                  {publicUrlDescription(username || "username", visibility)}
+                  {publicUrlDescription(username || "username", visibility.value)}
                 </Field.Description>
               </Field.Footer>
             </Field.Root>
             <SectionDivider />
             <SettingsRow
-              description={visibilityDescription(visibility)}
+              description={visibilityDescription(visibility.value)}
               descriptionId={`${idPrefix}cv-visibility-description`}
               title={m.profile_form_visibility()}
             >
               <Select.Root
-                disabled={!onVisibilityChange || changingVisibility}
-                onValueChange={(value) =>
-                  void updateVisibility(typeof value === "string" ? value : null)
-                }
-                value={visibility}
+                disabled={!onVisibilityChange || visibility.changing}
+                onValueChange={(value) => {
+                  const next = cvVisibilities.find((candidate) => candidate === value);
+                  if (next) void visibility.change(next);
+                }}
+                value={visibility.value}
               >
                 <Select.Trigger
                   aria-describedby={`${idPrefix}cv-visibility-description`}
@@ -360,7 +282,7 @@ export function ProfileSettingsForm({
                     />
                   }
                 >
-                  <Select.Value>{visibilityLabel(visibility)}</Select.Value>
+                  <Select.Value>{visibilityLabel(visibility.value)}</Select.Value>
                 </Select.Trigger>
                 <Select.Portal>
                   <Select.Positioner align="end">
@@ -425,21 +347,21 @@ export function ProfileSettingsForm({
             ) : null}
             <SectionDivider />
             <SettingsRow
-              description={exploreVisibilityDescription(visibility)}
+              description={exploreVisibilityDescription(visibility.value)}
               descriptionId={`${idPrefix}explore-visibility-description`}
               title={m.profile_form_explore_visibility()}
             >
               <Switch
                 aria-describedby={`${idPrefix}explore-visibility-description`}
                 aria-label={m.profile_form_explore_visibility()}
-                checked={isDiscoverable}
+                checked={discoverability.value}
                 disabled={
-                  changingDiscoverability ||
-                  changingVisibility ||
-                  visibility !== "public" ||
+                  discoverability.changing ||
+                  visibility.changing ||
+                  visibility.value !== "public" ||
                   !onDiscoverabilityChange
                 }
-                onCheckedChange={(checked) => void updateDiscoverability(checked)}
+                onCheckedChange={(checked) => void discoverability.change(checked)}
               />
             </SettingsRow>
           </SettingsSection>
@@ -458,9 +380,8 @@ export function ProfileSettingsForm({
                 title={m.profile_form_export_pdf()}
               >
                 <Button
-                  disabled={!onExportPdf || exportingPdf}
-                  loading={exportingPdf}
-                  onClick={() => void exportPdf()}
+                  disabled={!onExportPdf}
+                  onClick={() => void onExportPdf?.()}
                   onFocus={onExportPdfIntent}
                   onPointerDown={onExportPdfIntent}
                   onPointerEnter={onExportPdfIntent}
@@ -497,11 +418,13 @@ export function ProfileSettingsForm({
                 title={m.profile_form_language()}
               >
                 <Select.Root
-                  disabled={!onPreferredLocaleChange || changingPreferredLocale}
-                  onValueChange={(value) =>
-                    void updatePreferredLocale(typeof value === "string" ? value : null)
-                  }
-                  value={preferredLocale}
+                  disabled={!onPreferredLocaleChange || preferredLocale.changing}
+                  onValueChange={(value) => {
+                    if (typeof value === "string" && isLanguagePreference(value)) {
+                      void preferredLocale.change(value);
+                    }
+                  }}
+                  value={preferredLocale.value}
                 >
                   <Select.Trigger
                     aria-describedby={`${idPrefix}language-preference-description`}
@@ -515,7 +438,7 @@ export function ProfileSettingsForm({
                       />
                     }
                   >
-                    <Select.Value>{selectedLanguageLabel}</Select.Value>
+                    <Select.Value>{languageLabel(preferredLocale.value)}</Select.Value>
                   </Select.Trigger>
                   <Select.Portal>
                     <Select.Positioner align="end">
@@ -543,12 +466,9 @@ export function ProfileSettingsForm({
                 <Button
                   aria-describedby={`${idPrefix}delete-account-description`}
                   disabled={!onDeleteAccount}
-                  onClick={() => {
-                    setDeletionReady(true);
-                    setDeletionOpen(true);
-                  }}
-                  onFocus={() => setDeletionReady(true)}
-                  onPointerEnter={() => setDeletionReady(true)}
+                  onClick={() => setDeletionDialog("open")}
+                  onFocus={prepareDeletionDialog}
+                  onPointerEnter={prepareDeletionDialog}
                   type="button"
                   variant="critical"
                 >
@@ -559,14 +479,14 @@ export function ProfileSettingsForm({
           </VStack>
         </ChipTab.Panel>
       </ChipTab.Root>
-      {deletionReady ? (
+      {deletionDialog !== "unloaded" ? (
         <Suspense fallback={null}>
           <AccountDeletionDialog
             onConfirm={async () => {
               await onDeleteAccount?.();
             }}
-            onOpenChange={setDeletionOpen}
-            open={deletionOpen}
+            onOpenChange={(open) => setDeletionDialog(open ? "open" : "closed")}
+            open={deletionDialog === "open"}
             username={initialUsername}
           />
         </Suspense>

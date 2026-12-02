@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { fetchQuery } from "react-relay";
 import PublicCvRouteQueryRequest from "~/__generated__/PublicCvRouteQuery.graphql";
 import type { PublicCvRouteQuery as PublicCvRouteQueryType } from "~/__generated__/PublicCvRouteQuery.graphql";
 import { CvView } from "~/components/cv-view";
@@ -9,16 +8,16 @@ import { createCvPageHead } from "~/lib/page-metadata";
 import { useCvViewBeacon } from "~/lib/cv-view-beacon";
 import { m } from "~/paraglide/messages";
 import { parsePublicCvPayload } from "~/lib/public-cv";
-import { getCurrentEnvironment } from "~/lib/relay/environment";
+import { fetchRouteQuery } from "~/lib/relay/environment";
 
 export const Route = createFileRoute("/$username")({
   component: PublicCvRoute,
-  loader: async ({ params }) => {
-    const result = await fetchQuery<PublicCvRouteQueryType>(
-      getCurrentEnvironment(),
+  loader: async ({ params, abortController }) => {
+    const result = await fetchRouteQuery<PublicCvRouteQueryType>(
       PublicCvRouteQueryRequest,
       { username: params.username },
-    ).toPromise();
+      abortController.signal,
+    );
     const snapshot = result?.cvByUsername?.publicSnapshot;
     const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
     return {
