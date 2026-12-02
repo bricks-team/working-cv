@@ -42,7 +42,7 @@ function Trigger({ className, ...props }: ComponentProps<typeof Tabs.Tab>) {
 }
 
 function Panel({ className, ...props }: ComponentProps<typeof Tabs.Panel>) {
-  return <Tabs.Panel className={cn("outline-none", className)} {...props} />;
+  return <Tabs.Panel className={cn("outline-none [&[inert]]:hidden", className)} {...props} />;
 }
 
 export const ChipTab = {
