@@ -176,6 +176,15 @@ builder.node(CvRef, {
         return parent.preferredLocale ?? (await ownerData(ctx).profile())?.preferredLocale ?? null;
       },
     }),
+    publicationResumeId: t.id({
+      nullable: true,
+      resolve: async (parent, _args, ctx) => {
+        if (ctx.userId !== parent.userId) return null;
+        return parent.publicationResumeId !== undefined
+          ? parent.publicationResumeId
+          : ((await ownerData(ctx).profile())?.publicationResumeId ?? null);
+      },
+    }),
     publicSnapshot: t.field({
       type: PublicCvRef,
       nullable: true,

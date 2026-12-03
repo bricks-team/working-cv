@@ -3,6 +3,7 @@ import { graphql } from "react-relay";
 export const dashboardQueryDocument = graphql`
   query DashboardQuery($resumeId: ID) {
     viewer {
+      publicationResumeId
       savedVersions {
         id
         name
@@ -23,6 +24,8 @@ export const dashboardQueryDocument = graphql`
 export const dashboardContentFragment = graphql`
   fragment DashboardContent_viewer on Cv @argumentDefinitions(resumeId: { type: "ID" }) {
     id
+    ...PublicationSource_viewer
+    publicationResumeId
     preferredLocale
     document(resumeId: $resumeId) {
       payload

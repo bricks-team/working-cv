@@ -15,13 +15,14 @@ export const CvDocumentInput = builder.inputType("CvDocumentInput", {
 
 const PublicationStateInput = builder.inputType("PublicationStateInput", {
   fields: (t) => ({
-    shareToken: t.string({ required: true }),
+    shareToken: t.string(),
     publicUrlEnabled: t.boolean({ required: true }),
   }),
 });
 
 export const PublicCvInput = builder.inputType("PublicCvInput", {
   fields: (t) => ({
+    resumeId: t.id(),
     expectedRevision: t.int({ required: true }),
     expectedPublication: t.field({ type: PublicationStateInput }),
     publicUrlEnabled: t.boolean({ required: true }),
@@ -30,8 +31,18 @@ export const PublicCvInput = builder.inputType("PublicCvInput", {
 
 export const SyncPublishedCvInput = builder.inputType("SyncPublishedCvInput", {
   fields: (t) => ({
+    resumeId: t.id(),
     expectedRevision: t.int({ required: true }),
     expectedShareToken: t.string({ required: true }),
+  }),
+});
+
+export const PublicationResumeInput = builder.inputType("PublicationResumeInput", {
+  fields: (t) => ({
+    resumeId: t.id(),
+    expectedResumeId: t.id(),
+    expectedRevision: t.int(),
+    expectedPublication: t.field({ type: PublicationStateInput }),
   }),
 });
 

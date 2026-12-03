@@ -1,4 +1,13 @@
-import { type CvDocument, parseCvDocument } from "@working-cv/cv-document";
+import {
+  type CvDocument,
+  createEmptyCvDocument,
+  parseCvDocumentPayload,
+  parseCvDocument,
+} from "@working-cv/cv-document";
+import { useLazyLoadQuery } from "react-relay";
+import ReviewSource, {
+  type PublicationSourceReviewQuery,
+} from "~/__generated__/PublicationSourceReviewQuery.graphql";
 import { useState } from "react";
 import { Button, Callout, Dialog, VStack } from "@working-cv/design-system";
 import { reviewCvPublication, type CvReviewSection } from "~/lib/cv-review";
@@ -122,5 +131,38 @@ export function CvPreviewDialog({
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>
+  );
+}
+
+export function PublicationSourceReview({
+  resumeId,
+  onClose,
+  onConfirm,
+  ...props
+}: Omit<PreviewProps, "document"> & {
+  resumeId: string | null;
+  onClose: () => void;
+  onConfirm: (revision: number) => Promise<boolean>;
+}) {
+  const { viewer } = useLazyLoadQuery<PublicationSourceReviewQuery>(
+    ReviewSource,
+    { resumeId },
+    { fetchPolicy: "network-only" },
+  );
+  const stored = viewer?.document;
+  if (!viewer || (resumeId && !stored)) throw new Error("Selected résumé is unavailable");
+  return (
+    <CvPreviewDialog
+      {...props}
+      open
+      document={
+        stored ? parseCvDocumentPayload(stored.payload, stored.version) : createEmptyCvDocument()
+      }
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      onConfirm={() => onConfirm(stored?.revision ?? 0)}
+      confirmLabel={m.publication_source_confirm()}
+    />
   );
 }

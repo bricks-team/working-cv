@@ -10,11 +10,11 @@ import type {
   CvSectionLayout,
   CvAppearance,
 } from "@working-cv/cv-document";
-import { Box } from "@working-cv/design-system";
+import { Box, Callout, VStack } from "@working-cv/design-system";
 import type { ReactNode } from "react";
-import type { CvSaveResult } from "~/hooks/use-cv-mutations";
+import { arrayMove } from "@dnd-kit/sortable";
+import type { useCvMutations } from "~/hooks/use-cv-mutations";
 import { match } from "ts-pattern";
-import type { ProfileImportData } from "~/lib/profile-import";
 import type { LanguagePreference } from "~/lib/i18n/language-preference";
 import { formatCertificationDateRange, formatCvDateRange } from "~/lib/cv-date";
 import { formatEmploymentType } from "~/lib/employment-type";
@@ -34,66 +34,9 @@ import type { CvVisibility } from "./profile-settings-copy";
 import { CvSectionLayoutForm } from "./cv-section-layout-form";
 import { ProjectForm } from "./project-form";
 
-type ProfilePayload = CvProfile;
-type CertificationPayload = Omit<CvCertification, "id">;
-type PaperPayload = Omit<CvPaper, "id">;
-type AwardPayload = Omit<CvAward, "id">;
-type EducationPayload = Omit<CvEducation, "id">;
-type PositionPayload = Omit<CvPosition, "id">;
-type ProjectPayload = Omit<CvProject, "id">;
-type SaveResult = Promise<CvSaveResult>;
-
-interface DashboardEditActions {
-  readonly addCertification?: (data: CertificationPayload) => SaveResult;
-  readonly addPaper?: (data: PaperPayload) => SaveResult;
-  readonly addAward?: (data: AwardPayload) => SaveResult;
-  readonly addEducation?: (data: EducationPayload) => SaveResult;
-  readonly addPosition: (data: PositionPayload) => SaveResult;
-  readonly addProject: (data: ProjectPayload) => SaveResult;
-  readonly importProfileData?: (data: ProfileImportData) => SaveResult;
-  readonly deleteCertification?: (id: string) => void;
-  readonly deletePaper?: (id: string) => void;
-  readonly deleteAward?: (id: string) => void;
-  readonly deleteEducation?: (id: string) => void;
-  readonly deletePosition: (id: string) => void;
-  readonly deleteProject: (id: string) => void;
-  readonly reorderCertifications?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderPapers?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderAwards?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderEducations?: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderPositions: (fromIndex: number, toIndex: number) => Promise<boolean> | void;
-  readonly reorderProjects: (
-    section: "projects" | "openSource",
-    fromIndex: number,
-    toIndex: number,
-  ) => Promise<boolean> | void;
-  readonly saveProfile: (data: ProfilePayload) => SaveResult;
-  readonly setExperienceTimelineVisibility: (visible: boolean) => SaveResult;
-  readonly setSectionLayout: (layout: CvSectionLayout) => SaveResult;
-  readonly setAppearance?: (appearance: CvAppearance) => SaveResult;
-  readonly updateCertification?: (args: {
-    readonly data: CertificationPayload;
-    readonly id: string;
-  }) => SaveResult;
-  readonly updatePaper?: (args: { readonly data: PaperPayload; readonly id: string }) => SaveResult;
-  readonly updateAward?: (args: { readonly data: AwardPayload; readonly id: string }) => SaveResult;
-  readonly updateEducation?: (args: {
-    readonly data: EducationPayload;
-    readonly id: string;
-  }) => SaveResult;
-  readonly updatePosition: (args: {
-    readonly data: PositionPayload;
-    readonly id: string;
-  }) => SaveResult;
-  readonly updateProject: (args: {
-    readonly data: ProjectPayload;
-    readonly id: string;
-  }) => SaveResult;
-}
-
 interface DashboardEditPanelProps {
-  readonly actions: DashboardEditActions;
-  readonly fetchError?: string | null;
+  readonly publicationSource: ReactNode;
+  readonly actions: ReturnType<typeof useCvMutations>;
   readonly activeSection: DashboardEditorSection;
   readonly sectionLayout?: CvSectionLayout;
   readonly appearance?: CvAppearance;
@@ -125,10 +68,10 @@ interface DashboardEditPanelProps {
 }
 
 export function DashboardEditPanel({
+  publicationSource,
   activeSection,
   sectionLayout,
   actions,
-  fetchError,
   appearance,
   avatarFallback,
   avatarUrl,
@@ -156,268 +99,124 @@ export function DashboardEditPanel({
   projects,
   username,
 }: DashboardEditPanelProps) {
+  async function reorder(
+    section: "positions" | "educations" | "awards" | "certifications" | "papers",
+    items: { id: string }[],
+    from: number,
+    to: number,
+  ) {
+    const ids = arrayMove(items, from, to).map(({ id }) => id);
+    return (await actions.reorder(section, ids)).draftSaved;
+  }
+
   return (
-    <Box {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
-      <DashboardPanelHeading section={activeSection} />
-      {match(activeSection)
-        .with("profile", () => (
-          <section
-            aria-label={m.dashboard_edit_profile()}
-            className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
-          >
-            <PanelBody>
-              <ProfileForm
-                avatarFallback={avatarFallback}
-                avatarUrl={avatarUrl}
-                initial={profile}
-                onAvatarChange={onAvatarChange}
-                onAvatarRemove={onAvatarRemove}
-                onSave={async (data) => (await actions.saveProfile(data)).draftSaved}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("settings", () => (
-          <section aria-label={m.dashboard_profile_settings()}>
-            <PanelBody>
-              <ProfileSettingsForm
-                layoutEditor={
-                  <CvSectionLayoutForm layout={sectionLayout} onSave={actions.setSectionLayout} />
-                }
-                appearance={appearance}
-                previewName={profile?.displayName ?? undefined}
-                previewHeadline={profile?.headline ?? undefined}
-                onDeleteAccount={onDeleteAccount}
-                onExportData={onExportData}
-                onExportPdf={onExportPdf}
-                onExportPdfIntent={onExportPdfIntent}
-                discoverable={discoverable}
-                onDiscoverabilityChange={onDiscoverabilityChange}
-                onRotateShareToken={onRotateShareToken}
-                onVisibilityChange={onVisibilityChange}
-                shareToken={shareToken}
-                onImportProfileData={
-                  actions.importProfileData
-                    ? async (data) => (await actions.importProfileData?.(data))?.draftSaved ?? false
-                    : undefined
-                }
-                onAppearanceChange={
-                  actions.setAppearance
-                    ? async (value) => (await actions.setAppearance?.(value))?.draftSaved ?? false
-                    : undefined
-                }
-                onPreferredLocaleChange={onPreferredLocaleChange}
-                onUsernameChange={onUsernameChange}
-                preferredLocale={preferredLocale}
-                username={username}
-                visibility={visibility}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("educations", () => (
-          <section aria-label={m.dashboard_education()}>
-            <PanelBody>
-              <ListSectionEditor
-                error={fetchError}
-                addLabel={m.dashboard_add_education()}
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_education()}
-                getDescription={(education) =>
-                  [
-                    education.degree,
-                    education.fieldOfStudy,
-                    education.doubleMajor
-                      ? `${m.education_form_double_major()}: ${education.doubleMajor}`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ") || null
-                }
-                getMetadata={(education) =>
-                  formatCvDateRange(education, m.cv_present(), {
-                    durationLabel: formatCvDuration,
-                  }) ||
-                  education.location ||
-                  null
-                }
-                getTitle={(education) => education.institution}
-                items={educations}
-                onReorder={actions.reorderEducations ?? (() => undefined)}
-                onRequestDelete={actions.deleteEducation ?? (() => undefined)}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <EducationForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "education-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateEducation?.({ data, id: item.id })
-                        : await actions.addEducation?.(data);
-                      if (saved?.draftSaved) onDone();
-                      return saved?.draftSaved ?? false;
-                    }}
-                  />
-                )}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("certifications", () => (
-          <section aria-label={m.dashboard_certifications()}>
-            <PanelBody>
-              <ListSectionEditor
-                error={fetchError}
-                addLabel={m.dashboard_add_certification()}
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_certifications()}
-                getDescription={(certification) => certification.issuer}
-                getMetadata={formatCertificationDateRange}
-                getTitle={(certification) => certification.name}
-                items={certifications}
-                onReorder={actions.reorderCertifications ?? (() => undefined)}
-                onRequestDelete={actions.deleteCertification ?? (() => undefined)}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <CertificationForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "certification-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateCertification?.({ data, id: item.id })
-                        : await actions.addCertification?.(data);
-                      if (saved?.draftSaved) onDone();
-                      return saved?.draftSaved ?? false;
-                    }}
-                  />
-                )}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("papers", () => (
-          <section aria-label={m.dashboard_papers()}>
-            <PanelBody>
-              <ListSectionEditor
-                error={fetchError}
-                addLabel={m.dashboard_add_paper()}
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_papers()}
-                getDescription={(paper) => paper.venue ?? null}
-                getMetadata={(paper) => paper.startDate ?? null}
-                getTitle={(paper) => paper.title}
-                items={papers}
-                onReorder={actions.reorderPapers ?? (() => undefined)}
-                onRequestDelete={actions.deletePaper ?? (() => undefined)}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <RecognitionForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "paper-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updatePaper?.({ data, id: item.id })
-                        : await actions.addPaper?.(data);
-                      if (saved?.draftSaved) onDone();
-                      return saved?.draftSaved ?? false;
-                    }}
-                  />
-                )}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("awards", () => (
-          <section aria-label={m.cv_awards()}>
-            <PanelBody>
-              <ListSectionEditor
-                error={fetchError}
-                addLabel={m.award_form_add()}
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={m.cv_empty_awards()}
-                getDescription={(award) => award.issuer ?? null}
-                getMetadata={(award) => award.startDate ?? null}
-                getTitle={(award) => award.title}
-                items={awards}
-                onReorder={actions.reorderAwards ?? (() => undefined)}
-                onRequestDelete={actions.deleteAward ?? (() => undefined)}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <RecognitionForm
-                    kind="award"
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "award-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateAward?.({ data, id: item.id })
-                        : await actions.addAward?.(data);
-                      if (saved?.draftSaved) onDone();
-                      return saved?.draftSaved ?? false;
-                    }}
-                  />
-                )}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .with("positions", () => (
-          <section aria-label={m.dashboard_experience()}>
-            <PanelBody>
-              <Box className="space-y-dimension-3">
-                <ExperienceTimelineSetting
-                  onChange={async (value) =>
-                    (await actions.setExperienceTimelineVisibility(value)).draftSaved
-                  }
-                  positions={positions.filter((item) => item.showInCv)}
-                  visible={profile?.showExperienceTimeline ?? false}
+    <VStack gap="x3">
+      {actions.fetchError ? (
+        <Callout
+          className="border border-stroke-critical"
+          data-dashboard-fetch-error=""
+          tone="critical"
+        >
+          {actions.fetchError}
+        </Callout>
+      ) : null}
+      <Box {...{ [DASHBOARD_LAYOUT_PANEL]: "", [DASHBOARD_LAYOUT_SECTION]: activeSection }}>
+        <DashboardPanelHeading section={activeSection} />
+        {match(activeSection)
+          .with("profile", () => (
+            <section
+              aria-label={m.dashboard_edit_profile()}
+              className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+            >
+              <Box>
+                <ProfileForm
+                  avatarFallback={avatarFallback}
+                  avatarUrl={avatarUrl}
+                  initial={profile}
+                  onAvatarChange={onAvatarChange}
+                  onAvatarRemove={onAvatarRemove}
+                  onSave={async (data) => (await actions.saveProfile(data)).draftSaved}
                 />
+              </Box>
+            </section>
+          ))
+          .with("settings", () => (
+            <section aria-label={m.dashboard_profile_settings()}>
+              <Box>
+                <ProfileSettingsForm
+                  publicationSource={publicationSource}
+                  layoutEditor={
+                    <CvSectionLayoutForm layout={sectionLayout} onSave={actions.setSectionLayout} />
+                  }
+                  appearance={appearance}
+                  previewName={profile?.displayName ?? undefined}
+                  previewHeadline={profile?.headline ?? undefined}
+                  onDeleteAccount={onDeleteAccount}
+                  onExportData={onExportData}
+                  onExportPdf={onExportPdf}
+                  onExportPdfIntent={onExportPdfIntent}
+                  discoverable={discoverable}
+                  onDiscoverabilityChange={onDiscoverabilityChange}
+                  onRotateShareToken={onRotateShareToken}
+                  onVisibilityChange={onVisibilityChange}
+                  shareToken={shareToken}
+                  onImportProfileData={async (data) =>
+                    (await actions.importProfileData(data)).draftSaved
+                  }
+                  onAppearanceChange={async (value) =>
+                    (await actions.setAppearance(value)).draftSaved
+                  }
+                  onPreferredLocaleChange={onPreferredLocaleChange}
+                  onUsernameChange={onUsernameChange}
+                  preferredLocale={preferredLocale}
+                  username={username}
+                  visibility={visibility}
+                />
+              </Box>
+            </section>
+          ))
+          .with("educations", () => (
+            <section aria-label={m.dashboard_education()}>
+              <Box>
                 <ListSectionEditor
-                  error={fetchError}
-                  addLabel={m.dashboard_add_position()}
+                  error={actions.fetchError}
+                  addLabel={m.dashboard_add_education()}
                   deleteLabel={m.dashboard_delete()}
                   editLabel={m.dashboard_edit()}
-                  emptyLabel={m.cv_empty_experience()}
-                  getDescription={(position) =>
+                  emptyLabel={m.cv_empty_education()}
+                  getDescription={(education) =>
                     [
-                      position.company,
-                      formatEmploymentType(position.employmentType),
-                      position.location,
+                      education.degree,
+                      education.fieldOfStudy,
+                      education.doubleMajor
+                        ? `${m.education_form_double_major()}: ${education.doubleMajor}`
+                        : null,
                     ]
                       .filter(Boolean)
-                      .join(" · ")
+                      .join(" · ") || null
                   }
-                  getMetadata={(position) =>
-                    formatCvDateRange(position, m.cv_present(), {
+                  getMetadata={(education) =>
+                    formatCvDateRange(education, m.cv_present(), {
                       durationLabel: formatCvDuration,
-                    })
+                    }) ||
+                    education.location ||
+                    null
                   }
-                  getTitle={(position) => position.role}
-                  items={positions}
-                  onReorder={actions.reorderPositions}
-                  onRequestDelete={actions.deletePosition}
+                  getTitle={(education) => education.institution}
+                  items={educations}
+                  onReorder={(from, to) => reorder("educations", educations, from, to)}
+                  onRequestDelete={actions.requestDeleteEducation}
                   renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                    <PositionForm
+                    <EducationForm
                       initial={item ?? undefined}
                       inDialog={inDialog}
-                      key={item?.id ?? "position-new"}
+                      key={item?.id ?? "education-new"}
                       mode={mode === "edit" ? "edit" : undefined}
                       onCancel={onCancel}
                       onSave={async (data) => {
                         const saved = item
-                          ? await actions.updatePosition({ data, id: item.id })
-                          : await actions.addPosition(data);
+                          ? await actions.updateEducation({ data, id: item.id })
+                          : await actions.addEducation(data);
                         if (saved.draftSaved) onDone();
                         return saved.draftSaved;
                       }}
@@ -425,65 +224,236 @@ export function DashboardEditPanel({
                   )}
                 />
               </Box>
-            </PanelBody>
-          </section>
-        ))
-        .with("projects", "openSource", (section) => (
-          <section
-            aria-label={section === "openSource" ? m.cv_open_source() : m.dashboard_projects()}
-          >
-            <PanelBody>
-              <ListSectionEditor
-                error={fetchError}
-                addLabel={
-                  section === "openSource" ? m.cv_add_open_source() : m.dashboard_add_project()
-                }
-                deleteLabel={m.dashboard_delete()}
-                editLabel={m.dashboard_edit()}
-                emptyLabel={
-                  section === "openSource" ? m.cv_empty_open_source() : m.cv_empty_projects()
-                }
-                getDescription={(project) => project.kind || project.url || null}
-                getMetadata={(project) =>
-                  formatCvDateRange(project, m.cv_present(), {
-                    durationLabel: formatCvDuration,
-                  })
-                }
-                getTitle={(project) => project.title}
-                items={projects.filter((project) => (project.section ?? "projects") === section)}
-                key={section}
-                onReorder={(from, to) => actions.reorderProjects(section, from, to)}
-                onRequestDelete={actions.deleteProject}
-                renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
-                  <ProjectForm
-                    initial={item ?? undefined}
-                    inDialog={inDialog}
-                    key={item?.id ?? "project-new"}
-                    mode={mode === "edit" ? "edit" : undefined}
-                    onCancel={onCancel}
-                    onSave={async (data) => {
-                      const saved = item
-                        ? await actions.updateProject({
-                            data: { ...data, section: item.section },
-                            id: item.id,
-                          })
-                        : await actions.addProject(
-                            section === "openSource" ? { ...data, section } : data,
-                          );
-                      if (saved.draftSaved) onDone();
-                      return saved.draftSaved;
-                    }}
+            </section>
+          ))
+          .with("certifications", () => (
+            <section aria-label={m.dashboard_certifications()}>
+              <Box>
+                <ListSectionEditor
+                  error={actions.fetchError}
+                  addLabel={m.dashboard_add_certification()}
+                  deleteLabel={m.dashboard_delete()}
+                  editLabel={m.dashboard_edit()}
+                  emptyLabel={m.cv_empty_certifications()}
+                  getDescription={(certification) => certification.issuer}
+                  getMetadata={formatCertificationDateRange}
+                  getTitle={(certification) => certification.name}
+                  items={certifications}
+                  onReorder={(from, to) => reorder("certifications", certifications, from, to)}
+                  onRequestDelete={actions.requestDeleteCertification}
+                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    <CertificationForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "certification-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updateCertification({ data, id: item.id })
+                          : await actions.addCertification(data);
+                        if (saved.draftSaved) onDone();
+                        return saved.draftSaved;
+                      }}
+                    />
+                  )}
+                />
+              </Box>
+            </section>
+          ))
+          .with("papers", () => (
+            <section aria-label={m.dashboard_papers()}>
+              <Box>
+                <ListSectionEditor
+                  error={actions.fetchError}
+                  addLabel={m.dashboard_add_paper()}
+                  deleteLabel={m.dashboard_delete()}
+                  editLabel={m.dashboard_edit()}
+                  emptyLabel={m.cv_empty_papers()}
+                  getDescription={(paper) => paper.venue ?? null}
+                  getMetadata={(paper) => paper.startDate ?? null}
+                  getTitle={(paper) => paper.title}
+                  items={papers}
+                  onReorder={(from, to) => reorder("papers", papers, from, to)}
+                  onRequestDelete={actions.requestDeletePaper}
+                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    <RecognitionForm
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "paper-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updatePaper({ data, id: item.id })
+                          : await actions.addPaper(data);
+                        if (saved.draftSaved) onDone();
+                        return saved.draftSaved;
+                      }}
+                    />
+                  )}
+                />
+              </Box>
+            </section>
+          ))
+          .with("awards", () => (
+            <section aria-label={m.cv_awards()}>
+              <Box>
+                <ListSectionEditor
+                  error={actions.fetchError}
+                  addLabel={m.award_form_add()}
+                  deleteLabel={m.dashboard_delete()}
+                  editLabel={m.dashboard_edit()}
+                  emptyLabel={m.cv_empty_awards()}
+                  getDescription={(award) => award.issuer ?? null}
+                  getMetadata={(award) => award.startDate ?? null}
+                  getTitle={(award) => award.title}
+                  items={awards}
+                  onReorder={(from, to) => reorder("awards", awards, from, to)}
+                  onRequestDelete={actions.requestDeleteAward}
+                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    <RecognitionForm
+                      kind="award"
+                      initial={item ?? undefined}
+                      inDialog={inDialog}
+                      key={item?.id ?? "award-new"}
+                      mode={mode === "edit" ? "edit" : undefined}
+                      onCancel={onCancel}
+                      onSave={async (data) => {
+                        const saved = item
+                          ? await actions.updateAward({ data, id: item.id })
+                          : await actions.addAward(data);
+                        if (saved.draftSaved) onDone();
+                        return saved.draftSaved;
+                      }}
+                    />
+                  )}
+                />
+              </Box>
+            </section>
+          ))
+          .with("positions", () => (
+            <section aria-label={m.dashboard_experience()}>
+              <Box>
+                <Box className="space-y-dimension-3">
+                  <ExperienceTimelineSetting
+                    onChange={async (value) =>
+                      (await actions.setExperienceTimelineVisibility(value)).draftSaved
+                    }
+                    positions={positions.filter((item) => item.showInCv)}
+                    visible={profile?.showExperienceTimeline ?? false}
                   />
-                )}
-              />
-            </PanelBody>
-          </section>
-        ))
-        .exhaustive()}
-    </Box>
+                  <ListSectionEditor
+                    error={actions.fetchError}
+                    addLabel={m.dashboard_add_position()}
+                    deleteLabel={m.dashboard_delete()}
+                    editLabel={m.dashboard_edit()}
+                    emptyLabel={m.cv_empty_experience()}
+                    getDescription={(position) =>
+                      [
+                        position.company,
+                        formatEmploymentType(position.employmentType),
+                        position.location,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    }
+                    getMetadata={(position) =>
+                      formatCvDateRange(position, m.cv_present(), {
+                        durationLabel: formatCvDuration,
+                      })
+                    }
+                    getTitle={(position) => position.role}
+                    items={positions}
+                    onReorder={(from, to) => reorder("positions", positions, from, to)}
+                    onRequestDelete={actions.requestDeletePosition}
+                    renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                      <PositionForm
+                        initial={item ?? undefined}
+                        inDialog={inDialog}
+                        key={item?.id ?? "position-new"}
+                        mode={mode === "edit" ? "edit" : undefined}
+                        onCancel={onCancel}
+                        onSave={async (data) => {
+                          const saved = item
+                            ? await actions.updatePosition({ data, id: item.id })
+                            : await actions.addPosition(data);
+                          if (saved.draftSaved) onDone();
+                          return saved.draftSaved;
+                        }}
+                      />
+                    )}
+                  />
+                </Box>
+              </Box>
+            </section>
+          ))
+          .with("projects", "openSource", (section) => {
+            const sectionProjects = projects.filter(
+              (project) => (project.section ?? "projects") === section,
+            );
+            return (
+              <section
+                aria-label={section === "openSource" ? m.cv_open_source() : m.dashboard_projects()}
+              >
+                <Box>
+                  <ListSectionEditor
+                    error={actions.fetchError}
+                    addLabel={
+                      section === "openSource" ? m.cv_add_open_source() : m.dashboard_add_project()
+                    }
+                    deleteLabel={m.dashboard_delete()}
+                    editLabel={m.dashboard_edit()}
+                    emptyLabel={
+                      section === "openSource" ? m.cv_empty_open_source() : m.cv_empty_projects()
+                    }
+                    getDescription={(project) => project.kind || project.url || null}
+                    getMetadata={(project) =>
+                      formatCvDateRange(project, m.cv_present(), {
+                        durationLabel: formatCvDuration,
+                      })
+                    }
+                    getTitle={(project) => project.title}
+                    items={sectionProjects}
+                    key={section}
+                    onReorder={async (from, to) => {
+                      const sorted = arrayMove(sectionProjects, from, to).values();
+                      const ids = projects.map((project) =>
+                        (project.section ?? "projects") === section
+                          ? (sorted.next().value?.id ?? project.id)
+                          : project.id,
+                      );
+                      return (await actions.reorder("projects", ids)).draftSaved;
+                    }}
+                    onRequestDelete={actions.requestDeleteProject}
+                    renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                      <ProjectForm
+                        initial={item ?? undefined}
+                        inDialog={inDialog}
+                        key={item?.id ?? "project-new"}
+                        mode={mode === "edit" ? "edit" : undefined}
+                        onCancel={onCancel}
+                        onSave={async (data) => {
+                          const saved = item
+                            ? await actions.updateProject({
+                                data: { ...data, section: item.section },
+                                id: item.id,
+                              })
+                            : await actions.addProject(
+                                section === "openSource" ? { ...data, section } : data,
+                              );
+                          if (saved.draftSaved) onDone();
+                          return saved.draftSaved;
+                        }}
+                      />
+                    )}
+                  />
+                </Box>
+              </section>
+            );
+          })
+          .exhaustive()}
+      </Box>
+    </VStack>
   );
-}
-
-function PanelBody({ children }: { readonly children: ReactNode }) {
-  return <Box>{children}</Box>;
 }

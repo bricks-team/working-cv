@@ -159,7 +159,7 @@ A referenced managed avatar must also exist.
 If history or copies disappear or ciphertext changes during download, retry at a stable point.
 Do not restore incomplete downloads.
 
-Web settings provide backup download, without a JSON import screen.
+The Account tab provides the backup download, without a JSON import screen. The export records the selected publication source. A null source means the default résumé.
 The server provides authenticated `/api/account/import/images/:id` and GraphQL `restoreBackupDocument`.
 Restoration checks the current revision and image references, then replaces only the private document. Publication remains unchanged.
 Owners can create and edit named résumés from the workspace sidebar. These private documents use the application-copy storage and are included in account exports and key rotation. Restoring a copy onto the default résumé or restoring a historical revision remains a separate GraphQL action.

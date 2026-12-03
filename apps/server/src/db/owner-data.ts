@@ -17,6 +17,7 @@ const DOCUMENT_HISTORY_LIMIT = 50;
 const profileColumns = {
   avatarUrl: user.image,
   preferredLocale: user.preferredLocale,
+  publicationResumeId: user.publicationResumeId,
   userId: user.id,
   username: user.username,
 };
@@ -26,19 +27,7 @@ type PublicationValues = Pick<
   typeof publicCv.$inferSelect,
   "payload" | "version" | "displayName" | "headline" | "location" | "documentRevision" | "updatedAt"
 > & { updatedAt: Date };
-export type PublicationState = { shareToken: string; publicUrlEnabled: boolean };
-
-function publicationValues(input: PublicationValues): PublicationValues {
-  return {
-    payload: input.payload,
-    version: input.version,
-    displayName: input.displayName,
-    headline: input.headline,
-    location: input.location,
-    documentRevision: input.documentRevision,
-    updatedAt: input.updatedAt,
-  };
-}
+export type PublicationState = { shareToken?: string | null; publicUrlEnabled: boolean };
 
 export function requireOwnerId(ctx: Pick<OwnerContext, "userId">): string {
   if (!ctx.userId)
@@ -56,9 +45,20 @@ export function ownerData(ctx: OwnerContext) {
   function writableDocument(document: CvDocument) {
     return sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId} AND ${user.deletionRequestedAt} IS NULL) AND ${cvImagesReady(userId, document)}`;
   }
-  function currentDocument(revision: number, document: CvDocument) {
-    return sql`EXISTS (SELECT 1 FROM cv_document INNER JOIN user ON user.id = cv_document.user_id
-      WHERE cv_document.user_id = ${userId} AND cv_document.revision = ${revision} AND user.deletion_requested_at IS NULL) AND ${cvImagesReady(userId, document)}`;
+  function sourceRevision(resumeId?: string | null) {
+    return resumeId == null
+      ? sql`COALESCE((SELECT revision FROM cv_document WHERE user_id = ${userId}), 0)`
+      : sql`(SELECT revision FROM cv_variant WHERE user_id = ${userId} AND id = ${resumeId})`;
+  }
+  function selectedSource(resumeId?: string | null) {
+    return sql`EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND deletion_requested_at IS NULL AND publication_resume_id IS ${resumeId ?? null})`;
+  }
+  function reviewedDocument(
+    values: PublicationValues,
+    document: CvDocument,
+    resumeId?: string | null,
+  ) {
+    return sql`${sourceRevision(resumeId)} = ${values.documentRevision} AND ${cvImagesReady(userId, document)}`;
   }
   return {
     userId,
@@ -149,7 +149,13 @@ export function ownerData(ctx: OwnerContext) {
     deleteVariant: async (id: string) => {
       const removed = await db
         .delete(cvVariant)
-        .where(and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)))
+        .where(
+          and(
+            eq(cvVariant.userId, userId),
+            eq(cvVariant.id, id),
+            sql`NOT EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND publication_resume_id = ${id})`,
+          ),
+        )
         .returning({ id: cvVariant.id });
       return removed.length > 0;
     },
@@ -240,25 +246,31 @@ export function ownerData(ctx: OwnerContext) {
       return written.length > 0;
     },
     async publish(
-      input: PublicationValues,
+      values: PublicationValues,
       document: CvDocument,
       publicUrlEnabled: boolean,
       previous?: PublicationState | null,
+      resumeId?: string | null,
     ) {
-      const values = publicationValues(input);
-      const currentDocumentPredicate = currentDocument(values.documentRevision, document);
+      const currentDocumentPredicate = and(
+        selectedSource(resumeId),
+        reviewedDocument(values, document, resumeId),
+      );
       const written = previous
         ? await db
             .update(publicCv)
             .set({
               ...values,
               publicUrlEnabled,
+              ...(!publicUrlEnabled && previous.shareToken == null
+                ? { shareToken: createShareToken() }
+                : {}),
               ...(publicUrlEnabled ? {} : { discoverable: false }),
             })
             .where(
               and(
                 eq(publicCv.userId, userId),
-                eq(publicCv.shareToken, previous.shareToken),
+                sql`${publicCv.shareToken} IS ${previous.shareToken ?? null}`,
                 eq(publicCv.publicUrlEnabled, previous.publicUrlEnabled),
                 currentDocumentPredicate,
               ),
@@ -275,11 +287,11 @@ export function ownerData(ctx: OwnerContext) {
       return written.length > 0;
     },
     async syncPublication(
-      input: PublicationValues,
+      values: PublicationValues,
       document: CvDocument,
       expectedShareToken: string,
+      resumeId?: string | null,
     ) {
-      const values = publicationValues(input);
       const written = await db
         .update(publicCv)
         .set(values)
@@ -287,11 +299,48 @@ export function ownerData(ctx: OwnerContext) {
           and(
             eq(publicCv.userId, userId),
             eq(publicCv.shareToken, expectedShareToken),
-            currentDocument(values.documentRevision, document),
+            selectedSource(resumeId),
+            reviewedDocument(values, document, resumeId),
           ),
         )
         .returning({ userId: publicCv.userId });
       return written.length > 0;
+    },
+    async setPublicationResume(
+      resumeId: string | null,
+      previousId: string | null,
+      review: {
+        publication: PublicationState;
+        values: PublicationValues;
+        document: CvDocument;
+      } | null,
+    ) {
+      const guard = and(
+        selectedSource(previousId),
+        review
+          ? and(
+              reviewedDocument(review.values, review.document, resumeId),
+              sql`EXISTS (SELECT 1 FROM public_cv WHERE user_id = ${userId} AND share_token IS ${review.publication.shareToken ?? null} AND public_url_enabled = ${Number(review.publication.publicUrlEnabled)})`,
+            )
+          : and(
+              resumeId == null ? undefined : sql`${sourceRevision(resumeId)} IS NOT NULL`,
+              sql`NOT EXISTS (SELECT 1 FROM public_cv WHERE user_id = ${userId})`,
+            ),
+      );
+      const select = db
+        .update(user)
+        .set({ publicationResumeId: resumeId, updatedAt: new Date() })
+        .where(and(eq(user.id, userId), guard))
+        .returning({ id: user.id });
+      if (!review) return (await select).length > 0;
+      const [, selected] = await db.batch([
+        db
+          .update(publicCv)
+          .set(review.values)
+          .where(and(eq(publicCv.userId, userId), guard)),
+        select,
+      ]);
+      return selected.length > 0;
     },
     async saveVariant(
       input: {
@@ -306,15 +355,11 @@ export function ownerData(ctx: OwnerContext) {
       payload: string,
     ) {
       const now = Math.floor(Date.now() / 1000);
-      const sourceRevision =
-        input.copyFromId == null
-          ? sql`COALESCE((SELECT revision FROM cv_document WHERE user_id = ${userId}), 0)`
-          : sql`(SELECT revision FROM cv_variant WHERE user_id = ${userId} AND id = ${input.copyFromId})`;
       const written = await db
         .insert(cvVariant)
         .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, ${payload}, 1, ${input.pdfOptions}, ${now}, ${now}, 1
         WHERE ${writableDocument(document)}
-        AND ${input.expectedRevision == null ? sql`1` : sql`${sourceRevision} = ${input.expectedRevision}`}
+        AND ${input.expectedRevision == null ? sql`1` : sql`${sourceRevision(input.copyFromId)} = ${input.expectedRevision}`}
         AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < ${cvResumeLimit}`)
         .onConflictDoNothing()
         .returning({ id: cvVariant.id });

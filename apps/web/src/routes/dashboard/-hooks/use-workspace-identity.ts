@@ -5,7 +5,9 @@ export interface WorkspaceIdentity {
   readonly handle: string;
 }
 
-export const WorkspaceProfileContext = createContext<WorkspaceIdentity | null>(null);
+export const WorkspaceProfileContext = createContext<
+  (WorkspaceIdentity & { readonly publicationResumeId?: string }) | null
+>(null);
 
 export function useWorkspaceProfile() {
   const identity = useContext(WorkspaceProfileContext);

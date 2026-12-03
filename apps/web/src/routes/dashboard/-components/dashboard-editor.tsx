@@ -3,10 +3,9 @@ import {
   resolveCvSectionLayout,
   createEmptyCvDocument,
 } from "@working-cv/cv-document";
-import { arrayMove } from "@dnd-kit/sortable";
 import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
@@ -31,7 +30,7 @@ import {
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
-import { DashboardEditorPanel } from "./dashboard-editor-panel";
+import { DashboardEditPanel } from "./dashboard-edit-panel";
 import { DashboardPreviewTools } from "./dashboard-preview-tools";
 import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import styles from "./dashboard-editor.module.css";
@@ -68,6 +67,7 @@ interface DashboardEditorProps {
   readonly shareToken?: string | null;
   readonly handle: string;
   readonly published: boolean;
+  readonly publicationSource: ReactNode;
   readonly preferredLocale?: LanguagePreference;
 }
 
@@ -101,6 +101,7 @@ function DashboardEditorContent({
   shareToken = null,
   handle,
   published,
+  publicationSource,
   preferredLocale,
 }: DashboardEditorProps & { readonly preferredLocale: LanguagePreference }) {
   const [document, setDocument] = useState(() =>
@@ -252,80 +253,6 @@ function DashboardEditorContent({
     setDocument,
   });
 
-  const handleReorderPositions = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const reordered = arrayMove(positions, fromIndex, toIndex);
-      const result = await actions.reorder(
-        "positions",
-        reordered.map((item) => item.id),
-      );
-      return result.draftSaved;
-    },
-    [actions, positions],
-  );
-
-  const handleReorderProjects = useCallback(
-    async (section: "projects" | "openSource", fromIndex: number, toIndex: number) => {
-      const reordered = arrayMove(
-        projects.filter((project) => (project.section ?? "projects") === section),
-        fromIndex,
-        toIndex,
-      ).values();
-      const result = await actions.reorder(
-        "projects",
-        projects.map((item) =>
-          (item.section ?? "projects") === section
-            ? (reordered.next().value?.id ?? item.id)
-            : item.id,
-        ),
-      );
-      return result.draftSaved;
-    },
-    [actions, projects],
-  );
-
-  const handleReorderEducations = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const result = await actions.reorder(
-        "educations",
-        arrayMove(educations, fromIndex, toIndex).map((item) => item.id),
-      );
-      return result.draftSaved;
-    },
-    [actions, educations],
-  );
-
-  const handleReorderCertifications = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const result = await actions.reorder(
-        "certifications",
-        arrayMove(certifications, fromIndex, toIndex).map((item) => item.id),
-      );
-      return result.draftSaved;
-    },
-    [actions, certifications],
-  );
-  const handleReorderPapers = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const result = await actions.reorder(
-        "papers",
-        arrayMove(papers, fromIndex, toIndex).map((item) => item.id),
-      );
-      return result.draftSaved;
-    },
-    [actions, papers],
-  );
-  const handleReorderAwards = useCallback(
-    async (fromIndex: number, toIndex: number) => {
-      const result = await actions.reorder(
-        "awards",
-        arrayMove(awards, fromIndex, toIndex).map((item) => item.id),
-      );
-      return result.draftSaved;
-    },
-    [actions, awards],
-  );
-
   const handleAvatarChange = useCallback(
     async (file: File) => {
       try {
@@ -364,7 +291,7 @@ function DashboardEditorContent({
       visibilityResult.current = resolve;
       setPreview({
         intent: nextVisibility,
-        expectedPublication: shareToken ? { shareToken, publicUrlEnabled } : null,
+        expectedPublication: published ? { shareToken, publicUrlEnabled } : null,
       });
     });
   };
@@ -556,38 +483,9 @@ function DashboardEditorContent({
             </Button>
           </Callout>
         ) : null}
-        <DashboardEditorPanel
-          actions={{
-            addCertification: actions.addCertification,
-            addPaper: actions.addPaper,
-            addAward: actions.addAward,
-            addEducation: actions.addEducation,
-            addPosition: actions.addPosition,
-            addProject: actions.addProject,
-            importProfileData: actions.importProfileData,
-            deleteCertification: actions.requestDeleteCertification,
-            deletePaper: actions.requestDeletePaper,
-            deleteAward: actions.requestDeleteAward,
-            deleteEducation: actions.requestDeleteEducation,
-            deletePosition: actions.requestDeletePosition,
-            deleteProject: actions.requestDeleteProject,
-            reorderCertifications: handleReorderCertifications,
-            reorderPapers: handleReorderPapers,
-            reorderAwards: handleReorderAwards,
-            reorderEducations: handleReorderEducations,
-            reorderPositions: handleReorderPositions,
-            reorderProjects: handleReorderProjects,
-            saveProfile: actions.saveProfile,
-            setExperienceTimelineVisibility: actions.setExperienceTimelineVisibility,
-            setAppearance: actions.setAppearance,
-            setSectionLayout: actions.setSectionLayout,
-            updateCertification: actions.updateCertification,
-            updatePaper: actions.updatePaper,
-            updateAward: actions.updateAward,
-            updateEducation: actions.updateEducation,
-            updatePosition: actions.updatePosition,
-            updateProject: actions.updateProject,
-          }}
+        <DashboardEditPanel
+          publicationSource={publicationSource}
+          actions={actions}
           activeSection={activeSection}
           sectionLayout={document.sectionLayout}
           avatarFallback={handle}
@@ -596,7 +494,6 @@ function DashboardEditorContent({
           papers={papers}
           awards={awards}
           educations={educations}
-          fetchError={actions.fetchError}
           onPreferredLocaleChange={handlePreferredLocaleChange}
           onAvatarChange={handleAvatarChange}
           onAvatarRemove={handleAvatarRemove}

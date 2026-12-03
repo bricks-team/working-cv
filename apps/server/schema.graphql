@@ -15,6 +15,7 @@ type Cv implements Node {
   id: ID!
   preferredLocale: String
   publicSnapshot: PublicCv
+  publicationResumeId: ID
   savedVersions: [CvVariant!]!
   shareToken: String
   username: String
@@ -88,6 +89,7 @@ type Mutation {
   saveDocument(input: CvDocumentInput!, resumeId: ID): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
   setPreferredLocale(locale: String!): Cv
+  setPublicationResume(input: PublicationResumeInput!): Cv
   syncPublishedCv(input: SyncPublishedCvInput!): Cv
   unpublishCv: Cv
 }
@@ -117,6 +119,7 @@ input PublicCvInput {
   expectedPublication: PublicationStateInput
   expectedRevision: Int!
   publicUrlEnabled: Boolean!
+  resumeId: ID
 }
 
 type PublicCvListing {
@@ -132,9 +135,16 @@ type PublicCvListingPage {
   nextCursor: String
 }
 
+input PublicationResumeInput {
+  expectedPublication: PublicationStateInput
+  expectedResumeId: ID
+  expectedRevision: Int
+  resumeId: ID
+}
+
 input PublicationStateInput {
   publicUrlEnabled: Boolean!
-  shareToken: String!
+  shareToken: String
 }
 
 type Query {
@@ -162,6 +172,7 @@ type SchoolSearchResult {
 input SyncPublishedCvInput {
   expectedRevision: Int!
   expectedShareToken: String!
+  resumeId: ID
 }
 
 input UsernameInput {

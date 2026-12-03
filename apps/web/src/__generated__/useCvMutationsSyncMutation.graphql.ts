@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7ee2adacb0019cce68cfdce5f22c1f20>>
+ * @generated SignedSource<<c97b9c9258d49a2e0f03901b09b6a5ae>>
  * @lightSyntaxTransform
  */
 
@@ -11,6 +11,7 @@ import { ConcreteRequest } from 'relay-runtime';
 export type SyncPublishedCvInput = {
   expectedRevision: number;
   expectedShareToken: string;
+  resumeId?: string | null | undefined;
 };
 export type useCvMutationsSyncMutation$variables = {
   input: SyncPublishedCvInput;

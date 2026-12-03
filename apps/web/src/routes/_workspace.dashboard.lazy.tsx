@@ -1,5 +1,6 @@
 import { createLazyFileRoute, getRouteApi } from "@tanstack/react-router";
 import { DashboardRoot } from "./dashboard/-components/dashboard-root";
+import { isAccountSettings } from "./dashboard/-components/settings-tabs";
 import { useWorkspaceProfile } from "./dashboard/-hooks/use-workspace-identity";
 import { getActiveSection } from "./_workspace.dashboard";
 
@@ -17,7 +18,9 @@ function DashboardRoute() {
   return (
     <DashboardRoot
       activeSection={section}
-      resumeId={search.resume}
+      resumeId={
+        isAccountSettings(section, search.tab) ? identity.publicationResumeId : search.resume
+      }
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}
     />

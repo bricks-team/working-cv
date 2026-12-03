@@ -60,18 +60,18 @@ function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
         ) : tab === "theme" ? (
           <SettingsCardSkeleton appearance="theme" rows={3} />
         ) : tab === "visibility" ? (
-          <SettingsCardSkeleton appearance="publishing" rows={5} />
+          <SettingsCardSkeleton appearance="publishing" rows={6} />
         ) : (
           <VStack gap="x6">
             {tab === "data" ? (
               <>
                 <SettingsCardSkeleton appearance="import" rows={2} />
-                <SettingsCardSkeleton appearance="export" rows={2} />
+                <SettingsCardSkeleton appearance="export" rows={1} />
               </>
             ) : (
               <>
                 <SettingsCardSkeleton appearance="preferences" rows={1} />
-                <SettingsCardSkeleton appearance="account" rows={1} />
+                <SettingsCardSkeleton appearance="account" rows={2} />
               </>
             )}
           </VStack>
@@ -113,17 +113,13 @@ function SettingsCardSkeleton({
           </Grid>
         ) : (
           Array.from({ length: rows }, (_, row) => (
-            <Grid
-              className="items-center @min-[26rem]:grid-cols-[minmax(0,1fr)_auto]"
-              gap="x2"
-              key={row}
-            >
-              <VStack gap="x1">
+            <Flex align="center" justify="between" gap="x3" wrap="wrap" key={row}>
+              <VStack className="min-w-0 flex-1 basis-48" gap="x1">
                 <Skeleton className="h-5 w-24" />
                 <Skeleton className="h-4 w-48 max-w-full" />
               </VStack>
               <Skeleton className="h-control-height-medium w-24" />
-            </Grid>
+            </Flex>
           ))
         )}
       </VStack>

@@ -120,6 +120,13 @@
       "when": 1796218956095,
       "tag": "0016_editable_resume_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796283008800,
+      "tag": "0017_account_publication_resume",
+      "breakpoints": true
     }
   ]
 }

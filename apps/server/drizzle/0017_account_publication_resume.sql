@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `publication_resume_id` text REFERENCES cv_variant(id);

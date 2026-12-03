@@ -41,6 +41,7 @@ export interface AccountExport {
     image: string | null;
     name: string;
     preferredLocale: string;
+    publicationResumeId: string | null;
     updatedAt: Date;
     username: string | null;
   };
@@ -361,6 +362,7 @@ export async function loadRuntimeAccountExport(
       image: owner.image,
       name: owner.name,
       preferredLocale: owner.preferredLocale,
+      publicationResumeId: owner.publicationResumeId,
       updatedAt: owner.updatedAt,
       username: owner.username,
     },

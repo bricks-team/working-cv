@@ -13,7 +13,7 @@
 }
 
 .publishing {
-  min-height: 714px;
+  min-height: 870px;
 }
 .theme {
   min-height: 1161px;
@@ -22,18 +22,30 @@
   min-height: 300px;
 }
 .export {
-  min-height: 294px;
+  min-height: 138px;
 }
 .preferences {
   min-height: 186px;
 }
 .account {
-  min-height: 159px;
+  min-height: 315px;
+}
+
+@container (max-width: 18.5rem) {
+  .publishing {
+    min-height: 945px;
+  }
+  .export {
+    min-height: 186px;
+  }
+  .account {
+    min-height: 363px;
+  }
 }
 
 @container (min-width: 26rem) {
   .publishing {
-    min-height: 513px;
+    min-height: 732px;
   }
   .theme {
     min-height: 981px;
@@ -42,26 +54,38 @@
     min-height: 204px;
   }
   .export {
+    min-height: 117px;
+  }
+  .preferences {
+    min-height: 138px;
+  }
+  .account {
     min-height: 225px;
   }
-  .preferences,
-  .account {
-    min-height: 138px;
+}
+
+@media (min-width: 40rem) {
+  @container (min-width: 26rem) {
+    .publishing {
+      min-height: 621px;
+    }
+    .account {
+      min-height: 246px;
+    }
   }
 }
 
 @container (min-width: 47rem) {
   .publishing {
-    min-height: 471px;
+    min-height: 558px;
   }
   .theme {
     min-height: 604px;
   }
-  .export {
+  .account {
     min-height: 204px;
   }
-  .preferences,
-  .account {
+  .preferences {
     min-height: 117px;
   }
 }

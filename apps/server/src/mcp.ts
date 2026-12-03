@@ -120,23 +120,25 @@ function registerTools(
     "get_cv",
     {
       description:
-        "Get the authenticated user's private CV document, public snapshot, username, locale, share token, and view statistics.",
+        "Get the owner's private résumé (default when resumeId is omitted), saved résumé IDs, account publication source, public snapshot, and statistics.",
       inputSchema: z.object({
         analyticsDays: z.number().int().min(1).max(90).default(30),
         analyticsFrom: z.iso.date().optional(),
         analyticsHours: z.number().int().min(1).max(48).optional(),
         analyticsTo: z.iso.date().optional(),
+        resumeId: z.string().optional(),
       }),
     },
-    ({ analyticsDays, analyticsFrom, analyticsHours, analyticsTo }) =>
+    ({ analyticsDays, analyticsFrom, analyticsHours, analyticsTo, resumeId }) =>
       run(MCP_READ_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
-          `query McpGetCv($days: Int!, $from: String, $hours: Int, $to: String) {
+          `query McpGetCv($days: Int!, $from: String, $hours: Int, $to: String, $resumeId: ID) {
             viewer {
               id avatarUrl username preferredLocale shareToken
-              document { payload revision version }
+              publicationResumeId savedVersions { id name }
+              document(resumeId: $resumeId) { payload revision version }
               publicSnapshot { payload version publicUrlEnabled discoverable }
               viewStats(days: $days, from: $from, hours: $hours, to: $to) {
                 totalViews windowUniques
@@ -150,6 +152,7 @@ function registerTools(
             from: analyticsFrom,
             hours: analyticsHours,
             to: analyticsTo,
+            resumeId,
           },
         ),
       ),
@@ -234,21 +237,22 @@ function registerTools(
     "save_cv",
     {
       description:
-        "Save a validated private CV document using the revision returned by get_cv. Use revision 0 for the first save. A conflict requires reading and merging the current document.",
+        "Save the same resumeId and revision read with get_cv. Omit resumeId for the default résumé. Use revision 0 for its first save. On conflict, read and merge again.",
       inputSchema: z.object({
         document: cvDocumentSchema,
+        resumeId: z.string().optional(),
         expectedRevision: z.number().int().min(0),
       }),
     },
-    ({ document, expectedRevision }) =>
+    ({ document, expectedRevision, resumeId }) =>
       run(MCP_EDIT_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
-          `mutation McpSaveCv($input: CvDocumentInput!) {
-            saveDocument(input: $input) { id document { revision } }
+          `mutation McpSaveCv($input: CvDocumentInput!, $resumeId: ID) {
+            saveDocument(input: $input, resumeId: $resumeId) { id document(resumeId: $resumeId) { revision } }
           }`,
-          { input: { expectedRevision, payload: JSON.stringify(document), version: 1 } },
+          { input: { expectedRevision, payload: JSON.stringify(document), version: 1 }, resumeId },
         ),
       ),
   );
@@ -257,12 +261,13 @@ function registerTools(
     "publish_cv",
     {
       description:
-        "Publish the saved private document at expectedRevision. Supply expectedPublication from get_cv (shareToken and publicUrlEnabled), or null when private. Hidden sections are excluded. publicUrlEnabled controls whether the username URL is online.",
+        "Publish the saved revision of the account's publicationResumeId. Omit resumeId for the default résumé. Supply expectedPublication from get_cv (shareToken and publicUrlEnabled), or null when private. Hidden sections are excluded. publicUrlEnabled controls the username URL.",
       inputSchema: z.object({
         expectedRevision: z.number().int().min(1),
+        resumeId: z.string().optional(),
         publicUrlEnabled: z.boolean(),
         expectedPublication: z
-          .object({ shareToken: z.string(), publicUrlEnabled: z.boolean() })
+          .object({ shareToken: z.string().nullable(), publicUrlEnabled: z.boolean() })
           .nullable(),
       }),
     },

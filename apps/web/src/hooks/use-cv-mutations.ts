@@ -179,7 +179,7 @@ export interface CvSaveResult {
 }
 
 export interface CvPublicationState {
-  readonly shareToken: string;
+  readonly shareToken: string | null;
   readonly publicUrlEnabled: boolean;
 }
 
@@ -221,8 +221,8 @@ export function useCvMutations({
   const publicationBusyRef = useRef(false);
   const publicationNeedsReview = useRef(published && publishedRevision < documentRevision);
   const publication = useMemo<CvPublicationState | null>(
-    () => (shareToken ? { shareToken, publicUrlEnabled } : null),
-    [shareToken, publicUrlEnabled],
+    () => (published ? { shareToken, publicUrlEnabled } : null),
+    [published, shareToken, publicUrlEnabled],
   );
   const pendingPublicationRef = useRef<PublicationAttempt | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{
@@ -273,21 +273,31 @@ export function useCvMutations({
             | undefined,
           errors: readonly unknown[] | null | undefined,
         ) => {
-          if (errors?.length || !cv?.shareToken || !cv.publicSnapshot) {
+          if (
+            errors?.length ||
+            !cv?.publicSnapshot ||
+            (!cv.publicSnapshot.publicUrlEnabled && !cv.shareToken)
+          ) {
             fail(errors?.some(isConflict));
             return;
           }
           attempt.onSuccess?.();
           finish(true);
         };
-        if (attempt.publicUrlEnabled === undefined) {
-          if (!attempt.expectedPublication) {
-            fail(true);
-            return;
-          }
+        const nextUrlEnabled =
+          attempt.publicUrlEnabled ?? attempt.expectedPublication?.publicUrlEnabled;
+        if (nextUrlEnabled === undefined) {
+          fail(true);
+          return;
+        }
+        if (
+          attempt.publicUrlEnabled === undefined &&
+          attempt.expectedPublication?.shareToken != null
+        ) {
           commitSync({
             variables: {
               input: {
+                resumeId,
                 expectedRevision: attempt.expectedRevision,
                 expectedShareToken: attempt.expectedPublication.shareToken,
               },
@@ -299,9 +309,10 @@ export function useCvMutations({
           commitPublish({
             variables: {
               input: {
+                resumeId,
                 expectedRevision: attempt.expectedRevision,
                 expectedPublication: attempt.expectedPublication,
-                publicUrlEnabled: attempt.publicUrlEnabled,
+                publicUrlEnabled: nextUrlEnabled,
               },
             },
             onCompleted: (response, errors) => completed(response.publishCv, errors),
@@ -309,7 +320,7 @@ export function useCvMutations({
           });
         }
       }),
-    [commitPublish, commitSync, onPublicationError],
+    [commitPublish, commitSync, onPublicationError, resumeId],
   );
 
   const persist = useCallback(
