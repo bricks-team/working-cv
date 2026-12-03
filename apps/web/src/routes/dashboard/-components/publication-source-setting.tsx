@@ -101,7 +101,7 @@ export function PublicationSourceSetting({
           aria-describedby="publication-source-description"
           render={
             <Button
-              className="w-40 max-w-full min-w-0"
+              className="w-fit max-w-[min(100%,24rem)] min-w-0 [&>span]:min-w-0"
               suffix={<SelectorIcon />}
               type="button"
               variant="outline"
@@ -109,7 +109,7 @@ export function PublicationSourceSetting({
             />
           }
         >
-          <Select.Value className="truncate">
+          <Select.Value className="block truncate">
             {savedVersions.find((entry) => entry.id === publicationResumeId)?.name ??
               m.workspace_resume_default()}
           </Select.Value>
