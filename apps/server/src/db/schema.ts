@@ -7,6 +7,7 @@ import {
   sqliteTable,
   text,
   uniqueIndex,
+  type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable(
@@ -20,6 +21,9 @@ export const user = sqliteTable(
     username: text("username").unique(),
     deletionRequestedAt: integer("deletion_requested_at", { mode: "timestamp" }),
     preferredLocale: text("preferred_locale").notNull().default("auto"),
+    publicationResumeId: text("publication_resume_id").references(
+      (): AnySQLiteColumn => cvVariant.id,
+    ),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),

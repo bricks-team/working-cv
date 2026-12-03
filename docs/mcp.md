@@ -53,9 +53,12 @@ See [operations](OPERATIONS.md) for cleanup and recovery constraints.
 3. For a first save, use `expectedRevision: 0`.
 4. On `CONFLICT`, read the latest document. Merge the changes, then retry the save.
 
+Omit `resumeId` to read or save the default résumé. For a named résumé, pass its ID from `savedVersions` to both tools. Only the résumé selected in account publishing settings can publish. Read its `publicationResumeId` and pass the same ID to `get_cv` and `publish_cv`; a null source means the default.
+
 `save_cv` changes only the private document.
 `publish_cv` requires the saved `expectedRevision`, explicit `publicUrlEnabled`, and the last observed `expectedPublication`.
 The publication value contains `shareToken` and `publicUrlEnabled`, or `null` for a private CV.
+Older public CVs can have a null share token without being private.
 If publication or the share token changes, read the latest state and obtain approval again.
 The server extracts public fields from the saved document. Do not send a separate public body.
 

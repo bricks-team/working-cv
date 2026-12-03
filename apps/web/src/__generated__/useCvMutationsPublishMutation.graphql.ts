@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b4e41a1b82e9861191032456ab2c1173>>
+ * @generated SignedSource<<3f4ab97551f17f1e37afa0ba1e0746a5>>
  * @lightSyntaxTransform
  */
 
@@ -12,10 +12,11 @@ export type PublicCvInput = {
   expectedPublication?: PublicationStateInput | null | undefined;
   expectedRevision: number;
   publicUrlEnabled: boolean;
+  resumeId?: string | null | undefined;
 };
 export type PublicationStateInput = {
   publicUrlEnabled: boolean;
-  shareToken: string;
+  shareToken?: string | null | undefined;
 };
 export type useCvMutationsPublishMutation$variables = {
   input: PublicCvInput;

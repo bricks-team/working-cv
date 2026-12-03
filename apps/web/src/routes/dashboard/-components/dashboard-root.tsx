@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { useFragment, useLazyLoadQuery } from "react-relay";
-import DashboardContentFragment from "~/__generated__/DashboardContent_viewer.graphql";
-import type { DashboardContent_viewer$key } from "~/__generated__/DashboardContent_viewer.graphql";
-import DashboardQueryRequest from "~/__generated__/DashboardQuery.graphql";
-import type { DashboardQuery as DashboardQueryType } from "~/__generated__/DashboardQuery.graphql";
+import DashboardContentFragment, {
+  type DashboardContent_viewer$key,
+} from "~/__generated__/DashboardContent_viewer.graphql";
+import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import { DashboardPanelSkeleton } from "./dashboard-skeleton";
+import { PublicationSourceSetting } from "./publication-source-setting";
 import { DashboardEditor } from "./dashboard-editor";
 import type { DashboardEditorSection } from "./dashboard-sections";
-import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+import { isLanguagePreference } from "~/lib/i18n/language-preference";
 
 interface DashboardRootProps {
   resumeId?: string;
@@ -25,37 +26,18 @@ export function DashboardRoot(props: DashboardRootProps) {
 }
 
 function DashboardContent({ activeSection, avatarUrl, handle, resumeId }: DashboardRootProps) {
-  const data = useLazyLoadQuery<DashboardQueryType>(
+  const { viewer } = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
     { resumeId },
-    { fetchPolicy: "store-only" },
+    { fetchPolicy: "store-or-network" },
   );
 
-  return (
-    <DashboardViewer
-      activeSection={activeSection}
-      avatarUrl={avatarUrl}
-      handle={handle}
-      resumeId={resumeId}
-      viewer={data.viewer}
-    />
-  );
-}
-
-function DashboardViewer({
-  activeSection,
-  avatarUrl,
-  handle,
-  viewer,
-  resumeId,
-}: DashboardRootProps & {
-  readonly viewer: DashboardContent_viewer$key | null | undefined;
-}) {
-  const data = useFragment(DashboardContentFragment, viewer);
+  const data = useFragment<DashboardContent_viewer$key>(DashboardContentFragment, viewer);
   if (!data || (resumeId && !data.document)) {
     return null;
   }
-  const publication = resumeId ? null : data.publicSnapshot;
+  const publication = (resumeId ?? null) === data.publicationResumeId ? data.publicSnapshot : null;
+  const locale = data.preferredLocale ?? "auto";
 
   return (
     <DashboardEditor
@@ -70,13 +52,12 @@ function DashboardViewer({
       publishedRevision={publication?.documentRevision ?? 0}
       discoverable={Boolean(publication?.discoverable)}
       publicUrlEnabled={publication?.publicUrlEnabled ?? true}
-      shareToken={resumeId ? null : (data.shareToken ?? null)}
-      published={Boolean(publication)}
-      preferredLocale={
-        isLanguagePreference(data.preferredLocale ?? "")
-          ? (data.preferredLocale as LanguagePreference)
-          : "auto"
+      shareToken={publication ? (data.shareToken ?? null) : null}
+      publicationSource={
+        <PublicationSourceSetting viewer={data} username={handle} avatarUrl={avatarUrl} />
       }
+      published={Boolean(publication)}
+      preferredLocale={isLanguagePreference(locale) ? locale : "auto"}
     />
   );
 }

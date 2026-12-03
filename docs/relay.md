@@ -13,7 +13,7 @@ Preserve the draft on save failure. If revisions conflict, read the document aga
 Keep Suspense boundaries inside persistent navigation. Range changes can defer query variables to keep the previous chart visible.
 
 Start routes serialize loader data. Do not serialize a `PreloadedQuery` or Relay environment through them.
-After authentication, the workspace layout starts the dashboard query with `store-and-network`. The editor and My CV read it with `store-only`.
+After authentication, the workspace layout starts the dashboard query for the selected résumé with `store-and-network`. My CV reads it with `store-only`. The editor uses `store-or-network` because publishing settings can request a different résumé from the one in the sidebar.
 Insights starts its own range query in the page.
 Before adding route preloading, define query retention, disposal, SSR isolation, and hydration.
 
@@ -38,6 +38,7 @@ Username and language mutations return `Cv`. An MCP alias preserves the language
 
 The versioned CV document is shared by web, GraphQL, MCP, encryption, history, and backup.
 Keep document writes atomic. Before you split document fields into mutations, replace the revision and publication checks.
+Publishing and syncing check both the private revision and the account's selected résumé ID. Switching a live source checks its reviewed revision, the previous source, token, and visibility in the same transaction that replaces the snapshot. An unset source ID means the default résumé.
 
 Papers use optional `papers` and `paperOrder` document fields. Each paper requires an identifier, title, and visibility.
 Optional fields include authors, venue, description, URL, and publication month in `startDate`.

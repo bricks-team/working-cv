@@ -34,6 +34,7 @@ import {
   type DashboardSection,
 } from "../dashboard/-components/dashboard-sections";
 import { DashboardPanelSkeleton } from "../dashboard/-components/dashboard-skeleton";
+import { isAccountSettings } from "../dashboard/-components/settings-tabs";
 import {
   WorkspaceIdentityContext,
   WorkspaceProfileContext,
@@ -51,15 +52,13 @@ export function WorkspaceLayout() {
   const fallback = <WorkspaceShell identity={identity} loading />;
   return (
     <WorkspaceIdentityContext value={updateIdentity}>
-      <WorkspaceProfileContext value={identity}>
-        <EditorChangesProvider>
-          <ClientOnly fallback={fallback}>
-            <Suspense fallback={fallback}>
-              <WorkspaceNavigation identity={identity} />
-            </Suspense>
-          </ClientOnly>
-        </EditorChangesProvider>
-      </WorkspaceProfileContext>
+      <EditorChangesProvider>
+        <ClientOnly fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <WorkspaceNavigation identity={identity} />
+          </Suspense>
+        </ClientOnly>
+      </EditorChangesProvider>
     </WorkspaceIdentityContext>
   );
 }
@@ -74,16 +73,20 @@ function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentit
   const stored = data.viewer?.document;
   const document = stored ? parseCvDocumentPayload(stored.payload, stored.version) : undefined;
   return (
-    <WorkspaceShell
-      identity={identity}
-      resumeSelector={{
-        resumes: data.viewer?.savedVersions ?? [],
-        revision: stored?.revision ?? (resume ? null : 0),
-      }}
-      previewBackgroundColor={(document?.appearance ?? defaultCvAppearance).backgroundColor}
-      publicUrlEnabled={!resume && (data.viewer?.publicSnapshot?.publicUrlEnabled ?? false)}
-      sectionLayout={document?.sectionLayout}
-    />
+    <WorkspaceProfileContext
+      value={{ ...identity, publicationResumeId: data.viewer?.publicationResumeId ?? undefined }}
+    >
+      <WorkspaceShell
+        identity={identity}
+        resumeSelector={{
+          resumes: data.viewer?.savedVersions ?? [],
+          revision: stored?.revision ?? (resume ? null : 0),
+        }}
+        previewBackgroundColor={(document?.appearance ?? defaultCvAppearance).backgroundColor}
+        publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
+        sectionLayout={document?.sectionLayout}
+      />
+    </WorkspaceProfileContext>
   );
 }
 
@@ -102,15 +105,20 @@ function WorkspaceShell({
   readonly loading?: boolean;
   readonly publicUrlEnabled?: boolean;
 }) {
-  const requestedSection = useRouterState({
-    select: ({ location }): DashboardSection =>
-      location.pathname === routes.insights
-        ? "insights"
-        : location.pathname === routes.mcp
-          ? "mcp"
-          : location.pathname === routes.me
-            ? "me"
-            : (getActiveSection(location.search.section) ?? "profile"),
+  const { requestedSection, accountSettings } = useRouterState({
+    select: ({ location }): { accountSettings: boolean; requestedSection: DashboardSection } => ({
+      accountSettings:
+        location.pathname === routes.dashboard &&
+        isAccountSettings(location.search.section, location.search.tab),
+      requestedSection:
+        location.pathname === routes.insights
+          ? "insights"
+          : location.pathname === routes.mcp
+            ? "mcp"
+            : location.pathname === routes.me
+              ? "me"
+              : (getActiveSection(location.search.section) ?? "profile"),
+    }),
   });
   const navigate = useNavigate();
   const router = useRouter();
@@ -137,7 +145,7 @@ function WorkspaceShell({
           ) : activeSection === "insights" || activeSection === "mcp" ? null : (
             <DashboardPanelSkeleton activeSection={activeSection} />
           )
-        ) : resumeSelector?.revision === null ? (
+        ) : resumeSelector?.revision === null && !accountSettings ? (
           <EmptyState
             title={m.workspace_resume_missing()}
             action={

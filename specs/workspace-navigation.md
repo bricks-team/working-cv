@@ -14,7 +14,13 @@ Ordinary clicks use the router and do not request another document.
 Changes to a section URL's search parameters do not rerun the shared session loader.
 The active entry follows the URL, including back and forward navigation.
 The résumé selector appears above the section list on desktop and in the mobile drawer. Without a résumé ID, the workspace opens the existing default résumé. A named résumé has its own edit revision and keeps its selection across sections, private preview, and reloads.
-Creating a named résumé asks once whether to start blank or copy the selected résumé's saved contents. A copy has no public link. Editing or exporting it does not change the source document or the default résumé's publication.
+Creating a named résumé asks once whether to start blank or copy the selected résumé's saved contents. New copies are private. Switching the editor never switches the public résumé.
+
+## Settings scope
+
+Layout, theme, file import, and PDF export use the résumé selected in the sidebar. Publishing and account settings are shared. The account tab includes the JSON download for all account data.
+
+Publishing settings select the résumé for the username URL and share link. Existing accounts use their default résumé. Choosing a résumé while private does not publish it. When a link is live, the owner must preview and confirm the replacement. Changing the source keeps the username, share token, visibility, and directory preference. Only the linked résumé can update that snapshot.
 
 ## Draft protection
 

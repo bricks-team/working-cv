@@ -1,3 +1,4 @@
+import { encodeWebpWithinLimit, loadImage } from "./image-processing";
 import type { Pica } from "pica";
 
 const MAX_EDGE_PX = 1600;
@@ -38,7 +39,13 @@ export async function processCvGalleryImage(file: File): Promise<ProcessedCvGall
       if (!context) throw new Error("Canvas is unavailable");
       context.drawImage(image, 0, 0);
     }
-    const blob = await encodeWebp(imageResizer, canvas);
+    const blob = await encodeWebpWithinLimit(
+      imageResizer,
+      canvas,
+      WEBP_QUALITIES,
+      MAX_OUTPUT_BYTES,
+    );
+    if (!blob) throw new Error("Processed image exceeds the upload limit");
     return {
       file: new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "cv-image"}.webp`, {
         lastModified: Date.now(),
@@ -50,29 +57,4 @@ export async function processCvGalleryImage(file: File): Promise<ProcessedCvGall
   } finally {
     URL.revokeObjectURL(sourceUrl);
   }
-}
-
-async function encodeWebp(
-  imageResizer: Pica,
-  canvas: HTMLCanvasElement,
-  qualityIndex = 0,
-): Promise<Blob> {
-  const quality = WEBP_QUALITIES[qualityIndex];
-  if (quality === undefined) {
-    throw new Error("Processed image exceeds the upload limit");
-  }
-  const blob = await imageResizer.toBlob(canvas, "image/webp", quality);
-  if (blob.size <= MAX_OUTPUT_BYTES) return blob;
-  return encodeWebp(imageResizer, canvas, qualityIndex + 1);
-}
-
-function loadImage(source: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.addEventListener("load", () => resolve(image), { once: true });
-    image.addEventListener("error", () => reject(new Error("Image could not be decoded")), {
-      once: true,
-    });
-    image.src = source;
-  });
 }

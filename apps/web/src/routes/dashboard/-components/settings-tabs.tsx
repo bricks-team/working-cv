@@ -4,6 +4,10 @@ import { m } from "~/paraglide/messages";
 const settingsTabs = ["layout", "visibility", "theme", "data", "account"] as const;
 export type SettingsTab = (typeof settingsTabs)[number];
 
+export function isAccountSettings(section: unknown, tab: unknown): boolean {
+  return section === "settings" && (tab === "visibility" || tab === "account");
+}
+
 export function resolveSettingsTab(value: unknown): SettingsTab {
   return settingsTabs.find((tab) => tab === value) ?? "layout";
 }

@@ -5,6 +5,7 @@ import { isAccountDeletionRecorded } from "~/account-deletion-ledger";
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {
+  publicationResumeId?: string | null;
   document?: CvDocumentSource;
   resumeId?: string | null;
   avatarUrl?: string | null;

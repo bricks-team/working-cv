@@ -1,5 +1,9 @@
 import { GraphQLError } from "graphql";
-import { createPublicCvDocument, parseCvDocumentPayload } from "@working-cv/cv-document";
+import {
+  createEmptyCvDocument,
+  createPublicCvDocument,
+  parseCvDocumentPayload,
+} from "@working-cv/cv-document";
 import type { GraphQLContext } from "./graphql/context";
 import { validationError } from "./graphql/inputs";
 import { observeOperation } from "./operation-logging";
@@ -51,17 +55,28 @@ export async function saveCvDocument(
   });
 }
 
-async function publicationDocument(ctx: GraphQLContext, expectedRevision: number) {
+async function publicationDocument(
+  ctx: GraphQLContext,
+  expectedRevision: number,
+  resumeId?: string | null,
+  allowEmptyDefault = false,
+) {
   const data = ownerData(ctx);
   const { userId } = data;
   assertRevision(expectedRevision);
-  const stored = await data.document();
-  if (!stored || stored.revision !== expectedRevision) documentConflict();
+  const stored = await data.document(resumeId);
+  if (
+    (stored?.revision ?? 0) !== expectedRevision ||
+    (!stored && (resumeId != null || !allowEmptyDefault))
+  )
+    documentConflict();
   const document = createPublicCvDocument(
-    parseDocumentPayload(
-      await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
-      stored.version,
-    ),
+    stored
+      ? parseDocumentPayload(
+          await ctx.documentCipher.decrypt(stored.payload, userId, stored.version),
+          stored.version,
+        )
+      : createEmptyCvDocument(),
   );
   return {
     data,
@@ -75,7 +90,7 @@ async function publicationDocument(ctx: GraphQLContext, expectedRevision: number
         document.profile?.contactLocation === undefined
           ? document.profile?.location?.trim() || null
           : null,
-      documentRevision: stored.revision,
+      documentRevision: expectedRevision,
       updatedAt: new Date(),
     },
     document,
@@ -88,14 +103,24 @@ export async function publishCvDocument(
     expectedRevision: number;
     publicUrlEnabled: boolean;
     expectedPublication?: PublicationState | null;
+    resumeId?: string | null;
   },
 ) {
   return observeOperation("cv.publish", async () => {
     const { data, userId, values, document } = await publicationDocument(
       ctx,
       input.expectedRevision,
+      input.resumeId,
     );
-    if (!(await data.publish(values, document, input.publicUrlEnabled, input.expectedPublication)))
+    if (
+      !(await data.publish(
+        values,
+        document,
+        input.publicUrlEnabled,
+        input.expectedPublication,
+        input.resumeId,
+      ))
+    )
       documentConflict();
     return { userId };
   });
@@ -103,17 +128,51 @@ export async function publishCvDocument(
 
 export async function syncPublishedCvDocument(
   ctx: GraphQLContext,
-  input: { expectedRevision: number; expectedShareToken: string },
+  input: { expectedRevision: number; expectedShareToken: string; resumeId?: string | null },
 ) {
   return observeOperation("cv.sync", async () => {
     const { data, userId, values, document } = await publicationDocument(
       ctx,
       input.expectedRevision,
+      input.resumeId,
     );
-    if (!(await data.syncPublication(values, document, input.expectedShareToken)))
+    if (!(await data.syncPublication(values, document, input.expectedShareToken, input.resumeId)))
       documentConflict();
     return { userId };
   });
+}
+
+export async function setPublicationResume(
+  ctx: GraphQLContext,
+  input: {
+    resumeId?: string | null;
+    expectedResumeId?: string | null;
+    expectedPublication?: PublicationState | null;
+    expectedRevision?: number | null;
+  },
+) {
+  const data = ownerData(ctx);
+  let review = null;
+  if (input.expectedPublication) {
+    if (input.expectedRevision == null)
+      throw validationError("Review the selected résumé before publishing");
+    const { values, document } = await publicationDocument(
+      ctx,
+      input.expectedRevision,
+      input.resumeId,
+      true,
+    );
+    review = { values, document, publication: input.expectedPublication };
+  }
+  if (
+    !(await data.setPublicationResume(
+      input.resumeId ?? null,
+      input.expectedResumeId ?? null,
+      review,
+    ))
+  )
+    documentConflict();
+  return { userId: data.userId, publicationResumeId: input.resumeId ?? null };
 }
 
 export async function loadCvHistory(ctx: GraphQLContext) {

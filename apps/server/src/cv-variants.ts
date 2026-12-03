@@ -86,5 +86,8 @@ export async function applyCvVariant(ctx: GraphQLContext, id: string, expectedRe
 }
 
 export async function deleteCvVariant(ctx: GraphQLContext, id: string) {
-  return ownerData(ctx).deleteVariant(id);
+  const data = ownerData(ctx);
+  if (!(await data.deleteVariant(id)) && (await data.profile())?.publicationResumeId === id) {
+    throw validationError("Select another résumé in publishing settings before deleting this one");
+  }
 }
