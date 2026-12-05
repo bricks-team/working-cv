@@ -14,10 +14,11 @@ import {
   SchoolFilledIcon,
   UserFilledIcon,
 } from "@working-cv/icon";
-import { Avatar, Box, Menu, SideNavigation } from "@working-cv/design-system";
+import { Avatar, Box, Menu, SideNavigation, Skeleton } from "@working-cv/design-system";
 import type { MouseEvent, ReactNode } from "react";
 import type { CvSection } from "~/components/cv-view";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
+import { getDashboardShellActions } from "./dashboard-shell-config";
 import { ResumeSelector, type ResumeSelectorData } from "./resume-selector";
 
 export interface DashboardAction {
@@ -27,7 +28,7 @@ export interface DashboardAction {
 
 interface DashboardNavigationContentProps {
   readonly resumeSelector?: ResumeSelectorData;
-  readonly actions: readonly DashboardAction[];
+  readonly actions?: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
   readonly connectionsLabel: string;
@@ -89,9 +90,9 @@ export function DashboardNavigationContent({
       <SideNavigation.Group>
         <ResumeSelector data={resumeSelector} onNavigate={onNavigate} />
       </SideNavigation.Group>
-      <SideNavigation.Group>
+      <SideNavigation.Group aria-busy={actions === undefined || undefined}>
         <SideNavigation.GroupLabel>{sectionsLabel}</SideNavigation.GroupLabel>
-        {actions.map((action) => (
+        {actions?.map((action) => (
           <SideNavigation.Item
             current={action.section === activeSection}
             data-telemetry-click={`dashboard.navigation.${action.section}`}
@@ -111,7 +112,13 @@ export function DashboardNavigationContent({
             <SideNavigation.ItemPrefixIcon svg={sectionIcons[action.section]} />
             <SideNavigation.ItemLabel>{action.label}</SideNavigation.ItemLabel>
           </SideNavigation.Item>
-        ))}
+        )) ??
+          getDashboardShellActions().map(({ section }) => (
+            <SideNavigation.Item aria-hidden="true" inert key={section} render={<div />}>
+              <Skeleton className="size-5 shrink-0" />
+              <Skeleton className="ml-dimension-2 h-3 w-20 group-data-[side-navigation-state=collapsed]/side-navigation:hidden" />
+            </SideNavigation.Item>
+          ))}
       </SideNavigation.Group>
       <SideNavigation.Group>
         <SideNavigation.GroupLabel>{analyticsLabel}</SideNavigation.GroupLabel>

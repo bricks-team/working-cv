@@ -21,7 +21,7 @@ import type { ResumeSelectorData } from "./resume-selector";
 
 interface DashboardShellProps {
   readonly resumeSelector?: ResumeSelectorData;
-  readonly actions: readonly DashboardAction[];
+  readonly actions?: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
   readonly connectionsLabel: string;
