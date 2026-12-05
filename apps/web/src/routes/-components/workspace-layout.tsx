@@ -157,7 +157,7 @@ function WorkspaceShell({
       resumeSelector={resumeSelector}
       insightsHref={router.buildLocation({ to: routes.insights }).href}
       mcpHref={router.buildLocation({ to: routes.mcp }).href}
-      actions={loading ? [] : getDashboardShellActions(sectionLayout)}
+      actions={loading ? undefined : getDashboardShellActions(sectionLayout)}
       activeSection={activeSection}
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}
