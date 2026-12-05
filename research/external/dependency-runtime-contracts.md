@@ -15,6 +15,7 @@
 - [Glob cancellation advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
 - [Glob ignore pattern advisory](https://github.com/advisories/GHSA-qxr8-q827-836c)
 - [Minimatch amplification advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+- [Minimatch cache advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
 
 - [MDN form-action directive](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action)
 
@@ -32,6 +33,7 @@
 - Use the server's ignored `.env` file for local secrets. If `.dev.vars` exists, Wrangler ignores the values in `.env`.
 - Resolve the docgen plugin's Glob 13 dependency to Glob 14.0.6 until its dependency range includes a fixed release.
 - Glob 14 supports Node 22 and depends on Minimatch 11. Verify the plugin through the Storybook build.
+- Keep Glob within its current range and update Minimatch to a patched 11.x release for the cache advisory.
 
 ## Do Not Adopt
 

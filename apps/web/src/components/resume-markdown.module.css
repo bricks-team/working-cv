@@ -8,6 +8,7 @@
 
 .root :is(pre, code) {
   font: inherit;
+  font-family: var(--font-mono);
 }
 
 .root pre,
