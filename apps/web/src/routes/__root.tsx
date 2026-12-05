@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts, useRouter } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import "~/lib/i18n/locale-strategy";
 import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
@@ -51,7 +51,7 @@ export function createRootHead() {
 
 export const Route = createRootRoute({
   component: RootRoute,
-  errorComponent: RootError,
+  errorComponent: () => <ErrorContent />,
   head: createRootHead,
   notFoundComponent: RootNotFound,
   onError: (error) => console.error("Unhandled route error", error),
@@ -114,19 +114,6 @@ function SkipLink() {
     >
       {m.accessibility_skip_to_content()}
     </a>
-  );
-}
-
-function RootError() {
-  const router = useRouter();
-  return (
-    <ErrorContent
-      description={m.error_description()}
-      goHome={m.error_go_home()}
-      retry={() => void router.invalidate()}
-      title={m.error_title()}
-      tryAgain={m.error_try_again()}
-    />
   );
 }
 

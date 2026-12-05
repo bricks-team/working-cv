@@ -1,37 +1,34 @@
 import { Button } from "@working-cv/design-system";
 import { routes } from "~/constants/routes";
+import { m } from "~/paraglide/messages";
 import { FeedbackPageContent } from "./feedback-page-content";
 
-interface ErrorContentProps {
-  description: string;
-  goHome: string;
-  retry: () => void;
-  title: string;
-  tryAgain: string;
-}
-
-export function ErrorContent({ title, description, tryAgain, goHome, retry }: ErrorContentProps) {
+export function ErrorContent({
+  retry = () => window.location.reload(),
+}: {
+  readonly retry?: () => void;
+}) {
   return (
     <FeedbackPageContent
       actions={
         <>
           <Button className="min-w-28" onClick={retry} shape="rounded" size="large" type="button">
-            {tryAgain}
+            {m.error_try_again()}
           </Button>
           <Button.Link
             className="min-w-28 bg-surface-subtle"
-            render={<a aria-label={goHome} href={routes.home} />}
+            render={<a aria-label={m.error_go_home()} href={routes.home} />}
             shape="rounded"
             size="large"
             variant="ghost"
           >
-            {goHome}
+            {m.error_go_home()}
           </Button.Link>
         </>
       }
-      description={description}
+      description={m.error_description()}
       descriptionRole="alert"
-      title={title}
+      title={m.error_title()}
     />
   );
 }
