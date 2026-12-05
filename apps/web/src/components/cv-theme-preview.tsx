@@ -1,3 +1,4 @@
+import { cn } from "@working-cv/design-system";
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import { m } from "~/paraglide/messages";
@@ -5,6 +6,7 @@ import { m } from "~/paraglide/messages";
 interface CvThemePreviewProps {
   readonly backgroundColor: string;
   readonly borderColor?: string;
+  readonly className?: string;
   readonly compact?: boolean;
   readonly headline?: string;
   readonly label: string;
@@ -15,6 +17,7 @@ interface CvThemePreviewProps {
 export function CvThemePreview({
   backgroundColor,
   borderColor,
+  className,
   compact = false,
   headline,
   label,
@@ -32,7 +35,10 @@ export function CvThemePreview({
     return (
       <span
         aria-hidden="true"
-        className="flex aspect-[1.5] min-h-dimension-16 w-full flex-col gap-dimension-1-5 overflow-hidden rounded-control-small border p-dimension-2"
+        className={cn(
+          "flex aspect-[1.5] min-h-dimension-16 w-full flex-col gap-dimension-1-5 overflow-hidden rounded-control-small border p-dimension-2",
+          className,
+        )}
         style={style}
       >
         <span className="text-heading font-semibold leading-none">Aa</span>
@@ -55,7 +61,7 @@ export function CvThemePreview({
   return (
     <figure
       aria-label={label}
-      className="min-w-0 rounded-container border p-dimension-6"
+      className={cn("min-w-0 rounded-container border p-dimension-6", className)}
       style={style}
     >
       <figcaption className="sr-only">{label}</figcaption>
