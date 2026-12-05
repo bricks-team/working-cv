@@ -3,6 +3,7 @@ import { Button, EmptyState } from "@working-cv/design-system";
 import { useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import {
+  CatchBoundary,
   ClientOnly,
   getRouteApi,
   Link,
@@ -13,6 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { Suspense, useReducer } from "react";
 import { MyCvPending } from "./my-cv-pending";
+import { ErrorContent } from "~/components/error-content";
 import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { ResumeSelectorData } from "../dashboard/-components/resume-selector";
@@ -45,6 +47,8 @@ const workspaceRoute = getRouteApi("/_workspace");
 
 export function WorkspaceLayout() {
   const { session } = workspaceRoute.useLoaderData();
+  const { resume } = workspaceRoute.useSearch();
+  const [fetchKey, retry] = useReducer((count: number) => count + 1, 0);
   const [identity, updateIdentity] = useReducer(
     (current: WorkspaceIdentity, patch: Partial<WorkspaceIdentity>) => ({ ...current, ...patch }),
     { avatarUrl: session.user.image ?? undefined, handle: session.user.username ?? "" },
@@ -54,21 +58,40 @@ export function WorkspaceLayout() {
     <WorkspaceIdentityContext value={updateIdentity}>
       <EditorChangesProvider>
         <ClientOnly fallback={fallback}>
-          <Suspense fallback={fallback}>
-            <WorkspaceNavigation identity={identity} />
-          </Suspense>
+          <CatchBoundary
+            errorComponent={({ reset }) => (
+              <ErrorContent
+                retry={() => {
+                  retry();
+                  reset();
+                }}
+              />
+            )}
+            getResetKey={() => resume}
+          >
+            <Suspense fallback={fallback}>
+              <WorkspaceNavigation fetchKey={fetchKey} identity={identity} resume={resume} />
+            </Suspense>
+          </CatchBoundary>
         </ClientOnly>
       </EditorChangesProvider>
     </WorkspaceIdentityContext>
   );
 }
 
-function WorkspaceNavigation({ identity }: { readonly identity: WorkspaceIdentity }) {
-  const { resume } = workspaceRoute.useSearch();
+function WorkspaceNavigation({
+  fetchKey,
+  identity,
+  resume,
+}: {
+  readonly fetchKey: number;
+  readonly identity: WorkspaceIdentity;
+  readonly resume?: string;
+}) {
   const data = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
     { resumeId: resume },
-    { fetchPolicy: "store-and-network" },
+    { fetchKey, fetchPolicy: "store-and-network" },
   );
   const stored = data.viewer?.document;
   const document = stored ? parseCvDocumentPayload(stored.payload, stored.version) : undefined;
