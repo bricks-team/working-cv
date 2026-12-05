@@ -6,6 +6,7 @@
 @theme {
   --font-sans: var(--font-family-sans);
   --font-serif: Georgia, "Times New Roman", Times, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
   --text-base: 15px;
 

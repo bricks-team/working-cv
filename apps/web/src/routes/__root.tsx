@@ -13,6 +13,7 @@ import { getLocale } from "~/paraglide/runtime";
 import { createPageHead } from "~/lib/page-metadata";
 import { getThemeBootstrapScript } from "~/lib/theme";
 import appCss from "~/styles/globals.css?url";
+import "@fontsource-variable/geist-mono/wght.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 export function createRootHead() {
