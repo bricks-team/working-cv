@@ -219,11 +219,12 @@ export function ProfileSettingsForm({
         <ChipTab.Panel value="theme">
           <SettingsSection title={m.profile_form_theme_settings()}>
             <ThemeSettings
-              appearance={appearance.value}
+              appearance={initialAppearance}
               name={previewName}
               headline={previewHeadline}
-              disabled={!onAppearanceChange || appearance.changing}
-              onChange={(nextAppearance) => void appearance.change(nextAppearance)}
+              disabled={!onAppearanceChange}
+              onChange={appearance.change}
+              saving={appearance.changing}
             />
           </SettingsSection>
         </ChipTab.Panel>
