@@ -545,7 +545,13 @@ function CvPdfDocument({
             {item.organization ? (
               <Text style={styles.entrySubtitle}>{item.organization}</Text>
             ) : null}
-            {item.description ? <Text style={styles.entrySubtitle}>{item.description}</Text> : null}
+            {item.description ? (
+              id === "awards" ? (
+                <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
+              ) : (
+                <Text style={styles.entrySubtitle}>{item.description}</Text>
+              )
+            ) : null}
             {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
           </PdfEntry>
         ))}
