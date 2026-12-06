@@ -8,8 +8,7 @@
 
 ## Adopt
 
-- Cache content-hashed JavaScript, CSS, and fonts under /assets/ for one year without revalidation. Changed content receives a new URL.
-- Set this policy in the Cloudflare Static Assets `_headers` file. Check that the build output includes it.
+- Use long-lived caching only for fingerprinted assets. Changed bytes must receive a new URL.
 
 ## Do Not Adopt
 

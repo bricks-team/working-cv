@@ -7,6 +7,3 @@ The [registry](registry.json) links each clause to implementation.
 | ---------------------------------------------------- | ----------------------------------------------- |
 | Persistent navigation and page loading               | [Workspace navigation](workspace-navigation.md) |
 | Normalized state, request lifetime, and owner access | [Relay and GraphQL](relay.md)                   |
-
-Run `bun run quality:specs` after changing a spec, clause, or evidence path.
-The checker validates bindings and paths. It does not confirm acceptance.

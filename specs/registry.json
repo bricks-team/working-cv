@@ -42,10 +42,6 @@
         ]
       },
       {
-        "anchor": "request-lifetime",
-        "source": ["apps/web/src/lib/relay/environment.ts"]
-      },
-      {
         "anchor": "owner-identity",
         "source": ["apps/server/src/graphql/types.ts", "apps/server/src/mcp.ts"]
       }

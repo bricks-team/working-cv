@@ -42,9 +42,6 @@
 
 ## Adopt
 
-- Use github-slugger for GitHub heading anchors. Pass the rendered heading text and reuse the slugger within each document.
-- Use the configured Inlang plugin version to parse message catalogs. Compare inputs and markup names across locales.
-
 - Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Verify rule changes with the installed CLI.
 - Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
 - Separate static authoring checks from browser evidence for focus, reduced motion, and narrow-screen reflow.
@@ -56,16 +53,10 @@
 - Keep the release age gate. Review explicit upgrade ranges and refresh transitive resolutions only within their owning dependency contracts.
 
 - Use patched TanStack server-function boundaries. Verify `react-start` 1.168.60 and `start-server-core` 1.169.39 or later in the lockfile.
-- Run audits, production builds, and browser checks. Follow `docs/QUALITY.md` for complete dependency auditing.
 - Keep multipart parsing disabled and update the affected dependencies. Test both the request boundary and package patch.
 - Use a narrow Bun override only when upstream pins a vulnerable range or fixes require a different major.
 - Restrict the esbuild override to Drizzle Kit's old range. Run type, unit, and D1 integration checks. When Drizzle Kit fixes the range, remove the override.
 - Use Bun workspace filters. Do not add a task runner with an unpatched vulnerable cache dependency.
-- React Compiler is not enabled. Oxlint rejects synchronous state updates in effects through `react/set-state-in-effect`.
-- Compiler-specific refs, purity, static-component, and manual-memoization diagnostics are disabled.
-- Retain hook dependency and call-order checks. Enable type-aware Oxlint and install `oxlint-tsgolint` explicitly.
-- Reject unused lint-disable directives. Limit commit scopes to repository workspaces.
-- Keep Husky as the local hook runner and disable it during CI installation.
 
 ## Do Not Adopt
 

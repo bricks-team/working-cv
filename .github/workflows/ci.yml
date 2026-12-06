@@ -54,6 +54,8 @@ jobs:
       - run: bun run build
         env:
           VITE_SERVER_URL: https://api.working.cv
+      - name: Check the generated route tree used by workspace validation
+        run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
       - run: bun run --filter @working-cv/web verify:cloudflare
 
   readiness:

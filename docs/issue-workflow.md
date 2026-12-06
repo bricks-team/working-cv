@@ -25,8 +25,6 @@ Keep dependencies and unverified acceptance on the issue. Do not copy task statu
 
 Create a `<type>/<description>` branch. Do not push to `main`.
 Stage only files for this change.
-Use a Conventional Commit scope: `web`, `ui`, `icon`, `typescript-config`, or `root`. Use `root` for server changes. Include generated output only when its source contract changed.
-Use an English Conventional Commit title and description for the pull request.
 Link the issue. State the problem, the resulting behavior, the checks that ran, and any remaining gaps.
 Use the [writing policy](technical-writing.md) and [quality contract](QUALITY.md).
 

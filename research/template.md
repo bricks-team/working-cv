@@ -1,8 +1,6 @@
 # Research template
 
-Use descriptive kebab-case paths under `external/` or `internal/`.
 Follow [technical writing](../docs/technical-writing.md).
-In each Local Evidence section, list the existing repository-relative source paths in backticks.
 
 ## External evidence
 

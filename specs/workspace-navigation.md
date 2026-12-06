@@ -5,7 +5,6 @@
 Dashboard, My CV, insights, and MCP share one authenticated layout.
 Ordinary navigation keeps the sidebar mounted, including its collapsed state.
 Only the page panel changes during data loading. On refresh, its placeholder matches the requested section and disappears when its content is ready.
-If users have not accepted the current terms and privacy policy, they complete onboarding before they enter the workspace.
 
 ## Link behavior
 

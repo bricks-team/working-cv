@@ -12,12 +12,7 @@
 
 ## Adopt
 
-- Use compound Root, List, Trigger, and Panel components with `value`, `defaultValue`, and `onValueChange`.
-- Base UI Tabs owns tab roles, selected state, roving tabindex, and arrow navigation.
-- Unselected chips use `background-neutral-weak` and its hover token. Selected chips use inverted-neutral background and pressed tokens.
-- Theme-specific semantic pairs prevent incorrect dark hover colors. Limit hover rules to devices with hover support.
-- Use pill radii and 8px gaps. For medium chips, use a 36px minimum height and 14px horizontal padding. For large chips, use 40px and 16px.
-- Use medium weight. Disabled chips change cursor and opacity without another background token.
+- Use the Base UI tab primitive for accessible keyboard behavior. Select theme-specific semantic pairs to avoid incorrect dark hover colors.
 
 ## Do Not Adopt
 
