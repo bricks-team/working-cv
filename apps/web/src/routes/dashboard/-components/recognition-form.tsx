@@ -16,6 +16,7 @@ import {
 import { SelectorIcon } from "@working-cv/icon";
 import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
+import { MarkdownFieldHeader } from "./markdown-field-header";
 
 type RecognitionFormProps = {
   readonly inDialog?: boolean;
@@ -189,7 +190,11 @@ export function RecognitionForm(props: RecognitionFormProps) {
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId={`${prefix}-description`}>
-                <Field.Label>{m.paper_form_description()}</Field.Label>
+                {isAward ? (
+                  <MarkdownFieldHeader label={m.paper_form_description()} />
+                ) : (
+                  <Field.Label>{m.paper_form_description()}</Field.Label>
+                )}
                 <Textarea
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
