@@ -2,17 +2,11 @@
 
 ## Install tools and dependencies
 
-Use the latest release of the Node major version in [`.node-version`](../.node-version).
-The root [`package.json`](../package.json) pins Bun and declares the Node version range.
-Wrangler and Vite run with Node. Repository scripts and dependency installation use Bun.
-
 1. Select a compatible Node version.
 2. Install the pinned [Bun](https://bun.com/docs/installation) version.
 3. Run `bun install --frozen-lockfile` at the repository root.
 4. Generate GraphQL, Relay, and Paraglide outputs with `bun run codegen`.
 5. Install Aside CLI and verify access with `aside --version`.
-
-The repository disables Bun's automatic environment file loading with `env = false` in the root, web, and server Bun configuration files. Vite and Wrangler load their own environment files.
 
 ## Configure local authentication
 
@@ -40,7 +34,6 @@ Never put server secrets in a `VITE_` variable.
 ## Run the workspaces
 
 Run `bun run dev` to start the API, web application, and Storybook.
-The API command applies local D1 migrations before starting Wrangler.
 
 | Workspace | Command                                      | Address                 |
 | --------- | -------------------------------------------- | ----------------------- |

@@ -13,7 +13,6 @@
 
 - Keep page queries and colocated child fragments with generated artifacts.
 - Use stable object IDs for query and mutation normalization. Node refetch preserves identity fields and applies owner authorization.
-- Let Relay own normalized caching. Cancel abandoned requests through the network observable.
 - Keep bounded samples distinct from paginated connections.
 
 ## Do Not Adopt

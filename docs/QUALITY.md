@@ -12,19 +12,12 @@ Run the checks for the changed contract first. Before you push, run the local au
 | Build all workspaces                                                   | `bun run build`                 |
 | Local non-browser gate                                                 | `bun run verify:local`          |
 
-Use Bun workspace filters for workspace commands. Exclude the root from recursive commands.
-Build in dependency order, including development dependencies. Run development servers in parallel.
-The pre-push hook runs the non-browser `bun run verify:local` gate.
 Use Aside CLI for local browser verification. Record the actions, observed results, and cleanup on the pull request.
 If Aside is unavailable, report the limitation. Do not substitute another local browser automation tool.
 
-The security audit includes direct and transitive production and development dependencies.
 An advisory or registry failure stops verification. Deprecation notices alone do not stop it.
 Do not add advisory exceptions. Prefer compatible security patches and verify their complete regression.
 
-GitHub runs separate quality and production build jobs.
-Release readiness passes only if both jobs succeed.
-Draft pull requests skip these jobs until they become ready for review.
 Use Release readiness as the required merge check.
 
 ## Check PDF record boundaries
@@ -39,7 +32,6 @@ Use the supported runtimes described in [local development](development.md).
 Review registry metadata with `bun info <package>` and check upstream release notes.
 Use `bun add <package>@<range>` in each workspace that declares the dependency. Keep its dependency scope unchanged.
 Keep coupled packages, including TanStack Start and its Router dependency, on compatible versions.
-Keep the minimum release age in [`bunfig.toml`](../bunfig.toml).
 
 Use `bun update <package>` to refresh resolutions within their declared ranges.
 Review each resolution and patch against its consumer. Remove it when the upstream dependency no longer needs it.
@@ -47,7 +39,6 @@ Record compatibility decisions and primary sources in [research](../research/REA
 
 Run `bun install --frozen-lockfile` after updating manifests and the lockfile.
 Inspect peer warnings and generated changes before running `bun run verify:local`.
-Include Cloudflare output verification with `bun run --filter @working-cv/web verify:cloudflare` after the production build.
 
 ## Turn observed failures into lint rules
 
@@ -59,16 +50,7 @@ Before you enable a rule, run it in every affected workspace. Fix violations and
 Test failing examples and valid counterexamples through Oxlint, including variants, templates, comments, and conditional expressions.
 Keep diagnostics attached to source locations. Do not replace a token automatically when its meaning is uncertain.
 
-| Rule                           | Contract                                                                               | Evidence beyond lint                      |
-| ------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `design/semantic-utilities`    | Static classes use declared semantic colors, radii, spacing, typography, and durations | Rendered themes, focus, and layout        |
-| `design/reduced-press-motion`  | Press transforms require `motion-safe`; static resets remain valid                     | Actual pressed state under reduced motion |
-| `design/layout-prop-conflicts` | JSX classes do not override inline layout props or fixed stack direction               | Responsive control order and text width   |
-
-The plugin checks JSX classes, `className` properties, and named class or recipe constants and functions.
-The plugin checks class helpers only in those positions. It does not check helpers in labels or other text.
 Flex and stack components set display through inline styles. Use `Box` when responsive classes must control display.
-The plugin does not evaluate dynamic classes, CSS modules, or computed styles.
 Application aliases remain scoped to the web application. Shared components and stories use design-system tokens.
 
 Use browser regression for clipping, heading structure, loading geometry, and interaction failures.
@@ -85,9 +67,6 @@ Exclude skeleton previews from interaction and the accessibility tree.
 Compare relevant images before and after a visual change.
 Operate the actual links, buttons, forms, and keyboard flow.
 A screenshot alone cannot establish functional acceptance.
-
-Paraglide development output uses `.artifacts/paraglide-dev`; production and type checks use `src/paraglide`.
-Separate output paths prevent the development server from deleting verification inputs.
 
 ## Delivery evidence
 

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +24,17 @@ if (!(existsSync(server) && existsSync(client))) {
 const missing = requiredAssets.filter((name) => !existsSync(resolve(client, name)));
 if (missing.length > 0) {
   throw new Error(`Cloudflare web build is missing brand assets: ${missing.join(", ")}`);
+}
+
+const staticHeaders = await readFile(resolve(client, "_headers"), "utf8");
+if (
+  !/^\/assets\/\*\r?\n[ \t]+Cache-Control: public, max-age=31536000, immutable\r?$/m.test(
+    staticHeaders,
+  )
+) {
+  throw new Error(
+    "Serve fingerprinted /assets/ with public, one-year immutable caching in _headers",
+  );
 }
 
 const immutableAssets = await readdir(resolve(client, "assets"));
@@ -82,7 +93,7 @@ globalThis.fetch = async (input, init) => {
     forwardedCookie = request.headers.get("cookie");
     return Response.json(
       {
-        legalAccepted: true,
+        legalAccepted: forwardedCookie !== "session=legal-pending",
         session: { id: "test-session" },
         user: { id: "test-user", username: "ssr-check" },
       },
@@ -116,6 +127,29 @@ globalThis.fetch = async (input, init) => {
 };
 
 try {
+  await Promise.all(
+    ["/dashboard", "/me", "/insights", "/mcp"].flatMap((path) =>
+      [
+        [null, "/login"],
+        ["session=legal-pending", "/onboarding/getting-started"],
+      ].map(async ([cookie, target]) => {
+        const url = new URL(path, "https://www.working.cv");
+        const response = await handler.fetch(
+          new Request(url, { headers: cookie ? { cookie } : undefined }),
+        );
+        const location = response.headers.get("location");
+        if (
+          response.status < 300 ||
+          response.status >= 400 ||
+          !location ||
+          new URL(location, url).pathname !== target
+        ) {
+          throw new Error(`Workspace route ${path} must redirect incomplete sessions to ${target}`);
+        }
+      }),
+    ),
+  );
+
   const cvResponse = await handler.fetch(new Request("https://www.working.cv/ssr-check"));
   const cvHtml = await cvResponse.text();
   if (

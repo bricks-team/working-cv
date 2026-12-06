@@ -21,7 +21,6 @@
 ## Provenance
 
 - JSON Resume defines basics, work, education, skills, and projects in sequence, and its official theme follows that order.
-- The default order places education, projects, certifications, papers, and awards after experience. Open source is optional and disabled by default.
 - Europass places personal details, work, education, skills, and additional information in sequence. Projects belong to additional information.
 
 ## Local Evidence
