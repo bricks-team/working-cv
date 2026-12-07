@@ -48,9 +48,7 @@ export function TagPickerField({
     () =>
       draft && !normalizedDraft
         ? []
-        : canCreate
-          ? [...availableCandidates, normalizedDraft]
-          : availableCandidates,
+        : [...availableCandidates, ...(canCreate ? [normalizedDraft] : [])],
     [availableCandidates, canCreate, draft, normalizedDraft],
   );
 

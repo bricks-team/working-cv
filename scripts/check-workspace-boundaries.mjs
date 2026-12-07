@@ -49,12 +49,10 @@ function findForbiddenImports(source, file, { directories, imports }) {
       ].includes(node.type)
     ) {
       const target = node.source ?? node.argument;
-      const specifier =
-        target?.type === "StringLiteral"
-          ? target.value
-          : target?.type === "TemplateLiteral" && target.expressions.length === 0
-            ? target.quasis[0].value.cooked
-            : null;
+      let specifier = null;
+      if (target?.type === "StringLiteral") specifier = target.value;
+      else if (target?.type === "TemplateLiteral" && target.expressions.length === 0)
+        specifier = target.quasis[0].value.cooked;
       if (specifier) {
         const targetPath = specifier.startsWith(".") ? resolve(dirname(file), specifier) : null;
         if (

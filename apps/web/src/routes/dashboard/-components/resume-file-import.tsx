@@ -53,13 +53,11 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
       setSelected(createSelection(nextDraft));
     } catch (caught) {
       const code = caught instanceof Error && "code" in caught ? caught.code : "invalid_file";
-      setError(
-        code === "file_too_large"
-          ? m.profile_form_resume_file_too_large()
-          : code === "no_supported_data"
-            ? m.profile_form_resume_file_unsupported()
-            : m.profile_form_resume_file_invalid(),
-      );
+      let message;
+      if (code === "file_too_large") message = m.profile_form_resume_file_too_large();
+      else if (code === "no_supported_data") message = m.profile_form_resume_file_unsupported();
+      else message = m.profile_form_resume_file_invalid();
+      setError(message);
     } finally {
       setParsing(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

@@ -258,12 +258,9 @@ function PdfMarkdownBlocks({
   return blocks.map((node, index) => {
     const key = `${node.type}-${node.position?.start.offset}-${node.position?.end.offset}`;
     const previous = blocks[index - 1];
-    const marginTop =
-      previous?.type === "heading" && previous.depth <= markdownHeading.levels.length
-        ? markdownHeading.after * pointsPerPixel
-        : previous
-          ? markdownBody.paragraphGap * pointsPerPixel
-          : 0;
+    let marginTop = previous ? markdownBody.paragraphGap * pointsPerPixel : 0;
+    if (previous?.type === "heading" && previous.depth <= markdownHeading.levels.length)
+      marginTop = markdownHeading.after * pointsPerPixel;
 
     switch (node.type) {
       case "paragraph":
@@ -480,9 +477,10 @@ function CvPdfDocument({
     .join("\n");
   const locale = getLocale();
   const localizedFontFamily = localizedPdfFontFamilies[locale];
-  const fontFamily = localizedFontFamily
-    ? [localizedFontFamily, pdfFontFamilies.full]
-    : supportsPretendardPdfSubset(fontText)
+  let fontFamily: string | string[];
+  if (localizedFontFamily) fontFamily = [localizedFontFamily, pdfFontFamilies.full];
+  else
+    fontFamily = supportsPretendardPdfSubset(fontText)
       ? pdfFontFamilies.subset
       : pdfFontFamilies.full;
 
@@ -545,12 +543,11 @@ function CvPdfDocument({
             {item.organization ? (
               <Text style={styles.entrySubtitle}>{item.organization}</Text>
             ) : null}
-            {item.description ? (
-              id === "awards" ? (
-                <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
-              ) : (
-                <Text style={styles.entrySubtitle}>{item.description}</Text>
-              )
+            {item.description && id === "awards" ? (
+              <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
+            ) : null}
+            {item.description && id !== "awards" ? (
+              <Text style={styles.entrySubtitle}>{item.description}</Text>
             ) : null}
             {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
           </PdfEntry>

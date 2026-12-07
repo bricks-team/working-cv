@@ -53,7 +53,7 @@ export function ViewsChart({
             aria-hidden={loading || undefined}
             aria-label={empty || loading ? undefined : m.insights_window_views()}
             role={empty || loading ? undefined : "group"}
-            className={`mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4 ${series.length > 90 ? "gap-0" : series.length > 30 ? "gap-px" : "gap-1"}`}
+            className={`mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4 ${series.length > 90 ? "gap-0" : ""} ${series.length > 30 && series.length <= 90 ? "gap-px" : ""} ${series.length <= 30 ? "gap-1" : ""}`}
             data-insights-chart=""
           >
             {empty ? (
@@ -86,16 +86,11 @@ export function ViewsChart({
                       }
                     }}
                     onKeyDown={(event) => {
-                      const next =
-                        event.key === "ArrowRight"
-                          ? Math.min(series.length - 1, index + 1)
-                          : event.key === "ArrowLeft"
-                            ? Math.max(0, index - 1)
-                            : event.key === "Home"
-                              ? 0
-                              : event.key === "End"
-                                ? series.length - 1
-                                : null;
+                      let next = null;
+                      if (event.key === "ArrowRight") next = Math.min(series.length - 1, index + 1);
+                      else if (event.key === "ArrowLeft") next = Math.max(0, index - 1);
+                      else if (event.key === "Home") next = 0;
+                      else if (event.key === "End") next = series.length - 1;
                       if (next === null) return;
                       event.preventDefault();
                       document.getElementById(`${id}-${next}`)?.focus();

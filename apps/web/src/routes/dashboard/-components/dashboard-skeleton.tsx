@@ -57,11 +57,10 @@ function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
               <Button disabled>{m.cv_section_layout_save()}</Button>
             </LayoutSkeleton>
           </Box>
-        ) : tab === "theme" ? (
-          <SettingsCardSkeleton appearance="theme" rows={3} />
-        ) : tab === "visibility" ? (
-          <SettingsCardSkeleton appearance="publishing" rows={6} />
-        ) : (
+        ) : null}
+        {tab === "theme" ? <SettingsCardSkeleton appearance="theme" rows={3} /> : null}
+        {tab === "visibility" ? <SettingsCardSkeleton appearance="publishing" rows={6} /> : null}
+        {tab !== "layout" && tab !== "theme" && tab !== "visibility" ? (
           <VStack gap="x6">
             {tab === "data" ? (
               <>
@@ -75,7 +74,7 @@ function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
               </>
             )}
           </VStack>
-        )}
+        ) : null}
       </Box>
     </Box>
   );
@@ -162,19 +161,15 @@ function DashboardPanelPreview({
           <LayoutSkeleton>
             <Button disabled prefix={<PlusIcon />} size="small" variant="outline">
               <Button.Label>
-                {activeSection === "positions"
-                  ? m.dashboard_add_position()
-                  : activeSection === "educations"
-                    ? m.dashboard_add_education()
-                    : activeSection === "projects"
-                      ? m.dashboard_add_project()
-                      : activeSection === "openSource"
-                        ? m.cv_add_open_source()
-                        : activeSection === "papers"
-                          ? m.dashboard_add_paper()
-                          : activeSection === "awards"
-                            ? m.award_form_add()
-                            : m.dashboard_add_certification()}
+                {{
+                  positions: m.dashboard_add_position,
+                  educations: m.dashboard_add_education,
+                  projects: m.dashboard_add_project,
+                  openSource: m.cv_add_open_source,
+                  papers: m.dashboard_add_paper,
+                  awards: m.award_form_add,
+                  certifications: m.dashboard_add_certification,
+                }[activeSection]()}
               </Button.Label>
             </Button>
           </LayoutSkeleton>

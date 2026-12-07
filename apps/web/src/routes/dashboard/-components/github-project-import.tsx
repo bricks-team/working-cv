@@ -44,15 +44,12 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
       if (results.length === 0) setError(m.profile_form_github_empty());
     } catch (caught) {
       const code = caught instanceof GitHubRepositoryError ? caught.code : "request_failed";
-      setError(
-        code === "invalid_username"
-          ? m.profile_form_github_invalid_username()
-          : code === "not_found"
-            ? m.profile_form_github_not_found()
-            : code === "rate_limited"
-              ? m.profile_form_github_rate_limited()
-              : m.profile_form_github_request_failed(),
-      );
+      let message;
+      if (code === "invalid_username") message = m.profile_form_github_invalid_username();
+      else if (code === "not_found") message = m.profile_form_github_not_found();
+      else if (code === "rate_limited") message = m.profile_form_github_rate_limited();
+      else message = m.profile_form_github_request_failed();
+      setError(message);
       setRepositories([]);
       setSelected(new Set());
     } finally {

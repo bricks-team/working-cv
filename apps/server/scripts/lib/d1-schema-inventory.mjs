@@ -102,14 +102,12 @@ function normalizeSnapshot(snapshot) {
                   !(section === "columns" && key === "position") &&
                   !(section === "indexColumns" && key === "cid" && row.column_name != null),
               )
-              .map(([key, value]) => [
-                key,
-                key === "sql" && row.type === "table"
-                  ? normalizeTableSql(value, row.table_name)
-                  : key === "sql" || key === "default_value"
-                    ? normalizeSql(value)
-                    : value,
-              ]),
+              .map(([key, value]) => {
+                if (key === "sql" && row.type === "table")
+                  return [key, normalizeTableSql(value, row.table_name)];
+                if (key === "sql" || key === "default_value") return [key, normalizeSql(value)];
+                return [key, value];
+              }),
           ),
         )
         .toSorted((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right))),

@@ -173,22 +173,18 @@ const layoutPropConflicts = {
           const parts = splitVariants(candidate);
           const utility = parts.pop();
           if (parts.some((part) => /[&*]/.test(part))) continue;
-          const property =
+          let property = null;
+          if (
             /^(?:block|inline(?:-(?:block|flex|grid|table))?|flex|grid|table(?:-(?:caption|cell|column|column-group|footer-group|header-group|row-group|row))?|flow-root|contents|list-item|hidden)$/.test(
               utility,
             )
-              ? "display"
-              : /^(?:flex-row|flex-col)(?:-reverse)?$/.test(utility)
-                ? "direction"
-                : utility.startsWith("items-")
-                  ? "align"
-                  : utility.startsWith("justify-")
-                    ? "justify"
-                    : /^flex-(?:no)?wrap(?:-reverse)?$/.test(utility)
-                      ? "wrap"
-                      : /^gap(?:-[xy])?-/.test(utility)
-                        ? "gap"
-                        : null;
+          )
+            property = "display";
+          else if (/^(?:flex-row|flex-col)(?:-reverse)?$/.test(utility)) property = "direction";
+          else if (utility.startsWith("items-")) property = "align";
+          else if (utility.startsWith("justify-")) property = "justify";
+          else if (/^flex-(?:no)?wrap(?:-reverse)?$/.test(utility)) property = "wrap";
+          else if (/^gap(?:-[xy])?-/.test(utility)) property = "gap";
           if (property && props.has(property))
             context.report({
               node,

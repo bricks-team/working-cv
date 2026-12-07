@@ -226,7 +226,7 @@ function sectionBlocks(
       const hasLocation =
         (section === "experience" || section === "education") &&
         isLocationLine(block[dateIndex - 1] ?? "");
-      const headerLines = section === "projects" ? 1 : hasLocation ? 3 : 2;
+      const headerLines = section === "projects" ? 1 : 2 + Number(hasLocation);
       return Math.max((ranges[index - 1] ?? -1) + 1, dateIndex - headerLines);
     });
     return starts.map((start, index) => block.slice(start, starts[index + 1]));
@@ -952,12 +952,9 @@ async function extractPdfText(file: File) {
               unsafeUrl?: unknown;
               url?: unknown;
             };
-            const url =
-              typeof candidate.url === "string"
-                ? candidate.url
-                : typeof candidate.unsafeUrl === "string"
-                  ? candidate.unsafeUrl
-                  : null;
+            let url = null;
+            if (typeof candidate.url === "string") url = candidate.url;
+            else if (typeof candidate.unsafeUrl === "string") url = candidate.unsafeUrl;
             const rect = Array.isArray(candidate.rect) ? candidate.rect : null;
             return url && typeof candidate.overlaidText === "string" && rect
               ? [

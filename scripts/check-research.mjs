@@ -90,7 +90,7 @@ export function validateResearchNote(source, type, pathExists = existsSync) {
 export function researchFiles(root = process.cwd()) {
   return repositoryFiles(root, ["research/external", "research/internal"])
     .filter((file) => file.endsWith(".md"))
-    .toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+    .toSorted((left, right) => Number(left > right) - Number(left < right));
 }
 
 function researchType(file) {

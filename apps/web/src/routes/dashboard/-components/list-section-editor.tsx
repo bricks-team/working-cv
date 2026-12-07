@@ -89,11 +89,9 @@ export function ListSectionEditor<TItem extends ListItem>({
     : null;
 
   const editorTitle =
-    editTarget?.kind === "new"
-      ? addLabel
-      : selectedItem
-        ? `${editLabel} ${getTitle(selectedItem)}`
-        : addLabel;
+    editTarget?.kind !== "new" && selectedItem
+      ? `${editLabel} ${getTitle(selectedItem)}`
+      : addLabel;
 
   const requestDelete = (id: string) => {
     setEditTarget(null);

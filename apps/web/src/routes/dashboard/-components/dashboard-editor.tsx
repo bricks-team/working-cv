@@ -467,6 +467,9 @@ function DashboardEditorContent({
     .with(null, () => "")
     .exhaustive();
 
+  let visibility: "public" | "unlisted" | "private" = "private";
+  if (published) visibility = publicUrlEnabled ? "public" : "unlisted";
+
   return (
     <Box className={styles.ready} data-dashboard-ready="">
       <>
@@ -510,7 +513,7 @@ function DashboardEditorContent({
           profile={profile}
           discoverable={discoverable}
           preferredLocale={preferredLocale}
-          visibility={published ? (publicUrlEnabled ? "public" : "unlisted") : "private"}
+          visibility={visibility}
           projects={projects}
           appearance={document.appearance ?? defaultCvAppearance}
           username={handle}

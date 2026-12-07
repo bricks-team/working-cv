@@ -20,8 +20,7 @@ const imageSelect =
 
 function assertRegistered(image: RegisteredImage | null) {
   if (
-    !image ||
-    image.state !== "ready" ||
+    image?.state !== "ready" ||
     image.ownerId !== image.userId ||
     image.deletionRequestedAt !== null ||
     !isCvImageObjectKey(image.userId, image.imageId, image.objectKey)

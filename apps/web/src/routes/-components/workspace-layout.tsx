@@ -12,7 +12,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { Suspense, useReducer } from "react";
+import { Suspense, useReducer, type ReactNode } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { ErrorContent } from "~/components/error-content";
 import { routes } from "~/constants/routes";
@@ -129,19 +129,20 @@ function WorkspaceShell({
   readonly publicUrlEnabled?: boolean;
 }) {
   const { requestedSection, accountSettings } = useRouterState({
-    select: ({ location }): { accountSettings: boolean; requestedSection: DashboardSection } => ({
-      accountSettings:
+    select: ({ location }): { accountSettings: boolean; requestedSection: DashboardSection } => {
+      const account =
         location.pathname === routes.dashboard &&
-        isAccountSettings(location.search.section, location.search.tab),
-      requestedSection:
-        location.pathname === routes.insights
-          ? "insights"
-          : location.pathname === routes.mcp
-            ? "mcp"
-            : location.pathname === routes.me
-              ? "me"
-              : (getActiveSection(location.search.section) ?? "profile"),
-    }),
+        isAccountSettings(location.search.section, location.search.tab);
+      let section: DashboardSection;
+      if (location.pathname === routes.insights) section = "insights";
+      else if (location.pathname === routes.mcp) section = "mcp";
+      else if (location.pathname === routes.me) section = "me";
+      else section = getActiveSection(location.search.section) ?? "profile";
+      return {
+        accountSettings: account,
+        requestedSection: section,
+      };
+    },
   });
   const navigate = useNavigate();
   const router = useRouter();
@@ -150,6 +151,24 @@ function WorkspaceShell({
   const activeSection = loading
     ? requestedSection
     : resolveDashboardSection(requestedSection, sectionLayout);
+
+  let editorPanel: ReactNode = <Outlet />;
+  if (loading) {
+    if (activeSection === "me") editorPanel = <MyCvPending />;
+    else if (activeSection === "insights" || activeSection === "mcp") editorPanel = null;
+    else editorPanel = <DashboardPanelSkeleton activeSection={activeSection} />;
+  } else if (resumeSelector?.revision === null && !accountSettings) {
+    editorPanel = (
+      <EmptyState
+        title={m.workspace_resume_missing()}
+        action={
+          <Button.Link render={<Link to={routes.dashboard} search={{ resume: undefined }} />}>
+            {m.workspace_resume_open_default()}
+          </Button.Link>
+        }
+      />
+    );
+  }
 
   return (
     <DashboardShell
@@ -161,26 +180,7 @@ function WorkspaceShell({
       activeSection={activeSection}
       avatarUrl={identity.avatarUrl}
       handle={identity.handle}
-      editorPanel={
-        loading ? (
-          activeSection === "me" ? (
-            <MyCvPending />
-          ) : activeSection === "insights" || activeSection === "mcp" ? null : (
-            <DashboardPanelSkeleton activeSection={activeSection} />
-          )
-        ) : resumeSelector?.revision === null && !accountSettings ? (
-          <EmptyState
-            title={m.workspace_resume_missing()}
-            action={
-              <Button.Link render={<Link to={routes.dashboard} search={{ resume: undefined }} />}>
-                {m.workspace_resume_open_default()}
-              </Button.Link>
-            }
-          />
-        ) : (
-          <Outlet />
-        )
-      }
+      editorPanel={editorPanel}
       onAction={(section) => void navigate({ to: routes.dashboard, search: { section } })}
       onInsights={() => void navigate({ to: routes.insights })}
       onMcp={() => void navigate({ to: routes.mcp })}

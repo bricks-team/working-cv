@@ -97,12 +97,10 @@ export function RecognitionForm(props: RecognitionFormProps) {
             <form.Field
               name="title"
               validators={{
-                onSubmit: ({ value }) =>
-                  !value.trim()
-                    ? isAward
-                      ? m.award_form_title_required()
-                      : m.paper_form_title_required()
-                    : undefined,
+                onSubmit: ({ value }) => {
+                  if (value.trim()) return undefined;
+                  return isAward ? m.award_form_title_required() : m.paper_form_title_required();
+                },
               }}
             >
               {(field) => (
@@ -255,13 +253,10 @@ export function RecognitionForm(props: RecognitionFormProps) {
           </Button>
         ) : null}
         <Button loading={isSubmitting} type="submit">
-          {isAward
-            ? mode === "edit"
-              ? m.award_form_update()
-              : m.award_form_add()
-            : mode === "edit"
-              ? m.paper_form_update()
-              : m.paper_form_add()}
+          {isAward && mode === "edit" ? m.award_form_update() : null}
+          {isAward && mode !== "edit" ? m.award_form_add() : null}
+          {!isAward && mode === "edit" ? m.paper_form_update() : null}
+          {!isAward && mode !== "edit" ? m.paper_form_add() : null}
         </Button>
       </Dialog.Footer>
     </Box>

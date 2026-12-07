@@ -86,11 +86,9 @@ export function createCvImageHandler({
       } catch {
         return imageNotFound();
       }
-      const cv = route.sharePrefix
-        ? isShareToken(identifier)
-          ? await getSharedCv(identifier)
-          : null
-        : await getPublicCv(identifier);
+      let cv;
+      if (route.sharePrefix) cv = isShareToken(identifier) ? await getSharedCv(identifier) : null;
+      else cv = await getPublicCv(identifier);
       if (!cv) return imageNotFound();
       try {
         if (!payloadReferencesImage(cv.payload, cv.version, route.imageId)) return imageNotFound();

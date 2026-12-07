@@ -307,7 +307,7 @@ function main() {
       const findings = markdown
         ? checkMarkdown(source, {
             template,
-            headingRoot: file.endsWith(".md") && !drafts.length ? (template ? 2 : 1) : undefined,
+            headingRoot: file.endsWith(".md") && !drafts.length ? 1 + Number(template) : undefined,
           })
         : checkComments(source, file);
       if (markdown && !drafts.length) findings.push(...checkDocumentLinks(source, file, root));

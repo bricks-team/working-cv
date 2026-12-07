@@ -11,9 +11,7 @@ export interface WheelOption {
 }
 
 function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return globalThis.window?.matchMedia("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
 function scrollToIndex(column: HTMLDivElement | null, index: number, smooth: boolean) {

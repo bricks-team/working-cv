@@ -68,8 +68,9 @@ function dayRange(from: string, to: string, now = new Date()): InsightsRange {
   const end = to > today ? today : to;
   const earliest = new Date(`${end}T00:00:00.000Z`);
   earliest.setUTCDate(earliest.getUTCDate() - 364);
+  const boundedFrom = from > end ? end : from;
   return {
-    from: from > end ? end : from < toUtcDay(earliest) ? toUtcDay(earliest) : from,
+    from: boundedFrom < toUtcDay(earliest) ? toUtcDay(earliest) : boundedFrom,
     hours: null,
     to: end,
   };
