@@ -63,7 +63,7 @@ function Snackbar({
       {...props}
       align="center"
       aria-hidden={open ? undefined : true}
-      aria-live={open ? (variant === "danger" ? "assertive" : "polite") : undefined}
+      aria-live={open ? ({ danger: "assertive", positive: "polite" } as const)[variant] : undefined}
       data-snackbar-content=""
       data-state={open ? "open" : "closed"}
       className={cn(
@@ -74,7 +74,7 @@ function Snackbar({
         className,
       )}
       gap="x2"
-      role={open ? (variant === "danger" ? "alert" : "status") : undefined}
+      role={open ? { danger: "alert", positive: "status" }[variant] : undefined}
     >
       {variant === "positive" ? (
         <span

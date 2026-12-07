@@ -452,7 +452,8 @@ export function resolveViewStatsRange(
       requestedFrom <= requestedTo ? [requestedFrom, requestedTo] : [requestedTo, requestedFrom];
     const to = end > today ? today : end;
     const earliest = shiftDay(to, -(MAX_VIEW_STATS_DAYS - 1));
-    return { from: start > to ? to : start < earliest ? earliest : start, to };
+    const from = start > to ? to : start;
+    return { from: from < earliest ? earliest : from, to };
   }
 
   const span = Math.min(Math.max(input.days ?? DEFAULT_VIEW_STATS_DAYS, 1), MAX_VIEW_STATS_DAYS);

@@ -53,11 +53,8 @@ export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox
           keepMounted
           render={(indicatorProps, state) => (
             <Checkmark {...indicatorProps}>
-              {state.indeterminate ? (
-                <MinusIcon size={12} />
-              ) : state.checked ? (
-                <CheckIcon size={12} />
-              ) : null}
+              {state.indeterminate ? <MinusIcon size={12} /> : null}
+              {!state.indeterminate && state.checked ? <CheckIcon size={12} /> : null}
             </Checkmark>
           )}
         />

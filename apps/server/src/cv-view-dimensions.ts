@@ -25,25 +25,16 @@ export function viewDimensions(
   origin: string | null,
 ): ViewDimensions {
   const ua = userAgent.slice(0, 1024);
-  const browser = /Edg(?:e|A|iOS)?\//.test(ua)
-    ? "Edge"
-    : /OPR\/|Opera\//.test(ua)
-      ? "Opera"
-      : /SamsungBrowser\//.test(ua)
-        ? "Samsung Internet"
-        : /Firefox\/|FxiOS\//.test(ua)
-          ? "Firefox"
-          : /Chrome\/|CriOS\//.test(ua)
-            ? "Chrome"
-            : /Safari\//.test(ua)
-              ? "Safari"
-              : "other";
-  const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua)
-    ? "tablet"
-    : /Mobile|iPhone|iPod/i.test(ua)
-      ? "mobile"
-      : /Windows NT|Macintosh|X11|CrOS/i.test(ua)
-        ? "desktop"
-        : "other";
+  let browser = "other";
+  if (/Edg(?:e|A|iOS)?\//.test(ua)) browser = "Edge";
+  else if (/OPR\/|Opera\//.test(ua)) browser = "Opera";
+  else if (/SamsungBrowser\//.test(ua)) browser = "Samsung Internet";
+  else if (/Firefox\/|FxiOS\//.test(ua)) browser = "Firefox";
+  else if (/Chrome\/|CriOS\//.test(ua)) browser = "Chrome";
+  else if (/Safari\//.test(ua)) browser = "Safari";
+  let device = "other";
+  if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) device = "tablet";
+  else if (/Mobile|iPhone|iPod/i.test(ua)) device = "mobile";
+  else if (/Windows NT|Macintosh|X11|CrOS/i.test(ua)) device = "desktop";
   return { source: sourceDomain(referrer, origin), browser, device };
 }

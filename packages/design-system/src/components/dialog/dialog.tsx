@@ -185,6 +185,20 @@ function Close({
   ...props
 }: ComponentProps<typeof BaseDialog.Close>) {
   const iconOnly = children == null;
+  let closeStyle = style;
+  if (iconOnly && typeof style === "function") {
+    closeStyle = (state) => ({
+      minHeight: "var(--control-height-large)",
+      minWidth: "var(--control-height-large)",
+      ...style(state),
+    });
+  } else if (iconOnly && typeof style !== "function") {
+    closeStyle = {
+      minHeight: "var(--control-height-large)",
+      minWidth: "var(--control-height-large)",
+      ...style,
+    };
+  }
   return (
     <BaseDialog.Close
       {...props}
@@ -195,21 +209,7 @@ function Close({
           "absolute top-dimension-3 right-dimension-3 inline-flex items-center justify-center",
         className,
       )}
-      style={
-        iconOnly
-          ? typeof style === "function"
-            ? (state) => ({
-                minHeight: "var(--control-height-large)",
-                minWidth: "var(--control-height-large)",
-                ...style(state),
-              })
-            : {
-                minHeight: "var(--control-height-large)",
-                minWidth: "var(--control-height-large)",
-                ...style,
-              }
-          : style
-      }
+      style={closeStyle}
     >
       {children ?? <CloseIcon aria-hidden="true" size={16} />}
     </BaseDialog.Close>

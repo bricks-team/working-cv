@@ -29,18 +29,19 @@ export function resolveBrowserApi(env: Record<string, unknown> = import.meta.env
 
 function requestUrl(input: RequestInfo | URL): string {
   const { serverUrl } = resolveBrowserApi();
-  const path = input instanceof URL ? input.href : typeof input === "string" ? input : input.url;
+  if (input instanceof URL) return new URL(input.href, serverUrl).toString();
+  const path = typeof input === "string" ? input : input.url;
   return new URL(path, serverUrl).toString();
 }
 
 export function cvImageUrl(imageId: string, username?: string, shareToken?: string) {
-  return requestUrl(
-    shareToken
-      ? `/cv-images/shared/${encodeURIComponent(shareToken)}/${encodeURIComponent(imageId)}`
-      : username
-        ? `/cv-images/${encodeURIComponent(username)}/${encodeURIComponent(imageId)}`
-        : `/api/cv-images/${encodeURIComponent(imageId)}`,
-  );
+  if (shareToken)
+    return requestUrl(
+      `/cv-images/shared/${encodeURIComponent(shareToken)}/${encodeURIComponent(imageId)}`,
+    );
+  if (username)
+    return requestUrl(`/cv-images/${encodeURIComponent(username)}/${encodeURIComponent(imageId)}`);
+  return requestUrl(`/api/cv-images/${encodeURIComponent(imageId)}`);
 }
 
 export async function requestBrowser(

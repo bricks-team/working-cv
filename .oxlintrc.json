@@ -42,6 +42,13 @@
     "typescript/no-unnecessary-type-parameters": "off",
     "typescript/no-unsafe-type-assertion": "off",
     "unicorn/no-useless-fallback-in-spread": "off",
+    "eslint/no-else-return": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-unneeded-ternary": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/prefer-optional-chain": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/ban-ts-comment": [

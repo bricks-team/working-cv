@@ -275,13 +275,13 @@ function InsightsPanel({
             />
           </summary>
           <Box className="mt-3 max-h-56 overflow-auto">
-            {pending ? (
-              <Skeleton className="block h-32 w-full" radius="8" />
-            ) : rows.length === 0 ? (
+            {pending ? <Skeleton className="block h-32 w-full" radius="8" /> : null}
+            {!pending && rows.length === 0 ? (
               <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
                 {m.insights_empty()}
               </p>
-            ) : (
+            ) : null}
+            {!pending && rows.length > 0 ? (
               <>
                 <Box as="table" className="w-full text-sm">
                   <caption className="sr-only">{m.insights_table_caption()}</caption>
@@ -315,7 +315,7 @@ function InsightsPanel({
                   </tbody>
                 </Box>
               </>
-            )}
+            ) : null}
           </Box>
         </details>
         <InsightsBreakdowns rows={stats?.breakdown ?? []} loading={pending} />
@@ -384,7 +384,8 @@ function InsightsBreakdowns({
                       </li>
                     ))}
                   </ul>
-                ) : entries.length ? (
+                ) : null}
+                {!loading && entries.length ? (
                   <ul className="space-y-2">
                     {entries.map((entry) => (
                       <li className="flex justify-between gap-3 text-body-small" key={entry.value}>
@@ -395,11 +396,12 @@ function InsightsBreakdowns({
                       </li>
                     ))}
                   </ul>
-                ) : (
+                ) : null}
+                {!loading && !entries.length ? (
                   <p className="text-body-small text-text-secondary">
                     {m.insights_breakdown_empty()}
                   </p>
-                )}
+                ) : null}
               </div>
             </section>
           );

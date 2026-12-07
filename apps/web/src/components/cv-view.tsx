@@ -258,14 +258,13 @@ export function CvView({
             <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
               {item.organization}
             </p>
-            {item.description ? (
-              section === "awards" ? (
-                <ResumeMarkdown className="mt-2">{item.description}</ResumeMarkdown>
-              ) : (
-                <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
-                  {item.description}
-                </p>
-              )
+            {item.description && section === "awards" ? (
+              <ResumeMarkdown className="mt-2">{item.description}</ResumeMarkdown>
+            ) : null}
+            {item.description && section !== "awards" ? (
+              <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
+                {item.description}
+              </p>
             ) : null}
             {item.authors ? (
               <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">

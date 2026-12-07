@@ -244,13 +244,10 @@ export function useCvMutations({
         pendingPublicationRef.current = attempt;
         const finish = (succeeded: boolean, conflict = false) => {
           publicationBusyRef.current = false;
-          setPublicationError(
-            succeeded
-              ? null
-              : conflict
-                ? m.dashboard_save_conflict()
-                : m.dashboard_publication_pending(),
-          );
+          let error = null;
+          if (!succeeded)
+            error = conflict ? m.dashboard_save_conflict() : m.dashboard_publication_pending();
+          setPublicationError(error);
           if (succeeded) {
             publicationNeedsReview.current = false;
             pendingPublicationRef.current = null;

@@ -179,13 +179,12 @@ export function DashboardShell({
 
         <SideNavigation.Inset className="flex flex-col">
           <h1 className="sr-only">
-            {activeSection === "insights"
-              ? insightsLabel
-              : activeSection === "mcp"
-                ? mcpLabel
-                : activeSection === "me"
-                  ? meLabel
-                  : title}
+            {activeSection === "insights" ? insightsLabel : null}
+            {activeSection === "mcp" ? mcpLabel : null}
+            {activeSection === "me" ? meLabel : null}
+            {activeSection !== "insights" && activeSection !== "mcp" && activeSection !== "me"
+              ? title
+              : null}
           </h1>
           <header
             className="sticky top-0 z-20 hidden h-14 shrink-0 items-center gap-dimension-2 border-border border-b bg-surface/95 px-global-gutter backdrop-blur max-md:flex"

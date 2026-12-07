@@ -160,7 +160,7 @@ export async function resumeOrphanedOAuthState(bindings: ServerBindings): Promis
         .from(user)
         .where(eq(user.id, userId))
         .limit(1);
-      if (!owner || owner.deletionRequestedAt !== null) await namespace.delete(name);
+      if (owner?.deletionRequestedAt !== null) await namespace.delete(name);
     } catch {
       failed = true;
     }
