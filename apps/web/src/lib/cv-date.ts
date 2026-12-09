@@ -1,3 +1,4 @@
+import { plainDateISO } from "temporal-polyfill/fns/Now";
 interface DateRange {
   readonly endDate?: string | null;
   readonly startDate?: string | null;
@@ -5,7 +6,7 @@ interface DateRange {
 
 interface DateRangeFormatOptions {
   readonly durationLabel?: (months: number) => string | null;
-  readonly now?: Date;
+  readonly now?: { readonly year: number; readonly month: number };
 }
 
 export function formatCertificationDateRange(range: DateRange) {
@@ -26,7 +27,7 @@ export function formatCvDateRange(
 export function formatCvDateRangeParts(
   range: DateRange,
   presentLabel: string,
-  { durationLabel, now = new Date() }: DateRangeFormatOptions = {},
+  { durationLabel, now = plainDateISO("UTC") }: DateRangeFormatOptions = {},
 ) {
   if (!range.startDate) return null;
   const dateRange = `${range.startDate} – ${range.endDate ?? presentLabel}`;
@@ -38,11 +39,12 @@ export function formatCvDateRangeParts(
   return { dateRange, duration: label };
 }
 
-export function dateRangeDurationInMonths(range: DateRange, now = new Date()) {
+export function dateRangeDurationInMonths(
+  range: DateRange,
+  now: NonNullable<DateRangeFormatOptions["now"]> = plainDateISO("UTC"),
+) {
   const startMonth = parseCvMonth(range.startDate);
-  const endMonth = range.endDate
-    ? parseCvMonth(range.endDate)
-    : now.getUTCFullYear() * 12 + now.getUTCMonth();
+  const endMonth = range.endDate ? parseCvMonth(range.endDate) : now.year * 12 + now.month - 1;
   if (startMonth === null || endMonth === null || endMonth < startMonth) return null;
   return endMonth - startMonth + 1;
 }
@@ -73,4 +75,20 @@ export function compareCvDateRanges(left: DateRange, right: DateRange) {
     rightKeys.end.localeCompare(leftKeys.end) ||
     rightKeys.start.localeCompare(leftKeys.start)
   );
+}
+
+export function parsePickerMonth(value: string) {
+  const monthIndex = parseCvMonth(value);
+  if (monthIndex === null) return undefined;
+  return { year: Math.floor(monthIndex / 12), month: (monthIndex % 12) + 1, day: 1 };
+}
+
+export function formatPickerMonth({
+  year,
+  month,
+}: {
+  readonly year: number;
+  readonly month: number;
+}) {
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
 }

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 function FieldCatalog() {
   return (
-    <Stack gap="x4" style={{ maxWidth: 440 }}>
+    <Stack gap="x4" style={{ maxWidth: "calc(var(--spacing) * 110)" }}>
       <Field.Root name="displayName" required>
         <Field.Label>Display name</Field.Label>
         <TextField placeholder="Enter a name" stretch />

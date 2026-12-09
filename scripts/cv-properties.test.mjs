@@ -13,10 +13,17 @@ import {
 import {
   dateRangeDurationInMonths,
   formatCertificationDateRange,
+  formatPickerMonth,
+  parsePickerMonth,
 } from "../apps/web/src/lib/cv-date.ts";
 import { cvCompletionSteps, reviewCvPublication } from "../apps/web/src/lib/cv-review.ts";
 import { orderItems } from "../apps/web/src/lib/order-items.ts";
 import { createExperienceTimeline } from "../apps/web/src/lib/experience-timeline.ts";
+import { buildDailySeries, parseInsightsSearch } from "../apps/web/src/routes/-insights-range.ts";
+import {
+  addDays,
+  buildMonthWeeks,
+} from "../packages/design-system/src/components/date-picker/calendar-date.ts";
 import { mergeProfileImportIntoDocument } from "../apps/web/src/lib/merge-profile-import.ts";
 
 await test("experience timeline includes the final month and ends at the latest plotted month", () => {
@@ -24,17 +31,17 @@ await test("experience timeline includes the final month and ends at the latest 
     { startDate: "2026-02", endDate: "2026-02" },
     { startDate: "2026-08", endDate: null },
   ];
-  const timeline = createExperienceTimeline(positions, new Date("2026-11-15T12:00:00Z"));
+  const timeline = createExperienceTimeline(positions, { year: 2026, month: 11 });
   const [completed, current] = timeline.entries;
 
   assert.equal(completed.width, 100 / 11);
   assert.equal(current.width, (4 / 11) * 100);
   assert.ok(Math.abs(current.left + current.width - 100) < 1e-10);
 
-  const january = createExperienceTimeline(
-    [{ startDate: "2027-01", endDate: null }],
-    new Date("2027-01-15T12:00:00Z"),
-  );
+  const january = createExperienceTimeline([{ startDate: "2027-01", endDate: null }], {
+    year: 2027,
+    month: 1,
+  });
   assert.equal(january.entries[0].width, 100);
 });
 
@@ -46,7 +53,13 @@ await test("month durations include both displayed months; certification dates n
         const now = new Date(Date.UTC(year, month + span, 1));
         const endDate = now.toISOString().slice(0, 7);
         assert.equal(dateRangeDurationInMonths({ startDate, endDate }), span + 1);
-        assert.equal(dateRangeDurationInMonths({ startDate }, now), span + 1);
+        assert.equal(
+          dateRangeDurationInMonths(
+            { startDate },
+            { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 },
+          ),
+          span + 1,
+        );
         assert.equal(formatCertificationDateRange({ startDate }), startDate);
         assert.equal(
           formatCertificationDateRange({ startDate, endDate }),
@@ -56,6 +69,25 @@ await test("month durations include both displayed months; certification dates n
     }
   }
   assert.equal(dateRangeDurationInMonths({ startDate: "2024-02", endDate: "2024-01" }), null);
+});
+
+await test("calendar pickers round-trip stored months and cross leap days", () => {
+  assert.equal(formatPickerMonth(parsePickerMonth("2024-02")), "2024-02");
+  assert.equal(parsePickerMonth("2024-13"), undefined);
+  const leapDay = { year: 2024, month: 2, day: 29 };
+  assert.deepEqual(addDays(leapDay, 1), { year: 2024, month: 3, day: 1 });
+  assert.deepEqual(buildMonthWeeks(leapDay, 1).flat().findLast(Boolean), leapDay);
+});
+
+await test("insights validates calendar dates and fills gaps across a leap day", () => {
+  const range = { from: "2024-02-28", to: "2024-03-01" };
+  assert.deepEqual(parseInsightsSearch(range), { ...range, preset: undefined });
+  assert.equal(parseInsightsSearch({ ...range, from: "2023-02-29" }).from, undefined);
+  assert.deepEqual(buildDailySeries([{ day: "2024-02-29", views: 3, uniques: 2 }], range), [
+    { day: "2024-02-28", views: 0, uniques: 0 },
+    { day: "2024-02-29", views: 3, uniques: 2 },
+    { day: "2024-03-01", views: 0, uniques: 0 },
+  ]);
 });
 
 await test("partial order retains every item once before and after publication", () => {

@@ -19,7 +19,16 @@
   "options": {
     "typeAware": true
   },
-  "jsPlugins": ["./scripts/oxlint-design-plugin.mjs"],
+  "jsPlugins": ["./scripts/oxlint-design-plugin.mjs", "systomic"],
+  "settings": {
+    "systomic": {
+      "alias": {
+        "~/": "src/"
+      },
+      "packages": ["@working-cv/design-system"],
+      "stylesheets": ["src/styles/globals.css"]
+    }
+  },
   "ignorePatterns": [
     "**/dist/**",
     "**/drizzle/**",
@@ -86,6 +95,28 @@
         "docs/storybook/stories/**/*.tsx"
       ],
       "rules": {
+        "systomic/animated-icon-swap": "error",
+        "systomic/animated-text-swap": "error",
+        "systomic/animation-duration": "error",
+        "systomic/component-overrides": "error",
+        "systomic/concentric-radius": "error",
+        "systomic/dropdown-scroll-padding": "error",
+        "systomic/enforce-skeleton": "error",
+        "systomic/focus-visible": "error",
+        "systomic/hit-slop": "error",
+        "systomic/input-font-size": "error",
+        "systomic/interactive-cursor": "error",
+        "systomic/interactive-select-none": "error",
+        "systomic/max-blur": "error",
+        "systomic/no-conditional-overlay": "error",
+        "systomic/no-hardcoded-values": "error",
+        "systomic/origin-aware-scale": "error",
+        "systomic/prefer-dvh": "error",
+        "systomic/prefer-temporal": "error",
+        "systomic/prefer-temporal-over-libraries": "error",
+        "systomic/prefer-transition": "error",
+        "systomic/required-parts": "error",
+        "systomic/tabular-nums": "error",
         "design/semantic-utilities": "error",
         "design/reduced-press-motion": "error",
         "design/layout-prop-conflicts": "error"

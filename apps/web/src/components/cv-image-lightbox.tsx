@@ -11,6 +11,7 @@ interface CvImageLightboxProps {
   readonly imageUrls: readonly string[];
   readonly initialIndex: number;
   readonly onClose: () => void;
+  readonly open?: boolean;
   readonly title: string;
 }
 
@@ -19,6 +20,7 @@ export function CvImageLightbox({
   imageUrls,
   initialIndex,
   onClose,
+  open = true,
   title,
 }: CvImageLightboxProps) {
   const [viewportRef, emblaApi] = useEmblaCarousel({
@@ -57,7 +59,7 @@ export function CvImageLightbox({
   });
 
   return (
-    <Dialog.Root onOpenChange={(open) => !open && onClose()} open>
+    <Dialog.Root onOpenChange={(nextOpen) => !nextOpen && onClose()} open={open}>
       <Dialog.Content
         className="inset-0 top-0 left-0 h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-black p-0 text-white shadow-none data-ending-style:scale-100 data-starting-style:scale-100"
         onKeyDown={handleKeyDown}

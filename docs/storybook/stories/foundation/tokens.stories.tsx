@@ -35,10 +35,10 @@ function TokenOverview() {
         <h2 style={{ fontSize: "var(--font-size-heading)", fontWeight: 600 }}>Semantic colors</h2>
         <Flex gap="x3" wrap="wrap">
           {colors.map(([label, token]) => (
-            <Box key={token} style={{ width: 144 }}>
+            <Box key={token} style={{ width: "calc(var(--spacing) * 36)" }}>
               <Box
                 style={{
-                  height: 72,
+                  height: "calc(var(--spacing) * 18)",
                   border: "1px solid var(--stroke-neutral)",
                   borderRadius: "var(--radius-container)",
                   background: `var(${token})`,
@@ -60,8 +60,8 @@ function TokenOverview() {
               style={{
                 width: `var(--dimension-${step})`,
                 height: `var(--dimension-${step})`,
-                minWidth: 4,
-                minHeight: 4,
+                minWidth: "var(--dimension-1)",
+                minHeight: "var(--dimension-1)",
                 background: "var(--background-brand)",
               }}
             />
@@ -95,8 +95,8 @@ function TokenOverview() {
             <Box key={radius} style={{ textAlign: "center" }}>
               <Box
                 style={{
-                  width: 72,
-                  height: 72,
+                  width: "calc(var(--spacing) * 18)",
+                  height: "calc(var(--spacing) * 18)",
                   border: "1px solid var(--stroke-strong)",
                   borderRadius: `var(${radius})`,
                   background: "var(--background-neutral)",

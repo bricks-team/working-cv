@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 function TextareaCatalog() {
   return (
-    <Stack gap="x3" style={{ maxWidth: 440 }}>
+    <Stack gap="x3" style={{ maxWidth: "calc(var(--spacing) * 110)" }}>
       <Textarea aria-label="Bio" placeholder="Write a short bio" stretch />
       <Textarea aria-label="Disabled" defaultValue="Unavailable" disabled stretch />
     </Stack>

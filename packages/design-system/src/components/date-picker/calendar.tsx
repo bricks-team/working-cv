@@ -4,12 +4,12 @@ import {
   clampDate,
   dateKey,
   daysInMonth,
-  fromLocalDate,
   isMonthOutOfBounds,
   isSameMonth,
   resolveWeekStartsOn,
   startOfMonth,
-  toUtcDate,
+  todayCalendarDate,
+  toUtcMilliseconds,
   weekDayLabels,
   type CalendarDate,
 } from "./calendar-date";
@@ -44,7 +44,7 @@ function yearOptions(locale: string, around: number, min?: CalendarDate, max?: C
   const first = min?.year ?? around - YEAR_SPAN;
   const last = max?.year ?? around + YEAR_SPAN;
   return Array.from({ length: Math.max(1, last - first + 1) }, (_, index) => ({
-    label: format.format(toUtcDate({ day: 1, month: 1, year: first + index })),
+    label: format.format(toUtcMilliseconds({ day: 1, month: 1, year: first + index })),
     value: first + index,
   })) satisfies WheelOption[];
 }
@@ -52,7 +52,7 @@ function yearOptions(locale: string, around: number, min?: CalendarDate, max?: C
 function monthOptions(locale: string) {
   const format = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
   return Array.from({ length: 12 }, (_, index) => ({
-    label: format.format(toUtcDate({ day: 1, month: index + 1, year: 2024 })),
+    label: format.format(toUtcMilliseconds({ day: 1, month: index + 1, year: 2024 })),
     value: index + 1,
   })) satisfies WheelOption[];
 }
@@ -67,7 +67,7 @@ export function Calendar({
   onSelect,
   value,
 }: CalendarProps) {
-  const today = fromLocalDate(new Date());
+  const today = todayCalendarDate();
   const [cursor, setCursor] = useState(() => {
     const initial = clampDate(value ?? startOfMonth(defaultViewDate ?? today), min, max);
     return { month: startOfMonth(initial), preferredDay: initial.day };
@@ -98,7 +98,7 @@ export function Calendar({
     month: "long",
     timeZone: "UTC",
     year: "numeric",
-  }).format(toUtcDate(wheelDraft ?? viewDate));
+  }).format(toUtcMilliseconds(wheelDraft ?? viewDate));
 
   useLayoutEffect(() => {
     if (!shouldRestoreFocus.current) return;
@@ -188,7 +188,7 @@ export function YearCalendar({
   onSelect,
   value,
 }: CalendarProps) {
-  const today = fromLocalDate(new Date());
+  const today = todayCalendarDate();
   const [viewYear, setViewYear] = useState(
     () => clampDate(value ?? defaultViewDate ?? today, min, max).year,
   );
@@ -196,7 +196,7 @@ export function YearCalendar({
   const wheelId = useId();
 
   const yearLabel = new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric" }).format(
-    toUtcDate({ day: 1, month: 1, year: draftYear ?? viewYear }),
+    toUtcMilliseconds({ day: 1, month: 1, year: draftYear ?? viewYear }),
   );
   const optionFormatter = new Intl.DateTimeFormat(locale, {
     month: "long",
@@ -241,7 +241,7 @@ export function YearCalendar({
           max={max}
           min={min}
           onSelect={onSelect}
-          optionLabel={(date) => optionFormatter.format(toUtcDate(date))}
+          optionLabel={(date) => optionFormatter.format(toUtcMilliseconds(date))}
           today={today}
           year={viewYear}
         />

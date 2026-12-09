@@ -72,7 +72,7 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseSelect.Popup>)
     <BaseSelect.Popup
       className={cn(
         floatingSurfaceBaseClassName,
-        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay p-dimension-2 font-normal shadow-elevation-overlay",
+        "z-dropdown min-w-[var(--anchor-width)] max-h-[min(var(--available-height),30rem)] overflow-y-auto overscroll-contain rounded-overlay scroll-py-dimension-2 p-dimension-2 font-normal shadow-elevation-overlay",
         controlFieldTextClassNames.medium,
         anchoredFloatingSurfaceMotionClassName,
         className,

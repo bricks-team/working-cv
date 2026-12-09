@@ -126,7 +126,7 @@ export function McpPanel() {
         {m.mcp_approval_note()}
       </p>
       <details className="group mt-dimension-4 border-border border-t pt-dimension-3">
-        <summary className="flex min-h-control-height-medium cursor-pointer list-none items-center gap-dimension-2 rounded-control-small font-medium text-body-small focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-control-height-medium cursor-pointer list-none items-center gap-dimension-2 rounded-control-small font-medium text-body-small focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
           <ChevronDownIcon
             aria-hidden="true"
             className="shrink-0 -rotate-90 group-open:rotate-0"

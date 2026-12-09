@@ -1,3 +1,5 @@
+import { plainDateTimeISO } from "temporal-polyfill/fns/Now";
+import type { Record as LocalDateTime } from "temporal-polyfill/fns/PlainDateTime";
 import type { CvPdfData } from "./render-cv-pdf";
 import { downloadBlob } from "./download-blob";
 import { getLocale } from "~/paraglide/runtime";
@@ -13,15 +15,8 @@ function safeFilename(value: string) {
   );
 }
 
-function formatTimestamp(value: Date) {
-  return [
-    value.getFullYear(),
-    value.getMonth() + 1,
-    value.getDate(),
-    value.getHours(),
-    value.getMinutes(),
-    value.getSeconds(),
-  ]
+function formatTimestamp(value: LocalDateTime) {
+  return [value.year, value.month, value.day, value.hour, value.minute, value.second]
     .map((part, index) =>
       index === 0 ? String(part).padStart(4, "0") : String(part).padStart(2, "0"),
     )
@@ -108,7 +103,7 @@ async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult
   }
 }
 
-export async function exportCvPdf(data: CvPdfData, now = new Date()) {
+export async function exportCvPdf(data: CvPdfData, now = plainDateTimeISO()) {
   const locale = getLocale();
   const worker = new Worker(new URL("./export-cv-pdf-worker.ts", import.meta.url), {
     type: "module",

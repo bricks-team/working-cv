@@ -1,3 +1,4 @@
+import { plainDateISO } from "temporal-polyfill/fns/Now";
 import { parseCvMonth } from "./cv-date";
 
 interface TimelineRange {
@@ -7,9 +8,9 @@ interface TimelineRange {
 
 export function createExperienceTimeline<T extends TimelineRange>(
   positions: readonly T[],
-  now = new Date(),
+  now: { readonly year: number; readonly month: number } = plainDateISO("UTC"),
 ) {
-  const currentMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  const currentMonth = now.year * 12 + now.month - 1;
   const ranges = positions.flatMap((position) => {
     const start = parseCvMonth(position.startDate);
     const end = position.endDate == null ? currentMonth : parseCvMonth(position.endDate);

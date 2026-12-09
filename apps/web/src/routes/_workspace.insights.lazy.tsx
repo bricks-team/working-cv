@@ -1,3 +1,5 @@
+import { fromString as parseInstant } from "temporal-polyfill/fns/Instant";
+import { instant, plainDateISO } from "temporal-polyfill/fns/Now";
 import { createLazyFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Box, ChipTab, Flex, HelpBubble, IconButton, Skeleton } from "@working-cv/design-system";
 import { ChevronDownIcon, CircleQuestionMarkIcon } from "@working-cv/icon";
@@ -67,7 +69,7 @@ function SummaryCard({
 function InsightsRoute() {
   const search = insightsRoute.useSearch();
   const { preset, from, to } = search;
-  const range = useMemo(() => searchRange({ preset, from, to }, new Date()), [preset, from, to]);
+  const range = useMemo(() => searchRange({ preset, from, to }, instant()), [preset, from, to]);
   const deferredRange = useDeferredValue(range);
   return (
     <Suspense
@@ -118,7 +120,7 @@ function RangeControls({
   const selectRange = (search: InsightsSearch) => {
     void navigate({ replace: true, search, to: routes.insights });
   };
-  const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", new Date()));
+  const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", instant()));
   const customLabel =
     selectedPreset === null && calendarRange
       ? m.insights_range_custom_value(calendarRange)
@@ -148,7 +150,7 @@ function RangeControls({
           <InsightsRangePicker
             disabled={disabled}
             from={calendarRange?.from ?? ""}
-            maxDate={new Date()}
+            maxDate={plainDateISO("UTC")}
             onChange={selectRange}
             selected={selectedPreset === null}
             to={calendarRange?.to ?? ""}
@@ -185,7 +187,7 @@ function InsightsPanel({
     : buildHourlySeries(
         stats?.hours ?? [],
         range.hours ?? ROLLING_WINDOW_HOURS,
-        new Date(stats?.asOf ?? Date.now()),
+        stats?.asOf ? parseInstant(stats.asOf) : instant(),
       ).map((entry) => ({
         label: toLocalHourLabel(entry.hour),
         bucket: entry.hour,
@@ -267,7 +269,7 @@ function InsightsPanel({
           data-insights-history=""
           inert={pending || undefined}
         >
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
             {m.insights_table_caption()}
             <ChevronDownIcon
               size={16}
@@ -275,47 +277,49 @@ function InsightsPanel({
             />
           </summary>
           <Box className="mt-3 max-h-56 overflow-auto">
-            {pending ? <Skeleton className="block h-32 w-full" radius="8" /> : null}
-            {!pending && rows.length === 0 ? (
-              <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
-                {m.insights_empty()}
-              </p>
-            ) : null}
-            {!pending && rows.length > 0 ? (
+            {pending ? (
+              <Skeleton className="block h-32 w-full" radius="8" />
+            ) : (
               <>
-                <Box as="table" className="w-full text-sm">
-                  <caption className="sr-only">{m.insights_table_caption()}</caption>
-                  <thead>
-                    <tr className="border-border border-b text-left text-text-secondary">
-                      <th className="py-2 font-medium" scope="col">
-                        {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
-                      </th>
-                      <th className="py-2 text-right font-medium" scope="col">
-                        {m.insights_column_views()}
-                      </th>
-                      <th className="py-2 text-right font-medium" scope="col">
-                        {m.insights_column_visitors()}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((entry) => (
-                      <tr className="border-border border-b" key={entry.bucket}>
-                        <th className="py-2 font-normal text-text-primary" scope="row">
-                          {entry.label}
+                {rows.length === 0 ? (
+                  <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
+                    {m.insights_empty()}
+                  </p>
+                ) : (
+                  <Box as="table" className="w-full text-sm">
+                    <caption className="sr-only">{m.insights_table_caption()}</caption>
+                    <thead>
+                      <tr className="border-border border-b text-left text-text-secondary">
+                        <th className="py-2 font-medium" scope="col">
+                          {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
                         </th>
-                        <td className="py-2 text-right tabular-nums text-text-primary">
-                          {entry.views}
-                        </td>
-                        <td className="py-2 text-right tabular-nums text-text-primary">
-                          {entry.uniques}
-                        </td>
+                        <th className="py-2 text-right font-medium" scope="col">
+                          {m.insights_column_views()}
+                        </th>
+                        <th className="py-2 text-right font-medium" scope="col">
+                          {m.insights_column_visitors()}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </Box>
+                    </thead>
+                    <tbody>
+                      {rows.map((entry) => (
+                        <tr className="border-border border-b" key={entry.bucket}>
+                          <th className="py-2 font-normal text-text-primary" scope="row">
+                            {entry.label}
+                          </th>
+                          <td className="py-2 text-right tabular-nums text-text-primary">
+                            {entry.views}
+                          </td>
+                          <td className="py-2 text-right tabular-nums text-text-primary">
+                            {entry.uniques}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Box>
+                )}
               </>
-            ) : null}
+            )}
           </Box>
         </details>
         <InsightsBreakdowns rows={stats?.breakdown ?? []} loading={pending} />
@@ -384,24 +388,29 @@ function InsightsBreakdowns({
                       </li>
                     ))}
                   </ul>
-                ) : null}
-                {!loading && entries.length ? (
-                  <ul className="space-y-2">
-                    {entries.map((entry) => (
-                      <li className="flex justify-between gap-3 text-body-small" key={entry.value}>
-                        <span className="min-w-0 break-all">
-                          {labels[entry.value] ?? entry.value}
-                        </span>
-                        <span className="tabular-nums">{entry.views.toLocaleString()}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                {!loading && !entries.length ? (
-                  <p className="text-body-small text-text-secondary">
-                    {m.insights_breakdown_empty()}
-                  </p>
-                ) : null}
+                ) : (
+                  <>
+                    {entries.length ? (
+                      <ul className="space-y-2">
+                        {entries.map((entry) => (
+                          <li
+                            className="flex justify-between gap-3 text-body-small"
+                            key={entry.value}
+                          >
+                            <span className="min-w-0 break-all">
+                              {labels[entry.value] ?? entry.value}
+                            </span>
+                            <span className="tabular-nums">{entry.views.toLocaleString()}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-body-small text-text-secondary">
+                        {m.insights_breakdown_empty()}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             </section>
           );

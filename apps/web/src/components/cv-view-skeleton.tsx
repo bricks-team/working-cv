@@ -8,7 +8,7 @@ const markdownLineStyle = { lineHeight: `calc(1em + ${(lineHeight - fontSize) / 
 function CvEntrySkeleton({ inlineSummary }: { readonly inlineSummary: boolean }) {
   return (
     <Grid
-      className="gap-y-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-8"
+      className="gap-y-dimension-2 sm:grid-cols-[var(--cv-entry-metadata-width)_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-cv-skeleton-entry=""
     >
       <VStack className="gap-0">

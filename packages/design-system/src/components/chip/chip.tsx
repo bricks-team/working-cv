@@ -66,7 +66,11 @@ function ChipRadioItem({ className, size = "medium", ...props }: ChipRadioItemPr
     <Radio.Root
       className={cn(chipClasses, chipSizeClasses[size], className)}
       nativeButton
-      render={<button type="button">{props.children}</button>}
+      render={
+        <button className="cursor-pointer select-none" type="button">
+          {props.children}
+        </button>
+      }
       {...props}
     />
   );

@@ -1,11 +1,11 @@
-import { Button, MonthRangePicker } from "@working-cv/design-system";
+import { Button, MonthRangePicker, type CalendarDate } from "@working-cv/design-system";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
 function MonthRangePickerCatalog() {
-  const [range, setRange] = useState<[Date | null, Date | null]>([
-    new Date(2026, 0, 1),
-    new Date(2026, 6, 1),
+  const [range, setRange] = useState<[CalendarDate | null, CalendarDate | null]>([
+    { year: 2026, month: 1, day: 1 },
+    { year: 2026, month: 7, day: 1 },
   ]);
   return (
     <MonthRangePicker

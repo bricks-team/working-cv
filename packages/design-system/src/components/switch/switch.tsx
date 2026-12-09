@@ -15,13 +15,13 @@ export interface SwitchProps extends Omit<
 }
 
 const trackSizeClassNames: Record<SwitchSize, string> = {
-  large: "h-8 w-[52px] p-[3px]",
-  medium: "h-6 w-[38px] p-0.5",
-  small: "h-4 w-[26px] p-0.5",
+  large: "h-8 w-13 p-[calc(var(--dimension-1)_-_var(--dimension-0-5)/2)]",
+  medium: "h-6 w-9.5 p-0.5",
+  small: "relative h-4 w-6.5 p-0.5 after:absolute after:-inset-1",
 };
 
 const thumbSizeClassNames: Record<SwitchSize, string> = {
-  large: "size-[26px] data-[checked]:translate-x-5",
+  large: "size-6.5 data-[checked]:translate-x-5",
   medium: "size-5 data-[checked]:translate-x-3.5",
   small: "size-3 data-[checked]:translate-x-2.5",
 };

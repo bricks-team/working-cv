@@ -1,3 +1,10 @@
+import type { CalendarDate } from "@working-cv/design-system";
+import { getISO } from "temporal-polyfill/fns/Calendar";
+import * as Instant from "temporal-polyfill/fns/Instant";
+import { timeZoneId } from "temporal-polyfill/fns/Now";
+import * as PlainDate from "temporal-polyfill/fns/PlainDate";
+import { toPlainDate } from "temporal-polyfill/fns/ZonedDateTime";
+
 export const INSIGHTS_RANGE_PRESETS = ["24h", "7d", "30d"] as const;
 
 export type InsightsRangePreset = (typeof INSIGHTS_RANGE_PRESETS)[number];
@@ -17,63 +24,57 @@ interface InsightsDayRange {
   readonly to: string;
 }
 
-const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_MS = 86_400_000;
+const DAY_PATTERN = /^(?!00\d{2}-)\d{4}-\d{2}-\d{2}$/;
 const HOUR_MS = 3_600_000;
 
-function toUtcDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
+export function fromCalendarDate({ year, month, day }: CalendarDate): string {
+  return PlainDate.toString(PlainDate.create(year, month, day));
 }
 
-function toUtcHour(date: Date): string {
-  return date.toISOString().slice(0, 13);
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-export function fromCalendarDate(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-export function toCalendarDate(value: string): Date | null {
+export function toCalendarDate(value: string): PlainDate.Record | null {
   if (!DAY_PATTERN.test(value)) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  const parsed = new Date(year ?? 0, (month ?? 1) - 1, day ?? 1);
-  return Number.isNaN(parsed.getTime()) || fromCalendarDate(parsed) !== value ? null : parsed;
+  try {
+    return PlainDate.fromString(value, getISO);
+  } catch {
+    return null;
+  }
 }
 
 export function toLocalHourLabel(hour: string): string {
-  const parsed = new Date(`${hour}:00:00.000Z`);
-  return Number.isNaN(parsed.getTime())
-    ? hour
-    : `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+  try {
+    const { hour: localHour, minute } = Instant.toZonedDateTimeISO(
+      Instant.fromString(`${hour}:00:00.000Z`),
+      timeZoneId(),
+    );
+    return `${String(localHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  } catch {
+    return hour;
+  }
 }
 
 export function presetDays(preset: InsightsRangePreset): number | null {
   return preset === "24h" ? null : Number(preset.slice(0, -1));
 }
 
-export function presetRange(preset: InsightsRangePreset, now: Date): InsightsRange {
+export function presetRange(preset: InsightsRangePreset, now: Instant.Record): InsightsRange {
   const days = presetDays(preset);
   if (days === null) return { from: null, hours: ROLLING_WINDOW_HOURS, to: null };
-  const start = new Date(now);
-  start.setUTCDate(start.getUTCDate() - (days - 1));
-  return { from: toUtcDay(start), hours: null, to: toUtcDay(now) };
+  const today = toPlainDate(Instant.toZonedDateTimeISO(now, "UTC"));
+  return {
+    from: PlainDate.toString(PlainDate.subtractDays(today, days - 1)),
+    hours: null,
+    to: PlainDate.toString(today),
+  };
 }
 
-function dayRange(from: string, to: string, now = new Date()): InsightsRange {
-  const today = toUtcDay(now);
+function dayRange(from: string, to: string, now: Instant.Record): InsightsRange {
+  const today = PlainDate.toString(toPlainDate(Instant.toZonedDateTimeISO(now, "UTC")));
   const end = to > today ? today : to;
-  const earliest = new Date(`${end}T00:00:00.000Z`);
-  earliest.setUTCDate(earliest.getUTCDate() - 364);
+  const earliest = PlainDate.toString(
+    PlainDate.subtractDays(PlainDate.fromString(end, getISO), 364),
+  );
   const boundedFrom = from > end ? end : from;
-  return {
-    from: boundedFrom < toUtcDay(earliest) ? toUtcDay(earliest) : boundedFrom,
-    hours: null,
-    to: end,
-  };
+  return { from: boundedFrom < earliest ? earliest : boundedFrom, hours: null, to: end };
 }
 
 export interface InsightsSearch {
@@ -97,7 +98,7 @@ export function parseInsightsSearch(search: Record<string, unknown>): InsightsSe
   return { from: undefined, to: undefined, preset: readPreset(search.preset) };
 }
 
-export function searchRange(search: InsightsSearch, now: Date): InsightsRange {
+export function searchRange(search: InsightsSearch, now: Instant.Record): InsightsRange {
   return search.from && search.to
     ? dayRange(search.from, search.to, now)
     : presetRange(search.preset ?? DEFAULT_INSIGHTS_PRESET, now);
@@ -113,10 +114,10 @@ export function toDayRange(range: InsightsRange): InsightsDayRange | null {
 }
 
 export function countDays(range: InsightsDayRange): number {
-  const from = Date.parse(`${range.from}T00:00:00.000Z`);
-  const to = Date.parse(`${range.to}T00:00:00.000Z`);
-  if (Number.isNaN(from) || Number.isNaN(to)) return 0;
-  return Math.min(365, Math.max(1, Math.round((to - from) / DAY_MS) + 1));
+  const from = toCalendarDate(range.from);
+  const to = toCalendarDate(range.to);
+  if (!from || !to) return 0;
+  return Math.min(365, Math.max(1, PlainDate.diffDays(from, to) + 1));
 }
 
 export function buildDailySeries(
@@ -124,11 +125,11 @@ export function buildDailySeries(
   range: InsightsDayRange,
 ): { day: string; uniques: number; views: number }[] {
   const byDay = new Map(days.map((entry) => [entry.day, entry]));
-  const start = Date.parse(`${range.from}T00:00:00.000Z`);
-  if (Number.isNaN(start)) return [];
+  const start = toCalendarDate(range.from);
+  if (!start) return [];
 
   return Array.from({ length: countDays(range) }, (_, offset) => {
-    const day = toUtcDay(new Date(start + offset * DAY_MS));
+    const day = PlainDate.toString(PlainDate.addDays(start, offset));
     return byDay.get(day) ?? { day, uniques: 0, views: 0 };
   });
 }
@@ -136,14 +137,15 @@ export function buildDailySeries(
 export function buildHourlySeries(
   hours: readonly { hour: string; uniques: number; views: number }[],
   span: number,
-  now: Date,
+  now: Instant.Record,
 ): { hour: string; uniques: number; views: number }[] {
   const byHour = new Map(hours.map((entry) => [entry.hour, entry]));
-  const end = Date.parse(`${toUtcHour(now)}:00:00.000Z`);
-  if (Number.isNaN(end)) return [];
+  const end = Math.floor(now.epochMilliseconds / HOUR_MS) * HOUR_MS;
 
   return Array.from({ length: Math.max(1, span) }, (_, offset) => {
-    const hour = toUtcHour(new Date(end - (span - 1 - offset) * HOUR_MS));
+    const hour = Instant.toString(
+      Instant.fromEpochMilliseconds(end - (span - 1 - offset) * HOUR_MS),
+    ).slice(0, 13);
     return byHour.get(hour) ?? { hour, uniques: 0, views: 0 };
   });
 }

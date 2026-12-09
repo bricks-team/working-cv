@@ -1,14 +1,14 @@
-import { Button, Field, MonthPicker } from "@working-cv/design-system";
+import { Button, Field, MonthPicker, type CalendarDate } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
-function formatMonth(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+function formatMonth(date: CalendarDate) {
+  return `${date.year}-${String(date.month).padStart(2, "0")}`;
 }
 
 function MonthPickerCatalog() {
-  const [month, setMonth] = useState<Date | null>(new Date(2026, 6, 1));
+  const [month, setMonth] = useState<CalendarDate | null>({ year: 2026, month: 7, day: 1 });
   return (
     <Field.Root className="w-64" controlId="storybook-month">
       <Field.Label htmlFor="storybook-month">Start month</Field.Label>
