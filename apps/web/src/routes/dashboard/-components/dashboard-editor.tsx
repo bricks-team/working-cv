@@ -1,3 +1,5 @@
+import { plainDateISO } from "temporal-polyfill/fns/Now";
+import { toString as formatDate } from "temporal-polyfill/fns/PlainDate";
 import {
   parseCvDocument,
   resolveCvSectionLayout,
@@ -50,7 +52,7 @@ const loadCvPreview = async () => ({
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
 
 function accountExportFilename(username: string) {
-  const date = new Date().toISOString().slice(0, 10);
+  const date = formatDate(plainDateISO("UTC"));
   return `working-cv-account-export-${username}-${date}.json`;
 }
 
@@ -121,6 +123,7 @@ function DashboardEditorContent({
     RotateCvShareTokenMutation,
   );
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
+  const [pdfExportSession, setPdfExportSession] = useState(0);
   const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
   const [preview, setPreview] = useState<
     | { intent: "retry" }
@@ -409,6 +412,7 @@ function DashboardEditorContent({
   );
 
   const handleExportPdf = useCallback(async () => {
+    setPdfExportSession((session) => session + 1);
     setPdfExportOptionsOpen(true);
   }, []);
 
@@ -564,15 +568,14 @@ function DashboardEditorContent({
           }}
         />
       ) : null}
-      {pdfExportOptionsOpen ? (
-        <PdfExportOptionsModal
-          data={cvPdfData}
-          initialSelection={pdfSelection ?? undefined}
-          onConfirm={handleExportPdfSelection}
-          onOpenChange={setPdfExportOptionsOpen}
-          open
-        />
-      ) : null}
+      <PdfExportOptionsModal
+        key={pdfExportSession}
+        data={cvPdfData}
+        initialSelection={pdfSelection ?? undefined}
+        onConfirm={handleExportPdfSelection}
+        onOpenChange={setPdfExportOptionsOpen}
+        open={pdfExportOptionsOpen}
+      />
     </Box>
   );
 }

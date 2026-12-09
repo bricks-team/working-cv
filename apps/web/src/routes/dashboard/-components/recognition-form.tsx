@@ -14,6 +14,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
+import { formatPickerMonth, parsePickerMonth } from "~/lib/cv-date";
 import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 import { MarkdownFieldHeader } from "./markdown-field-header";
@@ -159,14 +160,8 @@ export function RecognitionForm(props: RecognitionFormProps) {
                   locale={getLocale()}
                   nextLabel={m.date_picker_next()}
                   previousLabel={m.date_picker_previous()}
-                  value={field.state.value ? new Date(`${field.state.value}-01T00:00:00`) : null}
-                  onValueChange={(date) =>
-                    field.handleChange(
-                      date
-                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-                        : "",
-                    )
-                  }
+                  value={parsePickerMonth(field.state.value)}
+                  onValueChange={(date) => field.handleChange(date ? formatPickerMonth(date) : "")}
                   trigger={
                     <Button
                       aria-label={`${dateLabel} ${field.state.value}`}

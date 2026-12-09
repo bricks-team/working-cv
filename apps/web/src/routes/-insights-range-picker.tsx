@@ -1,4 +1,4 @@
-import { ChipTab, DateRangePicker } from "@working-cv/design-system";
+import { ChipTab, DateRangePicker, type CalendarDate } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 import { getLocale } from "~/paraglide/runtime";
 import { fromCalendarDate, toCalendarDate } from "./-insights-range";
@@ -6,7 +6,7 @@ import { fromCalendarDate, toCalendarDate } from "./-insights-range";
 interface InsightsRangePickerProps {
   readonly disabled?: boolean;
   readonly from: string;
-  readonly maxDate: Date;
+  readonly maxDate: CalendarDate;
   readonly onChange: (range: { from: string; to: string }) => void;
   readonly selected: boolean;
   readonly to: string;
@@ -33,7 +33,7 @@ export default function InsightsRangePicker({
         yearWheel: m.date_picker_year(),
       }}
       locale={getLocale()}
-      maxDate={new Date(maxDate.getUTCFullYear(), maxDate.getUTCMonth(), maxDate.getUTCDate())}
+      maxDate={maxDate}
       nextLabel={m.date_picker_next()}
       onChange={([start, end]) => {
         if (start && end) onChange({ from: fromCalendarDate(start), to: fromCalendarDate(end) });

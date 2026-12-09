@@ -1,3 +1,4 @@
+export type { CalendarDate } from "./calendar-date";
 export {
   DatePicker,
   type DatePickerProps,

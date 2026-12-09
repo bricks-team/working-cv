@@ -1,3 +1,4 @@
+import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
 import {
   cvContactLocation,
   resolveCvSectionLayout,
@@ -560,7 +561,7 @@ function CvImageGallery({
         {withUniqueKey(images, (image) => image.id).map(({ key, value: image }, index) => (
           <button
             aria-label={m.cv_gallery_open({ index: index + 1, title })}
-            className="aspect-[4/3] cursor-zoom-in overflow-hidden rounded-container bg-background-neutral-weak outline-none transition-opacity duration-fast hover:opacity-90 focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
+            className="aspect-[4/3] cursor-zoom-in overflow-hidden rounded-container bg-background-neutral-weak outline-none transition-opacity duration-fast hover:opacity-90 focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none select-none"
             key={key}
             onClick={() => setActiveIndex(index)}
             type="button"
@@ -578,7 +579,7 @@ function CvImageGallery({
         ))}
       </Grid>
       {activeIndex === null ? null : (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoadingSkeleton label={m.cv_gallery_label()} />}>
           <CvImageLightbox
             images={images}
             imageUrls={images.map(source)}
@@ -721,7 +722,7 @@ function CvEntry({
   return (
     <Grid
       as="article"
-      className="gap-y-dimension-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-dimension-8"
+      className="gap-y-dimension-2 sm:grid-cols-[var(--cv-entry-metadata-width)_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
       <Box className="min-w-0">

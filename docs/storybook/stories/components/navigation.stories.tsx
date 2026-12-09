@@ -26,7 +26,7 @@ function AccountMenu({ collapsed }: { collapsed: boolean }) {
           <button
             aria-label="working.cv"
             className={cn(
-              "flex w-full items-center gap-3 rounded-control bg-transparent p-2 text-left outline-none transition-[background-color] duration-fast motion-reduce:transition-none hover:bg-background-transparent-hover focus-visible:bg-background-transparent-hover active:bg-background-transparent-pressed",
+              "cursor-pointer select-none flex w-full items-center gap-3 rounded-control bg-transparent p-2 text-left outline-none transition-[background-color] duration-fast motion-reduce:transition-none hover:bg-background-transparent-hover focus-visible:bg-background-transparent-hover active:bg-background-transparent-pressed",
               collapsed && "justify-center px-0",
             )}
             type="button"
@@ -123,7 +123,7 @@ const meta = {
         collapsed={collapsed}
         onCollapsedChange={(next) => updateArgs({ collapsed: next })}
       >
-        <Flex style={{ minHeight: 520 }}>
+        <Flex style={{ minHeight: "calc(var(--spacing) * 130)" }}>
           <SideNavigation.Root aria-label="Primary navigation" tone={tone}>
             <NavigationItems collapsed={collapsed} />
           </SideNavigation.Root>

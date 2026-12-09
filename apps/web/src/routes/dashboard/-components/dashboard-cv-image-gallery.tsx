@@ -16,7 +16,7 @@ export function DashboardCvImageGallery({
   readonly images: readonly PreviewImage[];
   readonly onRemove: (image: PreviewImage) => void;
 }) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [viewer, setViewer] = useState({ index: 0, open: false, session: 0 });
   const galleryTitle = m.cv_gallery_label();
 
   return (
@@ -30,9 +30,11 @@ export function DashboardCvImageGallery({
           >
             <button
               aria-label={m.cv_gallery_open({ index: index + 1, title: galleryTitle })}
-              className="block size-full cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-inset focus-visible:ring-focus-ring-color"
+              className="block size-full cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-inset focus-visible:ring-focus-ring-color select-none"
               data-cv-gallery-open=""
-              onClick={() => setActiveIndex(index)}
+              onClick={() =>
+                setViewer(({ session }) => ({ index, open: true, session: session + 1 }))
+              }
               type="button"
             >
               <img
@@ -56,15 +58,15 @@ export function DashboardCvImageGallery({
           </Box>
         ))}
       </Grid>
-      {activeIndex === null ? null : (
-        <CvImageLightbox
-          images={images}
-          imageUrls={images.map(({ previewUrl }) => previewUrl)}
-          initialIndex={activeIndex}
-          onClose={() => setActiveIndex(null)}
-          title={galleryTitle}
-        />
-      )}
+      <CvImageLightbox
+        key={viewer.session}
+        images={images}
+        imageUrls={images.map(({ previewUrl }) => previewUrl)}
+        initialIndex={viewer.index}
+        onClose={() => setViewer((current) => ({ ...current, open: false }))}
+        open={viewer.open}
+        title={galleryTitle}
+      />
     </>
   );
 }

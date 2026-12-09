@@ -9,7 +9,7 @@ import {
   isSameDate,
   isSameMonth,
   startOfWeek,
-  toUtcDate,
+  toUtcMilliseconds,
   type CalendarDate,
   type WeekDay,
 } from "./calendar-date";
@@ -123,7 +123,7 @@ export function DayGrid({
                   <button
                     aria-current={isSameDate(date, today) ? "date" : undefined}
                     aria-disabled={disabled || undefined}
-                    aria-label={dayFormatter.format(toUtcDate(date))}
+                    aria-label={dayFormatter.format(toUtcMilliseconds(date))}
                     className={styles.dateButton}
                     data-calendar-date={dateKey(date)}
                     onClick={() => !disabled && onSelect(date)}
@@ -185,7 +185,7 @@ export function MonthGrid({
               type="button"
               {...stateAttributes(state, isSameMonth(date, today), disabled)}
             >
-              {monthFormatter.format(toUtcDate(date))}
+              {monthFormatter.format(toUtcMilliseconds(date))}
             </button>
           </li>
         );

@@ -1,3 +1,12 @@
+import { plainDateISO } from "temporal-polyfill/fns/Now";
+import {
+  addDays as shiftDays,
+  create,
+  dayOfWeek,
+  daysInMonth as monthLength,
+  toZonedDateTime,
+} from "temporal-polyfill/fns/PlainDate";
+
 export interface CalendarDate {
   day: number;
   month: number;
@@ -8,26 +17,13 @@ export type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const SUNDAY_ANCHOR: CalendarDate = { day: 7, month: 1, year: 2024 };
 
-export function toUtcDate({ day, month, year }: CalendarDate): Date {
-  const date = new Date(0);
-  date.setUTCFullYear(year, month - 1, day);
-  date.setUTCHours(0, 0, 0, 0);
-  return date;
+export function toUtcMilliseconds({ year, month, day }: CalendarDate): number {
+  return toZonedDateTime(create(year, month, day), "UTC").epochMilliseconds;
 }
 
-function fromUtcDate(date: Date): CalendarDate {
-  return { day: date.getUTCDate(), month: date.getUTCMonth() + 1, year: date.getUTCFullYear() };
-}
-
-export function fromLocalDate(date: Date): CalendarDate {
-  return { day: date.getDate(), month: date.getMonth() + 1, year: date.getFullYear() };
-}
-
-export function toLocalDate({ day, month, year }: CalendarDate): Date {
-  const date = new Date(0);
-  date.setFullYear(year, month - 1, day);
-  date.setHours(0, 0, 0, 0);
-  return date;
+export function todayCalendarDate(): CalendarDate {
+  const { day, month, year } = plainDateISO();
+  return { day, month, year };
 }
 
 export function compareDates(left: CalendarDate, right: CalendarDate): number {
@@ -47,9 +43,8 @@ export function dateKey({ day, month, year }: CalendarDate): string {
 }
 
 export function addDays(date: CalendarDate, days: number): CalendarDate {
-  const shifted = toUtcDate(date);
-  shifted.setUTCDate(shifted.getUTCDate() + days);
-  return fromUtcDate(shifted);
+  const { day, month, year } = shiftDays(create(date.year, date.month, date.day), days);
+  return { day, month, year };
 }
 
 export function addMonths(date: CalendarDate, months: number): CalendarDate {
@@ -60,17 +55,15 @@ export function addMonths(date: CalendarDate, months: number): CalendarDate {
 }
 
 export function daysInMonth(year: number, month: number): number {
-  const probe = new Date(0);
-  probe.setUTCFullYear(year, month, 0);
-  return probe.getUTCDate();
+  return monthLength(create(year, month, 1));
 }
 
 export function startOfMonth(date: CalendarDate): CalendarDate {
   return { day: 1, month: date.month, year: date.year };
 }
 
-function weekDayOf(date: CalendarDate): WeekDay {
-  return toUtcDate(date).getUTCDay() as WeekDay;
+function weekDayOf({ year, month, day }: CalendarDate): WeekDay {
+  return (dayOfWeek(create(year, month, day)) % 7) as WeekDay;
 }
 
 export function startOfWeek(date: CalendarDate, weekStartsOn: WeekDay): CalendarDate {
@@ -113,7 +106,7 @@ export function weekDayLabels(
   const anchor = addDays(SUNDAY_ANCHOR, weekStartsOn);
 
   return Array.from({ length: 7 }, (_, index) => {
-    const date = toUtcDate(addDays(anchor, index));
+    const date = toUtcMilliseconds(addDays(anchor, index));
     return { key: String(index), long: long.format(date), short: short.format(date) };
   });
 }

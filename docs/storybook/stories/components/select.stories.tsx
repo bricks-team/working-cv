@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 function SelectCatalog() {
   return (
-    <Stack gap="x3" style={{ maxWidth: 320 }}>
+    <Stack gap="x3" style={{ maxWidth: "calc(var(--spacing) * 80)" }}>
       {(["xsmall", "small", "medium", "large", "xlarge", "xxlarge"] as const).map((size) => (
         <Select.Root key={size}>
           <Select.Trigger aria-label={`${size} role`} size={size}>

@@ -40,6 +40,7 @@ export function ResumeSelector({
   const { resume } = workspaceRoute.useSearch();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  const [creationId, setCreationId] = useState<string | null>(null);
   const currentName = resume
     ? data?.resumes.find(({ id }) => id === resume)?.name
     : m.workspace_resume_default();
@@ -87,7 +88,10 @@ export function ResumeSelector({
           <Menu.Separator />
           <Menu.Item
             disabled={!data || atLimit}
-            onClick={() => setCreating(true)}
+            onClick={() => {
+              setCreationId(crypto.randomUUID());
+              setCreating(true);
+            }}
             prefix={<PlusIcon />}
           >
             {atLimit
@@ -96,37 +100,41 @@ export function ResumeSelector({
           </Menu.Item>
         </Menu.Content>
       </Menu.Root>
-      {creating && data ? (
-        <CreateResumeDialog
-          sourceName={currentName}
-          sourceId={resume}
-          revision={data.revision}
-          onClose={() => setCreating(false)}
-          onCreated={(id) => {
-            setCreating(false);
-            void navigate({ to: routes.dashboard, search: { resume: id }, ignoreBlocker: true });
-            onNavigate?.();
-          }}
-        />
-      ) : null}
+      <CreateResumeDialog
+        key={creationId}
+        id={creationId}
+        open={creating && Boolean(data)}
+        sourceName={currentName}
+        sourceId={resume}
+        revision={data?.revision ?? null}
+        onClose={() => setCreating(false)}
+        onCreated={(id) => {
+          setCreating(false);
+          void navigate({ to: routes.dashboard, search: { resume: id }, ignoreBlocker: true });
+          onNavigate?.();
+        }}
+      />
     </>
   );
 }
 
 function CreateResumeDialog({
+  id,
+  open,
   sourceName,
   sourceId,
   revision,
   onClose,
   onCreated,
 }: {
+  readonly id: string | null;
+  readonly open: boolean;
   readonly sourceName?: string;
   readonly sourceId?: string;
   readonly revision: number | null;
   readonly onClose: () => void;
   readonly onCreated: (id: string) => void;
 }) {
-  const [id] = useState(() => crypto.randomUUID());
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [create, pending] = useMutation<ResumeSelectorCreateMutation>(CreateMutation);
@@ -134,7 +142,7 @@ function CreateResumeDialog({
   const confirmLeave = useLeaveGuard();
   const controlId = useId();
   function submit(copy: boolean) {
-    if (!name.trim() || pending || (copy && revision === null) || !confirmLeave()) return;
+    if (!id || !name.trim() || pending || (copy && revision === null) || !confirmLeave()) return;
     setError(null);
     create({
       variables: {
@@ -164,9 +172,9 @@ function CreateResumeDialog({
   }
   return (
     <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open && !pending) onClose();
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !pending) onClose();
       }}
     >
       <Dialog.Content size="small">

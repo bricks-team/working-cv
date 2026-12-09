@@ -109,7 +109,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 function SkipLink() {
   return (
     <a
-      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-toast focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-md"
+      className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-4 focus-visible:start-4 focus-visible:z-toast focus-visible:rounded-control focus-visible:bg-surface focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:shadow-md"
       href="#main-content"
     >
       {m.accessibility_skip_to_content()}

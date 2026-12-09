@@ -1,6 +1,6 @@
 import type { CvGalleryImage } from "@working-cv/cv-document";
 import { useUnsavedWork } from "./editor-changes";
-import { Button, Field, HStack, VStack } from "@working-cv/design-system";
+import { Button, Field, Grid, HStack, Skeleton, VStack } from "@working-cv/design-system";
 import { lazy, Suspense, useCallback, useId, useEffect, useRef, useState } from "react";
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -180,7 +180,7 @@ export function CvGalleryField({
       </HStack>
       <input
         accept="image/png,image/jpeg,image/webp"
-        className="sr-only"
+        className="sr-only cursor-pointer"
         data-cv-gallery-input=""
         disabled={processing || images.length >= 3}
         id="cv-gallery-images"
@@ -195,7 +195,20 @@ export function CvGalleryField({
         type="file"
       />
       {images.length ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <Grid
+              aria-busy="true"
+              aria-label={m.cv_gallery_label()}
+              className="grid-cols-3"
+              gap="x2"
+            >
+              {images.map(({ id }) => (
+                <Skeleton className="aspect-[4/3] w-full" key={id} />
+              ))}
+            </Grid>
+          }
+        >
           <DashboardCvImageGallery images={images} onRemove={remove} />
         </Suspense>
       ) : null}

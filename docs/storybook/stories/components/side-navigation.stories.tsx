@@ -15,7 +15,7 @@ function AccountMenu() {
         render={
           <button
             aria-label="working.cv account"
-            className="flex w-full items-center gap-3 rounded-control bg-transparent p-2 text-left outline-none transition-colors hover:bg-background-transparent-hover"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-control bg-transparent p-2 text-left outline-none transition-colors hover:bg-background-transparent-hover select-none"
             type="button"
           />
         }
@@ -42,7 +42,7 @@ const meta: Meta<typeof SideNavigation.Root> = {
   component: SideNavigation.Root,
   decorators: [
     (Story) => (
-      <Box className="h-[600px]">
+      <Box className="h-150">
         <Story />
       </Box>
     ),

@@ -49,7 +49,7 @@ function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
                   <LayoutSkeleton>
                     <span className="text-label font-medium">{labels[id]}</span>
                   </LayoutSkeleton>
-                  <Skeleton className="ml-auto h-6 w-[38px] shrink-0" radius="full" />
+                  <Skeleton className="ml-auto h-6 w-9.5 shrink-0" radius="full" />
                 </li>
               ))}
             </ol>

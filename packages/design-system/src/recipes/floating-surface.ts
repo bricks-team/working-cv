@@ -4,4 +4,4 @@ export const floatingSurfaceBaseClassName =
 export const floatingSurfaceMotionClassName =
   "transition-[scale,opacity] duration-fast ease-easing-standard data-ending-style:scale-[0.99] data-ending-style:opacity-0 data-starting-style:scale-[0.99] data-starting-style:opacity-0 motion-reduce:transition-none";
 
-export const anchoredFloatingSurfaceMotionClassName = `${floatingSurfaceMotionClassName} [transform-origin:var(--transform-origin)]`;
+export const anchoredFloatingSurfaceMotionClassName = `${floatingSurfaceMotionClassName} origin-(--transform-origin)`;

@@ -1,3 +1,4 @@
+import type { CalendarDate } from "./calendar-date";
 import { useState, type ComponentProps, type ReactElement } from "react";
 import { Button } from "../button";
 import { Popover } from "../popover";
@@ -35,13 +36,13 @@ export interface PickerLabels {
 
 export interface PickerProps extends Omit<ComponentProps<"div">, "children" | "onChange"> {
   ariaLabel?: string;
-  defaultViewDate?: Date;
+  defaultViewDate?: CalendarDate;
   disabled?: boolean;
   labels?: PickerLabels;
 
   locale?: string;
-  maxDate?: Date;
-  minDate?: Date;
+  maxDate?: CalendarDate;
+  minDate?: CalendarDate;
   nextLabel?: string;
   previousLabel?: string;
   trigger?: ReactElement;

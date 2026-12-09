@@ -29,7 +29,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
             editableFormControlClassName,
             "px-dimension-3-5 py-dimension-3",
             controlFieldTextClassNames[size],
-            size === "large" ? "min-h-[94px]" : "min-h-[82px]",
+            size === "large" ? "min-h-23.5" : "min-h-20.5",
             stretch && "w-full",
             className,
           )}

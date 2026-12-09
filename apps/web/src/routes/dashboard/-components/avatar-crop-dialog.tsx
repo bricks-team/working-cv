@@ -91,7 +91,7 @@ export function AvatarCropDialog({
             <Field.Root controlId="avatar-zoom">
               <Field.Label htmlFor="avatar-zoom">{m.profile_form_avatar_zoom()}</Field.Label>
               <input
-                className={styles.zoom}
+                className={`cursor-pointer ${styles.zoom}`}
                 disabled={saving}
                 id="avatar-zoom"
                 max="3"

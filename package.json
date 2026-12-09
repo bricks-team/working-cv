@@ -49,6 +49,7 @@
     "oxlint": "^1.89.0",
     "oxlint-tsgolint": "^7.0.2005",
     "postcss": "^8.5.31",
+    "systomic": "^0.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5"
   },

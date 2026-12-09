@@ -1,3 +1,4 @@
+import { fromString as parseInstant } from "temporal-polyfill/fns/Instant";
 import { Flex, HelpBubble, Skeleton } from "@working-cv/design-system";
 import { useId, useState } from "react";
 import { m } from "~/paraglide/messages";
@@ -18,7 +19,7 @@ export function bucketDateLabel(bucket: string, locale: string): string {
     day: "numeric",
     weekday: "long",
     ...(daily ? { timeZone: "UTC" } : { hour: "numeric", minute: "2-digit" }),
-  }).format(new Date(daily ? `${bucket}T00:00:00Z` : `${bucket}:00:00Z`));
+  }).format(parseInstant(daily ? `${bucket}T00:00:00Z` : `${bucket}:00:00Z`).epochMilliseconds);
 }
 
 export function ViewsChart({

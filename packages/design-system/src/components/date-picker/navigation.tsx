@@ -36,7 +36,7 @@ export function CalendarHeader({
         aria-controls={wheelId}
         aria-expanded={expanded}
         aria-label={toggleLabel}
-        className={styles.headerButton}
+        className={`cursor-pointer select-none ${styles.headerButton}`}
         onClick={onToggle}
         type="button"
       >

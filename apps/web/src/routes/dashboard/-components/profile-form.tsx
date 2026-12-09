@@ -1,3 +1,4 @@
+import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
 import {
   cvContactLocation,
   cvContactLocationMaxLength,
@@ -56,6 +57,7 @@ export function ProfileForm({
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [linkDialog, setLinkDialog] = useState<{
     session: number;
+    open: boolean;
     linkId?: number;
     trigger: HTMLButtonElement;
   } | null>(null);
@@ -97,7 +99,12 @@ export function ProfileForm({
   useUnsavedWork("saving:profile", saving);
 
   function openLinkDialog(trigger: HTMLButtonElement, linkId?: number) {
-    setLinkDialog((previous) => ({ session: (previous?.session ?? 0) + 1, linkId, trigger }));
+    setLinkDialog((previous) => ({
+      session: (previous?.session ?? 0) + 1,
+      open: true,
+      linkId,
+      trigger,
+    }));
   }
 
   useEffect(
@@ -405,26 +412,33 @@ export function ProfileForm({
         </Button>
       </HStack>
 
-      {linkDialog ? (
-        <ProfileLinkDialog
-          key={linkDialog.session}
-          initial={values.links.find((link) => link._id === linkDialog.linkId)}
-          mode={linkDialog.linkId === undefined ? "add" : "edit"}
-          onCloseComplete={() => setLinkDialog(null)}
-          onSave={(value) => {
-            form.setFieldValue("links", (links) =>
-              linkDialog.linkId === undefined
-                ? [...links, { ...value, _id: Math.max(-1, ...links.map((link) => link._id)) + 1 }]
-                : links.map((link) =>
-                    link._id === linkDialog.linkId ? { ...link, ...value } : link,
-                  ),
-            );
-          }}
-          trigger={linkDialog.trigger}
-        />
-      ) : null}
+      <ProfileLinkDialog
+        key={linkDialog?.session}
+        initial={values.links.find((link) => link._id === linkDialog?.linkId)}
+        mode={linkDialog?.linkId === undefined ? "add" : "edit"}
+        open={linkDialog?.open ?? false}
+        onClose={() => setLinkDialog((current) => current && { ...current, open: false })}
+        onSave={(value) => {
+          if (!linkDialog) return;
+          form.setFieldValue("links", (links) =>
+            linkDialog.linkId === undefined
+              ? [...links, { ...value, _id: Math.max(-1, ...links.map((link) => link._id)) + 1 }]
+              : links.map((link) =>
+                  link._id === linkDialog.linkId ? { ...link, ...value } : link,
+                ),
+          );
+        }}
+        trigger={linkDialog?.trigger}
+      />
       {avatarSelection ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <DialogLoadingSkeleton
+              label={m.profile_form_avatar_crop_title()}
+              visible={avatarCropOpen}
+            />
+          }
+        >
           <AvatarCropDialog
             key={avatarSelection.imageUrl}
             file={avatarSelection.file}

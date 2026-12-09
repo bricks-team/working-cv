@@ -2,25 +2,18 @@ import { useState, type ReactElement } from "react";
 import { cn } from "../../cn";
 import { Box } from "../../layout";
 import { Calendar, YearCalendar } from "./calendar";
-import {
-  compareDates,
-  fromLocalDate,
-  isSameDate,
-  isSameMonth,
-  toLocalDate,
-  type CalendarDate,
-} from "./calendar-date";
+import { compareDates, isSameDate, isSameMonth, type CalendarDate } from "./calendar-date";
 import type { CellState } from "./grids";
 import { PickerPopover, resolveLabels, type PickerProps, usePickerOpen } from "./picker";
 import styles from "./date-picker.module.css";
 
-export type DateRange = [Date | null, Date | null];
+export type DateRange = [CalendarDate | null, CalendarDate | null];
 
 interface RangePickerProps extends Omit<PickerProps, "trigger"> {
-  endDate?: Date | null;
+  endDate?: CalendarDate | null;
   onChange?: (range: DateRange) => void;
   onRangeChange?: (range: DateRange) => void;
-  startDate?: Date | null;
+  startDate?: CalendarDate | null;
   trigger?: ReactElement | ((range: DateRange) => ReactElement);
 }
 
@@ -83,29 +76,27 @@ function RangePicker({
     nextLabel,
     previousLabel,
   });
-  const start = startDate ? fromLocalDate(startDate) : null;
-  const end = endDate ? fromLocalDate(endDate) : null;
   const [draft, setDraft] = useState<CalendarDate | null>(null);
-  const openStart = draft ?? start;
-  const openEnd = draft ? null : end;
+  const openStart = draft ?? startDate;
+  const openEnd = draft ? null : endDate;
   const same = month ? isSameMonth : isSameDate;
 
   const commit = (picked: CalendarDate) => {
     const [nextStart, nextEnd] = nextRange(openStart, openEnd, picked);
     setDraft(nextEnd ? null : nextStart);
-    const range: DateRange = [toLocalDate(nextStart), nextEnd ? toLocalDate(nextEnd) : null];
+    const range: DateRange = [nextStart, nextEnd];
     onChange?.(range);
     onRangeChange?.(range);
     if (nextEnd) setOpen(false);
   };
 
   const shared = {
-    defaultViewDate: defaultViewDate ? fromLocalDate(defaultViewDate) : undefined,
+    defaultViewDate: defaultViewDate,
     getState: (date: CalendarDate) => rangeState(date, openStart, openEnd, same),
     labels: resolved.labels,
     locale: resolved.locale,
-    max: maxDate ? fromLocalDate(maxDate) : undefined,
-    min: minDate ? fromLocalDate(minDate) : undefined,
+    max: maxDate,
+    min: minDate,
     onSelect: commit,
     value: openStart ?? openEnd,
   };

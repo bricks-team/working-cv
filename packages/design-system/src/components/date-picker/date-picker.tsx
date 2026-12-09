@@ -1,13 +1,7 @@
 import { cn } from "../../cn";
 import { Box } from "../../layout";
 import { Calendar, YearCalendar } from "./calendar";
-import {
-  fromLocalDate,
-  isSameDate,
-  isSameMonth,
-  toLocalDate,
-  type CalendarDate,
-} from "./calendar-date";
+import { isSameDate, isSameMonth, type CalendarDate } from "./calendar-date";
 import { PickerPopover, resolveLabels, type PickerProps, usePickerOpen } from "./picker";
 import styles from "./date-picker.module.css";
 
@@ -16,9 +10,9 @@ function emptyState(selected: boolean) {
 }
 
 export interface DatePickerProps extends PickerProps {
-  onChange?: (value: Date | null) => void;
-  onValueChange?: (value: Date | null) => void;
-  value?: Date | null;
+  onChange?: (value: CalendarDate | null) => void;
+  onValueChange?: (value: CalendarDate | null) => void;
+  value?: CalendarDate | null;
 }
 
 export function DatePicker({
@@ -40,11 +34,9 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = usePickerOpen(disabled);
   const resolved = resolveLabels({ ariaLabel, labels, locale, nextLabel, previousLabel });
-  const selected = value ? fromLocalDate(value) : null;
   const commit = (date: CalendarDate) => {
-    const next = toLocalDate(date);
-    onChange?.(next);
-    onValueChange?.(next);
+    onChange?.(date);
+    onValueChange?.(date);
     setOpen(false);
   };
 
@@ -58,14 +50,14 @@ export function DatePicker({
         trigger={trigger}
       >
         <Calendar
-          defaultViewDate={defaultViewDate ? fromLocalDate(defaultViewDate) : undefined}
-          getState={(date) => emptyState(isSameDate(date, selected))}
+          defaultViewDate={defaultViewDate}
+          getState={(date) => emptyState(isSameDate(date, value))}
           labels={resolved.labels}
           locale={resolved.locale}
-          max={maxDate ? fromLocalDate(maxDate) : undefined}
-          min={minDate ? fromLocalDate(minDate) : undefined}
+          max={maxDate}
+          min={minDate}
           onSelect={commit}
-          value={selected}
+          value={value}
         />
       </PickerPopover>
     </Box>
@@ -73,9 +65,9 @@ export function DatePicker({
 }
 
 export interface MonthPickerProps extends PickerProps {
-  onChange?: (value: Date | null) => void;
-  onValueChange?: (value: Date | null) => void;
-  value?: Date | null;
+  onChange?: (value: CalendarDate | null) => void;
+  onValueChange?: (value: CalendarDate | null) => void;
+  value?: CalendarDate | null;
 }
 
 export function MonthPicker({
@@ -104,11 +96,9 @@ export function MonthPicker({
     nextLabel,
     previousLabel,
   });
-  const selected = value ? fromLocalDate(value) : null;
   const commit = (date: CalendarDate) => {
-    const next = toLocalDate(date);
-    onChange?.(next);
-    onValueChange?.(next);
+    onChange?.(date);
+    onValueChange?.(date);
     setOpen(false);
   };
 
@@ -122,14 +112,14 @@ export function MonthPicker({
         trigger={trigger}
       >
         <YearCalendar
-          defaultViewDate={defaultViewDate ? fromLocalDate(defaultViewDate) : undefined}
-          getState={(date) => emptyState(isSameMonth(date, selected))}
+          defaultViewDate={defaultViewDate}
+          getState={(date) => emptyState(isSameMonth(date, value))}
           labels={resolved.labels}
           locale={resolved.locale}
-          max={maxDate ? fromLocalDate(maxDate) : undefined}
-          min={minDate ? fromLocalDate(minDate) : undefined}
+          max={maxDate}
+          min={minDate}
           onSelect={commit}
-          value={selected}
+          value={value}
         />
       </PickerPopover>
     </Box>

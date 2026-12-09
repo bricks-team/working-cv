@@ -10,6 +10,8 @@
 
   --text-base: 15px;
 
+  --cv-entry-metadata-width: 9rem;
+
   --padding-app-inline: clamp(1.25rem, 5vw, 4rem);
 
   --color-surface: var(--background-layer);

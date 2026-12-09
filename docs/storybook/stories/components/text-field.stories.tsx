@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 function TextFieldCatalog() {
   return (
-    <Stack gap="x3" style={{ maxWidth: 440 }}>
+    <Stack gap="x3" style={{ maxWidth: "calc(var(--spacing) * 110)" }}>
       {(["xsmall", "small", "medium", "large", "xlarge", "xxlarge"] as const).map((size) => (
         <TextField
           key={size}

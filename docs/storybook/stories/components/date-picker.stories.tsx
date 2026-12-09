@@ -1,9 +1,9 @@
-import { Button, DatePicker } from "@working-cv/design-system";
+import { Button, DatePicker, type CalendarDate } from "@working-cv/design-system";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
 function DatePickerCatalog() {
-  const [date, setDate] = useState<Date | null>(new Date(2026, 6, 20));
+  const [date, setDate] = useState<CalendarDate | null>({ year: 2026, month: 7, day: 20 });
   return (
     <DatePicker
       value={date}

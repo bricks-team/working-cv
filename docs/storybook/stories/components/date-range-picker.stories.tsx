@@ -1,11 +1,11 @@
-import { Button, DateRangePicker } from "@working-cv/design-system";
+import { Button, DateRangePicker, type CalendarDate } from "@working-cv/design-system";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
 function DateRangePickerCatalog() {
-  const [range, setRange] = useState<[Date | null, Date | null]>([
-    new Date(2026, 6, 10),
-    new Date(2026, 6, 20),
+  const [range, setRange] = useState<[CalendarDate | null, CalendarDate | null]>([
+    { year: 2026, month: 7, day: 10 },
+    { year: 2026, month: 7, day: 20 },
   ]);
   return (
     <DateRangePicker

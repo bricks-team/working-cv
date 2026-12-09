@@ -1,3 +1,4 @@
+import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { CvAppearance } from "@working-cv/cv-document";
 import {
@@ -486,7 +487,14 @@ export function ProfileSettingsForm({
         </ChipTab.Panel>
       </ChipTab.Root>
       {deletionDialog !== "unloaded" ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <DialogLoadingSkeleton
+              label={m.profile_form_delete_account_action()}
+              visible={deletionDialog === "open"}
+            />
+          }
+        >
           <AccountDeletionDialog
             onConfirm={async () => {
               await onDeleteAccount?.();
