@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { resolveCvSectionLayout, type CvDocument } from "@working-cv/cv-document";
+import type { CvDocument } from "@working-cv/cv-document";
 import { CheckIcon } from "@working-cv/icon";
 import { useId } from "react";
 import { Box, Button } from "@working-cv/design-system";
@@ -17,9 +17,8 @@ export function DashboardPreviewTools({
 }) {
   const titleId = useId();
   const completion = cvCompletionSteps(document);
-  const layout = resolveCvSectionLayout(document.sectionLayout);
   const experienceSection = (["positions", "educations", "projects", "openSource"] as const).find(
-    (section) => layout.some(({ id, enabled }) => id === section && enabled),
+    (section) => document.sectionLayout.some(({ id, enabled }) => id === section && enabled),
   );
   const steps = [
     {

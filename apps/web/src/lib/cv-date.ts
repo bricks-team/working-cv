@@ -1,7 +1,29 @@
 import { plainDateISO } from "temporal-polyfill/fns/Now";
+
 interface DateRange {
   readonly endDate?: string | null;
   readonly startDate?: string | null;
+}
+
+export interface EditableCvDateRange {
+  readonly endDate: string | null;
+  readonly ongoing?: boolean;
+  readonly startDate: string | null;
+}
+
+export function editableCvDateRange(range: DateRange | null): EditableCvDateRange {
+  return {
+    endDate: range?.endDate ?? null,
+    ongoing: Boolean(range?.startDate && !range.endDate),
+    startDate: range?.startDate ?? null,
+  };
+}
+
+export function validateCvDateRange({ endDate, ongoing, startDate }: EditableCvDateRange) {
+  if (ongoing && !startDate) return "startRequired";
+  if ((ongoing && endDate) || (ongoing === false && startDate && !endDate)) return "endMismatch";
+  if (startDate && endDate && startDate > endDate) return "reversed";
+  return undefined;
 }
 
 interface DateRangeFormatOptions {
@@ -10,7 +32,7 @@ interface DateRangeFormatOptions {
 }
 
 export function formatCertificationDateRange(range: DateRange) {
-  if (!range.startDate) return null;
+  if (!range.startDate) return range.endDate ? `– ${range.endDate}` : null;
   return range.endDate ? `${range.startDate} – ${range.endDate}` : range.startDate;
 }
 
@@ -29,7 +51,9 @@ export function formatCvDateRangeParts(
   presentLabel: string,
   { durationLabel, now = plainDateISO("UTC") }: DateRangeFormatOptions = {},
 ) {
-  if (!range.startDate) return null;
+  if (!range.startDate) {
+    return range.endDate ? { dateRange: `– ${range.endDate}`, duration: null } : null;
+  }
   const dateRange = `${range.startDate} – ${range.endDate ?? presentLabel}`;
   if (!durationLabel) return { dateRange, duration: null };
 
@@ -77,7 +101,7 @@ export function compareCvDateRanges(left: DateRange, right: DateRange) {
   );
 }
 
-export function parsePickerMonth(value: string) {
+export function parsePickerMonth(value?: string | null) {
   const monthIndex = parseCvMonth(value);
   if (monthIndex === null) return undefined;
   return { year: Math.floor(monthIndex / 12), month: (monthIndex % 12) + 1, day: 1 };

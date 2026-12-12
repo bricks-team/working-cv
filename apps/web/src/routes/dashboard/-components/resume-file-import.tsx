@@ -1,15 +1,10 @@
-import { employmentTypes, type EmploymentType } from "@working-cv/cv-document";
-import { Box, Button, Callout, Dialog, Select, VStack } from "@working-cv/design-system";
-import { SelectorIcon } from "@working-cv/icon";
+import { Box, Button, Callout, VStack } from "@working-cv/design-system";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { formatEmploymentType } from "~/lib/employment-type";
-import type { ProfileImportData, ProfileImportDraft } from "~/lib/profile-import";
+import type { ProfileImportDraft } from "~/lib/profile-import";
 import { m } from "~/paraglide/messages";
+import { EmploymentTypeSelect } from "./employment-type-select";
 import { ImportSelectionItem } from "./import-selection-item";
-
-interface ResumeFileImportProps {
-  readonly onImport?: (data: ProfileImportData) => Promise<boolean | void>;
-}
+import { ProfileImportDialog, type ProfileImportProps } from "./profile-import-dialog";
 
 function selectionKey(section: string, index?: number) {
   return index == null ? section : `${section}:${index}`;
@@ -25,12 +20,11 @@ function createSelection(draft: ProfileImportDraft) {
   return selected;
 }
 
-export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
+export function ResumeFileImport({ onImport }: ProfileImportProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<ProfileImportDraft | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [parsing, setParsing] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const toggleSelection = useCallback((key: string, checked: boolean) => {
@@ -64,29 +58,6 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
     }
   }, []);
 
-  const importSelection = useCallback(async () => {
-    if (!draft || !onImport) return;
-    setImporting(true);
-    try {
-      const result = await onImport({
-        certifications: draft.certifications.filter((_, index) =>
-          selected.has(selectionKey("certification", index)),
-        ),
-        educations: draft.educations.filter((_, index) =>
-          selected.has(selectionKey("education", index)),
-        ),
-        positions: draft.positions.filter((_, index) =>
-          selected.has(selectionKey("position", index)),
-        ),
-        profile: selected.has("profile") ? draft.profile : null,
-        projects: draft.projects.filter((_, index) => selected.has(selectionKey("project", index))),
-      });
-      if (result !== false) setDraft((current) => (current === draft ? null : current));
-    } finally {
-      setImporting(false);
-    }
-  }, [draft, onImport, selected]);
-
   return (
     <>
       <div
@@ -100,7 +71,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
           </p>
         </Box>
         <Button
-          disabled={!onImport || parsing}
+          disabled={!onImport || parsing || draft != null}
           loading={parsing}
           onClick={() => fileInputRef.current?.click()}
           type="button"
@@ -115,7 +86,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         aria-hidden="true"
         className="sr-only"
         data-resume-file-input=""
-        disabled={parsing || !onImport}
+        disabled={!onImport || parsing || draft != null}
         onChange={(event) => void parseFile(event.currentTarget.files?.[0])}
         tabIndex={-1}
         type="file"
@@ -126,121 +97,108 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
         </Callout>
       ) : null}
 
-      <Dialog.Root open={draft != null} onOpenChange={(open) => !open && setDraft(null)}>
-        <Dialog.Content size="large">
-          <Dialog.Header>
-            <Dialog.Title>{m.profile_form_resume_review_title()}</Dialog.Title>
-            <Dialog.Description>{m.profile_form_resume_review_description()}</Dialog.Description>
-            <Dialog.Close aria-label={m.profile_form_resume_review_close()} />
-          </Dialog.Header>
-          <Dialog.Body inert={importing || undefined}>
-            {draft ? (
-              <VStack gap="x5">
-                {draft.warnings.skippedSections > 0 ? (
-                  <Callout tone="warning">
-                    {m.profile_form_resume_skipped_warning({
-                      count: draft.warnings.skippedSections,
-                    })}
-                  </Callout>
-                ) : null}
-                {draft.profile ? (
-                  <ImportGroup title={m.profile_form_import_profile_section()}>
-                    <ImportSelectionItem
-                      checked={selected.has("profile")}
-                      description={
-                        draft.profile.bio ||
-                        [draft.profile.headline, draft.profile.location].filter(Boolean).join(" · ")
-                      }
-                      label={draft.profile.displayName || m.profile_form_import_profile_section()}
-                      onCheckedChange={(checked) => toggleSelection("profile", checked)}
-                    />
-                  </ImportGroup>
-                ) : null}
-                {draft.positions.length ? (
-                  <ImportGroup title={m.profile_form_import_positions_section()}>
-                    {draft.positions.map((position, index) => {
-                      const key = selectionKey("position", index);
-                      return (
-                        <Box key={key}>
-                          <ImportSelectionItem
-                            checked={selected.has(key)}
-                            description={[position.company, position.startDate, position.endDate]
-                              .filter(Boolean)
-                              .join(" · ")}
-                            label={position.role}
-                            onCheckedChange={(checked) => toggleSelection(key, checked)}
-                          />
-                          <Select.Root
-                            disabled={!selected.has(key)}
-                            onValueChange={(value) =>
-                              setDraft(
-                                (current) =>
-                                  current && {
-                                    ...current,
-                                    positions: current.positions.map((item, itemIndex) =>
-                                      itemIndex === index
-                                        ? { ...item, employmentType: value as EmploymentType }
-                                        : item,
-                                    ),
-                                  },
-                              )
-                            }
-                            value={position.employmentType}
-                          >
-                            <Select.Trigger
-                              aria-label={m.position_form_employment_type()}
-                              className="ml-dimension-8 w-[calc(100%-var(--dimension-8))]"
-                              size="small"
-                            >
-                              <Select.Value>
-                                {formatEmploymentType(position.employmentType)}
-                              </Select.Value>
-                              <Select.Icon>
-                                <SelectorIcon size={16} />
-                              </Select.Icon>
-                            </Select.Trigger>
-                            <Select.Portal>
-                              <Select.Positioner>
-                                <Select.Popup>
-                                  <Select.List>
-                                    {employmentTypes.map((employmentType) => (
-                                      <Select.Item key={employmentType} value={employmentType}>
-                                        {formatEmploymentType(employmentType)}
-                                      </Select.Item>
-                                    ))}
-                                  </Select.List>
-                                </Select.Popup>
-                              </Select.Positioner>
-                            </Select.Portal>
-                          </Select.Root>
-                        </Box>
-                      );
-                    })}
-                  </ImportGroup>
-                ) : null}
-                <SimpleImportGroups
-                  draft={draft}
-                  selected={selected}
-                  toggleSelection={toggleSelection}
-                />
-              </VStack>
+      <ProfileImportDialog
+        closeLabel={m.profile_form_resume_review_close()}
+        description={m.profile_form_resume_review_description()}
+        onClose={() => setDraft((current) => (current === draft ? null : current))}
+        onSubmit={
+          draft && onImport
+            ? () =>
+                onImport({
+                  certifications: draft.certifications.filter((_, index) =>
+                    selected.has(selectionKey("certification", index)),
+                  ),
+                  educations: draft.educations.filter((_, index) =>
+                    selected.has(selectionKey("education", index)),
+                  ),
+                  positions: draft.positions.filter((_, index) =>
+                    selected.has(selectionKey("position", index)),
+                  ),
+                  profile: selected.has("profile") ? draft.profile : null,
+                  projects: draft.projects.filter((_, index) =>
+                    selected.has(selectionKey("project", index)),
+                  ),
+                })
+            : undefined
+        }
+        open={draft != null}
+        selected={selected}
+        title={m.profile_form_resume_review_title()}
+      >
+        {draft ? (
+          <VStack gap="x5">
+            {draft.warnings.skippedSections > 0 ? (
+              <Callout tone="warning">
+                {m.profile_form_resume_skipped_warning({
+                  count: draft.warnings.skippedSections,
+                })}
+              </Callout>
             ) : null}
-          </Dialog.Body>
-          <Dialog.Footer>
-            <Dialog.Close render={<Button type="button" variant="ghost" />}>
-              {m.profile_form_cancel()}
-            </Dialog.Close>
-            <Button
-              disabled={selected.size === 0 || !onImport || importing}
-              loading={importing}
-              onClick={() => void importSelection()}
-              type="button"
-            >
-              {m.profile_form_import_confirm()} ({selected.size})
-            </Button>
-          </Dialog.Footer>
-        </Dialog.Content>
-      </Dialog.Root>
+            {draft.profile ? (
+              <ImportGroup title={m.profile_form_import_profile_section()}>
+                <ImportSelectionItem
+                  checked={selected.has("profile")}
+                  description={
+                    draft.profile.bio ||
+                    [draft.profile.headline, draft.profile.contactLocation]
+                      .filter(Boolean)
+                      .join(" · ")
+                  }
+                  label={draft.profile.displayName || m.profile_form_import_profile_section()}
+                  onCheckedChange={(checked) => toggleSelection("profile", checked)}
+                />
+              </ImportGroup>
+            ) : null}
+            {draft.positions.length ? (
+              <ImportGroup title={m.profile_form_import_positions_section()}>
+                {draft.positions.map((position, index) => {
+                  const key = selectionKey("position", index);
+                  return (
+                    <Box key={key}>
+                      <ImportSelectionItem
+                        checked={selected.has(key)}
+                        description={[position.company, position.startDate, position.endDate]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        label={position.role}
+                        onCheckedChange={(checked) => toggleSelection(key, checked)}
+                      />
+                      {position.description ? (
+                        <p className="mb-dimension-2 ml-dimension-8 text-body-small whitespace-pre-wrap wrap-anywhere">
+                          {position.description}
+                        </p>
+                      ) : null}
+                      <EmploymentTypeSelect
+                        aria-label={`${m.position_form_employment_type()} ${index + 1} · ${position.company} · ${position.role}`}
+                        className="ml-dimension-8 w-[calc(100%-var(--dimension-8))]"
+                        disabled={!selected.has(key)}
+                        onValueChange={(value) =>
+                          setDraft(
+                            (current) =>
+                              current && {
+                                ...current,
+                                positions: current.positions.map((item, itemIndex) =>
+                                  itemIndex === index ? { ...item, employmentType: value } : item,
+                                ),
+                              },
+                          )
+                        }
+                        size="small"
+                        value={position.employmentType}
+                      />
+                    </Box>
+                  );
+                })}
+              </ImportGroup>
+            ) : null}
+            <SimpleImportGroups
+              draft={draft}
+              selected={selected}
+              toggleSelection={toggleSelection}
+            />
+          </VStack>
+        ) : null}
+      </ProfileImportDialog>
     </>
   );
 }

@@ -1,31 +1,7 @@
 # working.cv
 
-working.cv edits and publishes structured CV documents through an authenticated remote MCP server.
+- [MCP: Streamable HTTP, browser OAuth](https://api.working.cv/mcp)
+- [Client setup and permissions](https://working.cv/mcp)
+- [Public directory](https://working.cv/explore)
 
-Use `https://api.working.cv/mcp` with Streamable HTTP. Complete browser OAuth and use the issued working.cv token.
-Never request passwords, social-login tokens, browser cookies, or raw access tokens in chat.
-MCP `tools/list` defines exact inputs. Do not guess omitted fields.
-
-If access is denied, do not bypass the missing permission or repeatedly retry.
-
-## Editing
-
-Read `get_cv` before editing. Preserve fields and order outside the request.
-On conflict, read and merge the latest changes. Check mutation results before reporting success.
-Saving does not publish. After a publication conflict, obtain approval again.
-A pending account deletion means cleanup is incomplete.
-
-## Approval and privacy
-
-Obtain explicit user confirmation immediately before publication, withdrawal, username changes, share-token rotation, image deletion, or account deletion.
-Explain visibility before `publish_cv` or `set_cv_discoverability`.
-Do not delete an account without an explicit permanent-deletion request and required confirmation intent.
-Do not expose private documents, statistics, exports, share tokens, or images to unrelated services or users.
-After a partial failure, read current state before retrying.
-
-## Resources
-
-- [MCP endpoint](https://api.working.cv/mcp): Discover live tool schemas through MCP.
-- [Connection instructions](https://working.cv/mcp): Set up supported clients.
-- [Explore](https://working.cv/explore): Browse CVs with explicit listing consent.
-- [Model Context Protocol](https://modelcontextprotocol.io/): Read protocol and authorization contracts.
+Keep credentials out of chat and private CV data within the authorized audience.

@@ -1,7 +1,5 @@
 import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
 import {
-  cvContactLocation,
-  resolveCvSectionLayout,
   type CvSectionId,
   type CvSectionLayout,
   type CvAward,
@@ -75,19 +73,19 @@ function EditButton({ label, onClick }: EditButtonProps) {
 interface CvViewProps {
   appearance?: CvAppearance;
   avatarUrl?: string;
-  certifications?: CvCertification[];
-  papers?: CvPaper[];
-  awards?: CvAward[];
+  certifications: CvCertification[];
+  papers: CvPaper[];
+  awards: CvAward[];
   editable?: boolean;
   layout?: "page" | "workspace" | "dialog";
   privateImages?: boolean;
   localImageUrls?: Readonly<Record<string, string>>;
-  educations?: CvEducation[];
+  educations: CvEducation[];
   onEditSection?: (section: CvSection) => void;
   positions: CvPosition[];
   profile: CvProfile | null;
   projects: CvProject[];
-  sectionLayout?: CvSectionLayout;
+  sectionLayout: CvSectionLayout;
   username: string;
   shareToken?: string;
 }
@@ -95,10 +93,10 @@ interface CvViewProps {
 export function CvView({
   appearance = defaultCvAppearance,
   avatarUrl,
-  certifications = [],
-  papers = [],
-  awards = [],
-  educations = [],
+  certifications,
+  papers,
+  awards,
+  educations,
   profile,
   positions,
   projects,
@@ -117,7 +115,7 @@ export function CvView({
     profile?.website ? [{ label: m.profile_form_website(), url: profile.website }, ...links] : links
   ).map((link) => ({ ...link, hostname: linkHostname(link.url) }));
   const profileMetadata = [
-    { kind: "location" as const, value: cvContactLocation(profile) },
+    { kind: "location" as const, value: profile?.contactLocation?.trim() },
     { kind: "phone" as const, value: profile?.phone },
     { kind: "email" as const, value: profile?.email },
   ].filter(({ value }) => Boolean(value));
@@ -544,7 +542,7 @@ export function CvView({
 
       <Box className="min-w-0">
         <VStack className="gap-12 sm:gap-16">
-          {resolveCvSectionLayout(sectionLayout).map(({ id, enabled }) =>
+          {sectionLayout.map(({ id, enabled }) =>
             enabled ? <Fragment key={id}>{sections[id]()}</Fragment> : null,
           )}
         </VStack>

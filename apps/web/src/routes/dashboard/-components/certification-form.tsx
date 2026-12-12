@@ -1,41 +1,23 @@
 import type { CvCertification } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
-import {
-  Box,
-  Button,
-  Checkbox,
-  Dialog,
-  Field,
-  Grid,
-  TextField,
-  VStack,
-} from "@working-cv/design-system";
+import { Box, Checkbox, Dialog, Field, Grid, TextField, VStack } from "@working-cv/design-system";
+import { validateCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
+import type { ListEditorFormProps } from "./list-section-editor";
 import { MonthRangeFields } from "./month-range-fields";
 
-interface CertificationFormProps {
-  readonly inDialog?: boolean;
-  readonly initial?: CvCertification;
-  readonly mode?: "edit";
-  readonly onCancel?: () => void;
-  readonly onSave: (data: Omit<CvCertification, "id">) => Promise<boolean | void>;
-}
-
 export function CertificationForm({
-  inDialog = false,
   initial,
-  mode,
-  onCancel,
   onSave,
-}: CertificationFormProps) {
+  renderFooter,
+}: ListEditorFormProps<CvCertification>) {
   const changes = useEditorChanges(`certification:${initial?.id ?? "new"}`, {
     credentialId: initial?.credentialId ?? "",
-    endDate: initial?.endDate ?? "",
+    dates: { endDate: initial?.endDate ?? null, startDate: initial?.startDate ?? null },
     issuer: initial?.issuer ?? "",
     name: initial?.name ?? "",
     showInCv: initial?.showInCv ?? true,
-    startDate: initial?.startDate ?? "",
     url: initial?.url ?? "",
   });
   const form = useForm({
@@ -43,19 +25,14 @@ export function CertificationForm({
     onSubmit: async ({ value }) => {
       const saved = await onSave({
         credentialId: value.credentialId || null,
-        endDate: value.endDate || null,
+        endDate: value.dates.endDate,
         issuer: value.issuer,
         name: value.name,
         showInCv: value.showInCv,
-        startDate: value.startDate || null,
+        startDate: value.dates.startDate,
         url: value.url || null,
       });
-      if (saved !== false) changes.saved(value);
-      if (!inDialog && !mode && saved !== false) {
-        form.reset();
-        changes.track(form.state.values);
-        changes.saved(form.state.values);
-      }
+      if (saved) changes.saved(value);
     },
   });
 
@@ -66,7 +43,7 @@ export function CertificationForm({
     <Box
       aria-busy={isSubmitting || undefined}
       as="form"
-      className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -75,11 +52,8 @@ export function CertificationForm({
       <form.Subscribe selector={(state) => state.values}>
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
-      <Dialog.Body
-        inert={isSubmitting || undefined}
-        className={inDialog ? undefined : "overflow-visible p-0"}
-      >
-        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+      <Dialog.Body inert={isSubmitting || undefined}>
+        <VStack gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="name"
@@ -137,25 +111,22 @@ export function CertificationForm({
             </form.Field>
           </Grid>
 
-          <form.Subscribe
-            selector={(state) => ({
-              endDate: state.values.endDate,
-              startDate: state.values.startDate,
-            })}
+          <form.Field
+            name="dates"
+            validators={{ onSubmit: ({ value }) => validateCvDateRange(value) }}
           >
-            {({ endDate, startDate }) => (
+            {(field) => (
               <MonthRangeFields
-                endDate={endDate}
                 endDateLabel={m.certification_form_expiration_date()}
                 endDatePlaceholder={m.certification_form_no_expiration()}
-                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
-                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
-                startDate={startDate}
+                error={field.state.meta.errors[0]}
+                onChange={field.handleChange}
                 startDateLabel={m.certification_form_issue_date()}
                 startDatePlaceholder={m.certification_form_issue_date_placeholder()}
+                value={field.state.value}
               />
             )}
-          </form.Subscribe>
+          </form.Field>
 
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field name="credentialId">
@@ -199,16 +170,7 @@ export function CertificationForm({
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <Dialog.Footer>
-        {mode === "edit" && onCancel ? (
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
-            {m.certification_form_cancel()}
-          </Button>
-        ) : null}
-        <Button loading={isSubmitting} type="submit">
-          {mode === "edit" ? m.certification_form_update() : m.certification_form_add()}
-        </Button>
-      </Dialog.Footer>
+      {renderFooter({ isSubmitting })}
     </Box>
   );
 }

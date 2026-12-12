@@ -1,3 +1,4 @@
+import { compact, uniqBy } from "es-toolkit";
 import type { ImportedProject } from "~/lib/profile-import";
 
 export interface GitHubRepository {
@@ -50,13 +51,14 @@ export function parseGitHubUsername(value: string) {
 
 export async function fetchGitHubRepositories(
   input: string,
+  signal: AbortSignal,
   fetcher: typeof fetch = fetch,
 ): Promise<GitHubRepository[]> {
   const username = parseGitHubUsername(input);
   if (!username) throw new GitHubRepositoryError("invalid_username");
   const response = await fetcher(
     `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`,
-    { headers: { Accept: "application/vnd.github+json" } },
+    { credentials: "omit", headers: { Accept: "application/vnd.github+json" }, signal },
   );
   if (response.status === 404) throw new GitHubRepositoryError("not_found");
   if (response.status === 403 || response.status === 429) {
@@ -68,6 +70,8 @@ export async function fetchGitHubRepositories(
   return data.flatMap<GitHubRepository>((entry) => {
     if (!entry || typeof entry !== "object") return [];
     const item = entry as Record<string, unknown>;
+    if (item.private !== false || (item.visibility !== undefined && item.visibility !== "public"))
+      return [];
     const htmlUrl = githubRepositoryUrl(item.html_url);
     if (typeof item.name !== "string" || !htmlUrl) return [];
     return [
@@ -91,7 +95,6 @@ export async function fetchGitHubRepositories(
 }
 
 export function repositoryToProject(repository: GitHubRepository): ImportedProject {
-  const seenTags = new Set<string>();
   return {
     description: repository.description,
     endDate: null,
@@ -100,15 +103,9 @@ export function repositoryToProject(repository: GitHubRepository): ImportedProje
     startDate: /^\d{4}-(?:0[1-9]|1[0-2])/.test(repository.createdAt)
       ? repository.createdAt.slice(0, 7)
       : null,
-    tags: [repository.language, ...repository.topics]
-      .filter((value): value is string => Boolean(value))
-      .filter((value) => {
-        const key = value.normalize("NFKC").toLocaleLowerCase("en");
-        if (seenTags.has(key)) return false;
-        seenTags.add(key);
-        return true;
-      })
-      .slice(0, 8),
+    tags: uniqBy(compact([repository.language, ...repository.topics]), (tag) =>
+      tag.normalize("NFKC").toLocaleLowerCase("en"),
+    ).slice(0, 8),
     title: repository.name,
     url: repository.htmlUrl,
   };

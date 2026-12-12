@@ -3,44 +3,27 @@ import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-chang
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
-  Button,
   Checkbox,
   Dialog,
   Field,
   Grid,
-  MonthPicker,
   TextField,
   Textarea,
   VStack,
 } from "@working-cv/design-system";
-import { SelectorIcon } from "@working-cv/icon";
-import { formatPickerMonth, parsePickerMonth } from "~/lib/cv-date";
-import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
+import type { ListEditorFormProps } from "./list-section-editor";
 import { MarkdownFieldHeader } from "./markdown-field-header";
+import { MonthField } from "./month-range-fields";
 
-type RecognitionFormProps = {
-  readonly inDialog?: boolean;
-  readonly mode?: "edit";
-  readonly onCancel?: () => void;
-} & (
-  | {
-      readonly kind?: "paper";
-      readonly initial?: CvPaper;
-      readonly onSave: (data: Omit<CvPaper, "id">) => Promise<boolean | void>;
-    }
-  | {
-      readonly kind: "award";
-      readonly initial?: CvAward;
-      readonly onSave: (data: Omit<CvAward, "id">) => Promise<boolean | void>;
-    }
-);
+type RecognitionFormProps =
+  | (ListEditorFormProps<CvPaper> & { readonly kind?: "paper" })
+  | (ListEditorFormProps<CvAward> & { readonly kind: "award" });
 
 export function RecognitionForm(props: RecognitionFormProps) {
-  const { inDialog = false, initial, mode, onCancel } = props;
+  const { initial, renderFooter } = props;
   const isAward = props.kind === "award";
   const prefix = isAward ? "award" : "paper";
-  const dateLabel = isAward ? m.award_form_date() : m.paper_form_issue_date();
   const changes = useEditorChanges(`${prefix}:${initial?.id ?? "new"}`, {
     authors: props.kind === "award" ? "" : (props.initial?.authors ?? ""),
     description: initial?.description ?? "",
@@ -48,7 +31,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
       props.kind === "award" ? (props.initial?.issuer ?? "") : (props.initial?.venue ?? ""),
     title: initial?.title ?? "",
     showInCv: initial?.showInCv ?? true,
-    startDate: initial?.startDate ?? "",
+    startDate: initial?.startDate ?? null,
     url: initial?.url ?? "",
   });
   const form = useForm({
@@ -58,18 +41,13 @@ export function RecognitionForm(props: RecognitionFormProps) {
         description: value.description || null,
         title: isAward ? value.title.trim() : value.title,
         showInCv: value.showInCv,
-        startDate: value.startDate || null,
+        startDate: value.startDate,
         url: value.url || null,
       };
       const saved = await (props.kind === "award"
         ? props.onSave({ ...data, issuer: value.organization.trim() || null })
         : props.onSave({ ...data, authors: value.authors || null, venue: value.organization }));
-      if (saved !== false) changes.saved(value);
-      if (!inDialog && !mode && saved !== false) {
-        form.reset();
-        changes.track(form.state.values);
-        changes.saved(form.state.values);
-      }
+      if (saved) changes.saved(value);
     },
   });
 
@@ -80,7 +58,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
     <Box
       aria-busy={isSubmitting || undefined}
       as="form"
-      className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -89,11 +67,8 @@ export function RecognitionForm(props: RecognitionFormProps) {
       <form.Subscribe selector={(state) => state.values}>
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
-      <Dialog.Body
-        inert={isSubmitting || undefined}
-        className={inDialog ? undefined : "overflow-visible p-0"}
-      >
-        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+      <Dialog.Body inert={isSubmitting || undefined}>
+        <VStack gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
@@ -147,37 +122,11 @@ export function RecognitionForm(props: RecognitionFormProps) {
 
           <form.Field name="startDate">
             {(field) => (
-              <Field.Root controlId={`${prefix}-date`}>
-                <Field.Label>{dateLabel}</Field.Label>
-                <MonthPicker
-                  ariaLabel={dateLabel}
-                  className="w-full"
-                  labels={{
-                    monthWheel: m.date_picker_month(),
-                    toggle: m.date_picker_month_year(),
-                    yearWheel: m.date_picker_year(),
-                  }}
-                  locale={getLocale()}
-                  nextLabel={m.date_picker_next()}
-                  previousLabel={m.date_picker_previous()}
-                  value={parsePickerMonth(field.state.value)}
-                  onValueChange={(date) => field.handleChange(date ? formatPickerMonth(date) : "")}
-                  trigger={
-                    <Button
-                      aria-label={`${dateLabel} ${field.state.value}`}
-                      id={`${prefix}-date`}
-                      type="button"
-                      variant="control"
-                      weight="regular"
-                      className="w-full"
-                      suffix={<SelectorIcon />}
-                      data-placeholder={field.state.value ? undefined : ""}
-                    >
-                      {field.state.value || dateLabel}
-                    </Button>
-                  }
-                />
-              </Field.Root>
+              <MonthField
+                label={isAward ? m.award_form_date() : m.paper_form_issue_date()}
+                onChange={field.handleChange}
+                value={field.state.value}
+              />
             )}
           </form.Field>
           <form.Field name="description">
@@ -241,19 +190,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <Dialog.Footer>
-        {mode === "edit" && onCancel ? (
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
-            {m.paper_form_cancel()}
-          </Button>
-        ) : null}
-        <Button loading={isSubmitting} type="submit">
-          {isAward && mode === "edit" ? m.award_form_update() : null}
-          {isAward && mode !== "edit" ? m.award_form_add() : null}
-          {!isAward && mode === "edit" ? m.paper_form_update() : null}
-          {!isAward && mode !== "edit" ? m.paper_form_add() : null}
-        </Button>
-      </Dialog.Footer>
+      {renderFooter({ isSubmitting })}
     </Box>
   );
 }

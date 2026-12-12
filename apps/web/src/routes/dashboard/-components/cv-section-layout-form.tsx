@@ -1,5 +1,5 @@
 import { arrayMove } from "@dnd-kit/sortable";
-import { resolveCvSectionLayout, type CvSectionLayout } from "@working-cv/cv-document";
+import type { CvSectionLayout } from "@working-cv/cv-document";
 import { Button, Switch } from "@working-cv/design-system";
 import { useState } from "react";
 import type { CvSaveResult } from "~/hooks/use-cv-mutations";
@@ -12,16 +12,15 @@ export function CvSectionLayoutForm({
   layout,
   onSave,
 }: {
-  readonly layout?: CvSectionLayout;
+  readonly layout: CvSectionLayout;
   readonly onSave: (layout: CvSectionLayout) => Promise<CvSaveResult>;
 }) {
   const [draft, setDraft] = useState<CvSectionLayout | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const saving = status === "saving";
-  const savedLayout = resolveCvSectionLayout(layout);
-  const sections = draft ?? savedLayout;
+  const sections = draft ?? layout;
   const labels = getDashboardSectionLabels();
-  const changed = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedLayout);
+  const changed = draft !== null && JSON.stringify(draft) !== JSON.stringify(layout);
   useUnsavedWork("section-layout", changed);
   useUnsavedWork("saving:section-layout", saving);
 

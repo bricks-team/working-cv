@@ -1,101 +1,157 @@
-import { SelectorIcon } from "@working-cv/icon";
-import { Button, Field, Grid, MonthPicker } from "@working-cv/design-system";
-import { formatPickerMonth, parsePickerMonth } from "~/lib/cv-date";
-import { useId } from "react";
+import { CloseIcon, SelectorIcon } from "@working-cv/icon";
+import {
+  Button,
+  Checkbox,
+  Field,
+  Grid,
+  HStack,
+  IconButton,
+  MonthPicker,
+} from "@working-cv/design-system";
+import {
+  type EditableCvDateRange,
+  formatPickerMonth,
+  parsePickerMonth,
+  type validateCvDateRange,
+} from "~/lib/cv-date";
+import { useId, useRef } from "react";
 import { getLocale } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
-const pickerLabels = () => ({
-  monthWheel: m.date_picker_month(),
-  toggle: m.date_picker_month_year(),
-  yearWheel: m.date_picker_year(),
-});
+interface MonthFieldProps {
+  readonly disabled?: boolean;
+  readonly error?: string;
+  readonly label: string;
+  readonly maxDate?: string | null;
+  readonly minDate?: string | null;
+  readonly onChange: (value: string | null) => void;
+  readonly placeholder?: string;
+  readonly value: string | null;
+}
+
+export function MonthField({
+  disabled,
+  error,
+  label,
+  maxDate,
+  minDate,
+  onChange,
+  placeholder,
+  value,
+}: MonthFieldProps) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <Field.Root controlId={id} disabled={disabled} invalid={Boolean(error)}>
+      <Field.Label htmlFor={id}>{label}</Field.Label>
+      <HStack align="center" gap="x1">
+        <MonthPicker
+          ariaLabel={label}
+          className="min-w-0 flex-1"
+          defaultViewDate={parsePickerMonth(placeholder)}
+          disabled={disabled}
+          labels={{
+            monthWheel: m.date_picker_month(),
+            toggle: m.date_picker_month_year(),
+            yearWheel: m.date_picker_year(),
+          }}
+          locale={getLocale()}
+          maxDate={parsePickerMonth(maxDate)}
+          minDate={parsePickerMonth(minDate)}
+          nextLabel={m.date_picker_next()}
+          onValueChange={(date) => onChange(date ? formatPickerMonth(date) : null)}
+          previousLabel={m.date_picker_previous()}
+          trigger={
+            <Button
+              aria-describedby={error ? `${id}-error` : undefined}
+              aria-invalid={Boolean(error)}
+              aria-label={[label, value ?? placeholder].filter(Boolean).join(" ")}
+              className="w-full"
+              data-placeholder={!value && !disabled ? "" : undefined}
+              disabled={disabled}
+              id={id}
+              ref={trigger}
+              suffix={<SelectorIcon />}
+              type="button"
+              variant="control"
+              weight="regular"
+            >
+              {value ?? placeholder ?? label}
+            </Button>
+          }
+          value={parsePickerMonth(value)}
+        />
+        {value && !disabled ? (
+          <IconButton
+            aria-label={m.date_picker_clear({ label })}
+            icon={<CloseIcon />}
+            onClick={() => {
+              onChange(null);
+              trigger.current?.focus();
+            }}
+            size="small"
+            type="button"
+            variant="ghost"
+          />
+        ) : null}
+      </HStack>
+      {error ? <Field.Error id={`${id}-error`}>{error}</Field.Error> : null}
+    </Field.Root>
+  );
+}
 
 interface MonthRangeFieldsProps {
-  readonly endDate: string;
-  readonly endDateDisabled?: boolean;
   readonly endDateLabel: string;
   readonly endDatePlaceholder: string;
-  readonly onEndDateChange: (value: string) => void;
-  readonly onStartDateChange: (value: string) => void;
-  readonly startDate: string;
+  readonly error?: ReturnType<typeof validateCvDateRange>;
+  readonly ongoingLabel?: string;
+  readonly onChange: (value: EditableCvDateRange) => void;
   readonly startDateLabel: string;
   readonly startDatePlaceholder: string;
+  readonly value: EditableCvDateRange;
 }
 
 export function MonthRangeFields({
-  endDate,
-  endDateDisabled = false,
   endDateLabel,
   endDatePlaceholder,
-  onEndDateChange,
-  onStartDateChange,
-  startDate,
+  error,
+  ongoingLabel,
+  onChange,
   startDateLabel,
   startDatePlaceholder,
+  value,
 }: MonthRangeFieldsProps) {
-  const startDateId = useId();
-  const endDateId = useId();
+  let endError;
+  if (error === "endMismatch") endError = m.date_picker_end_mismatch();
+  if (error === "reversed") endError = m.date_picker_reversed();
   return (
-    <Grid className="sm:grid-cols-2" gap="x4">
-      <Field.Root controlId={startDateId}>
-        <Field.Label htmlFor={startDateId}>{startDateLabel}</Field.Label>
-        <MonthPicker
-          ariaLabel={startDateLabel}
-          className="w-full"
-          defaultViewDate={parsePickerMonth(startDatePlaceholder)}
-          labels={pickerLabels()}
-          locale={getLocale()}
-          nextLabel={m.date_picker_next()}
-          onValueChange={(date) => onStartDateChange(date ? formatPickerMonth(date) : "")}
-          previousLabel={m.date_picker_previous()}
-          trigger={
-            <Button
-              aria-label={`${startDateLabel} ${startDate || startDatePlaceholder}`}
-              className="w-full"
-              data-placeholder={startDate ? undefined : ""}
-              id={startDateId}
-              suffix={<SelectorIcon />}
-              type="button"
-              variant="control"
-              weight="regular"
-            >
-              {startDate || startDatePlaceholder}
-            </Button>
-          }
-          value={parsePickerMonth(startDate)}
+    <>
+      <Grid className="sm:grid-cols-2" gap="x4">
+        <MonthField
+          error={error === "startRequired" ? m.date_picker_start_required() : undefined}
+          label={startDateLabel}
+          maxDate={value.endDate}
+          onChange={(startDate) => onChange({ ...value, startDate })}
+          placeholder={startDatePlaceholder}
+          value={value.startDate}
         />
-      </Field.Root>
-      <Field.Root controlId={endDateId} disabled={endDateDisabled}>
-        <Field.Label htmlFor={endDateId}>{endDateLabel}</Field.Label>
-        <MonthPicker
-          ariaLabel={endDateLabel}
-          className="w-full"
-          defaultViewDate={parsePickerMonth(endDatePlaceholder)}
-          disabled={endDateDisabled}
-          labels={pickerLabels()}
-          locale={getLocale()}
-          nextLabel={m.date_picker_next()}
-          onValueChange={(date) => onEndDateChange(date ? formatPickerMonth(date) : "")}
-          previousLabel={m.date_picker_previous()}
-          trigger={
-            <Button
-              aria-label={`${endDateLabel} ${endDateDisabled ? endDatePlaceholder : endDate || endDatePlaceholder}`}
-              className="w-full"
-              data-placeholder={!endDate && !endDateDisabled ? "" : undefined}
-              disabled={endDateDisabled}
-              id={endDateId}
-              suffix={<SelectorIcon />}
-              type="button"
-              variant="control"
-              weight="regular"
-            >
-              {endDateDisabled ? endDatePlaceholder : endDate || endDatePlaceholder}
-            </Button>
-          }
-          value={endDateDisabled ? undefined : parsePickerMonth(endDate)}
+        <MonthField
+          disabled={value.ongoing}
+          error={endError}
+          label={endDateLabel}
+          minDate={value.startDate}
+          onChange={(endDate) => onChange({ ...value, endDate })}
+          placeholder={value.ongoing ? m.cv_present() : endDatePlaceholder}
+          value={value.endDate}
         />
-      </Field.Root>
-    </Grid>
+      </Grid>
+      {ongoingLabel ? (
+        <Checkbox
+          checked={value.ongoing}
+          label={ongoingLabel}
+          onCheckedChange={(ongoing) => onChange({ ...value, ongoing, endDate: null })}
+        />
+      ) : null}
+    </>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ed0b09928d98c0e4b675311990ff57d2>>
+ * @generated SignedSource<<3f7725c88e8f60eab3eccda5eaa3bbb6>>
  * @lightSyntaxTransform
  */
 
@@ -68,7 +68,9 @@ return {
   "fragment": {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
-    "metadata": null,
+    "metadata": {
+      "throwOnFieldError": true
+    },
     "name": "PublicCvRouteQuery",
     "selections": [
       {
@@ -127,6 +129,6 @@ return {
 };
 })();
 
-(node as any).hash = "9b68cf9ca95d57b3eeba679f04e00933";
+(node as any).hash = "ea7658782a3e70b563285563c18f0080";
 
 export default node;

@@ -1,4 +1,4 @@
-import { encodeWebpWithinLimit, loadImage } from "./image-processing";
+import { encodeCanvasImage, loadImage } from "./image-processing";
 import type { Pica } from "pica";
 
 const MAX_EDGE_PX = 1600;
@@ -39,17 +39,11 @@ export async function processCvGalleryImage(file: File): Promise<ProcessedCvGall
       if (!context) throw new Error("Canvas is unavailable");
       context.drawImage(image, 0, 0);
     }
-    const blob = await encodeWebpWithinLimit(
-      imageResizer,
-      canvas,
-      WEBP_QUALITIES,
-      MAX_OUTPUT_BYTES,
-    );
-    if (!blob) throw new Error("Processed image exceeds the upload limit");
+    const blob = await encodeCanvasImage(canvas, WEBP_QUALITIES, MAX_OUTPUT_BYTES, ["image/webp"]);
     return {
       file: new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "cv-image"}.webp`, {
         lastModified: Date.now(),
-        type: "image/webp",
+        type: blob.type,
       }),
       height,
       width,

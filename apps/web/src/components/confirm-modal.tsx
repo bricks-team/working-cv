@@ -1,63 +1,108 @@
-import { Button, Dialog } from "@working-cv/design-system";
-import { useState } from "react";
+import { Button, Callout, Dialog } from "@working-cv/design-system";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 interface ConfirmModalProps {
   cancelLabel: string;
-  closeLabel: string;
+  children: (footer: ReactNode) => ReactNode;
+  closeLabel?: string;
   confirmLabel: string;
-  message: string;
-  onCancel: () => void;
-  onConfirm: () => void;
+  description?: ReactNode;
+  errorLabel: string;
+  finalFocus?: () => HTMLElement | boolean;
+  onClosed: () => void;
+  onConfirm: () => Promise<boolean>;
+  onResolve: (confirmed: boolean) => void;
   open: boolean;
+  signal?: AbortSignal;
+  size: "small" | "large";
   title: string;
+  variant?: "critical";
 }
 
 export function ConfirmModal({
   cancelLabel,
-  closeLabel,
+  children,
+  closeLabel = cancelLabel,
   confirmLabel,
-  message,
-  onCancel,
+  description,
+  errorLabel,
+  finalFocus,
+  onClosed,
   onConfirm,
+  onResolve,
   open,
+  signal,
+  size,
   title,
+  variant,
 }: ConfirmModalProps) {
-  const [retained, setRetained] = useState({ closeLabel, message, title });
+  const [status, setStatus] = useState<"idle" | "saving" | "failed">("idle");
+  const locked = useRef(false);
+  const saving = status === "saving";
 
-  if (
-    open &&
-    (closeLabel !== retained.closeLabel || message !== retained.message || title !== retained.title)
-  )
-    setRetained({ closeLabel, message, title });
+  useLayoutEffect(() => {
+    if (!signal) return;
+    const abort = () => onResolve(false);
+    if (signal.aborted) abort();
+    else signal.addEventListener("abort", abort);
+    return () => signal.removeEventListener("abort", abort);
+  }, [onResolve, signal]);
+
+  function cancel() {
+    if (!open || locked.current) return;
+    locked.current = true;
+    onResolve(false);
+  }
+
+  async function confirm() {
+    if (!open || locked.current || signal?.aborted) return;
+    locked.current = true;
+    setStatus("saving");
+    let succeeded: boolean;
+    try {
+      succeeded = await onConfirm();
+    } catch {
+      succeeded = false;
+    }
+    if (succeeded) onResolve(true);
+    else {
+      locked.current = false;
+      setStatus("failed");
+    }
+  }
 
   return (
-    <Dialog
-      onOpenChange={(o) => {
-        if (!o) {
-          onCancel();
-        }
+    <Dialog.Root
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) cancel();
+      }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (!nextOpen) onClosed();
       }}
       open={open}
     >
-      <Dialog.Content size="small">
-        <Dialog.Close aria-label={open ? closeLabel : retained.closeLabel} />
+      <Dialog.Content finalFocus={signal?.aborted ? false : finalFocus} size={size}>
+        <Dialog.Close aria-label={closeLabel} disabled={saving} />
         <Dialog.Header>
-          <Dialog.Title>{open ? title : retained.title}</Dialog.Title>
+          <Dialog.Title>{title}</Dialog.Title>
+          {description ? <Dialog.Description>{description}</Dialog.Description> : null}
+          {status === "failed" ? (
+            <Callout role="alert" tone="critical">
+              {errorLabel}
+            </Callout>
+          ) : null}
         </Dialog.Header>
-        <Dialog.Body>
-          <Dialog.Description className="mt-0 wrap-anywhere">
-            {open ? message : retained.message}
-          </Dialog.Description>
-        </Dialog.Body>
-        <Dialog.Footer>
-          <Button onClick={onCancel} type="button" variant="ghost">
-            {cancelLabel}
-          </Button>
-          <Button onClick={onConfirm} type="button" variant="critical">
-            {confirmLabel}
-          </Button>
-        </Dialog.Footer>
+        {children(
+          <Dialog.Footer>
+            <Button disabled={saving} onClick={cancel} type="button" variant="ghost">
+              {cancelLabel}
+            </Button>
+            <Button loading={saving} onClick={() => void confirm()} type="button" variant={variant}>
+              {confirmLabel}
+            </Button>
+          </Dialog.Footer>,
+        )}
       </Dialog.Content>
-    </Dialog>
+    </Dialog.Root>
   );
 }

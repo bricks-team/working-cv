@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { resolveRequestLocale } from "../apps/server/src/language-preference.ts";
 import {
   renderOAuthConsentPage,
@@ -47,6 +48,33 @@ await test("client-contract", async () => {
     return JSON.parse(body.match(/^data: (?<message>.+)$/m)?.groups.message ?? body).result;
   };
   const { tools } = await request("tools/list", {});
+  for (const name of [
+    "get_cv",
+    "get_public_cv",
+    "list_recent_cvs",
+    "list_discoverable_cvs",
+    "export_account",
+    "get_cv_image",
+    "search_companies",
+    "search_schools",
+  ]) {
+    assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, true, name);
+  }
+  for (const name of [
+    "delete_account",
+    "publish_cv",
+    "unpublish_cv",
+    "change_username",
+    "set_cv_discoverability",
+    "rotate_cv_share_token",
+    "remove_avatar",
+    "remove_cv_image",
+    "upload_avatar",
+  ]) {
+    const tool = tools.find((entry) => entry.name === name);
+    assert.equal(tool?.annotations?.destructiveHint, true, name);
+    assert.notEqual(tool?.annotations?.readOnlyHint, true, name);
+  }
   const contracts = new Map(tools.map(({ name, inputSchema }) => [name, inputSchema]));
   for (const name of ["save_cv", "publish_cv"]) {
     const contract = contracts.get(name);
@@ -61,8 +89,39 @@ await test("client-contract", async () => {
     contracts.get("delete_account").properties.confirmation.const,
     "DELETE MY WORKING.CV ACCOUNT",
   );
+  const resumeId = crypto.randomUUID();
+  const ownerTools = [
+    ["get_cv", {}, MCP_READ_SCOPE],
+    ["save_cv", { document: createEmptyCvDocument(), expectedRevision: 0 }, MCP_EDIT_SCOPE],
+    [
+      "publish_cv",
+      { expectedRevision: 1, publicUrlEnabled: true, expectedPublication: null },
+      MCP_PUBLISH_SCOPE,
+    ],
+  ];
+  for (const [name] of ownerTools) assert.equal(contracts.get(name).additionalProperties, false);
+  const dates = { analyticsFrom: "2026-01-01", analyticsTo: "2026-01-31" };
   await Promise.all(
     [
+      ...ownerTools.map(([name, args]) => [name, { ...args, id: resumeId }]),
+      ["get_cv", { analyticsFrom: dates.analyticsFrom }],
+      ["get_cv", { analyticsTo: dates.analyticsTo }],
+      ["get_cv", { ...dates, analyticsDays: 30 }],
+      ["get_cv", { ...dates, analyticsHours: 24 }],
+      ["get_cv", { analyticsDays: 30, analyticsHours: 24 }],
+    ].map(async ([name, args]) => {
+      const result = await request("tools/call", { name, arguments: args });
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /Input validation error/);
+    }),
+  );
+  await Promise.all(
+    [
+      ...ownerTools,
+      ...ownerTools.map(([name, args, scope]) => [name, { ...args, resumeId }, scope]),
+      ["get_cv", dates, MCP_READ_SCOPE],
+      ["get_cv", { analyticsDays: 7 }, MCP_READ_SCOPE],
+      ["get_cv", { analyticsHours: 24 }, MCP_READ_SCOPE],
       ["set_preferred_locale", { locale: "ko" }, MCP_EDIT_SCOPE],
       ["unpublish_cv", {}, MCP_PUBLISH_SCOPE],
       ["remove_avatar", {}, MCP_MEDIA_DELETE_SCOPE],

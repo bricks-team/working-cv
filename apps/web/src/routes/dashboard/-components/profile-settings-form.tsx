@@ -1,4 +1,3 @@
-import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { CvAppearance } from "@working-cv/cv-document";
 import {
@@ -14,10 +13,14 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { SelectorIcon } from "@working-cv/icon";
-import { lazy, Suspense, useCallback, useState, type ReactNode } from "react";
+import { normalizeUsername } from "@working-cv/username";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { m } from "~/paraglide/messages";
 import { useCopyText } from "~/hooks/use-copy-text";
+import { getUsernameErrorMessage } from "~/lib/forms/validators";
 import type { ProfileImportData } from "~/lib/profile-import";
+import { DashboardDeferredContent } from "./dashboard-deferred-content";
+import { useUnsavedWork } from "./editor-changes";
 import { GitHubProjectImport } from "./github-project-import";
 import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
@@ -35,9 +38,9 @@ import {
   type CvVisibility,
 } from "./profile-settings-copy";
 
-const AccountDeletionDialog = lazy(async () => ({
+const loadAccountDeletionDialog = async () => ({
   default: (await import("./account-deletion-dialog")).AccountDeletionDialog,
-}));
+});
 
 function shareOrigin(): string {
   return typeof window === "undefined" ? "" : window.location.origin;
@@ -155,12 +158,23 @@ export function ProfileSettingsForm({
   const visibility = usePendingSetting(initialVisibility, onVisibilityChange);
   const preferredLocale = usePendingSetting(initialPreferredLocale, onPreferredLocaleChange);
   const discoverability = usePendingSetting(discoverable, onDiscoverabilityChange);
-  const [changingUsername, setChangingUsername] = useState(false);
-  const [exportingData, setExportingData] = useState(false);
+  const usernameSetting = usePendingSetting(initialUsername, onUsernameChange);
+  const [exportStatus, setExportStatus] = useState<"idle" | "exporting" | "failed">("idle");
+  const exportingData = exportStatus === "exporting";
+  useUnsavedWork("saving:account-export", exportingData);
+  const deletionTrigger = useRef<HTMLButtonElement>(null);
   const [deletionDialog, setDeletionDialog] = useState<"unloaded" | "closed" | "open">("unloaded");
   const [rotatingShareToken, setRotatingShareToken] = useState(false);
   const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
   const username = usernameDraft ?? initialUsername;
+  const normalizedUsername = normalizeUsername(username);
+  const usernameError = usernameDraft === null ? undefined : getUsernameErrorMessage(username);
+  const canSaveUsername =
+    onUsernameChange &&
+    usernameDraft !== null &&
+    !usernameSetting.changing &&
+    !usernameError &&
+    normalizedUsername !== initialUsername;
   const published = visibility.value !== "private";
   const shareLink = published && shareToken ? `${shareOrigin()}/s/${shareToken}` : "";
   const {
@@ -172,16 +186,12 @@ export function ProfileSettingsForm({
   const prepareDeletionDialog = () =>
     setDeletionDialog((current) => (current === "unloaded" ? "closed" : current));
 
-  const updateUsername = useCallback(async () => {
-    if (!onUsernameChange) return;
-    setChangingUsername(true);
-    try {
-      await onUsernameChange(username);
+  async function updateUsername() {
+    if (!canSaveUsername) return;
+    if ((await usernameSetting.change(normalizedUsername)) !== false) {
       setUsernameDraft((current) => (current === username ? null : current));
-    } finally {
-      setChangingUsername(false);
     }
-  }, [onUsernameChange, username]);
+  }
 
   const rotateShareToken = useCallback(async () => {
     if (!onRotateShareToken) return;
@@ -193,15 +203,16 @@ export function ProfileSettingsForm({
     }
   }, [onRotateShareToken]);
 
-  const exportData = useCallback(async () => {
-    if (!onExportData) return;
-    setExportingData(true);
+  async function exportData() {
+    if (!onExportData || exportingData) return;
+    setExportStatus("exporting");
     try {
       await onExportData();
-    } finally {
-      setExportingData(false);
+      setExportStatus("idle");
+    } catch {
+      setExportStatus("failed");
     }
-  }, [onExportData]);
+  }
 
   return (
     <Box>
@@ -233,7 +244,12 @@ export function ProfileSettingsForm({
         </ChipTab.Panel>
         <ChipTab.Panel value="visibility">
           <SettingsSection title={m.profile_form_section_publishing()}>
-            <Field.Root controlId="username" data-dashboard-settings-row="">
+            <Field.Root
+              controlId="username"
+              data-dashboard-settings-row=""
+              invalid={Boolean(usernameError)}
+              required
+            >
               <Field.Label>{m.profile_form_username()}</Field.Label>
               <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
                 <TextField
@@ -242,8 +258,8 @@ export function ProfileSettingsForm({
                   value={username}
                 />
                 <Button
-                  disabled={!onUsernameChange || changingUsername || username === initialUsername}
-                  loading={changingUsername}
+                  disabled={!canSaveUsername}
+                  loading={usernameSetting.changing}
                   onClick={() => void updateUsername()}
                   type="button"
                   variant="outline"
@@ -252,9 +268,13 @@ export function ProfileSettingsForm({
                 </Button>
               </Flex>
               <Field.Footer>
-                <Field.Description>
-                  {publicUrlDescription(username || "username", visibility.value)}
-                </Field.Description>
+                {usernameError ? (
+                  <Field.Error>{usernameError}</Field.Error>
+                ) : (
+                  <Field.Description>
+                    {publicUrlDescription(normalizedUsername || "username", visibility.value)}
+                  </Field.Description>
+                )}
               </Field.Footer>
             </Field.Root>
             <SectionDivider />
@@ -421,7 +441,7 @@ export function ProfileSettingsForm({
                 title={m.profile_form_language()}
               >
                 <Select.Root
-                  disabled={!onPreferredLocaleChange || preferredLocale.changing}
+                  disabled={!onPreferredLocaleChange || preferredLocale.changing || exportingData}
                   onValueChange={(value) => {
                     if (typeof value === "string" && isLanguagePreference(value)) {
                       void preferredLocale.change(value);
@@ -466,7 +486,7 @@ export function ProfileSettingsForm({
                 title={m.profile_form_export_data()}
               >
                 <Button
-                  disabled={!onExportData || exportingData}
+                  disabled={!onExportData || exportingData || preferredLocale.changing}
                   loading={exportingData}
                   onClick={() => void exportData()}
                   type="button"
@@ -475,6 +495,11 @@ export function ProfileSettingsForm({
                   {m.profile_form_export_data_action()}
                 </Button>
               </SettingsRow>
+              {exportStatus === "failed" ? (
+                <Callout role="alert" tone="critical">
+                  {m.dashboard_errors_data_export_failed()}
+                </Callout>
+              ) : null}
               <SectionDivider />
               <SettingsRow
                 description={m.profile_form_delete_account_description()}
@@ -483,10 +508,11 @@ export function ProfileSettingsForm({
               >
                 <Button
                   aria-describedby="delete-account-description"
-                  disabled={!onDeleteAccount}
+                  disabled={!onDeleteAccount || exportingData}
                   onClick={() => setDeletionDialog("open")}
                   onFocus={prepareDeletionDialog}
                   onPointerEnter={prepareDeletionDialog}
+                  ref={deletionTrigger}
                   type="button"
                   variant="critical"
                 >
@@ -498,23 +524,25 @@ export function ProfileSettingsForm({
         </ChipTab.Panel>
       </ChipTab.Root>
       {deletionDialog !== "unloaded" ? (
-        <Suspense
-          fallback={
-            <DialogLoadingSkeleton
-              label={m.profile_form_delete_account_action()}
-              visible={deletionDialog === "open"}
-            />
-          }
-        >
-          <AccountDeletionDialog
-            onConfirm={async () => {
+        <DashboardDeferredContent
+          load={loadAccountDeletionDialog}
+          fallbackDialog={{
+            open: deletionDialog === "open",
+            title: m.account_delete_title(),
+            cancelLabel: m.account_delete_cancel(),
+            finalFocus: deletionTrigger,
+          }}
+          onCancel={() => setDeletionDialog("unloaded")}
+          componentProps={{
+            finalFocus: deletionTrigger,
+            onConfirm: async () => {
               await onDeleteAccount?.();
-            }}
-            onOpenChange={(open) => setDeletionDialog(open ? "open" : "closed")}
-            open={deletionDialog === "open"}
-            username={initialUsername}
-          />
-        </Suspense>
+            },
+            onOpenChange: (open) => setDeletionDialog(open ? "open" : "closed"),
+            open: deletionDialog === "open",
+            username: initialUsername,
+          }}
+        />
       ) : null}
     </Box>
   );

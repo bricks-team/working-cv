@@ -23,6 +23,16 @@ export class BrowserApiError extends Error {
   }
 }
 
+export class AvatarConflictError extends BrowserApiError {
+  readonly avatarUrl: string | null;
+
+  constructor(avatarUrl: string | null) {
+    super(409, "Avatar changed");
+    this.name = "AvatarConflictError";
+    this.avatarUrl = avatarUrl;
+  }
+}
+
 export function resolveBrowserApi(env: Record<string, unknown> = import.meta.env) {
   return { serverUrl: parseWebEnv(env).VITE_SERVER_URL };
 }
@@ -55,6 +65,10 @@ export async function requestBrowser(
   if (response.ok) {
     return response;
   }
+  if (input === "/api/avatar" && response.status === 409) {
+    const { url } = (await response.json()) as { url: string | null };
+    throw new AvatarConflictError(url);
+  }
   const body = (await response.text()).slice(0, MAX_ERROR_BODY_LENGTH);
   throw new BrowserApiError(
     response.status,
@@ -62,28 +76,28 @@ export async function requestBrowser(
   );
 }
 
-export async function uploadAvatar(file: File): Promise<string> {
+export async function updateAvatar(expectedAvatarUrl: string | undefined, file: File | null) {
+  const headers = new Headers({
+    "x-expected-avatar":
+      expectedAvatarUrl === undefined ? "none" : encodeURIComponent(expectedAvatarUrl),
+  });
+  if (file) headers.set("content-type", file.type);
   const response = await requestBrowser("/api/avatar", {
     body: file,
-    headers: { "content-type": file.type },
-    method: "PUT",
+    headers,
+    method: file ? "PUT" : "DELETE",
   });
+  if (!file) return undefined;
   const result = (await response.json()) as { url: string };
   return result.url;
 }
 
-export async function removeAvatar(): Promise<void> {
-  await requestBrowser("/api/avatar", { method: "DELETE" });
-}
-
-export async function uploadCvImage(file: File): Promise<string> {
-  const response = await requestBrowser("/api/cv-images", {
+export async function uploadCvImage(imageId: string, file: File): Promise<void> {
+  await requestBrowser(`/api/cv-images/${encodeURIComponent(imageId)}`, {
     body: file,
     headers: { "content-type": file.type },
-    method: "POST",
+    method: "PUT",
   });
-  const result = (await response.json()) as { id: string };
-  return result.id;
 }
 
 export async function removeCvImage(imageId: string): Promise<void> {

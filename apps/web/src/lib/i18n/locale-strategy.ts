@@ -1,14 +1,17 @@
 import {
-  cookieName,
+  baseLocale,
   defineCustomClientStrategy,
   defineCustomServerStrategy,
   toLocale,
   type Locale,
 } from "~/paraglide/runtime";
+import { readAppliedLanguagePreference } from "./language-preference";
 
 const strategyName = "custom-browser-language";
 
-export function resolveBrowserLocale(languageTags: readonly string[]): Locale | undefined {
+function resolveLocale(languageTags: readonly string[], cookie?: string): Locale {
+  const preference = readAppliedLanguagePreference(cookie);
+  if (preference && preference !== "auto") return preference;
   for (const languageTag of languageTags) {
     const normalizedTag = languageTag.trim().toLowerCase();
     if (normalizedTag === "zh" || normalizedTag.startsWith("zh-")) {
@@ -18,41 +21,27 @@ export function resolveBrowserLocale(languageTags: readonly string[]): Locale | 
     const matchedLocale = toLocale(normalizedTag) ?? toLocale(normalizedTag.split("-")[0]);
     if (matchedLocale) return matchedLocale;
   }
-  return undefined;
-}
-
-function parseAcceptLanguage(value: string | null) {
-  if (!value) return [];
-  return value
-    .split(",")
-    .map((entry) => {
-      const [languageTag = "", quality = "q=1"] = entry.trim().split(";");
-      return { languageTag, quality: Number(quality.trim().replace(/^q=/i, "")) };
-    })
-    .filter(({ quality }) => quality > 0)
-    .toSorted((left, right) => right.quality - left.quality)
-    .map(({ languageTag }) => languageTag);
+  return baseLocale;
 }
 
 defineCustomServerStrategy(strategyName, {
-  getLocale: (request) => {
-    const cookiePrefix = `${cookieName}=`;
-    const localeCookie = request?.headers
-      .get("cookie")
-      ?.split(";")
-      .map((entry) => entry.trim())
-      .find((entry) => entry.startsWith(cookiePrefix))
-      ?.slice(cookiePrefix.length);
-    const cookieLocale = localeCookie ? toLocale(localeCookie) : undefined;
-    return (
-      cookieLocale ??
-      resolveBrowserLocale(parseAcceptLanguage(request?.headers.get("accept-language") ?? null))
-    );
-  },
+  getLocale: (request) =>
+    resolveLocale(
+      (request?.headers.get("accept-language") ?? "")
+        .split(",")
+        .map((entry) => {
+          const [languageTag = "", quality = "q=1"] = entry.trim().split(";");
+          return { languageTag, quality: Number(quality.trim().replace(/^q=/i, "")) };
+        })
+        .filter(({ quality }) => quality > 0 && quality <= 1)
+        .toSorted((left, right) => right.quality - left.quality)
+        .map(({ languageTag }) => languageTag),
+      request?.headers.get("cookie") ?? "",
+    ),
 });
 
 defineCustomClientStrategy(strategyName, {
   getLocale: () =>
-    typeof navigator === "undefined" ? undefined : resolveBrowserLocale(navigator.languages),
+    typeof document === "undefined" ? undefined : resolveLocale(navigator.languages),
   setLocale: () => undefined,
 });

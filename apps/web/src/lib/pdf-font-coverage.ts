@@ -28,13 +28,28 @@ function getPretendardSubsetCodePoints() {
   return codePoints;
 }
 
-export function supportsPretendardPdfSubset(value: string) {
+export function pdfFontCoverage(value: string) {
   const codePoints = getPretendardSubsetCodePoints();
+  const cjkCodePoints = new Set<number>();
+  let needsFullPretendard = false;
   for (const character of value) {
     const codePoint = character.codePointAt(0);
-    if (codePoint === undefined) return false;
-    if (codePoint <= 0x1f || codePoint === 0x7f) continue;
-    if (!codePoints.has(codePoint)) return false;
+    if (
+      codePoint === undefined ||
+      codePoint <= 0x1f ||
+      codePoint === 0x7f ||
+      codePoints.has(codePoint)
+    )
+      continue;
+    if (
+      /[\p{Script_Extensions=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}\p{Script_Extensions=Bopomofo}]/u.test(
+        character,
+      )
+    ) {
+      cjkCodePoints.add(codePoint);
+    } else {
+      needsFullPretendard = true;
+    }
   }
-  return true;
+  return { cjkCodePoints, needsFullPretendard };
 }

@@ -27,12 +27,12 @@ function insertByDate<T extends { id: string }>(
 }
 
 export function addEducationToDocument(document: CvDocument, education: CvEducation): CvDocument {
-  const educations = document.educations ?? [];
+  const { educations } = document;
   return {
     ...document,
     educationOrder: insertByDate(
       educations,
-      document.educationOrder ?? [],
+      document.educationOrder,
       education,
       compareCvDateRanges,
     ),
@@ -47,17 +47,15 @@ export function updateEducationInDocument(
 ): CvDocument {
   return {
     ...document,
-    educations: (document.educations ?? []).map((item) =>
-      item.id === id ? { ...education, id } : item,
-    ),
+    educations: document.educations.map((item) => (item.id === id ? { ...education, id } : item)),
   };
 }
 
 export function deleteEducationFromDocument(document: CvDocument, id: string): CvDocument {
   return {
     ...document,
-    educationOrder: (document.educationOrder ?? []).filter((item) => item !== id),
-    educations: (document.educations ?? []).filter((item) => item.id !== id),
+    educationOrder: document.educationOrder.filter((item) => item !== id),
+    educations: document.educations.filter((item) => item.id !== id),
   };
 }
 
@@ -65,12 +63,12 @@ export function addCertificationToDocument(
   document: CvDocument,
   certification: CvCertification,
 ): CvDocument {
-  const certifications = document.certifications ?? [];
+  const { certifications } = document;
   return {
     ...document,
     certificationOrder: insertByDate(
       certifications,
-      document.certificationOrder ?? [],
+      document.certificationOrder,
       certification,
       compareCvDateRanges,
     ),
@@ -85,7 +83,7 @@ export function updateCertificationInDocument(
 ): CvDocument {
   return {
     ...document,
-    certifications: (document.certifications ?? []).map((item) =>
+    certifications: document.certifications.map((item) =>
       item.id === id ? { ...certification, id } : item,
     ),
   };
@@ -94,16 +92,16 @@ export function updateCertificationInDocument(
 export function deleteCertificationFromDocument(document: CvDocument, id: string): CvDocument {
   return {
     ...document,
-    certificationOrder: (document.certificationOrder ?? []).filter((item) => item !== id),
-    certifications: (document.certifications ?? []).filter((item) => item.id !== id),
+    certificationOrder: document.certificationOrder.filter((item) => item !== id),
+    certifications: document.certifications.filter((item) => item.id !== id),
   };
 }
 
 export function addPaperToDocument(document: CvDocument, paper: CvPaper): CvDocument {
-  const papers = document.papers ?? [];
+  const { papers } = document;
   return {
     ...document,
-    paperOrder: insertByDate(papers, document.paperOrder ?? [], paper, compareCvDateRanges),
+    paperOrder: insertByDate(papers, document.paperOrder, paper, compareCvDateRanges),
     papers: [...papers, paper],
   };
 }
@@ -115,23 +113,23 @@ export function updatePaperInDocument(
 ): CvDocument {
   return {
     ...document,
-    papers: (document.papers ?? []).map((item) => (item.id === id ? { ...paper, id } : item)),
+    papers: document.papers.map((item) => (item.id === id ? { ...paper, id } : item)),
   };
 }
 
 export function deletePaperFromDocument(document: CvDocument, id: string): CvDocument {
   return {
     ...document,
-    paperOrder: (document.paperOrder ?? []).filter((item) => item !== id),
-    papers: (document.papers ?? []).filter((item) => item.id !== id),
+    paperOrder: document.paperOrder.filter((item) => item !== id),
+    papers: document.papers.filter((item) => item.id !== id),
   };
 }
 
 export function addAwardToDocument(document: CvDocument, award: CvAward): CvDocument {
-  const awards = document.awards ?? [];
+  const { awards } = document;
   return {
     ...document,
-    awardOrder: insertByDate(awards, document.awardOrder ?? [], award, compareCvDateRanges),
+    awardOrder: insertByDate(awards, document.awardOrder, award, compareCvDateRanges),
     awards: [...awards, award],
   };
 }
@@ -143,15 +141,15 @@ export function updateAwardInDocument(
 ): CvDocument {
   return {
     ...document,
-    awards: (document.awards ?? []).map((item) => (item.id === id ? { ...award, id } : item)),
+    awards: document.awards.map((item) => (item.id === id ? { ...award, id } : item)),
   };
 }
 
 export function deleteAwardFromDocument(document: CvDocument, id: string): CvDocument {
   return {
     ...document,
-    awardOrder: (document.awardOrder ?? []).filter((item) => item !== id),
-    awards: (document.awards ?? []).filter((item) => item.id !== id),
+    awardOrder: document.awardOrder.filter((item) => item !== id),
+    awards: document.awards.filter((item) => item.id !== id),
   };
 }
 

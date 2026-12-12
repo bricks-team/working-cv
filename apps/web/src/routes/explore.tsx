@@ -16,7 +16,6 @@ const cardClassName =
 const cardNameClassName = "font-semibold text-base text-text-primary";
 const cardHandleClassName = "mt-1 text-sm text-text-tertiary";
 const cardHeadlineClassName = "mt-3 line-clamp-2 text-sm text-text-secondary leading-relaxed";
-const cardLocationClassName = "mt-auto pt-4 text-caption text-text-tertiary";
 
 export const Route = createFileRoute("/explore")({
   component: ExploreRoute,
@@ -95,9 +94,6 @@ function ExploreRoute() {
                     {item.headline ? (
                       <p className={cardHeadlineClassName}>{item.headline}</p>
                     ) : null}
-                    {item.location ? (
-                      <p className={cardLocationClassName}>{item.location}</p>
-                    ) : null}
                   </Link>
                 </li>
               );
@@ -138,7 +134,6 @@ function ExploreSkeleton() {
               <TextLineSkeleton className={cardHandleClassName} width="w-24" />
             </Box>
             <TextLineSkeleton className={cardHeadlineClassName} width="w-full" />
-            <TextLineSkeleton className={cardLocationClassName} width="w-20" />
           </Box>
         ))}
       </Box>

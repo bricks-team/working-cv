@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 import { cn } from "../../cn";
 import { Box } from "../../layout";
 import { Calendar, YearCalendar } from "./calendar";
-import { compareDates, isSameDate, isSameMonth, type CalendarDate } from "./calendar-date";
+import { compareDates, dateKey, isSameDate, isSameMonth, type CalendarDate } from "./calendar-date";
 import type { CellState } from "./grids";
 import { PickerPopover, resolveLabels, type PickerProps, usePickerOpen } from "./picker";
 import styles from "./date-picker.module.css";
@@ -19,15 +19,6 @@ interface RangePickerProps extends Omit<PickerProps, "trigger"> {
 
 export type DateRangePickerProps = RangePickerProps;
 export type MonthRangePickerProps = RangePickerProps;
-
-function nextRange(
-  start: CalendarDate | null,
-  end: CalendarDate | null,
-  picked: CalendarDate,
-): [CalendarDate, CalendarDate | null] {
-  if (!start || end || compareDates(picked, start) < 0) return [picked, null];
-  return [start, picked];
-}
 
 function rangeState(
   date: CalendarDate,
@@ -76,28 +67,32 @@ function RangePicker({
     nextLabel,
     previousLabel,
   });
-  const [draft, setDraft] = useState<CalendarDate | null>(null);
-  const openStart = draft ?? startDate;
-  const openEnd = draft ? null : endDate;
   const same = month ? isSameMonth : isSameDate;
-
-  const commit = (picked: CalendarDate) => {
-    const [nextStart, nextEnd] = nextRange(openStart, openEnd, picked);
-    setDraft(nextEnd ? null : nextStart);
-    const range: DateRange = [nextStart, nextEnd];
-    onChange?.(range);
-    onRangeChange?.(range);
-    if (nextEnd) setOpen(false);
-  };
+  const rangeKey = `${startDate ? dateKey(startDate) : ""}/${endDate ? dateKey(endDate) : ""}`;
+  const [draft, setDraft] = useState<{ rangeKey: string; start: CalendarDate } | null>(null);
+  if (draft && (!open || draft.rangeKey !== rangeKey)) {
+    setDraft(
+      open && !endDate && same(draft.start, startDate) ? { rangeKey, start: draft.start } : null,
+    );
+  }
+  const openStart = draft?.start ?? startDate;
+  const openEnd = draft ? null : endDate;
 
   const shared = {
-    defaultViewDate: defaultViewDate,
+    defaultViewDate,
     getState: (date: CalendarDate) => rangeState(date, openStart, openEnd, same),
     labels: resolved.labels,
     locale: resolved.locale,
     max: maxDate,
     min: minDate,
-    onSelect: commit,
+    onSelect: (picked: CalendarDate) => {
+      const complete = draft && compareDates(picked, draft.start) >= 0;
+      setDraft(complete ? null : { rangeKey, start: picked });
+      const range: DateRange = complete ? [draft.start, picked] : [picked, null];
+      onChange?.(range);
+      onRangeChange?.(range);
+      if (complete) setOpen(false);
+    },
     value: openStart ?? openEnd,
   };
 

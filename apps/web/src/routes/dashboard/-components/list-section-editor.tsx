@@ -25,12 +25,21 @@ interface ListItem {
   readonly showInCv: boolean;
 }
 
+type RenderFooter = (state: {
+  readonly isSubmitting: boolean;
+  readonly processing?: boolean;
+}) => ReactNode;
+
+export interface ListEditorFormProps<TItem extends ListItem> {
+  readonly initial: TItem | null;
+  readonly onSave: (data: Omit<TItem, "id">) => Promise<boolean>;
+  readonly renderFooter: RenderFooter;
+}
+
 interface EditorRenderProps<TItem extends ListItem> {
-  readonly inDialog: true;
   readonly item: TItem | null;
-  readonly mode: "edit" | "new";
-  readonly onCancel: () => void;
   readonly onDone: () => void;
+  readonly renderFooter: RenderFooter;
 }
 
 interface ListSectionEditorProps<TItem extends ListItem> {
@@ -76,19 +85,30 @@ export function ListSectionEditor<TItem extends ListItem>({
   const selectedItem =
     editTarget?.kind === "edit" ? (items.find((item) => item.id === editTarget.id) ?? null) : null;
   const isEditing = editTarget?.kind === "new" || selectedItem !== null;
+  const editorTitle = selectedItem ? editLabel : addLabel;
 
   const editor = isEditing
     ? renderEditor({
-        inDialog: true,
         item: selectedItem,
-        mode: editTarget?.kind === "new" ? "new" : "edit",
-        onCancel: dismissEditor,
         onDone: () => setEditorOpen(false),
+        renderFooter: ({ isSubmitting, processing }) => (
+          <Dialog.Footer>
+            {selectedItem ? (
+              <Button disabled={isSubmitting} onClick={dismissEditor} type="button" variant="ghost">
+                {m.dashboard_confirm_cancel()}
+              </Button>
+            ) : null}
+            <Button loading={isSubmitting || processing} type="submit">
+              {editorTitle}
+            </Button>
+          </Dialog.Footer>
+        ),
       })
     : null;
 
   const addButton = (
     <Button
+      data-dashboard-add=""
       onClick={() => openEditor({ kind: "new" })}
       prefix={<PlusIcon />}
       size="small"
@@ -122,6 +142,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                 <HStack align="center" className="min-w-0 flex-1" gap="x2">
                   <Button
                     static
+                    data-dashboard-edit-id={item.id}
                     className="h-auto! min-w-0 flex-1 justify-start rounded-control px-dimension-1! py-dimension-1 text-left font-normal whitespace-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2! [&>span]:w-full [&>span>span]:w-full"
                     onClick={() => openEditor({ id: item.id, kind: "edit" })}
                     size="small"
@@ -170,6 +191,7 @@ export function ListSectionEditor<TItem extends ListItem>({
                     />
                     <IconButton
                       aria-label={`${m.dashboard_delete()} ${title}`}
+                      data-dashboard-delete-id={item.id}
                       icon={<CloseIcon />}
                       onClick={() => {
                         setEditTarget(null);
@@ -205,7 +227,7 @@ export function ListSectionEditor<TItem extends ListItem>({
         <Dialog.Content size="large">
           <Dialog.Close aria-label={m.dashboard_confirm_cancel()} className="z-10" />
           <Dialog.Header>
-            <Dialog.Title>{selectedItem ? editLabel : addLabel}</Dialog.Title>
+            <Dialog.Title>{editorTitle}</Dialog.Title>
           </Dialog.Header>
           {error ? (
             <Callout className="mx-dimension-5 mb-dimension-3" tone="critical">

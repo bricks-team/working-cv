@@ -19,6 +19,5 @@ function fetchResults(search: string, locale: string) {
 }
 
 export function useSchoolSearch(search: string) {
-  const { isSearching, results } = useDirectorySearch(search, cache, fetchResults);
-  return { schools: results, isSearching };
+  return useDirectorySearch(search, cache, fetchResults);
 }

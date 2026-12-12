@@ -5,7 +5,7 @@ self.addEventListener(
   "message",
   async ({
     data: { data, avatar, locale },
-  }: MessageEvent<{ data: CvPdfData; avatar?: string; locale: Locale }>) => {
+  }: MessageEvent<{ data: CvPdfData; avatar?: Blob; locale: Locale }>) => {
     try {
       overwriteGetLocale(() => locale);
       self.postMessage(await renderCvPdfBlob(data, avatar), { transfer: [] });

@@ -29,14 +29,6 @@ export const PublicCvInput = builder.inputType("PublicCvInput", {
   }),
 });
 
-export const SyncPublishedCvInput = builder.inputType("SyncPublishedCvInput", {
-  fields: (t) => ({
-    resumeId: t.id(),
-    expectedRevision: t.int({ required: true }),
-    expectedShareToken: t.string({ required: true }),
-  }),
-});
-
 export const PublicationResumeInput = builder.inputType("PublicationResumeInput", {
   fields: (t) => ({
     resumeId: t.id(),

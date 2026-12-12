@@ -1,5 +1,5 @@
 import { Combobox } from "@working-cv/design-system";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useCompanySearch } from "~/hooks/use-company-search";
 import { useSchoolSearch } from "~/hooks/use-school-search";
 import { m } from "~/paraglide/messages";
@@ -11,17 +11,21 @@ interface DirectoryItem {
   readonly logoUrl?: string | null;
 }
 
-interface DirectoryComboboxProps {
+interface SearchComboboxProps {
   readonly ariaDescribedBy?: string;
   readonly ariaLabel: string;
-  readonly directoryId?: string;
   readonly invalid?: boolean;
-  readonly items: readonly DirectoryItem[];
-  readonly isSearching: boolean;
-  readonly searchingLabel: string;
   readonly onChange: (name: string, directoryId?: string) => void;
   readonly placeholder: string;
   readonly value: string;
+}
+
+interface DirectoryComboboxProps extends SearchComboboxProps {
+  readonly directoryId?: string;
+  readonly items: readonly DirectoryItem[];
+  readonly isSearching: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly searchingLabel: string;
 }
 
 function DirectoryCombobox({
@@ -33,10 +37,10 @@ function DirectoryCombobox({
   isSearching,
   searchingLabel,
   onChange,
+  onOpenChange,
   placeholder,
   value,
 }: DirectoryComboboxProps) {
-  const [open, setOpen] = useState(false);
   const selectedItem = useMemo<DirectoryItem | null>(() => {
     const directoryItem = items.find((item) => item.id === directoryId);
     if (directoryItem) return directoryItem;
@@ -48,7 +52,6 @@ function DirectoryCombobox({
       name: value,
     };
   }, [items, directoryId, value]);
-  const canShowPopup = open && value.trim().length >= 2 && (isSearching || items.length > 0);
 
   return (
     <Combobox.Root
@@ -62,15 +65,15 @@ function DirectoryCombobox({
       onInputValueChange={(nextValue, { reason }) => {
         if (reason === "item-press") return;
         onChange(nextValue, nextValue === value ? directoryId : undefined);
-        setOpen(true);
+        if (reason === "input-change") onOpenChange(true);
       }}
-      onOpenChange={setOpen}
+      onOpenChange={onOpenChange}
       onValueChange={(item: DirectoryItem | null) => {
         if (!item) return;
         onChange(item.name, item.id);
-        setOpen(false);
+        onOpenChange(false);
       }}
-      open={canShowPopup}
+      open={isSearching || items.length > 0}
       required={false}
       value={selectedItem}
     >
@@ -138,22 +141,16 @@ function DirectoryCombobox({
   );
 }
 
-type SearchComboboxProps = Omit<
-  DirectoryComboboxProps,
-  "directoryId" | "items" | "isSearching" | "searchingLabel"
->;
-
 export function CompanyCombobox({
   companyId,
   ...props
 }: SearchComboboxProps & { readonly companyId?: string }) {
-  const { companies, isSearching } = useCompanySearch(props.value);
+  const search = useCompanySearch(props.value);
   return (
     <DirectoryCombobox
       {...props}
+      {...search}
       directoryId={companyId}
-      items={companies}
-      isSearching={isSearching}
       searchingLabel={m.position_form_company_searching()}
     />
   );
@@ -163,13 +160,12 @@ export function SchoolCombobox({
   institutionId,
   ...props
 }: SearchComboboxProps & { readonly institutionId?: string }) {
-  const { schools, isSearching } = useSchoolSearch(props.value);
+  const search = useSchoolSearch(props.value);
   return (
     <DirectoryCombobox
       {...props}
+      {...search}
       directoryId={institutionId}
-      items={schools}
-      isSearching={isSearching}
       searchingLabel={m.education_form_institution_searching()}
     />
   );

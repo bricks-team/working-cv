@@ -23,29 +23,13 @@ function formatTimestamp(value: LocalDateTime) {
     .join("");
 }
 
-function blobToDataUrl(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("error", () => reject(reader.error ?? new Error("Avatar read failed")));
-    reader.addEventListener("load", () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-        return;
-      }
-      reject(new Error("Avatar read failed"));
-    });
-    reader.readAsDataURL(blob);
-  });
-}
+export class PdfAvatarError extends Error {}
 
-async function loadPdfAvatar(avatarUrl: string) {
-  const response = await fetch(avatarUrl, { credentials: "omit" });
+async function loadPdfAvatar(avatarUrl: string, signal: AbortSignal) {
+  const response = await fetch(avatarUrl, { credentials: "omit", signal });
   if (!response.ok) throw new Error(`Avatar request failed with status ${response.status}`);
-  const blob = await response.blob();
-  if (blob.type === "image/png" || blob.type === "image/jpeg") return blobToDataUrl(blob);
-
   const canvas = globalThis.document.createElement("canvas");
-  const bitmap = await createImageBitmap(blob);
+  const bitmap = await createImageBitmap(await response.blob());
   try {
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
@@ -55,26 +39,28 @@ async function loadPdfAvatar(avatarUrl: string) {
   } finally {
     bitmap.close();
   }
-  return blobToDataUrl(
-    await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (png) => (png ? resolve(png) : reject(new Error("Avatar conversion failed"))),
-        "image/png",
-      );
-    }),
-  );
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (png) => (png?.size ? resolve(png) : reject(new Error("Avatar conversion failed"))),
+      "image/png",
+    );
+  });
 }
 
-let cachedPdfAvatar:
-  | { readonly promise: Promise<string | undefined>; readonly url: string }
-  | undefined;
+let cachedPdfAvatar: { readonly promise: Promise<Blob>; readonly url: string } | undefined;
 
 async function resolvePdfAvatar(avatarUrl: string | undefined) {
   if (!avatarUrl) return undefined;
   if (cachedPdfAvatar?.url === avatarUrl) return cachedPdfAvatar.promise;
-  const promise = loadPdfAvatar(avatarUrl).catch(() => {
+  const signal = AbortSignal.timeout(12_000);
+  const promise = Promise.race([
+    loadPdfAvatar(avatarUrl, signal),
+    new Promise<never>((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }),
+  ]).catch((cause) => {
     if (cachedPdfAvatar?.promise === promise) cachedPdfAvatar = undefined;
-    return undefined;
+    throw new PdfAvatarError("Failed to prepare the selected profile image", { cause });
   });
   cachedPdfAvatar = { promise, url: avatarUrl };
   return promise;
@@ -105,24 +91,25 @@ async function sharePdf(blob: Blob, filename: string): Promise<CvPdfExportResult
 
 export async function exportCvPdf(data: CvPdfData, now = plainDateTimeISO()) {
   const locale = getLocale();
+  const avatar = await resolvePdfAvatar(data.avatarUrl);
   const worker = new Worker(new URL("./export-cv-pdf-worker.ts", import.meta.url), {
     type: "module",
   });
   let blob: Blob;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
-    const result = new Promise<Blob>((resolve, reject) => {
+    blob = await new Promise<Blob>((resolve, reject) => {
+      timeout = setTimeout(() => reject(new Error("PDF rendering timed out")), 60_000);
       worker.addEventListener("message", ({ data: response }: MessageEvent<Blob | string>) => {
         if (typeof response === "string") reject(new Error(response));
         else resolve(response);
       });
       worker.addEventListener("error", (event) => reject(new Error(event.message)));
       worker.addEventListener("messageerror", () => reject(new Error("Invalid PDF response")));
-    });
-    const ready = resolvePdfAvatar(data.avatarUrl).then((avatar) => {
       worker.postMessage({ data, avatar, locale }, []);
     });
-    [blob] = await Promise.all([result, ready]);
   } finally {
+    clearTimeout(timeout);
     worker.terminate();
   }
   const filename = `${safeFilename(data.username)}-working.cv-${formatTimestamp(now)}.pdf`;

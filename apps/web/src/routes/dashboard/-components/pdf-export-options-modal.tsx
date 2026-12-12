@@ -1,5 +1,4 @@
 import {
-  resolveCvSectionLayout,
   type CvSectionId,
   type CvPaper,
   type CvAward,
@@ -9,6 +8,7 @@ import {
   type CvProject,
 } from "@working-cv/cv-document";
 import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
+import { partition, union, without } from "es-toolkit";
 import { useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
 import { cvPdfBackgrounds, type CvPdfAppearance, type CvPdfBackground } from "~/lib/pdf-appearance";
@@ -251,15 +251,6 @@ export function PdfExportOptionsModal({
   );
   const [exporting, setExporting] = useState(false);
 
-  const updateItemSelection = (key: SelectionIdsKey, id: string, checked: boolean) => {
-    setSelection((current) => {
-      const ids = checked
-        ? [...new Set([...(current[key] ?? []), id])]
-        : (current[key] ?? []).filter((selectedId) => selectedId !== id);
-      return { ...current, [key]: ids };
-    });
-  };
-
   const confirm = async () => {
     if (exporting) return;
     setExporting(true);
@@ -270,6 +261,7 @@ export function PdfExportOptionsModal({
     }
   };
 
+  const [openSource, projects] = partition(data.projects, (item) => item.section === "openSource");
   const groups = {
     positions: {
       title: m.cv_experience(),
@@ -283,12 +275,12 @@ export function PdfExportOptionsModal({
     },
     projects: {
       title: m.cv_projects(),
-      items: projectOptions(data.projects.filter((item) => item.section !== "openSource")),
+      items: projectOptions(projects),
       selectionKey: "projectIds",
     },
     openSource: {
       title: m.cv_open_source(),
-      items: projectOptions(data.projects.filter((item) => item.section === "openSource")),
+      items: projectOptions(openSource),
       selectionKey: "projectIds",
     },
     certifications: {
@@ -298,12 +290,12 @@ export function PdfExportOptionsModal({
     },
     papers: {
       title: m.cv_papers(),
-      items: paperOptions(data.papers ?? []),
+      items: paperOptions(data.papers),
       selectionKey: "paperIds",
     },
     awards: {
       title: m.cv_awards(),
-      items: awardOptions(data.awards ?? []),
+      items: awardOptions(data.awards),
       selectionKey: "awardIds",
     },
   } satisfies Record<
@@ -311,7 +303,7 @@ export function PdfExportOptionsModal({
     { title: string; items: OptionItem[]; selectionKey: SelectionIdsKey }
   >;
 
-  const visibleGroups = resolveCvSectionLayout(data.sectionLayout)
+  const visibleGroups = data.sectionLayout
     .filter(({ enabled }) => enabled)
     .map(({ id }) => {
       const group = groups[id];
@@ -373,7 +365,13 @@ export function PdfExportOptionsModal({
                 items={items}
                 key={id}
                 onCheckedChange={(itemId, checked) =>
-                  updateItemSelection(selectionKey, itemId, checked)
+                  setSelection((current) => {
+                    const ids = current[selectionKey];
+                    return {
+                      ...current,
+                      [selectionKey]: checked ? union(ids, [itemId]) : without(ids, itemId),
+                    };
+                  })
                 }
                 selectedIds={selectedIds}
                 title={title}

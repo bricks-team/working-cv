@@ -143,6 +143,8 @@ export const cvImage = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
     deleteRequestedAt: integer("delete_requested_at", { mode: "timestamp" }),
+    draftExpiresAt: integer("draft_expires_at", { mode: "timestamp" }),
+    gallerySha256: text("gallery_sha256"),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.imageId] }),
@@ -221,7 +223,6 @@ export const cvVariant = sqliteTable(
     locale: text("locale").notNull(),
     payload: text("payload").notNull(),
     version: integer("version").notNull(),
-    pdfOptions: text("pdf_options"),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
@@ -229,6 +230,7 @@ export const cvVariant = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
     revision: integer("revision").notNull().default(1),
+    creationSource: text("creation_source"),
   },
   (table) => [
     index("cv_variant_user_id_idx").on(table.userId),
@@ -252,7 +254,6 @@ export const publicCv = sqliteTable(
     shareToken: text("share_token"),
     displayName: text("display_name"),
     headline: text("headline"),
-    location: text("location"),
     documentRevision: integer("document_revision").notNull().default(1),
 
     updatedAt: integer("updated_at", { mode: "timestamp" }),

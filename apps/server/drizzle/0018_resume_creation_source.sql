@@ -1,0 +1,1 @@
+ALTER TABLE `cv_variant` ADD `creation_source` text;

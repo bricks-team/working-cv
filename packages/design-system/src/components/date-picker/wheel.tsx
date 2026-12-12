@@ -10,10 +10,6 @@ export interface WheelOption {
   value: number;
 }
 
-function prefersReducedMotion() {
-  return globalThis.window?.matchMedia("(prefers-reduced-motion: reduce)").matches ?? false;
-}
-
 function scrollToIndex(column: HTMLDivElement | null, index: number, smooth: boolean) {
   if (!column) return;
   const top = index * ITEM_SIZE;
@@ -42,6 +38,7 @@ function WheelColumn({
     0,
     options.findIndex((option) => option.value === value),
   );
+  const keyIndex = useRef(index);
 
   useLayoutEffect(() => {
     onSettled.current = (column) => {
@@ -55,6 +52,7 @@ function WheelColumn({
   }, [onValueChange, options, value]);
 
   useLayoutEffect(() => {
+    keyIndex.current = index;
     scrollToIndex(columnRef.current, index, false);
     return () => clearTimeout(settleTimer.current);
   }, [index]);
@@ -67,15 +65,19 @@ function WheelColumn({
   };
 
   const moveTo = (next: number, event: KeyboardEvent<HTMLInputElement>) => {
-    const bounded = Math.min(options.length - 1, Math.max(0, next));
     event.preventDefault();
-    scrollToIndex(columnRef.current, bounded, !(prefersReducedMotion() || event.repeat));
-    scheduleSettle();
+    const option = options[next];
+    if (!option || next === keyIndex.current) {
+      scrollToIndex(columnRef.current, keyIndex.current, false);
+      return;
+    }
+    keyIndex.current = next;
+    onValueChange(option.value);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowUp") moveTo(index - 1, event);
-    if (event.key === "ArrowDown") moveTo(index + 1, event);
+    if (event.key === "ArrowUp") moveTo(keyIndex.current - 1, event);
+    if (event.key === "ArrowDown") moveTo(keyIndex.current + 1, event);
     if (event.key === "Home") moveTo(0, event);
     if (event.key === "End") moveTo(options.length - 1, event);
   };
@@ -103,7 +105,11 @@ function WheelColumn({
             data-wheel-selected={option.value === value ? "" : undefined}
             key={option.value}
             onClick={() => {
-              scrollToIndex(columnRef.current, optionIndex, !prefersReducedMotion());
+              scrollToIndex(
+                columnRef.current,
+                optionIndex,
+                !globalThis.window?.matchMedia("(prefers-reduced-motion: reduce)").matches,
+              );
               scheduleSettle();
             }}
             tabIndex={-1}

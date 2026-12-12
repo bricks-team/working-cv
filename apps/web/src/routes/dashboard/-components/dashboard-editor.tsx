@@ -1,14 +1,29 @@
 import { plainDateISO } from "temporal-polyfill/fns/Now";
 import { toString as formatDate } from "temporal-polyfill/fns/PlainDate";
+import type { CvDocument } from "@working-cv/cv-document";
 import {
-  parseCvDocument,
-  resolveCvSectionLayout,
-  createEmptyCvDocument,
-} from "@working-cv/cv-document";
-import { Box, Button, Callout, SnackbarProvider, useSnackbar } from "@working-cv/design-system";
-import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useMutation } from "react-relay";
+  Box,
+  Button,
+  Callout,
+  Dialog,
+  SnackbarProvider,
+  useSnackbar,
+} from "@working-cv/design-system";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { overlay, OverlayProvider } from "overlay-kit";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
+import { useMutation, useRelayEnvironment } from "react-relay";
 import { match } from "ts-pattern";
 import ChangeUsernameMutation from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
 import type { DashboardEditorChangeUsernameMutation } from "~/__generated__/DashboardEditorChangeUsernameMutation.graphql";
@@ -19,15 +34,15 @@ import type { DashboardEditorRotateCvShareTokenMutation } from "~/__generated__/
 import SetPreferredLocaleMutation from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import type { DashboardEditorSetPreferredLocaleMutation } from "~/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql";
 import { resolveDashboardSection, type DashboardEditorSection } from "./dashboard-sections";
-import type { CvVisibility } from "./profile-settings-copy";
+import { visibilityLabel, type CvVisibility } from "./profile-settings-copy";
 import { ConfirmModal } from "~/components/confirm-modal";
-import { useCvMutations, type CvPublicationState } from "~/hooks/use-cv-mutations";
+import { useCvMutations, type CvDeleteRequest } from "~/hooks/use-cv-mutations";
 import { orderItems } from "~/lib/order-items";
 import {
+  AvatarConflictError,
   deleteAccount,
   exportAccountData,
-  removeAvatar,
-  uploadAvatar,
+  updateAvatar,
 } from "~/lib/browser-api/client";
 import { downloadBlob } from "~/lib/download-blob";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
@@ -38,15 +53,18 @@ import { PdfExportOptionsModal } from "./pdf-export-options-modal";
 import styles from "./dashboard-editor.module.css";
 import { useWorkspaceIdentity } from "../-hooks/use-workspace-identity";
 import { m } from "~/paraglide/messages";
-import { getLocale, baseLocale } from "~/paraglide/runtime";
-import { resolveBrowserLocale } from "~/lib/i18n/locale-strategy";
-import { applyLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
+import { getLocale } from "~/paraglide/runtime";
+import {
+  applyLanguagePreference,
+  readAppliedLanguagePreference,
+  type LanguagePreference,
+} from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
-import { useResetChanges } from "./editor-changes";
+import { documentSaveKey, useResetChanges, useTrackWork } from "./editor-changes";
 import { DashboardDeferredContent } from "./dashboard-deferred-content";
 
 const loadCvPreview = async () => ({
-  default: (await import("./dashboard-preview")).CvPreviewDialog,
+  default: (await import("./dashboard-preview")).CvPreviewContent,
 });
 
 const loadCvPdfExporter = () => import("~/lib/export-cv-pdf");
@@ -60,8 +78,10 @@ interface DashboardEditorProps {
   readonly resumeId?: string;
   readonly activeSection: DashboardEditorSection;
   readonly avatarUrl?: string;
-  readonly documentPayload?: string | null;
-  readonly documentRevision?: number;
+  readonly document: CvDocument;
+  readonly documentRevision: number;
+  readonly documentConflict: boolean;
+  readonly setDocument: (document: CvDocument, revision: number) => void;
   readonly publishedRevision?: number;
   readonly publishedPayload?: string | null;
   readonly discoverable?: boolean;
@@ -74,18 +94,51 @@ interface DashboardEditorProps {
 }
 
 export function DashboardEditor({ preferredLocale = "auto", ...props }: DashboardEditorProps) {
+  const environment = useRelayEnvironment();
+  const router = useRouter();
+  const locale = useSyncExternalStore(
+    useCallback(
+      (notify: () => void) => {
+        applyLanguagePreference(preferredLocale);
+        const sync = () => {
+          if (document.hidden) return;
+          const applied = readAppliedLanguagePreference();
+          if (applied && applied !== preferredLocale) {
+            environment.commitUpdate((store) => {
+              store.getRoot().getLinkedRecord("viewer")?.setValue(applied, "preferredLocale");
+            });
+          }
+          notify();
+        };
+        window.addEventListener("focus", sync);
+        window.addEventListener("languagechange", sync);
+        window.addEventListener("pageshow", sync);
+        document.addEventListener("visibilitychange", sync);
+        return () => {
+          window.removeEventListener("focus", sync);
+          window.removeEventListener("languagechange", sync);
+          window.removeEventListener("pageshow", sync);
+          document.removeEventListener("visibilitychange", sync);
+        };
+      },
+      [environment, preferredLocale],
+    ),
+    getLocale,
+    getLocale,
+  );
   useEffect(() => {
-    applyLanguagePreference(preferredLocale);
-  }, [preferredLocale]);
-  const editorLocale =
-    preferredLocale === "auto"
-      ? (resolveBrowserLocale(navigator.languages) ?? baseLocale)
-      : preferredLocale;
-  if (getLocale() !== editorLocale) return null;
+    if (document.documentElement.lang === locale) return;
+    document.documentElement.lang = locale;
+    void router.invalidate({
+      filter: ({ routeId }) => routeId === "__root__" || routeId === "/_workspace/dashboard",
+    });
+  }, [locale, router]);
 
   return (
     <SnackbarProvider closeLabel={m.dashboard_snackbar_close()}>
-      <DashboardEditorContent {...props} preferredLocale={preferredLocale} />
+      <OverlayProvider>
+        <DashboardEditorContent {...props} preferredLocale={preferredLocale} />
+      </OverlayProvider>
     </SnackbarProvider>
   );
 }
@@ -94,8 +147,10 @@ function DashboardEditorContent({
   resumeId,
   activeSection: requestedSection,
   avatarUrl,
-  documentPayload,
-  documentRevision = 0,
+  document,
+  documentRevision,
+  documentConflict,
+  setDocument,
   publishedRevision = documentRevision,
   publishedPayload,
   discoverable = false,
@@ -106,9 +161,6 @@ function DashboardEditorContent({
   publicationSource,
   preferredLocale,
 }: DashboardEditorProps & { readonly preferredLocale: LanguagePreference }) {
-  const [document, setDocument] = useState(() =>
-    documentPayload ? parseCvDocument(JSON.parse(documentPayload)) : createEmptyCvDocument(),
-  );
   const activeSection = resolveDashboardSection(requestedSection, document.sectionLayout);
   const resetChanges = useResetChanges();
   const [commitChangeUsername] =
@@ -125,43 +177,35 @@ function DashboardEditorContent({
   const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
   const [pdfExportSession, setPdfExportSession] = useState(0);
   const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
-  const [preview, setPreview] = useState<
-    | { intent: "retry" }
-    | { intent: "public" | "unlisted"; expectedPublication: CvPublicationState | null }
-    | null
-  >(null);
-  const visibilityResult = useRef<((result: boolean) => void) | null>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const confirmation = useRef<AbortController | null>(null);
+  const tab = useSearch({ from: "/_workspace/dashboard", select: (search) => search.tab });
   const navigate = useNavigate();
   const { create } = useSnackbar();
   const updateIdentity = useWorkspaceIdentity();
-  useEffect(() => () => visibilityResult.current?.(false), []);
+  useLayoutEffect(
+    () => () => confirmation.current?.abort({ activeSection, resumeId, tab }),
+    [activeSection, resumeId, tab],
+  );
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
     [document],
   );
   const projects = useMemo(() => orderItems(document.projects, document.projectOrder), [document]);
   const educations = useMemo(
-    () => orderItems(document.educations ?? [], document.educationOrder ?? []),
+    () => orderItems(document.educations, document.educationOrder),
     [document],
   );
   const certifications = useMemo(
-    () => orderItems(document.certifications ?? [], document.certificationOrder ?? []),
+    () => orderItems(document.certifications, document.certificationOrder),
     [document],
   );
-  const papers = useMemo(
-    () => orderItems(document.papers ?? [], document.paperOrder ?? []),
-    [document],
-  );
-  const awards = useMemo(
-    () => orderItems(document.awards ?? [], document.awardOrder ?? []),
-    [document],
-  );
+  const papers = useMemo(() => orderItems(document.papers, document.paperOrder), [document]);
+  const awards = useMemo(() => orderItems(document.awards, document.awardOrder), [document]);
   const profile = document.profile;
   const cvPdfData = useMemo<CvPdfData>(() => {
     const enabled = new Set(
-      resolveCvSectionLayout(document.sectionLayout)
-        .filter((section) => section.enabled)
-        .map(({ id }) => id),
+      document.sectionLayout.filter((section) => section.enabled).map(({ id }) => id),
     );
     return {
       avatarUrl,
@@ -191,6 +235,7 @@ function DashboardEditorContent({
   ]);
   const actions = useCvMutations({
     resumeId,
+    onRequestDelete: handleRequestDelete,
     callbacks: useMemo(
       () => ({
         onAddCertificationSuccess: () =>
@@ -267,6 +312,8 @@ function DashboardEditorContent({
     ),
     document,
     documentRevision,
+    documentConflict,
+    onSavingChange: useTrackWork(documentSaveKey),
     publishedRevision,
     published,
     shareToken,
@@ -275,46 +322,93 @@ function DashboardEditorContent({
   });
 
   const handleAvatarChange = useCallback(
-    async (file: File) => {
+    async (file: File | null) => {
       try {
-        const nextAvatarUrl = await uploadAvatar(file);
-        updateIdentity({ avatarUrl: nextAvatarUrl });
-        create({ message: m.dashboard_snackbar_avatar_updated() });
+        updateIdentity({ avatarUrl: await updateAvatar(avatarUrl, file) });
+        create({
+          message: file
+            ? m.dashboard_snackbar_avatar_updated()
+            : m.dashboard_snackbar_avatar_removed(),
+        });
         return true;
-      } catch {
+      } catch (error) {
+        if (error instanceof AvatarConflictError) {
+          updateIdentity({ avatarUrl: error.avatarUrl ?? undefined });
+          if (file) throw error;
+          create({ message: m.profile_form_avatar_conflict(), variant: "danger" });
+        }
         return false;
       }
     },
-    [create, updateIdentity],
+    [avatarUrl, create, updateIdentity],
   );
 
-  const handleAvatarRemove = useCallback(async () => {
-    try {
-      await removeAvatar();
-      updateIdentity({ avatarUrl: undefined });
-      create({ message: m.dashboard_snackbar_avatar_removed() });
-      return true;
-    } catch {
-      return false;
-    }
-  }, [create, updateIdentity]);
+  function openConfirmation(
+    props: Omit<ComponentProps<typeof ConfirmModal>, "open" | "onResolve" | "onClosed" | "signal">,
+  ) {
+    if (confirmation.current) return Promise.resolve(false);
+    const request = new AbortController();
+    confirmation.current = request;
+    return flushSync(() =>
+      overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+        <ConfirmModal
+          {...props}
+          open={isOpen}
+          signal={request.signal}
+          onClosed={unmount}
+          onResolve={(confirmed) => {
+            if (confirmation.current !== request) return;
+            confirmation.current = null;
+            close(confirmed);
+            if (!isOpen) unmount();
+          }}
+        />
+      )),
+    );
+  }
 
-  const closePreview = (open: boolean) => {
-    if (open) return;
-    setPreview(null);
-    visibilityResult.current?.(false);
-    visibilityResult.current = null;
-  };
+  function openPreview(intent: "public" | "unlisted" | "retry", trigger?: HTMLButtonElement) {
+    const target = intent === "retry" ? actions.retryPublicUrlEnabled : intent === "public";
+    if (target === undefined) return Promise.resolve(false);
+    const expectedPublication = published ? { shareToken, publicUrlEnabled } : null;
+    return openConfirmation({
+      cancelLabel: m.dashboard_review_close(),
+      confirmLabel: m.dashboard_review_publish(),
+      description: (
+        <>
+          {m.dashboard_review_description()}{" "}
+          <strong>
+            {m.profile_form_visibility()}: {visibilityLabel(target ? "public" : "unlisted")}
+          </strong>
+        </>
+      ),
+      errorLabel: m.dashboard_review_failed(),
+      finalFocus: () => {
+        if (trigger?.isConnected) return trigger;
+        return (
+          editor.current?.querySelector<HTMLButtonElement>(
+            '[aria-describedby="cv-visibility-description"]',
+          ) ?? true
+        );
+      },
+      onConfirm: () =>
+        intent === "retry"
+          ? actions.retryPublication(expectedPublication)
+          : actions.publish(target, expectedPublication),
+      size: "large",
+      title: m.dashboard_review_title(),
+      children: (footer) => (
+        <DashboardDeferredContent
+          load={loadCvPreview}
+          componentProps={{ document, avatarUrl, username: handle, publishedPayload, footer }}
+        />
+      ),
+    });
+  }
 
   const handleVisibilityChange = (nextVisibility: CvVisibility) => {
     if (nextVisibility === "private") return actions.unpublish();
-    return new Promise<boolean>((resolve) => {
-      visibilityResult.current = resolve;
-      setPreview({
-        intent: nextVisibility,
-        expectedPublication: published ? { shareToken, publicUrlEnabled } : null,
-      });
-    });
+    return openPreview(nextVisibility);
   };
 
   const handleDiscoverabilityChange = useCallback(
@@ -437,9 +531,10 @@ function DashboardEditorContent({
   const handleExportPdfSelection = useCallback(
     async (selection: CvPdfExportSelection) => {
       setPdfSelection(selection);
+      let exporter: Awaited<ReturnType<typeof loadCvPdfExporter>> | undefined;
       try {
-        const { exportCvPdf } = await loadCvPdfExporter();
-        const result = await exportCvPdf(applyCvPdfExportSelection(cvPdfData, selection));
+        exporter = await loadCvPdfExporter();
+        const result = await exporter.exportCvPdf(applyCvPdfExportSelection(cvPdfData, selection));
         if (result === "cancelled") return true;
         create({
           message:
@@ -448,8 +543,14 @@ function DashboardEditorContent({
               : m.dashboard_snackbar_pdf_exported(),
         });
         return true;
-      } catch {
-        create({ message: m.dashboard_snackbar_pdf_export_failed() });
+      } catch (error) {
+        create({
+          message:
+            exporter && error instanceof exporter.PdfAvatarError
+              ? `${m.profile_form_export_pdf_options_profile_image()}: ${m.dashboard_snackbar_pdf_export_failed()}`
+              : m.dashboard_snackbar_pdf_export_failed(),
+          variant: "danger",
+        });
         return false;
       }
     },
@@ -479,66 +580,106 @@ function DashboardEditorContent({
     }
   }, [create, resetChanges]);
 
-  const deletion = match(actions.pendingDelete)
-    .with({ type: "certification" }, ({ id }) => ({
-      section: m.dashboard_certifications(),
-      title: m.dashboard_confirm_delete_certification(),
-      message: certifications.find((item) => item.id === id)?.name,
-    }))
-    .with({ type: "paper" }, ({ id }) => ({
-      section: m.dashboard_papers(),
-      title: m.dashboard_confirm_delete_paper(),
-      message: papers.find((item) => item.id === id)?.title,
-    }))
-    .with({ type: "award" }, ({ id }) => ({
-      section: m.cv_awards(),
-      title: m.dashboard_confirm_delete_award(),
-      message: awards.find((item) => item.id === id)?.title,
-    }))
-    .with({ type: "education" }, ({ id }) => ({
-      section: m.dashboard_education(),
-      title: m.dashboard_confirm_delete_education(),
-      message: educations.find((item) => item.id === id)?.institution,
-    }))
-    .with({ type: "position" }, ({ id }) => {
-      const position = positions.find((item) => item.id === id);
-      return {
-        section: m.dashboard_experience(),
-        title: m.dashboard_confirm_delete_position(),
-        message: position && [position.company, position.role].join(" · "),
-      };
-    })
-    .with({ type: "project" }, ({ id }) => {
-      const project = projects.find((item) => item.id === id);
-      const isContribution = project?.section === "openSource";
-      return {
-        section: isContribution ? m.cv_open_source() : m.dashboard_projects(),
-        title: isContribution
-          ? m.dashboard_confirm_delete_contribution()
-          : m.dashboard_confirm_delete_project(),
-        message: project?.title,
-      };
-    })
-    .with(null, () => null)
-    .exhaustive();
+  function handleRequestDelete({ id, type, confirm }: CvDeleteRequest) {
+    const deletion = match(type)
+      .with("certification", () => ({
+        section: m.dashboard_certifications(),
+        title: m.dashboard_confirm_delete_certification(),
+        message: certifications.find((item) => item.id === id)?.name,
+      }))
+      .with("paper", () => ({
+        section: m.dashboard_papers(),
+        title: m.dashboard_confirm_delete_paper(),
+        message: papers.find((item) => item.id === id)?.title,
+      }))
+      .with("award", () => ({
+        section: m.cv_awards(),
+        title: m.dashboard_confirm_delete_award(),
+        message: awards.find((item) => item.id === id)?.title,
+      }))
+      .with("education", () => ({
+        section: m.dashboard_education(),
+        title: m.dashboard_confirm_delete_education(),
+        message: educations.find((item) => item.id === id)?.institution,
+      }))
+      .with("position", () => {
+        const position = positions.find((item) => item.id === id);
+        return {
+          section: m.dashboard_experience(),
+          title: m.dashboard_confirm_delete_position(),
+          message: position && [position.company, position.role].join(" · "),
+        };
+      })
+      .with("project", () => {
+        const project = projects.find((item) => item.id === id);
+        const isContribution = project?.section === "openSource";
+        return {
+          section: isContribution ? m.cv_open_source() : m.dashboard_projects(),
+          title: isContribution
+            ? m.dashboard_confirm_delete_contribution()
+            : m.dashboard_confirm_delete_project(),
+          message: project?.title,
+        };
+      })
+      .exhaustive();
+    const card = editor.current?.querySelector("[data-dashboard-list-card]");
+    const triggers = Array.from(
+      card?.querySelectorAll<HTMLButtonElement>("[data-dashboard-delete-id]") ?? [],
+    );
+    const index = triggers.findIndex((button) => button.dataset.dashboardDeleteId === id);
+    const trigger = triggers[index];
+    void openConfirmation({
+      cancelLabel: m.dashboard_confirm_cancel(),
+      closeLabel: m.dashboard_confirm_delete_close({ section: deletion.section }),
+      confirmLabel: m.dashboard_confirm_delete(),
+      errorLabel: m.dashboard_errors_save_failed(),
+      finalFocus: () => {
+        if (trigger?.isConnected) return trigger;
+        if (!card?.isConnected) return true;
+        const buttons = card.querySelectorAll<HTMLButtonElement>("[data-dashboard-edit-id]");
+        return (
+          buttons[index] ??
+          buttons[index - 1] ??
+          card.querySelector<HTMLButtonElement>("[data-dashboard-add]") ??
+          true
+        );
+      },
+      onConfirm: async () => (await confirm()).draftSaved,
+      size: "small",
+      title: deletion.title,
+      variant: "critical",
+      children: (footer) => (
+        <>
+          <Dialog.Body>
+            <Dialog.Description className="mt-0 wrap-anywhere">
+              {deletion.message}
+            </Dialog.Description>
+          </Dialog.Body>
+          {footer}
+        </>
+      ),
+    });
+  }
 
   let visibility: "public" | "unlisted" | "private" = "private";
   if (published) visibility = publicUrlEnabled ? "public" : "unlisted";
 
   return (
-    <Box className={styles.ready} data-dashboard-ready="">
+    <Box className={styles.ready} data-dashboard-ready="" ref={editor}>
       <>
         {actions.publicationError ? (
           <Callout className="mb-dimension-3" tone="warning">
             <p>{actions.publicationError}</p>
-            <Button
-              loading={actions.publishing}
-              onClick={() => setPreview({ intent: "retry" })}
-              type="button"
-              variant="outline"
-            >
-              {m.dashboard_retry_publication()}
-            </Button>
+            {actions.retryPublicUrlEnabled !== undefined ? (
+              <Button
+                loading={actions.publishing}
+                onClick={(event) => void openPreview("retry", event.currentTarget)}
+                type="button"
+                variant="outline"
+              >
+                {m.dashboard_retry_publication()}
+              </Button>
+            ) : null}
           </Callout>
         ) : null}
         <DashboardEditPanel
@@ -554,7 +695,7 @@ function DashboardEditorContent({
           educations={educations}
           onPreferredLocaleChange={handlePreferredLocaleChange}
           onAvatarChange={handleAvatarChange}
-          onAvatarRemove={handleAvatarRemove}
+          onAvatarRemove={() => handleAvatarChange(null)}
           onDeleteAccount={handleDeleteAccount}
           onExportData={handleExportData}
           onExportPdf={handleExportPdf}
@@ -584,42 +725,6 @@ function DashboardEditorContent({
         ) : null}
       </>
 
-      <ConfirmModal
-        cancelLabel={m.dashboard_confirm_cancel()}
-        closeLabel={deletion ? m.dashboard_confirm_delete_close({ section: deletion.section }) : ""}
-        confirmLabel={m.dashboard_confirm_delete()}
-        message={deletion?.message ?? ""}
-        onCancel={actions.cancelDelete}
-        onConfirm={actions.confirmDelete}
-        open={actions.pendingDelete !== null}
-        title={deletion?.title ?? ""}
-      />
-      {preview ? (
-        <DashboardDeferredContent
-          load={loadCvPreview}
-          onCancel={() => closePreview(false)}
-          componentProps={{
-            document,
-            avatarUrl,
-            username: handle,
-            publishedPayload,
-            open: true,
-            onOpenChange: closePreview,
-            onConfirm: async () => {
-              const succeeded =
-                preview.intent === "retry"
-                  ? await actions.retryPublication()
-                  : await actions.publish(preview.intent === "public", preview.expectedPublication);
-              if (succeeded) {
-                visibilityResult.current?.(true);
-                visibilityResult.current = null;
-              }
-              return succeeded;
-            },
-            confirmLabel: m.dashboard_review_publish(),
-          }}
-        />
-      ) : null}
       <PdfExportOptionsModal
         key={pdfExportSession}
         data={cvPdfData}

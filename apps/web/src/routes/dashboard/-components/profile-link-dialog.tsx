@@ -1,7 +1,8 @@
 import type { CvLink } from "@working-cv/cv-document";
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { Box, Button, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
+import { useUnsavedWork } from "./editor-changes";
 
 interface ProfileLinkDialogProps {
   initial?: CvLink;
@@ -28,9 +29,11 @@ export function ProfileLinkDialog({
       onClose();
     },
   });
+  const dirty = useStore(form.store, (state) => state.isDirty);
+  useUnsavedWork("profile-link", open && dirty);
 
   const dismiss = () => {
-    if (!form.state.isDirty || window.confirm(m.dashboard_unsaved_link_confirm())) onClose();
+    if (!dirty || window.confirm(m.dashboard_unsaved_link_confirm())) onClose();
   };
 
   return (

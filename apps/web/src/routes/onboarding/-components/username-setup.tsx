@@ -3,12 +3,11 @@ import { Box, Button, Callout, Field, TextField, VStack } from "@working-cv/desi
 import { WorkingCvWordmark } from "@working-cv/icon";
 import { useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { match } from "ts-pattern";
 import { m } from "~/paraglide/messages";
 import { routes } from "~/constants/routes";
 import { FocusedPageShell } from "~/components/focused-page-shell";
 import { normalizeUsername } from "@working-cv/username";
-import { getUsernameError } from "~/lib/forms/validators";
+import { getUsernameErrorMessage } from "~/lib/forms/validators";
 import { authClient } from "~/lib/auth-client";
 
 export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
@@ -66,14 +65,8 @@ export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
         <form.Field
           name="username"
           validators={{
-            onChange: ({ value }) => {
-              const error = getUsernameError(value);
-              return error ? usernameErrorMessage(error) : undefined;
-            },
-            onSubmit: ({ value }) => {
-              const error = getUsernameError(value);
-              return error ? usernameErrorMessage(error) : undefined;
-            },
+            onChange: ({ value }) => getUsernameErrorMessage(value),
+            onSubmit: ({ value }) => getUsernameErrorMessage(value),
           }}
         >
           {(field) => {
@@ -129,14 +122,4 @@ export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
       </form>
     </FocusedPageShell>
   );
-}
-
-function usernameErrorMessage(error: ReturnType<typeof getUsernameError>) {
-  return match(error)
-    .with("invalidChars", () => m.username_errors_invalid_chars())
-    .with("minLength", () => m.username_errors_min_length())
-    .with("required", () => m.username_errors_required())
-    .with("reserved", () => m.username_errors_reserved())
-    .with(undefined, () => undefined)
-    .exhaustive();
 }

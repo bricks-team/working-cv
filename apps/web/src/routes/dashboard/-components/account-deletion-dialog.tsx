@@ -1,8 +1,10 @@
 import { Box, Button, Callout, Dialog, Field, TextField, VStack } from "@working-cv/design-system";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { m } from "~/paraglide/messages";
+import { useUnsavedWork } from "./editor-changes";
 
 interface AccountDeletionDialogProps {
+  readonly finalFocus?: RefObject<HTMLButtonElement | null>;
   readonly onConfirm: () => Promise<void>;
   readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
@@ -10,6 +12,7 @@ interface AccountDeletionDialogProps {
 }
 
 export function AccountDeletionDialog({
+  finalFocus,
   onConfirm,
   onOpenChange,
   open,
@@ -17,6 +20,7 @@ export function AccountDeletionDialog({
 }: AccountDeletionDialogProps) {
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
+  useUnsavedWork("saving:account-delete", deleting);
 
   const title = m.account_delete_title();
   const matches = confirmation.trim() === username;
@@ -31,8 +35,8 @@ export function AccountDeletionDialog({
       }}
       open={open}
     >
-      <Dialog.Content size="small">
-        <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} />
+      <Dialog.Content finalFocus={finalFocus} size="small">
+        <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} disabled={deleting} />
         <Box
           as="form"
           className="flex min-h-0 flex-1 flex-col"

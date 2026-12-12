@@ -1,7 +1,7 @@
 import { graphql } from "react-relay";
 
 export const publicCvRouteQueryDocument = graphql`
-  query PublicCvRouteQuery($username: String!) {
+  query PublicCvRouteQuery($username: String!) @throwOnFieldError {
     cvByUsername(username: $username) {
       avatarUrl
       publicSnapshot {
@@ -12,7 +12,7 @@ export const publicCvRouteQueryDocument = graphql`
 `;
 
 export const shareLinkCvRouteQueryDocument = graphql`
-  query ShareLinkCvRouteQuery($token: String!) {
+  query ShareLinkCvRouteQuery($token: String!) @throwOnFieldError {
     cvByShareToken(token: $token) {
       avatarUrl
       username

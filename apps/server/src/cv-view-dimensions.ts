@@ -2,8 +2,8 @@ import { parse } from "tldts";
 
 export interface ViewDimensions {
   source: string;
-  device: string;
-  browser: string;
+  device: "desktop" | "tablet" | "mobile" | "other";
+  browser: "Edge" | "Opera" | "Samsung Internet" | "Firefox" | "Chrome" | "Safari" | "other";
 }
 
 export function sourceDomain(value: unknown, origin: string | null): string {
@@ -25,16 +25,17 @@ export function viewDimensions(
   origin: string | null,
 ): ViewDimensions {
   const ua = userAgent.slice(0, 1024);
-  let browser = "other";
+  let browser: ViewDimensions["browser"] = "other";
   if (/Edg(?:e|A|iOS)?\//.test(ua)) browser = "Edge";
-  else if (/OPR\/|Opera\//.test(ua)) browser = "Opera";
+  else if (/OPR\/|Opera(?: Mini)?\//.test(ua)) browser = "Opera";
   else if (/SamsungBrowser\//.test(ua)) browser = "Samsung Internet";
   else if (/Firefox\/|FxiOS\//.test(ua)) browser = "Firefox";
   else if (/Chrome\/|CriOS\//.test(ua)) browser = "Chrome";
   else if (/Safari\//.test(ua)) browser = "Safari";
-  let device = "other";
-  if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) device = "tablet";
-  else if (/Mobile|iPhone|iPod/i.test(ua)) device = "mobile";
+  let device: ViewDimensions["device"] = "other";
+  if (/iPad|Tablet/i.test(ua)) device = "tablet";
+  else if (/Mobile|iPhone|iPod|Opera Mini|Windows Phone/i.test(ua)) device = "mobile";
+  else if (/Android/i.test(ua)) device = "tablet";
   else if (/Windows NT|Macintosh|X11|CrOS/i.test(ua)) device = "desktop";
   return { source: sourceDomain(referrer, origin), browser, device };
 }

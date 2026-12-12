@@ -4,6 +4,7 @@ import { isbot } from "isbot";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { getAuth } from "./auth";
 import { isAccountDeletionRecorded } from "./account-deletion-ledger";
+import { isShareToken } from "./share-token";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { getDb, type Database } from "./db";
 import {
@@ -22,6 +23,11 @@ export const DEFAULT_VIEW_STATS_DAYS = 30;
 const DEFAULT_VIEW_STATS_HOURS = 24;
 
 export const MAX_VIEW_STATS_HOURS = 48;
+const MAX_VIEW_SOURCES = 100;
+const DEVICE_CATEGORY_COUNT = 4;
+const BROWSER_CATEGORY_COUNT = 7;
+export const MAX_VIEW_BREAKDOWN_ROWS =
+  MAX_VIEW_SOURCES + 1 + DEVICE_CATEGORY_COUNT + BROWSER_CATEGORY_COUNT;
 
 const VIEW_ROUTE = "/api/cv-views";
 const MAX_BODY_SIZE = 512;
@@ -48,6 +54,8 @@ interface ViewSession {
   user: { id: string };
 }
 
+type ViewTarget = { username: string } | { shareToken: string };
+
 interface RecordViewInput {
   day: string;
   hour: string;
@@ -61,7 +69,7 @@ interface CvViewHandlerDependencies {
   isAllowedOrigin: (origin: string | null) => boolean;
   now: () => Date;
   recordView: (input: RecordViewInput) => Promise<void>;
-  resolveOwnerId: (username: string) => Promise<string | null>;
+  resolveOwnerId: (target: ViewTarget) => Promise<string | null>;
   visitorHash: (parts: {
     day: string;
     ip: string;
@@ -174,15 +182,23 @@ export function createCvViewHandler({
     const body = await request.text();
     if (body.length > MAX_BODY_SIZE) return new Response("Payload Too Large", { status: 413 });
 
-    let payload: unknown;
+    let payload: { username?: unknown; shareToken?: unknown; referrer?: unknown } | null;
     try {
       payload = JSON.parse(body);
     } catch {
       return new Response("Bad Request", { status: 400 });
     }
 
-    const username = readUsername((payload as { username?: unknown })?.username);
-    if (!username) return new Response("Bad Request", { status: 400 });
+    let target: ViewTarget;
+    if (payload?.shareToken !== undefined) {
+      if (payload.username !== undefined || !isShareToken(payload.shareToken))
+        return new Response("Bad Request", { status: 400 });
+      target = { shareToken: payload.shareToken };
+    } else {
+      const username = readUsername(payload?.username);
+      if (!username) return new Response("Bad Request", { status: 400 });
+      target = { username };
+    }
 
     const accepted = new Response(null, { status: 204 });
     if (
@@ -195,7 +211,7 @@ export function createCvViewHandler({
     const userAgent = request.headers.get("user-agent") ?? "";
     if (isBotRequest(userAgent) || isVerifiedBot(request)) return accepted;
 
-    const ownerId = await resolveOwnerId(username);
+    const ownerId = await resolveOwnerId(target);
     if (!ownerId) return accepted;
 
     const session = await getSession(request.headers);
@@ -206,11 +222,7 @@ export function createCvViewHandler({
     const ip = request.headers.get("cf-connecting-ip") ?? "";
     await recordView({
       day,
-      dimensions: viewDimensions(
-        userAgent,
-        (payload as { referrer?: unknown }).referrer,
-        request.headers.get("origin"),
-      ),
+      dimensions: viewDimensions(userAgent, payload?.referrer, request.headers.get("origin")),
       hour: utcHour(at),
       userId: ownerId,
       visitorHash: await visitorHash({ day, ip, userAgent, userId: ownerId }),
@@ -279,11 +291,15 @@ export async function loadCvViewBreakdown(
   from: string,
   to: string,
 ): Promise<CvViewBreakdownRow[]> {
-  return db
+  const ranked = db
     .select({
       dimension: cvViewBreakdown.dimension,
       value: cvViewBreakdown.value,
-      views: sql<number>`sum(${cvViewBreakdown.views})`,
+      views: sql<number>`sum(${cvViewBreakdown.views})`.as("views"),
+      rank: sql<number>`row_number() over (
+        partition by ${cvViewBreakdown.dimension}
+        order by ${cvViewBreakdown.value} = 'other', sum(${cvViewBreakdown.views}) desc, ${cvViewBreakdown.value}
+      )`.as("rank"),
     })
     .from(cvViewBreakdown)
     .where(
@@ -295,8 +311,14 @@ export async function loadCvViewBreakdown(
       ),
     )
     .groupBy(cvViewBreakdown.dimension, cvViewBreakdown.value)
-    .orderBy(desc(sql`sum(${cvViewBreakdown.views})`), cvViewBreakdown.value)
-    .limit(100);
+    .as("ranked");
+  const value = sql<string>`case when ${ranked.dimension} = 'source' and ${ranked.rank} > ${MAX_VIEW_SOURCES} then 'other' else ${ranked.value} end`;
+  const views = sql<number>`sum(${ranked.views})`;
+  return db
+    .select({ dimension: ranked.dimension, value, views })
+    .from(ranked)
+    .groupBy(ranked.dimension, value)
+    .orderBy(desc(views), value);
 }
 
 export async function pruneCvViewRetention(db: Database, now: Date): Promise<void> {
@@ -410,12 +432,19 @@ export function createRuntimeCvViewHandler(bindings: ServerBindings) {
     isAllowedOrigin: (origin) => origin !== null && allowed.has(origin),
     now: () => new Date(),
     recordView: (input) => recordCvView(db, input),
-    resolveOwnerId: async (username) => {
+    resolveOwnerId: async (target) => {
       const [row] = await db
         .select({ id: user.id })
         .from(user)
         .innerJoin(publicCv, eq(publicCv.userId, user.id))
-        .where(and(eq(user.username, username), isNull(user.deletionRequestedAt)))
+        .where(
+          and(
+            "shareToken" in target
+              ? eq(publicCv.shareToken, target.shareToken)
+              : and(eq(user.username, target.username), eq(publicCv.publicUrlEnabled, true)),
+            isNull(user.deletionRequestedAt),
+          ),
+        )
         .limit(1);
       return row && !(await isAccountDeletionRecorded(bindings, row.id)) ? row.id : null;
     },

@@ -54,26 +54,17 @@ export type CvGalleryImage = z.infer<typeof cvGalleryImageSchema>;
 const images = z.array(cvGalleryImageSchema).max(3).optional();
 
 const cvProfileSchema = z.strictObject({
-  address: shortText,
   bio: description,
   contactLocation: z.string().max(cvContactLocationMaxLength).nullish(),
   displayName: z.string().max(160).nullish(),
   email: z.email().max(254).nullish(),
   headline: z.string().max(160).nullish(),
   links: z.array(cvLinkSchema).max(30).optional(),
-  location: z.string().max(160).nullish(),
   phone: z.string().max(80).nullish(),
   showExperienceTimeline: z.boolean().optional(),
   website: url.nullish(),
 });
 export type CvProfile = z.infer<typeof cvProfileSchema>;
-
-export function cvContactLocation(profile: CvProfile | null | undefined): string | null {
-  if (!profile) return null;
-  if (profile.contactLocation !== undefined) return profile.contactLocation?.trim() || null;
-  const parts = [profile.location?.trim(), profile.address?.trim()].filter(Boolean);
-  return [...new Set(parts)].join(", ") || null;
-}
 
 const cvPositionSchema = z.strictObject({
   company: z.string().min(1).max(500),
@@ -163,47 +154,41 @@ export type CvSectionId = (typeof cvSectionIds)[number];
 
 const cvSectionLayoutSchema = z
   .array(z.strictObject({ id: z.enum(cvSectionIds), enabled: z.boolean() }))
-  .max(cvSectionIds.length)
+  .length(cvSectionIds.length)
   .refine((sections) => new Set(sections.map(({ id }) => id)).size === sections.length);
 
 export type CvSectionLayout = z.infer<typeof cvSectionLayoutSchema>;
 
-export function resolveCvSectionLayout(layout: CvSectionLayout = []): CvSectionLayout {
-  const configured = new Set(layout.map(({ id }) => id));
-  return [
-    ...layout,
-    ...cvSectionIds
-      .filter((id) => !configured.has(id))
-      .map((id) => ({ id, enabled: id !== "openSource" })),
-  ];
+export function createDefaultCvSectionLayout(): CvSectionLayout {
+  return cvSectionIds.map((id) => ({ id, enabled: id !== "openSource" }));
 }
 
 export const cvDocumentSchema = z
   .strictObject({
     appearance: cvAppearanceSchema.optional(),
-    awardOrder: z.array(identifier).max(200).optional(),
-    awards: z.array(cvAwardSchema).max(200).optional(),
-    paperOrder: z.array(identifier).max(200).optional(),
-    papers: z.array(cvPaperSchema).max(200).optional(),
-    certificationOrder: z.array(identifier).max(200).optional(),
-    certifications: z.array(cvCertificationSchema).max(200).optional(),
-    educationOrder: z.array(identifier).max(200).optional(),
-    educations: z.array(cvEducationSchema).max(200).optional(),
+    awardOrder: z.array(identifier).max(200),
+    awards: z.array(cvAwardSchema).max(200),
+    paperOrder: z.array(identifier).max(200),
+    papers: z.array(cvPaperSchema).max(200),
+    certificationOrder: z.array(identifier).max(200),
+    certifications: z.array(cvCertificationSchema).max(200),
+    educationOrder: z.array(identifier).max(200),
+    educations: z.array(cvEducationSchema).max(200),
     profile: cvProfileSchema.nullable(),
     positions: z.array(cvPositionSchema).max(200),
     projects: z.array(cvProjectSchema).max(200),
     positionOrder: z.array(identifier).max(200),
     projectOrder: z.array(identifier).max(200),
-    sectionLayout: cvSectionLayoutSchema.optional(),
+    sectionLayout: cvSectionLayoutSchema,
   })
   .superRefine((document, context) => {
     for (const [items, order] of [
       [document.positions, document.positionOrder],
       [document.projects, document.projectOrder],
-      [document.educations ?? [], document.educationOrder ?? []],
-      [document.certifications ?? [], document.certificationOrder ?? []],
-      [document.papers ?? [], document.paperOrder ?? []],
-      [document.awards ?? [], document.awardOrder ?? []],
+      [document.educations, document.educationOrder],
+      [document.certifications, document.certificationOrder],
+      [document.papers, document.paperOrder],
+      [document.awards, document.awardOrder],
     ] as const) {
       const ids = new Set(items.map((item) => item.id));
       if (
@@ -247,6 +232,9 @@ export function parseCvDocumentPayload(payload: string, version: number): CvDocu
 export function createEmptyCvDocument(): CvDocument {
   return {
     profile: null,
+    awards: [],
+    awardOrder: [],
+    sectionLayout: createDefaultCvSectionLayout(),
     positions: [],
     projects: [],
     positionOrder: [],
@@ -269,9 +257,7 @@ function visible<T extends { id: string; showInCv: boolean }>(items: T[], order:
 export function createPublicCvDocument(document: CvDocument): CvDocument {
   const parsed = parseCvDocument(document);
   const enabled = new Set(
-    resolveCvSectionLayout(parsed.sectionLayout)
-      .filter((section) => section.enabled)
-      .map(({ id }) => id),
+    parsed.sectionLayout.filter((section) => section.enabled).map(({ id }) => id),
   );
   const positions = visible(enabled.has("positions") ? parsed.positions : [], parsed.positionOrder);
   const projects = visible(
@@ -279,37 +265,29 @@ export function createPublicCvDocument(document: CvDocument): CvDocument {
     parsed.projectOrder,
   );
   const educations = visible(
-    enabled.has("educations") ? (parsed.educations ?? []) : [],
-    parsed.educationOrder ?? [],
+    enabled.has("educations") ? parsed.educations : [],
+    parsed.educationOrder,
   );
-  const papers = visible(
-    enabled.has("papers") ? (parsed.papers ?? []) : [],
-    parsed.paperOrder ?? [],
-  );
-  const awards = visible(
-    enabled.has("awards") ? (parsed.awards ?? []) : [],
-    parsed.awardOrder ?? [],
-  );
+  const papers = visible(enabled.has("papers") ? parsed.papers : [], parsed.paperOrder);
+  const awards = visible(enabled.has("awards") ? parsed.awards : [], parsed.awardOrder);
   const certifications = visible(
-    enabled.has("certifications") ? (parsed.certifications ?? []) : [],
-    parsed.certificationOrder ?? [],
+    enabled.has("certifications") ? parsed.certifications : [],
+    parsed.certificationOrder,
   );
   const snapshot = {
     ...parsed,
-    ...(parsed.awards === undefined ? {} : { awards: awards.items }),
-    ...(parsed.awardOrder === undefined ? {} : { awardOrder: awards.order }),
-    ...(parsed.papers === undefined ? {} : { papers: papers.items }),
-    ...(parsed.paperOrder === undefined ? {} : { paperOrder: papers.order }),
+    awards: awards.items,
+    awardOrder: awards.order,
+    papers: papers.items,
+    paperOrder: papers.order,
     positions: positions.items,
     positionOrder: positions.order,
     projects: projects.items,
     projectOrder: projects.order,
-    ...(parsed.educations === undefined ? {} : { educations: educations.items }),
-    ...(parsed.educationOrder === undefined ? {} : { educationOrder: educations.order }),
-    ...(parsed.certifications === undefined ? {} : { certifications: certifications.items }),
-    ...(parsed.certificationOrder === undefined
-      ? {}
-      : { certificationOrder: certifications.order }),
+    educations: educations.items,
+    educationOrder: educations.order,
+    certifications: certifications.items,
+    certificationOrder: certifications.order,
   };
   assertCvDocumentSize(JSON.stringify(snapshot));
   return snapshot;
@@ -322,16 +300,3 @@ export function cvDocumentImageIds(document: CvDocument): Set<string> {
     ),
   );
 }
-
-export const cvPdfOptionsSchema = z.strictObject({
-  appearance: z.strictObject({
-    background: z.enum(["white", "sand", "mist", "blush", "lavender"]),
-  }),
-  paperIds: z.array(identifier).max(200).optional(),
-  awardIds: z.array(identifier).max(200).optional(),
-  certificationIds: z.array(identifier).max(200),
-  educationIds: z.array(identifier).max(200),
-  includeAvatar: z.boolean(),
-  positionIds: z.array(identifier).max(200),
-  projectIds: z.array(identifier).max(200),
-});

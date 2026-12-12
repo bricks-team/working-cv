@@ -5,8 +5,10 @@ import {
   type CvPosition,
   type CvProfile,
   type CvProject,
+  cvContactLocationMaxLength,
   defaultEmploymentType,
 } from "@working-cv/cv-document";
+import { maxBy } from "es-toolkit";
 import type { PDFPageProxy } from "pdfjs-dist";
 
 type ImportedPosition = Omit<CvPosition, "id">;
@@ -417,7 +419,7 @@ export function parseLinkedInResumeText({
         displayName: cleanText(displayName, 160),
         headline: cleanText(headline, 160),
         links,
-        location: cleanText(location, 160),
+        contactLocation: cleanText(location, cvContactLocationMaxLength),
         website,
       }
     : null;
@@ -571,11 +573,16 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
   const totalPages = pages.length;
   const metadataWidthRatio = 0.24;
   const items = pages.flatMap((page, index) =>
-    page.items.map((item) => ({
-      ...item,
-      xRatio: item.x / page.width,
-      y: (totalPages - index - 1) * 10_000 + item.y,
-    })),
+    page.items
+      .map((item) => ({
+        ...item,
+        xRatio: item.x / page.width,
+        y: (totalPages - index - 1) * 10_000 + item.y,
+      }))
+      .filter(
+        ({ height, xRatio, y }) =>
+          Number.isFinite(height) && Number.isFinite(xRatio) && Number.isFinite(y),
+      ),
   );
   const links = pages.flatMap((page, index) =>
     page.links.map((link) => ({
@@ -703,10 +710,13 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
 
   const firstHeadingY = sectionHeadings[0]?.y ?? Number.NEGATIVE_INFINITY;
   const profileItems = items.filter(({ y }) => y > firstHeadingY);
-  const displayNameItem = profileItems.toSorted((first, second) => second.height - first.height)[0];
-  const headlineItem = profileItems
-    .filter(({ x, y }) => displayNameItem && x >= displayNameItem.x - 2 && y < displayNameItem.y)
-    .toSorted((first, second) => second.y - first.y)[0];
+  const displayNameItem = maxBy(profileItems, ({ height }) => height);
+  const headlineItem = maxBy(
+    profileItems.filter(
+      ({ x, y }) => displayNameItem && x >= displayNameItem.x - 2 && y < displayNameItem.y,
+    ),
+    ({ y }) => y,
+  );
   const profileLinks = links.filter(({ y }) => y > firstHeadingY);
   const websiteLink = profileLinks[0];
   const excluded = new Set([
@@ -728,7 +738,7 @@ export function parseWorkingCvPdfPages(pages: readonly WorkingCvPdfPage[]): Prof
         displayName: cleanText(displayNameItem.str, 160),
         headline: cleanText(headlineItem?.str, 160),
         links: profileLinks.slice(1).map(({ label, url }) => ({ label, url })),
-        location: cleanText(location, 160),
+        contactLocation: cleanText(location, cvContactLocationMaxLength),
         website: websiteLink?.url ?? null,
       }
     : null;
@@ -985,7 +995,10 @@ async function extractPdfText(file: File) {
 }
 
 async function extractDocxText(file: File) {
-  const { strFromU8, unzip } = await import("fflate");
+  const [{ strFromU8, unzip }, { SaxesParser }] = await Promise.all([
+    import("fflate"),
+    import("saxes"),
+  ]);
   const buffer = await file.arrayBuffer();
   const documentXml = await new Promise<Uint8Array>((resolve, reject) => {
     unzip(
@@ -1001,31 +1014,40 @@ async function extractDocxText(file: File) {
       },
     );
   });
-  const xml = strFromU8(documentXml);
-  if (!/<w:document[\s>]/.test(xml) || !/<w:body[\s>]/.test(xml)) {
-    throw new ProfileImportError("invalid_file");
-  }
-  return xml
-    .replace(/<w:tab\b[^>]*\/?\s*>/g, "\t")
-    .replace(/<w:br\b[^>]*\/?\s*>/g, "\n")
-    .replace(/<\/w:p\s*>/g, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(
-      /&#(?:x(?<hex>[\da-f]+)|(?<decimal>\d+));/gi,
-      (
-        _entity,
-        _hex,
-        _decimal,
-        _offset,
-        _xml,
-        { hex, decimal }: { hex?: string; decimal?: string },
-      ) => String.fromCodePoint(hex === undefined ? Number(decimal) : Number.parseInt(hex, 16)),
-    )
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&amp;", "&");
+  const parser = new SaxesParser({ xmlns: true });
+  const elements: (string | null)[] = [];
+  let wordNamespace: string | undefined;
+  let hasBody = false;
+  let text = "";
+  parser.on("opentag", ({ local, uri }) => {
+    if (!elements.length && local === "document" && uri) wordNamespace = uri;
+    const parent = elements.at(-1);
+    if (
+      uri !== wordNamespace ||
+      parent === null ||
+      (parent === "document" && local !== "body") ||
+      local === "del" ||
+      local === "moveFrom"
+    ) {
+      elements.push(null);
+      return;
+    }
+    if (parent === "document") hasBody = true;
+    elements.push(local);
+  });
+  const appendText = (value: string) => {
+    if (elements.at(-1) === "t") text += value;
+  };
+  parser.on("text", appendText);
+  parser.on("cdata", appendText);
+  parser.on("closetag", () => {
+    const tag = elements.pop();
+    if (tag === "tab" && elements.at(-1) === "r") text += "\t";
+    if (tag === "br" || tag === "cr" || tag === "p") text += "\n";
+  });
+  parser.write(strFromU8(documentXml)).close();
+  if (!hasBody) throw new ProfileImportError("invalid_file");
+  return text;
 }
 
 export async function parseResumeFile(file: File) {

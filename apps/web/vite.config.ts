@@ -22,8 +22,8 @@ export default defineConfig(({ command, mode }) => {
               codeSplitting: {
                 groups: [
                   {
-                    name: "editor-runtime",
-                    test: /node_modules[\\/](?:@dnd-kit[\\/]|@tanstack[\\/](?:form-core|react-form)[\\/])/,
+                    name: "react-runtime",
+                    test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
                   },
                   {
                     name: "schema-runtime",
@@ -32,10 +32,6 @@ export default defineConfig(({ command, mode }) => {
                   {
                     name: "ui-primitives",
                     test: /node_modules[\\/](?:@base-ui|@floating-ui)[\\/]/,
-                  },
-                  {
-                    name: "react-runtime",
-                    test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
                   },
                 ],
               },
@@ -49,9 +45,16 @@ export default defineConfig(({ command, mode }) => {
       paraglideVitePlugin({
         project: "./project.inlang",
         outdir: paraglideDirectory,
-        strategy: ["cookie", "custom-browser-language", "preferredLanguage", "baseLocale"],
+        strategy: ["custom-browser-language", "cookie", "preferredLanguage", "baseLocale"],
       }),
-      tanstackStart(),
+      tanstackStart({
+        router: {
+          codeSplittingOptions: {
+            splitBehavior: ({ routeId }) =>
+              routeId === "/_workspace/dashboard" ? [["pendingComponent"]] : undefined,
+          },
+        },
+      }),
       react({ exclude: [/node_modules/, /\/render-cv-pdf\.tsx$/] }),
     ],
     resolve: {

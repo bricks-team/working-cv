@@ -5,6 +5,7 @@ import { lazy, Suspense, useCallback, useId, useEffect, useRef, useState } from 
 import { cvImageUrl, removeCvImage, uploadCvImage } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
 import { processCvGalleryImage } from "./cv-gallery-image";
+import { UnsupportedCanvasFormatError } from "./image-processing";
 
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 const SUPPORTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -76,8 +77,12 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
         });
         setImages((current) => [...current, ...additions]);
         setError(files.length > available ? m.cv_gallery_limit_error() : null);
-      } catch {
-        setError(m.cv_gallery_processing_error());
+      } catch (cause) {
+        setError(
+          cause instanceof UnsupportedCanvasFormatError
+            ? m.cv_gallery_webp_unsupported()
+            : m.cv_gallery_processing_error(),
+        );
       } finally {
         setProcessing(false);
       }
@@ -96,30 +101,18 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
 
   const persist = useCallback(
     async (save: (images: CvGalleryImage[]) => Promise<boolean>) => {
-      const uploadedIds: string[] = [];
       try {
         const uploadResults = await Promise.allSettled(
-          images.map(async (image) => {
-            if (!image.file) return { height: image.height, id: image.id, width: image.width };
-            const id = await uploadCvImage(image.file);
-            uploadedIds.push(id);
-            return { height: image.height, id, width: image.width };
+          images.map(async ({ file, height, id, width }) => {
+            if (file) await uploadCvImage(id, file);
+            return { height, id, width };
           }),
         );
-        if (uploadResults.some((result) => result.status === "rejected")) {
-          await Promise.allSettled(uploadedIds.map(removeCvImage));
-          setError(m.cv_gallery_upload_error());
-          return false;
-        }
         const persisted = uploadResults.map((result) => {
           if (result.status === "rejected") throw result.reason;
           return result.value;
         });
-        const saved = await save(persisted);
-        if (!saved) {
-          await Promise.allSettled(uploadedIds.map(removeCvImage));
-          return false;
-        }
+        if (!(await save(persisted))) return false;
         const retained = new Set(persisted.map(({ id }) => id));
         await Promise.allSettled(
           initialImages.current
@@ -131,7 +124,6 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
         setImages(persisted.map((image) => ({ ...image, previewUrl: cvImageUrl(image.id) })));
         return true;
       } catch {
-        await Promise.allSettled(uploadedIds.map(removeCvImage));
         setError(m.cv_gallery_upload_error());
         return false;
       }
@@ -139,14 +131,7 @@ export function useCvGalleryImages(initial: readonly CvGalleryImage[] = []) {
     [images, releasePreview],
   );
 
-  const reset = useCallback(() => {
-    for (const image of images) releasePreview(image.id);
-    initialImages.current = [];
-    setImages([]);
-    setError(null);
-  }, [images, releasePreview]);
-
-  return { addFiles, error, images, persist, processing, remove, reset };
+  return { addFiles, error, images, persist, processing, remove };
 }
 
 export function CvGalleryField({

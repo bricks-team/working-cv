@@ -1,10 +1,6 @@
-import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
-import {
-  cvContactLocation,
-  cvContactLocationMaxLength,
-  type CvProfile,
-} from "@working-cv/cv-document";
+import { cvContactLocationMaxLength, type CvProfile } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
+import { DashboardDeferredContent } from "./dashboard-deferred-content";
 import { CloseIcon, PencilIcon, PlusIcon } from "@working-cv/icon";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useForm, useStore } from "@tanstack/react-form";
@@ -21,7 +17,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { omit } from "es-toolkit";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ProfileLinkDialog } from "./profile-link-dialog";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SortableList } from "./sortable-list";
@@ -40,10 +36,13 @@ interface ProfileFormProps {
 const MAX_AVATAR_SOURCE_BYTES = 20 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const rejectAvatarChange = async () => false;
-const loadAvatarCropDialog = () => import("./avatar-crop-dialog");
-const AvatarCropDialog = lazy(async () => ({
-  default: (await loadAvatarCropDialog()).AvatarCropDialog,
-}));
+const loadAvatarCropDialog = async () => ({
+  default: (await import("./avatar-crop-dialog")).AvatarCropDialog,
+});
+
+function prepareAvatarCropDialog() {
+  void loadAvatarCropDialog().catch(() => undefined);
+}
 
 export function ProfileForm({
   idPrefix = "",
@@ -55,6 +54,7 @@ export function ProfileForm({
   onSave,
 }: ProfileFormProps) {
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const avatarTrigger = useRef<HTMLButtonElement>(null);
   const [linkDialog, setLinkDialog] = useState<{
     session: number;
     open: boolean;
@@ -67,7 +67,7 @@ export function ProfileForm({
     email: initial?.email ?? "",
     headline: initial?.headline ?? "",
     links: (initial?.links ?? []).map((link, index) => ({ ...link, _id: index })),
-    location: cvContactLocation(initial) ?? "",
+    contactLocation: initial?.contactLocation ?? "",
     phone: initial?.phone ?? "",
     website: initial?.website ?? "",
   });
@@ -82,7 +82,7 @@ export function ProfileForm({
     defaultValues: changes.defaultValues,
     onSubmit: async ({ value }) => {
       const saved = await onSave({
-        contactLocation: value.location.trim() || null,
+        contactLocation: value.contactLocation.trim() || null,
         email: value.email.trim() || null,
         bio: value.bio || null,
         displayName: value.displayName || null,
@@ -96,7 +96,7 @@ export function ProfileForm({
   });
   const values = useStore(form.store, (state) => state.values);
   const saving = useStore(form.store, (state) => state.isSubmitting);
-  useUnsavedWork("saving:profile", saving);
+  useUnsavedWork("saving:profile", saving || avatarBusy);
 
   function openLinkDialog(trigger: HTMLButtonElement, linkId?: number) {
     setLinkDialog((previous) => ({
@@ -194,10 +194,12 @@ export function ProfileForm({
                 onClick={() => {
                   setAvatarError(null);
                   setAvatarBusy(true);
-                  void onAvatarRemove().then((succeeded) => {
-                    if (!succeeded) setAvatarError(m.profile_form_avatar_remove_error());
-                    setAvatarBusy(false);
-                  });
+                  void onAvatarRemove()
+                    .catch(() => false)
+                    .then((succeeded) => {
+                      if (!succeeded) setAvatarError(m.profile_form_avatar_remove_error());
+                      setAvatarBusy(false);
+                    });
                 }}
                 size="small"
                 type="button"
@@ -210,8 +212,9 @@ export function ProfileForm({
               disabled={avatarBusy}
               loading={avatarBusy}
               onClick={() => avatarInputRef.current?.click()}
-              onFocus={() => void loadAvatarCropDialog()}
-              onPointerEnter={() => void loadAvatarCropDialog()}
+              onFocus={prepareAvatarCropDialog}
+              onPointerEnter={prepareAvatarCropDialog}
+              ref={avatarTrigger}
               size="small"
               type="button"
               variant="outline"
@@ -286,15 +289,15 @@ export function ProfileForm({
           </Grid>
 
           <Grid className="sm:grid-cols-2" gap="x4">
-            <Field.Root controlId={`${idPrefix}location`}>
+            <Field.Root controlId={`${idPrefix}contactLocation`}>
               <Field.Label>{m.profile_form_location()}</Field.Label>
               <TextField
                 maxLength={cvContactLocationMaxLength}
-                onChange={(e) => form.setFieldValue("location", e.target.value)}
+                onChange={(e) => form.setFieldValue("contactLocation", e.target.value)}
                 placeholder={m.profile_form_location_placeholder()}
                 stretch
                 type="text"
-                value={values.location}
+                value={values.contactLocation}
               />
             </Field.Root>
             <Field.Root controlId={`${idPrefix}website`}>
@@ -431,24 +434,29 @@ export function ProfileForm({
         trigger={linkDialog?.trigger}
       />
       {avatarSelection ? (
-        <Suspense
-          fallback={
-            <DialogLoadingSkeleton
-              label={m.profile_form_avatar_crop_title()}
-              visible={avatarCropOpen}
-            />
-          }
-        >
-          <AvatarCropDialog
-            key={avatarSelection.imageUrl}
-            file={avatarSelection.file}
-            imageUrl={avatarSelection.imageUrl}
-            onCancel={closeAvatarCrop}
-            onCloseComplete={finishAvatarCropClose}
-            onSave={saveAvatar}
-            open={avatarCropOpen}
-          />
-        </Suspense>
+        <DashboardDeferredContent
+          key={avatarSelection.imageUrl}
+          load={loadAvatarCropDialog}
+          fallbackDialog={{
+            open: avatarCropOpen,
+            title: m.profile_form_avatar_crop_title(),
+            cancelLabel: m.profile_form_cancel(),
+            finalFocus: avatarTrigger,
+          }}
+          onCancel={() => {
+            closeAvatarCrop();
+            finishAvatarCropClose();
+          }}
+          componentProps={{
+            file: avatarSelection.file,
+            finalFocus: avatarTrigger,
+            imageUrl: avatarSelection.imageUrl,
+            onCancel: closeAvatarCrop,
+            onCloseComplete: finishAvatarCropClose,
+            onSave: saveAvatar,
+            open: avatarCropOpen,
+          }}
+        />
       ) : null}
     </Box>
   );

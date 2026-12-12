@@ -1,3 +1,4 @@
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -8,6 +9,7 @@ const client = resolve(webRoot, "dist/client");
 const server = resolve(webRoot, "dist/server/index.js");
 const requiredAssets = [
   "_headers",
+  "llms.txt",
   "favicon.ico",
   "favicon.svg",
   "favicon-16x16.png",
@@ -23,7 +25,7 @@ if (!(existsSync(server) && existsSync(client))) {
 
 const missing = requiredAssets.filter((name) => !existsSync(resolve(client, name)));
 if (missing.length > 0) {
-  throw new Error(`Cloudflare web build is missing brand assets: ${missing.join(", ")}`);
+  throw new Error(`Cloudflare web build is missing public assets: ${missing.join(", ")}`);
 }
 
 const staticHeaders = await readFile(resolve(client, "_headers"), "utf8");
@@ -41,6 +43,43 @@ const immutableAssets = await readdir(resolve(client, "assets"));
 if (immutableAssets.some((name) => !/-[A-Za-z0-9_-]{8,}\.[^.]+$/.test(name))) {
   throw new Error("Immutable browser caching requires content hashes on every /assets/ file");
 }
+
+const fonts = (
+  await Promise.all(
+    immutableAssets
+      .filter((file) => file.endsWith(".css"))
+      .map((file) => readFile(resolve(client, "assets", file), "utf8")),
+  )
+)
+  .flatMap((css) =>
+    Array.from(css.matchAll(/@font-face\s*\{(?<body>[^}]+)\}/g), ({ groups }) => groups.body),
+  )
+  .filter((body) => /font-family:\s*["']?Pretendard/i.test(body));
+if (
+  fonts.length === 0 ||
+  fonts.some(
+    (body) =>
+      !/font-display:\s*optional\b/.test(body) || /url\(\s*["']?(?:https?:)?\/\//i.test(body),
+  )
+)
+  throw new Error("Built Pretendard faces must use local URLs and optional display");
+await Promise.all(
+  [
+    ["apple-touch-icon.png", true],
+    ["og-image.png", false],
+  ].map(async ([file, square]) => {
+    const png = await readFile(resolve(client, file));
+    if (
+      png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+      png.toString("ascii", 12, 16) !== "IHDR"
+    )
+      throw new Error("Invalid brand PNG: " + file);
+    const width = png.readUInt32BE(16);
+    const height = png.readUInt32BE(20);
+    if (!width || !height || (square ? width !== height : width <= height))
+      throw new Error("Unexpected brand image proportions: " + file);
+  }),
+);
 
 const { default: handler } = await import(server);
 
@@ -108,15 +147,8 @@ globalThis.fetch = async (input, init) => {
           id: "test-cv",
           publicSnapshot: {
             payload: JSON.stringify({
-              certificationOrder: [],
-              certifications: [],
-              educationOrder: [],
-              educations: [],
-              positionOrder: [],
-              positions: [],
+              ...createEmptyCvDocument(),
               profile: { displayName: "Server Rendered Person", links: [] },
-              projectOrder: [],
-              projects: [],
             }),
           },
         },
@@ -159,6 +191,25 @@ try {
   ) {
     throw new Error("Cloudflare server bundle did not SSR the public CV route");
   }
+
+  const cvPreloads = [];
+  new HTMLRewriter()
+    .on('link[rel="modulepreload"]', {
+      element(link) {
+        const href = link.getAttribute("href");
+        if (href?.startsWith("/assets/")) cvPreloads.push(href);
+      },
+    })
+    .transform(cvHtml);
+  if (!cvPreloads.length) throw new Error("Public CV has no client module preloads to verify");
+  await Promise.all(
+    cvPreloads.map(async (href) => {
+      const source = await readFile(resolve(client, `.${href}`), "utf8");
+      if (source.includes("DndDescribedBy") || source.includes("data-dashboard-ready")) {
+        throw new Error(`Public CV preloads editor code: ${href}`);
+      }
+    }),
+  );
 
   const dashboardResponse = await handler.fetch(
     new Request("https://www.working.cv/dashboard", {

@@ -19,7 +19,7 @@ import {
   type PublicCvListingPageSource,
   type PublicCvListingSource,
   loadCvDocument,
-  loadPublicCv,
+  loadOwnerPublication,
   loadPublicCvByShareToken,
   loadPublicCvByUsername,
   loadDiscoverableCvs,
@@ -29,12 +29,20 @@ import {
 } from "./data";
 
 interface CvViewStatsSource {
-  breakdown: CvViewBreakdownRow[];
   asOf: string;
-  days: CvViewDay[];
-  hours: CvViewHour[];
-  totalViews: number;
-  windowUniques: number;
+  from: string;
+  to: string;
+  hourly: boolean;
+  data: ReturnType<typeof ownerData>;
+  breakdown?: Promise<CvViewBreakdownRow[]>;
+  days?: Promise<CvViewDay[]>;
+  hours?: Promise<CvViewHour[]>;
+  totalViews?: Promise<number>;
+  windowUniques?: Promise<number>;
+}
+
+function viewStatsDays(source: CvViewStatsSource) {
+  return (source.days ??= source.data.viewDays(source.from, source.to));
 }
 
 const CvViewDayRef = builder.objectRef<CvViewDay>("CvViewDay");
@@ -71,12 +79,34 @@ CvViewStatsRef.implement({
     breakdown: t.field({
       type: [CvViewBreakdownRef],
       nullable: false,
-      resolve: (source) => source.breakdown,
+      resolve: (source) => (source.breakdown ??= source.data.viewBreakdown(source.from, source.to)),
     }),
-    days: t.field({ type: [CvViewDayRef], nullable: false, resolve: (source) => source.days }),
-    hours: t.field({ type: [CvViewHourRef], nullable: false, resolve: (source) => source.hours }),
-    totalViews: t.exposeInt("totalViews", { nullable: false }),
-    windowUniques: t.exposeInt("windowUniques", { nullable: false }),
+    days: t.field({
+      type: [CvViewDayRef],
+      nullable: false,
+      resolve: (source) => (source.hourly ? [] : viewStatsDays(source)),
+    }),
+    from: t.exposeString("from", { nullable: false }),
+    hours: t.field({
+      type: [CvViewHourRef],
+      nullable: false,
+      resolve: (source) =>
+        source.hourly ? (source.hours ??= source.data.viewHours(source.from, source.to)) : [],
+    }),
+    to: t.exposeString("to", { nullable: false }),
+    totalViews: t.int({
+      nullable: false,
+      resolve: (source) => (source.totalViews ??= source.data.viewTotal()),
+    }),
+    windowUniques: t.int({
+      nullable: false,
+      resolve: (source) =>
+        (source.windowUniques ??= source.hourly
+          ? source.data.viewWindowUniques(source.from, source.to)
+          : viewStatsDays(source).then((days) =>
+              days.reduce((total, entry) => total + entry.uniques, 0),
+            )),
+    }),
   }),
 });
 
@@ -106,7 +136,6 @@ PublicCvListingRef.implement({
     avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
     displayName: t.exposeString("displayName", { nullable: true }),
     headline: t.exposeString("headline", { nullable: true }),
-    location: t.exposeString("location", { nullable: true }),
     username: t.exposeString("username", { nullable: false }),
   }),
 });
@@ -188,16 +217,13 @@ builder.node(CvRef, {
     publicSnapshot: t.field({
       type: PublicCvRef,
       nullable: true,
-      resolve: (parent, _args, ctx) =>
-        parent.publicSnapshot ?? (ctx.userId === parent.userId ? loadPublicCv(ctx) : null),
+      resolve: (parent, _args, ctx) => parent.publicSnapshot ?? loadOwnerPublication(ctx, parent),
     }),
     shareToken: t.field({
       type: "String",
       nullable: true,
-      resolve: async (parent, _args, ctx) => {
-        if (ctx.userId !== parent.userId) return null;
-        return (await loadPublicCv(ctx))?.shareToken ?? null;
-      },
+      resolve: async (parent, _args, ctx) =>
+        (await loadOwnerPublication(ctx, parent))?.shareToken ?? null,
     }),
     username: t.string({
       nullable: true,
@@ -215,27 +241,18 @@ builder.node(CvRef, {
         hours: t.arg.int({ required: false }),
         to: t.arg.string({ required: false }),
       },
-      resolve: async (parent, args, ctx) => {
+      resolve: (parent, args, ctx) => {
         if (ctx.userId !== parent.userId) return null;
         const now = new Date();
-        const asOf = now.toISOString();
-        const data = ownerData(ctx);
-        const totalViews = await data.viewTotal();
-        if (args.hours != null) {
-          const { since } = resolveViewStatsHours(args.hours, now);
-          const until = utcHour(now);
-          const [hours, windowUniques, breakdown] = await Promise.all([
-            data.viewHours(since, until),
-            data.viewWindowUniques(since, until),
-            data.viewBreakdown(since, until),
-          ]);
-          return { asOf, breakdown, days: [], hours, totalViews, windowUniques };
-        }
-        const range = resolveViewStatsRange(args, now);
-        const days = await data.viewDays(range.from, range.to);
-        const windowUniques = days.reduce((total, entry) => total + entry.uniques, 0);
-        const breakdown = await data.viewBreakdown(range.from, range.to);
-        return { asOf, breakdown, days, hours: [], totalViews, windowUniques };
+        const hourly = args.hours != null;
+        return {
+          ...(hourly
+            ? { from: resolveViewStatsHours(args.hours, now).since, to: utcHour(now) }
+            : resolveViewStatsRange(args, now)),
+          asOf: now.toISOString(),
+          hourly,
+          data: ownerData(ctx),
+        };
       },
     }),
   }),
