@@ -2,6 +2,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { LogoDiscord, LogoGoogle, LogoLinkedin, LogoX } from "@working-cv/icon";
 import { Button, Callout, VStack } from "@working-cv/design-system";
 import { useEffect, useState } from "react";
+import { routes } from "~/constants/routes";
 import { signIn } from "~/lib/auth-client";
 import { requestBrowser } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
@@ -15,8 +16,10 @@ const authenticationProviders = [
 ] as const;
 
 function getPostAuthCallbackURL(requestedCallbackUrl?: string) {
-  const dashboardUrl = new URL("/dashboard", window.location.origin).toString();
-  return parseLoginCallbackUrl(requestedCallbackUrl) ?? dashboardUrl;
+  return new URL(
+    parseLoginCallbackUrl(requestedCallbackUrl) ?? routes.dashboard,
+    window.location.origin,
+  ).href;
 }
 
 export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {

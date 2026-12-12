@@ -25,7 +25,7 @@ const profileColumns = {
 type OwnerContext = { db: Database; userId: string | null };
 type PublicationValues = Pick<
   typeof publicCv.$inferSelect,
-  "payload" | "version" | "displayName" | "headline" | "location" | "documentRevision" | "updatedAt"
+  "payload" | "version" | "displayName" | "headline" | "documentRevision" | "updatedAt"
 > & { updatedAt: Date };
 export type PublicationState = { shareToken?: string | null; publicUrlEnabled: boolean };
 
@@ -139,7 +139,6 @@ export function ownerData(ctx: OwnerContext) {
           locale: cvVariant.locale,
           createdAt: cvVariant.createdAt,
           updatedAt: cvVariant.updatedAt,
-          pdfOptions: cvVariant.pdfOptions,
         })
         .from(cvVariant)
         .where(eq(cvVariant.userId, userId))
@@ -279,31 +278,11 @@ export function ownerData(ctx: OwnerContext) {
         : await db
             .insert(publicCv)
             .select(
-              sql`SELECT ${userId}, ${values.payload}, 1, 0, ${publicUrlEnabled ? 1 : 0}, ${createShareToken()}, ${values.displayName}, ${values.headline}, ${values.location}, ${values.documentRevision}, ${Math.floor(values.updatedAt.getTime() / 1000)} WHERE ${currentDocumentPredicate}`,
+              sql`SELECT ${userId}, ${values.payload}, 1, 0, ${publicUrlEnabled ? 1 : 0}, ${createShareToken()}, ${values.displayName}, ${values.headline}, ${values.documentRevision}, ${Math.floor(values.updatedAt.getTime() / 1000)} WHERE ${currentDocumentPredicate}`,
             )
             .onConflictDoNothing()
             .returning({ userId: publicCv.userId });
 
-      return written.length > 0;
-    },
-    async syncPublication(
-      values: PublicationValues,
-      document: CvDocument,
-      expectedShareToken: string,
-      resumeId?: string | null,
-    ) {
-      const written = await db
-        .update(publicCv)
-        .set(values)
-        .where(
-          and(
-            eq(publicCv.userId, userId),
-            eq(publicCv.shareToken, expectedShareToken),
-            selectedSource(resumeId),
-            reviewedDocument(values, document, resumeId),
-          ),
-        )
-        .returning({ userId: publicCv.userId });
       return written.length > 0;
     },
     async setPublicationResume(
@@ -347,9 +326,9 @@ export function ownerData(ctx: OwnerContext) {
         id: string;
         name: string;
         locale: string;
+        creationSource: string;
         expectedRevision?: number | null;
         copyFromId?: string | null;
-        pdfOptions: string | null;
       },
       document: CvDocument,
       payload: string,
@@ -357,7 +336,7 @@ export function ownerData(ctx: OwnerContext) {
       const now = Math.floor(Date.now() / 1000);
       const written = await db
         .insert(cvVariant)
-        .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, ${payload}, 1, ${input.pdfOptions}, ${now}, ${now}, 1
+        .select(sql`SELECT ${input.id}, ${userId}, ${input.name}, ${input.locale}, ${payload}, 1, ${now}, ${now}, 1, ${input.creationSource}
         WHERE ${writableDocument(document)}
         AND ${input.expectedRevision == null ? sql`1` : sql`${sourceRevision(input.copyFromId)} = ${input.expectedRevision}`}
         AND (SELECT count(*) FROM cv_variant WHERE user_id = ${userId}) < ${cvResumeLimit}`)

@@ -1,7 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 import {
-  cvContactLocation,
-  resolveCvSectionLayout,
   type CvSectionId,
   type CvSectionLayout,
   type CvAward,
@@ -29,7 +27,7 @@ import notoSansScRegularUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-ch
 import notoSansScSemiBoldUrl from "@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-700-normal.woff?url";
 import notoSansTcRegularUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-chinese-traditional-400-normal.woff?url";
 import notoSansTcSemiBoldUrl from "@fontsource/noto-sans-tc/files/noto-sans-tc-chinese-traditional-700-normal.woff?url";
-import type { Definition, PhrasingContent, RootContent } from "mdast";
+import type { PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
@@ -41,7 +39,7 @@ import {
   defaultCvPdfAppearance,
   type CvPdfAppearance,
 } from "~/lib/pdf-appearance";
-import { supportsPretendardPdfSubset } from "~/lib/pdf-font-coverage";
+import { pdfFontCoverage } from "~/lib/pdf-font-coverage";
 import { sanitizeUrl } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
 import { getLocale, type Locale } from "~/paraglide/runtime";
@@ -178,19 +176,17 @@ export interface CvPdfData {
   readonly appearance?: CvPdfAppearance;
   readonly avatarUrl?: string;
   readonly certifications: CvCertification[];
-  readonly papers?: CvPaper[];
-  readonly awards?: CvAward[];
+  readonly papers: CvPaper[];
+  readonly awards: CvAward[];
   readonly educations: CvEducation[];
   readonly positions: CvPosition[];
   readonly profile: CvProfile | null;
   readonly projects: CvProject[];
-  readonly sectionLayout?: CvSectionLayout;
+  readonly sectionLayout: CvSectionLayout;
   readonly username: string;
 }
 
-type CvPdfDocumentData = Omit<CvPdfData, "avatarUrl"> & { readonly avatar?: string };
-
-type PdfMarkdownDefinitions = ReadonlyMap<string, Definition>;
+type PdfMarkdownDefinitions = ReadonlyMap<string, string>;
 
 function renderPdfInline(
   nodes: PhrasingContent[],
@@ -216,20 +212,11 @@ function renderPdfInline(
             {renderPdfInline(node.children, definitions)}
           </Text>
         );
-      case "link": {
-        const url = sanitizeUrl(node.url);
-        const children = renderPdfInline(node.children, definitions);
-        return url ? (
-          <Link key={key} src={url} style={styles.link}>
-            {children}
-          </Link>
-        ) : (
-          children
-        );
-      }
+      case "link":
       case "linkReference": {
-        const definition = definitions.get(node.identifier);
-        const url = definition ? sanitizeUrl(definition.url) : "";
+        const url = sanitizeUrl(
+          node.type === "link" ? node.url : (definitions.get(node.identifier.toUpperCase()) ?? ""),
+        );
         const children = renderPdfInline(node.children, definitions);
         return url ? (
           <Link key={key} src={url} style={styles.link}>
@@ -336,11 +323,18 @@ function PdfMarkdown({
   readonly style?: React.ComponentProps<typeof View>["style"];
 }) {
   const root = fromMarkdown(children);
-  const definitions = new Map(
-    root.children
-      .filter((node): node is Definition => node.type === "definition")
-      .map((definition) => [definition.identifier, definition]),
-  );
+  const definitions = new Map<string, string>();
+  function collectDefinitions(nodes: RootContent[]) {
+    for (const node of nodes) {
+      if (node.type === "definition") {
+        const id = node.identifier.toUpperCase();
+        if (!definitions.has(id)) definitions.set(id, node.url);
+      } else if ("children" in node) {
+        collectDefinitions(node.children);
+      }
+    }
+  }
+  collectDefinitions(root.children);
   return (
     <View style={style}>
       <PdfMarkdownBlocks definitions={definitions} nodes={root.children} />
@@ -411,19 +405,14 @@ function PdfSection({
   );
 }
 
-function CvPdfDocument({
-  appearance = defaultCvPdfAppearance,
-  avatar,
-  certifications,
-  papers = [],
-  awards = [],
-  educations,
-  positions,
-  profile,
-  projects,
-  sectionLayout,
-  username,
-}: CvPdfDocumentData) {
+export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
+  const { appearance = defaultCvPdfAppearance, profile, sectionLayout, username } = data;
+  const certifications = data.certifications.filter((item) => item.showInCv);
+  const papers = data.papers.filter((item) => item.showInCv);
+  const awards = data.awards.filter((item) => item.showInCv);
+  const educations = data.educations.filter((item) => item.showInCv);
+  const positions = data.positions.filter((item) => item.showInCv);
+  const projects = data.projects.filter((item) => item.showInCv);
   const pdfTheme = cvPdfBackgrounds[appearance.background];
   const presentLabel = m.cv_present();
   const displayName = profile?.displayName?.trim() || username;
@@ -431,7 +420,7 @@ function CvPdfDocument({
     ? [{ label: m.profile_form_website(), url: profile.website }, ...(profile.links ?? [])]
     : (profile?.links ?? []);
   const profileMetadata = [
-    { key: "location", value: cvContactLocation(profile) },
+    { key: "location", value: profile?.contactLocation?.trim() },
     { key: "phone", value: profile?.phone },
     { key: "email", value: profile?.email },
   ].filter(({ value }) => Boolean(value));
@@ -455,15 +444,15 @@ function CvPdfDocument({
       projects,
       username,
     }),
-    m.profile_form_website(),
-    m.cv_experience(),
-    m.cv_education(),
-    m.cv_projects(),
-    m.cv_open_source(),
-    m.cv_certifications(),
-    m.cv_papers(),
-    m.cv_awards(),
-    presentLabel,
+    profile?.website && m.profile_form_website(),
+    positions.length && m.cv_experience(),
+    educations.length && m.cv_education(),
+    educations.some((item) => item.doubleMajor) && m.education_form_double_major(),
+    projects.some((item) => item.section !== "openSource") && m.cv_projects(),
+    projects.some((item) => item.section === "openSource") && m.cv_open_source(),
+    certifications.length && m.cv_certifications(),
+    papers.length && m.cv_papers(),
+    awards.length && m.cv_awards(),
     ...positions.flatMap((position) => Object.values(dateMetadata(position))),
     ...positions.map((position) => formatEmploymentType(position.employmentType)),
     ...educations.flatMap((education) => Object.values(dateMetadata(education))),
@@ -475,14 +464,27 @@ function CvPdfDocument({
   ]
     .filter((value): value is string => Boolean(value))
     .join("\n");
-  const locale = getLocale();
-  const localizedFontFamily = localizedPdfFontFamilies[locale];
-  let fontFamily: string | string[];
-  if (localizedFontFamily) fontFamily = [localizedFontFamily, pdfFontFamilies.full];
-  else
-    fontFamily = supportsPretendardPdfSubset(fontText)
-      ? pdfFontFamilies.subset
-      : pdfFontFamilies.full;
+  const { cjkCodePoints, needsFullPretendard } = pdfFontCoverage(fontText);
+  const localizedFont = localizedPdfFontFamilies[getLocale()];
+  const fontFamily: string[] = [];
+  async function includeNoto(family: string) {
+    if (cjkCodePoints.size === 0 || fontFamily.includes(family)) return;
+    const source = Font.getFont({ fontFamily: family });
+    await source.load();
+    const missing = cjkCodePoints.size;
+    for (const codePoint of cjkCodePoints) {
+      if (source.data?.hasGlyphForCodePoint(codePoint)) cjkCodePoints.delete(codePoint);
+    }
+    if (cjkCodePoints.size < missing) fontFamily.push(family);
+  }
+  if (localizedFont) await includeNoto(localizedFont);
+  await includeNoto(pdfFontFamilies.ja);
+  await includeNoto(pdfFontFamilies["zh-Hans"]);
+  await includeNoto(pdfFontFamilies["zh-Hant"]);
+  const pretendard =
+    needsFullPretendard || cjkCodePoints.size > 0 ? pdfFontFamilies.full : pdfFontFamilies.subset;
+  if (localizedFont) fontFamily.push(pretendard);
+  else fontFamily.unshift(pretendard);
 
   const recognitions = [
     {
@@ -635,7 +637,7 @@ function CvPdfDocument({
     awards: () => renderRecognition("awards"),
     openSource: () => renderProjects("openSource"),
   } satisfies Record<CvSectionId, () => ReactNode>;
-  return (
+  return pdf(
     <Document author={displayName} subject="Curriculum vitae" title={`${displayName} - CV`}>
       <Page
         size="A4"
@@ -675,35 +677,11 @@ function CvPdfDocument({
         </View>
 
         <View style={styles.sections}>
-          {resolveCvSectionLayout(sectionLayout).map(({ id, enabled }) =>
+          {sectionLayout.map(({ id, enabled }) =>
             enabled ? <Fragment key={id}>{sections[id]()}</Fragment> : null,
           )}
         </View>
       </Page>
-    </Document>
-  );
-}
-
-export function renderCvPdfBlob(data: CvPdfData, avatar?: string) {
-  const {
-    papers = [],
-    awards = [],
-    certifications,
-    educations,
-    positions,
-    projects,
-    ...documentData
-  } = data;
-  return pdf(
-    <CvPdfDocument
-      {...documentData}
-      avatar={avatar}
-      certifications={certifications.filter((item) => item.showInCv)}
-      papers={papers.filter((item) => item.showInCv)}
-      awards={awards.filter((item) => item.showInCv)}
-      educations={educations.filter((item) => item.showInCv)}
-      positions={positions.filter((item) => item.showInCv)}
-      projects={projects.filter((item) => item.showInCv)}
-    />,
+    </Document>,
   ).toBlob();
 }

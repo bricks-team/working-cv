@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<077833b69e3ed513a34bd0fdea081632>>
+ * @generated SignedSource<<7fe73ad05355e91f4d4fafb6d2519be7>>
  * @lightSyntaxTransform
  */
 
@@ -16,7 +16,6 @@ export type ExploreRouteQuery$data = {
     readonly avatarUrl: string | null | undefined;
     readonly displayName: string | null | undefined;
     readonly headline: string | null | undefined;
-    readonly location: string | null | undefined;
     readonly username: string;
   }>;
 };
@@ -73,13 +72,6 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "location",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
         "name": "username",
         "storageKey": null
       }
@@ -105,16 +97,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "2138f2f49700249aaefd613e826bc32b",
+    "cacheID": "c4a84aaed3c91c533d9867cde3e7449e",
     "id": null,
     "metadata": {},
     "name": "ExploreRouteQuery",
     "operationKind": "query",
-    "text": "query ExploreRouteQuery(\n  $limit: Int!\n) {\n  recentCvs(limit: $limit) {\n    avatarUrl\n    displayName\n    headline\n    location\n    username\n  }\n}\n"
+    "text": "query ExploreRouteQuery(\n  $limit: Int!\n) {\n  recentCvs(limit: $limit) {\n    avatarUrl\n    displayName\n    headline\n    username\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "93fc1550fd4578d0181421c2f1dcbb28";
+(node as any).hash = "4367e6a2ad6fc1c87819abe2e1369dc6";
 
 export default node;

@@ -11,6 +11,7 @@ If access is denied, do not bypass the missing permission or repeatedly retry.
 ## Editing
 
 Read `get_cv` before editing. Preserve fields and order outside the request.
+Keep all item arrays, order arrays, and the complete `sectionLayout`. Use `profile.contactLocation` for contact location.
 On conflict, read and merge the latest changes. Check mutation results before reporting success.
 Saving does not publish. After a publication conflict, obtain approval again.
 A pending account deletion means cleanup is incomplete.

@@ -86,10 +86,6 @@ async function publicationDocument(
       version: 1,
       displayName: document.profile?.displayName?.trim() || null,
       headline: document.profile?.headline?.trim() || null,
-      location:
-        document.profile?.contactLocation === undefined
-          ? document.profile?.location?.trim() || null
-          : null,
       documentRevision: expectedRevision,
       updatedAt: new Date(),
     },
@@ -121,22 +117,6 @@ export async function publishCvDocument(
         input.resumeId,
       ))
     )
-      documentConflict();
-    return { userId };
-  });
-}
-
-export async function syncPublishedCvDocument(
-  ctx: GraphQLContext,
-  input: { expectedRevision: number; expectedShareToken: string; resumeId?: string | null },
-) {
-  return observeOperation("cv.sync", async () => {
-    const { data, userId, values, document } = await publicationDocument(
-      ctx,
-      input.expectedRevision,
-      input.resumeId,
-    );
-    if (!(await data.syncPublication(values, document, input.expectedShareToken, input.resumeId)))
       documentConflict();
     return { userId };
   });

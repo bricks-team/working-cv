@@ -20,6 +20,7 @@ interface AvatarHandlerDependencies {
   bucket: Pick<R2Bucket, "delete" | "get" | "put">;
   getSession: (headers: Headers) => Promise<AvatarSession | null>;
   lifecycle: AvatarLifecycle;
+  source: "browser" | "mcp";
 }
 
 function jsonError(message: string, status: number) {
@@ -31,6 +32,7 @@ export function createAvatarHandler({
   bucket,
   getSession,
   lifecycle,
+  source,
 }: AvatarHandlerDependencies) {
   return async function handleAvatar(request: Request): Promise<Response> {
     const url = new URL(request.url);
@@ -63,17 +65,40 @@ export function createAvatarHandler({
     const session = await getSession(request.headers);
     if (!session) return jsonError("Authentication required", 401);
 
-    const owner = await lifecycle.getCurrent(session.user.id);
-    if (!owner) return jsonError("Account is unavailable", 401);
-    if (request.method === "DELETE") {
-      const removed = await lifecycle.remove(session.user.id, owner.image);
-      return removed
-        ? new Response(null, { status: 204 })
-        : jsonError("Avatar changed; reload and try again", 409);
+    if (request.method !== "PUT" && request.method !== "DELETE") {
+      return new Response("Method Not Allowed", { status: 405 });
     }
 
-    if (request.method !== "PUT") {
-      return new Response("Method Not Allowed", { status: 405 });
+    let expectedImage: string | null;
+    if (source === "mcp") {
+      const owner = await lifecycle.getCurrent(session.user.id);
+      if (!owner) return jsonError("Account is unavailable", 401);
+      expectedImage = owner.image;
+    } else {
+      const expected = request.headers.get("x-expected-avatar");
+      if (!expected) return jsonError("Expected avatar is required", 428);
+      try {
+        expectedImage = expected === "none" ? null : decodeURIComponent(expected);
+      } catch {
+        return jsonError("Invalid expected avatar", 400);
+      }
+    }
+
+    const conflict = async () => {
+      if (source === "mcp") return jsonError("Avatar changed; reload and try again", 409);
+      const owner = await lifecycle.getCurrent(session.user.id);
+      if (!owner) return jsonError("Account is unavailable", 401);
+      if (owner.image === expectedImage) return jsonError("Could not update avatar", 503);
+      return Response.json(
+        { error: "Avatar changed", url: owner.image },
+        { headers: { "cache-control": "private, no-store" }, status: 409 },
+      );
+    };
+
+    if (request.method === "DELETE") {
+      return (await lifecycle.remove(session.user.id, expectedImage))
+        ? new Response(null, { status: 204 })
+        : conflict();
     }
 
     const declaredLength = Number(request.headers.get("content-length"));
@@ -100,15 +125,14 @@ export function createAvatarHandler({
       return jsonError("Avatar content does not match its image type", 415);
     }
 
-    const avatarUrl = await lifecycle.replace(session.user.id, owner.image, body, contentType);
-    return avatarUrl
-      ? Response.json({ url: avatarUrl })
-      : jsonError("Avatar changed; reload and try again", 409);
+    const avatarUrl = await lifecycle.replace(session.user.id, expectedImage, body, contentType);
+    return avatarUrl ? Response.json({ url: avatarUrl }) : conflict();
   };
 }
 
 export function createRuntimeAvatarHandler(bindings: ServerBindings) {
   return createAvatarHandler({
+    source: "browser",
     accountIsActive: (userId) => isActiveUser(bindings, userId),
     bucket: requireAvatarBucket(bindings.AVATARS),
     lifecycle: createRuntimeAvatarLifecycle(bindings, (userId) => isActiveUser(bindings, userId)),

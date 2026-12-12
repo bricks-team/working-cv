@@ -1,20 +1,15 @@
 import { badgeClassNames, cn, Combobox } from "@working-cv/design-system";
 import { CheckIcon, CloseIcon, PlusIcon, SelectorIcon } from "@working-cv/icon";
-import { uniq, uniqBy } from "es-toolkit";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { uniq } from "es-toolkit";
+import { useMemo, useState } from "react";
 import { m } from "~/paraglide/messages";
 
 export interface TagPickerFieldProps {
   ariaLabel: string;
-  candidates: readonly (string | TagPickerCandidate)[];
+  candidates: readonly string[];
   onValueChange: (value: string[]) => void;
   placeholder: string;
   value: string[];
-}
-
-interface TagPickerCandidate {
-  readonly label: string;
-  readonly value: string;
 }
 
 export function TagPickerField({
@@ -26,55 +21,22 @@ export function TagPickerField({
 }: TagPickerFieldProps) {
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
-  const normalizedCandidates = useMemo(() => normalizeCandidates(candidates), [candidates]);
-  const candidateLabels = useMemo(
-    () => new Map(normalizedCandidates.map((candidate) => [candidate.value, candidate.label])),
-    [normalizedCandidates],
-  );
-  const candidateValues = useMemo(
-    () => normalizedCandidates.map((candidate) => candidate.value),
-    [normalizedCandidates],
-  );
-  const availableCandidates = useMemo(
-    () => candidateValues.filter((candidate) => !value.includes(candidate)),
-    [candidateValues, value],
-  );
+  const normalizedCandidates = useMemo(() => normalizeValues(candidates), [candidates]);
   const normalizedDraft = draft.trim();
-  const canCreate =
-    normalizedDraft.length > 0 &&
-    !candidateLabels.has(normalizedDraft) &&
-    !value.includes(normalizedDraft);
-  const items = useMemo(
-    () =>
-      draft && !normalizedDraft
-        ? []
-        : [...availableCandidates, ...(canCreate ? [normalizedDraft] : [])],
-    [availableCandidates, canCreate, draft, normalizedDraft],
-  );
-
-  function commitDraft() {
-    if (!normalizedDraft || value.includes(normalizedDraft)) {
-      setDraft("");
-      return;
-    }
-    onValueChange([...value, normalizedDraft]);
-    setDraft("");
-    setOpen(false);
-  }
-
-  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== ",") return;
-    event.preventDefault();
-    commitDraft();
-  }
+  const canAdd = normalizedDraft.length > 0 && !value.includes(normalizedDraft);
+  const canCreate = canAdd && !normalizedCandidates.includes(normalizedDraft);
+  const items = useMemo(() => {
+    if (draft && !normalizedDraft) return [];
+    const available = normalizedCandidates.filter((candidate) => !value.includes(candidate));
+    if (canCreate) available.push(normalizedDraft);
+    return available;
+  }, [canCreate, draft, normalizedCandidates, normalizedDraft, value]);
 
   return (
     <Combobox.Root
       autoHighlight
       filter={(item: string, query: string) =>
-        (candidateLabels.get(item) ?? item)
-          .toLocaleLowerCase()
-          .includes(query.trim().toLocaleLowerCase())
+        item.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
       }
       inputValue={draft}
       items={items}
@@ -104,16 +66,16 @@ export function TagPickerField({
               <>
                 {selectedValues.map((tag) => (
                   <Combobox.Chip
-                    aria-label={candidateLabels.get(tag) ?? tag}
+                    aria-label={tag}
                     className={cn(
                       badgeClassNames({ size: "large" }),
                       "group gap-dimension-1 pr-dimension-1 transition-colors duration-fast ease-easing-standard motion-reduce:transition-none",
                     )}
                     key={tag}
                   >
-                    <span className="min-w-0 truncate">{candidateLabels.get(tag) ?? tag}</span>
+                    <span className="min-w-0 truncate">{tag}</span>
                     <Combobox.ChipRemove
-                      aria-label={`Remove ${candidateLabels.get(tag) ?? tag}`}
+                      aria-label={`Remove ${tag}`}
                       className="relative -mr-dimension-1 inline-flex size-dimension-5 shrink-0 cursor-pointer items-center justify-center rounded-control-small text-foreground-muted outline-none transition-[color,background-color] duration-fast ease-easing-standard before:absolute before:-inset-dimension-1 before:content-[''] hover:bg-background-transparent-hover hover:text-foreground-neutral focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
                     >
                       <CloseIcon size={12} />
@@ -124,7 +86,17 @@ export function TagPickerField({
                   aria-label={ariaLabel}
                   autoComplete="off"
                   className="h-dimension-7 min-w-8 flex-1 bg-transparent px-dimension-1 font-normal text-foreground-neutral outline-none"
-                  onKeyDownCapture={handleInputKeyDown}
+                  onKeyDownCapture={(event) => {
+                    if (event.key !== ",") return;
+                    event.preventDefault();
+                    if (!canAdd) {
+                      setDraft("");
+                      return;
+                    }
+                    onValueChange([...value, normalizedDraft]);
+                    setDraft("");
+                    setOpen(false);
+                  }}
                   placeholder={selectedValues.length > 0 ? "" : placeholder}
                   spellCheck={false}
                 />
@@ -165,9 +137,7 @@ export function TagPickerField({
                       </Combobox.ItemIndicator>
                     )}
                     <span className="min-w-0 truncate">
-                      {isCustom
-                        ? m.tag_picker_create({ value: item })
-                        : (candidateLabels.get(item) ?? item)}
+                      {isCustom ? m.tag_picker_create({ value: item }) : item}
                     </span>
                   </Combobox.Item>
                 );
@@ -180,18 +150,6 @@ export function TagPickerField({
   );
 }
 
-function normalizeValues(values: string[]) {
+function normalizeValues(values: readonly string[]) {
   return uniq(values.map((item) => item.trim()).filter(Boolean));
-}
-
-function normalizeCandidates(candidates: readonly (string | TagPickerCandidate)[]) {
-  return uniqBy(
-    candidates
-      .map((candidate) => ({
-        label: (typeof candidate === "string" ? candidate : candidate.label).trim(),
-        value: (typeof candidate === "string" ? candidate : candidate.value).trim(),
-      }))
-      .filter(({ label, value }) => Boolean(label && value)),
-    ({ value }) => value,
-  );
 }

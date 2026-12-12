@@ -13,7 +13,7 @@ import {
 } from "relay-runtime";
 import { requestBrowser } from "~/lib/browser-api/client";
 
-const fetchFn: FetchFunction = (params, variables) =>
+const fetchFn: FetchFunction = (params, variables, { metadata }) =>
   Observable.create((sink) => {
     const controller = new AbortController();
     requestBrowser("/api/graphql", {
@@ -27,6 +27,14 @@ const fetchFn: FetchFunction = (params, variables) =>
     })
       .then((response) => response.json() as Promise<GraphQLResponse>)
       .then((json) => {
+        if (
+          metadata?.rejectUnscopedErrors &&
+          "errors" in json &&
+          json.data != null &&
+          json.errors?.some(({ path }) => !path?.length)
+        ) {
+          throw new Error("GraphQL returned partial data with an error missing its field path");
+        }
         sink.next(json);
         sink.complete();
       })
@@ -36,7 +44,7 @@ const fetchFn: FetchFunction = (params, variables) =>
     return () => controller.abort();
   });
 
-function createEnvironment() {
+export function createEnvironment() {
   return new Environment({
     network: Network.create(fetchFn),
     store: new Store(new RecordSource()),
@@ -66,7 +74,9 @@ export function fetchRouteQuery<T extends OperationType>(
       subscription.unsubscribe();
       reject(signal.reason);
     };
-    fetchQuery<T>(getCurrentEnvironment(), query, variables)
+    fetchQuery<T>(getCurrentEnvironment(), query, variables, {
+      networkCacheConfig: { metadata: { rejectUnscopedErrors: true } },
+    })
       .finally(() => signal.removeEventListener("abort", abort))
       .subscribe({
         start(active) {

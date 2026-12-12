@@ -12,12 +12,50 @@
         ]
       },
       {
+        "test": "automatic and explicit language choices agree on the server and client",
+        "source": [
+          "apps/web/src/lib/i18n/language-preference.ts",
+          "apps/web/src/lib/i18n/locale-strategy.ts"
+        ]
+      },
+      {
+        "test": "closed directory inputs are idle and normalized empty results stay locale-scoped",
+        "source": [
+          "apps/web/src/hooks/use-directory-search.ts",
+          "apps/web/src/hooks/directory-search-cache.ts",
+          "apps/web/src/routes/dashboard/-components/directory-combobox.tsx"
+        ]
+      },
+      {
         "test": "link-behavior",
         "source": [
           "apps/web/src/routes/_workspace.tsx",
           "apps/web/src/routes/-components/workspace-layout.tsx",
           "apps/web/src/routes/dashboard/-components/dashboard-navigation-content.tsx",
           "apps/web/src/routes/dashboard/-components/dashboard-preview-tools.tsx"
+        ]
+      },
+      {
+        "test": "workspace links survive login and onboarding",
+        "source": [
+          "apps/web/src/routes/_workspace.tsx",
+          "apps/web/src/routes/login/-components/auth-forms.tsx",
+          "apps/web/src/routes/onboarding/-components/username-setup.tsx"
+        ]
+      },
+      {
+        "test": "auth callbacks allow only workspace selections or server authorization",
+        "source": [
+          "apps/web/src/routes/login/-components/login-callback.ts",
+          "apps/web/src/routes/dashboard/-components/dashboard-sections.ts",
+          "apps/web/src/routes/-insights-range.ts"
+        ]
+      },
+      {
+        "test": "username validation normalizes public handles and reports localized errors",
+        "source": [
+          "apps/web/src/lib/forms/validators.ts",
+          "apps/web/src/routes/dashboard/-components/profile-settings-form.tsx"
         ]
       },
       {
@@ -49,11 +87,41 @@
         ]
       },
       {
+        "test": "owner-avatar",
+        "source": [
+          "apps/server/src/avatar.ts",
+          "apps/server/src/avatar-lifecycle.ts",
+          "apps/web/src/lib/browser-api/client.ts"
+        ]
+      },
+      {
         "test": "owner-identity",
         "source": [
           "apps/server/src/graphql/types.ts",
           "apps/server/src/graphql/data.ts",
           "apps/server/src/db/owner-data.ts"
+        ]
+      },
+      {
+        "test": "public-listings",
+        "source": ["apps/server/src/graphql/data.ts", "apps/server/src/account-deletion-ledger.ts"]
+      },
+      {
+        "test": "view-stats",
+        "source": ["apps/server/src/graphql/types.ts", "apps/server/src/cv-views.ts"]
+      },
+      {
+        "test": "view-beacon",
+        "source": ["apps/server/src/cv-views.ts", "apps/web/src/lib/cv-view-beacon.ts"]
+      },
+      {
+        "test": "gallery-lifecycle",
+        "source": [
+          "apps/server/src/cv-image.ts",
+          "apps/server/src/cv-image-lifecycle.ts",
+          "apps/server/src/db/schema.ts",
+          "apps/web/src/lib/browser-api/client.ts",
+          "apps/web/src/routes/dashboard/-components/cv-gallery-field.tsx"
         ]
       },
       {
@@ -68,6 +136,8 @@
         "test": "private-resume",
         "source": [
           "apps/server/src/graphql/career-workflows.ts",
+          "apps/server/src/cv-documents.ts",
+          "apps/server/src/cv-variants.ts",
           "apps/server/src/db/owner-data.ts"
         ]
       }

@@ -1,4 +1,4 @@
-import Markdown from "react-markdown";
+import Markdown, { defaultUrlTransform } from "react-markdown";
 import { cn } from "@working-cv/design-system";
 import type { CSSProperties } from "react";
 import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
@@ -55,14 +55,22 @@ export function ResumeMarkdown({ children, className }: ResumeMarkdownProps) {
       <Markdown
         allowedElements={allowedElements}
         components={{
-          a: ({ children: linkChildren, href }) => (
-            <a href={href} rel="noopener noreferrer" target="_blank">
-              {linkChildren}
-            </a>
-          ),
+          a: ({ children: linkChildren, href }) =>
+            href ? (
+              <a href={href} rel="noopener noreferrer" target="_blank">
+                {linkChildren}
+              </a>
+            ) : (
+              linkChildren
+            ),
         }}
         skipHtml
         unwrapDisallowed
+        urlTransform={(url) =>
+          /^tel:\+?(?:\d|\(\d+\))(?:[.-]?(?:\d|\(\d+\)))*(?:;ext=\d+)?$/i.test(url)
+            ? url
+            : defaultUrlTransform(url)
+        }
       >
         {children}
       </Markdown>

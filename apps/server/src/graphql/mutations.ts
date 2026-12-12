@@ -1,16 +1,10 @@
-import {
-  publishCvDocument,
-  saveCvDocument,
-  setPublicationResume,
-  syncPublishedCvDocument,
-} from "~/cv-documents";
+import { publishCvDocument, saveCvDocument, setPublicationResume } from "~/cv-documents";
 import { ownerData } from "~/db/owner-data";
 import { builder } from "./builder";
 import {
   CvDocumentInput,
   PublicCvInput,
   PublicationResumeInput,
-  SyncPublishedCvInput,
   UsernameInput,
   validationError,
 } from "./inputs";
@@ -57,11 +51,6 @@ builder.mutationType({
       type: CvRef,
       args: { input: t.arg({ type: PublicationResumeInput, required: true }) },
       resolve: (_root, { input }, ctx) => setPublicationResume(ctx, input),
-    }),
-    syncPublishedCv: t.field({
-      type: CvRef,
-      args: { input: t.arg({ type: SyncPublishedCvInput, required: true }) },
-      resolve: (_root, { input }, ctx) => syncPublishedCvDocument(ctx, input),
     }),
     setCvDiscoverability: t.field({
       type: CvRef,

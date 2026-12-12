@@ -3,7 +3,6 @@ import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-chang
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
-  Button,
   Checkbox,
   Dialog,
   Field,
@@ -13,41 +12,25 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { projectTagCandidates } from "~/i18n/constants";
+import { editableCvDateRange, validateCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
+import type { ListEditorFormProps } from "./list-section-editor";
 import { TagPickerField } from "./tag-picker-field";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
-interface ProjectFormProps {
+interface ProjectFormProps extends ListEditorFormProps<CvProject> {
   readonly section: "projects" | "openSource";
-  readonly inDialog?: boolean;
-  initial?: CvProject;
-  mode?: "edit";
-  onCancel?: () => void;
-  onSave: (data: Omit<CvProject, "id">) => Promise<boolean>;
 }
 
-export function ProjectForm({
-  inDialog = false,
-  section,
-  initial,
-  mode,
-  onCancel,
-  onSave,
-}: ProjectFormProps) {
-  const submitLabel =
-    section === "openSource"
-      ? { add: m.cv_add_open_source, edit: m.cv_edit_open_source }
-      : { add: m.project_form_add_project, edit: m.project_form_update_project };
+export function ProjectForm({ section, initial, onSave, renderFooter }: ProjectFormProps) {
   const gallery = useCvGalleryImages(initial?.images);
   const changes = useEditorChanges(`project:${initial?.id ?? "new"}`, {
     description: initial?.description ?? "",
-    endDate: initial?.endDate ?? "",
+    dates: editableCvDateRange(initial),
     kind: initial?.kind ?? "",
-    ongoing: Boolean(initial?.startDate && !initial.endDate),
     showInCv: initial?.showInCv ?? true,
-    startDate: initial?.startDate ?? "",
     tags: initial?.tags ?? [],
     title: initial?.title ?? "",
     url: initial?.url ?? "",
@@ -58,23 +41,17 @@ export function ProjectForm({
       const saved = await gallery.persist((images) =>
         onSave({
           description: value.description || null,
-          endDate: value.ongoing ? null : value.endDate || null,
+          endDate: value.dates.endDate,
           images,
           kind: value.kind || null,
           showInCv: value.showInCv,
-          startDate: value.startDate || null,
+          startDate: value.dates.startDate,
           tags: value.tags,
           title: value.title,
           url: value.url || null,
         }),
       );
       if (saved) changes.saved(value);
-      if (!inDialog && !mode && saved) {
-        form.reset();
-        changes.track(form.state.values);
-        changes.saved(form.state.values);
-        gallery.reset();
-      }
     },
   });
 
@@ -85,7 +62,7 @@ export function ProjectForm({
     <Box
       aria-busy={isSubmitting || gallery.processing || undefined}
       as="form"
-      className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         if (gallery.processing) return;
@@ -95,11 +72,8 @@ export function ProjectForm({
       <form.Subscribe selector={(state) => state.values}>
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
-      <Dialog.Body
-        inert={isSubmitting || undefined}
-        className={inDialog ? undefined : "overflow-visible p-0"}
-      >
-        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+      <Dialog.Body inert={isSubmitting || undefined}>
+        <VStack gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="title"
@@ -159,37 +133,20 @@ export function ProjectForm({
               )}
             </form.Field>
           </Grid>
-          <form.Subscribe
-            selector={(state) => ({
-              endDate: state.values.endDate,
-              ongoing: state.values.ongoing,
-              startDate: state.values.startDate,
-            })}
+          <form.Field
+            name="dates"
+            validators={{ onSubmit: ({ value }) => validateCvDateRange(value) }}
           >
-            {(values) => (
+            {(field) => (
               <MonthRangeFields
-                endDate={values.endDate}
-                endDateDisabled={values.ongoing}
                 endDateLabel={m.project_form_end_date()}
                 endDatePlaceholder={m.project_form_end_date_placeholder()}
-                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
-                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
-                startDate={values.startDate}
+                error={field.state.meta.errors[0]}
+                ongoingLabel={m.project_form_ongoing()}
+                onChange={field.handleChange}
                 startDateLabel={m.project_form_start_date()}
                 startDatePlaceholder={m.project_form_start_date_placeholder()}
-              />
-            )}
-          </form.Subscribe>
-          <form.Field name="ongoing">
-            {(field) => (
-              <Checkbox
-                checked={field.state.value}
-                id="project-ongoing"
-                label={m.project_form_ongoing()}
-                onCheckedChange={(checked) => {
-                  field.handleChange(checked);
-                  if (checked) form.setFieldValue("endDate", "");
-                }}
+                value={field.state.value}
               />
             )}
           </form.Field>
@@ -234,16 +191,7 @@ export function ProjectForm({
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <Dialog.Footer>
-        {mode === "edit" && onCancel ? (
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
-            {m.project_form_cancel()}
-          </Button>
-        ) : null}
-        <Button loading={isSubmitting || gallery.processing} type="submit">
-          {submitLabel[mode ?? "add"]()}
-        </Button>
-      </Dialog.Footer>
+      {renderFooter({ isSubmitting, processing: gallery.processing })}
     </Box>
   );
 }

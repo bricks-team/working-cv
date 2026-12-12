@@ -1,5 +1,5 @@
 import {
-  resolveCvSectionLayout,
+  createDefaultCvSectionLayout,
   type CvSectionId,
   type CvSectionLayout,
 } from "@working-cv/cv-document";
@@ -18,11 +18,13 @@ export function getDashboardSectionLabels(): Record<CvSectionId, string> {
   };
 }
 
-export function getDashboardShellActions(layout?: CvSectionLayout): readonly DashboardAction[] {
+export function getDashboardShellActions(
+  layout: CvSectionLayout = createDefaultCvSectionLayout(),
+): readonly DashboardAction[] {
   const labels = getDashboardSectionLabels();
   return [
     { label: m.dashboard_actions_profile(), section: "profile" },
-    ...resolveCvSectionLayout(layout)
+    ...layout
       .filter(({ enabled }) => enabled)
       .map(({ id }) => ({ label: labels[id], section: id })),
   ];

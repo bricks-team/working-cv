@@ -1,6 +1,6 @@
 import { parseCvDocumentPayload, type CvSectionLayout } from "@working-cv/cv-document";
 import { Button, EmptyState } from "@working-cv/design-system";
-import { useLazyLoadQuery } from "react-relay";
+import { RelayEnvironmentProvider, useLazyLoadQuery } from "react-relay";
 import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import {
   CatchBoundary,
@@ -12,15 +12,16 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { Suspense, useReducer, type ReactNode } from "react";
+import { Suspense, useReducer, useState, type ReactNode } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { ErrorContent } from "~/components/error-content";
 import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
 import type { ResumeSelectorData } from "../dashboard/-components/resume-selector";
 import { signOut } from "~/lib/auth-client";
+import type { ServerSession } from "~/lib/browser-api/client";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
-import { getActiveSection } from "../_workspace.dashboard";
+import { createEnvironment } from "~/lib/relay/environment";
 import { DashboardShell } from "../dashboard/-components/dashboard-shell";
 import {
   getDashboardShellActions,
@@ -32,6 +33,7 @@ import {
   useResetChanges,
 } from "../dashboard/-components/editor-changes";
 import {
+  getActiveSection,
   resolveDashboardSection,
   type DashboardSection,
 } from "../dashboard/-components/dashboard-sections";
@@ -47,35 +49,42 @@ const workspaceRoute = getRouteApi("/_workspace");
 
 export function WorkspaceLayout() {
   const { session } = workspaceRoute.useLoaderData();
+  return <UserWorkspace key={session.user.id} user={session.user} />;
+}
+
+function UserWorkspace({ user }: { readonly user: ServerSession["user"] }) {
   const { resume } = workspaceRoute.useSearch();
+  const [environment] = useState(createEnvironment);
   const [fetchKey, retry] = useReducer((count: number) => count + 1, 0);
   const [identity, updateIdentity] = useReducer(
     (current: WorkspaceIdentity, patch: Partial<WorkspaceIdentity>) => ({ ...current, ...patch }),
-    { avatarUrl: session.user.image ?? undefined, handle: session.user.username ?? "" },
+    { avatarUrl: user.image ?? undefined, handle: user.username ?? "" },
   );
   const fallback = <WorkspaceShell identity={identity} loading />;
   return (
-    <WorkspaceIdentityContext value={updateIdentity}>
-      <EditorChangesProvider>
-        <ClientOnly fallback={fallback}>
-          <CatchBoundary
-            errorComponent={({ reset }) => (
-              <ErrorContent
-                retry={() => {
-                  retry();
-                  reset();
-                }}
-              />
-            )}
-            getResetKey={() => resume}
-          >
-            <Suspense fallback={fallback}>
-              <WorkspaceNavigation fetchKey={fetchKey} identity={identity} resume={resume} />
-            </Suspense>
-          </CatchBoundary>
-        </ClientOnly>
-      </EditorChangesProvider>
-    </WorkspaceIdentityContext>
+    <RelayEnvironmentProvider environment={environment}>
+      <WorkspaceIdentityContext value={updateIdentity}>
+        <EditorChangesProvider>
+          <ClientOnly fallback={fallback}>
+            <CatchBoundary
+              errorComponent={({ reset }) => (
+                <ErrorContent
+                  retry={() => {
+                    retry();
+                    reset();
+                  }}
+                />
+              )}
+              getResetKey={() => resume}
+            >
+              <Suspense fallback={fallback}>
+                <WorkspaceNavigation fetchKey={fetchKey} identity={identity} resume={resume} />
+              </Suspense>
+            </CatchBoundary>
+          </ClientOnly>
+        </EditorChangesProvider>
+      </WorkspaceIdentityContext>
+    </RelayEnvironmentProvider>
   );
 }
 
@@ -99,10 +108,10 @@ function WorkspaceNavigation({
     document?.profile ||
     document?.positions.length ||
     document?.projects.length ||
-    document?.educations?.length ||
-    document?.certifications?.length ||
-    document?.awards?.length ||
-    document?.papers?.length
+    document?.educations.length ||
+    document?.certifications.length ||
+    document?.awards.length ||
+    document?.papers.length
       ? document
       : undefined;
   return (

@@ -8,34 +8,34 @@ export function useDirectorySearch<Result>(
   cache: DirectorySearchCache<Result>,
   fetchResults: (search: string, locale: string) => Observable<readonly Result[]>,
 ) {
+  const [open, setOpen] = useState(false);
   const normalizedSearch = normalizeDirectorySearch(search);
   const locale = getLocale();
   const query = useMemo(
-    () => ({
-      search: normalizedSearch,
-      locale,
-      cached: normalizedSearch.length >= 2 ? cache.get(locale, normalizedSearch) : [],
-    }),
-    [normalizedSearch, locale, cache],
+    () =>
+      open && normalizedSearch.length >= 2
+        ? { search: normalizedSearch, locale, cached: cache.get(locale, normalizedSearch) }
+        : null,
+    [open, normalizedSearch, locale, cache],
   );
   const [response, setResponse] = useState<{
-    query: typeof query;
+    query: NonNullable<typeof query>;
     results: readonly Result[];
-    complete: boolean;
   }>();
   useEffect(() => {
-    if (query.cached) return;
+    if (!query || query.cached) return;
     let subscription: Subscription | undefined;
     const timeout = window.setTimeout(() => {
       let results: readonly Result[] = [];
       subscription = fetchResults(query.search, query.locale).subscribe({
         next: (data) => {
           results = data;
-          cache.set(query.locale, query.search, data);
-          setResponse({ query, results, complete: false });
         },
-        complete: () => setResponse({ query, results, complete: true }),
-        error: () => setResponse({ query, results: [], complete: true }),
+        complete: () => {
+          cache.set(query.locale, query.search, results);
+          setResponse({ query, results });
+        },
+        error: () => setOpen(false),
       });
     }, 120);
     return () => {
@@ -43,7 +43,6 @@ export function useDirectorySearch<Result>(
       subscription?.unsubscribe();
     };
   }, [cache, fetchResults, query]);
-  if (response?.query === query)
-    return { isSearching: !response.complete, results: response.results };
-  return { isSearching: !query.cached, results: query.cached ?? [] };
+  const items = response?.query === query ? response.results : query?.cached;
+  return { isSearching: query !== null && !items, items: items ?? [], onOpenChange: setOpen };
 }

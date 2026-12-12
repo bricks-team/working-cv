@@ -31,7 +31,6 @@ VariantRef.implement({
     name: t.exposeString("name", { nullable: false }),
     locale: t.exposeString("locale", { nullable: false }),
     updatedAt: t.string({ nullable: false, resolve: (entry) => entry.updatedAt.toISOString() }),
-    pdfOptions: t.exposeString("pdfOptions"),
     payload: t.string({
       resolve: async (entry, _, ctx) => {
         const data = ownerData(ctx);
@@ -113,7 +112,6 @@ builder.mutationFields((t) => ({
       name: t.arg.string({ required: true }),
       locale: t.arg.string({ required: true }),
       expectedRevision: t.arg.int(),
-      pdfOptions: t.arg.string(),
     },
     resolve: async (_, args, ctx) => {
       await saveCvVariant(ctx, args);

@@ -38,17 +38,17 @@ interface DashboardEditPanelProps {
   readonly publicationSource: ReactNode;
   readonly actions: ReturnType<typeof useCvMutations>;
   readonly activeSection: DashboardEditorSection;
-  readonly sectionLayout?: CvSectionLayout;
+  readonly sectionLayout: CvSectionLayout;
   readonly appearance?: CvAppearance;
   readonly avatarFallback?: string;
   readonly avatarUrl?: string;
-  readonly certifications?: CvCertification[];
-  readonly papers?: CvPaper[];
-  readonly awards?: CvAward[];
+  readonly certifications: CvCertification[];
+  readonly papers: CvPaper[];
+  readonly awards: CvAward[];
   readonly discoverable?: boolean;
   readonly shareToken?: string | null;
   readonly visibility?: CvVisibility;
-  readonly educations?: CvEducation[];
+  readonly educations: CvEducation[];
   readonly onAvatarChange?: (file: File) => Promise<boolean>;
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onDeleteAccount?: () => Promise<void>;
@@ -75,15 +75,15 @@ export function DashboardEditPanel({
   appearance,
   avatarFallback,
   avatarUrl,
-  certifications = [],
-  papers = [],
-  awards = [],
+  certifications,
+  papers,
+  awards,
   discoverable = false,
   shareToken = null,
   visibility = "private",
   onRotateShareToken,
   onVisibilityChange,
-  educations = [],
+  educations,
   onAvatarChange,
   onAvatarRemove,
   onDeleteAccount,
@@ -211,13 +211,11 @@ export function DashboardEditPanel({
                   items={educations}
                   onReorder={(from, to) => reorder("educations", educations, from, to)}
                   onRequestDelete={actions.requestDeleteEducation}
-                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  renderEditor={({ item, onDone, renderFooter }) => (
                     <EducationForm
-                      initial={item ?? undefined}
-                      inDialog={inDialog}
+                      initial={item}
                       key={item?.id ?? "education-new"}
-                      mode={mode === "edit" ? "edit" : undefined}
-                      onCancel={onCancel}
+                      renderFooter={renderFooter}
                       onSave={async (data) => {
                         const saved = item
                           ? await actions.updateEducation({ data, id: item.id })
@@ -245,13 +243,11 @@ export function DashboardEditPanel({
                   items={certifications}
                   onReorder={(from, to) => reorder("certifications", certifications, from, to)}
                   onRequestDelete={actions.requestDeleteCertification}
-                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  renderEditor={({ item, onDone, renderFooter }) => (
                     <CertificationForm
-                      initial={item ?? undefined}
-                      inDialog={inDialog}
+                      initial={item}
                       key={item?.id ?? "certification-new"}
-                      mode={mode === "edit" ? "edit" : undefined}
-                      onCancel={onCancel}
+                      renderFooter={renderFooter}
                       onSave={async (data) => {
                         const saved = item
                           ? await actions.updateCertification({ data, id: item.id })
@@ -279,13 +275,11 @@ export function DashboardEditPanel({
                   items={papers}
                   onReorder={(from, to) => reorder("papers", papers, from, to)}
                   onRequestDelete={actions.requestDeletePaper}
-                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  renderEditor={({ item, onDone, renderFooter }) => (
                     <RecognitionForm
-                      initial={item ?? undefined}
-                      inDialog={inDialog}
+                      initial={item}
                       key={item?.id ?? "paper-new"}
-                      mode={mode === "edit" ? "edit" : undefined}
-                      onCancel={onCancel}
+                      renderFooter={renderFooter}
                       onSave={async (data) => {
                         const saved = item
                           ? await actions.updatePaper({ data, id: item.id })
@@ -313,14 +307,12 @@ export function DashboardEditPanel({
                   items={awards}
                   onReorder={(from, to) => reorder("awards", awards, from, to)}
                   onRequestDelete={actions.requestDeleteAward}
-                  renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                  renderEditor={({ item, onDone, renderFooter }) => (
                     <RecognitionForm
                       kind="award"
-                      initial={item ?? undefined}
-                      inDialog={inDialog}
+                      initial={item}
                       key={item?.id ?? "award-new"}
-                      mode={mode === "edit" ? "edit" : undefined}
-                      onCancel={onCancel}
+                      renderFooter={renderFooter}
                       onSave={async (data) => {
                         const saved = item
                           ? await actions.updateAward({ data, id: item.id })
@@ -370,13 +362,11 @@ export function DashboardEditPanel({
                     items={positions}
                     onReorder={(from, to) => reorder("positions", positions, from, to)}
                     onRequestDelete={actions.requestDeletePosition}
-                    renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    renderEditor={({ item, onDone, renderFooter }) => (
                       <PositionForm
-                        initial={item ?? undefined}
-                        inDialog={inDialog}
+                        initial={item}
                         key={item?.id ?? "position-new"}
-                        mode={mode === "edit" ? "edit" : undefined}
-                        onCancel={onCancel}
+                        renderFooter={renderFooter}
                         onSave={async (data) => {
                           const saved = item
                             ? await actions.updatePosition({ data, id: item.id })
@@ -432,14 +422,12 @@ export function DashboardEditPanel({
                       return (await actions.reorder("projects", ids)).draftSaved;
                     }}
                     onRequestDelete={actions.requestDeleteProject}
-                    renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
+                    renderEditor={({ item, onDone, renderFooter }) => (
                       <ProjectForm
                         section={section}
-                        initial={item ?? undefined}
-                        inDialog={inDialog}
+                        initial={item}
                         key={item?.id ?? "project-new"}
-                        mode={mode === "edit" ? "edit" : undefined}
-                        onCancel={onCancel}
+                        renderFooter={renderFooter}
                         onSave={async (data) => {
                           const saved = item
                             ? await actions.updateProject({

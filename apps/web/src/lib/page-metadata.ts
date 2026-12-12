@@ -31,7 +31,6 @@ export function createPageHead(
 interface CvPageMetadataOptions {
   readonly displayName: string;
   readonly headline?: string | null;
-  readonly location?: string | null;
   readonly noindex: boolean;
   readonly pathname: string;
 }
@@ -39,13 +38,11 @@ interface CvPageMetadataOptions {
 export function createCvPageHead({
   displayName,
   headline,
-  location,
   noindex,
   pathname,
 }: CvPageMetadataOptions) {
-  const parts = [headline, location].filter((part): part is string => Boolean(part?.trim()));
   return createPageHead(`${displayName} | working.cv`, {
-    description: parts.length > 0 ? parts.join(" \u00b7 ") : m.metadata_description(),
+    description: headline?.trim() || m.metadata_description(),
     noindex,
     pathname,
   });

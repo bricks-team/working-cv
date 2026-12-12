@@ -1,4 +1,4 @@
-import { encodeWebpWithinLimit, loadImage } from "./image-processing";
+import { encodeCanvasImage, loadImage } from "./image-processing";
 import pica from "pica";
 import type { Area } from "react-easy-crop";
 
@@ -46,15 +46,17 @@ export async function createCroppedAvatarFile(file: File, imageUrl: string, crop
     });
   }
 
-  const blob = await encodeWebpWithinLimit(
-    imageResizer,
-    outputCanvas,
-    AVATAR_QUALITIES,
-    AVATAR_MAX_BYTES,
+  const blob = await encodeCanvasImage(outputCanvas, AVATAR_QUALITIES, AVATAR_MAX_BYTES, [
+    "image/webp",
+    "image/png",
+    "image/jpeg",
+  ]);
+  return new File(
+    [blob],
+    `${file.name.replace(/\.[^.]+$/, "") || "avatar"}.${blob.type.slice("image/".length)}`,
+    {
+      lastModified: Date.now(),
+      type: blob.type,
+    },
   );
-  if (!blob) throw new Error("Processed avatar exceeds the upload limit");
-  return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "avatar"}.webp`, {
-    lastModified: Date.now(),
-    type: blob.type,
-  });
 }

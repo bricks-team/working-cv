@@ -50,12 +50,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: bun run codegen
       - run: bun run build
         env:
           VITE_SERVER_URL: https://api.working.cv
-      - name: Check the generated route tree used by workspace validation
-        run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
+      - name: Check generated schema, Relay artifacts and route tree are committed
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- apps/server/schema.graphql apps/web/src/__generated__ apps/web/src/routeTree.gen.ts)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            exit 1
+          fi
       - run: bun run --filter @working-cv/web verify:cloudflare
 
   readiness:

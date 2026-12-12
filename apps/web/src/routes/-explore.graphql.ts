@@ -6,7 +6,6 @@ export const exploreRouteQueryDocument = graphql`
       avatarUrl
       displayName
       headline
-      location
       username
     }
   }

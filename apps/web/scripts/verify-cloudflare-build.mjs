@@ -1,3 +1,4 @@
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -108,15 +109,8 @@ globalThis.fetch = async (input, init) => {
           id: "test-cv",
           publicSnapshot: {
             payload: JSON.stringify({
-              certificationOrder: [],
-              certifications: [],
-              educationOrder: [],
-              educations: [],
-              positionOrder: [],
-              positions: [],
+              ...createEmptyCvDocument(),
               profile: { displayName: "Server Rendered Person", links: [] },
-              projectOrder: [],
-              projects: [],
             }),
           },
         },
@@ -159,6 +153,25 @@ try {
   ) {
     throw new Error("Cloudflare server bundle did not SSR the public CV route");
   }
+
+  const cvPreloads = [];
+  new HTMLRewriter()
+    .on('link[rel="modulepreload"]', {
+      element(link) {
+        const href = link.getAttribute("href");
+        if (href?.startsWith("/assets/")) cvPreloads.push(href);
+      },
+    })
+    .transform(cvHtml);
+  if (!cvPreloads.length) throw new Error("Public CV has no client module preloads to verify");
+  await Promise.all(
+    cvPreloads.map(async (href) => {
+      const source = await readFile(resolve(client, `.${href}`), "utf8");
+      if (source.includes("DndDescribedBy") || source.includes("data-dashboard-ready")) {
+        throw new Error(`Public CV preloads editor code: ${href}`);
+      }
+    }),
+  );
 
   const dashboardResponse = await handler.fetch(
     new Request("https://www.working.cv/dashboard", {

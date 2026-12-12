@@ -18,16 +18,16 @@ function importUrlKey(url: string) {
 
 function appendUnique<Item>({
   createId,
-  existing = [],
+  existing,
   imported,
   key,
-  order = [],
+  order,
 }: {
   createId: () => string;
-  existing?: (Item & { id: string })[];
+  existing: (Item & { id: string })[];
   imported: readonly Item[];
   key: (item: Item) => string;
-  order?: string[];
+  order: string[];
 }) {
   if (!imported.length) return null;
   const seen = new Set(existing.map(key));
@@ -69,7 +69,10 @@ export function mergeProfileImportIntoDocument(
     createId,
     existing: document.certifications,
     imported: imported.certifications,
-    key: (item) => itemKey([item.name, item.issuer, item.credentialId]),
+    key: ({ credentialId, endDate, issuer, name, startDate }) =>
+      itemKey(
+        credentialId?.trim() ? [name, issuer, credentialId] : [name, issuer, startDate, endDate],
+      ),
     order: document.certificationOrder,
   });
   const projects = appendUnique({
@@ -103,18 +106,14 @@ export function mergeProfileImportIntoDocument(
     }
     merged.profile = {
       ...currentProfile,
-      address:
+      contactLocation:
         currentProfile.contactLocation === undefined
-          ? currentProfile.address || importedProfile.address || null
-          : currentProfile.address,
+          ? importedProfile.contactLocation
+          : currentProfile.contactLocation,
       bio: currentProfile.bio || importedProfile.bio || null,
       displayName: currentProfile.displayName || importedProfile.displayName || null,
       headline: currentProfile.headline || importedProfile.headline || null,
       links,
-      location:
-        currentProfile.contactLocation === undefined
-          ? currentProfile.location || importedProfile.location || null
-          : currentProfile.location,
       phone: currentProfile.phone || importedProfile.phone || null,
       website: currentProfile.website || importedProfile.website || null,
     };

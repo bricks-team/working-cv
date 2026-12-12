@@ -96,6 +96,7 @@ function registerTools(
   const getSession = async () => ({ user: { id: principal.userId } });
   const createOwnerAvatarHandler = () =>
     createAvatarHandler({
+      source: "mcp",
       accountIsActive,
       bucket: createGuardedMediaBucket(bindings, accountIsActive),
       getSession,
@@ -117,28 +118,38 @@ function registerTools(
     "get_cv",
     {
       description:
-        "Get the owner's private résumé (default when resumeId is omitted), saved résumé IDs, account publication source, public snapshot, and statistics.",
-      inputSchema: z.object({
-        analyticsDays: z.number().int().min(1).max(90).default(30),
-        analyticsFrom: z.iso.date().optional(),
-        analyticsHours: z.number().int().min(1).max(48).optional(),
-        analyticsTo: z.iso.date().optional(),
-        resumeId: z.string().optional(),
-      }),
+        "Get the owner's private résumé (default when resumeId is omitted), saved résumé IDs, account publication source, public snapshot, and statistics. Choose analyticsDays (default 30), analyticsHours, or both analyticsFrom and analyticsTo. viewStats.from and to are the inclusive UTC day or hour buckets used.",
+      inputSchema: z
+        .strictObject({
+          analyticsDays: z.number().int().min(1).max(90).optional(),
+          analyticsFrom: z.iso.date().optional(),
+          analyticsHours: z.number().int().min(1).max(48).optional(),
+          analyticsTo: z.iso.date().optional(),
+          resumeId: z.string().optional(),
+        })
+        .refine(
+          ({ analyticsDays, analyticsFrom, analyticsHours, analyticsTo }) =>
+            (analyticsFrom === undefined) === (analyticsTo === undefined) &&
+            [analyticsDays, analyticsFrom, analyticsHours].filter((value) => value !== undefined)
+              .length <= 1,
+          {
+            message: "Choose analyticsDays, analyticsHours, or both analyticsFrom and analyticsTo",
+          },
+        ),
     },
     ({ analyticsDays, analyticsFrom, analyticsHours, analyticsTo, resumeId }) =>
       run(MCP_READ_SCOPE, () =>
         executeOperation(
           bindings,
           principal,
-          `query McpGetCv($days: Int!, $from: String, $hours: Int, $to: String, $resumeId: ID) {
+          `query McpGetCv($days: Int, $from: String, $hours: Int, $to: String, $resumeId: ID) {
             viewer {
               id avatarUrl username preferredLocale shareToken
               publicationResumeId savedVersions { id name }
               document(resumeId: $resumeId) { payload revision version }
               publicSnapshot { payload version publicUrlEnabled discoverable }
               viewStats(days: $days, from: $from, hours: $hours, to: $to) {
-                totalViews windowUniques
+                asOf from to totalViews windowUniques
                 days { day views uniques }
                 hours { hour views uniques }
               }
@@ -202,7 +213,7 @@ function registerTools(
           principal,
           `query McpListDiscoverableCvs($cursor: String, $limit: Int!) {
             discoverableCvs(cursor: $cursor, limit: $limit) {
-              items { username avatarUrl displayName headline location }
+              items { username avatarUrl displayName headline }
               nextCursor
             }
           }`,
@@ -223,7 +234,7 @@ function registerTools(
           bindings,
           principal,
           `query McpListRecentCvs($limit: Int!) {
-            recentCvs(limit: $limit) { username avatarUrl displayName headline location }
+            recentCvs(limit: $limit) { username avatarUrl displayName headline }
           }`,
           { limit },
         ),
@@ -235,7 +246,7 @@ function registerTools(
     {
       description:
         "Save private edits using the resumeId and revision from get_cv. Omit resumeId for the default résumé. Use revision 0 for its first save.",
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         document: cvDocumentSchema,
         resumeId: z.string().optional(),
         expectedRevision: z.number().int().min(0),
@@ -259,7 +270,7 @@ function registerTools(
     {
       description:
         "Publish the saved revision of publicationResumeId, excluding hidden sections. Omit resumeId for the default. Use the publication state from get_cv, or null when private. publicUrlEnabled controls the username URL.",
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         expectedRevision: z.number().int().min(1),
         resumeId: z.string().optional(),
         publicUrlEnabled: z.boolean(),
@@ -461,7 +472,8 @@ function registerTools(
   server.registerTool(
     "remove_cv_image",
     {
-      description: "Remove an image owned by the authenticated user from CV storage.",
+      description:
+        "Remove an owned CV image. A pending result means cleanup will retry until no document, publication, revision or copy references it.",
       inputSchema: z.object({ imageId: z.uuid() }),
     },
     ({ imageId }) =>
@@ -473,6 +485,7 @@ function registerTools(
           }),
         );
         if (!response.ok) throw new PublicToolError(await response.text());
+        if (response.status === 202) return response.json();
         return { removed: true };
       }),
   );

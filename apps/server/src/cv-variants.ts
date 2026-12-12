@@ -1,6 +1,5 @@
 import {
   createEmptyCvDocument,
-  cvPdfOptionsSchema,
   cvResumeLimit,
   cvResumeNameMaxLength,
 } from "@working-cv/cv-document";
@@ -22,7 +21,6 @@ export async function saveCvVariant(
     locale: string;
     expectedRevision?: number | null;
     copyFromId?: string | null;
-    pdfOptions?: string | null;
   },
 ) {
   const data = ownerData(ctx);
@@ -38,16 +36,24 @@ export async function saveCvVariant(
     throw validationError("Invalid résumé ID");
   if (input.copyFromId != null && input.expectedRevision == null)
     throw validationError("A source revision is required");
-  let pdfOptions: string | null = null;
-  if (input.pdfOptions) {
-    try {
-      pdfOptions = JSON.stringify(cvPdfOptionsSchema.parse(JSON.parse(input.pdfOptions)));
-    } catch {
-      throw validationError("Invalid PDF options");
-    }
-  }
   const id = input.id ?? crypto.randomUUID();
-  if (input.id && (await data.variant(id))?.name === name) return { id };
+  const creationSource = JSON.stringify({
+    copyFromId: input.copyFromId ?? null,
+    expectedRevision: input.expectedRevision ?? null,
+  });
+  async function isRetry() {
+    if (!input.id) return false;
+    const existing = await data.variant(id);
+    if (!existing) return false;
+    if (
+      existing.name !== name ||
+      existing.locale !== input.locale ||
+      existing.creationSource !== creationSource
+    )
+      documentConflict();
+    return true;
+  }
+  if (await isRetry()) return { id };
   const stored = input.expectedRevision == null ? null : await data.document(input.copyFromId);
   if (
     input.expectedRevision != null &&
@@ -61,8 +67,8 @@ export async function saveCvVariant(
       )
     : createEmptyCvDocument();
   const encrypted = await ctx.documentCipher.encrypt(JSON.stringify(document), userId, 1);
-  if (!(await data.saveVariant({ ...input, id, name, pdfOptions }, document, encrypted))) {
-    if (input.id && (await data.variant(id))?.name === name) return { id };
+  if (!(await data.saveVariant({ ...input, id, name, creationSource }, document, encrypted))) {
+    if (await isRetry()) return { id };
     if ((await data.variantCount()) >= cvResumeLimit)
       throw validationError(`Keep up to ${cvResumeLimit} saved versions`);
     documentConflict();

@@ -1,10 +1,11 @@
-import { and, asc, eq, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { cvDocumentImageIds, type CvDocument } from "@working-cv/cv-document";
 import type { Database } from "./db";
 import { cvImage, user } from "./db/schema";
 
 export const MAX_CV_IMAGES_PER_USER = 60;
 const INTERRUPTED_OPERATION_AGE_MS = 15 * 60 * 1000;
+const GALLERY_DRAFT_TTL_SECONDS = 24 * 60 * 60;
 export type CvImageRecord = typeof cvImage.$inferSelect;
 
 export function cvImagesReady(userId: string, document: CvDocument) {
@@ -56,7 +57,7 @@ export function createCvImageLifecycle({
     await bucket.delete(image.objectKey);
     await db.delete(cvImage).where(and(identity(image), eq(cvImage.state, "deleting")));
   }
-  async function checkDeletion(image: CvImageRecord): Promise<204 | 409> {
+  async function checkDeletion(image: CvImageRecord): Promise<202 | 204> {
     const checking = and(identity(image), eq(cvImage.state, "checking"));
     let referenced: boolean;
     try {
@@ -67,26 +68,49 @@ export function createCvImageLifecycle({
     }
     const [reserved] = await db
       .update(cvImage)
-      .set({ state: referenced ? "ready" : "deleting", updatedAt: now() })
+      .set({ state: referenced ? "ready" : "deleting", draftExpiresAt: null, updatedAt: now() })
       .where(checking)
       .returning();
-    if (!reserved || referenced) return 409;
+    if (!reserved || referenced) return 202;
     await finishDeletion(reserved);
     return 204;
   }
   return {
-    async reserveUpload(userId: string, imageId: string): Promise<CvImageRecord | null> {
+    async reserveUpload(
+      userId: string,
+      imageId: string,
+      gallerySha256?: string,
+    ): Promise<CvImageRecord | null> {
       const operationId = crypto.randomUUID();
       const objectKey = `cv-images/${userId}/${imageId}.${operationId}.webp`;
       const timestamp = Math.floor(now().getTime() / 1000);
+      const expiresAt = gallerySha256 ? timestamp + GALLERY_DRAFT_TTL_SECONDS : null;
+      const activeOwner = sql`EXISTS (SELECT 1 FROM ${user} WHERE id = ${userId} AND deletion_requested_at IS NULL)`;
       const [image] = await db
         .insert(cvImage)
-        .select(sql`SELECT ${userId}, ${imageId}, ${objectKey}, 'uploading', ${operationId}, ${timestamp}, NULL
-        WHERE EXISTS (SELECT 1 FROM ${user} WHERE id = ${userId} AND deletion_requested_at IS NULL)
+        .select(sql`SELECT ${userId}, ${imageId}, ${objectKey}, 'uploading', ${operationId}, ${timestamp}, NULL, ${expiresAt}, ${gallerySha256 ?? null}
+        WHERE ${activeOwner}
         AND (SELECT count(*) FROM cv_image WHERE user_id = ${userId}) < ${MAX_CV_IMAGES_PER_USER}`)
         .onConflictDoNothing()
         .returning();
-      return image ?? null;
+      if (image || !gallerySha256) return image ?? null;
+      const [replay] = await db
+        .update(cvImage)
+        .set({
+          draftExpiresAt: sql`CASE WHEN ${cvImage.draftExpiresAt} IS NOT NULL THEN ${expiresAt} END`,
+        })
+        .where(
+          and(
+            eq(cvImage.userId, userId),
+            eq(cvImage.imageId, imageId),
+            eq(cvImage.gallerySha256, gallerySha256),
+            eq(cvImage.state, "ready"),
+            isNull(cvImage.deleteRequestedAt),
+            activeOwner,
+          ),
+        )
+        .returning();
+      return replay ?? null;
     },
     async completeUpload(image: CvImageRecord): Promise<boolean> {
       const completed = await db
@@ -110,7 +134,7 @@ export function createCvImageLifecycle({
         .returning();
       if (reserved) await finishDeletion(reserved);
     },
-    async remove(userId: string, imageId: string): Promise<204 | 409> {
+    async remove(userId: string, imageId: string): Promise<202 | 204 | 409> {
       const [reserved] = await db
         .update(cvImage)
         .set({
@@ -123,22 +147,27 @@ export function createCvImageLifecycle({
           and(eq(cvImage.userId, userId), eq(cvImage.imageId, imageId), eq(cvImage.state, "ready")),
         )
         .returning();
-      if (reserved) return checkDeletion(reserved);
-      const existing = await getCvImage(db, userId, imageId);
-      if (!existing) return 204;
-      if (existing.state !== "deleting") return 409;
-      await finishDeletion(existing);
-      return 204;
+      const image = reserved ?? (await getCvImage(db, userId, imageId));
+      if (!image) return 204;
+      if (!reserved && image.state !== "deleting") return image.deleteRequestedAt ? 202 : 409;
+      try {
+        if (reserved) return await checkDeletion(reserved);
+        await finishDeletion(image);
+        return 204;
+      } catch {
+        return 202;
+      }
     },
     async resume(): Promise<void> {
       const cutoff = new Date(now().getTime() - INTERRUPTED_OPERATION_AGE_MS);
+      const due = or(isNotNull(cvImage.deleteRequestedAt), lte(cvImage.draftExpiresAt, now()));
       const images = await db
         .select()
         .from(cvImage)
         .where(
           or(
             eq(cvImage.state, "deleting"),
-            and(eq(cvImage.state, "ready"), isNotNull(cvImage.deleteRequestedAt)),
+            and(eq(cvImage.state, "ready"), due),
             and(inArray(cvImage.state, ["uploading", "checking"]), lte(cvImage.updatedAt, cutoff)),
           ),
         )
@@ -164,9 +193,7 @@ export function createCvImageLifecycle({
               and(
                 identity(image),
                 eq(cvImage.state, image.state),
-                image.state === "ready"
-                  ? isNotNull(cvImage.deleteRequestedAt)
-                  : lte(cvImage.updatedAt, cutoff),
+                image.state === "ready" ? due : lte(cvImage.updatedAt, cutoff),
               ),
             )
             .returning();

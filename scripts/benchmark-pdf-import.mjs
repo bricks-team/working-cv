@@ -1,12 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseWorkingCvPdfPages } from "../apps/web/src/lib/profile-import.ts";
-
-const beforeRef = process.argv[2] ?? "79abeb9";
-const sourcePath = "apps/web/src/lib/profile-import.ts";
 
 const item = (str, x, y) => ({ fontName: "Regular", height: 10, str, x, y });
 
@@ -46,48 +39,41 @@ function summary(samples) {
   };
 }
 
-mkdirSync(".artifacts", { recursive: true });
-const directory = mkdtempSync(".artifacts/pdf-import-baseline-");
-try {
-  const path = resolve(directory, "profile-import.ts");
-  writeFileSync(path, execFileSync("git", ["show", `${beforeRef}:${sourcePath}`]));
-  const { parseWorkingCvPdfPages: before } = await import(pathToFileURL(path).href);
-  for (const count of [2, 10, 25]) {
-    const pages = makePages(count, 0);
-    const baseline = before(pages);
-    assert.equal(baseline.positions.length, count * 8);
-    for (const variation of [0, 1, 2, 3]) {
-      const input = makePages(count, variation);
-      assert.deepEqual(parseWorkingCvPdfPages(input), before(input));
-    }
-    const samples = { before: [], after: [] };
-    const cpuSamples = { before: [], after: [] };
-    const parsers = { before, after: parseWorkingCvPdfPages };
-    for (let round = 0; round < 9; round += 1) {
-      for (const version of round % 2 === 0 ? ["before", "after"] : ["after", "before"]) {
-        const start = performance.now();
-        const cpuStart = process.cpuUsage();
-        const results = Array.from({ length: 8 }, () => parsers[version](pages));
-        const cpu = process.cpuUsage(cpuStart);
-        const elapsed = performance.now() - start;
-        for (const result of results) assert.deepEqual(result, baseline);
-        samples[version].push(elapsed / results.length);
-        cpuSamples[version].push((cpu.user + cpu.system) / (1000 * results.length));
-      }
-    }
-    process.stdout.write(
-      JSON.stringify({
-        pages: count,
-        positions: baseline.positions.length,
-        rounds: 9,
-        parsesPerRound: 8,
-        beforeMs: summary(samples.before),
-        afterMs: summary(samples.after),
-        beforeCpuMs: summary(cpuSamples.before),
-        afterCpuMs: summary(cpuSamples.after),
-      }) + "\n",
+for (const count of [2, 10, 25]) {
+  const pages = makePages(count, 0);
+  const baseline = parseWorkingCvPdfPages(pages);
+  assert.equal(baseline.positions.length, count * 8);
+  const boundary = parseWorkingCvPdfPages(makePages(count, 1));
+  assert.deepEqual(parseWorkingCvPdfPages(makePages(count, 3)), boundary);
+  const repeated = parseWorkingCvPdfPages(makePages(count, 2));
+  for (const result of [boundary, repeated]) {
+    assert.deepEqual(
+      result.positions.map(({ role }) => role),
+      baseline.positions.map(({ company }) => company),
     );
+    assert.ok(result.positions.every(({ company }) => company === "At boundary"));
   }
-} finally {
-  rmSync(directory, { recursive: true, force: true });
+  assert.ok(repeated.positions.every(({ startDate }) => startDate === "2022-03"));
+  const samples = [];
+  const cpuSamples = [];
+  for (let round = 0; round < 9; round += 1) {
+    const start = performance.now();
+    const cpuStart = process.cpuUsage();
+    const results = Array.from({ length: 8 }, () => parseWorkingCvPdfPages(pages));
+    const cpu = process.cpuUsage(cpuStart);
+    const elapsed = performance.now() - start;
+    for (const result of results) assert.deepEqual(result, baseline);
+    samples.push(elapsed / results.length);
+    cpuSamples.push((cpu.user + cpu.system) / (1000 * results.length));
+  }
+  process.stdout.write(
+    JSON.stringify({
+      pages: count,
+      positions: baseline.positions.length,
+      rounds: samples.length,
+      parsesPerRound: 8,
+      elapsedMs: summary(samples),
+      cpuMs: summary(cpuSamples),
+    }) + "\n",
+  );
 }

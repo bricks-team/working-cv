@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<efe1e20a5377360845dcd3ecebc244af>>
+ * @generated SignedSource<<f5096047bfd37f88b3d391ff48af9ddd>>
  * @lightSyntaxTransform
  */
 
@@ -76,7 +76,9 @@ return {
   "fragment": {
     "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
-    "metadata": null,
+    "metadata": {
+      "throwOnFieldError": true
+    },
     "name": "ShareLinkCvRouteQuery",
     "selections": [
       {
@@ -137,6 +139,6 @@ return {
 };
 })();
 
-(node as any).hash = "0163d08927925324e5a666a81deeacdf";
+(node as any).hash = "fff75566c42ad2ee8f29f2fd39b1e5f2";
 
 export default node;

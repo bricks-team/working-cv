@@ -1,5 +1,6 @@
 import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { cvDocumentImageIds, parseCvDocumentPayload } from "@working-cv/cv-document";
+import { normalizeUsername } from "@working-cv/username";
 import { isAccountDeletionRecorded } from "./account-deletion-ledger";
 import { getActiveSession, isActiveUser } from "./auth";
 import { createGuardedMediaBucket } from "./media-write";
@@ -88,7 +89,7 @@ export function createCvImageHandler({
       }
       let cv;
       if (route.sharePrefix) cv = isShareToken(identifier) ? await getSharedCv(identifier) : null;
-      else cv = await getPublicCv(identifier);
+      else cv = await getPublicCv(normalizeUsername(identifier));
       if (!cv) return imageNotFound();
       try {
         if (!payloadReferencesImage(cv.payload, cv.version, route.imageId)) return imageNotFound();
@@ -107,7 +108,10 @@ export function createCvImageHandler({
     const session = await getSession(request.headers);
     if (!session) return jsonError("Authentication required", 401);
 
-    if (request.method === "POST" && url.pathname === "/api/cv-images") {
+    if (
+      (request.method === "POST" && url.pathname === "/api/cv-images") ||
+      (request.method === "PUT" && imageId)
+    ) {
       const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim();
       if (contentType !== "image/webp") return jsonError("CV images must be WebP", 415);
       const declaredLength = Number(request.headers.get("content-length"));
@@ -132,9 +136,22 @@ export function createCvImageHandler({
       if (!matchesImageSignature(body, "image/webp")) {
         return jsonError("CV image content is not WebP", 415);
       }
-      const id = crypto.randomUUID();
-      const image = await lifecycle.reserveUpload(session.user.id, id);
-      if (!image) return jsonError("CV image limit reached or account is unavailable", 409);
+      const id = imageId ?? crypto.randomUUID();
+      const image = await lifecycle.reserveUpload(
+        session.user.id,
+        id,
+        imageId
+          ? btoa(
+              String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", body))),
+            )
+          : undefined,
+      );
+      if (!image) return jsonError("CV image conflict, limit reached or account unavailable", 409);
+      if (image.state === "ready") {
+        return (await accountIsActive(session.user.id))
+          ? Response.json({ id })
+          : jsonError("Account is unavailable", 401);
+      }
       try {
         const created = await bucket.put(image.objectKey, body, {
           onlyIf: { etagDoesNotMatch: "*" },
@@ -163,9 +180,9 @@ export function createCvImageHandler({
     }
     if (request.method === "DELETE") {
       const status = await lifecycle.remove(session.user.id, imageId);
-      return status === 409
-        ? jsonError("The image is retained by a document or another operation", 409)
-        : new Response(null, { status });
+      if (status === 409) return jsonError("Another image operation is in progress", status);
+      if (status === 202) return Response.json({ removed: false, pending: true }, { status });
+      return new Response(null, { status });
     }
     return new Response("Method Not Allowed", { status: 405 });
   };

@@ -3,7 +3,6 @@ import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-chang
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
-  Button,
   Checkbox,
   Dialog,
   Field,
@@ -12,38 +11,24 @@ import {
   TextField,
   VStack,
 } from "@working-cv/design-system";
+import { editableCvDateRange, validateCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
+import type { ListEditorFormProps } from "./list-section-editor";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { SchoolCombobox } from "./directory-combobox";
 
-interface EducationFormProps {
-  readonly inDialog?: boolean;
-  readonly initial?: CvEducation;
-  readonly mode?: "edit";
-  readonly onCancel?: () => void;
-  readonly onSave: (data: Omit<CvEducation, "id">) => Promise<boolean | void>;
-}
-
-export function EducationForm({
-  inDialog = false,
-  initial,
-  mode,
-  onCancel,
-  onSave,
-}: EducationFormProps) {
+export function EducationForm({ initial, onSave, renderFooter }: ListEditorFormProps<CvEducation>) {
   const changes = useEditorChanges(`education:${initial?.id ?? "new"}`, {
-    currentlyStudying: Boolean(initial?.startDate && !initial.endDate),
     degree: initial?.degree ?? "",
     description: initial?.description ?? "",
-    endDate: initial?.endDate ?? "",
+    dates: editableCvDateRange(initial),
     fieldOfStudy: initial?.fieldOfStudy ?? "",
     doubleMajor: initial?.doubleMajor ?? "",
     institution: initial?.institution ?? "",
     institutionId: initial?.institutionId,
     location: initial?.location ?? "",
     showInCv: initial?.showInCv ?? true,
-    startDate: initial?.startDate ?? "",
   });
   const form = useForm({
     defaultValues: changes.defaultValues,
@@ -51,21 +36,16 @@ export function EducationForm({
       const saved = await onSave({
         degree: value.degree || null,
         description: value.description || null,
-        endDate: value.currentlyStudying ? null : value.endDate || null,
+        endDate: value.dates.endDate,
         fieldOfStudy: value.fieldOfStudy || null,
         doubleMajor: value.doubleMajor || null,
         institution: value.institution,
         institutionId: value.institutionId,
         location: value.location || null,
         showInCv: value.showInCv,
-        startDate: value.startDate || null,
+        startDate: value.dates.startDate,
       });
-      if (saved !== false) changes.saved(value);
-      if (!inDialog && !mode && saved !== false) {
-        form.reset();
-        changes.track(form.state.values);
-        changes.saved(form.state.values);
-      }
+      if (saved) changes.saved(value);
     },
   });
 
@@ -77,7 +57,7 @@ export function EducationForm({
     <Box
       aria-busy={isSubmitting || undefined}
       as="form"
-      className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -86,11 +66,8 @@ export function EducationForm({
       <form.Subscribe selector={(state) => state.values}>
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
-      <Dialog.Body
-        inert={isSubmitting || undefined}
-        className={inDialog ? undefined : "overflow-visible p-0"}
-      >
-        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+      <Dialog.Body inert={isSubmitting || undefined}>
+        <VStack gap="x5">
           <form.Field
             name="institution"
             validators={{
@@ -171,38 +148,20 @@ export function EducationForm({
             </form.Field>
           </Grid>
 
-          <form.Subscribe
-            selector={(state) => ({
-              currentlyStudying: state.values.currentlyStudying,
-              endDate: state.values.endDate,
-              startDate: state.values.startDate,
-            })}
+          <form.Field
+            name="dates"
+            validators={{ onSubmit: ({ value }) => validateCvDateRange(value) }}
           >
-            {(values) => (
+            {(field) => (
               <MonthRangeFields
-                endDate={values.endDate}
-                endDateDisabled={values.currentlyStudying}
                 endDateLabel={m.education_form_end_date()}
                 endDatePlaceholder={m.education_form_end_date_placeholder()}
-                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
-                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
-                startDate={values.startDate}
+                error={field.state.meta.errors[0]}
+                ongoingLabel={m.education_form_currently_studying()}
+                onChange={field.handleChange}
                 startDateLabel={m.education_form_start_date()}
                 startDatePlaceholder={m.education_form_start_date_placeholder()}
-              />
-            )}
-          </form.Subscribe>
-
-          <form.Field name="currentlyStudying">
-            {(field) => (
-              <Checkbox
-                checked={field.state.value}
-                id="currently-studying"
-                label={m.education_form_currently_studying()}
-                onCheckedChange={(checked) => {
-                  field.handleChange(checked);
-                  if (checked) form.setFieldValue("endDate", "");
-                }}
+                value={field.state.value}
               />
             )}
           </form.Field>
@@ -247,16 +206,7 @@ export function EducationForm({
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <Dialog.Footer>
-        {mode === "edit" && onCancel ? (
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
-            {m.education_form_cancel()}
-          </Button>
-        ) : null}
-        <Button loading={isSubmitting} type="submit">
-          {mode === "edit" ? m.education_form_update() : m.education_form_add()}
-        </Button>
-      </Dialog.Footer>
+      {renderFooter({ isSubmitting })}
     </Box>
   );
 }

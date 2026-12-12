@@ -1,7 +1,6 @@
 type Operation =
   | "cv.save"
   | "cv.publish"
-  | "cv.sync"
   | "cv.restore"
   | "account.delete"
   | "cron.deletion_cleanup"

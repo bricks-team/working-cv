@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { resolveRequestLocale } from "../apps/server/src/language-preference.ts";
 import {
   renderOAuthConsentPage,
@@ -61,8 +62,39 @@ await test("client-contract", async () => {
     contracts.get("delete_account").properties.confirmation.const,
     "DELETE MY WORKING.CV ACCOUNT",
   );
+  const resumeId = crypto.randomUUID();
+  const ownerTools = [
+    ["get_cv", {}, MCP_READ_SCOPE],
+    ["save_cv", { document: createEmptyCvDocument(), expectedRevision: 0 }, MCP_EDIT_SCOPE],
+    [
+      "publish_cv",
+      { expectedRevision: 1, publicUrlEnabled: true, expectedPublication: null },
+      MCP_PUBLISH_SCOPE,
+    ],
+  ];
+  for (const [name] of ownerTools) assert.equal(contracts.get(name).additionalProperties, false);
+  const dates = { analyticsFrom: "2026-01-01", analyticsTo: "2026-01-31" };
   await Promise.all(
     [
+      ...ownerTools.map(([name, args]) => [name, { ...args, id: resumeId }]),
+      ["get_cv", { analyticsFrom: dates.analyticsFrom }],
+      ["get_cv", { analyticsTo: dates.analyticsTo }],
+      ["get_cv", { ...dates, analyticsDays: 30 }],
+      ["get_cv", { ...dates, analyticsHours: 24 }],
+      ["get_cv", { analyticsDays: 30, analyticsHours: 24 }],
+    ].map(async ([name, args]) => {
+      const result = await request("tools/call", { name, arguments: args });
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /Input validation error/);
+    }),
+  );
+  await Promise.all(
+    [
+      ...ownerTools,
+      ...ownerTools.map(([name, args, scope]) => [name, { ...args, resumeId }, scope]),
+      ["get_cv", dates, MCP_READ_SCOPE],
+      ["get_cv", { analyticsDays: 7 }, MCP_READ_SCOPE],
+      ["get_cv", { analyticsHours: 24 }, MCP_READ_SCOPE],
       ["set_preferred_locale", { locale: "ko" }, MCP_EDIT_SCOPE],
       ["unpublish_cv", {}, MCP_PUBLISH_SCOPE],
       ["remove_avatar", {}, MCP_MEDIA_DELETE_SCOPE],

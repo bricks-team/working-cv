@@ -1,58 +1,36 @@
-import {
-  defaultEmploymentType,
-  employmentTypes,
-  type EmploymentType,
-  type CvPosition,
-} from "@working-cv/cv-document";
+import { defaultEmploymentType, type CvPosition } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Box,
-  Button,
   Checkbox,
   Dialog,
   Field,
   Grid,
-  Select,
   Textarea,
   TextField,
   VStack,
 } from "@working-cv/design-system";
-import { SelectorIcon } from "@working-cv/icon";
-import { formatEmploymentType } from "~/lib/employment-type";
+import { editableCvDateRange, validateCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
+import type { ListEditorFormProps } from "./list-section-editor";
+import { EmploymentTypeSelect } from "./employment-type-select";
 import { MonthRangeFields } from "./month-range-fields";
 import { MarkdownFieldHeader } from "./markdown-field-header";
 import { CompanyCombobox } from "./directory-combobox";
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
-interface PositionFormProps {
-  readonly inDialog?: boolean;
-  initial?: CvPosition;
-  mode?: "edit";
-  onCancel?: () => void;
-  onSave: (data: Omit<CvPosition, "id">) => Promise<boolean>;
-}
-
-export function PositionForm({
-  inDialog = false,
-  initial,
-  mode,
-  onCancel,
-  onSave,
-}: PositionFormProps) {
+export function PositionForm({ initial, onSave, renderFooter }: ListEditorFormProps<CvPosition>) {
   const gallery = useCvGalleryImages(initial?.images);
   const changes = useEditorChanges(`position:${initial?.id ?? "new"}`, {
     company: initial?.company ?? "",
     companyId: initial?.companyId,
-    currentlyWorking: !initial?.endDate,
     description: initial?.description ?? "",
-    endDate: initial?.endDate ?? "",
+    dates: editableCvDateRange(initial),
     employmentType: initial?.employmentType ?? defaultEmploymentType,
     location: initial?.location ?? "",
     role: initial?.role ?? "",
     showInCv: initial?.showInCv ?? true,
-    startDate: initial?.startDate ?? "",
   });
   const form = useForm({
     defaultValues: changes.defaultValues,
@@ -62,22 +40,16 @@ export function PositionForm({
           company: value.company,
           companyId: value.companyId,
           description: value.description || null,
-          endDate: value.currentlyWorking ? null : value.endDate || null,
+          endDate: value.dates.endDate,
           employmentType: value.employmentType,
           images,
           location: value.location || null,
           role: value.role,
           showInCv: value.showInCv,
-          startDate: value.startDate || null,
+          startDate: value.dates.startDate,
         }),
       );
       if (saved) changes.saved(value);
-      if (!inDialog && !mode && saved) {
-        form.reset();
-        changes.track(form.state.values);
-        changes.saved(form.state.values);
-        gallery.reset();
-      }
     },
   });
 
@@ -89,7 +61,7 @@ export function PositionForm({
     <Box
       aria-busy={isSubmitting || gallery.processing || undefined}
       as="form"
-      className={inDialog ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         if (gallery.processing) return;
@@ -99,11 +71,8 @@ export function PositionForm({
       <form.Subscribe selector={(state) => state.values}>
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
-      <Dialog.Body
-        inert={isSubmitting || undefined}
-        className={inDialog ? undefined : "overflow-visible p-0"}
-      >
-        <VStack className={inDialog ? undefined : "p-dimension-5"} gap="x5">
+      <Dialog.Body inert={isSubmitting || undefined}>
+        <VStack gap="x5">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="company"
@@ -170,67 +139,32 @@ export function PositionForm({
           <form.Field name="employmentType">
             {(field) => (
               <Field.Root controlId="employment-type">
-                <Field.Label>{m.position_form_employment_type()}</Field.Label>
-                <Select.Root
-                  onValueChange={(value) => field.handleChange(value as EmploymentType)}
+                <Field.Label htmlFor="employment-type">
+                  {m.position_form_employment_type()}
+                </Field.Label>
+                <EmploymentTypeSelect
+                  className="w-full"
+                  onValueChange={field.handleChange}
                   value={field.state.value}
-                >
-                  <Select.Trigger className="w-full">
-                    <Select.Value>{formatEmploymentType(field.state.value)}</Select.Value>
-                    <Select.Icon>
-                      <SelectorIcon size={16} />
-                    </Select.Icon>
-                  </Select.Trigger>
-                  <Select.Portal>
-                    <Select.Positioner>
-                      <Select.Popup>
-                        <Select.List>
-                          {employmentTypes.map((employmentType) => (
-                            <Select.Item key={employmentType} value={employmentType}>
-                              {formatEmploymentType(employmentType)}
-                            </Select.Item>
-                          ))}
-                        </Select.List>
-                      </Select.Popup>
-                    </Select.Positioner>
-                  </Select.Portal>
-                </Select.Root>
+                />
               </Field.Root>
             )}
           </form.Field>
 
-          <form.Subscribe
-            selector={(state) => ({
-              currentlyWorking: state.values.currentlyWorking,
-              endDate: state.values.endDate,
-              startDate: state.values.startDate,
-            })}
+          <form.Field
+            name="dates"
+            validators={{ onSubmit: ({ value }) => validateCvDateRange(value) }}
           >
-            {(values) => (
+            {(field) => (
               <MonthRangeFields
-                endDate={values.endDate}
-                endDateDisabled={values.currentlyWorking}
                 endDateLabel={m.position_form_end_date()}
                 endDatePlaceholder={m.position_form_end_date_placeholder()}
-                onEndDateChange={(value) => form.setFieldValue("endDate", value)}
-                onStartDateChange={(value) => form.setFieldValue("startDate", value)}
-                startDate={values.startDate}
+                error={field.state.meta.errors[0]}
+                ongoingLabel={m.position_form_currently_working()}
+                onChange={field.handleChange}
                 startDateLabel={m.position_form_start_date()}
                 startDatePlaceholder={m.position_form_start_date_placeholder()}
-              />
-            )}
-          </form.Subscribe>
-
-          <form.Field name="currentlyWorking">
-            {(field) => (
-              <Checkbox
-                checked={field.state.value}
-                id="currently-working"
-                label={m.position_form_currently_working()}
-                onCheckedChange={(checked) => {
-                  field.handleChange(checked);
-                  if (checked) form.setFieldValue("endDate", "");
-                }}
+                value={field.state.value}
               />
             )}
           </form.Field>
@@ -276,16 +210,7 @@ export function PositionForm({
           </form.Field>
         </VStack>
       </Dialog.Body>
-      <Dialog.Footer>
-        {mode === "edit" && onCancel ? (
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="ghost">
-            {m.position_form_cancel()}
-          </Button>
-        ) : null}
-        <Button loading={isSubmitting || gallery.processing} type="submit">
-          {mode === "edit" ? m.position_form_update_position() : m.position_form_add_position()}
-        </Button>
-      </Dialog.Footer>
+      {renderFooter({ isSubmitting, processing: gallery.processing })}
     </Box>
   );
 }

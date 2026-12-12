@@ -49,6 +49,10 @@ See [operations](OPERATIONS.md) for cleanup and recovery constraints.
 ## Editing and publishing
 
 Match the résumé ID in `get_cv` and `save_cv`. Omit it for the default résumé.
+Save the complete document returned by `get_cv`. Keep all six item arrays and their order arrays, even when empty.
+The section layout must contain each of the seven section IDs exactly once. Use `profile.contactLocation` for the contact line.
+Contact details appear in the published document, not in Explore listings. PDF selections apply only to the current export.
+
 Only the account's `publicationResumeId` can publish. A null ID selects the default.
 A null share token alone does not mean a résumé is private.
 

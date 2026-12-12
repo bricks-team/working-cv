@@ -17,33 +17,34 @@ export function isShareTokenParam(token: string): boolean {
 }
 
 export const Route = createFileRoute("/s/$token")({
-  loader: async ({ params, abortController }) => {
-    if (!isShareTokenParam(params.token)) {
-      return { avatarUrl: undefined, data: null, username: "" };
-    }
-    const result = await fetchRouteQuery<ShareLinkCvRouteQueryType>(
-      ShareLinkCvRouteQueryRequest,
-      { token: params.token },
-      abortController.signal,
-    );
-    const snapshot = result?.cvByShareToken?.publicSnapshot;
-    const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
-    const username = result?.cvByShareToken?.username ?? "";
-    return {
-      avatarUrl: result?.cvByShareToken?.avatarUrl ?? undefined,
-      data,
-      displayName: data?.profile?.displayName || username,
-      headline: data?.profile?.headline ?? null,
-      location: data?.profile?.location ?? null,
-      username,
-    };
+  loader: {
+    staleReloadMode: "blocking",
+    handler: async ({ params, abortController }) => {
+      if (!isShareTokenParam(params.token)) {
+        return { avatarUrl: undefined, data: null, username: "" };
+      }
+      const result = await fetchRouteQuery<ShareLinkCvRouteQueryType>(
+        ShareLinkCvRouteQueryRequest,
+        { token: params.token },
+        abortController.signal,
+      );
+      const snapshot = result?.cvByShareToken?.publicSnapshot;
+      const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
+      const username = result?.cvByShareToken?.username ?? "";
+      return {
+        avatarUrl: result?.cvByShareToken?.avatarUrl ?? undefined,
+        data,
+        displayName: data?.profile?.displayName || username,
+        headline: data?.profile?.headline ?? null,
+        username,
+      };
+    },
   },
   component: ShareLinkCvRoute,
   head: ({ loaderData }) =>
     createCvPageHead({
       displayName: loaderData?.displayName || m.share_link_page_title(),
       headline: loaderData?.headline,
-      location: loaderData?.location,
       noindex: true,
       pathname: "/s",
     }),
@@ -54,7 +55,7 @@ function ShareLinkCvRoute() {
   const { avatarUrl, data, username } = Route.useLoaderData();
   const { token } = Route.useParams();
 
-  useCvViewBeacon(username, Boolean(data));
+  useCvViewBeacon(token, Boolean(data), "shareToken");
 
   if (!data) {
     return (

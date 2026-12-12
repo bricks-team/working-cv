@@ -67,7 +67,6 @@ export interface AccountExport {
     discoverable: boolean;
     displayName: string | null;
     headline: string | null;
-    location: string | null;
     payload: CvDocument;
     version: number;
     documentRevision: number;
@@ -79,7 +78,6 @@ export interface AccountExport {
     name: string;
     locale: string;
     version: number;
-    pdfOptions: string | null;
     updatedAt: Date;
   }>;
 }
@@ -331,7 +329,6 @@ export async function loadRuntimeAccountExport(
         name: cvVariant.name,
         locale: cvVariant.locale,
         version: cvVariant.version,
-        pdfOptions: cvVariant.pdfOptions,
         updatedAt: cvVariant.updatedAt,
         nonce: sql<string>`json_extract(${cvVariant.payload}, '$.nonce')`,
       })
@@ -384,7 +381,6 @@ export async function loadRuntimeAccountExport(
           discoverable: publicSnapshot.discoverable,
           displayName: publicSnapshot.displayName,
           headline: publicSnapshot.headline,
-          location: publicSnapshot.location,
           payload: parseDocumentPayload(publicSnapshot.payload, publicSnapshot.version),
           version: publicSnapshot.version,
           documentRevision: publicSnapshot.documentRevision,

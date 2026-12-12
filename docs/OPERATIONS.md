@@ -23,6 +23,10 @@ If deployment fails, check whether the previous Worker can use the changed schem
 If a deployment or rollback changes a storage contract, stop writes. Wait for active requests to finish. Then verify and make the change.
 Do not run writers that bypass document revisions or image reservations alongside current writers.
 
+For a storage change, validate the converted current documents, revisions, application copies, and public snapshots before dropping columns.
+Keep the same owners, revisions, publication settings, and image references. Verify each private payload after re-encryption.
+A snapshot from before a storage change needs a matching reader and data conversion in isolation before it can serve traffic.
+
 After inventory, run `db:verify:remote` to check all stored documents and image references against R2 and the registries.
 If verification fails, stop deployment. Verification does not change or delete data. Do not use verification as a substitute for write suspension.
 This check uses a remote development session with expiry, a temporary token, and the existing Worker keys.

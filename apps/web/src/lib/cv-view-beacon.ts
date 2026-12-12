@@ -27,24 +27,28 @@ export function referrerOrigin(value: string): string {
   }
 }
 
-function reportCvView(username: string, referrer: string) {
-  return requestBrowser("/api/cv-views", {
-    body: JSON.stringify({ username, referrer: referrerOrigin(referrer) }),
-    headers: { "content-type": "application/json" },
-    keepalive: true,
-    method: "POST",
-  }).catch(() => undefined);
-}
-
-export function useCvViewBeacon(username: string, enabled: boolean) {
+export function useCvViewBeacon(
+  value: string,
+  enabled: boolean,
+  field: "username" | "shareToken" = "username",
+) {
   const referrer = useContext(ReferrerContext);
-  const reportedUsername = useRef<string | null>(null);
+  const reportedTarget = useRef<string | null>(null);
   useEffect(() => {
     if (!enabled || !telemetryAllowed()) return;
     const report = () => {
-      if (reportedUsername.current === username) return;
-      reportedUsername.current = username;
-      void reportCvView(username, referrer.current ?? document.referrer);
+      const target = `${field}:${value}`;
+      if (reportedTarget.current === target) return;
+      reportedTarget.current = target;
+      void requestBrowser("/api/cv-views", {
+        body: JSON.stringify({
+          [field]: value,
+          referrer: referrerOrigin(referrer.current ?? document.referrer),
+        }),
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+        method: "POST",
+      }).catch(() => undefined);
     };
     const doc = document as Document & { prerendering?: boolean };
     if (doc.prerendering) {
@@ -52,5 +56,5 @@ export function useCvViewBeacon(username: string, enabled: boolean) {
       return () => doc.removeEventListener("prerenderingchange", report);
     }
     report();
-  }, [enabled, username, referrer]);
+  }, [enabled, field, value, referrer]);
 }

@@ -1,7 +1,8 @@
 import { ownerData } from "~/db/owner-data";
+import { normalizeUsername } from "@working-cv/username";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { company, companyLogo, companyName, publicCv, school, schoolName, user } from "~/db/schema";
-import { isAccountDeletionRecorded } from "~/account-deletion-ledger";
+import { isAccountDeletionRecorded, recordedAccountDeletions } from "~/account-deletion-ledger";
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {
@@ -10,6 +11,7 @@ export interface CvSource {
   resumeId?: string | null;
   avatarUrl?: string | null;
   preferredLocale?: string;
+  ownerPublication?: Promise<typeof publicCv.$inferSelect | undefined>;
   publicSnapshot?: PublicCvSource;
   userId: string;
   username?: string | null;
@@ -30,7 +32,6 @@ export interface PublicCvListingSource {
   avatarUrl?: string | null;
   displayName?: string | null;
   headline?: string | null;
-  location?: string | null;
   username: string;
 }
 
@@ -255,8 +256,10 @@ export async function loadCvDocument(ctx: GraphQLContext, resumeId?: string | nu
   };
 }
 
-export async function loadPublicCv(ctx: GraphQLContext) {
-  return ownerData(ctx).publication();
+export function loadOwnerPublication(ctx: GraphQLContext, parent: CvSource) {
+  if (ctx.userId !== parent.userId) return null;
+  parent.ownerPublication ??= ownerData(ctx).publication();
+  return parent.ownerPublication;
 }
 
 const publicCvColumns = {
@@ -282,7 +285,7 @@ export async function loadPublicCvByUsername(
     .innerJoin(publicCv, eq(publicCv.userId, user.id))
     .where(
       and(
-        eq(user.username, username),
+        eq(user.username, normalizeUsername(username)),
         eq(publicCv.publicUrlEnabled, true),
         isNull(user.deletionRequestedAt),
       ),
@@ -309,7 +312,6 @@ const publicCvListingColumns = {
   avatarUrl: user.image,
   displayName: publicCv.displayName,
   headline: publicCv.headline,
-  location: publicCv.location,
   username: user.username,
 };
 
@@ -320,14 +322,13 @@ async function visibleListings(
     username: string | null;
   })[],
 ): Promise<PublicCvListingSource[]> {
-  const listings = await Promise.all(
-    rows.map(async ({ userId, username, ...listing }) =>
-      username && !(await isAccountDeletionRecorded(ctx.bindings, userId))
-        ? { ...listing, username }
-        : null,
-    ),
+  const deleted = await recordedAccountDeletions(
+    ctx.bindings,
+    rows.map(({ userId }) => userId),
   );
-  return listings.filter((listing) => listing !== null);
+  return rows.flatMap(({ userId, username, ...listing }) =>
+    username && !deleted.has(userId) ? [{ ...listing, username }] : [],
+  );
 }
 
 export async function loadDiscoverableCvs(

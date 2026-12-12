@@ -45,7 +45,6 @@ type CvVariant {
   locale: String!
   name: String!
   payload: String
-  pdfOptions: String
   updatedAt: String!
 }
 
@@ -71,7 +70,9 @@ type CvViewStats {
   asOf: String!
   breakdown: [CvViewBreakdown!]!
   days: [CvViewDay!]!
+  from: String!
   hours: [CvViewHour!]!
+  to: String!
   totalViews: Int!
   windowUniques: Int!
 }
@@ -85,12 +86,11 @@ type Mutation {
   restoreCvRevision(expectedRevision: Int!, revision: Int!): Cv
   revokeOAuthConnection(id: ID!): Cv
   rotateCvShareToken: Cv
-  saveCvVariant(copyFromId: ID, expectedRevision: Int, id: ID, locale: String!, name: String!, pdfOptions: String): Cv
+  saveCvVariant(copyFromId: ID, expectedRevision: Int, id: ID, locale: String!, name: String!): Cv
   saveDocument(input: CvDocumentInput!, resumeId: ID): Cv
   setCvDiscoverability(discoverable: Boolean!): Cv
   setPreferredLocale(locale: String!): Cv
   setPublicationResume(input: PublicationResumeInput!): Cv
-  syncPublishedCv(input: SyncPublishedCvInput!): Cv
   unpublishCv: Cv
 }
 
@@ -126,7 +126,6 @@ type PublicCvListing {
   avatarUrl: String
   displayName: String
   headline: String
-  location: String
   username: String!
 }
 
@@ -167,12 +166,6 @@ type SchoolSearchResult {
   localName: String!
   name: String!
   websiteUrl: String!
-}
-
-input SyncPublishedCvInput {
-  expectedRevision: Int!
-  expectedShareToken: String!
-  resumeId: ID
 }
 
 input UsernameInput {

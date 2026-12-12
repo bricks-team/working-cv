@@ -11,7 +11,7 @@ import {
   VStack,
 } from "@working-cv/design-system";
 import { FileTextFilledIcon, PlusIcon, SelectorIcon } from "@working-cv/icon";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useMutation } from "react-relay";
 import CreateMutation, {
   type ResumeSelectorCreateMutation,
@@ -94,7 +94,7 @@ export function ResumeSelector({
 }
 
 export function CreateResumeDialog({
-  id,
+  id: initialId,
   open,
   sourceName,
   revision,
@@ -110,22 +110,28 @@ export function CreateResumeDialog({
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const attempt = useRef<{ id: string; signature: string } | null>(null);
   const [create, pending] = useMutation<ResumeSelectorCreateMutation>(CreateMutation);
   useUnsavedWork("saving:resume-create", pending);
   const confirmLeave = useLeaveGuard();
   const controlId = useId();
   const copySource = revision === null ? undefined : sourceName;
   function submit(copy: boolean) {
-    if (!id || !name.trim() || pending || (copy && revision === null) || !confirmLeave()) return;
+    if (!initialId || !name.trim() || pending || (copy && revision === null) || !confirmLeave())
+      return;
     setError(null);
+    const input = {
+      name: name.trim(),
+      locale: getLocale(),
+      copyFromId: copy ? (sourceId ?? null) : null,
+      expectedRevision: copy ? revision : null,
+    };
+    const signature = JSON.stringify(input);
+    if (attempt.current?.signature !== signature)
+      attempt.current = { id: attempt.current ? crypto.randomUUID() : initialId, signature };
+    const { id } = attempt.current;
     create({
-      variables: {
-        id,
-        name: name.trim(),
-        locale: getLocale(),
-        copyFromId: copy ? sourceId : null,
-        expectedRevision: copy ? revision : null,
-      },
+      variables: { id, ...input },
       onCompleted: (response, errors) => {
         if (
           errors?.length ||

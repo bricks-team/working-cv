@@ -3,11 +3,13 @@ import {
   Suspense,
   lazy,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
+  type RefObject,
 } from "react";
-import { Button, Callout, Dialog } from "@working-cv/design-system";
+import { Button, Callout, Dialog, Spinner } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 
 class ContentBoundary extends Component<
@@ -23,42 +25,69 @@ class ContentBoundary extends Component<
   }
 }
 
+interface FallbackOptions {
+  readonly onCancel?: () => void;
+  readonly fallbackDialog?: {
+    readonly open: boolean;
+    readonly title: string;
+    readonly cancelLabel: string;
+    readonly finalFocus: RefObject<HTMLButtonElement | null>;
+  };
+}
+
 function LoadingContent({
-  failed = false,
+  fallbackDialog,
   onRetry,
   onCancel,
-}: {
-  readonly failed?: boolean;
-  readonly onRetry?: () => void;
-  readonly onCancel?: () => void;
-}) {
-  const content = failed ? (
-    <Callout role="alert" tone="critical">
-      <p>{m.error_description()}</p>
-      <Button onClick={onRetry} type="button" variant="outline">
-        {m.error_try_again()}
-      </Button>
-    </Callout>
-  ) : (
-    <output>{onCancel ? m.cv_loading() : m.dashboard_loading()}</output>
-  );
+}: FallbackOptions & { readonly onRetry?: () => void }) {
+  const cancelling = useRef(false);
+  let content;
+  if (onRetry) {
+    content = (
+      <Callout role="alert" tone="critical">
+        <p>{m.error_description()}</p>
+        <Button onClick={onRetry} type="button" variant="outline">
+          {m.error_try_again()}
+        </Button>
+      </Callout>
+    );
+  } else if (fallbackDialog) {
+    content = <Spinner aria-busy="true" label={fallbackDialog.title} />;
+  } else {
+    content = <output>{onCancel ? m.cv_loading() : m.dashboard_loading()}</output>;
+  }
   if (!onCancel) return content;
+  const cancel = () => {
+    cancelling.current = true;
+    onCancel();
+  };
   return (
     <Dialog.Root
-      open
+      open={fallbackDialog?.open ?? true}
       onOpenChange={(open) => {
-        if (!open) onCancel();
+        if (!open) cancel();
       }}
     >
-      <Dialog.Content size="small">
-        <Dialog.Close aria-label={m.dashboard_review_close()} />
+      <Dialog.Content
+        finalFocus={
+          fallbackDialog ? () => cancelling.current && fallbackDialog.finalFocus.current : undefined
+        }
+        size="small"
+      >
+        <Dialog.Close
+          aria-label={
+            fallbackDialog
+              ? m.accessibility_dialog_close({ title: fallbackDialog.title })
+              : m.dashboard_review_close()
+          }
+        />
         <Dialog.Header>
-          <Dialog.Title>{m.dashboard_review_title()}</Dialog.Title>
+          <Dialog.Title>{fallbackDialog?.title ?? m.dashboard_review_title()}</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>{content}</Dialog.Body>
         <Dialog.Footer>
-          <Button onClick={onCancel} type="button" variant="ghost">
-            {m.dashboard_review_close()}
+          <Button onClick={cancel} type="button" variant="ghost">
+            {fallbackDialog?.cancelLabel ?? m.dashboard_review_close()}
           </Button>
         </Dialog.Footer>
       </Dialog.Content>
@@ -69,11 +98,10 @@ function LoadingContent({
 export function DashboardDeferredContent<Props extends object>({
   load,
   componentProps,
-  onCancel,
-}: {
+  ...fallback
+}: FallbackOptions & {
   readonly load: () => Promise<{ default: ComponentType<Props> }>;
   readonly componentProps: Props;
-  readonly onCancel?: () => void;
 }) {
   const [attempt, setAttempt] = useState(0);
   const Deferred = useMemo(() => {
@@ -84,14 +112,10 @@ export function DashboardDeferredContent<Props extends object>({
     <ContentBoundary
       key={attempt}
       fallback={
-        <LoadingContent
-          failed
-          onRetry={() => setAttempt((current) => current + 1)}
-          onCancel={onCancel}
-        />
+        <LoadingContent {...fallback} onRetry={() => setAttempt((current) => current + 1)} />
       }
     >
-      <Suspense fallback={<LoadingContent onCancel={onCancel} />}>
+      <Suspense fallback={<LoadingContent {...fallback} />}>
         <Deferred {...componentProps} />
       </Suspense>
     </ContentBoundary>

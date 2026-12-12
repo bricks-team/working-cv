@@ -3,30 +3,61 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useMemo,
+  useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 import { m } from "~/paraglide/messages";
 
+export const documentSaveKey = "saving:document";
+
+type EditorStatus = "clean" | "dirty" | "saving-document";
+
 interface ChangesContextValue {
-  readonly dirty: Map<string, boolean>;
+  readonly track: (key: string, active: boolean) => void;
+  readonly reset: () => void;
   readonly confirmLeave: () => boolean;
 }
 
 const ChangesContext = createContext<ChangesContextValue | null>(null);
+const StatusContext = createContext<EditorStatus>("clean");
 
 export function EditorChangesProvider({ children }: { readonly children: ReactNode }) {
-  const dirty = useRef(new Map<string, boolean>()).current;
-  const hasDirty = useCallback(() => [...dirty.values()].some(Boolean), [dirty]);
-  const confirmLeave = useCallback(() => {
-    if ([...dirty].some(([key, value]) => key.startsWith("saving:") && value)) return false;
-    return !hasDirty() || window.confirm(m.dashboard_unsaved_confirm());
-  }, [dirty, hasDirty]);
-  useBlocker({ shouldBlockFn: () => !confirmLeave(), enableBeforeUnload: hasDirty });
-  const value = useMemo(() => ({ dirty, confirmLeave }), [dirty, confirmLeave]);
-  return <ChangesContext value={value}>{children}</ChangesContext>;
+  const [status, setStatus] = useState<EditorStatus>("clean");
+  const [changes] = useState(() => {
+    const dirty = new Set<string>();
+    const saving = () => [...dirty].some((key) => key.startsWith("saving:"));
+    return {
+      track(key: string, active: boolean) {
+        if (dirty.has(key) === active) return;
+        if (active) dirty.add(key);
+        else dirty.delete(key);
+        if (dirty.has(documentSaveKey)) setStatus("saving-document");
+        else setStatus(dirty.size ? "dirty" : "clean");
+      },
+      reset() {
+        dirty.clear();
+        setStatus("clean");
+      },
+      confirmLeave: () =>
+        !saving() && (!dirty.size || window.confirm(m.dashboard_unsaved_confirm())),
+      hasDirty: () => dirty.size > 0,
+    };
+  });
+  useBlocker({
+    shouldBlockFn: () => !changes.confirmLeave(),
+    enableBeforeUnload: changes.hasDirty,
+  });
+  return (
+    <ChangesContext value={changes}>
+      <StatusContext value={status}>{children}</StatusContext>
+    </ChangesContext>
+  );
+}
+
+export function useEditorStatus() {
+  return useContext(StatusContext);
 }
 
 export function useLeaveGuard() {
@@ -36,33 +67,31 @@ export function useLeaveGuard() {
 
 export function useResetChanges() {
   const context = useContext(ChangesContext);
-  return useCallback(() => {
-    if (context) {
-      context.dirty.clear();
-    }
-  }, [context]);
+  return useCallback(() => context?.reset(), [context]);
+}
+
+export function useTrackWork(key: string) {
+  const context = useContext(ChangesContext);
+  const track = useCallback((active: boolean) => context?.track(key, active), [context, key]);
+  useLayoutEffect(() => () => track(false), [track]);
+  return track;
 }
 
 export function useUnsavedWork(key: string, dirty: boolean) {
-  const context = useContext(ChangesContext);
-  useEffect(() => {
-    context?.dirty.set(key, dirty);
-    return () => {
-      context?.dirty.delete(key);
-    };
-  }, [context, dirty, key]);
+  const track = useTrackWork(key);
+  useLayoutEffect(() => track(dirty), [dirty, track]);
 }
 
 export function useEditorChanges<T extends object>(key: string, defaultValues: T) {
-  const context = useContext(ChangesContext);
+  const trackWork = useTrackWork(key);
   const baseline = useRef(JSON.stringify(defaultValues));
   const current = useRef(defaultValues);
   const track = useCallback(
     (values: T) => {
       current.current = values;
-      context?.dirty.set(key, JSON.stringify(values) !== baseline.current);
+      trackWork(JSON.stringify(values) !== baseline.current);
     },
-    [context, key],
+    [trackWork],
   );
   const saved = useCallback(
     (values: T) => {
@@ -70,12 +99,6 @@ export function useEditorChanges<T extends object>(key: string, defaultValues: T
       track(current.current);
     },
     [track],
-  );
-  useEffect(
-    () => () => {
-      context?.dirty.delete(key);
-    },
-    [context, key],
   );
   return { defaultValues, track, saved };
 }
@@ -87,6 +110,6 @@ export function ChangesTracker<T>({
   readonly values: T;
   readonly track: (values: T) => void;
 }) {
-  useEffect(() => track(values), [track, values]);
+  useLayoutEffect(() => track(values), [track, values]);
   return null;
 }

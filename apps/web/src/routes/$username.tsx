@@ -12,28 +12,29 @@ import { fetchRouteQuery } from "~/lib/relay/environment";
 
 export const Route = createFileRoute("/$username")({
   component: PublicCvRoute,
-  loader: async ({ params, abortController }) => {
-    const result = await fetchRouteQuery<PublicCvRouteQueryType>(
-      PublicCvRouteQueryRequest,
-      { username: params.username },
-      abortController.signal,
-    );
-    const snapshot = result?.cvByUsername?.publicSnapshot;
-    const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
-    return {
-      avatarUrl: result?.cvByUsername?.avatarUrl ?? undefined,
-      data,
-      displayName: data?.profile?.displayName ?? params.username,
-      found: Boolean(data),
-      headline: data?.profile?.headline ?? null,
-      location: data?.profile?.location ?? null,
-    };
+  loader: {
+    staleReloadMode: "blocking",
+    handler: async ({ params, abortController }) => {
+      const result = await fetchRouteQuery<PublicCvRouteQueryType>(
+        PublicCvRouteQueryRequest,
+        { username: params.username },
+        abortController.signal,
+      );
+      const snapshot = result?.cvByUsername?.publicSnapshot;
+      const data = snapshot ? parsePublicCvPayload(snapshot.payload) : null;
+      return {
+        avatarUrl: result?.cvByUsername?.avatarUrl ?? undefined,
+        data,
+        displayName: data?.profile?.displayName ?? params.username,
+        found: Boolean(data),
+        headline: data?.profile?.headline ?? null,
+      };
+    },
   },
   head: ({ loaderData, params }) =>
     createCvPageHead({
       displayName: loaderData?.displayName ?? params.username,
       headline: loaderData?.headline,
-      location: loaderData?.location,
       noindex: loaderData ? !loaderData.found : true,
       pathname: `/${params.username}`,
     }),

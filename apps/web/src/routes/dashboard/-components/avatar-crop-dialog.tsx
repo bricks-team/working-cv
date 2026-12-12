@@ -1,13 +1,16 @@
-import { Box, Button, cn, Dialog, Field, VStack } from "@working-cv/design-system";
-import { useCallback, useState } from "react";
+import { Avatar, Box, Button, cn, Dialog, Field, HStack, VStack } from "@working-cv/design-system";
+import { useCallback, useState, type RefObject } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
 import { createCroppedAvatarFile } from "./avatar-image";
+import { useUnsavedWork } from "./editor-changes";
 import styles from "./avatar-crop-dialog.module.css";
+import { AvatarConflictError } from "~/lib/browser-api/client";
 import { m } from "~/paraglide/messages";
 
 interface AvatarCropDialogProps {
   readonly file: File;
+  readonly finalFocus?: RefObject<HTMLButtonElement | null>;
   readonly imageUrl: string;
   readonly onCancel: () => void;
   readonly onCloseComplete: () => void;
@@ -17,6 +20,7 @@ interface AvatarCropDialogProps {
 
 export function AvatarCropDialog({
   file,
+  finalFocus,
   imageUrl,
   onCancel,
   onCloseComplete,
@@ -25,8 +29,9 @@ export function AvatarCropDialog({
 }: AvatarCropDialogProps) {
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [cropArea, setCropArea] = useState<Area | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | AvatarConflictError | null>(null);
   const [saving, setSaving] = useState(false);
+  useUnsavedWork("saving:avatar-crop", saving);
   const [zoom, setZoom] = useState(1);
 
   const cancel = useCallback(() => {
@@ -44,8 +49,10 @@ export function AvatarCropDialog({
       } else {
         setError(m.profile_form_avatar_upload_error());
       }
-    } catch {
-      setError(m.profile_form_avatar_process_error());
+    } catch (cause) {
+      setError(
+        cause instanceof AvatarConflictError ? cause : m.profile_form_avatar_process_error(),
+      );
     } finally {
       setSaving(false);
     }
@@ -61,7 +68,7 @@ export function AvatarCropDialog({
       }}
       open={open}
     >
-      <Dialog.Content size="medium">
+      <Dialog.Content finalFocus={finalFocus} size="medium">
         <Dialog.Close aria-label={m.profile_form_avatar_crop_cancel()} disabled={saving} />
         <Dialog.Header>
           <Dialog.Title>{m.profile_form_avatar_crop_title()}</Dialog.Title>
@@ -103,9 +110,16 @@ export function AvatarCropDialog({
               />
             </Field.Root>
             {error ? (
-              <p className="text-body-small text-foreground-danger" role="alert">
-                {error}
-              </p>
+              <HStack align="center" gap="x2" role="alert">
+                {error instanceof AvatarConflictError && error.avatarUrl ? (
+                  <Avatar size="40">
+                    <Avatar.Image alt={m.profile_form_avatar()} src={error.avatarUrl} />
+                  </Avatar>
+                ) : null}
+                <p className="text-body-small text-foreground-danger">
+                  {error instanceof AvatarConflictError ? m.profile_form_avatar_conflict() : error}
+                </p>
+              </HStack>
             ) : null}
           </VStack>
         </Dialog.Body>

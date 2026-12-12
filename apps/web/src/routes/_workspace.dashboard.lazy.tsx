@@ -2,7 +2,7 @@ import { createLazyFileRoute, getRouteApi } from "@tanstack/react-router";
 import { DashboardRoot } from "./dashboard/-components/dashboard-root";
 import { isAccountSettings } from "./dashboard/-components/settings-tabs";
 import { useWorkspaceProfile } from "./dashboard/-hooks/use-workspace-identity";
-import { getActiveSection } from "./_workspace.dashboard";
+import { getActiveSection } from "./dashboard/-components/dashboard-sections";
 
 const dashboardRoute = getRouteApi("/_workspace/dashboard");
 

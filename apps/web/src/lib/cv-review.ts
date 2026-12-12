@@ -1,34 +1,29 @@
 import {
   createPublicCvDocument,
-  resolveCvSectionLayout,
+  createDefaultCvSectionLayout,
   type CvDocument,
 } from "@working-cv/cv-document";
+import { partition } from "es-toolkit";
 import { orderItems } from "./order-items";
 
-export type CvReviewSection =
-  | "profile"
-  | "positions"
-  | "projects"
-  | "educations"
-  | "certifications"
-  | "papers"
-  | "awards"
-  | "appearance"
-  | "sectionLayout";
+export type CvReviewSection = keyof ReturnType<typeof reviewSections>;
 
 function reviewSections(document: CvDocument) {
+  const [openSource, projects] = partition(
+    orderItems(document.projects, document.projectOrder),
+    (item) => item.section === "openSource",
+  );
   return {
     profile: document.profile,
     positions: orderItems(document.positions, document.positionOrder),
-    projects: orderItems(document.projects, document.projectOrder),
-    educations: orderItems(document.educations ?? [], document.educationOrder ?? []),
-    certifications: orderItems(document.certifications ?? [], document.certificationOrder ?? []),
-    awards: orderItems(document.awards ?? [], document.awardOrder ?? []),
-    papers: orderItems(document.papers ?? [], document.paperOrder ?? []),
+    projects,
+    openSource,
+    educations: orderItems(document.educations, document.educationOrder),
+    certifications: orderItems(document.certifications, document.certificationOrder),
+    awards: orderItems(document.awards, document.awardOrder),
+    papers: orderItems(document.papers, document.paperOrder),
     appearance: document.appearance ?? null,
-    sectionLayout: resolveCvSectionLayout(document.sectionLayout)
-      .filter((section) => section.enabled)
-      .map(({ id }) => id),
+    sectionLayout: document.sectionLayout.filter((section) => section.enabled).map(({ id }) => id),
   };
 }
 
@@ -36,10 +31,10 @@ function entryCount(document: CvDocument) {
   return (
     document.positions.length +
     document.projects.length +
-    (document.educations?.length ?? 0) +
-    (document.certifications?.length ?? 0) +
-    (document.papers?.length ?? 0) +
-    (document.awards?.length ?? 0)
+    document.educations.length +
+    document.certifications.length +
+    document.papers.length +
+    document.awards.length
   );
 }
 
@@ -54,7 +49,7 @@ export function reviewCvPublication(document: CvDocument, published: CvDocument 
       return (
         JSON.stringify(currentSections.sectionLayout) !==
         JSON.stringify(
-          resolveCvSectionLayout()
+          createDefaultCvSectionLayout()
             .filter(({ enabled }) => enabled)
             .map(({ id }) => id),
         )
@@ -73,10 +68,10 @@ export function reviewCvPublication(document: CvDocument, published: CvDocument 
 export function cvCompletionSteps(document: CvDocument) {
   return {
     profile: Boolean(document.profile?.displayName?.trim() && document.profile?.headline?.trim()),
-    experience: resolveCvSectionLayout(document.sectionLayout).some(({ id, enabled }) => {
+    experience: document.sectionLayout.some(({ id, enabled }) => {
       if (!enabled) return false;
       if (id === "positions") return document.positions.some((entry) => entry.showInCv);
-      if (id === "educations") return document.educations?.some((entry) => entry.showInCv) ?? false;
+      if (id === "educations") return document.educations.some((entry) => entry.showInCv);
       return (
         (id === "projects" || id === "openSource") &&
         document.projects.some((entry) => (entry.section ?? "projects") === id && entry.showInCv)

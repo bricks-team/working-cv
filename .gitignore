@@ -16,7 +16,6 @@ coverage/
 .artifacts/
 playwright-report/
 test-results/
-.yarn/
 
 .idea/
 
