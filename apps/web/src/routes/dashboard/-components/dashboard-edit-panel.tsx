@@ -53,7 +53,7 @@ interface DashboardEditPanelProps {
   readonly onAvatarRemove?: () => Promise<boolean>;
   readonly onDeleteAccount?: () => Promise<void>;
   readonly onExportData?: () => Promise<void>;
-  readonly onExportPdf?: () => Promise<void>;
+  readonly onExportPdf?: () => void;
   readonly onExportPdfIntent?: () => void;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onRotateShareToken?: () => Promise<string | void>;

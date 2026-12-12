@@ -244,6 +244,16 @@ await test("owner-identity", async () => {
       assert.equal(reads, 4, "dashboard must read profile, versions, document and publication");
     }
     await checkDashboard(null);
+    const navigation = await graphql({
+      schema,
+      source: dashboard.params.text,
+      variableValues: { editing: false },
+      contextValue,
+    });
+    assert.equal(navigation.errors, undefined);
+    assert.ok(navigation.data.viewer.document.payload);
+    assert.equal("payload" in navigation.data.viewer.publicSnapshot, false);
+    assert.equal(typeof navigation.data.viewer.publicSnapshot.publicUrlEnabled, "boolean");
     await ownerData(contextValue).rotateShareToken();
     await checkDashboard("chosen");
     publicationReads = 0;

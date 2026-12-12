@@ -12,7 +12,6 @@ interface PreviewProps {
   readonly avatarUrl?: string;
   readonly username: string;
   readonly publishedPayload?: string | null;
-  readonly localImageUrls?: Readonly<Record<string, string>>;
 }
 
 function sectionLabels(): Record<CvReviewSection, string> {
@@ -35,7 +34,6 @@ export function CvPreviewContent({
   avatarUrl,
   username,
   publishedPayload,
-  localImageUrls,
   footer,
 }: PreviewProps) {
   const published = publishedPayload ? parseCvDocument(JSON.parse(publishedPayload)) : null;
@@ -68,7 +66,6 @@ export function CvPreviewContent({
             avatarUrl={avatarUrl}
             layout="dialog"
             privateImages
-            localImageUrls={localImageUrls}
             username={username}
           />
         </VStack>

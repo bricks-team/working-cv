@@ -32,8 +32,9 @@ interface PdfExportOptionsModalProps {
   readonly data: CvPdfData;
   readonly initialSelection?: CvPdfExportSelection;
   readonly onConfirm: (selection: CvPdfExportSelection) => Promise<boolean>;
-  readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
+  readonly onClose: () => void;
+  readonly onClosed: () => void;
 }
 
 interface OptionItem {
@@ -230,8 +231,9 @@ export function PdfExportOptionsModal({
   data,
   initialSelection,
   onConfirm,
-  onOpenChange,
   open,
+  onClose,
+  onClosed,
 }: PdfExportOptionsModalProps) {
   const [selection, setSelection] = useState(
     () => initialSelection ?? createDefaultCvPdfExportSelection(data),
@@ -242,7 +244,7 @@ export function PdfExportOptionsModal({
     if (exporting) return;
     setExporting(true);
     try {
-      if (await onConfirm(selection)) onOpenChange(false);
+      if (await onConfirm(selection)) onClose();
     } finally {
       setExporting(false);
     }
@@ -304,7 +306,10 @@ export function PdfExportOptionsModal({
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
-        if (!exporting) onOpenChange(nextOpen);
+        if (!exporting && !nextOpen) onClose();
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) onClosed();
       }}
       open={open}
     >
@@ -372,7 +377,7 @@ export function PdfExportOptionsModal({
           <Button
             className="@max-xs:grow"
             disabled={exporting}
-            onClick={() => onOpenChange(false)}
+            onClick={onClose}
             type="button"
             variant="ghost"
           >

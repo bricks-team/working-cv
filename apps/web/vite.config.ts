@@ -25,6 +25,10 @@ export default defineConfig(({ command, mode }) => {
                     test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
                   },
                   {
+                    name: "relay-runtime",
+                    test: /node_modules[\\/]relay-runtime[\\/]/,
+                  },
+                  {
                     name: "schema-runtime",
                     test: /node_modules[\\/]zod[\\/]/,
                   },

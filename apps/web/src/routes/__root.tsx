@@ -3,7 +3,6 @@ import "~/lib/i18n/locale-strategy";
 import { Flex } from "@working-cv/design-system";
 import type { ReactNode } from "react";
 import { CvViewReferrerProvider } from "~/lib/cv-view-beacon";
-import { RelayProvider } from "~/providers/relay-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { TelemetryProvider } from "~/lib/telemetry";
 import { ErrorContent } from "~/components/error-content";
@@ -62,11 +61,9 @@ function RootRoute() {
   return (
     <ThemeProvider>
       <TelemetryProvider>
-        <RelayProvider>
-          <CvViewReferrerProvider>
-            <Outlet />
-          </CvViewReferrerProvider>
-        </RelayProvider>
+        <CvViewReferrerProvider>
+          <Outlet />
+        </CvViewReferrerProvider>
       </TelemetryProvider>
     </ThemeProvider>
   );

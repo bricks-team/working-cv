@@ -1,6 +1,6 @@
 import { plainDateISO } from "temporal-polyfill/fns/Now";
 import { toString as formatDate } from "temporal-polyfill/fns/PlainDate";
-import type { CvDocument } from "@working-cv/cv-document";
+import { createPublicCvDocument, type CvDocument } from "@working-cv/cv-document";
 import {
   Box,
   Button,
@@ -45,6 +45,7 @@ import {
   updateAvatar,
 } from "~/lib/browser-api/client";
 import { downloadBlob } from "~/lib/download-blob";
+import { toCvViewData } from "~/lib/public-cv";
 import type { CvPdfData } from "~/lib/export-cv-pdf";
 import { applyCvPdfExportSelection, type CvPdfExportSelection } from "~/lib/pdf-export-options";
 import { DashboardEditPanel } from "./dashboard-edit-panel";
@@ -174,8 +175,7 @@ function DashboardEditorContent({
   const [commitRotateShareToken] = useMutation<DashboardEditorRotateCvShareTokenMutation>(
     RotateCvShareTokenMutation,
   );
-  const [pdfExportOptionsOpen, setPdfExportOptionsOpen] = useState(false);
-  const [pdfExportSession, setPdfExportSession] = useState(0);
+
   const [pdfSelection, setPdfSelection] = useState<CvPdfExportSelection | null>(null);
   const editor = useRef<HTMLDivElement>(null);
   const confirmation = useRef<AbortController | null>(null);
@@ -189,50 +189,29 @@ function DashboardEditorContent({
   );
   const positions = useMemo(
     () => orderItems(document.positions, document.positionOrder),
-    [document],
+    [document.positions, document.positionOrder],
   );
-  const projects = useMemo(() => orderItems(document.projects, document.projectOrder), [document]);
+  const projects = useMemo(
+    () => orderItems(document.projects, document.projectOrder),
+    [document.projects, document.projectOrder],
+  );
   const educations = useMemo(
     () => orderItems(document.educations, document.educationOrder),
-    [document],
+    [document.educations, document.educationOrder],
   );
   const certifications = useMemo(
     () => orderItems(document.certifications, document.certificationOrder),
-    [document],
+    [document.certifications, document.certificationOrder],
   );
-  const papers = useMemo(() => orderItems(document.papers, document.paperOrder), [document]);
-  const awards = useMemo(() => orderItems(document.awards, document.awardOrder), [document]);
+  const papers = useMemo(
+    () => orderItems(document.papers, document.paperOrder),
+    [document.papers, document.paperOrder],
+  );
+  const awards = useMemo(
+    () => orderItems(document.awards, document.awardOrder),
+    [document.awards, document.awardOrder],
+  );
   const profile = document.profile;
-  const cvPdfData = useMemo<CvPdfData>(() => {
-    const enabled = new Set(
-      document.sectionLayout.filter((section) => section.enabled).map(({ id }) => id),
-    );
-    return {
-      avatarUrl,
-      certifications: enabled.has("certifications")
-        ? certifications.filter((item) => item.showInCv)
-        : [],
-      papers: enabled.has("papers") ? papers.filter((item) => item.showInCv) : [],
-      awards: enabled.has("awards") ? awards.filter((item) => item.showInCv) : [],
-      educations: enabled.has("educations") ? educations.filter((item) => item.showInCv) : [],
-      positions: enabled.has("positions") ? positions.filter((item) => item.showInCv) : [],
-      profile,
-      projects: projects.filter((item) => item.showInCv && enabled.has(item.section ?? "projects")),
-      sectionLayout: document.sectionLayout,
-      username: handle,
-    };
-  }, [
-    papers,
-    awards,
-    certifications,
-    avatarUrl,
-    handle,
-    document.sectionLayout,
-    educations,
-    positions,
-    profile,
-    projects,
-  ]);
   const actions = useCvMutations({
     resumeId,
     onRequestDelete: handleRequestDelete,
@@ -523,39 +502,50 @@ function DashboardEditorContent({
     [commitSetPreferredLocale, create],
   );
 
-  const handleExportPdf = useCallback(async () => {
-    setPdfExportSession((session) => session + 1);
-    setPdfExportOptionsOpen(true);
-  }, []);
+  function handleExportPdf() {
+    const data: CvPdfData = {
+      ...toCvViewData(createPublicCvDocument(document)),
+      appearance: undefined,
+      avatarUrl,
+      username: handle,
+    };
+    overlay.open(({ isOpen, close, unmount }) => (
+      <PdfExportOptionsModal
+        data={data}
+        open={isOpen}
+        onClose={close}
+        onClosed={unmount}
+        initialSelection={pdfSelection ?? undefined}
+        onConfirm={(selection) => handleExportPdfSelection(data, selection)}
+      />
+    ));
+  }
 
-  const handleExportPdfSelection = useCallback(
-    async (selection: CvPdfExportSelection) => {
-      setPdfSelection(selection);
-      let exporter: Awaited<ReturnType<typeof loadCvPdfExporter>> | undefined;
-      try {
-        exporter = await loadCvPdfExporter();
-        const result = await exporter.exportCvPdf(applyCvPdfExportSelection(cvPdfData, selection));
-        if (result === "cancelled") return true;
-        create({
-          message:
-            result === "shared"
-              ? m.dashboard_snackbar_pdf_ready()
-              : m.dashboard_snackbar_pdf_exported(),
-        });
-        return true;
-      } catch (error) {
-        create({
-          message:
-            exporter && error instanceof exporter.PdfAvatarError
-              ? `${m.profile_form_export_pdf_options_profile_image()}: ${m.dashboard_snackbar_pdf_export_failed()}`
-              : m.dashboard_snackbar_pdf_export_failed(),
-          variant: "danger",
-        });
-        return false;
-      }
-    },
-    [create, cvPdfData],
-  );
+  async function handleExportPdfSelection(data: CvPdfData, selection: CvPdfExportSelection) {
+    setPdfSelection(selection);
+    let exporter: Awaited<ReturnType<typeof loadCvPdfExporter>> | undefined;
+    try {
+      exporter = await loadCvPdfExporter();
+      const result = await exporter.exportCvPdf(applyCvPdfExportSelection(data, selection));
+      if (result === "cancelled") return true;
+      create({
+        message:
+          result === "shared"
+            ? m.dashboard_snackbar_pdf_ready()
+            : m.dashboard_snackbar_pdf_exported(),
+      });
+      return true;
+    } catch (error) {
+      create({
+        message:
+          exporter && error instanceof exporter.PdfAvatarError
+            ? `${m.profile_form_export_pdf_options_profile_image()}: ${m.dashboard_snackbar_pdf_export_failed()}`
+            : m.dashboard_snackbar_pdf_export_failed(),
+        variant: "danger",
+      });
+      return false;
+    }
+  }
 
   const handleExportPdfIntent = useCallback(() => {
     void loadCvPdfExporter().catch(() => undefined);
@@ -724,15 +714,6 @@ function DashboardEditorContent({
           />
         ) : null}
       </>
-
-      <PdfExportOptionsModal
-        key={pdfExportSession}
-        data={cvPdfData}
-        initialSelection={pdfSelection ?? undefined}
-        onConfirm={handleExportPdfSelection}
-        onOpenChange={setPdfExportOptionsOpen}
-        open={pdfExportOptionsOpen}
-      />
     </Box>
   );
 }

@@ -15,6 +15,7 @@ import { PublicationSourceSetting } from "./publication-source-setting";
 import { DashboardEditor } from "./dashboard-editor";
 import { useEditorStatus } from "./editor-changes";
 import type { DashboardEditorSection } from "./dashboard-sections";
+import { useWorkspaceProfile } from "../-hooks/use-workspace-identity";
 import { isLanguagePreference } from "~/lib/i18n/language-preference";
 
 interface DashboardRootProps {
@@ -32,12 +33,18 @@ export function DashboardRoot(props: DashboardRootProps) {
   );
 }
 
-function loadDocument(source: DashboardContent_viewer$data["document"]) {
+function loadDocument(
+  source: DashboardContent_viewer$data["document"],
+  parsed: ReturnType<typeof useWorkspaceProfile>["parsed"],
+) {
   const revision = source?.revision ?? 0;
+  let document: CvDocument;
+  if (!source) document = createEmptyCvDocument();
+  else if (parsed?.payload === source.payload && parsed.version === source.version)
+    document = parsed.document;
+  else document = parseCvDocumentPayload(source.payload, source.version);
   return {
-    document: source
-      ? parseCvDocumentPayload(source.payload, source.version)
-      : createEmptyCvDocument(),
+    document,
     revision,
     sourceRevision: revision,
   };
@@ -46,13 +53,14 @@ function loadDocument(source: DashboardContent_viewer$data["document"]) {
 function DashboardContent({ activeSection, avatarUrl, handle, resumeId }: DashboardRootProps) {
   const { viewer } = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    { resumeId },
+    { resumeId, editing: true },
     { fetchPolicy: "store-or-network" },
   );
 
   const data = useFragment<DashboardContent_viewer$key>(DashboardContentFragment, viewer);
+  const { parsed } = useWorkspaceProfile();
   const status = useEditorStatus();
-  const [snapshot, setSnapshot] = useState(() => loadDocument(data?.document));
+  const [snapshot, setSnapshot] = useState(() => loadDocument(data?.document, parsed));
   const setDocument = useCallback((document: CvDocument, revision: number) => {
     setSnapshot((current) => ({ ...current, document, revision }));
   }, []);
@@ -60,7 +68,7 @@ function DashboardContent({ activeSection, avatarUrl, handle, resumeId }: Dashbo
     return null;
   }
   const newer = (data.document?.revision ?? 0) > snapshot.revision;
-  if (newer && status === "clean") setSnapshot(loadDocument(data.document));
+  if (newer && status === "clean") setSnapshot(loadDocument(data.document, parsed));
   const publication = (resumeId ?? null) === data.publicationResumeId ? data.publicSnapshot : null;
   const locale = data.preferredLocale ?? "auto";
 
