@@ -9,6 +9,9 @@ import type { Locale } from "~/paraglide/runtime";
 import { LegalLanguageSelector } from "./legal-language-selector";
 import { SiteHeader } from "./site-header";
 
+const footerLinkClassName =
+  "inline-flex min-h-control-height-large sm:min-h-dimension-6 items-center rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color";
+
 type DocumentPageProps =
   | {
       readonly children: ReactNode;
@@ -30,7 +33,7 @@ export function DocumentPage({ children, locale, markdown, onLocaleChange }: Doc
         <LegalLanguageSelector locale={locale} onLocaleChange={onLocaleChange} />
       </SiteHeader>
 
-      <Box className="mx-auto w-full max-w-4xl flex-1 px-global-gutter py-10 sm:py-14">
+      <Box className="mx-auto w-full max-w-4xl flex-1 wrap-anywhere px-global-gutter py-dimension-10 sm:py-dimension-14">
         {markdown ? (
           <article className="prose-article">
             <Markdown
@@ -50,7 +53,7 @@ export function DocumentPage({ children, locale, markdown, onLocaleChange }: Doc
                   );
                 },
                 table: ({ children: tableChildren }) => (
-                  <div className="mt-5">
+                  <div className="mt-dimension-4">
                     <p className="mb-dimension-2 text-caption text-text-secondary sm:hidden">
                       {m.legal_table_scroll({}, { locale })}
                     </p>
@@ -71,36 +74,23 @@ export function DocumentPage({ children, locale, markdown, onLocaleChange }: Doc
         )}
       </Box>
 
-      <Box as="footer" className="border-border border-t py-6">
+      <Box as="footer" className="border-border border-t py-dimension-4 sm:py-dimension-6">
         <Flex
           aria-label={m.information_navigation_label({}, { locale })}
           as="nav"
-          className="mx-auto w-full max-w-4xl px-global-gutter text-sm text-text-secondary"
-          gap="x4"
+          className="mx-auto w-full max-w-4xl gap-x-dimension-4 gap-y-dimension-1 px-global-gutter text-body-small text-text-secondary"
           wrap="wrap"
         >
-          <Link
-            className="inline-flex min-h-6 items-center rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-            to={routes.faq}
-          >
+          <Link className={footerLinkClassName} to={routes.faq}>
             {m.information_faq({}, { locale })}
           </Link>
-          <Link
-            className="inline-flex min-h-6 items-center rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-            to={routes.support}
-          >
+          <Link className={footerLinkClassName} to={routes.support}>
             {m.information_support({}, { locale })}
           </Link>
-          <Link
-            className="inline-flex min-h-6 items-center rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-            to={routes.legals.privacy}
-          >
+          <Link className={footerLinkClassName} to={routes.legals.privacy}>
             {m.legal_privacy_policy_title({}, { locale })}
           </Link>
-          <Link
-            className="inline-flex min-h-6 items-center rounded-control-small outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-            to={routes.legals.terms}
-          >
+          <Link className={footerLinkClassName} to={routes.legals.terms}>
             {m.legal_terms_title({}, { locale })}
           </Link>
         </Flex>

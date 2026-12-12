@@ -1,9 +1,10 @@
 import { Box, Button, Callout, VStack } from "@working-cv/design-system";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ProfileImportDraft } from "~/lib/profile-import";
 import { m } from "~/paraglide/messages";
 import { EmploymentTypeSelect } from "./employment-type-select";
-import { ImportSelectionItem } from "./import-selection-item";
+import { DialogSelectionGroup, DialogSelectionItem } from "./import-selection-item";
+import { SettingsRow, settingsActionClassName } from "./settings-layout";
 import { ProfileImportDialog, type ProfileImportProps } from "./profile-import-dialog";
 
 function selectionKey(section: string, index?: number) {
@@ -60,17 +61,12 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
 
   return (
     <>
-      <div
-        className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
-        data-dashboard-settings-row=""
+      <SettingsRow
+        title={m.profile_form_resume_import_title()}
+        description={m.profile_form_resume_import_description()}
       >
-        <Box className="min-w-0 flex-1">
-          <p className="text-label font-medium">{m.profile_form_resume_import_title()}</p>
-          <p className="mt-dimension-1 text-body-small text-foreground-muted">
-            {m.profile_form_resume_import_description()}
-          </p>
-        </Box>
         <Button
+          className={settingsActionClassName}
           disabled={!onImport || parsing || draft != null}
           loading={parsing}
           onClick={() => fileInputRef.current?.click()}
@@ -79,7 +75,7 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
         >
           {m.profile_form_resume_import_action()}
         </Button>
-      </div>
+      </SettingsRow>
       <input
         ref={fileInputRef}
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -126,7 +122,7 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
         title={m.profile_form_resume_review_title()}
       >
         {draft ? (
-          <VStack gap="x5">
+          <VStack gap="x4">
             {draft.warnings.skippedSections > 0 ? (
               <Callout tone="warning">
                 {m.profile_form_resume_skipped_warning({
@@ -135,8 +131,8 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
               </Callout>
             ) : null}
             {draft.profile ? (
-              <ImportGroup title={m.profile_form_import_profile_section()}>
-                <ImportSelectionItem
+              <DialogSelectionGroup title={m.profile_form_import_profile_section()}>
+                <DialogSelectionItem
                   checked={selected.has("profile")}
                   description={
                     draft.profile.bio ||
@@ -147,15 +143,15 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
                   label={draft.profile.displayName || m.profile_form_import_profile_section()}
                   onCheckedChange={(checked) => toggleSelection("profile", checked)}
                 />
-              </ImportGroup>
+              </DialogSelectionGroup>
             ) : null}
             {draft.positions.length ? (
-              <ImportGroup title={m.profile_form_import_positions_section()}>
+              <DialogSelectionGroup title={m.profile_form_import_positions_section()}>
                 {draft.positions.map((position, index) => {
                   const key = selectionKey("position", index);
                   return (
                     <Box key={key}>
-                      <ImportSelectionItem
+                      <DialogSelectionItem
                         checked={selected.has(key)}
                         description={[position.company, position.startDate, position.endDate]
                           .filter(Boolean)
@@ -163,33 +159,35 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
                         label={position.role}
                         onCheckedChange={(checked) => toggleSelection(key, checked)}
                       />
-                      {position.description ? (
-                        <p className="mb-dimension-2 ml-dimension-8 text-body-small whitespace-pre-wrap wrap-anywhere">
-                          {position.description}
-                        </p>
-                      ) : null}
-                      <EmploymentTypeSelect
-                        aria-label={`${m.position_form_employment_type()} ${index + 1} · ${position.company} · ${position.role}`}
-                        className="ml-dimension-8 w-[calc(100%-var(--dimension-8))]"
-                        disabled={!selected.has(key)}
-                        onValueChange={(value) =>
-                          setDraft(
-                            (current) =>
-                              current && {
-                                ...current,
-                                positions: current.positions.map((item, itemIndex) =>
-                                  itemIndex === index ? { ...item, employmentType: value } : item,
-                                ),
-                              },
-                          )
-                        }
-                        size="small"
-                        value={position.employmentType}
-                      />
+                      <VStack className="ps-dimension-9 pe-dimension-2" gap="x2">
+                        {position.description ? (
+                          <p className="text-body-small whitespace-pre-wrap wrap-anywhere">
+                            {position.description}
+                          </p>
+                        ) : null}
+                        <EmploymentTypeSelect
+                          aria-label={`${m.position_form_employment_type()} ${index + 1} · ${position.company} · ${position.role}`}
+                          className="w-full"
+                          disabled={!selected.has(key)}
+                          onValueChange={(value) =>
+                            setDraft(
+                              (current) =>
+                                current && {
+                                  ...current,
+                                  positions: current.positions.map((item, itemIndex) =>
+                                    itemIndex === index ? { ...item, employmentType: value } : item,
+                                  ),
+                                },
+                            )
+                          }
+                          size="small"
+                          value={position.employmentType}
+                        />
+                      </VStack>
                     </Box>
                   );
                 })}
-              </ImportGroup>
+              </DialogSelectionGroup>
             ) : null}
             <SimpleImportGroups
               draft={draft}
@@ -200,21 +198,6 @@ export function ResumeFileImport({ onImport }: ProfileImportProps) {
         ) : null}
       </ProfileImportDialog>
     </>
-  );
-}
-
-function ImportGroup({
-  children,
-  title,
-}: {
-  readonly children: ReactNode;
-  readonly title: string;
-}) {
-  return (
-    <Box>
-      <p className="mb-dimension-2 text-label font-semibold">{title}</p>
-      <VStack gap="x2">{children}</VStack>
-    </Box>
   );
 }
 
@@ -230,11 +213,11 @@ function SimpleImportGroups({
   return (
     <>
       {draft.educations.length ? (
-        <ImportGroup title={m.profile_form_import_educations_section()}>
+        <DialogSelectionGroup title={m.profile_form_import_educations_section()}>
           {draft.educations.map((item, index) => {
             const key = selectionKey("education", index);
             return (
-              <ImportSelectionItem
+              <DialogSelectionItem
                 checked={selected.has(key)}
                 description={item.degree}
                 key={key}
@@ -243,14 +226,14 @@ function SimpleImportGroups({
               />
             );
           })}
-        </ImportGroup>
+        </DialogSelectionGroup>
       ) : null}
       {draft.certifications.length ? (
-        <ImportGroup title={m.profile_form_import_certifications_section()}>
+        <DialogSelectionGroup title={m.profile_form_import_certifications_section()}>
           {draft.certifications.map((item, index) => {
             const key = selectionKey("certification", index);
             return (
-              <ImportSelectionItem
+              <DialogSelectionItem
                 checked={selected.has(key)}
                 description={item.issuer}
                 key={key}
@@ -259,14 +242,14 @@ function SimpleImportGroups({
               />
             );
           })}
-        </ImportGroup>
+        </DialogSelectionGroup>
       ) : null}
       {draft.projects.length ? (
-        <ImportGroup title={m.profile_form_import_projects_section()}>
+        <DialogSelectionGroup title={m.profile_form_import_projects_section()}>
           {draft.projects.map((item, index) => {
             const key = selectionKey("project", index);
             return (
-              <ImportSelectionItem
+              <DialogSelectionItem
                 checked={selected.has(key)}
                 description={item.description}
                 key={key}
@@ -275,7 +258,7 @@ function SimpleImportGroups({
               />
             );
           })}
-        </ImportGroup>
+        </DialogSelectionGroup>
       ) : null}
     </>
   );

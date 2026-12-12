@@ -17,11 +17,16 @@ export function FocusedPageShell({
     <Flex
       align="center"
       as="section"
-      className={cn("min-h-dvh w-full px-global-gutter py-12 sm:py-16", className)}
+      className={cn(
+        "min-h-dvh w-full px-global-gutter py-dimension-12 sm:py-dimension-16",
+        className,
+      )}
       justify="center"
       {...props}
     >
-      <Box className={cn("w-full", contentSize === "narrow" ? "max-w-90" : "max-w-xl")}>
+      <Box
+        className={cn("w-full wrap-anywhere", contentSize === "narrow" ? "max-w-90" : "max-w-xl")}
+      >
         {children}
       </Box>
     </Flex>

@@ -39,7 +39,7 @@ export function AccountDeletionDialog({
         <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} disabled={deleting} />
         <Box
           as="form"
-          className="flex min-h-0 flex-1 flex-col"
+          className="flex min-h-0 flex-1 flex-col wrap-anywhere"
           onSubmit={(event) => {
             event.preventDefault();
             if (!matches || deleting) return;
@@ -69,8 +69,9 @@ export function AccountDeletionDialog({
               </Field.Root>
             </VStack>
           </Dialog.Body>
-          <Dialog.Footer>
+          <Dialog.Footer className="@container">
             <Button
+              className="@max-[16rem]:w-full"
               disabled={deleting}
               onClick={() => onOpenChange(false)}
               type="button"
@@ -79,6 +80,7 @@ export function AccountDeletionDialog({
               {m.account_delete_cancel()}
             </Button>
             <Button
+              className="h-auto min-h-control-height-medium py-dimension-1-5 whitespace-normal @max-[16rem]:w-full"
               disabled={!matches || deleting}
               loading={deleting}
               type="submit"

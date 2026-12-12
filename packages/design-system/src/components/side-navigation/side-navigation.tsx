@@ -160,7 +160,7 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<"div">>(
       ref: [observeScroll, forwardedRef],
       props: {
         className: cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-2 pb-6 [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
+          "flex min-h-0 flex-1 flex-col gap-dimension-2 overflow-y-auto px-dimension-2 pt-dimension-2 pb-dimension-6 [scrollbar-color:var(--background-side-navigation-scrollbar)_transparent] [scrollbar-width:thin] transition-[gap,box-shadow,padding] duration-normal motion-reduce:transition-none data-[scrolled]:shadow-[inset_0_1px_0_0_var(--stroke-neutral-muted)] group-data-[side-navigation-state=collapsed]/side-navigation:gap-0 group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5 group-data-[side-navigation-state=collapsed]/side-navigation:[scrollbar-width:none]",
           className,
         ),
         "data-scrolled": scrolled ? "" : undefined,
@@ -178,7 +178,7 @@ Content.displayName = "SideNavigation.Content";
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, ...props }, ref) => (
   <Box
     className={cn(
-      "flex shrink-0 flex-col gap-dimension-1 p-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
+      "flex shrink-0 flex-col gap-dimension-1 p-dimension-2 empty:hidden transition-[padding] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:px-dimension-2-5",
       className,
     )}
     ref={ref}
@@ -197,7 +197,7 @@ const GroupLabel = forwardRef<HTMLDivElement, ComponentProps<"div">>(
     <Flex
       align="center"
       className={cn(
-        "pointer-events-none h-dimension-8 shrink-0 truncate px-1.5 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
+        "pointer-events-none h-dimension-8 shrink-0 truncate px-dimension-2 text-body-small font-semibold text-foreground-muted opacity-100 transition-[margin,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mt-dimension-8 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
         className,
       )}
       ref={ref}
@@ -237,7 +237,7 @@ interface SideNavigationItemProps extends Omit<
 }
 
 const itemClassName =
-  "group/side-navigation-item relative flex h-control-height-medium w-full items-center gap-3 overflow-hidden rounded-navigation-item border-0 bg-transparent px-2 text-left outline-none transition-[background-color,transform] duration-fast ease-easing-standard [scroll-margin-block:var(--dimension-2)_var(--dimension-6)] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-fast [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover motion-safe:active:not-disabled:scale-[0.99] active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
+  "group/side-navigation-item relative flex h-control-height-medium w-full shrink-0 items-center gap-dimension-2 overflow-hidden rounded-navigation-item border-0 bg-transparent px-dimension-2 text-left outline-none transition-[background-color,transform] duration-fast ease-easing-standard [scroll-margin-block:var(--dimension-2)_var(--dimension-6)] motion-reduce:transition-none before:absolute before:inset-0 before:rounded-navigation-item before:transition-[background-color,box-shadow] before:duration-fast [@media(hover:hover)]:hover:not-disabled:before:bg-background-transparent-hover motion-safe:active:not-disabled:scale-[0.99] active:not-disabled:before:bg-background-transparent-pressed focus-visible:before:ring-[length:var(--focus-ring-width)] focus-visible:before:ring-inset focus-visible:before:ring-focus-ring-color disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed data-[current]:before:bg-background-transparent-selected data-[current]:active:not-disabled:before:bg-background-transparent-selected-pressed";
 
 const Item = forwardRef<HTMLElement, SideNavigationItemProps>(
   ({ children, className, current = false, disabled = false, onClick, render, ...props }, ref) => {
@@ -294,7 +294,7 @@ const ItemLabel = forwardRef<HTMLSpanElement, ComponentProps<"span">>(
     return (
       <span
         className={cn(
-          "relative min-w-0 flex-1 truncate p-1.5 pl-9 text-body-small font-medium text-foreground-muted transition-[color,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
+          "relative min-w-0 flex-1 truncate pl-dimension-9 text-body-small font-medium text-foreground-muted transition-[color,opacity] duration-normal motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
@@ -318,7 +318,7 @@ const ItemPrefixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 left-2 z-10 inline-flex size-5 -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
+          "absolute top-1/2 left-dimension-2 z-10 inline-flex size-component-icon-medium -translate-y-1/2 shrink-0 text-foreground-placeholder transition-colors duration-normal motion-reduce:transition-none [&>svg]:size-full",
           current && "text-foreground-neutral",
           disabled && "text-foreground-disabled",
           className,
@@ -338,7 +338,7 @@ const ItemSuffixIcon = forwardRef<HTMLSpanElement, SideNavigationItemIconProps>(
     <span
       aria-hidden="true"
       className={cn(
-        "relative z-10 inline-flex size-4 shrink-0 rotate-180 text-foreground-placeholder transition-[transform,opacity] duration-normal motion-reduce:transition-none group-data-[open]/side-navigation-item:rotate-0 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0 [&>svg]:size-full",
+        "relative z-10 inline-flex size-component-icon-small shrink-0 rotate-180 text-foreground-placeholder transition-[transform,opacity] duration-normal motion-reduce:transition-none group-data-[open]/side-navigation-item:rotate-0 group-data-[side-navigation-state=collapsed]/side-navigation:opacity-0 [&>svg]:size-full",
         className,
       )}
       ref={ref}

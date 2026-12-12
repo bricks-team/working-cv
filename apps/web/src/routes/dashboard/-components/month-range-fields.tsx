@@ -66,7 +66,7 @@ export function MonthField({
               aria-describedby={error ? `${id}-error` : undefined}
               aria-invalid={Boolean(error)}
               aria-label={[label, value ?? placeholder].filter(Boolean).join(" ")}
-              className="w-full"
+              className="w-full tabular-nums"
               data-placeholder={!value && !disabled ? "" : undefined}
               disabled={disabled}
               id={id}
@@ -89,7 +89,6 @@ export function MonthField({
               onChange(null);
               trigger.current?.focus();
             }}
-            size="small"
             type="button"
             variant="ghost"
           />
@@ -126,7 +125,10 @@ export function MonthRangeFields({
   if (error === "reversed") endError = m.date_picker_reversed();
   return (
     <>
-      <Grid className="sm:grid-cols-2" gap="x4">
+      <Grid
+        className="sm:grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(40)),1fr))]"
+        gap="x4"
+      >
         <MonthField
           error={error === "startRequired" ? m.date_picker_start_required() : undefined}
           label={startDateLabel}

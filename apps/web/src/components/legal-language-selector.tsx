@@ -28,10 +28,10 @@ export function LegalLanguageSelector({ locale, onLocaleChange }: LegalLanguageS
     >
       <Select.Trigger
         aria-label={m.legal_language_selector_label({}, { locale })}
-        className="max-sm:before:absolute max-sm:before:-inset-y-dimension-2 max-sm:before:inset-x-0 max-sm:before:content-['']"
+        className="max-sm:before:absolute max-sm:before:-inset-y-dimension-1 max-sm:before:inset-x-0 max-sm:before:content-['']"
         render={
           <Button
-            size="small"
+            size="large"
             suffix={<SelectorIcon />}
             type="button"
             variant="outline"
@@ -47,7 +47,7 @@ export function LegalLanguageSelector({ locale, onLocaleChange }: LegalLanguageS
             <Select.List>
               {languageOptions.map(([optionLocale, label]) => (
                 <Select.Item
-                  className="min-h-control-height-small text-body-small"
+                  className="min-h-control-height-xlarge whitespace-nowrap text-body-small sm:min-h-control-height-medium"
                   key={optionLocale}
                   value={optionLocale}
                 >

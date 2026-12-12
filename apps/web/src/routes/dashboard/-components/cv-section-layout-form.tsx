@@ -56,7 +56,7 @@ export function CvSectionLayoutForm({
         renderItem={({ id, enabled }) => (
           <Switch
             checked={enabled}
-            className="w-full min-w-0 justify-between gap-dimension-2 break-words"
+            className="flex w-full min-w-0 justify-between wrap-anywhere"
             disabled={saving}
             label={labels[id]}
             labelPosition="start"

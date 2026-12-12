@@ -11,83 +11,92 @@ const OPERATOR_NAME = "나일론브릭스";
 const OPERATOR_ADDRESS = "대한민국 서울특별시 송파구 석촌동 175-12";
 const OPERATOR_REGISTRATION = "866-25-01886";
 
+const sectionHeadingClassName =
+  "border-b border-stroke-neutral pb-dimension-2 text-balance font-semibold text-heading text-text-primary";
+
+const cardClassName =
+  "rounded-container border border-border bg-background-layer-elevated p-dimension-4 sm:p-dimension-5";
+
 export function SupportContent({ locale }: { readonly locale: Locale }) {
   const contactRows = [
+    [m.support_contact_email({}, { locale }), SUPPORT_EMAIL, `mailto:${SUPPORT_EMAIL}`],
+    [
+      m.support_contact_phone({}, { locale }),
+      SUPPORT_PHONE,
+      `tel:${SUPPORT_PHONE.replaceAll("-", "")}`,
+    ],
     [m.support_contact_operator({}, { locale }), OPERATOR_NAME],
     [m.support_contact_registration({}, { locale }), OPERATOR_REGISTRATION],
     [m.support_contact_address({}, { locale }), OPERATOR_ADDRESS],
   ] as const;
 
   return (
-    <article aria-labelledby="support-heading">
+    <article
+      aria-labelledby="support-heading"
+      className="flex flex-col gap-dimension-10 sm:gap-dimension-12"
+    >
       <h1 className="text-balance font-semibold text-title text-text-primary" id="support-heading">
         {m.support_title({}, { locale })}
       </h1>
-      <section aria-labelledby="support-contact-heading" className="mt-8">
-        <h2 className="text-heading font-semibold text-text-primary" id="support-contact-heading">
+      <section aria-labelledby="support-contact-heading" className="flex flex-col gap-dimension-4">
+        <h2 className={sectionHeadingClassName} id="support-contact-heading">
           {m.support_contact_title({}, { locale })}
         </h2>
-        <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
-        <Box className="mt-dimension-4 rounded-container border border-border bg-background-layer-elevated p-5">
-          <dl className="grid grid-cols-1 gap-dimension-1 text-sm max-sm:[&_dt]:mt-dimension-3 max-sm:[&>dt:first-child]:mt-0 sm:grid-cols-[max-content_1fr] sm:gap-y-dimension-3 sm:gap-x-dimension-6">
-            <dt className="text-text-tertiary">{m.support_contact_email({}, { locale })}</dt>
-            <dd className="m-0 text-text-primary">
-              <a
-                className="rounded-control-small underline underline-offset-2 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-                href={`mailto:${SUPPORT_EMAIL}`}
+        <Box className={cardClassName}>
+          <dl className="grid grid-cols-1 gap-dimension-4 text-body-small sm:grid-cols-[max-content_minmax(0,1fr)] sm:gap-x-dimension-6 sm:gap-y-dimension-3">
+            {contactRows.map(([label, value, href]) => (
+              <div
+                className="grid gap-y-dimension-1 sm:col-span-full sm:grid-cols-subgrid"
+                key={label}
               >
-                {SUPPORT_EMAIL}
-              </a>
-            </dd>
-            <dt className="text-text-tertiary">{m.support_contact_phone({}, { locale })}</dt>
-            <dd className="m-0 text-text-primary">
-              <a
-                className="rounded-control-small underline underline-offset-2 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
-                href={`tel:${SUPPORT_PHONE.replaceAll("-", "")}`}
-              >
-                {SUPPORT_PHONE}
-              </a>
-            </dd>
-            {contactRows.map(([label, value]) => (
-              <Box className="contents" key={label}>
                 <dt className="text-text-tertiary">{label}</dt>
-                <dd className="m-0 text-text-primary">{value}</dd>
-              </Box>
+                <dd className="m-0 text-text-primary">
+                  {href ? (
+                    <a
+                      className="rounded-control-small underline underline-offset-2 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
+                      href={href}
+                    >
+                      {value}
+                    </a>
+                  ) : (
+                    value
+                  )}
+                </dd>
+              </div>
             ))}
           </dl>
-          <p className="mt-dimension-4 text-body-small text-text-secondary">
+          <p className="mt-dimension-4 text-body-small text-text-secondary leading-relaxed">
             {m.support_response_note({}, { locale })}
           </p>
         </Box>
       </section>
 
-      <section aria-labelledby="support-rights-heading" className="mt-12">
-        <h2 className="text-heading font-semibold text-text-primary" id="support-rights-heading">
+      <section aria-labelledby="support-rights-heading" className="flex flex-col gap-dimension-4">
+        <h2 className={sectionHeadingClassName} id="support-rights-heading">
           {m.support_rights_title({}, { locale })}
         </h2>
-        <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
-        <p className="mt-dimension-4 text-sm text-text-secondary leading-relaxed">
+        <p className="text-body-small text-text-secondary leading-relaxed">
           {m.support_rights_description({}, { locale })}
         </p>
-        <ul className="mt-dimension-4 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
-          <li className="rounded-container border border-border bg-background-layer-elevated p-5">
-            <h3 className="font-medium text-base text-text-primary">
+        <ul className="grid list-none grid-cols-1 gap-dimension-4 p-0 sm:grid-cols-2">
+          <li className={cardClassName}>
+            <h3 className="font-medium text-body text-text-primary">
               {m.support_rights_export({}, { locale })}
             </h3>
-            <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+            <p className="mt-dimension-2 text-body-small text-text-secondary leading-relaxed">
               {m.support_rights_export_description({}, { locale })}
             </p>
           </li>
-          <li className="rounded-container border border-border bg-background-layer-elevated p-5">
-            <h3 className="font-medium text-base text-text-primary">
+          <li className={cardClassName}>
+            <h3 className="font-medium text-body text-text-primary">
               {m.support_rights_delete({}, { locale })}
             </h3>
-            <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+            <p className="mt-dimension-2 text-body-small text-text-secondary leading-relaxed">
               {m.support_rights_delete_description({}, { locale })}
             </p>
           </li>
         </ul>
-        <p className="mt-dimension-4 text-sm text-text-secondary">
+        <p className="text-body-small text-text-secondary">
           <Link
             className="rounded-control-small underline underline-offset-2 outline-none [@media(hover:hover)]:hover:text-text-primary focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color"
             to={routes.legals.privacy}
@@ -97,12 +106,11 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
         </p>
       </section>
 
-      <section aria-labelledby="support-report-heading" className="mt-12">
-        <h2 className="text-heading font-semibold text-text-primary" id="support-report-heading">
+      <section aria-labelledby="support-report-heading" className="flex flex-col gap-dimension-4">
+        <h2 className={sectionHeadingClassName} id="support-report-heading">
           {m.support_report_title({}, { locale })}
         </h2>
-        <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
-        <p className="mt-dimension-4 text-sm text-text-secondary leading-relaxed">
+        <p className="text-body-small text-text-secondary leading-relaxed">
           {m.support_report_description({}, { locale })}
         </p>
       </section>

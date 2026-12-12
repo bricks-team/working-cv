@@ -8,17 +8,18 @@ export function SiteHeader({ children, homeLabel }: { children: ReactNode; homeL
     <Box as="header" className="border-b border-stroke-neutral bg-background-layer">
       <Flex
         align="center"
-        className="mx-auto min-h-14 w-full max-w-4xl gap-2 px-global-gutter py-2"
+        className="mx-auto min-h-dimension-14 w-full max-w-4xl px-global-gutter py-dimension-2"
+        gap="x2"
         justify="between"
         wrap="wrap"
       >
         <Button.Link
-          className="-ml-dimension-3-5"
+          className="-ml-dimension-3-5 border-0"
           render={<Link aria-label={homeLabel} to="/" />}
           size="large"
           variant="ghost"
         >
-          <WorkingCvWordmark className="h-3 w-auto" />
+          <WorkingCvWordmark className="h-dimension-3 w-auto" />
         </Button.Link>
         {children}
       </Flex>

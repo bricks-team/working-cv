@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7246c064ae9ccde7cba26167d3b50c7e>>
+ * @generated SignedSource<<b8510d7b68ecffc306d5eee63496d75c>>
  * @lightSyntaxTransform
  */
 
@@ -230,12 +230,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a2fe71680912bf9c063fc7b1cca7be73",
+    "cacheID": "796101a1c2adf0db6732e6472d18d3e8",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery(\n  $resumeId: ID\n) {\n  viewer {\n    publicationResumeId\n    savedVersions {\n      id\n      name\n    }\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer_3JsoTa\n    id\n  }\n}\n\nfragment DashboardContent_viewer_3JsoTa on Cv {\n  id\n  ...PublicationSource_viewer\n  publicationResumeId\n  preferredLocale\n  document(resumeId: $resumeId) {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n\nfragment PublicationSource_viewer on Cv {\n  publicationResumeId\n  savedVersions {\n    id\n    name\n  }\n  shareToken\n  publicSnapshot {\n    payload\n    publicUrlEnabled\n  }\n}\n"
+    "text": "query DashboardQuery(\n  $resumeId: ID\n) {\n  viewer {\n    publicationResumeId\n    savedVersions {\n      id\n      name\n    }\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer_3JsoTa\n    id\n  }\n}\n\nfragment DashboardContent_viewer_3JsoTa on Cv {\n  id\n  ...PublicationSource_viewer\n  publicationResumeId\n  preferredLocale\n  document(resumeId: $resumeId) {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n\nfragment PublicationSource_viewer on Cv {\n  publicationResumeId\n  savedVersions {\n    id\n    name\n  }\n  shareToken\n  publicSnapshot {\n    publicUrlEnabled\n  }\n}\n"
   }
 };
 })();

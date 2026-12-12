@@ -48,7 +48,7 @@ function Content({
         <BaseMenu.Popup
           className={cn(
             floatingSurfaceBaseClassName,
-            "z-dropdown w-60 max-h-120 overflow-y-auto rounded-overlay scroll-py-dimension-2 p-dimension-2 text-body-small font-normal shadow-elevation-overlay",
+            "z-dropdown w-60 max-h-[min(var(--available-height),30rem)] overflow-y-auto rounded-overlay scroll-py-dimension-2 p-dimension-2 text-body-small font-normal shadow-elevation-overlay",
             anchoredFloatingSurfaceMotionClassName,
             matchReferenceWidth && "min-w-[var(--anchor-width)]",
             className,

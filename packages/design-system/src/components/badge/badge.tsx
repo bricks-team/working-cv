@@ -64,7 +64,7 @@ export function badgeClassNames({
   variant = "weak",
 }: BadgeStyleOptions = {}) {
   return cn(
-    "inline-flex box-border items-center text-start antialiased",
+    "inline-flex min-w-0 box-border items-center text-start antialiased",
     sizes[size],
     variant === "weak" ? "font-medium" : "font-semibold",
     variants[variant][tone],

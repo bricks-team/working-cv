@@ -143,24 +143,26 @@ export function ProfileForm({
     >
       <ChangesTracker values={values} track={changes.track} />
       <VStack inert={saving || undefined} className="p-dimension-5" gap="x5">
-        <HStack align="center" gap="x3">
-          <Avatar className="ring-1 ring-stroke-neutral-muted" size="40">
-            {avatarUrl ? <Avatar.Image alt={m.profile_form_avatar()} src={avatarUrl} /> : null}
-            <Avatar.Fallback>{avatarFallback.charAt(0).toUpperCase()}</Avatar.Fallback>
-          </Avatar>
-          <VStack className="min-w-0 flex-1" gap="x1">
-            <span className="font-medium text-body-small text-text-primary leading-5">
-              {m.profile_form_avatar()}
-            </span>
-            <span className="text-caption text-text-tertiary leading-4">
-              {m.profile_form_avatar_description()}
-            </span>
-            {avatarError ? (
-              <span className="text-caption text-foreground-critical leading-4" role="alert">
-                {avatarError}
+        <HStack align="center" gap="x3" wrap="wrap">
+          <HStack align="center" className="min-w-0 flex-auto" gap="x3">
+            <Avatar className="ring-1 ring-stroke-neutral-muted" size="40">
+              {avatarUrl ? <Avatar.Image alt={m.profile_form_avatar()} src={avatarUrl} /> : null}
+              <Avatar.Fallback>{avatarFallback.charAt(0).toUpperCase()}</Avatar.Fallback>
+            </Avatar>
+            <VStack className="min-w-0 flex-1" gap="x1">
+              <span className="font-medium text-body-small text-text-primary leading-5">
+                {m.profile_form_avatar()}
               </span>
-            ) : null}
-          </VStack>
+              <span className="text-caption text-text-tertiary leading-4">
+                {m.profile_form_avatar_description()}
+              </span>
+              {avatarError ? (
+                <span className="text-caption text-foreground-critical leading-4" role="alert">
+                  {avatarError}
+                </span>
+              ) : null}
+            </VStack>
+          </HStack>
           <input
             accept="image/png,image/jpeg,image/webp"
             aria-hidden="true"
@@ -187,7 +189,7 @@ export function ProfileForm({
             tabIndex={-1}
             type="file"
           />
-          <HStack gap="x1">
+          <HStack className="ml-auto" gap="x1" justify="end" wrap="wrap">
             {avatarUrl ? (
               <Button
                 disabled={avatarBusy}
@@ -355,13 +357,13 @@ export function ProfileForm({
                     >
                       <Button
                         static
-                        className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-2 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent [&>span]:w-full"
+                        className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
                         onClick={(event) => openLinkDialog(event.currentTarget, link._id)}
                         size="small"
                         type="button"
                         variant="ghost"
                       >
-                        <Button.Label className="min-w-0 text-left">
+                        <Button.Label className="grid grid-cols-1 gap-dimension-1 text-left">
                           <span className="block truncate font-medium text-body-small text-text-primary leading-5">
                             {link.label}
                           </span>

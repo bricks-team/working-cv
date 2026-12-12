@@ -21,9 +21,16 @@ export function SettingsTabList() {
     account: m.profile_form_section_account(),
   };
   return (
-    <ChipTab.List aria-label={m.profile_form_settings_tabs()} className="mb-dimension-6">
+    <ChipTab.List
+      aria-label={m.profile_form_settings_tabs()}
+      className="@container mb-dimension-4 flex sm:mb-dimension-6"
+    >
       {settingsTabs.map((value) => (
-        <ChipTab.Trigger key={value} value={value}>
+        <ChipTab.Trigger
+          className="text-balance @max-xl:grow @max-xl:basis-1/4 @max-xl:p-dimension-1-5"
+          key={value}
+          value={value}
+        >
           {labels[value]}
         </ChipTab.Trigger>
       ))}

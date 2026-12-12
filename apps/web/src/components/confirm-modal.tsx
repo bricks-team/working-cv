@@ -86,12 +86,12 @@ export function ConfirmModal({
         <Dialog.Header>
           <Dialog.Title>{title}</Dialog.Title>
           {description ? <Dialog.Description>{description}</Dialog.Description> : null}
-          {status === "failed" ? (
-            <Callout role="alert" tone="critical">
-              {errorLabel}
-            </Callout>
-          ) : null}
         </Dialog.Header>
+        {status === "failed" ? (
+          <Callout className="mx-dimension-5 mb-dimension-3 shrink-0" role="alert" tone="critical">
+            {errorLabel}
+          </Callout>
+        ) : null}
         {children(
           <Dialog.Footer>
             <Button disabled={saving} onClick={cancel} type="button" variant="ghost">

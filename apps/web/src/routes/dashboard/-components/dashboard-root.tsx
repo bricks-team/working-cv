@@ -80,9 +80,7 @@ function DashboardContent({ activeSection, avatarUrl, handle, resumeId }: Dashbo
       discoverable={Boolean(publication?.discoverable)}
       publicUrlEnabled={publication?.publicUrlEnabled ?? true}
       shareToken={publication ? (data.shareToken ?? null) : null}
-      publicationSource={
-        <PublicationSourceSetting viewer={data} username={handle} avatarUrl={avatarUrl} />
-      }
+      publicationSource={<PublicationSourceSetting viewer={data} />}
       published={Boolean(publication)}
       preferredLocale={isLanguagePreference(locale) ? locale : "auto"}
     />

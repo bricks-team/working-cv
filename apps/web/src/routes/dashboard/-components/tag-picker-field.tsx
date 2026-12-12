@@ -54,7 +54,7 @@ export function TagPickerField({
     >
       <Combobox.InputGroup
         className={cn(
-          "flex min-h-control-height-medium w-full cursor-text items-center rounded-control border border-stroke-control bg-background-layer py-dimension-0-5 pr-dimension-1 pl-dimension-2 outline-none transition-[border-color,background-color,box-shadow] duration-fast ease-easing-standard motion-reduce:transition-none",
+          "flex min-h-control-height-medium w-full cursor-text items-center gap-dimension-1 rounded-control border border-stroke-control bg-background-layer py-dimension-0-5 pr-dimension-1-5 pl-dimension-2 outline-none transition-[border-color,background-color,box-shadow] duration-fast ease-easing-standard motion-reduce:transition-none",
           "hover:border-stroke-strong focus-within:border-stroke-focus focus-within:ring-1 focus-within:ring-focus-ring-color",
           "data-[disabled]:cursor-not-allowed data-[disabled]:bg-background-disabled data-[invalid]:border-stroke-critical data-[invalid]:focus-within:border-stroke-critical data-[invalid]:focus-within:ring-stroke-critical",
         )}
@@ -85,7 +85,7 @@ export function TagPickerField({
                 <Combobox.Input
                   aria-label={ariaLabel}
                   autoComplete="off"
-                  className="h-dimension-7 min-w-8 flex-1 bg-transparent px-dimension-1 font-normal text-foreground-neutral outline-none"
+                  className="h-dimension-7 min-w-dimension-8 flex-1 bg-transparent px-dimension-1 font-normal text-foreground-neutral outline-none"
                   onKeyDownCapture={(event) => {
                     if (event.key !== ",") return;
                     event.preventDefault();
@@ -108,7 +108,7 @@ export function TagPickerField({
           aria-label={m.tag_picker_open({ label: ariaLabel })}
           className="relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small text-foreground-muted outline-none transition-[color,background-color] duration-fast ease-easing-standard before:absolute before:-inset-dimension-1 before:content-[''] hover:bg-background-transparent-hover hover:text-foreground-neutral focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none"
         >
-          <SelectorIcon size={14} />
+          <SelectorIcon size={16} />
         </Combobox.Trigger>
       </Combobox.InputGroup>
 
@@ -132,7 +132,10 @@ export function TagPickerField({
                         <PlusIcon size={14} />
                       </span>
                     ) : (
-                      <Combobox.ItemIndicator className="inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-neutral">
+                      <Combobox.ItemIndicator
+                        keepMounted
+                        className="invisible inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-neutral data-[selected]:visible"
+                      >
                         <CheckIcon size={14} />
                       </Combobox.ItemIndicator>
                     )}

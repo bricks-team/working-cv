@@ -55,7 +55,7 @@ export function ExperienceTimelineSetting({
         <Dialog.Trigger
           render={
             <Button
-              className="-ml-dimension-2 self-start"
+              className="-ml-dimension-2-5 self-start border-0"
               data-telemetry-click="dashboard.experience_timeline.preview"
               size="small"
               type="button"

@@ -1,8 +1,9 @@
 .root {
-  display: inline-block;
+  display: inline-flex;
 }
 .content {
-  min-width: calc(var(--dimension-9) * 7 + var(--dimension-3) * 2);
+  width: calc(var(--dimension-10) * 7 + var(--dimension-3) * 2 + var(--dimension-0-5));
+  max-width: var(--available-width);
   overflow: hidden;
   border-color: var(--stroke-control);
   background: var(--background-layer-elevated);
@@ -20,9 +21,11 @@
 .headerButton {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  min-height: var(--control-height-small);
   gap: var(--dimension-1);
   padding: var(--dimension-1) var(--dimension-2);
-  margin-inline-start: calc(var(--dimension-2) * -1);
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -40,6 +43,7 @@
   outline-offset: var(--dimension-0-5);
 }
 .headerChevron {
+  flex-shrink: 0;
   width: var(--dimension-4);
   height: var(--dimension-4);
   transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
@@ -61,25 +65,27 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+.weekDay,
+.dateCell,
+.emptyCell {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+}
 .weekDay {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--dimension-10);
   color: var(--foreground-muted);
   font-weight: var(--font-weight-medium);
 }
 .dateCell {
   position: relative;
   isolation: isolate;
-  min-width: 0;
-  height: var(--dimension-10);
 }
 .dateCell:has(.dateButton[data-selected]) {
   z-index: 1;
-}
-.emptyCell {
-  height: var(--dimension-10);
 }
 
 .dateCell[data-range-complete][data-in-range]::before,
@@ -217,7 +223,8 @@
   justify-content: center;
   width: 100%;
   min-height: var(--dimension-9);
-  padding: var(--dimension-2);
+  padding: var(--dimension-2) var(--dimension-1);
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: var(--radius-item);
   background: transparent;
@@ -264,6 +271,7 @@
 .wheelColumns {
   position: relative;
   display: flex;
+  width: 100%;
   gap: var(--dimension-4);
   padding-inline: var(--dimension-2);
   overflow: hidden;
@@ -280,7 +288,7 @@
   z-index: 0;
   inset-inline: 0;
   top: 50%;
-  height: 44px;
+  height: var(--dimension-11);
   transform: translateY(-50%);
   border-radius: var(--radius-container);
   background: var(--background-neutral-weak);
@@ -289,13 +297,14 @@
 .wheelColumn {
   position: relative;
   z-index: 1;
+  flex: 1;
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  padding-block: 132px;
+  padding-block: calc(var(--dimension-11) * 3);
   touch-action: pan-y;
 }
 .wheelColumn::-webkit-scrollbar {
@@ -311,8 +320,7 @@ input:focus-visible + .wheelColumn {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 44px;
-  min-height: 44px;
+  height: var(--dimension-11);
   padding-inline: var(--dimension-3);
   border: 0;
   border-radius: var(--radius-container);

@@ -8,11 +8,11 @@ import { cn } from "../../cn";
 export type ChipSize = "small" | "medium";
 
 const chipClasses =
-  "inline-flex cursor-pointer items-center rounded-pill border border-transparent font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,outline-color] duration-fast ease-easing-standard motion-reduce:transition-none hover:bg-background-neutral-weak-hover active:bg-background-neutral-weak-pressed data-[pressed]:bg-background-neutral-weak-pressed focus-visible:outline-focus-ring-color disabled:pointer-events-none disabled:bg-background-disabled disabled:text-foreground-disabled disabled:opacity-50 data-[checked]:bg-background-neutral-inverted data-[checked]:text-foreground-neutral-inverted data-[checked]:hover:bg-background-neutral-inverted-pressed data-[checked]:data-[pressed]:bg-background-neutral-inverted-pressed";
+  "inline-flex min-w-0 max-w-full cursor-pointer items-center wrap-anywhere rounded-pill border border-transparent font-medium text-foreground-neutral outline-[length:var(--focus-ring-width)] outline-offset-[var(--focus-ring-width)] outline-transparent transition-[background-color,outline-color] duration-fast ease-easing-standard motion-reduce:transition-none hover:bg-background-neutral-weak-hover active:bg-background-neutral-weak-pressed data-[pressed]:bg-background-neutral-weak-pressed focus-visible:outline-focus-ring-color data-[disabled]:pointer-events-none data-[disabled]:bg-background-disabled data-[disabled]:text-foreground-disabled data-[disabled]:opacity-50 data-[checked]:bg-background-neutral-inverted data-[checked]:text-foreground-neutral-inverted data-[checked]:hover:bg-background-neutral-inverted-pressed data-[checked]:data-[pressed]:bg-background-neutral-inverted-pressed";
 
 const chipSizeClasses: Record<ChipSize, string> = {
-  small: "h-dimension-8 gap-dimension-1 px-dimension-2 text-caption",
-  medium: "h-dimension-9 gap-dimension-1-5 px-dimension-3 text-body-small",
+  small: "min-h-control-height-small gap-dimension-1 px-dimension-2 text-caption leading-4",
+  medium: "min-h-control-height-medium gap-dimension-1-5 px-dimension-3 text-body-small leading-5",
 };
 
 interface SlotProps extends ComponentProps<"span"> {
@@ -22,7 +22,7 @@ interface SlotProps extends ComponentProps<"span"> {
 type HiddenSlotProps = Omit<SlotProps, "aria-hidden">;
 
 function Label({ className, ...props }: SlotProps) {
-  return <span className={cn("min-w-0", className)} {...props} />;
+  return <span className={cn("min-w-0 truncate", className)} {...props} />;
 }
 
 function Prefix({ className, ...props }: HiddenSlotProps) {
@@ -55,7 +55,10 @@ type ChipRadioRootProps = ComponentProps<typeof RadioGroup>;
 
 function ChipRadioRoot({ className, ...props }: ChipRadioRootProps) {
   return (
-    <RadioGroup className={cn("inline-flex flex-wrap gap-between-chips", className)} {...props} />
+    <RadioGroup
+      className={cn("inline-flex max-w-full flex-wrap gap-between-chips", className)}
+      {...props}
+    />
   );
 }
 

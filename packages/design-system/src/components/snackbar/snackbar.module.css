@@ -3,7 +3,7 @@
     --snackbar-offset-y: calc(var(--toast-offset-y) + var(--toast-index) * var(--dimension-2));
 
     position: absolute;
-    top: max(0.75rem, env(safe-area-inset-top));
+    top: max(var(--dimension-3), env(safe-area-inset-top));
     left: 50%;
     width: calc(100% - var(--dimension-6));
     max-width: 22.25rem;

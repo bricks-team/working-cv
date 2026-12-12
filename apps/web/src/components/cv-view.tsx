@@ -297,18 +297,15 @@ export function CvView({
               {...formatCvEntryDateMetadata(position, m.cv_present())}
               secondaryMetadata={position.location}
             >
-              <div
-                className="min-w-0 truncate sm:overflow-visible sm:whitespace-normal"
-                data-public-cv-entry-heading=""
-              >
-                <h3 className="inline font-medium text-base text-text-primary leading-snug sm:block sm:break-words">
+              <div className="min-w-0 wrap-anywhere" data-public-cv-entry-heading="">
+                <h3 className="inline font-medium text-base text-text-primary leading-snug sm:block">
                   {position.company}
                 </h3>
                 <span aria-hidden="true" className="inline text-text-tertiary text-xs sm:hidden">
                   {" · "}
                 </span>
                 <p
-                  className="inline text-sm text-text-secondary leading-relaxed sm:mt-dimension-0-5 sm:block sm:break-words"
+                  className="inline text-sm text-text-secondary leading-relaxed sm:mt-dimension-0-5 sm:block"
                   data-public-cv-entry-role=""
                 >
                   {[position.role, formatEmploymentType(position.employmentType)]
@@ -442,7 +439,7 @@ export function CvView({
             <EditButton label={m.cv_edit_profile()} onClick={() => onEditSection?.("profile")} />
           </Box>
         ) : null}
-        <HStack align="center" className="min-w-0" data-public-cv-identity="" gap="x3">
+        <HStack align="center" className="w-full min-w-0" data-public-cv-identity="" gap="x3">
           {avatarUrl ? (
             <Avatar className="ring-1 ring-stroke-neutral-muted" size="56">
               <Avatar.Image alt="" src={avatarUrl} />
@@ -481,7 +478,7 @@ export function CvView({
             wrap="wrap"
           >
             {profileMetadata.map(({ kind, value }) => (
-              <span className="min-w-0 max-w-full break-words text-text-tertiary" key={kind}>
+              <span className="min-w-0 max-w-full wrap-anywhere text-text-tertiary" key={kind}>
                 {kind !== "location" && value ? (
                   <a
                     className="underline decoration-text-tertiary underline-offset-4"
@@ -504,7 +501,7 @@ export function CvView({
         {profileLinks.length > 0 ? (
           <Tooltip.Provider delay={250}>
             <Flex
-              className="mt-dimension-3 min-w-0"
+              className="mt-dimension-3 w-full min-w-0"
               data-public-cv-supporting-details=""
               gap="x1.5"
               wrap="wrap"
@@ -751,7 +748,7 @@ function CvEntry({
       className="gap-y-dimension-2 sm:grid-cols-[var(--cv-entry-metadata-width)_minmax(0,1fr)] sm:gap-x-dimension-8"
       data-public-cv-entry=""
     >
-      <Box className="min-w-0">
+      <Box className={cn("min-w-0", !metadata && !secondaryMetadata && "max-sm:hidden")}>
         <Box
           className="flex min-w-0 flex-wrap items-baseline gap-x-dimension-1 text-text-secondary text-xs leading-5 sm:hidden"
           data-public-cv-entry-mobile-metadata=""

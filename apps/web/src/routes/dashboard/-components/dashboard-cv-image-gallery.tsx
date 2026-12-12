@@ -23,14 +23,10 @@ export function DashboardCvImageGallery({
     <>
       <Grid className="grid-cols-3" gap="x2">
         {withUniqueKey(images, (image) => image.id).map(({ key, value: image }, index) => (
-          <Box
-            className="relative aspect-[4/3] overflow-hidden rounded-container border border-stroke-neutral-weak bg-background-neutral-weak"
-            data-cv-gallery-card=""
-            key={key}
-          >
+          <Box className="relative aspect-[4/3] w-full" data-cv-gallery-card="" key={key}>
             <button
               aria-label={m.cv_gallery_open({ index: index + 1, title: galleryTitle })}
-              className="block size-full cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-inset focus-visible:ring-focus-ring-color select-none"
+              className="absolute inset-0 size-full cursor-zoom-in overflow-hidden rounded-container border border-stroke-neutral-weak bg-background-neutral-weak p-0 outline-none focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color select-none"
               data-cv-gallery-open=""
               onClick={() =>
                 setViewer(({ session }) => ({ index, open: true, session: session + 1 }))

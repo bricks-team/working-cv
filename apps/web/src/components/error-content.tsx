@@ -12,15 +12,15 @@ export function ErrorContent({
     <FeedbackPageContent
       actions={
         <>
-          <Button className="min-w-28" onClick={retry} shape="rounded" size="large" type="button">
+          <Button className="min-w-28" onClick={retry} shape="rounded" size="xlarge" type="button">
             {m.error_try_again()}
           </Button>
           <Button.Link
-            className="min-w-28 bg-surface-subtle"
+            className="min-w-28"
             render={<a aria-label={m.error_go_home()} href={routes.home} />}
             shape="rounded"
-            size="large"
-            variant="ghost"
+            size="xlarge"
+            variant="secondary"
           >
             {m.error_go_home()}
           </Button.Link>

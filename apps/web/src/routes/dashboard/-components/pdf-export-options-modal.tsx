@@ -7,7 +7,7 @@ import {
   type CvPosition,
   type CvProject,
 } from "@working-cv/cv-document";
-import { Box, Button, Checkbox, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
+import { Button, Dialog, RadioGroup, VStack } from "@working-cv/design-system";
 import { partition, union, without } from "es-toolkit";
 import { useState } from "react";
 import { CvThemePreview } from "~/components/cv-theme-preview";
@@ -18,6 +18,7 @@ import {
   type CvPdfExportSelection,
 } from "~/lib/pdf-export-options";
 import { m } from "~/paraglide/messages";
+import { DialogSelectionGroup, DialogSelectionItem } from "./import-selection-item";
 
 type SelectionIdsKey =
   | "paperIds"
@@ -130,7 +131,7 @@ function AppearanceOptions({
       <div className="mt-dimension-4">
         <RadioGroup.Root
           aria-label={m.profile_form_export_pdf_background()}
-          className="grid grid-cols-1 gap-dimension-2 @min-[30rem]:grid-cols-5"
+          className="grid grid-cols-1 gap-dimension-2 @xl:grid-cols-5"
           disabled={disabled}
           onValueChange={(value) => onChange({ background: value as CvPdfBackground })}
           value={appearance.background}
@@ -139,27 +140,27 @@ function AppearanceOptions({
             const optionTheme = cvPdfBackgrounds[option.value];
             return (
               <RadioGroup.Item
-                className="relative min-w-0 rounded-container border border-stroke-neutral bg-background-layer p-dimension-2 transition-[background-color,border-color] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed has-[:focus-visible]:outline has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-focus-ring-width has-[[data-checked]]:border-border-brand has-[[data-checked]]:bg-background-brand-subtle motion-reduce:transition-none @min-[30rem]:[&>[role=radio]]:absolute @min-[30rem]:[&>[role=radio]]:end-dimension-2 @min-[30rem]:[&>[role=radio]]:bottom-dimension-2"
+                className="relative min-h-dimension-11 min-w-0 rounded-container border border-stroke-neutral bg-background-layer p-dimension-2 transition-[background-color,border-color] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed has-[:focus-visible]:outline has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-[var(--focus-ring-width)] has-[[data-checked]]:border-border-brand has-[[data-checked]]:bg-background-brand-subtle motion-reduce:transition-none @xl:[&>[role=radio]]:absolute @xl:[&>[role=radio]]:end-dimension-2 @xl:[&>[role=radio]]:bottom-dimension-2"
                 key={option.value}
                 label={
-                  <span className="flex w-full min-w-0 items-center justify-between gap-dimension-2 @min-[30rem]:grid">
+                  <span className="flex w-full min-w-0 items-center justify-between gap-dimension-2 @xl:grid">
                     <span
                       aria-hidden="true"
-                      className="order-last h-dimension-6 w-dimension-10 shrink-0 rounded-control-small border @min-[30rem]:hidden"
+                      className="order-last h-dimension-6 w-dimension-10 shrink-0 rounded-control-small border @xl:hidden"
                       style={{
                         backgroundColor: optionTheme.backgroundColor,
                         borderColor: optionTheme.borderColor,
                       }}
                     />
                     <CvThemePreview
-                      className="hidden @min-[30rem]:flex"
+                      className="hidden @xl:flex"
                       backgroundColor={optionTheme.backgroundColor}
                       borderColor={optionTheme.borderColor}
                       compact
                       label={option.label}
                       subtleSurfaceColor={optionTheme.tagBackgroundColor}
                     />
-                    <span className="min-h-dimension-5 wrap-anywhere text-body-small @min-[30rem]:pe-dimension-7 @min-[30rem]:text-caption">
+                    <span className="min-h-dimension-5 wrap-anywhere text-body-small @xl:pe-dimension-7 @xl:text-caption">
                       {option.label}
                     </span>
                   </span>
@@ -210,32 +211,18 @@ function OptionGroup({
   if (items.length === 0) return null;
 
   return (
-    <fieldset className="min-w-0" disabled={disabled}>
-      <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">
-        {title}
-      </legend>
-      <VStack gap="x1">
-        {items.map((item) => (
-          <Checkbox
-            checked={selectedIds.has(item.id)}
-            className="min-h-dimension-11 w-full items-start rounded-container px-dimension-2 py-dimension-2 hover:bg-background-transparent-hover"
-            disabled={disabled}
-            key={item.id}
-            label={
-              <Box className="min-w-0 wrap-anywhere">
-                <p className="text-label font-medium text-pretty break-keep">{item.label}</p>
-                {item.description ? (
-                  <p className="mt-dimension-0-5 line-clamp-2 text-body-small text-foreground-muted">
-                    {item.description}
-                  </p>
-                ) : null}
-              </Box>
-            }
-            onCheckedChange={(checked) => onCheckedChange(item.id, checked)}
-          />
-        ))}
-      </VStack>
-    </fieldset>
+    <DialogSelectionGroup disabled={disabled} title={title}>
+      {items.map((item) => (
+        <DialogSelectionItem
+          checked={selectedIds.has(item.id)}
+          description={item.description}
+          disabled={disabled}
+          key={item.id}
+          label={item.label}
+          onCheckedChange={(checked) => onCheckedChange(item.id, checked)}
+        />
+      ))}
+    </DialogSelectionGroup>
   );
 }
 
@@ -341,23 +328,19 @@ export function PdfExportOptionsModal({
             {m.profile_form_export_pdf_options_description()}
           </Dialog.Description>
         </Dialog.Header>
-        <Dialog.Body>
+        <Dialog.Body className="scroll-py-dimension-2">
           <VStack gap="x4">
             {data.avatarUrl ? (
-              <fieldset disabled={exporting}>
-                <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">
-                  {m.profile_form_avatar()}
-                </legend>
-                <Checkbox
+              <DialogSelectionGroup disabled={exporting} title={m.profile_form_avatar()}>
+                <DialogSelectionItem
                   checked={selection.includeAvatar}
-                  className="min-h-dimension-11 w-full rounded-container px-dimension-2 py-dimension-2 hover:bg-background-transparent-hover"
                   disabled={exporting}
                   label={m.profile_form_export_pdf_options_profile_image()}
                   onCheckedChange={(checked) =>
                     setSelection((current) => ({ ...current, includeAvatar: checked }))
                   }
                 />
-              </fieldset>
+              </DialogSelectionGroup>
             ) : null}
             {visibleGroups.map(({ id, title, items, selectionKey, selectedIds }) => (
               <OptionGroup
@@ -385,8 +368,9 @@ export function PdfExportOptionsModal({
             />
           </VStack>
         </Dialog.Body>
-        <Dialog.Footer>
+        <Dialog.Footer className="@container">
           <Button
+            className="@max-xs:grow"
             disabled={exporting}
             onClick={() => onOpenChange(false)}
             type="button"
@@ -394,7 +378,12 @@ export function PdfExportOptionsModal({
           >
             {m.profile_form_export_pdf_options_cancel()}
           </Button>
-          <Button loading={exporting} onClick={() => void confirm()} type="button">
+          <Button
+            className="@max-xs:grow"
+            loading={exporting}
+            onClick={() => void confirm()}
+            type="button"
+          >
             {m.profile_form_export_pdf_options_action()}
           </Button>
         </Dialog.Footer>

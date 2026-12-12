@@ -16,7 +16,7 @@ export function NotFoundContent({ title, description, goHome }: NotFoundContentP
           className="min-w-28"
           render={<a aria-label={goHome} href={routes.home} />}
           shape="rounded"
-          size="large"
+          size="xlarge"
         >
           {goHome}
         </Button.Link>

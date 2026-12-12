@@ -143,13 +143,13 @@ export function ListSectionEditor<TItem extends ListItem>({
                   <Button
                     static
                     data-dashboard-edit-id={item.id}
-                    className="h-auto! min-w-0 flex-1 justify-start rounded-control px-dimension-1! py-dimension-1 text-left font-normal whitespace-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2! [&>span]:w-full [&>span>span]:w-full"
+                    className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal whitespace-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
                     onClick={() => openEditor({ id: item.id, kind: "edit" })}
                     size="small"
                     type="button"
                     variant="ghost"
                   >
-                    <Button.Label className="grid min-w-0 flex-1 grid-cols-1 gap-dimension-1 wrap-anywhere @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-dimension-2">
+                    <Button.Label className="grid min-w-0 flex-1 grid-cols-1 gap-dimension-1 wrap-anywhere @lg:grid-cols-[minmax(0,1fr)_fit-content(50%)] @lg:items-center @lg:gap-dimension-2">
                       <VStack as="span" className="min-w-0" gap="x1">
                         <HStack as="span" align="center" className="min-w-0" gap="x2" wrap="wrap">
                           <span className="line-clamp-2 min-w-0 text-body-small font-medium text-text-primary leading-5">

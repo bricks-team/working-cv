@@ -1,4 +1,4 @@
-import { Box, Button, Callout, Field, Flex, TextField, VStack } from "@working-cv/design-system";
+import { Button, Callout, Field, TextField, VStack } from "@working-cv/design-system";
 import { useEffect, useRef, useState } from "react";
 import {
   fetchGitHubRepositories,
@@ -7,7 +7,8 @@ import {
   type GitHubRepository,
 } from "~/lib/github-repositories";
 import { m } from "~/paraglide/messages";
-import { ImportSelectionItem } from "./import-selection-item";
+import { DialogSelectionItem } from "./import-selection-item";
+import { SettingsRow, settingsActionClassName } from "./settings-layout";
 import { ProfileImportDialog, type ProfileImportProps } from "./profile-import-dialog";
 
 export function GitHubProjectImport({ onImport }: ProfileImportProps) {
@@ -32,20 +33,20 @@ export function GitHubProjectImport({ onImport }: ProfileImportProps) {
 
   return (
     <>
-      <div
-        className="flex flex-wrap items-center justify-between gap-dimension-3 max-sm:flex-col max-sm:items-start"
-        data-dashboard-settings-row=""
+      <SettingsRow
+        title={m.profile_form_github_title()}
+        description={m.profile_form_github_description()}
       >
-        <Box className="min-w-0 flex-1">
-          <p className="text-label font-medium">{m.profile_form_github_title()}</p>
-          <p className="mt-dimension-1 text-body-small text-foreground-muted">
-            {m.profile_form_github_description()}
-          </p>
-        </Box>
-        <Button disabled={!onImport} onClick={() => setOpen(true)} type="button" variant="outline">
+        <Button
+          className={settingsActionClassName}
+          disabled={!onImport}
+          onClick={() => setOpen(true)}
+          type="button"
+          variant="outline"
+        >
           {m.profile_form_github_action()}
         </Button>
-      </div>
+      </SettingsRow>
       <ProfileImportDialog
         closeLabel={m.profile_form_github_review_close()}
         description={m.profile_form_github_review_description()}
@@ -74,6 +75,7 @@ export function GitHubProjectImport({ onImport }: ProfileImportProps) {
       >
         <VStack gap="x4">
           <form
+            className="@container"
             onSubmit={async (event) => {
               event.preventDefault();
               if (!open || !username.trim()) return;
@@ -105,7 +107,7 @@ export function GitHubProjectImport({ onImport }: ProfileImportProps) {
               <Field.Label htmlFor="github-username">
                 {m.profile_form_github_username()}
               </Field.Label>
-              <Flex align="center" gap="x2">
+              <div className="grid grid-cols-1 items-center gap-dimension-2 @xs:grid-cols-[minmax(0,1fr)_auto]">
                 <TextField
                   autoComplete="off"
                   onChange={(event) => {
@@ -125,14 +127,14 @@ export function GitHubProjectImport({ onImport }: ProfileImportProps) {
                 >
                   {m.profile_form_github_search()}
                 </Button>
-              </Flex>
+              </div>
               {error ? <Field.Error>{error}</Field.Error> : null}
             </Field.Root>
           </form>
           {repositories.length ? (
-            <VStack gap="x2">
+            <VStack gap="x1">
               {repositories.map((repository) => (
-                <ImportSelectionItem
+                <DialogSelectionItem
                   checked={selected.has(repository.htmlUrl)}
                   description={repository.description}
                   key={repository.htmlUrl}

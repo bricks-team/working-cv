@@ -63,7 +63,7 @@ function SortableRow({ children, dragHandleProps, dragLabel, compact, overlay = 
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-control-height-small shrink-0 cursor-grabbing items-center justify-center text-text-placeholder"
+          className="flex size-control-height-small shrink-0 cursor-grabbing items-center justify-center text-foreground-muted"
         >
           <GripHorizontalIcon size={16} />
         </span>
