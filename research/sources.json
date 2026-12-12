@@ -69,25 +69,28 @@
     ]
   },
   "external/client-pdf-export": {
-    "reviewed": "2026-10-18",
+    "reviewed": "2026-12-13",
     "sources": [
       "https://github.com/diegomura/react-pdf/blob/master/packages/layout/src/image/fetchImage.ts",
       "https://react-pdf.org/advanced",
       "https://fontsource.org/docs/getting-started/migrate-v5",
       "https://react-pdf.org/fonts",
       "https://github.com/orioncactus/pretendard",
-      "https://www.w3.org/TR/web-share/"
+      "https://www.w3.org/TR/web-share/",
+      "https://registry.npmjs.org/@react-pdf/layout/5.2.2"
     ],
     "licenses": {
-      "react-pdf@4.9.0": "MIT",
+      "react-pdf@4.9.2": "MIT",
       "pretendard@1.3.9": "OFL-1.1",
-      "fontsource-noto-sans@5.3.1": "OFL-1.1"
+      "fontsource-noto-sans@5.3.2": "OFL-1.1"
     },
     "evidence": [
       "apps/server/src/avatar-ingest.ts",
       "apps/web/src/lib/export-cv-pdf.tsx",
       "apps/web/src/routes/dashboard/-components/dashboard-editor.tsx",
-      "patches/@react-pdf%2Flayout@5.2.0.patch"
+      "apps/web/src/lib/render-cv-pdf.tsx",
+      "packages/cv-document/src/link-protocol.ts",
+      "scripts/cv-properties.test.mjs"
     ]
   },
   "external/code-quality-tooling": {
@@ -785,6 +788,30 @@
       "apps/server/src/avatar.ts",
       "apps/server/src/cors.ts",
       "apps/web/src/lib/export-cv-pdf.tsx"
+    ]
+  },
+  "external/web-build-performance": {
+    "reviewed": "2026-12-13",
+    "sources": [
+      "https://developers.cloudflare.com/workers/vite-plugin/v2-beta/",
+      "https://developers.cloudflare.com/cf/projects/cloudflare-config/",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/build-image/",
+      "https://paraglidejs.com/en/compiling-messages",
+      "https://rolldown.rs/reference/OutputOptions.codeSplitting",
+      "https://tanstack.com/router/latest/docs/guide/automatic-code-splitting",
+      "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+      "https://web.dev/articles/vitals",
+      "https://storybook.js.org/docs/releases/migration-guide",
+      "https://nodejs.org/en/blog/release/v26.15.0/"
+    ],
+    "evidence": [
+      ".node-version",
+      "apps/web/cloudflare.config.ts",
+      "apps/web/package.json",
+      "apps/web/scripts/verify-client-bundle.mjs",
+      "apps/web/scripts/verify-cloudflare-build.mjs",
+      "apps/web/vite.config.ts",
+      "docs/storybook/package.json"
     ]
   }
 }

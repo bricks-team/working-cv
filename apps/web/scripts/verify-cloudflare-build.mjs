@@ -1,12 +1,11 @@
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const client = resolve(webRoot, "dist/client");
-const server = resolve(webRoot, "dist/server/index.js");
+const output = resolve(import.meta.dirname, "../.cloudflare/output/v1/workers/default");
+const client = resolve(output, "assets");
+const server = resolve(output, "bundle/index.js");
 const requiredAssets = [
   "_headers",
   "llms.txt",
@@ -192,21 +191,37 @@ try {
     throw new Error("Cloudflare server bundle did not SSR the public CV route");
   }
 
-  const cvPreloads = [];
-  new HTMLRewriter()
-    .on('link[rel="modulepreload"]', {
-      element(link) {
-        const href = link.getAttribute("href");
-        if (href?.startsWith("/assets/")) cvPreloads.push(href);
-      },
-    })
-    .transform(cvHtml);
-  if (!cvPreloads.length) throw new Error("Public CV has no client module preloads to verify");
+  const home = await handler.fetch(new Request("https://www.working.cv/"));
+  if (!home.ok) throw new Error("Cloudflare server bundle did not SSR the home page");
   await Promise.all(
-    cvPreloads.map(async (href) => {
-      const source = await readFile(resolve(client, `.${href}`), "utf8");
-      if (source.includes("DndDescribedBy") || source.includes("data-dashboard-ready")) {
-        throw new Error(`Public CV preloads editor code: ${href}`);
+    [
+      ["Home", await home.text(), 1_100],
+      ["Public CV", cvHtml, 1_300],
+    ].map(async ([route, html, maxKiB]) => {
+      const modules = new Set();
+      new HTMLRewriter()
+        .on('link[rel="modulepreload"]', {
+          element(link) {
+            const href = link.getAttribute("href");
+            if (href?.startsWith("/assets/")) modules.add(href);
+          },
+        })
+        .transform(html);
+      if (!modules.size) throw new Error(`${route} has no client module preloads to verify`);
+      const sizes = await Promise.all(
+        Array.from(modules, async (href) => {
+          const source = await readFile(resolve(client, `.${href}`));
+          if (source.includes("DndDescribedBy") || source.includes("data-dashboard-ready")) {
+            throw new Error(`${route} preloads editor code: ${href}`);
+          }
+          return source.length;
+        }),
+      );
+      const bytes = sizes.reduce((sum, size) => sum + size, 0);
+      if (bytes > maxKiB * 1024) {
+        throw new Error(
+          `${route} preloads ${(bytes / 1024).toFixed(1)} KiB, exceeding ${maxKiB} KiB`,
+        );
       }
     }),
   );

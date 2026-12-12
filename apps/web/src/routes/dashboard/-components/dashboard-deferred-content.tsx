@@ -104,13 +104,13 @@ export function DashboardDeferredContent<Props extends object>({
   readonly componentProps: Props;
 }) {
   const [attempt, setAttempt] = useState(0);
-  const Deferred = useMemo(() => {
-    void attempt;
-    return lazy(load);
-  }, [attempt, load]);
+  const { Deferred, key } = useMemo(
+    () => ({ Deferred: lazy(load), key: attempt }),
+    [attempt, load],
+  );
   return (
     <ContentBoundary
-      key={attempt}
+      key={key}
       fallback={
         <LoadingContent {...fallback} onRetry={() => setAttempt((current) => current + 1)} />
       }
