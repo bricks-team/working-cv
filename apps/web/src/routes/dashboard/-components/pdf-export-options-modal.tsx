@@ -197,7 +197,7 @@ function OptionGroup({
   readonly disabled: boolean;
   readonly items: readonly OptionItem[];
   readonly onCheckedChange: (id: string, checked: boolean) => void;
-  readonly selectedIds: readonly string[];
+  readonly selectedIds: ReadonlySet<string>;
   readonly title: string;
 }) {
   if (items.length === 0) return null;
@@ -210,7 +210,7 @@ function OptionGroup({
       <VStack gap="x1">
         {items.map((item) => (
           <Checkbox
-            checked={selectedIds.includes(item.id)}
+            checked={selectedIds.has(item.id)}
             className="min-h-dimension-11 w-full items-start rounded-container px-dimension-2 py-dimension-2 hover:bg-background-transparent-hover"
             disabled={disabled}
             key={item.id}
@@ -304,6 +304,17 @@ export function PdfExportOptionsModal({
     { title: string; items: OptionItem[]; selectionKey: SelectionIdsKey }
   >;
 
+  const visibleGroups = resolveCvSectionLayout(data.sectionLayout)
+    .filter(({ enabled }) => enabled)
+    .map(({ id }) => {
+      const group = groups[id];
+      return { ...group, id, selectedIds: new Set(selection[group.selectionKey]) };
+    });
+  const itemChecks = visibleGroups.flatMap(({ items, selectedIds }) =>
+    items.map(({ id }) => selectedIds.has(id)),
+  );
+  if (data.avatarUrl) itemChecks.push(selection.includeAvatar);
+
   return (
     <Dialog.Root
       onOpenChange={(nextOpen) => {
@@ -315,7 +326,21 @@ export function PdfExportOptionsModal({
         <Dialog.Close aria-label={m.profile_form_export_pdf_options_close()} disabled={exporting} />
         <Dialog.Header>
           <Dialog.Title>{m.profile_form_export_pdf_options_title()}</Dialog.Title>
-          <Dialog.Description>{m.profile_form_export_pdf_options_description()}</Dialog.Description>
+          <Dialog.Description className="break-keep wrap-anywhere">
+            {itemChecks.length > 0 && (
+              <span
+                aria-live="polite"
+                aria-atomic="true"
+                className="block font-medium text-foreground-neutral tabular-nums"
+              >
+                {m.profile_form_export_pdf_options_count({
+                  count: itemChecks.filter(Boolean).length,
+                  total: itemChecks.length,
+                })}
+              </span>
+            )}
+            {m.profile_form_export_pdf_options_description()}
+          </Dialog.Description>
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="x4">
@@ -335,22 +360,18 @@ export function PdfExportOptionsModal({
                 />
               </fieldset>
             ) : null}
-            {resolveCvSectionLayout(data.sectionLayout).map(({ id, enabled }) => {
-              if (!enabled) return null;
-              const { title, items, selectionKey } = groups[id];
-              return (
-                <OptionGroup
-                  disabled={exporting}
-                  items={items}
-                  key={id}
-                  onCheckedChange={(itemId, checked) =>
-                    updateItemSelection(selectionKey, itemId, checked)
-                  }
-                  selectedIds={selection[selectionKey] ?? []}
-                  title={title}
-                />
-              );
-            })}
+            {visibleGroups.map(({ id, title, items, selectionKey, selectedIds }) => (
+              <OptionGroup
+                disabled={exporting}
+                items={items}
+                key={id}
+                onCheckedChange={(itemId, checked) =>
+                  updateItemSelection(selectionKey, itemId, checked)
+                }
+                selectedIds={selectedIds}
+                title={title}
+              />
+            ))}
             <AppearanceOptions
               appearance={selection.appearance}
               data={data}
