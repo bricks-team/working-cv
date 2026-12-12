@@ -70,21 +70,27 @@ export function ThemeSettings({
   return (
     <fieldset className="@container min-w-0 space-y-dimension-5" disabled={disabled || saving}>
       <legend className="sr-only">{m.profile_form_theme_settings()}</legend>
-      <div className="flex flex-wrap items-start justify-between gap-dimension-3">
-        <div className="space-y-dimension-1">
+      <div className="flex flex-wrap items-center justify-between gap-dimension-3">
+        <div className="min-w-0 flex-1 basis-40 space-y-dimension-1 wrap-anywhere">
           <p className="font-medium text-label">{m.profile_form_theme_presets()}</p>
           <p className="text-body-small text-foreground-muted">
             {m.profile_form_theme_description()}
           </p>
         </div>
-        <Button disabled={!canApply} loading={saving} onClick={() => void apply()} type="button">
+        <Button
+          className="ml-auto"
+          disabled={!canApply}
+          loading={saving}
+          onClick={() => void apply()}
+          type="button"
+        >
           {m.profile_form_theme_apply_color()}
         </Button>
       </div>
-      <div className="flex flex-col items-start gap-dimension-3 @min-[42rem]:flex-row @min-[42rem]:items-center">
+      <div className="flex flex-col items-end gap-dimension-3 @min-[42rem]:flex-row @min-[42rem]:items-center">
         <RadioGroup.Root
           aria-label={m.profile_form_theme_presets()}
-          className="grid w-full min-w-0 grid-cols-4 gap-dimension-2 @min-[31rem]:grid-cols-7 @min-[42rem]:flex-1"
+          className="grid w-full min-w-0 grid-cols-3 gap-dimension-2 @min-[18rem]:grid-cols-4 @min-[34rem]:grid-cols-7 @min-[42rem]:flex-1"
           disabled={disabled || saving}
           onValueChange={(value) => {
             if (typeof value === "string") setDraftColor(value);
@@ -93,7 +99,7 @@ export function ThemeSettings({
         >
           {appearancePresets.map(([preset, backgroundColor]) => (
             <RadioGroup.Item
-              className="relative min-w-0 rounded-control-small border border-stroke-neutral p-dimension-1 text-center transition-colors duration-fast hover:bg-background-neutral-weak-hover has-[[data-checked]]:border-border-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-2 motion-reduce:transition-none [&>[role=radio]]:sr-only"
+              className="relative min-w-0 items-start rounded-control-small border border-stroke-neutral p-dimension-1 text-center transition-colors duration-fast hover:bg-background-neutral-weak-hover has-[[data-checked]]:border-border-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-2 motion-reduce:transition-none [&>[role=radio]]:sr-only"
               key={preset}
               label={
                 <span className="block w-full min-w-0">
@@ -108,7 +114,7 @@ export function ThemeSettings({
                       </span>
                     ) : null}
                   </span>
-                  <span className="mt-dimension-1 block break-words text-caption">
+                  <span className="mt-dimension-1 block text-caption wrap-anywhere">
                     {presetLabel(preset)}
                   </span>
                 </span>
@@ -136,10 +142,10 @@ export function ThemeSettings({
         {customOpen ? (
           <Field.Root controlId={colorFieldId} invalid={touched && !valid}>
             <Field.Label>{m.profile_form_theme_hex_color()}</Field.Label>
-            <div className="flex flex-wrap items-center gap-dimension-2">
+            <div className="flex items-center gap-dimension-2">
               <input
                 aria-label={m.profile_form_theme_custom_color()}
-                className="size-dimension-10 shrink-0 cursor-pointer rounded-control-small border border-stroke-control bg-background-layer p-dimension-1 outline-offset-focus-ring-width focus-visible:outline-2 focus-visible:outline-focus-ring-color disabled:cursor-not-allowed disabled:opacity-40"
+                className="size-dimension-10 shrink-0 cursor-pointer rounded-control-small border border-stroke-control bg-background-layer p-dimension-1 outline-offset-[var(--focus-ring-width)] focus-visible:outline-2 focus-visible:outline-focus-ring-color disabled:cursor-not-allowed disabled:opacity-40"
                 onChange={(event) => setDraftColor(event.target.value)}
                 type="color"
                 value={previewColor}
@@ -148,7 +154,7 @@ export function ThemeSettings({
                 aria-label={m.profile_form_theme_hex_color()}
                 autoCapitalize="characters"
                 autoComplete="off"
-                className="min-w-0 max-w-40 font-mono"
+                className="min-w-0 max-w-40 flex-1 font-mono"
                 maxLength={7}
                 onBlur={() => setTouched(true)}
                 onChange={(event) => setDraftColor(event.target.value)}

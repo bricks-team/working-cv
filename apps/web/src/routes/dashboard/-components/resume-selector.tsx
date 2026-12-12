@@ -61,7 +61,11 @@ export function ResumeSelector({
         </SideNavigation.ItemLabel>
         <SideNavigation.ItemSuffixIcon svg={<SelectorIcon />} />
       </Menu.Trigger>
-      <Menu.Content align="start" className="w-[var(--anchor-width)] min-w-52" matchReferenceWidth>
+      <Menu.Content
+        align="start"
+        className="w-[var(--anchor-width)] min-w-52 overscroll-contain"
+        matchReferenceWidth
+      >
         <Menu.RadioGroup
           value={resume ?? ""}
           onValueChange={(value: string) => {
@@ -78,7 +82,7 @@ export function ResumeSelector({
           </Menu.RadioItem>
           {data?.resumes.map(({ id, name }) => (
             <Menu.RadioItem closeOnClick key={id} value={id}>
-              <span className="min-w-0 truncate">{name}</span>
+              <span className="min-w-0 wrap-anywhere">{name}</span>
             </Menu.RadioItem>
           ))}
         </Menu.RadioGroup>

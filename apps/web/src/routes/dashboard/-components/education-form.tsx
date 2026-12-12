@@ -67,7 +67,7 @@ export function EducationForm({ initial, onSave, renderFooter }: ListEditorFormP
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
       <Dialog.Body inert={isSubmitting || undefined}>
-        <VStack gap="x5">
+        <VStack gap="x4">
           <form.Field
             name="institution"
             validators={{

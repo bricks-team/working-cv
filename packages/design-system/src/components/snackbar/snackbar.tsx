@@ -79,7 +79,7 @@ function Snackbar({
       {variant === "positive" ? (
         <span
           aria-hidden="true"
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full"
+          className="inline-flex size-component-icon-small shrink-0 items-center justify-center [&>svg]:size-full"
         >
           <CheckIcon />
         </span>
@@ -88,7 +88,7 @@ function Snackbar({
       <button
         aria-label={closeLabel}
         className={cn(
-          "select-none relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent text-current outline-none transition-colors before:absolute before:-inset-2 before:content-[''] focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-component-icon-small",
+          "select-none relative inline-flex size-dimension-7 shrink-0 cursor-pointer items-center justify-center rounded-control-small border-0 bg-transparent text-current outline-none transition-colors before:absolute before:-inset-dimension-2 before:content-[''] focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none [&>svg]:size-component-icon-small",
           variant === "danger"
             ? "[@media(hover:hover)]:hover:bg-white/15"
             : "[@media(hover:hover)]:hover:bg-background-neutral-inverted-pressed",

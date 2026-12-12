@@ -1,4 +1,4 @@
-import { Box, Button, Callout, Flex, Select } from "@working-cv/design-system";
+import { Box, Button, Callout, HStack, Select, VStack } from "@working-cv/design-system";
 import { ChevronDownIcon } from "@working-cv/icon";
 import { useState } from "react";
 import { useCopyText } from "~/hooks/use-copy-text";
@@ -9,14 +9,31 @@ const codexCommand = `codex mcp add working-cv --url ${mcpEndpoint}
 codex mcp login working-cv`;
 const claudeCommand = `claude mcp add --transport http working-cv ${mcpEndpoint}`;
 
-function CommandCard({ command, title }: { readonly command: string; readonly title: string }) {
+function CommandStep({
+  command,
+  copyTarget,
+  heading,
+}: {
+  readonly command: string;
+  readonly copyTarget: string;
+  readonly heading: string;
+}) {
   const { copy, copied, copying, failed } = useCopyText(command);
 
   return (
-    <Box className="rounded-container border border-border bg-background-layer p-dimension-3 sm:p-dimension-4">
-      <Flex justify="end">
+    <VStack as="li" className="sm:ps-dimension-10" gap="x3">
+      <HStack align="center" className="sm:-ms-dimension-10" gap="x3">
+        <span
+          aria-hidden="true"
+          className="flex size-dimension-7 shrink-0 items-center justify-center rounded-pill bg-background-neutral font-medium text-body-small"
+        >
+          2
+        </span>
+        <h3 className="min-w-0 flex-1 text-balance wrap-anywhere font-medium text-label">
+          {heading}
+        </h3>
         <Button
-          aria-label={`${m.mcp_copy()} ${title}`}
+          aria-label={`${m.mcp_copy()} ${copyTarget}`}
           loading={copying}
           onClick={() => void copy()}
           size="small"
@@ -32,20 +49,19 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
             </span>
           </span>
         </Button>
-      </Flex>
-      <pre className="mt-dimension-3 whitespace-pre-wrap rounded-control [overflow-wrap:anywhere] bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
+      </HStack>
+      <pre className="whitespace-pre-wrap rounded-control wrap-anywhere bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
         {command.split("\n").map((line) => (
-          <code className="block ps-dimension-3 -indent-3 not-first:mt-dimension-3" key={line}>
+          <code
+            className="block ps-dimension-3 -indent-dimension-3 not-first:mt-dimension-3"
+            key={line}
+          >
             {line}
           </code>
         ))}
       </pre>
-      {failed ? (
-        <Callout className="mt-dimension-3" tone="critical">
-          {m.clipboard_copy_failed()}
-        </Callout>
-      ) : null}
-    </Box>
+      {failed ? <Callout tone="critical">{m.clipboard_copy_failed()}</Callout> : null}
+    </VStack>
   );
 }
 
@@ -56,6 +72,7 @@ export function McpPanel() {
     claude: { label: "Claude Code", command: claudeCommand },
     other: { label: m.mcp_other_client(), command: mcpEndpoint },
   };
+  const commandHeading = client === "other" ? m.mcp_endpoint_label() : m.mcp_run_command();
   const permissions = {
     "working-cv:read": m.mcp_read_permission(),
     "working-cv:edit": m.mcp_edit_permission(),
@@ -64,31 +81,36 @@ export function McpPanel() {
     "working-cv:account-delete": m.mcp_account_delete_permission(),
   };
   return (
-    <Box className="rounded-container border border-border bg-background-layer-elevated p-dimension-4 sm:p-dimension-8">
-      <h2 className="font-semibold text-heading text-foreground-neutral sm:text-title">
-        {m.mcp_heading()}
-      </h2>
-      <ol className="mt-dimension-6 space-y-dimension-6 sm:mt-dimension-8">
-        <li className="relative min-w-0 ps-dimension-10 after:absolute after:start-3.5 after:top-dimension-8 after:-bottom-dimension-4 after:w-px after:bg-border sm:ps-dimension-12">
-          <span
-            aria-hidden="true"
-            className="absolute start-0 top-0 flex size-dimension-7 items-center justify-center rounded-pill bg-background-neutral font-medium text-body-small"
+    <Box className="rounded-container border border-border bg-background-layer-elevated px-dimension-5 py-dimension-4">
+      <h2 className="font-semibold text-heading text-foreground-neutral">{m.mcp_heading()}</h2>
+      <ol className="mt-dimension-6 space-y-dimension-6">
+        <VStack
+          as="li"
+          className="relative sm:ps-dimension-10 sm:after:absolute sm:after:start-dimension-3-5 sm:after:top-dimension-9 sm:after:-bottom-dimension-5 sm:after:w-px sm:after:bg-border"
+          gap="x3"
+        >
+          <HStack
+            align="center"
+            className="min-h-control-height-small sm:-ms-dimension-10"
+            gap="x3"
           >
-            1
-          </span>
-          <h3 className="font-medium text-label leading-7" id="mcp-client-heading">
-            {m.mcp_select_client()}
-          </h3>
+            <span
+              aria-hidden="true"
+              className="flex size-dimension-7 shrink-0 items-center justify-center rounded-pill bg-background-neutral font-medium text-body-small"
+            >
+              1
+            </span>
+            <h3 className="font-medium text-label" id="mcp-client-heading">
+              {m.mcp_select_client()}
+            </h3>
+          </HStack>
           <Select.Root
             onValueChange={(value) => {
               if (value === "codex" || value === "claude" || value === "other") setClient(value);
             }}
             value={client}
           >
-            <Select.Trigger
-              aria-labelledby="mcp-client-heading"
-              className="mt-dimension-3 w-full max-w-md"
-            >
+            <Select.Trigger aria-labelledby="mcp-client-heading" className="w-full max-w-md">
               <Select.Value>{clients[client].label}</Select.Value>
               <Select.Icon>
                 <ChevronDownIcon size={16} />
@@ -108,23 +130,13 @@ export function McpPanel() {
               </Select.Positioner>
             </Select.Portal>
           </Select.Root>
-        </li>
-        <li className="relative min-w-0 ps-dimension-10 sm:ps-dimension-12">
-          <span
-            aria-hidden="true"
-            className="absolute start-0 top-0 flex size-dimension-7 items-center justify-center rounded-pill bg-background-neutral font-medium text-body-small"
-          >
-            2
-          </span>
-          <h3 className="mb-dimension-3 font-medium text-label leading-7">
-            {client === "other" ? m.mcp_endpoint_label() : m.mcp_run_command()}
-          </h3>
-          <CommandCard
-            command={clients[client].command}
-            key={client}
-            title={client === "other" ? m.mcp_endpoint_label() : clients[client].label}
-          />
-        </li>
+        </VStack>
+        <CommandStep
+          command={clients[client].command}
+          copyTarget={client === "other" ? commandHeading : clients[client].label}
+          heading={commandHeading}
+          key={client}
+        />
       </ol>
       <p className="mt-dimension-6 text-body-small text-foreground-muted">
         {m.mcp_approval_note()}
@@ -141,7 +153,7 @@ export function McpPanel() {
         <dl className="divide-y divide-border">
           {Object.entries(permissions).map(([scope, description]) => (
             <div className="py-dimension-3" key={scope}>
-              <dt className="text-body-small">
+              <dt className="wrap-anywhere text-body-small">
                 <code>{scope}</code>
               </dt>
               <dd className="mt-dimension-1 text-body-small text-foreground-muted">

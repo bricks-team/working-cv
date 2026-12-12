@@ -31,7 +31,7 @@ function Root({
       required={required}
     >
       <BaseField.Root
-        className={cn("flex w-full flex-col gap-dimension-2", className)}
+        className={cn("flex w-full min-w-0 flex-col gap-dimension-2", className)}
         data-required={required ? "" : undefined}
         disabled={disabled}
         invalid={invalid}
@@ -43,35 +43,27 @@ function Root({
   );
 }
 
-function Header({ className, ...props }: HStackProps) {
-  return (
-    <HStack
-      align="center"
-      className={cn("px-dimension-0-5", className)}
-      gap="x2.5"
-      justify="between"
-      {...props}
-    />
-  );
+function Header(props: HStackProps) {
+  return <HStack align="center" gap="x2.5" justify="between" {...props} />;
 }
 
 function Label({ className, ...props }: ComponentProps<typeof BaseField.Label>) {
   return (
     <BaseField.Label
-      className={cn("text-body-small font-medium text-foreground-neutral", className)}
+      className={cn("text-body-small font-medium text-foreground-neutral wrap-anywhere", className)}
       {...props}
     />
   );
 }
 
-function Footer({ className, ...props }: ComponentProps<"div">) {
-  return <Flex align="start" className={cn("px-dimension-0-5", className)} gap="x2" {...props} />;
+function Footer(props: ComponentProps<"div">) {
+  return <Flex align="start" gap="x2" {...props} />;
 }
 
 function Description({ className, ...props }: ComponentProps<typeof BaseField.Description>) {
   return (
     <BaseField.Description
-      className={cn("text-caption font-normal text-foreground-muted", className)}
+      className={cn("text-caption font-normal text-foreground-muted wrap-anywhere", className)}
       {...props}
     />
   );
@@ -83,7 +75,7 @@ function ErrorMessage({ className, ...props }: ErrorMessageProps) {
   const field = useFieldContext();
   return (
     <BaseField.Error
-      className={cn("text-caption font-normal text-foreground-danger", className)}
+      className={cn("text-caption font-normal text-foreground-danger wrap-anywhere", className)}
       match={field?.invalid}
       {...props}
       role="alert"

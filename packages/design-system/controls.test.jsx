@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, HelpBubble, IconButton, Popover, SideNavigation, Spinner } from "./src/index";
+import { Button, cn, HelpBubble, IconButton, Popover, SideNavigation, Spinner } from "./src/index";
 
 await test("help bubbles and popovers do not overwrite each other's content component", () => {
   assert.notEqual(HelpBubble.Content, Popover.Content);
@@ -18,6 +18,16 @@ await test("loading prevents duplicate submission and retains the button name", 
   assert.match(pending, />Save</);
   const ready = renderToStaticMarkup(<Button type="submit">Save</Button>);
   assert.doesNotMatch(ready, /\sdisabled=""|aria-busy="true"/);
+});
+
+await test("layout overrides resolve token and utility spacing in the same axis and breakpoint", () => {
+  assert.equal(cn("px-dimension-2-5", "px-0"), "px-0");
+  assert.equal(cn("p-dimension-4", "px-0"), "p-dimension-4 px-0");
+  assert.equal(
+    cn("gap-between-chips sm:gap-dimension-4", "gap-dimension-1"),
+    "sm:gap-dimension-4 gap-dimension-1",
+  );
+  assert.equal(cn("h-control-height-small", "h-auto"), "h-auto");
 });
 
 await test("icon buttons and standalone progress expose accessible names", () => {

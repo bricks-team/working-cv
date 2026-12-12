@@ -54,11 +54,11 @@ export function ViewsChart({
             aria-hidden={loading || undefined}
             aria-label={empty || loading ? undefined : m.insights_window_views()}
             role={empty || loading ? undefined : "group"}
-            className="mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4"
+            className="mt-dimension-4 h-40 w-full rounded-container border border-border bg-background-layer p-dimension-4"
             data-insights-chart=""
           >
             {empty ? (
-              <p className="text-center text-body-small text-text-secondary">
+              <p className="text-center text-body-small text-foreground-muted">
                 {m.insights_empty()}
               </p>
             ) : (
@@ -73,7 +73,7 @@ export function ViewsChart({
                 ) : (
                   <HelpBubble.Trigger
                     aria-label={`${bucketDateLabel(entry.bucket, locale)}: ${m.insights_column_views()} ${entry.views.toLocaleString(locale)}, ${m.insights_column_visitors()} ${entry.uniques.toLocaleString(locale)}`}
-                    className={`group flex h-full min-w-0 flex-1 items-end rounded-control-small outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring-color ${series.length <= 30 ? "px-0.5" : ""} ${series.length > 30 && series.length <= 90 ? "px-px" : ""}`}
+                    className={`group flex h-full min-w-0 flex-1 items-end rounded-control-small outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring-color ${series.length <= 30 ? "px-dimension-0-5" : ""} ${series.length > 30 && series.length <= 90 ? "@md:px-px" : ""}`}
                     closeDelay={100}
                     data-insights-bar=""
                     delay={0}
@@ -111,26 +111,30 @@ export function ViewsChart({
             )}
           </Flex>
           {!empty && (
-            <Flex
+            <div
               aria-hidden="true"
-              justify="between"
-              className="mt-1 px-4 text-caption text-text-secondary tabular-nums"
+              className="relative mx-dimension-4 mt-dimension-1 h-[1lh] border-x border-transparent text-caption text-foreground-muted tabular-nums"
             >
-              {series
-                .filter(
-                  (_, index) =>
-                    index === 0 ||
-                    index === Math.floor(series.length / 2) ||
-                    index === series.length - 1,
-                )
-                .map(({ bucket, label }) =>
-                  loading ? (
-                    <Skeleton key={bucket} className="h-[1lh] w-[5ch]" />
-                  ) : (
-                    <span key={bucket}>{bucket.length === 10 ? label.slice(5) : label}</span>
-                  ),
-                )}
-            </Flex>
+              {series.map(({ bucket, label }, index) =>
+                index === 0 ||
+                index === Math.floor(series.length / 2) ||
+                index === series.length - 1 ? (
+                  <div
+                    key={bucket}
+                    className="absolute w-[5ch] -translate-x-1/2 text-center whitespace-nowrap"
+                    style={{
+                      left: `clamp(2.5ch, ${((index + 0.5) / series.length) * 100}%, 100% - 2.5ch)`,
+                    }}
+                  >
+                    {loading ? (
+                      <Skeleton className="block h-[1lh] w-full" />
+                    ) : (
+                      <span>{bucket.length === 10 ? label.slice(5) : label}</span>
+                    )}
+                  </div>
+                ) : null,
+              )}
+            </div>
           )}
           {payload && (
             <HelpBubble.Content
@@ -141,11 +145,15 @@ export function ViewsChart({
               <span className="block">{bucketDateLabel(payload.bucket, locale)}</span>
               <span className="mt-dimension-2 flex justify-between gap-dimension-4">
                 <span>{m.insights_column_views()}</span>
-                <span className="tabular-nums">{payload.views.toLocaleString(locale)}</span>
+                <span className="shrink-0 tabular-nums whitespace-nowrap">
+                  {payload.views.toLocaleString(locale)}
+                </span>
               </span>
               <span className="flex justify-between gap-dimension-4">
                 <span>{m.insights_column_visitors()}</span>
-                <span className="tabular-nums">{payload.uniques.toLocaleString(locale)}</span>
+                <span className="shrink-0 tabular-nums whitespace-nowrap">
+                  {payload.uniques.toLocaleString(locale)}
+                </span>
               </span>
             </HelpBubble.Content>
           )}

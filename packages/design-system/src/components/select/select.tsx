@@ -10,7 +10,7 @@ import { useFieldContext } from "../../primitives/field-context";
 import {
   controlFieldTextClassNames,
   controlHeightClassNames,
-  controlSelectPaddingClassNames,
+  controlPaddingClassNames,
   type ControlSize,
 } from "../../recipes/control-size";
 import {
@@ -46,9 +46,9 @@ function Trigger({ className, id, prefix, size = "medium", ...props }: TriggerPr
         styled && [
           formControlSurfaceClassName,
           formControlTriggerClassName,
-          "relative inline-flex items-center justify-between",
+          "relative inline-flex min-w-0 items-center gap-dimension-1 [&>span:not([aria-hidden])]:truncate",
           controlHeightClassNames[size],
-          controlSelectPaddingClassNames[size],
+          controlPaddingClassNames[size],
           controlFieldTextClassNames[size],
         ],
         className,
@@ -113,13 +113,16 @@ function Item({ children, className, prefix, suffix, ...props }: ItemProps) {
       )}
       {...props}
     >
-      <BaseSelect.ItemIndicator>
+      <BaseSelect.ItemIndicator
+        keepMounted
+        className="invisible inline-flex size-component-icon-small shrink-0 items-center justify-center data-[selected]:visible"
+      >
         <CheckIcon size={14} />
       </BaseSelect.ItemIndicator>
       {prefix ? (
         <span className="inline-flex shrink-0 text-foreground-neutral">{prefix}</span>
       ) : null}
-      <BaseSelect.ItemText>{children}</BaseSelect.ItemText>
+      <BaseSelect.ItemText className="min-w-0 wrap-anywhere">{children}</BaseSelect.ItemText>
       {suffix ? (
         <span className="ml-auto inline-flex shrink-0 text-foreground-muted">{suffix}</span>
       ) : null}
@@ -154,7 +157,7 @@ function GroupLabel({ className, ...props }: ComponentProps<typeof BaseSelect.Gr
 function Icon({ className, ...props }: ComponentProps<typeof BaseSelect.Icon>) {
   return (
     <BaseSelect.Icon
-      className={cn("pointer-events-none absolute right-dimension-3 shrink-0", className)}
+      className={cn("pointer-events-none ml-auto inline-flex shrink-0 items-center", className)}
       {...props}
     />
   );

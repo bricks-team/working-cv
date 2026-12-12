@@ -53,7 +53,7 @@ export function CertificationForm({
         {(values) => <ChangesTracker values={values} track={changes.track} />}
       </form.Subscribe>
       <Dialog.Body inert={isSubmitting || undefined}>
-        <VStack gap="x5">
+        <VStack gap="x4">
           <Grid className="sm:grid-cols-2" gap="x4">
             <form.Field
               name="name"

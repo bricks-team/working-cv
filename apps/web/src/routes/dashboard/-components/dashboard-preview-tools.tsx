@@ -47,7 +47,7 @@ export function DashboardPreviewTools({
     <Box className="mt-dimension-4">
       <section
         aria-labelledby={titleId}
-        className="rounded-container border border-stroke-neutral p-dimension-4"
+        className="rounded-container border border-stroke-neutral p-dimension-5"
       >
         <h2 className="font-semibold text-label" id={titleId}>
           {m.dashboard_onboarding_title()}
@@ -57,15 +57,15 @@ export function DashboardPreviewTools({
         </p>
         <progress
           aria-labelledby={titleId}
-          className="mt-dimension-2 h-dimension-1-5 w-full accent-foreground-neutral"
+          className="mt-dimension-2 block h-dimension-1-5 w-full accent-foreground-neutral"
           max={steps.length}
           value={completed}
         />
-        <ul className="mt-dimension-2 space-y-dimension-1">
+        <ul className="-mx-dimension-3 mt-dimension-2 space-y-dimension-1">
           {steps.map((step) => (
-            <li key={step.section + step.label}>
+            <li className="flex" key={step.section + step.label}>
               <Button
-                className="h-auto min-h-control-height-medium w-full min-w-0 justify-start whitespace-normal py-dimension-2 text-left [&>span]:min-w-0 [&_[data-button-icon]]:shrink-0"
+                className="h-auto min-h-control-height-medium w-full min-w-0 justify-start whitespace-normal py-dimension-2 text-left wrap-anywhere"
                 prefix={
                   step.done ? (
                     <CheckIcon />
@@ -88,7 +88,7 @@ export function DashboardPreviewTools({
           ))}
         </ul>
         <Button.Link
-          className="mt-dimension-2"
+          className="mt-dimension-2 h-auto min-h-control-height-medium whitespace-normal py-dimension-2 text-center wrap-anywhere"
           render={<Link to={routes.dashboard} search={{ section: "settings", tab: "data" }} />}
           variant="outline"
         >

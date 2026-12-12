@@ -86,7 +86,10 @@ function Prefix({ className, ...props }: HiddenSlotProps) {
     <span
       {...props}
       aria-hidden="true"
-      className={cn("inline-flex shrink-0 [&>svg]:size-full", className)}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center [&>svg]:size-full",
+        className,
+      )}
       data-button-icon=""
     />
   );
@@ -97,9 +100,62 @@ function Suffix({ className, ...props }: HiddenSlotProps) {
     <span
       {...props}
       aria-hidden="true"
-      className={cn("inline-flex shrink-0 [&>svg]:size-full", className)}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center [&>svg]:size-full",
+        className,
+      )}
       data-button-icon=""
     />
+  );
+}
+
+const controlSuffixInset: Record<ControlSize, string> = {
+  xsmall: "right-dimension-2",
+  small: "right-dimension-2-5",
+  medium: "right-dimension-3",
+  large: "right-dimension-3-5",
+  xlarge: "right-dimension-4",
+  xxlarge: "right-dimension-5",
+};
+
+function ButtonContent({
+  children,
+  loading,
+  prefix,
+  size,
+  suffix,
+  svgOnly,
+  variant,
+}: Pick<ButtonProps, "children" | "loading" | "prefix" | "suffix" | "svgOnly" | "variant"> & {
+  size: ControlSize;
+}) {
+  const isControl = variant === "control";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center",
+        svgOnly ? "shrink-0" : "min-w-0",
+        controlGapClassNames[size],
+        isControl && "w-full",
+        loading && "opacity-0",
+      )}
+    >
+      {prefix ? <Prefix>{prefix}</Prefix> : null}
+      <span
+        className={cn(
+          svgOnly ? "inline-flex [&>svg]:size-full" : "min-w-0 overflow-hidden text-ellipsis",
+          isControl && "flex-1 text-left",
+        )}
+        data-button-icon={svgOnly ? "" : undefined}
+      >
+        {children}
+      </span>
+      {suffix ? (
+        <Suffix className={isControl ? cn("absolute", controlSuffixInset[size]) : undefined}>
+          {suffix}
+        </Suffix>
+      ) : null}
+    </span>
   );
 }
 
@@ -147,14 +203,13 @@ function ButtonRoot({
   }
 
   const rendersNativeButton = nativeButton ?? (!isValidElement(render) || render.type === "button");
-  const isControl = variant === "control";
 
   return (
     <BaseButton
       {...props}
       aria-busy={loading || undefined}
       className={buttonRecipe({
-        className: cn(buttonWeightClassNames[weight], className),
+        className: cn(!svgOnly && "max-w-full", buttonWeightClassNames[weight], className),
         iconOnly: svgOnly,
         shape,
         size,
@@ -166,20 +221,16 @@ function ButtonRoot({
       nativeButton={rendersNativeButton}
       render={render}
     >
-      <span
-        className={cn(
-          "inline-flex items-center",
-          controlGapClassNames[size],
-          isControl && "w-full",
-          loading && "opacity-0",
-        )}
+      <ButtonContent
+        loading={loading}
+        prefix={prefix}
+        size={size}
+        suffix={suffix}
+        svgOnly={svgOnly}
+        variant={variant}
       >
-        {prefix ? <Prefix>{prefix}</Prefix> : null}
-        <span className={cn("min-w-0", isControl && "flex-1 text-left")}>{children}</span>
-        {suffix ? (
-          <Suffix className={isControl ? "absolute right-dimension-3" : undefined}>{suffix}</Suffix>
-        ) : null}
-      </span>
+        {children}
+      </ButtonContent>
       {loading ? (
         <span
           aria-hidden="true"
@@ -212,14 +263,17 @@ function LinkRoot({
 }: ButtonLinkProps) {
   return cloneElement(render, {
     children: (
-      <span className={cn("inline-flex items-center", controlGapClassNames[size])}>
-        {prefix ? <Prefix>{prefix}</Prefix> : null}
-        <span className="min-w-0">{children}</span>
-        {suffix ? <Suffix>{suffix}</Suffix> : null}
-      </span>
+      <ButtonContent prefix={prefix} size={size} suffix={suffix} variant={variant}>
+        {children}
+      </ButtonContent>
     ),
     className: buttonRecipe({
-      className: cn(buttonWeightClassNames[weight], render.props.className, className),
+      className: cn(
+        "max-w-full",
+        buttonWeightClassNames[weight],
+        render.props.className,
+        className,
+      ),
       shape,
       size,
       static: staticPress,
@@ -268,7 +322,7 @@ export function IconButton({
       <span
         aria-hidden="true"
         className={cn(
-          "inline-flex aspect-square items-center justify-center [&>svg]:size-full",
+          "inline-flex aspect-square shrink-0 items-center justify-center [&>svg]:size-full",
           iconSizeClassNameByControlSize[size],
         )}
       >

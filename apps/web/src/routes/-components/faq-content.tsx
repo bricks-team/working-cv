@@ -39,25 +39,27 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
   ] as const;
 
   return (
-    <article aria-labelledby="faq-heading">
+    <article
+      aria-labelledby="faq-heading"
+      className="flex flex-col gap-dimension-10 sm:gap-dimension-12"
+    >
       <h1 className="text-balance font-semibold text-title text-text-primary" id="faq-heading">
         {m.faq_title({}, { locale })}
       </h1>
       {sections.map(({ items, title }) => (
-        <section className="mt-10" key={title}>
-          <h2 className="text-heading font-semibold text-text-primary">{title}</h2>
-          <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
-          <Accordion.Root multiple>
+        <section key={title}>
+          <h2 className="text-balance font-semibold text-heading text-text-primary">{title}</h2>
+          <Accordion.Root className="mt-dimension-2" multiple>
             {items.map(([value, question, answer]) => (
               <Accordion.Item key={value} value={value}>
                 <Accordion.Header>
-                  <Accordion.Trigger className="min-h-control-height-medium py-dimension-3 text-base sm:text-base">
-                    <span className="text-balance break-keep wrap-anywhere">{question}</span>
+                  <Accordion.Trigger>
+                    <span className="text-balance [&:lang(ko)]:break-keep">{question}</span>
                     <Accordion.Chevron />
                   </Accordion.Trigger>
                 </Accordion.Header>
                 <Accordion.Panel>
-                  <p className="pb-dimension-6 pt-dimension-1 text-sm text-text-secondary leading-relaxed">
+                  <p className="pb-dimension-4 text-body-small text-text-secondary leading-relaxed">
                     {answer}
                   </p>
                 </Accordion.Panel>

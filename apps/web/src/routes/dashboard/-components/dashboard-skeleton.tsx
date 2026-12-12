@@ -1,21 +1,37 @@
 import { useRouterState } from "@tanstack/react-router";
 import { cvSectionIds } from "@working-cv/cv-document";
-import { DashboardPanelHeading } from "./dashboard-panel-heading";
 import {
   Box,
   Button,
   ChipTab,
+  Field,
   Flex,
   Grid,
   HStack,
   Skeleton,
   Switch,
+  Textarea,
   VStack,
 } from "@working-cv/design-system";
-import { PlusIcon } from "@working-cv/icon";
-import { cvAppearancePresets } from "~/lib/cv-appearance";
+import { PlusIcon, SelectorIcon } from "@working-cv/icon";
+import {
+  SectionDivider,
+  SettingsRow,
+  SettingsSection,
+  settingsActionClassName,
+} from "./settings-layout";
+import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { LayoutSkeleton } from "~/components/layout-skeleton";
 import { m } from "~/paraglide/messages";
+import { DashboardPanelHeading } from "./dashboard-panel-heading";
+import {
+  exploreVisibilityDescription,
+  languageLabel,
+  publicUrlDescription,
+  visibilityDescription,
+  visibilityLabel,
+} from "./profile-settings-copy";
+import { ThemeSettings } from "./theme-settings";
 import { resolveSettingsTab, SettingsTabList, type SettingsTab } from "./settings-tabs";
 import { getDashboardSectionLabels } from "./dashboard-shell-config";
 import type { DashboardEditorSection } from "./dashboard-sections";
@@ -24,109 +40,179 @@ import styles from "./dashboard-skeleton.module.css";
 import { dashboardEmptyListClassName } from "./dashboard-layout-measurement";
 
 const profileFieldPairs = ["identity", "contact", "location"];
-function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
-  const labels = getDashboardSectionLabels();
+
+function SettingsRowSkeleton({
+  title,
+  description,
+  action,
+  variant,
+}: {
+  title: string;
+  description: string;
+  action?: string;
+  variant?: "select";
+}) {
   return (
-    <Box className="@container">
-      <LayoutSkeleton>
-        <ChipTab.Root value={tab} size="large">
-          <SettingsTabList />
-        </ChipTab.Root>
-      </LayoutSkeleton>
-      <Box data-settings-skeleton-content="">
-        {tab === "layout" ? (
-          <>
-            <LayoutSkeleton>
-              <h3 className="px-dimension-1 pb-dimension-2 font-medium text-label">
-                {m.cv_section_layout()}
-              </h3>
-            </LayoutSkeleton>
-            <Box className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-5">
-              <LayoutSkeleton>
-                <p className="text-body-small">{m.cv_section_layout_description()}</p>
-              </LayoutSkeleton>
-              <ol className="divide-y divide-border">
-                {cvSectionIds.map((id) => (
-                  <li className="flex items-center gap-dimension-2 py-dimension-2" key={id}>
-                    <Skeleton className="size-control-height-small" />
-                    <LayoutSkeleton>
-                      <span className="text-label font-medium">{labels[id]}</span>
-                    </LayoutSkeleton>
-                    <Skeleton className="ml-auto h-6 w-9.5 shrink-0" radius="full" />
-                  </li>
-                ))}
-              </ol>
-              <LayoutSkeleton>
-                <Button disabled>{m.cv_section_layout_save()}</Button>
-              </LayoutSkeleton>
-            </Box>
-          </>
-        ) : null}
-        {tab === "theme" ? <SettingsCardSkeleton appearance="theme" rows={3} /> : null}
-        {tab === "visibility" ? <SettingsCardSkeleton appearance="publishing" rows={6} /> : null}
-        {tab !== "layout" && tab !== "theme" && tab !== "visibility" ? (
-          <VStack gap="x6">
-            {tab === "data" ? (
-              <>
-                <SettingsCardSkeleton appearance="import" rows={2} />
-                <SettingsCardSkeleton appearance="export" rows={1} />
-              </>
-            ) : (
-              <>
-                <SettingsCardSkeleton appearance="preferences" rows={1} />
-                <SettingsCardSkeleton appearance="account" rows={2} />
-              </>
-            )}
-          </VStack>
-        ) : null}
-      </Box>
-    </Box>
+    <SettingsRow title={title} description={description}>
+      {action ? (
+        <Button
+          disabled
+          variant="outline"
+          className={settingsActionClassName}
+          weight={variant === "select" ? "regular" : "medium"}
+          suffix={variant === "select" ? <SelectorIcon /> : undefined}
+        >
+          {action}
+        </Button>
+      ) : (
+        <Skeleton className="h-6 w-9.5" radius="full" />
+      )}
+    </SettingsRow>
   );
 }
 
-function SettingsCardSkeleton({
-  appearance,
-  rows,
-}: {
-  readonly appearance: "theme" | "publishing" | "import" | "export" | "preferences" | "account";
-  readonly rows: number;
-}) {
+function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
+  const labels = getDashboardSectionLabels();
   return (
-    <Box as="section" className={styles[appearance]}>
-      <Box className="px-dimension-1 pb-dimension-2">
-        <Skeleton className={`w-24 ${styles.label}`} />
-      </Box>
-      <VStack
-        className="rounded-container border border-border bg-background-layer-elevated p-dimension-5"
-        gap="x5"
-        justify="between"
-      >
-        {appearance === "theme" ? (
-          <Grid className="gap-dimension-8 @min-[47rem]:grid-cols-2">
-            <VStack gap="x6">
-              <Skeleton className="h-5 w-24" />
-              <Grid className="grid-cols-2 @min-[26rem]:grid-cols-3" gap="x3">
-                {Object.keys(cvAppearancePresets).map((preset) => (
-                  <Skeleton className="h-20" key={preset} />
-                ))}
-              </Grid>
-              <Skeleton className="h-control-height-medium w-full" />
-            </VStack>
-            <Skeleton className="h-60 w-full" />
-          </Grid>
-        ) : (
-          Array.from({ length: rows }, (_, row) => (
-            <Flex align="center" justify="between" gap="x3" wrap="wrap" key={row}>
-              <VStack className="min-w-0 flex-1 basis-48 max-sm:basis-full" gap="x1">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-4 w-48 max-w-full" />
+    <LayoutSkeleton>
+      <ChipTab.Root value={tab} size="large">
+        <SettingsTabList />
+        <VStack data-settings-skeleton-content="" gap="x6">
+          {tab === "layout" ? (
+            <SettingsSection title={m.cv_section_layout()}>
+              <VStack gap="x3">
+                <p className="text-body-small">{m.cv_section_layout_description()}</p>
+                <ol className="divide-y divide-border">
+                  {cvSectionIds.map((id) => (
+                    <li className="flex items-center gap-dimension-2 py-dimension-2" key={id}>
+                      <Skeleton className="size-control-height-small shrink-0" />
+                      <span className="min-w-0 text-label font-medium wrap-anywhere">
+                        {labels[id]}
+                      </span>
+                      <Skeleton className="ml-auto h-6 w-9.5 shrink-0" radius="full" />
+                    </li>
+                  ))}
+                </ol>
+                <Button className="self-start" disabled>
+                  {m.cv_section_layout_save()}
+                </Button>
               </VStack>
-              <Skeleton className="h-control-height-medium w-24" />
-            </Flex>
-          ))
-        )}
-      </VStack>
-    </Box>
+            </SettingsSection>
+          ) : null}
+          {tab === "theme" ? (
+            <SettingsSection title={m.profile_form_theme_settings()}>
+              <Box className={styles.theme}>
+                <ThemeSettings
+                  appearance={defaultCvAppearance}
+                  disabled
+                  onChange={() => Promise.resolve(false)}
+                  saving={false}
+                />
+              </Box>
+            </SettingsSection>
+          ) : null}
+          {tab === "visibility" ? (
+            <SettingsSection title={m.profile_form_section_publishing()}>
+              <VStack gap="x2">
+                <p className="text-body-small font-medium">{m.profile_form_username()}</p>
+                <Flex className="flex-col @min-[26rem]:flex-row @min-[26rem]:items-center" gap="x2">
+                  <Skeleton className="h-control-height-medium w-full" />
+                  <Button disabled variant="outline">
+                    {m.profile_form_save_username()}
+                  </Button>
+                </Flex>
+                <p className="text-caption wrap-anywhere">
+                  {publicUrlDescription("username", "private")}
+                </p>
+              </VStack>
+              <SectionDivider />
+              <SettingsRowSkeleton
+                title={m.publication_source_title()}
+                description={m.publication_source_description()}
+                action={m.workspace_resume_default()}
+                variant="select"
+              />
+              <SectionDivider />
+              <SettingsRowSkeleton
+                title={m.profile_form_visibility()}
+                description={visibilityDescription("private")}
+                action={visibilityLabel("private")}
+                variant="select"
+              />
+              <SectionDivider />
+              <VStack className="min-w-0 wrap-anywhere" gap="x3">
+                <Box>
+                  <p className="text-label font-medium">{m.profile_form_share_link()}</p>
+                  <p className="mt-dimension-1 text-body-small">
+                    {m.profile_form_share_link_description()}
+                  </p>
+                </Box>
+                <Flex className="flex-col @min-[26rem]:flex-row @min-[26rem]:items-center" gap="x2">
+                  <Skeleton className="h-control-height-medium w-full" />
+                  <Button disabled variant="outline">
+                    {m.profile_form_share_link_copy()}
+                  </Button>
+                </Flex>
+              </VStack>
+              <SectionDivider />
+              <SettingsRowSkeleton
+                title={m.profile_form_explore_visibility()}
+                description={exploreVisibilityDescription("private")}
+              />
+            </SettingsSection>
+          ) : null}
+          {tab === "data" ? (
+            <>
+              <SettingsSection title={m.profile_form_section_import()}>
+                <SettingsRowSkeleton
+                  title={m.profile_form_resume_import_title()}
+                  description={m.profile_form_resume_import_description()}
+                  action={m.profile_form_resume_import_action()}
+                />
+                <SectionDivider />
+                <SettingsRowSkeleton
+                  title={m.profile_form_github_title()}
+                  description={m.profile_form_github_description()}
+                  action={m.profile_form_github_action()}
+                />
+              </SettingsSection>
+              <SettingsSection title={m.profile_form_section_export()}>
+                <SettingsRowSkeleton
+                  title={m.profile_form_export_pdf()}
+                  description={m.profile_form_export_pdf_description()}
+                  action={m.profile_form_export_pdf_action()}
+                />
+              </SettingsSection>
+            </>
+          ) : null}
+          {tab === "account" ? (
+            <>
+              <SettingsSection title={m.profile_form_section_preferences()}>
+                <SettingsRowSkeleton
+                  title={m.profile_form_language()}
+                  description={m.profile_form_language_description()}
+                  action={languageLabel("auto")}
+                  variant="select"
+                />
+              </SettingsSection>
+              <SettingsSection title={m.profile_form_section_account()}>
+                <SettingsRowSkeleton
+                  title={m.profile_form_export_data()}
+                  description={m.profile_form_export_data_description()}
+                  action={m.profile_form_export_data_action()}
+                />
+                <SectionDivider />
+                <SettingsRowSkeleton
+                  title={m.profile_form_delete_account()}
+                  description={m.profile_form_delete_account_description()}
+                  action={m.profile_form_delete_account_action()}
+                />
+              </SettingsSection>
+            </>
+          ) : null}
+        </VStack>
+      </ChipTab.Root>
+    </LayoutSkeleton>
   );
 }
 
@@ -149,13 +235,18 @@ function DashboardPanelPreview({
               <HStack align="start" gap="x4" justify="between">
                 <Box className="min-w-0 flex-1">
                   <p className="text-label font-medium">{m.profile_form_experience_timeline()}</p>
-                  <p className="mt-dimension-1 text-body-small text-foreground-muted">
+                  <p className="mt-dimension-1 text-body-small text-foreground-muted break-keep wrap-anywhere">
                     {m.profile_form_experience_timeline_description()}
                   </p>
                 </Box>
                 <Switch disabled aria-label={m.profile_form_experience_timeline()} />
               </HStack>
-              <Button className="-ml-dimension-2 self-start" size="small" variant="ghost" disabled>
+              <Button
+                className="-ml-dimension-2-5 self-start border-0"
+                size="small"
+                variant="ghost"
+                disabled
+              >
                 {m.profile_form_experience_timeline_preview()}
               </Button>
             </VStack>
@@ -190,34 +281,46 @@ function DashboardPanelPreview({
   return (
     <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
       <VStack className="p-dimension-5" gap="x5">
-        <HStack align="center" gap="x3">
-          <Skeleton className="size-dimension-10 shrink-0" radius="full" />
-          <VStack className="min-w-0 flex-1" gap="x1">
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-4 w-3/4 max-w-52" />
-          </VStack>
-          <Skeleton className="h-control-height-small w-16 shrink-0" />
-        </HStack>
+        <LayoutSkeleton>
+          <HStack align="center" gap="x3" wrap="wrap">
+            <HStack align="center" className="min-w-0 flex-auto" gap="x3">
+              <Skeleton className="size-dimension-10 shrink-0" radius="full" />
+              <VStack className="min-w-0 flex-1" gap="x1">
+                <span className="font-medium text-body-small leading-5">
+                  {m.profile_form_avatar()}
+                </span>
+                <span className="text-caption leading-4">
+                  {m.profile_form_avatar_description()}
+                </span>
+              </VStack>
+            </HStack>
+            <Button className="ml-auto" disabled size="small" variant="outline">
+              {m.profile_form_avatar_choose()}
+            </Button>
+          </HStack>
+        </LayoutSkeleton>
         <Box className="border-t border-border" />
         <VStack gap="x4">
           {profileFieldPairs.map((pair) => (
             <Box key={pair}>
               {pair === "contact" ? (
-                <VStack className="mb-dimension-4" gap="x2">
-                  <Skeleton className="h-7 w-24" />
-                  <Skeleton className={styles.biography} />
-                </VStack>
+                <LayoutSkeleton>
+                  <Field.Root className="mb-dimension-4">
+                    <Field.Label>{m.profile_form_bio()}</Field.Label>
+                    <Textarea disabled rows={3} stretch />
+                  </Field.Root>
+                </LayoutSkeleton>
               ) : null}
               <Grid className="sm:grid-cols-2" gap="x4">
                 {["first", "second"].map((field) => (
                   <VStack gap="x2" key={field}>
-                    <Skeleton className={`w-24 ${styles.label}`} />
+                    <Skeleton className="h-[1lh] w-24 max-w-full text-body-small" />
                     <Skeleton className="h-control-height-medium w-full" />
                     {pair === "contact" && field === "second" ? (
                       <LayoutSkeleton>
-                        <Box className="px-dimension-0-5">
-                          <p className="text-caption">{m.profile_form_email_description()}</p>
-                        </Box>
+                        <p className="text-caption wrap-anywhere">
+                          {m.profile_form_email_description()}
+                        </p>
                       </LayoutSkeleton>
                     ) : null}
                   </VStack>

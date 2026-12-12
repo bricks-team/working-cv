@@ -88,7 +88,7 @@ export function AuthForms({ callbackUrl }: { callbackUrl?: string }) {
       ) : null}
       {authenticationProviders.map(({ id, Icon, label }) => (
         <Button
-          className="justify-center"
+          className="min-h-fit py-dimension-1-5 whitespace-normal wrap-anywhere"
           key={id}
           disabled={actionsDisabled}
           loading={pendingAction === id}

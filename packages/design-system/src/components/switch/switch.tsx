@@ -76,7 +76,7 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
         name={name ?? field?.name}
         required={required ?? field?.required}
         className={cn(
-          "inline-flex shrink-0 rounded-pill bg-background-switch-track outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,outline-color] duration-fast ease-easing-standard motion-reduce:transition-none hover:bg-background-switch-track-hover active:bg-background-switch-track-pressed data-[checked]:bg-background-brand data-[checked]:hover:bg-background-brand-hover data-[checked]:active:bg-background-brand-pressed focus-visible:outline-focus-ring-color",
+          "inline-flex shrink-0 rounded-pill bg-background-switch-track outline-[length:var(--focus-ring-width)] outline-offset-[var(--focus-ring-width)] outline-transparent transition-[background-color,outline-color] duration-fast ease-easing-standard motion-reduce:transition-none hover:bg-background-switch-track-hover active:bg-background-switch-track-pressed data-[checked]:bg-background-brand data-[checked]:hover:bg-background-brand-hover data-[checked]:active:bg-background-brand-pressed focus-visible:outline-focus-ring-color",
           trackSizeClassNames[size],
         )}
         {...props}

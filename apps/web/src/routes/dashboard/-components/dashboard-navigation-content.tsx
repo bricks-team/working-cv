@@ -117,7 +117,7 @@ export function DashboardNavigationContent({
         )) ??
           getDashboardShellActions().map(({ section }) => (
             <SideNavigation.Item aria-hidden="true" inert key={section} render={<div />}>
-              <Skeleton className="size-5 shrink-0" />
+              <Skeleton className="size-component-icon-medium shrink-0" />
               <Skeleton className="ml-dimension-2 h-3 w-20 group-data-[side-navigation-state=collapsed]/side-navigation:hidden" />
             </SideNavigation.Item>
           ))}
@@ -247,18 +247,18 @@ function DashboardUserMenu({
             <button
               aria-label={handle}
               data-dashboard-account-menu-trigger=""
-              className="group/account-menu flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-control-small px-dimension-1-5 text-left outline-none transition-[background-color,box-shadow,transform] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover origin-(--transform-origin) motion-safe:active:scale-[0.99] active:bg-background-transparent-pressed data-[popup-open]:bg-background-transparent-selected focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-11 group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0 select-none"
+              className="group/account-menu flex min-h-control-height-xlarge w-full min-w-0 cursor-pointer items-center gap-dimension-2 overflow-hidden rounded-navigation-item px-dimension-2 text-left outline-none transition-[background-color,box-shadow,transform] duration-fast ease-easing-standard [@media(hover:hover)]:hover:bg-background-transparent-hover origin-(--transform-origin) motion-safe:active:scale-[0.99] active:bg-background-transparent-pressed data-[popup-open]:bg-background-transparent-selected focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-focus-ring-color motion-reduce:transition-none group-data-[side-navigation-state=collapsed]/side-navigation:-mx-dimension-1 group-data-[side-navigation-state=collapsed]/side-navigation:size-control-height-xlarge group-data-[side-navigation-state=collapsed]/side-navigation:justify-center group-data-[side-navigation-state=collapsed]/side-navigation:px-0 select-none"
               title={handle}
               type="button"
             />
           }
         >
-          <Avatar className="shrink-0" size="32">
+          <Avatar size="28">
             {avatarUrl ? <Avatar.Image alt={handle} src={avatarUrl} /> : null}
             <Avatar.Fallback>{handle.charAt(0).toUpperCase()}</Avatar.Fallback>
           </Avatar>
           <span className="flex min-w-0 flex-1 flex-col group-data-[side-navigation-state=collapsed]/side-navigation:hidden">
-            <span className="truncate font-medium text-body-small text-foreground-neutral leading-5">
+            <span className="truncate font-medium text-body-small text-foreground-neutral">
               @{handle}
             </span>
           </span>

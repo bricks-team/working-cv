@@ -26,6 +26,7 @@ import username from "../apps/web/src/__generated__/DashboardEditorChangeUsernam
 import locale from "../apps/web/src/__generated__/DashboardEditorSetPreferredLocaleMutation.graphql.ts";
 import dashboard from "../apps/web/src/__generated__/DashboardQuery.graphql.ts";
 import insights from "../apps/web/src/__generated__/InsightsRouteQuery.graphql.ts";
+import selectSource from "../apps/web/src/__generated__/PublicationSourceSetMutation.graphql.ts";
 import createResume from "../apps/web/src/__generated__/ResumeSelectorCreateMutation.graphql.ts";
 import publish from "../apps/web/src/__generated__/useCvMutationsPublishMutation.graphql.ts";
 import save from "../apps/web/src/__generated__/useCvMutationsSaveMutation.graphql.ts";
@@ -682,6 +683,50 @@ await test("private-resume", async () => {
     await checkPublicationChange("public");
     await checkPublicationChange("unlisted");
     await checkPublicationChange("rotate");
+
+    const previous = await alice.publication();
+    const expectedPublication = {
+      shareToken: previous.shareToken,
+      publicUrlEnabled: previous.publicUrlEnabled,
+    };
+    const switchSource = (input) =>
+      graphql({
+        schema,
+        source: selectSource.params.text,
+        contextValue,
+        variableValues: {
+          input: {
+            expectedResumeId: "selected",
+            resumeId: blank.id,
+            expectedPublication,
+            ...input,
+          },
+        },
+      });
+    for (const result of await Promise.all([
+      switchSource({ expectedResumeId: null }),
+      switchSource({ expectedRevision: 2 }),
+      switchSource({ resumeId: "missing" }),
+      switchSource({ expectedPublication: { ...expectedPublication, publicUrlEnabled: true } }),
+      switchSource({ expectedPublication: { ...expectedPublication, shareToken: "stale" } }),
+    ]))
+      assert.equal(result.errors?.[0].extensions.code, "CONFLICT");
+    assert.deepEqual(await alice.publication(), previous);
+    assert.equal((await alice.profile()).publicationResumeId, "selected");
+
+    const next = await switchSource({});
+    assert.equal(next.errors, undefined);
+    const switched = next.data.setPublicationResume;
+    assert.equal(switched.publicationResumeId, blank.id);
+    assert.equal(switched.shareToken, previous.shareToken);
+    assert.equal(switched.publicSnapshot.publicUrlEnabled, previous.publicUrlEnabled);
+    assert.equal(switched.publicSnapshot.documentRevision, 3);
+    assert.equal(JSON.parse(switched.publicSnapshot.payload).profile, null);
+    const toDefault = await switchSource({ expectedResumeId: blank.id, resumeId: null });
+    assert.equal(toDefault.errors, undefined);
+    assert.equal(toDefault.data.setPublicationResume.publicationResumeId, null);
+    assert.equal(toDefault.data.setPublicationResume.publicSnapshot.documentRevision, 0);
+    assert.equal(toDefault.data.setPublicationResume.shareToken, previous.shareToken);
   } finally {
     sqlite.close();
   }

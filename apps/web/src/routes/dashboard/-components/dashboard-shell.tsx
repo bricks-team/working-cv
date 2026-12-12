@@ -160,18 +160,23 @@ export function DashboardShell({
               aria-hidden={navigationCollapsed || undefined}
               align="center"
               className={cn(
-                "h-control-height-medium min-w-0 overflow-hidden pr-12 pl-2 transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
+                "h-control-height-medium min-w-0 overflow-hidden pr-12 transition-[opacity,transform] duration-normal ease-easing-standard motion-reduce:transition-none",
                 navigationCollapsed && "-translate-y-1 opacity-0",
               )}
               inert={navigationCollapsed || undefined}
             >
-              <HStack align="center" aria-label={homeLabel} as="a" href="/">
-                <WorkingCvWordmark className="relative top-px h-3 w-auto shrink-0" />
+              <HStack
+                align="center"
+                aria-label={homeLabel}
+                as="a"
+                className="h-full rounded-control-small px-dimension-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring-color"
+                href="/"
+              >
+                <WorkingCvWordmark className="h-dimension-3 w-auto shrink-0" />
               </HStack>
             </Flex>
             <SideNavigation.Trigger
               aria-label={navigationCollapsed ? expandNavigationLabel : collapseNavigationLabel}
-              className="top-dimension-1-5"
             >
               <PanelLeftIcon />
             </SideNavigation.Trigger>
@@ -215,17 +220,11 @@ export function DashboardShell({
                     aria-label={sectionsLabel}
                     className="h-full w-full shadow-none"
                   >
-                    <SideNavigation.Header className="border-border border-b">
-                      <Flex align="center" className="h-control-height-medium pr-12 pl-1">
-                        <WorkingCvWordmark className="relative top-px h-3 w-auto" />
-                      </Flex>
+                    <SideNavigation.Header className="flex items-center justify-between border-border border-b p-1 pl-4">
+                      <WorkingCvWordmark className="h-dimension-3 w-auto" />
                       <Dialog.Close
                         aria-label={closeNavigationLabel}
-                        className="absolute top-2 right-2"
-                        style={{
-                          minHeight: "var(--control-height-medium)",
-                          minWidth: "var(--control-height-medium)",
-                        }}
+                        className="static size-control-height-xlarge"
                       />
                     </SideNavigation.Header>
                     <DashboardNavigationContent
@@ -242,11 +241,20 @@ export function DashboardShell({
                 </SideNavigation.Provider>
               </Dialog.Content>
             </Dialog.Root>
-            <HStack align="center" aria-label={homeLabel} as="a" href="/">
-              <WorkingCvWordmark className="h-3 w-auto" />
+            <HStack
+              align="center"
+              aria-label={homeLabel}
+              as="a"
+              className="h-control-height-xlarge shrink-0 rounded-control-small focus-visible:outline-2 focus-visible:outline-focus-ring-color"
+              href="/"
+            >
+              <WorkingCvWordmark className="h-dimension-3 w-auto" />
             </HStack>
             {resumeSelector?.currentName && (
-              <span className="ml-auto min-w-0 truncate text-body-small text-foreground-muted">
+              <span
+                className="ml-auto min-w-0 truncate text-body-small text-foreground-muted"
+                title={resumeSelector.currentName}
+              >
                 {resumeSelector.currentName}
               </span>
             )}

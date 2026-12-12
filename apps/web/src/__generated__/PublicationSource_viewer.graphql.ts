@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dbbfe7f500941e3509056c2d4bac0ed3>>
+ * @generated SignedSource<<865a3f00596c87a373f5a9b35ba74357>>
  * @lightSyntaxTransform
  */
 
@@ -11,7 +11,6 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type PublicationSource_viewer$data = {
   readonly publicSnapshot: {
-    readonly payload: string;
     readonly publicUrlEnabled: boolean;
   } | null | undefined;
   readonly publicationResumeId: string | null | undefined;
@@ -84,13 +83,6 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "payload",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
           "name": "publicUrlEnabled",
           "storageKey": null
         }
@@ -102,6 +94,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "de8a2585fe728836fc6da61cf5eb9ee7";
+(node as any).hash = "f9e78017a71ae97f8b91cd392bdb3b0c";
 
 export default node;

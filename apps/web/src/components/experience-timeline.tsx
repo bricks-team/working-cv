@@ -1,5 +1,5 @@
 import type { CvPosition } from "@working-cv/cv-document";
-import { Box, cn, Flex, VStack } from "@working-cv/design-system";
+import { Box, cn, Grid, VStack } from "@working-cv/design-system";
 import { formatCvDateRange } from "~/lib/cv-date";
 import { createExperienceTimeline } from "~/lib/experience-timeline";
 import { m } from "~/paraglide/messages";
@@ -8,7 +8,7 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 const timelineToneClassNames = [
   "bg-foreground-neutral",
   "bg-foreground-muted",
-  "bg-stroke-strong",
+  "bg-foreground-placeholder",
 ] as const;
 
 export function ExperienceTimeline({ positions }: { readonly positions: CvPosition[] }) {
@@ -25,11 +25,13 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
       gap="x4"
     >
       <Box className="relative mx-dimension-3 h-6 border-x border-transparent text-caption text-text-tertiary tabular-nums">
-        {ticks.map(({ year, offset }) => (
+        {ticks.map(({ year, offset }, index) => (
           <span
             className="absolute bottom-0"
             key={year}
-            style={{ left: `min(${offset}%, calc(100% - 4ch))` }}
+            style={{
+              left: `min(${offset}%, calc(100% - 4ch - ${ticks.length - index - 1} * min(5ch, 100% / ${ticks.length})))`,
+            }}
           >
             {year}
           </span>
@@ -73,24 +75,32 @@ export function ExperienceTimeline({ positions }: { readonly positions: CvPositi
         {entries.map(({ position }, index) => {
           const toneClassName = timelineToneClassNames[index % timelineToneClassNames.length];
           return (
-            <Flex align="baseline" className="min-w-0" gap="x2" key={position.id} wrap="wrap">
+            <Grid
+              align="baseline"
+              className="min-w-0 grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+              gap="x2"
+              key={position.id}
+            >
               <span
                 aria-hidden="true"
-                className={cn("size-2 shrink-0 rounded-pill", toneClassName)}
+                className={cn(
+                  "mt-dimension-1-5 size-dimension-2 self-start rounded-pill",
+                  toneClassName,
+                )}
               />
-              <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
+              <span className="min-w-0 wrap-anywhere text-sm text-text-primary">
                 <span className="font-medium">{position.company}</span>
                 <span aria-hidden="true" className="mx-dimension-1-5 text-text-tertiary">
                   ·
                 </span>
                 <span className="text-text-secondary">{position.role}</span>
               </span>
-              <span className="ml-dimension-3-5 w-full text-caption text-text-tertiary tabular-nums sm:ml-0 sm:w-auto">
+              <span className="col-start-2 text-caption text-text-tertiary tabular-nums sm:col-start-3">
                 {formatCvDateRange(position, m.cv_present(), {
                   durationLabel: formatCvDuration,
                 })}
               </span>
-            </Flex>
+            </Grid>
           );
         })}
       </VStack>

@@ -49,20 +49,28 @@ export function ProfileImportDialog({
       <Dialog.Content aria-busy={saving || undefined} size="large">
         <Dialog.Header>
           <Dialog.Title>{title}</Dialog.Title>
-          <Dialog.Description>{description}</Dialog.Description>
+          <Dialog.Description className="break-keep wrap-anywhere">
+            {description}
+          </Dialog.Description>
           <Dialog.Close aria-label={closeLabel} disabled={saving} />
         </Dialog.Header>
-        <Dialog.Body inert={saving || undefined}>{children}</Dialog.Body>
-        <Dialog.Footer>
+        <Dialog.Body className="scroll-py-dimension-2" inert={saving || undefined}>
+          {children}
+        </Dialog.Body>
+        <Dialog.Footer className="@container">
           {failedSelection === selected ? (
             <Callout className="w-full" tone="critical">
               {m.profile_form_import_failed()}
             </Callout>
           ) : null}
-          <Dialog.Close disabled={saving} render={<Button type="button" variant="ghost" />}>
+          <Dialog.Close
+            disabled={saving}
+            render={<Button className="@max-xs:grow" type="button" variant="ghost" />}
+          >
             {m.profile_form_cancel()}
           </Dialog.Close>
           <Button
+            className="tabular-nums @max-xs:grow"
             disabled={selected.size === 0 || !onSubmit || saving}
             loading={saving}
             onClick={async () => {

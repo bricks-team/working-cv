@@ -12,22 +12,22 @@ export function UsernameSetupSkeleton() {
       </output>
       <FocusedPageShell contentSize="narrow">
         <LayoutSkeleton>
-          <VStack align="center" gap="x3">
+          <VStack align="center" gap="x8">
             <div>
               <WorkingCvWordmark className="h-5 w-auto" />
             </div>
-            <h1 className="mt-8 text-balance break-keep text-center font-semibold text-title text-text-primary">
+            <h1 className="text-balance text-center font-semibold text-title text-text-primary wrap-anywhere [&:lang(ko)]:break-keep">
               {m.username_title()}
             </h1>
           </VStack>
-          <Box className="mt-8 rounded-container border border-border bg-background-layer p-dimension-5">
+          <Box className="mt-dimension-8 rounded-container border border-border bg-background-layer p-dimension-5">
             <Field.Root controlId="skeleton-username" required>
               <Field.Header>
                 <Field.Label>{m.username_label()}</Field.Label>
               </Field.Header>
               <TextField disabled stretch />
               <Field.Footer>
-                <Field.Description>
+                <Field.Description className="wrap-anywhere">
                   {m.username_url_hint({ username: "username" })}
                 </Field.Description>
               </Field.Footer>

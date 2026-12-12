@@ -26,6 +26,12 @@ import { ResumeFileImport } from "./resume-file-import";
 import { isLanguagePreference, type LanguagePreference } from "~/lib/i18n/language-preference";
 import { defaultCvAppearance } from "~/lib/cv-appearance";
 import { ThemeSettings } from "./theme-settings";
+import {
+  SectionDivider,
+  SettingsRow,
+  SettingsSection,
+  settingsActionClassName,
+} from "./settings-layout";
 import { resolveSettingsTab, SettingsTabList } from "./settings-tabs";
 import {
   cvVisibilities,
@@ -44,49 +50,6 @@ const loadAccountDeletionDialog = async () => ({
 
 function shareOrigin(): string {
   return typeof window === "undefined" ? "" : window.location.origin;
-}
-
-function SettingsSection({ children, title }: { children: ReactNode; title: string }) {
-  return (
-    <Box as="section">
-      <h3 className="px-dimension-1 pb-dimension-2 font-medium text-label text-foreground-neutral">
-        {title}
-      </h3>
-      <Box className="overflow-hidden rounded-container border border-border bg-background-layer-elevated">
-        <VStack className="p-dimension-5" gap="x5">
-          {children}
-        </VStack>
-      </Box>
-    </Box>
-  );
-}
-
-function SettingsRow({
-  children,
-  description,
-  descriptionId,
-  title,
-}: {
-  children: ReactNode;
-  description: string;
-  descriptionId?: string;
-  title: string;
-}) {
-  return (
-    <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
-      <Box className="min-w-0 flex-1 basis-48 max-sm:basis-full">
-        <p className="text-label font-medium">{title}</p>
-        <p className="mt-dimension-1 text-body-small text-foreground-muted" id={descriptionId}>
-          {description}
-        </p>
-      </Box>
-      {children}
-    </Flex>
-  );
-}
-
-function SectionDivider() {
-  return <Box className="border-border border-t" />;
 }
 
 interface ProfileSettingsFormProps {
@@ -251,7 +214,7 @@ export function ProfileSettingsForm({
               required
             >
               <Field.Label>{m.profile_form_username()}</Field.Label>
-              <Flex className="flex-col items-stretch sm:flex-row sm:items-center" gap="x2">
+              <Flex className="flex-col @min-[26rem]:flex-row @min-[26rem]:items-center" gap="x2">
                 <TextField
                   onChange={(event) => setUsernameDraft(event.target.value)}
                   stretch
@@ -304,6 +267,7 @@ export function ProfileSettingsForm({
                   aria-label={m.profile_form_visibility()}
                   render={
                     <Button
+                      className={settingsActionClassName}
                       suffix={<SelectorIcon />}
                       type="button"
                       variant="outline"
@@ -315,7 +279,7 @@ export function ProfileSettingsForm({
                 </Select.Trigger>
                 <Select.Portal>
                   <Select.Positioner align="end">
-                    <Select.Popup>
+                    <Select.Popup className="max-w-[var(--available-width)]">
                       <Select.List>
                         {cvVisibilities.map((value) => (
                           <Select.Item key={value} value={value}>
@@ -329,60 +293,53 @@ export function ProfileSettingsForm({
               </Select.Root>
             </SettingsRow>
             <SectionDivider />
-            <Box className="min-w-0" data-dashboard-settings-row="">
-              <p className="text-label font-medium">{m.profile_form_share_link()}</p>
-              <p className="mt-dimension-1 text-body-small text-foreground-muted">
-                {m.profile_form_share_link_description()}
-              </p>
-            </Box>
-            <Flex
-              align="center"
-              className="-mt-dimension-2"
-              data-dashboard-settings-row=""
-              gap="x2"
-            >
-              <TextField
-                aria-label={m.profile_form_share_link()}
-                className="min-w-0 flex-1"
-                readOnly
-                stretch
-                value={shareLink || m.profile_form_share_link_unavailable()}
-              />
-              <Button
-                disabled={!shareLink}
-                loading={copyingShareLink}
-                onClick={() => void copyShareLink()}
-                type="button"
-                variant="outline"
-              >
-                <span aria-live="polite">
-                  {shareLinkCopied
-                    ? m.profile_form_share_link_copied()
-                    : m.profile_form_share_link_copy()}
-                </span>
-              </Button>
-            </Flex>
-            {published && (
-              <Flex align="center" gap="x2" justify="between" wrap="wrap">
-                <p className="text-body-small text-foreground-muted">
-                  {m.profile_form_share_link_rotate_description()}
+            <VStack className="min-w-0 wrap-anywhere" data-dashboard-settings-row="" gap="x3">
+              <Box>
+                <p className="text-label font-medium">{m.profile_form_share_link()}</p>
+                <p className="mt-dimension-1 text-body-small text-foreground-muted">
+                  {m.profile_form_share_link_description()}
                 </p>
+              </Box>
+              <Flex className="flex-col @min-[26rem]:flex-row @min-[26rem]:items-center" gap="x2">
+                <TextField
+                  aria-label={m.profile_form_share_link()}
+                  readOnly
+                  stretch
+                  value={shareLink || m.profile_form_share_link_unavailable()}
+                />
                 <Button
-                  disabled={!onRotateShareToken || rotatingShareToken}
-                  loading={rotatingShareToken}
-                  onClick={() => void rotateShareToken()}
+                  disabled={!shareLink}
+                  loading={copyingShareLink}
+                  onClick={() => void copyShareLink()}
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                 >
-                  {m.profile_form_share_link_rotate()}
+                  <span aria-live="polite">
+                    {shareLinkCopied
+                      ? m.profile_form_share_link_copied()
+                      : m.profile_form_share_link_copy()}
+                  </span>
                 </Button>
               </Flex>
-            )}
-            {copyFailed ? (
-              <Callout className="mt-dimension-3" tone="critical">
-                {m.clipboard_copy_failed()}
-              </Callout>
-            ) : null}
+              {published && (
+                <Flex align="center" gap="x2" justify="between" wrap="wrap">
+                  <p className="min-w-0 flex-1 basis-40 text-body-small text-foreground-muted">
+                    {m.profile_form_share_link_rotate_description()}
+                  </p>
+                  <Button
+                    className="ml-auto"
+                    disabled={!onRotateShareToken || rotatingShareToken}
+                    loading={rotatingShareToken}
+                    onClick={() => void rotateShareToken()}
+                    type="button"
+                    variant="ghost"
+                  >
+                    {m.profile_form_share_link_rotate()}
+                  </Button>
+                </Flex>
+              )}
+              {copyFailed ? <Callout tone="critical">{m.clipboard_copy_failed()}</Callout> : null}
+            </VStack>
             <SectionDivider />
             <SettingsRow
               description={exploreVisibilityDescription(visibility.value)}
@@ -418,6 +375,7 @@ export function ProfileSettingsForm({
                 title={m.profile_form_export_pdf()}
               >
                 <Button
+                  className={settingsActionClassName}
                   disabled={!onExportPdf}
                   onClick={() => void onExportPdf?.()}
                   onFocus={onExportPdfIntent}
@@ -454,6 +412,7 @@ export function ProfileSettingsForm({
                     aria-label={m.profile_form_language()}
                     render={
                       <Button
+                        className={settingsActionClassName}
                         suffix={<SelectorIcon />}
                         type="button"
                         variant="outline"
@@ -465,7 +424,7 @@ export function ProfileSettingsForm({
                   </Select.Trigger>
                   <Select.Portal>
                     <Select.Positioner align="end">
-                      <Select.Popup>
+                      <Select.Popup className="max-w-[var(--available-width)]">
                         <Select.List>
                           {languageOptions.map(([value]) => (
                             <Select.Item key={value} value={value}>
@@ -486,6 +445,7 @@ export function ProfileSettingsForm({
                 title={m.profile_form_export_data()}
               >
                 <Button
+                  className={settingsActionClassName}
                   disabled={!onExportData || exportingData || preferredLocale.changing}
                   loading={exportingData}
                   onClick={() => void exportData()}
@@ -508,6 +468,7 @@ export function ProfileSettingsForm({
               >
                 <Button
                   aria-describedby="delete-account-description"
+                  className={settingsActionClassName}
                   disabled={!onDeleteAccount || exportingData}
                   onClick={() => setDeletionDialog("open")}
                   onFocus={prepareDeletionDialog}

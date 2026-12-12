@@ -46,17 +46,17 @@ export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
 
   return (
     <FocusedPageShell aria-label={m.username_title()} contentSize="narrow">
-      <VStack align="center" gap="x3">
+      <VStack align="center" gap="x8">
         <div>
           <WorkingCvWordmark className="h-5 w-auto" />
         </div>
-        <h1 className="page-enter mt-8 text-balance break-keep text-center font-semibold text-title text-text-primary">
+        <h1 className="page-enter text-balance text-center font-semibold text-title text-text-primary wrap-anywhere [&:lang(ko)]:break-keep">
           {m.username_title()}
         </h1>
       </VStack>
 
       <form
-        className="page-enter mt-8 rounded-container border border-border bg-background-layer p-dimension-5"
+        className="page-enter mt-dimension-8 rounded-container border border-border bg-background-layer p-dimension-5"
         onSubmit={(event) => {
           event.preventDefault();
           void form.handleSubmit();
@@ -91,7 +91,7 @@ export function UsernameSetup({ callbackUrl }: { callbackUrl?: string }) {
                   {error ? (
                     <Field.Error>{error}</Field.Error>
                   ) : (
-                    <Field.Description>
+                    <Field.Description className="wrap-anywhere">
                       {m.username_url_hint({ username: field.state.value || "username" })}
                     </Field.Description>
                   )}

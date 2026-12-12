@@ -14,7 +14,7 @@ export function MarkdownFieldHeader({ label }: { readonly label: string }) {
           render={
             <IconButton
               aria-label={m.resume_markdown_help_label()}
-              className="text-foreground-muted"
+              className="-my-dimension-1 text-foreground-muted"
               icon={<CircleQuestionMarkIcon />}
               size="xsmall"
             />

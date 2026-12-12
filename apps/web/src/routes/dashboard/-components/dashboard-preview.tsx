@@ -1,16 +1,6 @@
-import {
-  type CvDocument,
-  createEmptyCvDocument,
-  parseCvDocumentPayload,
-  parseCvDocument,
-} from "@working-cv/cv-document";
-import { useLazyLoadQuery } from "react-relay";
-import ReviewSource, {
-  type PublicationSourceReviewQuery,
-} from "~/__generated__/PublicationSourceReviewQuery.graphql";
-import { useState, type ReactNode } from "react";
+import { type CvDocument, parseCvDocument } from "@working-cv/cv-document";
+import type { ReactNode } from "react";
 import { Callout, Dialog, VStack } from "@working-cv/design-system";
-import { ConfirmModal } from "~/components/confirm-modal";
 import { reviewCvPublication, type CvReviewSection } from "~/lib/cv-review";
 import { toCvViewData } from "~/lib/public-cv";
 import { CvView } from "~/components/cv-view";
@@ -18,6 +8,7 @@ import { m } from "~/paraglide/messages";
 
 interface PreviewProps {
   readonly document: CvDocument;
+  readonly footer: ReactNode;
   readonly avatarUrl?: string;
   readonly username: string;
   readonly publishedPayload?: string | null;
@@ -46,7 +37,7 @@ export function CvPreviewContent({
   publishedPayload,
   localImageUrls,
   footer,
-}: PreviewProps & { readonly footer: ReactNode }) {
+}: PreviewProps) {
   const published = publishedPayload ? parseCvDocument(JSON.parse(publishedPayload)) : null;
   const review = reviewCvPublication(document, published);
   const labels = sectionLabels();
@@ -84,51 +75,5 @@ export function CvPreviewContent({
       </Dialog.Body>
       {footer}
     </>
-  );
-}
-
-export function PublicationSourceReview({
-  resumeId,
-  onClose,
-  onConfirm,
-  ...props
-}: Omit<PreviewProps, "document"> & {
-  resumeId: string | null;
-  onClose: () => void;
-  onConfirm: (revision: number) => Promise<boolean>;
-}) {
-  const [open, setOpen] = useState(true);
-  const { viewer } = useLazyLoadQuery<PublicationSourceReviewQuery>(
-    ReviewSource,
-    { resumeId },
-    { fetchPolicy: "network-only" },
-  );
-  const stored = viewer?.document;
-  if (!viewer || (resumeId && !stored)) throw new Error("Selected résumé is unavailable");
-  return (
-    <ConfirmModal
-      cancelLabel={m.dashboard_review_close()}
-      confirmLabel={m.publication_source_confirm()}
-      description={m.dashboard_review_description()}
-      errorLabel={m.dashboard_review_failed()}
-      onClosed={onClose}
-      onConfirm={() => onConfirm(stored?.revision ?? 0)}
-      onResolve={() => setOpen(false)}
-      open={open}
-      size="large"
-      title={m.dashboard_review_title()}
-    >
-      {(footer) => (
-        <CvPreviewContent
-          {...props}
-          document={
-            stored
-              ? parseCvDocumentPayload(stored.payload, stored.version)
-              : createEmptyCvDocument()
-          }
-          footer={footer}
-        />
-      )}
-    </ConfirmModal>
   );
 }

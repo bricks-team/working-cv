@@ -39,11 +39,11 @@ export function LegalSetup() {
         <Text>{m.legal_setup_description()}</Text>
         {status === "error" ? <Callout tone="critical">{m.auth_error()}</Callout> : null}
         <Checkbox
-          className="mb-2 items-start"
+          className="mb-dimension-2 items-start"
           checked={accepted}
           disabled={!isInteractive || loading}
           label={
-            <Text as="span" lineHeight="relaxed" size="body-small">
+            <span className="text-body-small font-normal leading-5 wrap-anywhere">
               <ParaglideMessage
                 markup={{
                   privacy_link: ({ children }) => (
@@ -69,7 +69,7 @@ export function LegalSetup() {
                 }}
                 message={m.auth_agreement}
               />
-            </Text>
+            </span>
           }
           onCheckedChange={setAccepted}
           required

@@ -9,6 +9,7 @@ import InsightsRouteQueryRequest from "~/__generated__/InsightsRouteQuery.graphq
 import type { InsightsRouteQuery as InsightsRouteQueryType } from "~/__generated__/InsightsRouteQuery.graphql";
 import { routes } from "~/constants/routes";
 import { m } from "~/paraglide/messages";
+import { getLocale } from "~/paraglide/runtime";
 import {
   buildDailySeries,
   buildHourlySeries,
@@ -31,6 +32,7 @@ const InsightsRangePicker = lazy(() => import("./-insights-range-picker"));
 type InsightsStats = NonNullable<InsightsRouteQueryType["response"]["viewer"]>["viewStats"];
 
 const insightsRoute = getRouteApi("/_workspace/insights");
+const cardGridClassName = "grid grid-cols-1 gap-dimension-3 @2xl:grid-cols-3";
 
 export const Route = createLazyFileRoute("/_workspace/insights")({
   component: InsightsRoute,
@@ -52,15 +54,19 @@ function SummaryCard({
 }) {
   return (
     <Box
-      className="flex-1 rounded-container border border-border bg-background-layer p-4"
+      className="flex min-w-0 flex-col gap-dimension-1 rounded-container border border-border bg-background-layer p-dimension-4"
       data-insights-summary-card=""
     >
-      <p className="text-sm text-text-secondary">{label}</p>
+      <p className="flex-1 text-body-small text-foreground-muted">{label}</p>
       <Box
-        className="mt-1 flex h-[1lh] items-center font-semibold text-2xl text-text-primary tabular-nums"
+        className="flex min-h-[1lh] items-center font-semibold text-title text-foreground-neutral tabular-nums wrap-anywhere"
         data-insights-value=""
       >
-        {loading ? <Skeleton className="block h-[1em] w-[3ch]" /> : value.toLocaleString()}
+        {loading ? (
+          <Skeleton className="block h-[1em] w-[3ch]" />
+        ) : (
+          value.toLocaleString(getLocale())
+        )}
       </Box>
     </Box>
   );
@@ -124,7 +130,7 @@ function RangeControls({
 
   return (
     <ChipTab.Root
-      className="min-w-0 @max-md:w-full"
+      className="min-w-0 @max-3xl:w-full"
       onValueChange={(value) => {
         const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
         if (preset) selectRange({ preset });
@@ -132,7 +138,7 @@ function RangeControls({
       value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
       <ChipTab.List
-        className="@max-md:grid @max-md:grid-cols-2 @max-md:[&_[role=tab]]:w-full @max-md:[&_[role=tab]]:wrap-anywhere @max-md:[&_[role=tab]]:text-balance"
+        className="@max-3xl:grid @max-3xl:auto-rows-fr @max-xl:grid-cols-2 @xl:@max-3xl:grid-cols-4 @max-xs:[&_[role=tab]]:px-dimension-2 @max-3xl:[&_[role=tab]]:wrap-anywhere @max-3xl:[&_[role=tab]]:text-balance"
         aria-label={m.insights_range_label()}
       >
         {INSIGHTS_RANGE_PRESETS.map((preset) => (
@@ -164,7 +170,7 @@ function RangeControls({
 
 function DetailsSummary({ label }: { label: string }) {
   return (
-    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
+    <summary className="-mx-dimension-2 flex min-h-dimension-10 cursor-pointer list-none items-center justify-between gap-dimension-3 rounded-control px-dimension-2 text-body-small font-medium text-foreground-muted wrap-anywhere transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-foreground-neutral focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
       {label}
       <ChevronDownIcon
         size={16}
@@ -188,6 +194,7 @@ function InsightsPanel({
   readonly busy?: boolean;
 }) {
   const pending = loading || busy;
+  const numberFormat = new Intl.NumberFormat(getLocale());
   const calendarRange = toDayRange(range);
   const series: BucketViews[] = calendarRange
     ? buildDailySeries(stats?.days ?? [], calendarRange).map((entry) => ({
@@ -221,7 +228,7 @@ function InsightsPanel({
       className="@container overflow-hidden rounded-container border border-border bg-background-layer-elevated"
       data-insights-panel=""
     >
-      <Flex className="flex-col items-start gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+      <Flex className="flex-col items-start gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
         <Box className="min-w-0">
           <Flex align="center" gap="x1">
             <h2 className="font-semibold text-heading text-foreground-neutral">
@@ -244,7 +251,9 @@ function InsightsPanel({
               <HelpBubble.Content>{m.insights_methodology()}</HelpBubble.Content>
             </HelpBubble.Root>
           </Flex>
-          <p className="mt-dimension-1 text-body-small text-foreground-muted">{windowLabel}</p>
+          <p className="mt-dimension-1 text-body-small text-foreground-muted tabular-nums">
+            {windowLabel}
+          </p>
         </Box>
         <RangeControls disabled={loading} range={range} selectedPreset={selectedPreset} />
       </Flex>
@@ -253,7 +262,7 @@ function InsightsPanel({
         className="p-dimension-5"
         data-insights-busy={pending || undefined}
       >
-        <Flex className="flex-col @lg:flex-row" gap="x3">
+        <Box className={cardGridClassName}>
           <SummaryCard
             loading={pending}
             label={m.insights_total_views()}
@@ -265,9 +274,9 @@ function InsightsPanel({
             label={m.insights_window_visitors()}
             value={windowUniques}
           />
-        </Flex>
+        </Box>
 
-        <output className="mt-3 block min-h-5 text-caption text-text-secondary">
+        <output className="mt-dimension-3 block text-caption text-foreground-muted">
           {m.insights_period_note()}
           {pending ? <span className="sr-only">{m.insights_loading()}</span> : null}
         </output>
@@ -277,32 +286,41 @@ function InsightsPanel({
           loading={pending}
         />
         <details
-          className="group/details mt-4"
+          className="group/details mt-dimension-4"
           data-insights-history=""
           inert={pending || undefined}
         >
           <DetailsSummary label={m.insights_table_caption()} />
-          <Box className="mt-3 max-h-56 overflow-auto">
+          <Box className="mt-dimension-3 max-h-56 overflow-auto">
             {pending ? (
               <Skeleton className="block h-32 w-full" radius="8" />
             ) : (
               <>
                 {rows.length === 0 ? (
-                  <p className="mt-dimension-6 text-center text-body-small text-text-secondary">
+                  <p className="py-dimension-6 text-center text-body-small text-foreground-muted">
                     {m.insights_empty()}
                   </p>
                 ) : (
-                  <Box as="table" className="w-full text-sm">
+                  <Box
+                    as="table"
+                    className="w-full text-body-small text-foreground-neutral tabular-nums whitespace-nowrap"
+                  >
                     <caption className="sr-only">{m.insights_table_caption()}</caption>
                     <thead>
-                      <tr className="border-border border-b text-left text-text-secondary">
-                        <th className="py-2 font-medium" scope="col">
+                      <tr className="border-border border-b text-left text-foreground-muted">
+                        <th className="py-dimension-2 font-medium" scope="col">
                           {calendarRange ? m.insights_column_day() : m.insights_column_hour()}
                         </th>
-                        <th className="py-2 text-right font-medium" scope="col">
+                        <th
+                          className="py-dimension-2 pl-dimension-3 text-right font-medium"
+                          scope="col"
+                        >
                           {m.insights_column_views()}
                         </th>
-                        <th className="py-2 text-right font-medium" scope="col">
+                        <th
+                          className="py-dimension-2 pl-dimension-3 text-right font-medium"
+                          scope="col"
+                        >
                           {m.insights_column_visitors()}
                         </th>
                       </tr>
@@ -310,17 +328,14 @@ function InsightsPanel({
                     <tbody>
                       {rows.map((entry) => (
                         <tr className="border-border border-b" key={entry.bucket}>
-                          <th
-                            className="py-2 text-left font-normal tabular-nums text-text-primary"
-                            scope="row"
-                          >
+                          <th className="py-dimension-2 text-left font-normal" scope="row">
                             {entry.label}
                           </th>
-                          <td className="py-2 text-right tabular-nums text-text-primary">
-                            {entry.views}
+                          <td className="py-dimension-2 pl-dimension-3 text-right">
+                            {numberFormat.format(entry.views)}
                           </td>
-                          <td className="py-2 text-right tabular-nums text-text-primary">
-                            {entry.uniques}
+                          <td className="py-dimension-2 pl-dimension-3 text-right">
+                            {numberFormat.format(entry.uniques)}
                           </td>
                         </tr>
                       ))}
@@ -356,7 +371,7 @@ function InsightsBreakdowns({
   };
   return (
     <>
-      <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className={`mt-dimension-6 ${cardGridClassName}`}>
         {(
           [
             ["source", m.insights_sources()],
@@ -367,14 +382,22 @@ function InsightsBreakdowns({
           const entries = (loading ? [] : rows)
             .filter((row) => row.dimension === dimension)
             .map((entry) => (
-              <li className="flex justify-between gap-3 text-body-small" key={entry.value}>
-                <span className="min-w-0 break-all">{labels[entry.value] ?? entry.value}</span>
-                <span className="shrink-0 tabular-nums">{entry.views.toLocaleString()}</span>
+              <li
+                className="flex items-baseline justify-between gap-dimension-3 text-body-small"
+                key={entry.value}
+              >
+                <span className="min-w-0 wrap-anywhere">{labels[entry.value] ?? entry.value}</span>
+                <span className="shrink-0 text-right tabular-nums whitespace-nowrap">
+                  {entry.views.toLocaleString(getLocale())}
+                </span>
               </li>
             ));
           const remaining = entries.slice(BREAKDOWN_PREVIEW_ROWS);
           return (
-            <section className="min-w-0 rounded-container border border-border p-4" key={dimension}>
+            <section
+              className="min-w-0 rounded-container border border-border bg-background-layer p-dimension-4"
+              key={dimension}
+            >
               <Flex align="center" gap="x1">
                 <h3 className="text-body-small font-medium">{title}</h3>
                 <HelpBubble.Root>
@@ -394,12 +417,12 @@ function InsightsBreakdowns({
                   <HelpBubble.Content>{m.insights_breakdown_note()}</HelpBubble.Content>
                 </HelpBubble.Root>
               </Flex>
-              <div className="mt-3 min-h-24" data-insights-breakdown="">
+              <div className="mt-dimension-3 min-h-24" data-insights-breakdown="">
                 {loading ? (
-                  <ul className="space-y-2" aria-hidden="true">
+                  <ul className="space-y-dimension-2" aria-hidden="true">
                     {["first", "second", "third"].map((row) => (
                       <li
-                        className="flex h-[1lh] items-center justify-between gap-3 text-body-small"
+                        className="flex h-[1lh] items-center justify-between gap-dimension-3 text-body-small"
                         key={row}
                       >
                         <Skeleton className="h-[1em] w-1/2" />
@@ -410,21 +433,23 @@ function InsightsBreakdowns({
                 ) : (
                   <>
                     {entries.length ? (
-                      <ul className="space-y-2">{entries.slice(0, BREAKDOWN_PREVIEW_ROWS)}</ul>
+                      <ul className="space-y-dimension-2">
+                        {entries.slice(0, BREAKDOWN_PREVIEW_ROWS)}
+                      </ul>
                     ) : (
-                      <p className="text-body-small text-text-secondary">
+                      <p className="text-body-small text-foreground-muted">
                         {m.insights_breakdown_empty()}
                       </p>
                     )}
                     {remaining.length > 0 && (
-                      <details className="group/details mt-2">
+                      <details className="group/details mt-dimension-2">
                         <DetailsSummary
                           label={m.insights_breakdown_more({
                             category: title,
                             count: remaining.length,
                           })}
                         />
-                        <ul className="mt-2 space-y-2">{remaining}</ul>
+                        <ul className="mt-dimension-2 space-y-dimension-2">{remaining}</ul>
                       </details>
                     )}
                   </>

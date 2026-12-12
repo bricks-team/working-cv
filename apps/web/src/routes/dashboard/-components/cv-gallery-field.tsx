@@ -189,7 +189,7 @@ export function CvGalleryField({
               gap="x2"
             >
               {images.map(({ id }) => (
-                <Skeleton className="aspect-[4/3] w-full" key={id} />
+                <Skeleton className="aspect-[4/3] w-full" key={id} radius="16" />
               ))}
             </Grid>
           }

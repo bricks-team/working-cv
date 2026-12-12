@@ -42,7 +42,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     controlHeightClassNames[size],
     controlPaddingClassNames[size],
     controlFieldTextClassNames[size],
-    stretch && "w-full",
+    stretch && "w-full min-w-0",
     className,
   );
 

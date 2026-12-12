@@ -25,6 +25,7 @@ export default function InsightsRangePicker({
   return (
     <DateRangePicker
       ariaLabel={m.insights_range_picker_label()}
+      className="min-w-0"
       disabled={disabled}
       endDate={toCalendarDate(to)}
       labels={{
@@ -41,7 +42,11 @@ export default function InsightsRangePicker({
       previousLabel={m.date_picker_previous()}
       startDate={toCalendarDate(from)}
       trigger={
-        <ChipTab.Trigger disabled={disabled} value={value}>
+        <ChipTab.Trigger
+          className="@max-3xl:h-full @max-3xl:w-full"
+          disabled={disabled}
+          value={value}
+        >
           {m.insights_range_custom()}
           {selected && (
             <span className="sr-only"> {m.insights_range_custom_value({ from, to })}</span>

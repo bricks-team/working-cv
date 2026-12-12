@@ -57,16 +57,17 @@ export async function saveCvDocument(
 
 async function publicationDocument(
   ctx: GraphQLContext,
-  expectedRevision: number,
+  expectedRevision: number | undefined | null,
   resumeId?: string | null,
   allowEmptyDefault = false,
 ) {
   const data = ownerData(ctx);
   const { userId } = data;
-  assertRevision(expectedRevision);
+  if (expectedRevision != null) assertRevision(expectedRevision);
   const stored = await data.document(resumeId);
+  const revision = stored?.revision ?? 0;
   if (
-    (stored?.revision ?? 0) !== expectedRevision ||
+    (expectedRevision != null && revision !== expectedRevision) ||
     (!stored && (resumeId != null || !allowEmptyDefault))
   )
     documentConflict();
@@ -86,7 +87,7 @@ async function publicationDocument(
       version: 1,
       displayName: document.profile?.displayName?.trim() || null,
       headline: document.profile?.headline?.trim() || null,
-      documentRevision: expectedRevision,
+      documentRevision: revision,
       updatedAt: new Date(),
     },
     document,
@@ -134,8 +135,6 @@ export async function setPublicationResume(
   const data = ownerData(ctx);
   let review = null;
   if (input.expectedPublication) {
-    if (input.expectedRevision == null)
-      throw validationError("Review the selected résumé before publishing");
     const { values, document } = await publicationDocument(
       ctx,
       input.expectedRevision,

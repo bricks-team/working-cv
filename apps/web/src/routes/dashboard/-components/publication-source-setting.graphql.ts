@@ -9,20 +9,7 @@ export const publicationSourceFragment = graphql`
     }
     shareToken
     publicSnapshot {
-      payload
       publicUrlEnabled
-    }
-  }
-`;
-
-export const reviewPublicationSourceQuery = graphql`
-  query PublicationSourceReviewQuery($resumeId: ID) {
-    viewer {
-      document(resumeId: $resumeId) {
-        revision
-        payload
-        version
-      }
     }
   }
 `;

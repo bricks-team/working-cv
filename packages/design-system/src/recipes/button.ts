@@ -4,6 +4,7 @@ import {
   controlHeightClassNames,
   controlIconClassNames,
   controlIconSizeClassNames,
+  controlPaddingClassNames,
   controlSelectPaddingClassNames,
   controlTextClassNames,
   controlWidthClassNames,
@@ -16,7 +17,7 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "cri
 export type ButtonShape = "square" | "circle" | "rounded";
 
 const base =
-  "relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border border-transparent scale-100 font-bold outline-[length:var(--focus-ring-width)] outline-offset-focus-ring-width outline-transparent transition-[background-color,scale,outline-color] duration-fast motion-reduce:transition-none focus-visible:outline-focus-ring-color disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled";
+  "relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border border-transparent scale-100 font-bold outline-[length:var(--focus-ring-width)] outline-offset-[var(--focus-ring-width)] outline-transparent transition-[background-color,scale,outline-color] duration-fast motion-reduce:transition-none focus-visible:outline-focus-ring-color disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-background-disabled disabled:text-foreground-disabled";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
@@ -39,15 +40,6 @@ const radiusClassNames: Record<ControlSize, string> = {
   large: "rounded-control",
   xlarge: "rounded-control",
   xxlarge: "rounded-control",
-};
-
-const buttonPaddingClassNames: Record<ControlSize, string> = {
-  xsmall: "px-dimension-2",
-  small: "px-dimension-2-5",
-  medium: "px-dimension-3",
-  large: "px-dimension-3-5",
-  xlarge: "px-dimension-4",
-  xxlarge: "px-dimension-5",
 };
 
 const pressedScaleClassName =
@@ -75,7 +67,7 @@ export function buttonRecipe({
     base,
     isControl ? "justify-start" : "justify-center",
     controlHeightClassNames[size],
-    isControl ? controlSelectPaddingClassNames[size] : buttonPaddingClassNames[size],
+    isControl ? controlSelectPaddingClassNames[size] : controlPaddingClassNames[size],
     isControl ? controlFieldTextClassNames[size] : controlTextClassNames[size],
     controlIconClassNames[size],
     radiusClassNames[size],
