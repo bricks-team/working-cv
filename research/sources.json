@@ -1,0 +1,790 @@
+{
+  "external/api-abuse-protection": {
+    "reviewed": "2026-09-26",
+    "sources": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/",
+      "https://developers.cloudflare.com/fundamentals/reference/http-headers/",
+      "https://developers.cloudflare.com/waf/rate-limiting-rules/",
+      "https://developers.cloudflare.com/waf/get-started/",
+      "https://the-guild.dev/graphql/yoga-server/docs/features/cors",
+      "https://the-guild.dev/graphql/yoga-server/docs/features/csrf-prevention",
+      "https://the-guild.dev/graphql/yoga-server/docs/features/introspection"
+    ],
+    "evidence": [
+      "apps/server/src/cors.ts",
+      "apps/server/src/graphql/handler.ts",
+      "apps/server/src/graphql/request-limits.ts",
+      "apps/server/src/request-body.ts",
+      "apps/server/src/request-security.ts",
+      "apps/server/wrangler.jsonc",
+      "apps/web/src/lib/session.functions.ts"
+    ]
+  },
+  "external/assets/pretendard": {
+    "reviewed": "2026-09-26",
+    "sources": [
+      "https://github.com/orioncactus/pretendard/tree/v1.3.9",
+      "https://github.com/orioncactus/pretendard/blob/v1.3.9/README.md",
+      "https://github.com/orioncactus/pretendard/blob/v1.3.9/LICENSE"
+    ],
+    "licenses": {
+      "pretendard@1.3.9": "OFL-1.1"
+    },
+    "evidence": [
+      "apps/web/postcss.config.mjs",
+      "apps/web/src/routes/__root.tsx",
+      "packages/design-system/tokens/scale.css"
+    ]
+  },
+  "external/assets/tabler-icons": {
+    "reviewed": "2026-08-09",
+    "sources": [
+      "https://tabler.io/icons",
+      "https://github.com/tabler/tabler-icons/tree/v3.46.0/icons/outline",
+      "https://github.com/tabler/tabler-icons/tree/v3.46.0/icons/filled",
+      "https://github.com/tabler/tabler-icons/blob/v3.46.0/LICENSE"
+    ],
+    "licenses": {
+      "tabler-icons@3.46.0": "MIT"
+    },
+    "evidence": [
+      "packages/icon/src/components/award-filled-icon.tsx",
+      "packages/icon/src/components/check-icon.tsx",
+      "packages/icon/src/components/chevron-down-icon.tsx",
+      "packages/icon/src/components/close-icon.tsx",
+      "packages/icon/src/components/school-filled-icon.tsx"
+    ]
+  },
+  "external/brand-image-metadata": {
+    "reviewed": "2026-08-08",
+    "sources": [
+      "https://ogp.me/",
+      "https://developer.mozilla.org/en-US/docs/Glossary/Favicon",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link"
+    ],
+    "evidence": [
+      "apps/web/brand/w-cv.svg",
+      "apps/web/scripts/generate-brand-assets.mjs",
+      "apps/web/src/routes/__root.tsx"
+    ]
+  },
+  "external/client-pdf-export": {
+    "reviewed": "2026-10-18",
+    "sources": [
+      "https://github.com/diegomura/react-pdf/blob/master/packages/layout/src/image/fetchImage.ts",
+      "https://react-pdf.org/advanced",
+      "https://fontsource.org/docs/getting-started/migrate-v5",
+      "https://react-pdf.org/fonts",
+      "https://github.com/orioncactus/pretendard",
+      "https://www.w3.org/TR/web-share/"
+    ],
+    "licenses": {
+      "react-pdf@4.9.0": "MIT",
+      "pretendard@1.3.9": "OFL-1.1",
+      "fontsource-noto-sans@5.3.1": "OFL-1.1"
+    },
+    "evidence": [
+      "apps/server/src/avatar-ingest.ts",
+      "apps/web/src/lib/export-cv-pdf.tsx",
+      "apps/web/src/routes/dashboard/-components/dashboard-editor.tsx",
+      "patches/@react-pdf%2Flayout@5.2.0.patch"
+    ]
+  },
+  "external/code-quality-tooling": {
+    "reviewed": "2026-10-28",
+    "sources": [
+      "https://github.com/Flet/github-slugger/tree/v2.0.0",
+      "https://inlang.com/m/reootnfj/plugin-inlang-messageFormat/changelog",
+      "https://oxc.rs/docs/guide/usage/linter/js-plugins.html",
+      "https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html",
+      "https://tailwindcss.com/docs/theme",
+      "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+      "https://playwright.dev/docs/api/class-locator#locator-press",
+      "https://github.com/nodejs/undici/security/advisories/GHSA-xjj6-f33q-929c",
+      "https://github.com/fastify/fast-uri/security/advisories/GHSA-w74x-v6f9-j3xg",
+      "https://github.com/TanStack/router/security/advisories/GHSA-qx66-fv34-fjm8",
+      "https://bun.com/docs/pm/filter",
+      "https://github.com/advisories/GHSA-ch52-4w7c-c8xp",
+      "https://github.com/kornelski/http-cache-semantics/issues/56",
+      "https://bun.com/docs/pm/cli/audit",
+      "https://bun.com/docs/pm/cli/update",
+      "https://bun.com/docs/runtime/bunfig#install-minimumreleaseage",
+      "https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.89.0",
+      "https://github.com/oxc-project/oxc/releases/tag/oxfmt_v0.74.0",
+      "https://github.com/advisories/GHSA-xjh9-v7x6-24jw",
+      "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+      "https://github.com/ardatan/graphql-tools/security/advisories/GHSA-7mx3-vvmw-hjmv",
+      "https://github.com/lxsmnsyc/seroval/security/advisories/GHSA-jp82-f5mq-hwhp",
+      "https://github.com/7rulnik/source-map-js/releases/tag/v1.2.2",
+      "https://github.com/tinylibs/tinypool/security/advisories/GHSA-5gmw-xhrv-c9v3",
+      "https://github.com/tinylibs/tinypool/security/advisories/GHSA-85c8-ppgw-ccpr",
+      "https://oxc.rs/docs/guide/usage/linter/rules/react/refs.html",
+      "https://react.dev/reference/eslint-plugin-react-hooks",
+      "https://oxc.rs/docs/guide/usage/linter/config.html",
+      "https://oxc.rs/docs/guide/usage/linter/type-aware.html",
+      "https://commitlint.js.org/reference/rules.html",
+      "https://typicode.github.io/husky/get-started.html",
+      "https://typicode.github.io/husky/how-to.html#ci-server-and-docker"
+    ],
+    "licenses": {
+      "github-slugger@2.0.0": "ISC"
+    },
+    "evidence": [
+      ".github/workflows/ci.yml",
+      ".oxlintrc.json",
+      "apps/web/package.json",
+      "apps/web/src/lib/browser-api/client.ts",
+      "bun.lock",
+      "commitlint.config.ts",
+      "package.json",
+      "packages/design-system/src/components/dialog/dialog.tsx",
+      "scripts/check-staged-files.mjs",
+      "scripts/oxlint-design-plugin.mjs"
+    ]
+  },
+  "external/company-directory-brand-assets": {
+    "reviewed": "2026-08-14",
+    "sources": [
+      "https://www.linkedin.com/help/linkedin/answer/a545605/adding-a-company-name-and-logo-to-a-profile?lang=en",
+      "https://www.linkedin.com/help/linkedin/answer/a1399545",
+      "https://www.linkedin.com/help/linkedin/answer/a6275638",
+      "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/organizations/organization-lookup-api?view=li-lms-2026-03",
+      "https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md",
+      "https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md",
+      "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019002",
+      "https://www.figma.com/using-the-figma-brand/",
+      "https://atlassian.design/foundations/logos",
+      "https://www.navercorp.com/company/brandGuide",
+      "https://www.cloudflare.com/trademark/",
+      "https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/",
+      "https://company.netmarble.com/",
+      "https://www.pearlabyss.com/",
+      "https://www.hyundai-autoever.com/",
+      "https://www.smilegate.com/",
+      "https://www.lunit.io/",
+      "https://ridicorp.com/",
+      "https://www.cjenm.com/",
+      "https://www.kbfg.com/",
+      "https://www.lguplus.com/about/ko",
+      "https://about.mercari.com/en/",
+      "https://www.nttdata.com/global/en/",
+      "https://www.huawei.com/en/",
+      "https://corporate.jd.com/home",
+      "https://www.tsmc.com/english",
+      "https://www.sap.com/about/company.html",
+      "https://www.siemens.com/global/en/company.html",
+      "https://www.bosch.com/company/",
+      "https://www.asml.com/en/company/about-asml",
+      "https://www.adyen.com/about",
+      "https://www.arm.com/company",
+      "https://www.grab.com/sg/about/",
+      "https://www.sea.com/aboutus",
+      "https://www.tcs.com/who-we-are",
+      "https://www.infosys.com/about.html",
+      "https://global.honda/en/about/",
+      "https://global.canon/en/corporate/",
+      "https://www.netease.com/en/",
+      "https://about.meituan.com/en",
+      "https://www.roche.com/about",
+      "https://www.tesla.com/about",
+      "https://www.cisco.com/site/us/en/about/index.html",
+      "https://www.qualcomm.com/company",
+      "https://www.dell.com/en-us/dt/corporate/about-us.htm",
+      "https://www.hp.com/us-en/hp-information.html",
+      "https://corporate.visa.com/en/about-visa.html",
+      "https://www.mastercard.com/global/en/vision/who-we-are.html",
+      "https://about.doordash.com/en-us/company",
+      "https://www.coinbase.com/about",
+      "https://newsroom.pinterest.com/en/company",
+      "https://deepmind.google/about/",
+      "https://wise.com/about/",
+      "https://www.revolut.com/about-revolut/",
+      "https://www.bmwgroup.com/en/company.html",
+      "https://group.mercedes-benz.com/company/",
+      "https://www.volkswagen-group.com/en",
+      "https://www.telekom.com/en/company",
+      "https://www.3ds.com/about",
+      "https://www.ubisoft.com/en-us/company/about-us",
+      "https://www.loreal.com/en/group/",
+      "https://www.philips.com/a-w/about.html",
+      "https://www.ing.com/About-us.htm",
+      "https://www.ericsson.com/en/about-us",
+      "https://www.klarna.com/international/about-us/",
+      "https://www.nokia.com/about-us/",
+      "https://www.novonordisk.com/about.html",
+      "https://holdings.panasonic/global/corporate/about.html",
+      "https://www.hitachi.com/about/",
+      "https://global.fujitsu/en-global/about",
+      "https://www.dji.com/company",
+      "https://www.lenovo.com/us/en/about/",
+      "https://www.oppo.com/en/about/",
+      "https://www.mediatek.com/about-us",
+      "https://www.honhai.com/en-us/about",
+      "https://www.canva.com/about/",
+      "https://www.wipro.com/about-us/",
+      "https://www.nestle.com/about"
+    ],
+    "licenses": {
+      "simple-icons": "CC0-1.0"
+    },
+    "evidence": [
+      "apps/server/drizzle/0001_directory-data.sql",
+      "apps/server/src/db/schema.ts",
+      "apps/server/src/graphql/data.ts",
+      "apps/web/src/hooks/use-company-search.ts",
+      "apps/web/src/routes/dashboard/-components/directory-combobox.tsx"
+    ]
+  },
+  "external/cv-section-order": {
+    "reviewed": "2026-08-22",
+    "sources": [
+      "https://jsonresume.org/schema",
+      "https://github.com/rbardini/jsonresume-theme-even",
+      "https://europa.eu/europass/en/create-europass-cv"
+    ],
+    "evidence": [
+      "apps/web/src/components/cv-view.tsx",
+      "apps/web/src/lib/render-cv-pdf.tsx",
+      "apps/web/src/routes/_workspace.dashboard.tsx",
+      "apps/web/src/routes/dashboard/-components/dashboard-shell-config.ts",
+      "packages/cv-document/src/index.ts"
+    ]
+  },
+  "external/cv-theme-customization": {
+    "reviewed": "2026-10-05",
+    "sources": [
+      "https://mobbin.com/colors",
+      "https://github.com/reactive-resume/reactive-resume/blob/main/DESIGN.md",
+      "https://github.com/reactive-resume/reactive-resume/blob/main/LICENSE",
+      "https://support.google.com/docs/answer/10296604?co=GENIE.Platform%3DDesktop&hl=en",
+      "https://support.google.com/docs/answer/143346?hl=en",
+      "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    ],
+    "licenses": {
+      "reactive-resume": "MIT"
+    },
+    "evidence": [
+      "apps/web/src/components/cv-theme-preview.tsx",
+      "apps/web/src/lib/cv-appearance.ts",
+      "apps/web/src/lib/export-cv-pdf.tsx",
+      "apps/web/src/routes/dashboard/-components/pdf-export-options-modal.tsx",
+      "apps/web/src/routes/dashboard/-components/theme-settings.tsx",
+      "packages/cv-document/src/index.ts"
+    ]
+  },
+  "external/d1-deployment-migrations": {
+    "reviewed": "2026-09-26",
+    "sources": [
+      "https://developers.cloudflare.com/d1/wrangler-commands/",
+      "https://developers.cloudflare.com/d1/platform/limits/",
+      "https://developers.cloudflare.com/d1/reference/migrations/",
+      "https://developers.cloudflare.com/d1/reference/time-travel/"
+    ],
+    "evidence": [
+      "apps/server/package.json",
+      "apps/server/scripts/check-d1-migration-baseline.mjs",
+      "apps/server/scripts/check-d1-schema-inventory.mjs",
+      "apps/server/scripts/lib/d1-schema-inventory.mjs",
+      "apps/server/scripts/lib/data-verification-protocol.ts",
+      "apps/server/scripts/verify-remote-data.ts"
+    ]
+  },
+  "external/dependency-runtime-contracts": {
+    "reviewed": "2026-11-01",
+    "sources": [
+      "https://github.com/cloudflare/workers-oauth-provider/blob/main/docs/migration-1.x.md",
+      "https://rolldown.rs/reference/OutputOptions.codeSplitting",
+      "https://tanstack.com/start/latest/docs/framework/react/guide/server-functions",
+      "https://www.better-auth.com/docs/concepts/database",
+      "https://the-guild.dev/graphql/yoga-server/docs/migration/migration-from-yoga-v5",
+      "https://github.com/graphql-hive/graphql-yoga/releases/tag/graphql-yoga%406.0.0",
+      "https://registry.npmjs.org/jsdom/30.1.3",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "https://github.com/advisories/GHSA-qxr8-q827-836c",
+      "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "https://github.com/advisories/GHSA-3924-r96c-gp9w",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action"
+    ],
+    "evidence": [
+      ".node-version",
+      "apps/server/.env.example",
+      "apps/server/drizzle/0013_auth-account-password.sql",
+      "apps/server/src/db/schema.ts",
+      "apps/server/src/entry.ts",
+      "apps/server/src/env.ts",
+      "apps/server/src/graphql/handler.ts",
+      "apps/server/src/oauth-consent-page.ts",
+      "apps/web/scripts/verify-client-bundle.mjs",
+      "apps/web/src/lib/session.functions.ts",
+      "apps/web/vite.config.ts",
+      "package.json"
+    ]
+  },
+  "external/design/chip-tab": {
+    "reviewed": "2026-08-22",
+    "sources": [
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react/src/components/ChipTabs/ChipTabs.tsx",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react-headless/tabs/src/useTabs.ts",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/css/recipes/chip-tabs.css",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/css/base.css",
+      "https://seed-design.io/react/components/chip-tabs"
+    ],
+    "licenses": {
+      "seed-design@412b34e21257e33834fa97197f6b375883987dfc": "Apache-2.0"
+    },
+    "evidence": [
+      "packages/design-system/src/components/chip-tab/chip-tab.tsx",
+      "packages/design-system/tokens/dark.css",
+      "packages/design-system/tokens/semantic.css"
+    ]
+  },
+  "external/design/date-picker-calendar": {
+    "reviewed": "2026-08-22",
+    "sources": [
+      "https://seed-design.io/react/components/date-picker",
+      "https://seed-design.io/components/date-picker",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react/src/components/DatePicker/DatePicker.tsx",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/css/recipes/date-picker.css",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react-headless/date-picker/src/useDatePicker.ts",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react-headless/date-picker/src/date.ts",
+      "https://github.com/daangn/seed-design/blob/412b34e21257e33834fa97197f6b375883987dfc/packages/react-headless/wheel-picker/src/useWheelPickerColumn.tsx"
+    ],
+    "licenses": {
+      "seed-design@412b34e21257e33834fa97197f6b375883987dfc": "Apache-2.0"
+    },
+    "evidence": [
+      "apps/web/src/routes/-insights-range-picker.tsx",
+      "packages/design-system/src/components/date-picker/calendar-date.ts",
+      "packages/design-system/src/components/date-picker/date-picker.module.css",
+      "packages/design-system/src/components/date-picker/grids.tsx",
+      "packages/design-system/src/components/date-picker/wheel.tsx"
+    ]
+  },
+  "external/design/floating-surface-motion": {
+    "reviewed": "2026-08-09",
+    "sources": [
+      "https://base-ui.com/react/handbook/animation",
+      "https://github.com/jakubkrehel/skills",
+      "https://github.com/emilkowalski/skills"
+    ],
+    "evidence": [
+      "packages/design-system/src/components/combobox/combobox.tsx",
+      "packages/design-system/src/components/dialog/dialog.tsx",
+      "packages/design-system/src/components/menu/menu.tsx",
+      "packages/design-system/src/components/popover/popover.tsx",
+      "packages/design-system/src/components/select/select.tsx",
+      "packages/design-system/src/components/snackbar/snackbar.module.css",
+      "packages/design-system/src/components/tooltip/tooltip.tsx",
+      "packages/design-system/src/recipes/floating-surface.ts"
+    ]
+  },
+  "external/design/seed-design-system": {
+    "reviewed": "2026-08-17",
+    "sources": [
+      "https://github.com/daangn/seed-design/tree/ee090a39c3df7fe5ae37f695871a66d5e4085151",
+      "https://seed-design.io/docs/components/badge",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/SideNavigation/SideNavigation.tsx",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Callout/Callout.tsx",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react/src/components/Snackbar/Snackbar.tsx",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react-headless/date-picker/src/useDatePicker.ts",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/packages/react-headless/date-picker/src/types.ts",
+      "https://github.com/daangn/seed-design/blob/b1c26fe31295a5b51ec58f6126d91cf7dc1337d8/docs/content/react/components/date-picker.mdx",
+      "https://seed-design.io/docs/components/help-bubble",
+      "https://seed-design.io/react/components/help-bubble",
+      "https://seed-design.io/docs/guidelines/loading",
+      "https://github.com/daangn/seed-design/blob/ee090a39c3df7fe5ae37f695871a66d5e4085151/packages/qvism-preset/src/recipes/skeleton.ts",
+      "https://github.com/daangn/seed-design/blob/ee090a39c3df7fe5ae37f695871a66d5e4085151/packages/qvism-preset/src/keyframes.ts"
+    ],
+    "licenses": {
+      "seed-design": "Apache-2.0"
+    },
+    "evidence": [
+      "apps/web/src/routes/dashboard/-components/dashboard-editor.module.css",
+      "apps/web/src/routes/dashboard/-components/dashboard-root.tsx",
+      "apps/web/src/routes/dashboard/-components/markdown-field-header.tsx",
+      "apps/web/src/routes/dashboard/-components/month-range-fields.tsx",
+      "packages/design-system/src/components/badge/badge.tsx",
+      "packages/design-system/src/components/callout/callout.tsx",
+      "packages/design-system/src/components/date-picker/date-picker.tsx",
+      "packages/design-system/src/components/date-picker/range-picker.tsx",
+      "packages/design-system/src/components/help-bubble/help-bubble.tsx",
+      "packages/design-system/src/components/side-navigation/side-navigation.tsx",
+      "packages/design-system/src/components/snackbar/snackbar.tsx"
+    ]
+  },
+  "external/image-carousel-interaction": {
+    "reviewed": "2026-08-17",
+    "sources": [
+      "https://www.embla-carousel.com/docs/v8/get-started/react",
+      "https://www.embla-carousel.com/docs/v8/api/options",
+      "https://www.embla-carousel.com/docs/plugins/accessibility",
+      "https://swiperjs.com/react",
+      "https://github.com/davidjerleke/embla-carousel/blob/master/LICENSE"
+    ],
+    "licenses": {
+      "embla-carousel@8.6.0": "MIT"
+    },
+    "evidence": ["apps/web/src/components/cv-image-lightbox.tsx"]
+  },
+  "external/insights-chart-interaction": {
+    "reviewed": "2026-10-05",
+    "sources": [
+      "https://recharts.github.io/en-US/api/Tooltip/",
+      "https://github.com/recharts/recharts/wiki/Recharts-and-accessibility"
+    ],
+    "evidence": ["apps/web/src/routes/-insights-views-chart.tsx"]
+  },
+  "external/insights-data-minimization": {
+    "reviewed": "2026-09-21",
+    "sources": [
+      "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1020398625",
+      "https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1020398611",
+      "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf",
+      "https://www.edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_3_2018_territorial_scope_after_public_consultation_en_1.pdf",
+      "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029335669",
+      "https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience",
+      "https://ico.org.uk/global/privacy-notice/visitors-to-our-website/",
+      "https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/Referrer_policy",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer",
+      "https://developers.cloudflare.com/d1/worker-api/d1-database/"
+    ],
+    "evidence": [
+      "apps/server/src/cv-view-dimensions.ts",
+      "apps/server/src/cv-views.ts",
+      "apps/web/src/content/legals/privacy.2026-09-26.ko.md",
+      "apps/web/src/lib/cv-view-beacon.ts",
+      "apps/web/src/routes/_workspace.insights.lazy.tsx"
+    ]
+  },
+  "external/insights-loading-boundaries": {
+    "reviewed": "2026-09-22",
+    "sources": [
+      "https://tanstack.com/router/latest/docs/guide/data-loading",
+      "https://react.dev/reference/react/useDeferredValue",
+      "https://react.dev/reference/react/Suspense"
+    ],
+    "evidence": ["apps/web/src/routes/_workspace.insights.lazy.tsx"]
+  },
+  "external/language-preference-scope": {
+    "reviewed": "2026-08-16",
+    "sources": [
+      "https://solved.ac/ko/privacy",
+      "https://solved.ac/en/privacy",
+      "https://lu.ma/privacy-policy"
+    ],
+    "evidence": [
+      "apps/server/src/language-preference.ts",
+      "apps/web/src/components/legal-language-selector.tsx",
+      "apps/web/src/lib/i18n/document-language.ts",
+      "apps/web/src/lib/i18n/language-preference.ts",
+      "apps/web/src/lib/i18n/locale-strategy.ts",
+      "apps/web/src/routes/dashboard/-components/profile-settings-form.tsx"
+    ]
+  },
+  "external/login-consent-layout": {
+    "reviewed": "2026-09-21",
+    "sources": [
+      "https://carbondesignsystem.com/components/checkbox/usage/",
+      "https://design-system.service.gov.uk/components/checkboxes/"
+    ],
+    "evidence": ["apps/web/src/routes/onboarding/-components/legal-setup.tsx"]
+  },
+  "external/product-telemetry": {
+    "reviewed": "2026-08-09",
+    "sources": [
+      "https://developers.cloudflare.com/analytics/analytics-engine/pricing/",
+      "https://developers.cloudflare.com/analytics/analytics-engine/limits/",
+      "https://developers.cloudflare.com/analytics/analytics-engine/get-started/"
+    ],
+    "evidence": ["apps/server/src/events.ts", "apps/web/src/lib/telemetry.ts"]
+  },
+  "external/public-cv-discovery-privacy": {
+    "reviewed": "2026-08-10",
+    "sources": [
+      "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029335387",
+      "https://law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029335219",
+      "https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=143411"
+    ],
+    "evidence": [
+      "apps/server/src/db/schema.ts",
+      "apps/server/src/graphql/data.ts",
+      "apps/web/src/content/legals/privacy.2026-09-26.ko.md",
+      "apps/web/src/routes/explore.tsx"
+    ]
+  },
+  "external/public-cv-view-analytics": {
+    "reviewed": "2026-09-08",
+    "sources": [
+      "https://developers.cloudflare.com/analytics/analytics-engine/limits/",
+      "https://developers.cloudflare.com/analytics/analytics-engine/pricing/",
+      "https://developers.cloudflare.com/d1/platform/limits/",
+      "https://developers.cloudflare.com/web-analytics/limits/",
+      "https://developers.cloudflare.com/web-analytics/faq/",
+      "https://developers.cloudflare.com/cache/concepts/cache-control/",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Purpose",
+      "https://curia.europa.eu/jcms/upload/docs/application/pdf/2016-10/cp160112en.pdf",
+      "https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf",
+      "https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience",
+      "https://plausible.io/data-policy",
+      "https://github.com/plausible/analytics/blob/master/lib/plausible/session/salts.ex",
+      "https://usefathom.com/blog/anonymization",
+      "https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2014/wp216_en.pdf",
+      "https://developers.cloudflare.com/bots/concepts/bot/verified-bots/",
+      "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+      "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/40671.pdf"
+    ],
+    "evidence": [
+      "apps/server/src/cv-views.ts",
+      "apps/server/src/db/schema.ts",
+      "apps/web/src/lib/cv-view-beacon.ts",
+      "apps/web/src/lib/security-headers.ts"
+    ]
+  },
+  "external/relay-graphql": {
+    "reviewed": "2026-10-25",
+    "sources": [
+      "https://relay.dev/docs/guided-tour/rendering/queries/",
+      "https://relay.dev/docs/guided-tour/rendering/fragments/",
+      "https://relay.dev/graphql/objectidentification.htm",
+      "https://relay.dev/graphql/connections.htm"
+    ],
+    "evidence": [
+      "apps/server/src/graphql/mutations.ts",
+      "apps/server/src/graphql/types.ts",
+      "apps/web/src/lib/relay/environment.ts",
+      "apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts"
+    ]
+  },
+  "external/reserved-handles": {
+    "reviewed": "2026-08-10",
+    "sources": ["https://interbrand.com/best-global-brands/"],
+    "evidence": [
+      "apps/server/src/auth.ts",
+      "apps/server/src/graphql/mutations.ts",
+      "apps/web/src/lib/forms/validators.ts",
+      "packages/username/src/index.ts"
+    ]
+  },
+  "external/resume-file-and-github-import": {
+    "reviewed": "2026-08-15",
+    "sources": [
+      "https://mozilla.github.io/pdf.js/examples/",
+      "https://github.com/101arrowz/fflate",
+      "https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user",
+      "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+    ],
+    "evidence": [
+      "apps/web/src/lib/github-repositories.ts",
+      "apps/web/src/lib/profile-import.ts",
+      "apps/web/src/routes/dashboard/-components/github-project-import.tsx",
+      "apps/web/src/routes/dashboard/-components/resume-file-import.tsx"
+    ]
+  },
+  "external/school-directory": {
+    "reviewed": "2026-08-14",
+    "sources": [
+      "https://m.academyinfo.go.kr/intro/intro0330/intro.do",
+      "https://m.academyinfo.go.kr/search/search.do",
+      "https://www.studyinkorea.go.kr/en/search_v1.do",
+      "https://www.ed.gov/laws-and-policy/higher-education-laws-and-policy/college-accreditation",
+      "https://nces.ed.gov/collegenavigator/",
+      "https://www.mext.go.jp/a_menu/koutou/ichiran/mext_01853.html",
+      "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202506/t20250627_1195683.html",
+      "https://www.snu.ac.kr/",
+      "https://www.isct.ac.jp/en/001/about",
+      "https://www.osaka-u.ac.jp/en/",
+      "https://www.kopo.ac.kr/",
+      "https://www.ssafy.com/",
+      "https://boostcamp.connect.or.kr/",
+      "https://www.woowacourse.io/",
+      "https://www.42seoul.kr/",
+      "https://likelion.net/",
+      "https://fastcampus.co.kr/",
+      "https://dimigo-h.goeas.kr/dimigo-h/",
+      "https://dsmhs.djsch.kr/",
+      "https://42gyeongsan.kr/",
+      "https://www.ox.ac.uk/",
+      "https://www.cam.ac.uk/",
+      "https://www.imperial.ac.uk/",
+      "https://www.ucl.ac.uk/",
+      "https://www.utoronto.ca/",
+      "https://www.ubc.ca/",
+      "https://www.mcgill.ca/",
+      "https://uwaterloo.ca/",
+      "https://nus.edu.sg/",
+      "https://www.ntu.edu.sg/",
+      "https://ethz.ch/en.html",
+      "https://www.epfl.ch/en/",
+      "https://www.tum.de/en/",
+      "https://www.tudelft.nl/en/",
+      "https://www.unimelb.edu.au/",
+      "https://www.sydney.edu.au/",
+      "https://www.anu.edu.au/",
+      "https://www.hku.hk/",
+      "https://hkust.edu.hk/",
+      "https://www.ntu.edu.tw/english/",
+      "https://www.iitb.ac.in/",
+      "https://home.iitd.ac.in/",
+      "https://www.sorbonne-universite.fr/en",
+      "https://www.cmu.edu/",
+      "https://www.gatech.edu/",
+      "https://illinois.edu/",
+      "https://www.utexas.edu/",
+      "https://www.washington.edu/",
+      "https://www.usc.edu/",
+      "https://www.purdue.edu/",
+      "https://www.wisc.edu/",
+      "https://www.bu.edu/",
+      "https://www.rice.edu/",
+      "https://www.lse.ac.uk/",
+      "https://www.kcl.ac.uk/",
+      "https://www.ed.ac.uk/",
+      "https://www.manchester.ac.uk/",
+      "https://warwick.ac.uk/",
+      "https://www.rwth-aachen.de/",
+      "https://www.kit.edu/english/",
+      "https://www.uni-heidelberg.de/en",
+      "https://www.polytechnique.edu/en",
+      "https://psl.eu/en",
+      "https://www.tue.nl/en/",
+      "https://www.uva.nl/en",
+      "https://www.kuleuven.be/english/",
+      "https://www.kth.se/en",
+      "https://www.aalto.fi/en",
+      "https://www.ku.dk/english/",
+      "https://www.cuhk.edu.hk/english/index.html",
+      "https://nthu-en.site.nthu.edu.tw/",
+      "https://www.nycu.edu.tw/nycu/en/index",
+      "https://www.iitm.ac.in/",
+      "https://www.iitk.ac.in/",
+      "https://www.unsw.edu.au/",
+      "https://www.monash.edu/",
+      "https://www.uq.edu.au/",
+      "https://www.auckland.ac.nz/en.html",
+      "https://www5.usp.br/",
+      "https://www.unam.mx/"
+    ],
+    "evidence": [
+      "apps/server/drizzle/0001_directory-data.sql",
+      "apps/server/src/db/schema.ts",
+      "apps/server/src/graphql/data.ts",
+      "apps/web/src/hooks/use-school-search.ts",
+      "apps/web/src/routes/dashboard/-components/directory-combobox.tsx"
+    ]
+  },
+  "external/security/account-cleanup-storage": {
+    "reviewed": "2026-09-26",
+    "sources": [
+      "https://github.com/cloudflare/workers-oauth-provider/blob/main/src/oauth-provider.ts",
+      "https://developers.cloudflare.com/kv/platform/limits/",
+      "https://developers.cloudflare.com/kv/api/list-keys/",
+      "https://better-auth.com/docs/concepts/session-management"
+    ],
+    "evidence": [
+      "apps/server/package.json",
+      "apps/server/src/account.ts",
+      "apps/server/src/auth-storage.ts",
+      "apps/server/src/cleanup-progress.ts",
+      "apps/server/src/oauth-connections.ts"
+    ]
+  },
+  "external/security/d1-operational-queries": {
+    "reviewed": "2026-09-26",
+    "sources": [
+      "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/general/"
+    ],
+    "evidence": [
+      "apps/server/scripts/encrypt-private-cv-documents.ts",
+      "apps/server/scripts/lib/remote-d1-query.ts"
+    ]
+  },
+  "external/security/server-managed-cv-storage": {
+    "reviewed": "2026-08-16",
+    "sources": [
+      "https://developers.cloudflare.com/d1/reference/data-security/",
+      "https://developers.cloudflare.com/d1/reference/time-travel/",
+      "https://developers.cloudflare.com/d1/platform/limits/",
+      "https://developers.cloudflare.com/workers/runtime-apis/web-crypto/",
+      "https://developers.cloudflare.com/workers/configuration/secrets/",
+      "https://csrc.nist.gov/pubs/sp/800/38/d/final",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281400&chrClsCd=010201"
+    ],
+    "evidence": [
+      "apps/server/src/cv-document-crypto.ts",
+      "apps/server/src/db/schema.ts",
+      "apps/server/src/graphql/mutations.ts",
+      "apps/server/src/graphql/types.ts",
+      "apps/web/src/content/legals/privacy.2026-09-26.ko.md",
+      "apps/web/src/routes/dashboard/-components/dashboard-root.tsx",
+      "apps/web/src/routes/faq.tsx",
+      "packages/cv-document/src/index.ts"
+    ]
+  },
+  "external/snackbar-motion": {
+    "reviewed": "2026-08-08",
+    "sources": ["https://base-ui.com/react/components/toast"],
+    "evidence": [
+      "packages/design-system/src/components/snackbar/snackbar.module.css",
+      "packages/design-system/src/components/snackbar/snackbar.tsx"
+    ]
+  },
+  "external/web/avatar-crop-and-resize": {
+    "reviewed": "2026-08-09",
+    "sources": ["https://github.com/ValentinH/react-easy-crop", "https://github.com/nodeca/pica"],
+    "licenses": {
+      "react-easy-crop@6.2.3": "MIT",
+      "pica@10.0.2": "MIT"
+    },
+    "evidence": [
+      "apps/web/src/routes/dashboard/-components/avatar-crop-dialog.tsx",
+      "apps/web/src/routes/dashboard/-components/avatar-image.ts",
+      "apps/web/src/routes/dashboard/-components/profile-form.tsx"
+    ]
+  },
+  "external/web/markdown-and-route-metadata": {
+    "reviewed": "2026-10-28",
+    "sources": [
+      "https://tanstack.com/router/latest/docs/guide/data-loading",
+      "https://tanstack.com/router/latest/docs/guide/code-splitting",
+      "https://github.com/remarkjs/react-markdown",
+      "https://tanstack.com/start/latest/docs/framework/react/guide/routing",
+      "https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing",
+      "https://tanstack.com/start/latest/docs/framework/react/guide/execution-model"
+    ],
+    "evidence": [
+      "apps/web/src/components/document-page.tsx",
+      "apps/web/src/components/resume-markdown.tsx",
+      "apps/web/src/lib/page-metadata.ts",
+      "apps/web/src/router.tsx",
+      "apps/web/src/routes/$username.tsx",
+      "apps/web/src/routes/-components/workspace-layout.tsx",
+      "apps/web/src/routes/__root.tsx",
+      "apps/web/src/routes/_workspace.dashboard.tsx",
+      "apps/web/vite.config.ts"
+    ]
+  },
+  "external/web/static-asset-caching": {
+    "reviewed": "2026-09-26",
+    "sources": ["https://developers.cloudflare.com/workers/static-assets/headers/"],
+    "evidence": [
+      "apps/web/public/_headers",
+      "apps/web/scripts/verify-cloudflare-build.mjs",
+      "apps/web/src/lib/security-headers.ts"
+    ]
+  },
+  "internal/oauth-avatar-r2-ingest": {
+    "evidence": [
+      "apps/server/src/auth.ts",
+      "apps/server/src/avatar-ingest.ts",
+      "apps/server/src/avatar-lifecycle.ts",
+      "apps/server/src/avatar-shared.ts",
+      "apps/server/src/avatar.ts",
+      "apps/server/src/cors.ts",
+      "apps/web/src/lib/export-cv-pdf.tsx"
+    ]
+  }
+}

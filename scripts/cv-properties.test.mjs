@@ -11,6 +11,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createCvImageHandler } from "../apps/server/src/cv-image.ts";
 import { schema } from "../apps/server/src/graphql/schema.ts";
+import {
+  createCvAppearancePalette,
+  cvAppearancePresets,
+} from "../apps/web/src/lib/cv-appearance.ts";
 import { ResumeMarkdown } from "../apps/web/src/components/resume-markdown.tsx";
 import { strToU8, zipSync } from "fflate";
 import {
@@ -156,6 +160,55 @@ await test("public CV images normalize usernames but require the exact share tok
       );
     }),
   );
+});
+
+function luminance(hex) {
+  return [0.2126, 0.7152, 0.0722].reduce((total, weight, index) => {
+    const channel = Number.parseInt(hex.slice(index * 2 + 1, index * 2 + 3), 16) / 255;
+    const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    return total + weight * linear;
+  }, 0);
+}
+
+await test("CV text stays readable against the page and cards on both sides of the theme transition", () => {
+  for (const background of [
+    ...Object.values(cvAppearancePresets),
+    "#757575",
+    "#767676",
+    "#777777",
+    "#FF0000",
+    "#00FF00",
+    "#0000FF",
+  ]) {
+    const palette = createCvAppearancePalette(background);
+    for (const base of [background, palette.subtleSurfaceColor]) {
+      for (const text of [
+        palette.primaryTextColor,
+        palette.secondaryTextColor,
+        palette.tertiaryTextColor,
+      ]) {
+        const colors = [luminance(text), luminance(base)];
+        assert.ok(
+          (Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05) >= 4.5,
+          text + " on " + base,
+        );
+      }
+    }
+  }
+});
+
+await test("résumé Markdown does not embed images or raw HTML", () => {
+  const html = renderToStaticMarkup(
+    createElement(
+      ResumeMarkdown,
+      null,
+      "# Heading\n\n###### Unlisted level\n\nVisible **text**\n\n![portrait](https://example.test/photo)\n\n<iframe src='https://example.test/frame'></iframe>",
+    ),
+  );
+  assert.match(html, /<strong>text<\/strong>/);
+  assert.match(html, /<h1>Heading<\/h1>/);
+  assert.match(html, /Unlisted level/);
+  assert.doesNotMatch(html, /<(?:iframe|img|h6)\b|example\.test/);
 });
 
 await test("résumé Markdown keeps telephone and regular links but renders empty or blocked links as text", () => {
@@ -775,6 +828,36 @@ await test("section layout starts complete and excludes disabled entries only fr
     }).success,
     false,
   );
+});
+
+await test("GitHub import exposes only public repository fields", async () => {
+  const repositories = await fetchGitHubRepositories(
+    "example",
+    new AbortController().signal,
+    async (url, init) => {
+      const request = new Request(url, init);
+      assert.equal(new URL(request.url).pathname, "/users/example/repos");
+      assert.equal(init.credentials, "omit");
+      assert.equal(request.headers.has("authorization"), false);
+      const repo = {
+        name: "public",
+        html_url: "https://github.com/example/public",
+        private: false,
+        owner: { email: "unused@example.test" },
+      };
+      return Response.json([
+        repo,
+        { ...repo, name: "secret", private: true },
+        { ...repo, name: "unknown", private: undefined },
+        { ...repo, name: "organization", visibility: "internal" },
+      ]);
+    },
+  );
+  assert.deepEqual(
+    repositories.map(({ name }) => name),
+    ["public"],
+  );
+  assert.equal(JSON.stringify(repositories).includes("unused@example.test"), false);
 });
 
 await test("cancelling a GitHub search aborts the in-flight repository request", async () => {

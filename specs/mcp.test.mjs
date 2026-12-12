@@ -48,6 +48,33 @@ await test("client-contract", async () => {
     return JSON.parse(body.match(/^data: (?<message>.+)$/m)?.groups.message ?? body).result;
   };
   const { tools } = await request("tools/list", {});
+  for (const name of [
+    "get_cv",
+    "get_public_cv",
+    "list_recent_cvs",
+    "list_discoverable_cvs",
+    "export_account",
+    "get_cv_image",
+    "search_companies",
+    "search_schools",
+  ]) {
+    assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, true, name);
+  }
+  for (const name of [
+    "delete_account",
+    "publish_cv",
+    "unpublish_cv",
+    "change_username",
+    "set_cv_discoverability",
+    "rotate_cv_share_token",
+    "remove_avatar",
+    "remove_cv_image",
+    "upload_avatar",
+  ]) {
+    const tool = tools.find((entry) => entry.name === name);
+    assert.equal(tool?.annotations?.destructiveHint, true, name);
+    assert.notEqual(tool?.annotations?.readOnlyHint, true, name);
+  }
   const contracts = new Map(tools.map(({ name, inputSchema }) => [name, inputSchema]));
   for (const name of ["save_cv", "publish_cv"]) {
     const contract = contracts.get(name);

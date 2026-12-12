@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseSourceFile } from "./check-writing.mjs";
+import { parseSourceFile, repositoryFiles } from "./check-writing.mjs";
 
 export function checkSpecs(registry, root = process.cwd()) {
   const violations = [];
@@ -25,9 +25,15 @@ export function checkSpecs(registry, root = process.cwd()) {
     }
     const names = new Set();
     const tests = parseSourceFile(readFileSync(resolve(root, entry.suite), "utf8"), entry.suite)
-      .program.body.map((node) => node.expression?.argument)
+      .program.body.map(({ expression }) =>
+        expression?.type === "AwaitExpression" ? expression.argument : expression,
+      )
       .filter((call) => call?.type === "CallExpression" && call.callee.name === "test")
-      .map((call) => call.arguments[0].value);
+      .map((call) => call.arguments[0]?.value);
+    for (const name of tests) {
+      if (!name || !entry.clauses.some((clause) => clause.test === name))
+        violations.push(entry.suite + ": register test " + name);
+    }
     for (const clause of entry.clauses) {
       if (!clause.test || names.has(clause.test))
         violations.push(`${entry.id}: Invalid or duplicate test`);
@@ -42,6 +48,11 @@ export function checkSpecs(registry, root = process.cwd()) {
         if (typeof file !== "string" || !existsSync(resolve(root, file)))
           violations.push(`${entry.id}: Missing source path: ${file}`);
       }
+    }
+  }
+  for (const file of repositoryFiles(root, ["specs"])) {
+    if (/\.test\.[cm]?[jt]sx?$/.test(file) && !suites.has(file)) {
+      violations.push("Unregistered suite: " + file);
     }
   }
   return violations;

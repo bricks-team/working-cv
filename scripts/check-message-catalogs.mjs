@@ -55,6 +55,18 @@ export async function checkCatalogs(files, baseLocale) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("../apps/web/", import.meta.url));
   const settings = JSON.parse(readFileSync(resolve(root, "project.inlang/settings.json"), "utf8"));
+  const { devDependencies } = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  const plugin = "@inlang/plugin-message-format";
+  const modules = settings.modules.filter((source) => source.includes(plugin + "@"));
+  if (
+    !/^\d+\.\d+\.\d+$/.test(devDependencies[plugin]) ||
+    modules.length !== 1 ||
+    !new URL(modules[0]).pathname.includes(plugin + "@" + devDependencies[plugin] + "/")
+  ) {
+    throw new Error("Pin the same Inlang message format version for web and catalog validation");
+  }
   const files = (await messageFormat.toBeImportedFiles({ settings })).map((file) => ({
     ...file,
     content: readFileSync(resolve(root, file.path)),

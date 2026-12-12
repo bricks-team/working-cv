@@ -14,7 +14,7 @@ import {
 import { parseCvDocumentKeyring, type CvDocumentKeyringInput } from "./cv-document-crypto";
 
 const HTTP_URL_PATTERN = /^https?:\/\//;
-const PLACEHOLDER_PATTERN = /^(your-|change-me|placeholder)/i;
+const PLACEHOLDER_PATTERN = /^(your-|change-me|placeholder|replace-with-)/i;
 
 const httpUrl = pipe(
   string(),
@@ -130,8 +130,12 @@ export function parseServerEnv(input: Record<string, unknown>): ServerEnv {
   }
 
   const values = result.output;
+  const keyring = cvDocumentKeyringFromEnv(values);
+  if (Object.values(keyring.keys).includes(values.BETTER_AUTH_SECRET)) {
+    throw invalidFields(["BETTER_AUTH_SECRET", "CV_DOCUMENT_KEY"]);
+  }
   try {
-    parseCvDocumentKeyring(cvDocumentKeyringFromEnv(values));
+    parseCvDocumentKeyring(keyring);
   } catch {
     throw invalidFields([
       "CV_DOCUMENT_ACTIVE_KEY_ID",

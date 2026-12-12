@@ -3,6 +3,8 @@ dist/
 coverage/
 .env
 .env.local
+.dev.vars
+.dev.vars.*
 .env.*.local
 .env.production
 !apps/web/.env.production

@@ -117,8 +117,9 @@ function registerTools(
   server.registerTool(
     "get_cv",
     {
+      annotations: { readOnlyHint: true },
       description:
-        "Get the owner's private résumé (default when resumeId is omitted), saved résumé IDs, account publication source, public snapshot, and statistics. Choose analyticsDays (default 30), analyticsHours, or both analyticsFrom and analyticsTo. viewStats.from and to are the inclusive UTC day or hour buckets used.",
+        "Read a private résumé (default if omitted), IDs, publication and UTC stats. Use days (default 30), hours or an inclusive date pair.",
       inputSchema: z
         .strictObject({
           analyticsDays: z.number().int().min(1).max(90).optional(),
@@ -169,6 +170,7 @@ function registerTools(
   server.registerTool(
     "get_public_cv",
     {
+      annotations: { readOnlyHint: true },
       description: "Get a public CV by username or private share token.",
       inputSchema: z
         .object({ shareToken: z.string().optional(), username: z.string().optional() })
@@ -200,6 +202,7 @@ function registerTools(
   server.registerTool(
     "list_discoverable_cvs",
     {
+      annotations: { readOnlyHint: true },
       description: "List public CVs that opted into the Explore directory.",
       inputSchema: z.object({
         cursor: z.string().optional(),
@@ -225,6 +228,7 @@ function registerTools(
   server.registerTool(
     "list_recent_cvs",
     {
+      annotations: { readOnlyHint: true },
       description: "List recently updated public CVs.",
       inputSchema: z.object({ limit: z.number().int().min(1).max(15).default(15) }),
     },
@@ -245,7 +249,7 @@ function registerTools(
     "save_cv",
     {
       description:
-        "Save private edits using the resumeId and revision from get_cv. Omit resumeId for the default résumé. Use revision 0 for its first save.",
+        "Save the complete private document at the get_cv revision (0 if new). Omit resumeId for the default.",
       inputSchema: z.strictObject({
         document: cvDocumentSchema,
         resumeId: z.string().optional(),
@@ -268,8 +272,9 @@ function registerTools(
   server.registerTool(
     "publish_cv",
     {
+      annotations: { destructiveHint: true },
       description:
-        "Publish the saved revision of publicationResumeId, excluding hidden sections. Omit resumeId for the default. Use the publication state from get_cv, or null when private. publicUrlEnabled controls the username URL.",
+        "Publish visible sections of publicationResumeId using get_cv state (null when private). publicUrlEnabled enables the username URL.",
       inputSchema: z.strictObject({
         expectedRevision: z.number().int().min(1),
         resumeId: z.string().optional(),
@@ -296,7 +301,10 @@ function registerTools(
 
   server.registerTool(
     "unpublish_cv",
-    { description: "Remove the authenticated user's public CV snapshot." },
+    {
+      annotations: { destructiveHint: true },
+      description: "Remove the authenticated user's public CV snapshot.",
+    },
     () =>
       run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(bindings, principal, `mutation McpUnpublishCv { unpublishCv { id } }`),
@@ -306,6 +314,7 @@ function registerTools(
   server.registerTool(
     "set_cv_discoverability",
     {
+      annotations: { destructiveHint: true },
       description: "Show or hide the published CV in the public directory.",
       inputSchema: z.object({ discoverable: z.boolean() }),
     },
@@ -327,6 +336,7 @@ function registerTools(
   server.registerTool(
     "change_username",
     {
+      annotations: { destructiveHint: true },
       description: "Change the username used by the authenticated user's public CV URL.",
       inputSchema: z.object({ username: z.string().min(3).max(30) }),
     },
@@ -364,7 +374,10 @@ function registerTools(
 
   server.registerTool(
     "rotate_cv_share_token",
-    { description: "Invalidate the old private share link and create a new one." },
+    {
+      annotations: { destructiveHint: true },
+      description: "Invalidate the old private share link and create a new one.",
+    },
     () =>
       run(MCP_PUBLISH_SCOPE, () =>
         executeOperation(
@@ -378,8 +391,9 @@ function registerTools(
   server.registerTool(
     "export_account",
     {
+      annotations: { readOnlyHint: true },
       description:
-        "Export the account manifest, current CV, revision summaries, saved-version summaries, and image IDs. Download image bytes with get_cv_image; the web account export includes the full portable backup.",
+        "Export the account manifest, CV, revision and copy summaries, and image IDs. Fetch bytes via get_cv_image.",
     },
     () =>
       run(
@@ -391,6 +405,7 @@ function registerTools(
   server.registerTool(
     "upload_avatar",
     {
+      annotations: { destructiveHint: true },
       description: "Replace the profile avatar with a base64-encoded PNG, JPEG, or WebP image.",
       inputSchema: z.object({
         base64: z.string().min(1).max(1_400_000),
@@ -415,7 +430,10 @@ function registerTools(
 
   server.registerTool(
     "remove_avatar",
-    { description: "Remove the authenticated user's profile avatar." },
+    {
+      annotations: { destructiveHint: true },
+      description: "Remove the authenticated user's profile avatar.",
+    },
     () =>
       run(MCP_MEDIA_DELETE_SCOPE, async () => {
         const handler = createOwnerAvatarHandler();
@@ -452,6 +470,7 @@ function registerTools(
   server.registerTool(
     "get_cv_image",
     {
+      annotations: { readOnlyHint: true },
       description: "Download an image owned by the authenticated user as base64-encoded WebP.",
       inputSchema: z.object({ imageId: z.uuid() }),
     },
@@ -472,8 +491,8 @@ function registerTools(
   server.registerTool(
     "remove_cv_image",
     {
-      description:
-        "Remove an owned CV image. A pending result means cleanup will retry until no document, publication, revision or copy references it.",
+      annotations: { destructiveHint: true },
+      description: "Remove a CV image. Pending means deletion waits for the last reference.",
       inputSchema: z.object({ imageId: z.uuid() }),
     },
     ({ imageId }) =>
@@ -510,6 +529,7 @@ function registerTools(
   server.registerTool(
     "search_companies",
     {
+      annotations: { readOnlyHint: true },
       description: "Search the company directory for canonical CV entries.",
       inputSchema: directoryInput,
     },
@@ -530,6 +550,7 @@ function registerTools(
   server.registerTool(
     "search_schools",
     {
+      annotations: { readOnlyHint: true },
       description: "Search the school directory for canonical CV entries.",
       inputSchema: directoryInput,
     },
@@ -558,7 +579,7 @@ function createServer(
     { name: "working.cv", version: "1.0.0" },
     {
       instructions:
-        "Read before editing. Merge conflicts instead of overwriting newer changes. Confirm publication, withdrawal, visibility or username changes, share-token rotation, media removal and permanent account deletion with the user.",
+        "Preserve unrelated edits. Explain visibility and confirm publication, withdrawal, listing, username changes, link rotation, media removal or permanent account deletion before acting. Reconfirm after conflicts.",
     },
   );
   registerTools(server, bindings, principal, accountIsActive);

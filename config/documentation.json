@@ -9,16 +9,8 @@
       "owner": "self"
     },
     {
-      "pattern": "research/{external,internal}/**/*.md",
-      "owner": "self"
-    },
-    {
-      "pattern": ".github/**/*.md",
-      "owner": "self"
-    },
-    {
       "pattern": "apps/web/public/llms.txt",
-      "owner": "docs/mcp.md"
+      "owner": "self"
     }
   ],
   "exclusions": [

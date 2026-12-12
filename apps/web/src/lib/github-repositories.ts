@@ -58,7 +58,7 @@ export async function fetchGitHubRepositories(
   if (!username) throw new GitHubRepositoryError("invalid_username");
   const response = await fetcher(
     `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`,
-    { headers: { Accept: "application/vnd.github+json" }, signal },
+    { credentials: "omit", headers: { Accept: "application/vnd.github+json" }, signal },
   );
   if (response.status === 404) throw new GitHubRepositoryError("not_found");
   if (response.status === 403 || response.status === 429) {
@@ -70,6 +70,8 @@ export async function fetchGitHubRepositories(
   return data.flatMap<GitHubRepository>((entry) => {
     if (!entry || typeof entry !== "object") return [];
     const item = entry as Record<string, unknown>;
+    if (item.private !== false || (item.visibility !== undefined && item.visibility !== "public"))
+      return [];
     const htmlUrl = githubRepositoryUrl(item.html_url);
     if (typeof item.name !== "string" || !htmlUrl) return [];
     return [

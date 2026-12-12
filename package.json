@@ -9,6 +9,7 @@
   ],
   "type": "module",
   "scripts": {
+    "setup:local": "bun install --frozen-lockfile && bun scripts/setup-local.mjs && bun run codegen",
     "dev": "bun run --filter '@working-cv/*' --filter '!@working-cv/root' --if-present --parallel dev",
     "build": "bun run --filter '@working-cv/*' --filter '!@working-cv/root' --if-present build",
     "lint": "oxlint --report-unused-disable-directives --deny-warnings . && oxfmt --check .",

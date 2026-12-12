@@ -16,6 +16,7 @@ import { recordAccountDeletion } from "../apps/server/src/account-deletion-ledge
 import { createCvDocumentCipher } from "../apps/server/src/cv-document-crypto.ts";
 import { createCvImageHandler, isRuntimeCvImageReferenced } from "../apps/server/src/cv-image.ts";
 import { createCvImageLifecycle, getCvImage } from "../apps/server/src/cv-image-lifecycle.ts";
+import { sourceDomain, viewDimensions } from "../apps/server/src/cv-view-dimensions.ts";
 import { createCvViewHandler } from "../apps/server/src/cv-views.ts";
 import { ownerData } from "../apps/server/src/db/owner-data.ts";
 import { cvDocument, cvVariant, publicCv } from "../apps/server/src/db/schema.ts";
@@ -771,6 +772,105 @@ await test("view-stats", async () => {
   }
 });
 
+await test("directory results use reviewed assets and public institution facts only", async () => {
+  const sqlite = new Database(":memory:");
+  try {
+    sqlite.exec(migrations);
+    for (const { company_id, asset_url, checksum } of sqlite
+      .query("SELECT company_id, asset_url, checksum FROM company_logo")
+      .all()) {
+      assert.equal(
+        asset_url,
+        "https://api.working.cv/company-logos/" + company_id + ".svg?v=" + checksum.slice(0, 12),
+      );
+    }
+    assert.deepEqual(
+      sqlite
+        .query(
+          "SELECT id FROM school WHERE source_reference <> website_url OR source_reference NOT LIKE 'https://%'",
+        )
+        .all(),
+      [],
+    );
+    const fields = ["englishName", "id", "localName", "name", "websiteUrl"];
+    assert.deepEqual(
+      Object.keys(schema.getType("SchoolSearchResult").getFields()).toSorted(),
+      fields,
+    );
+    assert.deepEqual(
+      Object.keys(schema.getType("CompanySearchResult").getFields()).toSorted(),
+      [...fields, "logoUrl"].toSorted(),
+    );
+
+    const query = {
+      schema,
+      source: '{ companies(search: "figma") { id logoUrl } }',
+      contextValue: { db: drizzle(sqlite) },
+    };
+    sqlite.exec(
+      "UPDATE company_logo SET reviewed_at=1, next_review_at=unixepoch()+86400 WHERE company_id='figma'",
+    );
+    const current = await graphql(query);
+    assert.ifError(current.errors);
+    assert.match(current.data.companies.find(({ id }) => id === "figma").logoUrl, /\/figma\.svg\?/);
+    sqlite.exec("UPDATE company_logo SET next_review_at=2 WHERE company_id='figma'");
+    const expired = await graphql(query);
+    assert.ifError(expired.errors);
+    assert.equal(expired.data.companies.find(({ id }) => id === "figma").logoUrl, null);
+  } finally {
+    sqlite.close();
+  }
+});
+
+await test("private referral buckets and mobile browser precedence", () => {
+  const origin = "https://www.example.com";
+  for (const value of [
+    undefined,
+    "broken",
+    "/cv",
+    "//example.com",
+    "https://",
+    "mailto:user@example.com",
+    "ftp://example.com",
+    "data:,cv",
+    origin + "/" + "x".repeat(300),
+  ]) {
+    assert.equal(sourceDomain(value, origin), "direct");
+  }
+  assert.equal(sourceDomain("https://WWW.example.com:443/path?q=private", origin), "internal");
+  for (const value of ["http://www.example.com", origin + ":8443", "https://jobs.example.com"]) {
+    assert.equal(sourceDomain(value, origin), "example.com");
+  }
+  assert.equal(sourceDomain(origin, null), "example.com");
+  assert.equal(sourceDomain("https://private.github.io/team", origin), "github.io");
+  assert.equal(sourceDomain("https://localhost:8080", origin), "other");
+  assert.equal(sourceDomain("https://127.0.0.1", origin), "other");
+
+  const safari =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1";
+  assert.deepEqual(
+    viewDimensions(safari, "https://person.example.co.uk/cv?token=private", origin),
+    {
+      source: "example.co.uk",
+      browser: "Safari",
+      device: "mobile",
+    },
+  );
+  assert.equal(viewDimensions(safari + " EdgiOS/120", null, origin).browser, "Edge");
+  assert.equal(viewDimensions("iPad Mobile/15E148", null, origin).device, "tablet");
+  assert.equal(viewDimensions("Android 12 Chrome/110", null, origin).device, "tablet");
+  assert.deepEqual(viewDimensions("Opera/9.80 (Android; Opera Mini/36.2)", null, origin), {
+    source: "direct",
+    browser: "Opera",
+    device: "mobile",
+  });
+  assert.deepEqual(viewDimensions("x".repeat(1024) + safari, null, origin), {
+    source: "direct",
+    browser: "other",
+    device: "other",
+  });
+});
+
 await test("view-beacon", async () => {
   const shareToken = "MixedCaseToken_1234567";
   let activeToken = shareToken;
@@ -809,6 +909,8 @@ await test("view-beacon", async () => {
   assert.equal(await visit({ shareToken: "malformed" }), 400);
   assert.equal(await visit({ username: "alice", shareToken }), 400);
   assert.equal(await visit({ shareToken }, { dnt: "1" }), 204);
+  assert.equal(await visit({ username: "Alice" }, { "sec-gpc": "1" }), 204);
+  assert.equal(await visit({ username: "Alice" }, { purpose: "prefetch" }), 204);
   session = { user: { id: "owner-without-username" } };
   assert.equal(await visit({ shareToken }), 204);
   session = null;

@@ -292,7 +292,7 @@ function main() {
       violations.push(`${file}: Publication drafts must use .md`);
       continue;
     }
-    const markdown = /\.(?:md|txt)$/i.test(file);
+    const markdown = /\.(?:md|mdc|mdx|txt|cursorrules)$/i.test(file);
     const code = /\.(?:css|[cm]?[jt]sx?)$/.test(file);
     if (!markdown && !code) continue;
     const classification = documentOwner(file, policy);
@@ -318,7 +318,7 @@ function main() {
   }
   for (const violation of violations) console.error(violation);
   if (violations.length) process.exitCode = 1;
-  else console.log("Writing and ownership checks passed. Manual STE review remains required.");
+  else console.log("Writing and ownership checks passed.");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

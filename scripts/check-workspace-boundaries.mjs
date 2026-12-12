@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
+import { parseWebEnv } from "../apps/web/src/constants/env-schema.ts";
 import { isValidUsername, USERNAME_PATTERN } from "../packages/username/src/index.ts";
 import { parseSourceFile, repositoryFiles } from "./check-writing.mjs";
 
@@ -105,6 +107,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const boundary = boundaries.find(({ source }) => file.startsWith(source + "/"));
     return boundary ? findForbiddenImports(readFileSync(file, "utf8"), file, boundary) : [];
   });
+
+  for (const file of repositoryFiles(process.cwd(), ["apps/web"]).filter((path) =>
+    /\/\.env(?:\..+)?$/.test(path),
+  )) {
+    try {
+      parseWebEnv(parseEnv(readFileSync(file, "utf8")));
+    } catch (error) {
+      violations.push(file + ": " + error.message);
+    }
+  }
 
   const designRoot = "packages/design-system/src";
   const exports = new Set(

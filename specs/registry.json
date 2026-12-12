@@ -111,6 +111,18 @@
         "source": ["apps/server/src/graphql/types.ts", "apps/server/src/cv-views.ts"]
       },
       {
+        "test": "directory results use reviewed assets and public institution facts only",
+        "source": [
+          "apps/server/src/graphql/data.ts",
+          "apps/server/src/graphql/types.ts",
+          "apps/server/drizzle/0001_directory-data.sql"
+        ]
+      },
+      {
+        "test": "private referral buckets and mobile browser precedence",
+        "source": ["apps/server/src/cv-view-dimensions.ts"]
+      },
+      {
         "test": "view-beacon",
         "source": ["apps/server/src/cv-views.ts", "apps/web/src/lib/cv-view-beacon.ts"]
       },
@@ -160,6 +172,29 @@
       {
         "test": "operation-privacy",
         "source": ["apps/server/src/operation-logging.ts"]
+      },
+      {
+        "test": "separate application keys and owner-bound backups",
+        "source": [
+          "apps/web/src/constants/env-schema.ts",
+          "apps/server/src/env.ts",
+          "apps/server/src/cv-document-crypto.ts"
+        ]
+      },
+      {
+        "test": "recovery rejects deleted owners, stale snapshots, missing keys and mismatched generations",
+        "source": [
+          "apps/server/scripts/lib/recovery-verification.ts",
+          "apps/server/scripts/lib/verify-stored-avatars.ts"
+        ]
+      },
+      {
+        "test": "cleanup crosses empty pages and preserves unsettled work",
+        "source": ["apps/server/src/media-write.ts"]
+      },
+      {
+        "test": "product metrics exclude extra fields and reject query strings atomically",
+        "source": ["apps/server/src/events.ts"]
       }
     ]
   },
