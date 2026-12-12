@@ -20,6 +20,7 @@ import { MarkdownFieldHeader } from "./markdown-field-header";
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
 interface ProjectFormProps {
+  readonly section: "projects" | "openSource";
   readonly inDialog?: boolean;
   initial?: CvProject;
   mode?: "edit";
@@ -29,11 +30,16 @@ interface ProjectFormProps {
 
 export function ProjectForm({
   inDialog = false,
+  section,
   initial,
   mode,
   onCancel,
   onSave,
 }: ProjectFormProps) {
+  const submitLabel =
+    section === "openSource"
+      ? { add: m.cv_add_open_source, edit: m.cv_edit_open_source }
+      : { add: m.project_form_add_project, edit: m.project_form_update_project };
   const gallery = useCvGalleryImages(initial?.images);
   const changes = useEditorChanges(`project:${initial?.id ?? "new"}`, {
     description: initial?.description ?? "",
@@ -98,7 +104,8 @@ export function ProjectForm({
             <form.Field
               name="title"
               validators={{
-                onSubmit: ({ value }) => (!value.trim() ? m.project_form_title() : undefined),
+                onSubmit: ({ value }) =>
+                  !value.trim() ? m.project_form_title_required() : undefined,
               }}
             >
               {(field) => (
@@ -106,7 +113,13 @@ export function ProjectForm({
                   <Field.Label>{m.project_form_title()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
-                    placeholder={m.project_form_title_placeholder()}
+                    aria-required="true"
+                    required={false}
+                    placeholder={
+                      section === "openSource"
+                        ? m.cv_open_source()
+                        : m.project_form_title_placeholder()
+                    }
                     stretch
                     type="text"
                     value={field.state.value}
@@ -133,7 +146,7 @@ export function ProjectForm({
             </form.Field>
             <form.Field name="url">
               {(field) => (
-                <Field.Root controlId="url">
+                <Field.Root className="sm:col-span-2" controlId="url">
                   <Field.Label>{m.project_form_url()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}
@@ -228,7 +241,7 @@ export function ProjectForm({
           </Button>
         ) : null}
         <Button loading={isSubmitting || gallery.processing} type="submit">
-          {mode === "edit" ? m.project_form_update_project() : m.project_form_add_project()}
+          {submitLabel[mode ?? "add"]()}
         </Button>
       </Dialog.Footer>
     </Box>

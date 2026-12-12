@@ -1,3 +1,4 @@
+import type { CvDocument } from "@working-cv/cv-document";
 import { createContext, useContext } from "react";
 
 export interface WorkspaceIdentity {
@@ -6,7 +7,11 @@ export interface WorkspaceIdentity {
 }
 
 export const WorkspaceProfileContext = createContext<
-  (WorkspaceIdentity & { readonly publicationResumeId?: string }) | null
+  | (WorkspaceIdentity & {
+      readonly publicationResumeId?: string;
+      readonly previewDocument?: CvDocument;
+    })
+  | null
 >(null);
 
 export function useWorkspaceProfile() {

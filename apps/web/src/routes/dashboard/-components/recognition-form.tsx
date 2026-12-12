@@ -197,7 +197,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
             )}
           </form.Field>
 
-          <Grid className="sm:grid-cols-2" gap="x4">
+          <Grid className={isAward ? undefined : "sm:grid-cols-2"} gap="x4">
             {isAward ? null : (
               <form.Field name="authors">
                 {(field) => (

@@ -34,7 +34,11 @@ function CommandCard({ command, title }: { readonly command: string; readonly ti
         </Button>
       </Flex>
       <pre className="mt-dimension-3 whitespace-pre-wrap rounded-control [overflow-wrap:anywhere] bg-background-neutral p-dimension-3 font-mono text-caption text-foreground-neutral">
-        <code>{command}</code>
+        {command.split("\n").map((line) => (
+          <code className="block ps-dimension-3 -indent-3 not-first:mt-dimension-3" key={line}>
+            {line}
+          </code>
+        ))}
       </pre>
       {failed ? (
         <Callout className="mt-dimension-3" tone="critical">

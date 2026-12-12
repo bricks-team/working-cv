@@ -1,8 +1,6 @@
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
-import { createPublicCvDocument, parseCvDocumentPayload } from "@working-cv/cv-document";
+import { createPublicCvDocument } from "@working-cv/cv-document";
 import { EmptyState, Button } from "@working-cv/design-system";
-import { useLazyLoadQuery } from "react-relay";
-import DashboardQueryRequest, { type DashboardQuery } from "~/__generated__/DashboardQuery.graphql";
 import { CvView } from "~/components/cv-view";
 import { routes } from "~/constants/routes";
 import { toCvViewData } from "~/lib/public-cv";
@@ -14,15 +12,8 @@ export const Route = createLazyFileRoute("/_workspace/me")({
 });
 
 function MyCv() {
-  const { resume } = Route.useSearch();
-  const { avatarUrl, handle } = useWorkspaceProfile();
-  const { viewer } = useLazyLoadQuery<DashboardQuery>(
-    DashboardQueryRequest,
-    { resumeId: resume },
-    { fetchPolicy: "store-only" },
-  );
-  const document = viewer?.document;
-  if (!document)
+  const { avatarUrl, handle, previewDocument } = useWorkspaceProfile();
+  if (!previewDocument)
     return (
       <EmptyState
         title={m.dashboard_my_cv_empty()}
@@ -34,9 +25,7 @@ function MyCv() {
 
   return (
     <CvView
-      {...toCvViewData(
-        createPublicCvDocument(parseCvDocumentPayload(document.payload, document.version)),
-      )}
+      {...toCvViewData(createPublicCvDocument(previewDocument))}
       avatarUrl={avatarUrl}
       layout="workspace"
       privateImages

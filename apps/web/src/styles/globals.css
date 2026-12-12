@@ -77,7 +77,7 @@
   }
 
   .prose-article > h2 {
-    @apply mt-12 mb-4 scroll-mt-8 text-balance font-semibold text-heading text-text-primary leading-snug tracking-tight;
+    @apply mt-12 mb-4 scroll-mt-8 text-balance break-keep wrap-anywhere font-semibold text-heading text-text-primary leading-snug tracking-tight;
   }
 
   .prose-article > h3 {
@@ -114,7 +114,8 @@
   }
 
   .prose-article table {
-    @apply mt-5 block w-full overflow-x-auto rounded-container border border-border text-left text-sm text-text-secondary;
+    @apply w-full text-left text-sm text-text-secondary;
+    border-collapse: separate;
     border-spacing: 0;
   }
 
@@ -124,7 +125,15 @@
 
   .prose-article th,
   .prose-article td {
-    @apply min-w-36 border-border border-b px-dimension-3 py-dimension-2 align-top leading-relaxed;
+    @apply min-w-36 border-border border-b px-dimension-3 py-dimension-2 align-top leading-relaxed wrap-anywhere sm:min-w-0;
+  }
+
+  .prose-article :is(th, td):first-child {
+    @apply sticky start-0 border-e border-border bg-background-layer max-sm:min-w-28;
+  }
+
+  .prose-article th:first-child {
+    @apply bg-surface-subtle;
   }
 
   .prose-article th {

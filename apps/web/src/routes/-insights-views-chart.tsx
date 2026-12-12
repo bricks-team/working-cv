@@ -54,7 +54,7 @@ export function ViewsChart({
             aria-hidden={loading || undefined}
             aria-label={empty || loading ? undefined : m.insights_window_views()}
             role={empty || loading ? undefined : "group"}
-            className={`mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4 ${series.length > 90 ? "gap-0" : ""} ${series.length > 30 && series.length <= 90 ? "gap-px" : ""} ${series.length <= 30 ? "gap-1" : ""}`}
+            className="mt-4 h-40 w-full rounded-container border border-border bg-background-layer p-4"
             data-insights-chart=""
           >
             {empty ? (
@@ -73,7 +73,7 @@ export function ViewsChart({
                 ) : (
                   <HelpBubble.Trigger
                     aria-label={`${bucketDateLabel(entry.bucket, locale)}: ${m.insights_column_views()} ${entry.views.toLocaleString(locale)}, ${m.insights_column_visitors()} ${entry.uniques.toLocaleString(locale)}`}
-                    className="group flex h-full min-w-0 flex-1 items-end rounded-control-small outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring-color"
+                    className={`group flex h-full min-w-0 flex-1 items-end rounded-control-small outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring-color ${series.length <= 30 ? "px-0.5" : ""} ${series.length > 30 && series.length <= 90 ? "px-px" : ""}`}
                     closeDelay={100}
                     data-insights-bar=""
                     delay={0}
@@ -98,7 +98,7 @@ export function ViewsChart({
                     }}
                     openOnHover
                     payload={entry}
-                    tabIndex={index === focusIndex ? 0 : -1}
+                    tabIndex={index === Math.min(focusIndex, series.length - 1) ? 0 : -1}
                   >
                     <span
                       className="pointer-events-none block min-h-px w-full rounded-control-small bg-background-brand group-hover:opacity-70 group-data-[popup-open]:opacity-70"
@@ -110,6 +110,28 @@ export function ViewsChart({
               )
             )}
           </Flex>
+          {!empty && (
+            <Flex
+              aria-hidden="true"
+              justify="between"
+              className="mt-1 px-4 text-caption text-text-secondary tabular-nums"
+            >
+              {series
+                .filter(
+                  (_, index) =>
+                    index === 0 ||
+                    index === Math.floor(series.length / 2) ||
+                    index === series.length - 1,
+                )
+                .map(({ bucket, label }) =>
+                  loading ? (
+                    <Skeleton key={bucket} className="h-[1lh] w-[5ch]" />
+                  ) : (
+                    <span key={bucket}>{bucket.length === 10 ? label.slice(5) : label}</span>
+                  ),
+                )}
+            </Flex>
+          )}
           {payload && (
             <HelpBubble.Content
               initialFocus={false}

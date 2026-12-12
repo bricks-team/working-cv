@@ -13,7 +13,7 @@ const consentStyles = `
 :root{color-scheme:light;--background-layer:oklch(1 0 none);--background-neutral:oklch(.9619 0 none);--foreground-neutral:oklch(.2044 0 none);--foreground-muted:oklch(.5103 0 none);--stroke-neutral:oklch(.9389 0 none);--stroke-focus:oklch(.2044 0 none);--brand:oklch(.2044 0 none);--on-brand:oklch(1 0 none);--shadow:0 12px 32px oklch(0 0 none / .16);--font-sans:"Pretendard Variable",Pretendard,ui-sans-serif,system-ui,sans-serif,"Apple SD Gothic Neo","Noto Sans KR"}
 *{box-sizing:border-box}
 body{align-items:center;background:var(--background-neutral);color:var(--foreground-neutral);display:flex;font-family:var(--font-sans);font-size:14px;font-synthesis:none;line-height:1.5;margin:0;min-height:100svh;padding:24px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-main{background:var(--background-layer);border:1px solid var(--stroke-neutral);border-radius:16px;box-shadow:var(--shadow);margin:auto;max-width:480px;padding:24px;width:100%}
+main{background:var(--background-layer);border:1px solid var(--stroke-neutral);border-radius:16px;box-shadow:var(--shadow);margin:auto;max-width:480px;min-width:0;overflow-wrap:anywhere;padding:24px;width:100%}
 .brand{display:flex}
 .brand img{display:block;height:12px;width:auto}
 h1{font-size:20px;font-weight:600;line-height:1.4;margin:24px 0 0;text-wrap:balance}
@@ -41,7 +41,14 @@ button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 .deny{background:var(--background-neutral);color:var(--foreground-neutral)}
 @media (hover:hover){.approve:hover{background:oklch(.145 0 none)}.deny:hover{background:oklch(.9389 0 none)}}
 @media (min-width:480px){main{padding:32px}}
-@media (max-width:359px){.actions{grid-template-columns:1fr}}
+@media (max-width:479px){
+  body{padding:12px}
+  main{padding:16px}
+  h1,h2,.account,.actions{margin-top:16px}
+  li,.account{padding:10px}
+  li,label,.actions{gap:8px}
+  button{padding-inline:8px;min-height:44px}
+}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--background-layer:oklch(.145 0 none);--background-neutral:oklch(.1 0 none);--foreground-neutral:oklch(.9619 0 none);--foreground-muted:oklch(.8373 0 none);--stroke-neutral:oklch(.2044 0 none);--stroke-focus:oklch(.9619 0 none);--brand:oklch(.9619 0 none);--on-brand:oklch(.2044 0 none);--shadow:0 12px 32px oklch(0 0 none / .32)}}
 @media (prefers-color-scheme:dark) and (hover:hover){.approve:hover{background:oklch(.9001 0 none)}.deny:hover{background:oklch(.2044 0 none)}}
@@ -92,7 +99,7 @@ export function renderOAuthConsentPage({
 
 export function renderOAuthErrorPage(description: string) {
   return renderOAuthPage(
-    `<h1>Authorization failed</h1><p class="lede">${escapeHtml(description)}</p>`,
+    `<h1>Authorization failed</h1><p class="lede">Return to the app that requested access and start the connection again.</p><p class="account">${escapeHtml(description)}</p>`,
     400,
   );
 }

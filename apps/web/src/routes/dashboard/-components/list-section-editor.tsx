@@ -35,7 +35,6 @@ interface EditorRenderProps<TItem extends ListItem> {
 interface ListSectionEditorProps<TItem extends ListItem> {
   readonly error?: string | null;
   readonly addLabel: string;
-  readonly deleteLabel: string;
   readonly editLabel: string;
   readonly emptyLabel: string;
   readonly getDescription?: (item: TItem) => string | null;
@@ -49,7 +48,6 @@ interface ListSectionEditorProps<TItem extends ListItem> {
 
 export function ListSectionEditor<TItem extends ListItem>({
   addLabel,
-  deleteLabel,
   editLabel,
   emptyLabel,
   error,
@@ -88,16 +86,6 @@ export function ListSectionEditor<TItem extends ListItem>({
       })
     : null;
 
-  const editorTitle =
-    editTarget?.kind !== "new" && selectedItem
-      ? `${editLabel} ${getTitle(selectedItem)}`
-      : addLabel;
-
-  const requestDelete = (id: string) => {
-    setEditTarget(null);
-    onRequestDelete(id);
-  };
-
   const addButton = (
     <Button
       onClick={() => openEditor({ kind: "new" })}
@@ -112,89 +100,91 @@ export function ListSectionEditor<TItem extends ListItem>({
 
   return (
     <VStack gap="x3">
-      <HStack justify="end">{addButton}</HStack>
+      {items.length > 0 ? <HStack justify="end">{addButton}</HStack> : null}
 
       <Box
         className={items.length > 0 ? "min-w-0" : dashboardEmptyListClassName}
         data-dashboard-list-empty={items.length === 0 ? "" : undefined}
         data-dashboard-list-card=""
       >
-        <VStack className={items.length > 0 ? undefined : "h-full"} gap="x3">
-          {items.length > 0 ? (
-            <SortableList
-              items={items}
-              keyExtractor={(item) => item.id}
-              onReorder={onReorder}
-              renderItem={(item) => {
-                const title = getTitle(item);
-                const description = getDescription?.(item);
-                const metadata = getMetadata?.(item);
+        {items.length > 0 ? (
+          <SortableList
+            items={items}
+            keyExtractor={(item) => item.id}
+            onReorder={onReorder}
+            renderItem={(item) => {
+              const title = getTitle(item);
+              const description = getDescription?.(item);
+              const metadata = getMetadata?.(item);
 
-                return (
-                  <HStack align="center" className="min-w-0 flex-1" gap="x2">
-                    <Button
-                      static
-                      className="h-auto min-w-0 flex-1 justify-start rounded-control px-dimension-1 py-dimension-1 text-left font-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2 [&>span]:w-full [&>span>span]:w-full"
+              return (
+                <HStack align="center" className="min-w-0 flex-1" gap="x2">
+                  <Button
+                    static
+                    className="h-auto! min-w-0 flex-1 justify-start rounded-control px-dimension-1! py-dimension-1 text-left font-normal whitespace-normal hover:bg-transparent active:bg-transparent data-[pressed]:bg-transparent sm:px-dimension-2! [&>span]:w-full [&>span>span]:w-full"
+                    onClick={() => openEditor({ id: item.id, kind: "edit" })}
+                    size="small"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Button.Label className="grid min-w-0 flex-1 grid-cols-1 gap-dimension-1 wrap-anywhere @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-dimension-2">
+                      <VStack as="span" className="min-w-0" gap="x1">
+                        <HStack as="span" align="center" className="min-w-0" gap="x2" wrap="wrap">
+                          <span className="line-clamp-2 min-w-0 text-body-small font-medium text-text-primary leading-5">
+                            {title}
+                          </span>
+                          {!item.showInCv ? (
+                            <Badge className="shrink-0">{m.item_visibility_hidden()}</Badge>
+                          ) : null}
+                        </HStack>
+                        {description ? (
+                          <span className="line-clamp-2 text-caption text-text-tertiary leading-4">
+                            {description}
+                          </span>
+                        ) : null}
+                      </VStack>
+                      {metadata ? (
+                        <span className="min-w-0 tabular-nums text-caption text-text-secondary leading-4 @lg:text-right">
+                          {metadata}
+                        </span>
+                      ) : null}
+                    </Button.Label>
+                  </Button>
+                  <HStack
+                    align="center"
+                    className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-50 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
+                    gap="x1"
+                  >
+                    <IconButton
+                      aria-label={`${m.dashboard_edit()} ${title}`}
+                      icon={<PencilIcon />}
                       onClick={() => openEditor({ id: item.id, kind: "edit" })}
                       size="small"
                       type="button"
+                    />
+                    <IconButton
+                      aria-label={`${m.dashboard_delete()} ${title}`}
+                      icon={<CloseIcon />}
+                      onClick={() => {
+                        setEditTarget(null);
+                        onRequestDelete(item.id);
+                      }}
+                      size="small"
+                      type="button"
                       variant="ghost"
-                    >
-                      <Button.Label className="grid min-w-0 flex-1 gap-dimension-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                        <VStack as="span" className="min-w-0" gap="x1">
-                          <HStack as="span" className="min-w-0" gap="x2">
-                            <span className="truncate text-body-small font-medium text-text-primary leading-5">
-                              {title}
-                            </span>
-                            {!item.showInCv ? (
-                              <Badge className="shrink-0">{m.item_visibility_hidden()}</Badge>
-                            ) : null}
-                          </HStack>
-                          {description ? (
-                            <span className="truncate text-caption text-text-tertiary leading-4">
-                              {description}
-                            </span>
-                          ) : null}
-                        </VStack>
-                        {metadata ? (
-                          <span className="shrink-0 tabular-nums text-caption text-text-secondary leading-4 sm:text-right">
-                            {metadata}
-                          </span>
-                        ) : null}
-                      </Button.Label>
-                    </Button>
-                    <HStack
-                      align="center"
-                      className="shrink-0 opacity-100 transition-opacity duration-fast ease-easing-standard motion-reduce:transition-none sm:opacity-50 sm:group-hover/item:opacity-100 sm:group-focus-within/item:opacity-100"
-                      gap="x1"
-                    >
-                      <IconButton
-                        aria-label={`${editLabel} ${title}`}
-                        icon={<PencilIcon />}
-                        onClick={() => openEditor({ id: item.id, kind: "edit" })}
-                        size="small"
-                        type="button"
-                      />
-                      <IconButton
-                        aria-label={`${deleteLabel} ${title}`}
-                        icon={<CloseIcon />}
-                        onClick={() => requestDelete(item.id)}
-                        size="small"
-                        type="button"
-                        variant="ghost"
-                      />
-                    </HStack>
+                    />
                   </HStack>
-                );
-              }}
-            />
-          ) : (
-            <EmptyState
-              className="h-full justify-center rounded-none border-0 bg-transparent p-0 px-dimension-6"
-              title={emptyLabel}
-            />
-          )}
-        </VStack>
+                </HStack>
+              );
+            }}
+          />
+        ) : (
+          <EmptyState
+            action={addButton}
+            className="justify-center rounded-none border-0 bg-transparent p-dimension-2"
+            title={emptyLabel}
+          />
+        )}
       </Box>
 
       <Dialog.Root
@@ -209,7 +199,7 @@ export function ListSectionEditor<TItem extends ListItem>({
         <Dialog.Content size="large">
           <Dialog.Close aria-label={m.dashboard_confirm_cancel()} className="z-10" />
           <Dialog.Header>
-            <Dialog.Title>{editorTitle}</Dialog.Title>
+            <Dialog.Title>{selectedItem ? editLabel : addLabel}</Dialog.Title>
           </Dialog.Header>
           {error ? (
             <Callout className="mx-dimension-5 mb-dimension-3" tone="critical">

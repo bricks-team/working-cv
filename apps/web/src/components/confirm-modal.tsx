@@ -20,9 +20,10 @@ export function ConfirmModal({
   open,
   title,
 }: ConfirmModalProps) {
-  const [retainedMessage, setRetainedMessage] = useState(message);
+  const [retained, setRetained] = useState({ message, title });
 
-  if (open && message !== retainedMessage) setRetainedMessage(message);
+  if (open && (message !== retained.message || title !== retained.title))
+    setRetained({ message, title });
 
   return (
     <Dialog
@@ -36,11 +37,11 @@ export function ConfirmModal({
       <Dialog.Content size="small">
         <Dialog.Close />
         <Dialog.Header>
-          <Dialog.Title>{title}</Dialog.Title>
+          <Dialog.Title>{open ? title : retained.title}</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>
-          <Dialog.Description className="mt-0">
-            {open ? message : retainedMessage}
+          <Dialog.Description className="mt-0 wrap-anywhere">
+            {open ? message : retained.message}
           </Dialog.Description>
         </Dialog.Body>
         <Dialog.Footer>

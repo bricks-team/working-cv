@@ -1,7 +1,7 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { resolveCvSectionLayout, type CvSectionLayout } from "@working-cv/cv-document";
 import { Button, Switch } from "@working-cv/design-system";
-import { useId, useState } from "react";
+import { useState } from "react";
 import type { CvSaveResult } from "~/hooks/use-cv-mutations";
 import { m } from "~/paraglide/messages";
 import { getDashboardSectionLabels } from "./dashboard-shell-config";
@@ -15,7 +15,6 @@ export function CvSectionLayoutForm({
   readonly layout?: CvSectionLayout;
   readonly onSave: (layout: CvSectionLayout) => Promise<CvSaveResult>;
 }) {
-  const titleId = useId();
   const [draft, setDraft] = useState<CvSectionLayout | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const saving = status === "saving";
@@ -28,8 +27,8 @@ export function CvSectionLayoutForm({
 
   return (
     <form
-      aria-labelledby={titleId}
-      className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-4"
+      aria-label={m.cv_section_layout()}
+      className="space-y-dimension-3"
       onSubmit={async (event) => {
         event.preventDefault();
         if (!changed || saving) return;
@@ -44,9 +43,6 @@ export function CvSectionLayoutForm({
         }
       }}
     >
-      <h3 className="text-label font-semibold" id={titleId}>
-        {m.cv_section_layout()}
-      </h3>
       <p className="text-body-small text-foreground-muted">{m.cv_section_layout_description()}</p>
       <SortableList
         compact

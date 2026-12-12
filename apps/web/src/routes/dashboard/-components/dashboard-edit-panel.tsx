@@ -181,8 +181,7 @@ export function DashboardEditPanel({
                 <ListSectionEditor
                   error={actions.fetchError}
                   addLabel={m.dashboard_add_education()}
-                  deleteLabel={m.dashboard_delete()}
-                  editLabel={m.dashboard_edit()}
+                  editLabel={m.education_form_update()}
                   emptyLabel={m.cv_empty_education()}
                   getDescription={(education) =>
                     [
@@ -232,8 +231,7 @@ export function DashboardEditPanel({
                 <ListSectionEditor
                   error={actions.fetchError}
                   addLabel={m.dashboard_add_certification()}
-                  deleteLabel={m.dashboard_delete()}
-                  editLabel={m.dashboard_edit()}
+                  editLabel={m.certification_form_update()}
                   emptyLabel={m.cv_empty_certifications()}
                   getDescription={(certification) => certification.issuer}
                   getMetadata={formatCertificationDateRange}
@@ -267,8 +265,7 @@ export function DashboardEditPanel({
                 <ListSectionEditor
                   error={actions.fetchError}
                   addLabel={m.dashboard_add_paper()}
-                  deleteLabel={m.dashboard_delete()}
-                  editLabel={m.dashboard_edit()}
+                  editLabel={m.paper_form_update()}
                   emptyLabel={m.cv_empty_papers()}
                   getDescription={(paper) => paper.venue ?? null}
                   getMetadata={(paper) => paper.startDate ?? null}
@@ -302,8 +299,7 @@ export function DashboardEditPanel({
                 <ListSectionEditor
                   error={actions.fetchError}
                   addLabel={m.award_form_add()}
-                  deleteLabel={m.dashboard_delete()}
-                  editLabel={m.dashboard_edit()}
+                  editLabel={m.award_form_update()}
                   emptyLabel={m.cv_empty_awards()}
                   getDescription={(award) => award.issuer ?? null}
                   getMetadata={(award) => award.startDate ?? null}
@@ -336,18 +332,19 @@ export function DashboardEditPanel({
             <section aria-label={m.dashboard_experience()}>
               <Box>
                 <Box className="space-y-dimension-3">
-                  <ExperienceTimelineSetting
-                    onChange={async (value) =>
-                      (await actions.setExperienceTimelineVisibility(value)).draftSaved
-                    }
-                    positions={positions.filter((item) => item.showInCv)}
-                    visible={profile?.showExperienceTimeline ?? false}
-                  />
+                  {positions.length > 0 ? (
+                    <ExperienceTimelineSetting
+                      onChange={async (value) =>
+                        (await actions.setExperienceTimelineVisibility(value)).draftSaved
+                      }
+                      positions={positions.filter((item) => item.showInCv)}
+                      visible={profile?.showExperienceTimeline ?? false}
+                    />
+                  ) : null}
                   <ListSectionEditor
                     error={actions.fetchError}
                     addLabel={m.dashboard_add_position()}
-                    deleteLabel={m.dashboard_delete()}
-                    editLabel={m.dashboard_edit()}
+                    editLabel={m.position_form_update_position()}
                     emptyLabel={m.cv_empty_experience()}
                     getDescription={(position) =>
                       [
@@ -402,8 +399,11 @@ export function DashboardEditPanel({
                     addLabel={
                       section === "openSource" ? m.cv_add_open_source() : m.dashboard_add_project()
                     }
-                    deleteLabel={m.dashboard_delete()}
-                    editLabel={m.dashboard_edit()}
+                    editLabel={
+                      section === "openSource"
+                        ? m.cv_edit_open_source()
+                        : m.project_form_update_project()
+                    }
                     emptyLabel={
                       section === "openSource" ? m.cv_empty_open_source() : m.cv_empty_projects()
                     }
@@ -428,6 +428,7 @@ export function DashboardEditPanel({
                     onRequestDelete={actions.requestDeleteProject}
                     renderEditor={({ inDialog, item, mode, onCancel, onDone }) => (
                       <ProjectForm
+                        section={section}
                         initial={item ?? undefined}
                         inDialog={inDialog}
                         key={item?.id ?? "project-new"}

@@ -161,10 +161,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
                     {draft.positions.map((position, index) => {
                       const key = selectionKey("position", index);
                       return (
-                        <Box
-                          className="rounded-container border border-border p-dimension-2"
-                          key={key}
-                        >
+                        <Box key={key}>
                           <ImportSelectionItem
                             checked={selected.has(key)}
                             description={[position.company, position.startDate, position.endDate]
@@ -239,7 +236,7 @@ export function ResumeFileImport({ onImport }: ResumeFileImportProps) {
               onClick={() => void importSelection()}
               type="button"
             >
-              {m.profile_form_import_confirm()}
+              {m.profile_form_import_confirm()} ({selected.size})
             </Button>
           </Dialog.Footer>
         </Dialog.Content>

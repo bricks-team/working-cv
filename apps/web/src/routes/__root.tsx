@@ -120,9 +120,9 @@ function SkipLink() {
 function RootNotFound() {
   return (
     <NotFoundContent
-      description={m.not_found_description()}
+      description={m.not_found_page_description()}
       goHome={m.not_found_go_home()}
-      title={m.not_found_title()}
+      title={m.not_found_page_title()}
     />
   );
 }

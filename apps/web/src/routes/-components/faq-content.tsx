@@ -52,7 +52,7 @@ export function FaqContent({ locale }: { readonly locale: Locale }) {
               <Accordion.Item key={value} value={value}>
                 <Accordion.Header>
                   <Accordion.Trigger className="min-h-control-height-medium py-dimension-3 text-base sm:text-base">
-                    <span>{question}</span>
+                    <span className="text-balance break-keep wrap-anywhere">{question}</span>
                     <Accordion.Chevron />
                   </Accordion.Trigger>
                 </Accordion.Header>

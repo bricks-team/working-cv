@@ -163,7 +163,7 @@ export function GitHubProjectImport({ onImport }: GitHubProjectImportProps) {
               onClick={() => void importSelection()}
               type="button"
             >
-              {m.profile_form_import_confirm()}
+              {m.profile_form_import_confirm()} ({selected.size})
             </Button>
           </Dialog.Footer>
         </Dialog.Content>

@@ -71,7 +71,7 @@ function SettingsRow({
 }) {
   return (
     <Flex align="center" data-dashboard-settings-row="" gap="x3" justify="between" wrap="wrap">
-      <Box className="min-w-0 flex-1 basis-48">
+      <Box className="min-w-0 flex-1 basis-48 max-sm:basis-full">
         <p className="text-label font-medium">{title}</p>
         <p className="mt-dimension-1 text-body-small text-foreground-muted" id={descriptionId}>
           {description}
@@ -216,7 +216,9 @@ export function ProfileSettingsForm({
         size="large"
       >
         <SettingsTabList />
-        <ChipTab.Panel value="layout">{layoutEditor}</ChipTab.Panel>
+        <ChipTab.Panel value="layout">
+          <SettingsSection title={m.cv_section_layout()}>{layoutEditor}</SettingsSection>
+        </ChipTab.Panel>
         <ChipTab.Panel value="theme">
           <SettingsSection title={m.profile_form_theme_settings()}>
             <ThemeSettings
@@ -314,12 +316,14 @@ export function ProfileSettingsForm({
               </p>
             </Box>
             <Flex
-              className="-mt-dimension-2 flex-col items-stretch sm:flex-row sm:items-center"
+              align="center"
+              className="-mt-dimension-2"
               data-dashboard-settings-row=""
               gap="x2"
             >
               <TextField
                 aria-label={m.profile_form_share_link()}
+                className="min-w-0 flex-1"
                 readOnly
                 stretch
                 value={shareLink || m.profile_form_share_link_unavailable()}
@@ -337,16 +341,23 @@ export function ProfileSettingsForm({
                     : m.profile_form_share_link_copy()}
                 </span>
               </Button>
-              <Button
-                disabled={!onRotateShareToken || rotatingShareToken || !published}
-                loading={rotatingShareToken}
-                onClick={() => void rotateShareToken()}
-                type="button"
-                variant="outline"
-              >
-                {m.profile_form_share_link_rotate()}
-              </Button>
             </Flex>
+            {published && (
+              <Flex align="center" gap="x2" justify="between" wrap="wrap">
+                <p className="text-body-small text-foreground-muted">
+                  {m.profile_form_share_link_rotate_description()}
+                </p>
+                <Button
+                  disabled={!onRotateShareToken || rotatingShareToken}
+                  loading={rotatingShareToken}
+                  onClick={() => void rotateShareToken()}
+                  type="button"
+                  variant="ghost"
+                >
+                  {m.profile_form_share_link_rotate()}
+                </Button>
+              </Flex>
+            )}
             {copyFailed ? (
               <Callout className="mt-dimension-3" tone="critical">
                 {m.clipboard_copy_failed()}

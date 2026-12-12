@@ -42,7 +42,10 @@ export default function InsightsRangePicker({
       startDate={toCalendarDate(from)}
       trigger={
         <ChipTab.Trigger disabled={disabled} value={value}>
-          {selected ? m.insights_range_custom_value({ from, to }) : m.insights_range_custom()}
+          {m.insights_range_custom()}
+          {selected && (
+            <span className="sr-only"> {m.insights_range_custom_value({ from, to })}</span>
+          )}
         </ChipTab.Trigger>
       }
     />

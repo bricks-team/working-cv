@@ -35,28 +35,32 @@ function SettingsPanelSkeleton({ tab }: { readonly tab: SettingsTab }) {
       </LayoutSkeleton>
       <Box data-settings-skeleton-content="">
         {tab === "layout" ? (
-          <Box className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-4">
+          <>
             <LayoutSkeleton>
-              <h3 className="text-label font-semibold">{m.cv_section_layout()}</h3>
+              <h3 className="px-dimension-1 pb-dimension-2 font-medium text-label">
+                {m.cv_section_layout()}
+              </h3>
             </LayoutSkeleton>
-            <LayoutSkeleton>
-              <p className="text-body-small">{m.cv_section_layout_description()}</p>
-            </LayoutSkeleton>
-            <ol className="divide-y divide-border">
-              {cvSectionIds.map((id) => (
-                <li className="flex items-center gap-dimension-2 py-dimension-2" key={id}>
-                  <Skeleton className="size-control-height-small" />
-                  <LayoutSkeleton>
-                    <span className="text-label font-medium">{labels[id]}</span>
-                  </LayoutSkeleton>
-                  <Skeleton className="ml-auto h-6 w-9.5 shrink-0" radius="full" />
-                </li>
-              ))}
-            </ol>
-            <LayoutSkeleton>
-              <Button disabled>{m.cv_section_layout_save()}</Button>
-            </LayoutSkeleton>
-          </Box>
+            <Box className="space-y-dimension-3 rounded-container border border-border bg-background-layer-elevated p-dimension-5">
+              <LayoutSkeleton>
+                <p className="text-body-small">{m.cv_section_layout_description()}</p>
+              </LayoutSkeleton>
+              <ol className="divide-y divide-border">
+                {cvSectionIds.map((id) => (
+                  <li className="flex items-center gap-dimension-2 py-dimension-2" key={id}>
+                    <Skeleton className="size-control-height-small" />
+                    <LayoutSkeleton>
+                      <span className="text-label font-medium">{labels[id]}</span>
+                    </LayoutSkeleton>
+                    <Skeleton className="ml-auto h-6 w-9.5 shrink-0" radius="full" />
+                  </li>
+                ))}
+              </ol>
+              <LayoutSkeleton>
+                <Button disabled>{m.cv_section_layout_save()}</Button>
+              </LayoutSkeleton>
+            </Box>
+          </>
         ) : null}
         {tab === "theme" ? <SettingsCardSkeleton appearance="theme" rows={3} /> : null}
         {tab === "visibility" ? <SettingsCardSkeleton appearance="publishing" rows={6} /> : null}
@@ -113,7 +117,7 @@ function SettingsCardSkeleton({
         ) : (
           Array.from({ length: rows }, (_, row) => (
             <Flex align="center" justify="between" gap="x3" wrap="wrap" key={row}>
-              <VStack className="min-w-0 flex-1 basis-48" gap="x1">
+              <VStack className="min-w-0 flex-1 basis-48 max-sm:basis-full" gap="x1">
                 <Skeleton className="h-5 w-24" />
                 <Skeleton className="h-4 w-48 max-w-full" />
               </VStack>

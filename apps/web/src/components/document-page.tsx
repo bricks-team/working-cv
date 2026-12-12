@@ -35,9 +35,28 @@ export function DocumentPage({ children, locale, markdown, onLocaleChange }: Doc
           <article className="prose-article">
             <Markdown
               components={{
+                h2: ({ children: heading }) => {
+                  const numbered =
+                    typeof heading === "string"
+                      ? /^(?<number>\d+\.)\s+(?<title>.+)$/.exec(heading)?.groups
+                      : null;
+                  return numbered ? (
+                    <h2 className="flex gap-dimension-1">
+                      <span className="shrink-0">{numbered.number}</span>
+                      <span>{numbered.title}</span>
+                    </h2>
+                  ) : (
+                    <h2>{heading}</h2>
+                  );
+                },
                 table: ({ children: tableChildren }) => (
-                  <div className="overflow-x-auto">
-                    <table>{tableChildren}</table>
+                  <div className="mt-5">
+                    <p className="mb-dimension-2 text-caption text-text-secondary sm:hidden">
+                      {m.legal_table_scroll({}, { locale })}
+                    </p>
+                    <div className="overflow-x-auto rounded-container border border-border">
+                      <table>{tableChildren}</table>
+                    </div>
                   </div>
                 ),
               }}

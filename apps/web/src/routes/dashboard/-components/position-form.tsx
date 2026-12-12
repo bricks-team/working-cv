@@ -82,7 +82,6 @@ export function PositionForm({
   });
 
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
-  const submitAttempted = useStore(form.store, (state) => state.submissionAttempts > 0);
   const companyId = useStore(form.store, (state) => state.values.companyId);
   useUnsavedWork("saving:position", isSubmitting);
 
@@ -116,15 +115,12 @@ export function PositionForm({
               {(field) => (
                 <Field.Root
                   controlId="company"
-                  invalid={
-                    field.state.meta.errors.length > 0 ||
-                    (submitAttempted && !field.state.value.trim())
-                  }
+                  invalid={field.state.meta.errors.length > 0}
                   required
                 >
                   <Field.Label>{m.position_form_company()}</Field.Label>
                   <CompanyCombobox
-                    ariaDescribedBy="company-error"
+                    ariaDescribedBy={field.state.meta.errors.length ? "company-error" : undefined}
                     ariaLabel={m.position_form_company()}
                     companyId={companyId}
                     invalid={field.state.meta.errors.length > 0}
@@ -135,9 +131,9 @@ export function PositionForm({
                     placeholder={m.position_form_company_placeholder()}
                     value={field.state.value}
                   />
-                  <Field.Description className="sr-only" id="company-error">
-                    {field.state.meta.errors[0] ?? m.position_form_company_required()}
-                  </Field.Description>
+                  {field.state.meta.errors[0] ? (
+                    <Field.Error id="company-error">{field.state.meta.errors[0]}</Field.Error>
+                  ) : null}
                 </Field.Root>
               )}
             </form.Field>
@@ -149,17 +145,12 @@ export function PositionForm({
               }}
             >
               {(field) => (
-                <Field.Root
-                  controlId="role"
-                  invalid={
-                    field.state.meta.errors.length > 0 ||
-                    (submitAttempted && !field.state.value.trim())
-                  }
-                  required
-                >
+                <Field.Root controlId="role" invalid={field.state.meta.errors.length > 0} required>
                   <Field.Label>{m.position_form_role()}</Field.Label>
                   <TextField
-                    aria-describedby="role-error"
+                    aria-required="true"
+                    required={false}
+                    aria-describedby={field.state.meta.errors.length ? "role-error" : undefined}
                     aria-label={m.position_form_role()}
                     onChange={(event) => field.handleChange(event.target.value)}
                     placeholder={m.position_form_role_placeholder()}
@@ -168,9 +159,9 @@ export function PositionForm({
                     type="text"
                     value={field.state.value}
                   />
-                  <Field.Description className="sr-only" id="role-error">
-                    {field.state.meta.errors[0] ?? m.position_form_role_required()}
-                  </Field.Description>
+                  {field.state.meta.errors[0] ? (
+                    <Field.Error id="role-error">{field.state.meta.errors[0]}</Field.Error>
+                  ) : null}
                 </Field.Root>
               )}
             </form.Field>

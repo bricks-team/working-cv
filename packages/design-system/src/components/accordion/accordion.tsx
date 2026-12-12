@@ -38,7 +38,7 @@ function Chevron({ className, ...props }: ComponentProps<"span">) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-[color,transform] duration-[var(--motion-duration-normal)] ease-easing-standard group-hover/accordion-trigger:text-foreground-neutral group-data-[panel-open]/accordion-trigger:-rotate-90 group-data-[panel-open]/accordion-trigger:text-foreground-neutral motion-reduce:transition-none [&>svg]:size-full",
+        "inline-flex size-component-icon-small shrink-0 items-center justify-center text-foreground-muted transition-[color,transform] duration-[var(--motion-duration-normal)] ease-easing-standard group-hover/accordion-trigger:text-foreground-neutral -rotate-90 group-data-[panel-open]/accordion-trigger:rotate-0 group-data-[panel-open]/accordion-trigger:text-foreground-neutral motion-reduce:transition-none [&>svg]:size-full",
         className,
       )}
       {...props}

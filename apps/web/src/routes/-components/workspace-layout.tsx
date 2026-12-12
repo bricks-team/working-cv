@@ -95,17 +95,38 @@ function WorkspaceNavigation({
   );
   const stored = data.viewer?.document;
   const document = stored ? parseCvDocumentPayload(stored.payload, stored.version) : undefined;
+  const previewDocument =
+    document?.profile ||
+    document?.positions.length ||
+    document?.projects.length ||
+    document?.educations?.length ||
+    document?.certifications?.length ||
+    document?.awards?.length ||
+    document?.papers?.length
+      ? document
+      : undefined;
   return (
     <WorkspaceProfileContext
-      value={{ ...identity, publicationResumeId: data.viewer?.publicationResumeId ?? undefined }}
+      value={{
+        ...identity,
+        previewDocument,
+        publicationResumeId: data.viewer?.publicationResumeId ?? undefined,
+      }}
     >
       <WorkspaceShell
         identity={identity}
         resumeSelector={{
+          currentName: resume
+            ? data.viewer?.savedVersions.find(({ id }) => id === resume)?.name
+            : m.workspace_resume_default(),
           resumes: data.viewer?.savedVersions ?? [],
           revision: stored?.revision ?? (resume ? null : 0),
         }}
-        previewBackgroundColor={(document?.appearance ?? defaultCvAppearance).backgroundColor}
+        previewBackgroundColor={
+          previewDocument
+            ? (previewDocument.appearance ?? defaultCvAppearance).backgroundColor
+            : undefined
+        }
         publicUrlEnabled={data.viewer?.publicSnapshot?.publicUrlEnabled ?? false}
         sectionLayout={document?.sectionLayout}
       />

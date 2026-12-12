@@ -28,6 +28,7 @@ export interface DashboardAction {
 
 interface DashboardNavigationContentProps {
   readonly resumeSelector?: ResumeSelectorData;
+  readonly onCreateResume: () => void;
   readonly actions?: readonly DashboardAction[];
   readonly activeSection: DashboardSection;
   readonly analyticsLabel: string;
@@ -70,6 +71,7 @@ const sectionIcons: Record<CvSection, ReactNode> = {
 
 export function DashboardNavigationContent({
   resumeSelector,
+  onCreateResume,
   actions,
   activeSection,
   analyticsLabel,
@@ -88,7 +90,7 @@ export function DashboardNavigationContent({
   return (
     <SideNavigation.Content>
       <SideNavigation.Group>
-        <ResumeSelector data={resumeSelector} onNavigate={onNavigate} />
+        <ResumeSelector data={resumeSelector} onCreate={onCreateResume} onNavigate={onNavigate} />
       </SideNavigation.Group>
       <SideNavigation.Group aria-busy={actions === undefined || undefined}>
         <SideNavigation.GroupLabel>{sectionsLabel}</SideNavigation.GroupLabel>

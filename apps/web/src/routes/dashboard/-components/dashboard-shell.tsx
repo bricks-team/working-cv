@@ -17,7 +17,7 @@ import {
 import type { CvSection } from "~/components/cv-view";
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import type { DashboardEditorSection, DashboardSection } from "./dashboard-sections";
-import type { ResumeSelectorData } from "./resume-selector";
+import { CreateResumeDialog, type ResumeSelectorData } from "./resume-selector";
 
 interface DashboardShellProps {
   readonly resumeSelector?: ResumeSelectorData;
@@ -86,6 +86,8 @@ export function DashboardShell({
   signOutLabel,
   title,
 }: DashboardShellProps) {
+  const [creating, setCreating] = useState(false);
+  const [creationId, setCreationId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navigationCollapsed, setNavigationCollapsed] = useState(false);
 
@@ -113,6 +115,11 @@ export function DashboardShell({
         }
       : undefined;
   const navigationProps = {
+    onCreateResume: () => {
+      setMobileOpen(false);
+      setCreationId(crypto.randomUUID());
+      setCreating(true);
+    },
     resumeSelector,
     actions,
     activeSection,
@@ -238,10 +245,19 @@ export function DashboardShell({
             <HStack align="center" aria-label={homeLabel} as="a" href="/">
               <WorkingCvWordmark className="h-3 w-auto" />
             </HStack>
+            {resumeSelector?.currentName && (
+              <span className="ml-auto min-w-0 truncate text-body-small text-foreground-muted">
+                {resumeSelector.currentName}
+              </span>
+            )}
           </header>
 
           <Box
-            className={cn("min-w-0 flex-1 px-global-gutter py-4 lg:px-7 lg:py-6", previewColumn)}
+            className={cn(
+              "min-w-0 flex-1",
+              previewStyle ? "lg:px-7" : "px-global-gutter py-4 lg:px-7 lg:py-6",
+              previewColumn,
+            )}
             data-dashboard-content=""
             style={previewStyle}
           >
@@ -254,6 +270,14 @@ export function DashboardShell({
           </Box>
         </SideNavigation.Inset>
       </SideNavigation.Provider>
+      <CreateResumeDialog
+        key={creationId}
+        id={creationId}
+        open={creating && Boolean(resumeSelector)}
+        sourceName={resumeSelector?.currentName}
+        revision={resumeSelector?.revision ?? null}
+        onClose={() => setCreating(false)}
+      />
     </Flex>
   );
 }
