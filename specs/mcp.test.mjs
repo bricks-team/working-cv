@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { resolveRequestLocale } from "../apps/server/src/language-preference.ts";
 import {
   renderOAuthConsentPage,
   renderOAuthErrorPage,
@@ -10,6 +12,7 @@ import {
   MCP_MEDIA_DELETE_SCOPE,
   MCP_PUBLISH_SCOPE,
   MCP_ACCOUNT_DELETE_SCOPE,
+  MCP_READ_SCOPE,
 } from "../apps/server/src/oauth-permissions.ts";
 
 await test("client-contract", async () => {
@@ -80,23 +83,95 @@ await test("client-contract", async () => {
 });
 
 await test("authorization-decisions", async () => {
-  const consent = await renderOAuthConsentPage({
+  const response = renderOAuthConsentPage({
     clientName: "<client>",
-    email: "viewer@example.test",
+    email: '"viewer&<owner>"@example.test',
+    locale: "ko",
     scopes: [MCP_EDIT_SCOPE, MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE],
     redirectOrigin: "https://client.example.test",
-  }).text();
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.ok(
+    response.headers
+      .get("content-security-policy")
+      .includes("form-action 'self' https://client.example.test;"),
+  );
+  const consent = await response.text();
   assert.ok(consent.includes("&lt;client&gt;"));
-  for (const decision of ["approve", "deny"]) {
-    assert.ok(consent.includes(`name="decision" value="${decision}"`));
-  }
+  assert.ok(consent.includes("&quot;viewer&amp;&lt;owner&gt;&quot;@example.test"));
+  assert.ok(consent.includes('name="decision" value="approve">접근 허용'));
+  assert.ok(consent.includes('name="decision" value="deny">거절'));
+  assert.ok(!consent.includes(MCP_READ_SCOPE));
+  assert.ok(!consent.includes(MCP_MEDIA_DELETE_SCOPE));
   for (const scope of [MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]) {
     assert.ok(consent.includes(`name="scope" value="${scope}"`));
   }
   assert.doesNotMatch(consent, /<input\b[^>]*\bchecked\b/);
-  const error = renderOAuthErrorPage("Missing <client_id>");
-  assert.equal(error.status, 400);
-  const body = await error.text();
-  assert.ok(body.includes("Missing &lt;client_id&gt;"));
-  assert.match(body, /return to the app/i);
+});
+
+await test("authorization-language", async () => {
+  for (const [preference, cookie, languages, expected] of [
+    ["ko", "PARAGLIDE_LOCALE=ja", "en-US", "ko"],
+    ["auto", "PARAGLIDE_LOCALE=ja", "fr, ko-KR;q=0.4, zh-TW;q=0.8", "zh-Hant"],
+    [undefined, "other=1; PARAGLIDE_LOCALE=zh-Hans", "ja", "zh-Hans"],
+    [undefined, "WORKING_CV_LANGUAGE_PREFERENCE=ko", "ja", "ko"],
+    ["invalid", "PARAGLIDE_LOCALE=invalid", "de, ja-JP", "ja"],
+    ["auto", "", "en;q=0, ko-KR", "ko"],
+    ["auto", "", "zh, en", "zh-Hans"],
+    ["auto", "", "zh-Hans-CN", "zh-Hans"],
+    ["auto", "", "zh-Hant", "zh-Hant"],
+    ["auto", "", "ZH-hk", "zh-Hant"],
+    [undefined, "", "zh-MO", "zh-Hant"],
+    [undefined, "", "fr, ja;q=0, *", "en"],
+    [undefined, "", "", "en"],
+  ]) {
+    assert.equal(
+      resolveRequestLocale(new Headers({ cookie, "accept-language": languages }), preference),
+      expected,
+    );
+  }
+
+  await Promise.all(
+    [
+      ["en", "Required", "Optional", "Return to the app", "select at least one permission"],
+      ["ko", "필수", "선택", "앱으로 돌아가", "권한을 하나 이상 선택"],
+      ["ja", "必須", "任意", "アプリに戻り", "権限を1つ以上選択"],
+      ["zh-Hans", "必选", "可选", "请返回请求访问的应用", "至少选择一项权限"],
+      ["zh-Hant", "必選", "選用", "請返回要求存取的應用程式", "至少選取一項權限"],
+    ].flatMap(([locale, required, optional, retry, select]) => {
+      const panel = JSON.parse(
+        readFileSync(new URL(`../apps/web/messages/${locale}.json`, import.meta.url), "utf8"),
+      );
+      const permissions = [
+        [MCP_READ_SCOPE, panel.mcp_read_permission, false],
+        [MCP_EDIT_SCOPE, panel.mcp_edit_permission, false],
+        [MCP_PUBLISH_SCOPE, panel.mcp_publish_permission, true],
+        [MCP_MEDIA_DELETE_SCOPE, panel.mcp_media_delete_permission, true],
+        [MCP_ACCOUNT_DELETE_SCOPE, panel.mcp_account_delete_permission, true],
+      ].map(async ([scope, description, isOptional]) => {
+        const consent = await renderOAuthConsentPage({
+          clientName: "Example Editor",
+          email: "viewer@example.test",
+          locale,
+          scopes: [scope],
+          redirectOrigin: "https://client.example.test",
+        }).text();
+        assert.ok(consent.includes(`<html lang="${locale}">`));
+        assert.ok(consent.includes(description), `${locale}: ${scope}`);
+        assert.ok(consent.includes(`<code>${scope}</code>`));
+        assert.ok(consent.includes(`(${isOptional ? optional : required})`));
+        assert.equal(consent.includes(`name="scope" value="${scope}"`), isOptional);
+      });
+      const errors = ["invalidRequest", "unknownClient", "noPermissions"].map(async (reason) => {
+        const error = renderOAuthErrorPage(locale, reason);
+        assert.equal(error.status, 400);
+        const body = await error.text();
+        assert.ok(body.includes(`<html lang="${locale}">`));
+        assert.ok(body.includes(reason === "noPermissions" ? select : retry));
+        assert.doesNotMatch(body, /client_id|redirect_uri|invalid_request|Unknown OAuth client/);
+      });
+      return [...permissions, ...errors];
+    }),
+  );
 });

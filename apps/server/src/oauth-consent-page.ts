@@ -1,4 +1,6 @@
-import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_PERMISSIONS } from "./oauth-permissions";
+import type { Locale } from "./language-preference";
+import { oauthMessages } from "./oauth-messages";
+import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_SCOPES } from "./oauth-permissions";
 
 function escapeHtml(value: string) {
   return value
@@ -14,6 +16,7 @@ const consentStyles = `
 *{box-sizing:border-box}
 body{align-items:center;background:var(--background-neutral);color:var(--foreground-neutral);display:flex;font-family:var(--font-sans);font-size:14px;font-synthesis:none;line-height:1.5;margin:0;min-height:100svh;padding:24px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 main{background:var(--background-layer);border:1px solid var(--stroke-neutral);border-radius:16px;box-shadow:var(--shadow);margin:auto;max-width:480px;min-width:0;overflow-wrap:anywhere;padding:24px;width:100%}
+main:lang(ko){word-break:keep-all;text-wrap:pretty}
 .brand{display:flex}
 .brand img{display:block;height:12px;width:auto}
 h1{font-size:20px;font-weight:600;line-height:1.4;margin:24px 0 0;text-wrap:balance}
@@ -29,10 +32,11 @@ li{align-items:flex-start;border:1px solid var(--stroke-neutral);border-radius:1
 .permission-copy{min-width:0}
 li strong{display:block;font-size:14px;font-weight:500;line-height:1.5}
 li small{color:var(--foreground-muted);display:block;font-size:12px;line-height:1.5;margin-top:2px}
+li code{display:inline-block;max-width:100%}
 .security{color:var(--foreground-muted);font-size:12px;margin:12px 0 0}
 label{align-items:flex-start;cursor:pointer;display:flex;gap:12px;width:100%}
 input[type=checkbox]{accent-color:var(--brand);height:18px;margin:2px 0 0;width:18px;flex:0 0 18px}
-.optional{color:var(--foreground-muted);font-size:12px}
+.requirement{color:var(--foreground-muted);font-size:12px;white-space:nowrap}
 .actions{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:24px}
 button{border:1px solid transparent;border-radius:10px;cursor:pointer;font:600 14px/1.25 var(--font-sans);min-height:40px;padding:10px 14px;transition:background-color 100ms cubic-bezier(.2,0,0,1),scale 100ms cubic-bezier(.2,0,0,1)}
 @media (prefers-reduced-motion:no-preference){button:active{scale:.96}}
@@ -56,9 +60,15 @@ button:focus-visible{outline:2px solid var(--stroke-focus);outline-offset:2px}
 
 const checkIcon = `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l5 5l10 -10"/></svg>`;
 
-export function renderOAuthPage(body: string, status = 200, redirectOrigin?: string) {
+function renderOAuthPage(
+  locale: Locale,
+  title: string,
+  body: string,
+  status: number,
+  redirectOrigin?: string,
+) {
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Connect to working.cv</title><style>${consentStyles}</style></head><body><main><header class="brand"><img alt="working.cv" src="https://www.working.cv/working-cv-wordmark.svg"></header>${body}</main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${title}</title><style>${consentStyles}</style></head><body><main><header class="brand"><img alt="working.cv" src="https://www.working.cv/working-cv-wordmark.svg"></header>${body}</main></body></html>`,
     {
       headers: {
         "cache-control": "private, no-store",
@@ -74,32 +84,46 @@ export function renderOAuthPage(body: string, status = 200, redirectOrigin?: str
 export function renderOAuthConsentPage({
   clientName,
   email,
+  locale,
   scopes,
   redirectOrigin,
 }: {
   readonly clientName: string;
   readonly email: string;
+  readonly locale: Locale;
   readonly scopes: readonly string[];
   readonly redirectOrigin: string;
 }) {
-  const permissions = MCP_PERMISSIONS.filter(({ scope }) => scopes.includes(scope))
-    .map(({ scope, title, description }) =>
-      scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE
-        ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span><span class="permission-copy"><strong>${title}</strong><small>${description}</small></span></li>`
-        : `<li><label><input type="checkbox" name="scope" value="${scope}"><span class="permission-copy"><strong>${title} <span class="optional">(optional)</span></strong><small>${description}</small></span></label></li>`,
-    )
+  const copy = oauthMessages[locale];
+  const permissions = MCP_SCOPES.filter((scope) => scopes.includes(scope))
+    .map((scope) => {
+      const [title, description] = copy.permissions[scope];
+      const required = scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE;
+      const label = `<span class="permission-copy"><strong>${title} <span class="requirement">(${required ? copy.required : copy.optional})</span></strong><small>${description} <code>${scope}</code></small></span>`;
+      return required
+        ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span>${label}</li>`
+        : `<li><label><input type="checkbox" name="scope" value="${scope}">${label}</label></li>`;
+    })
     .join("");
 
   return renderOAuthPage(
-    `<h1>Connect ${escapeHtml(clientName)}?</h1><p class="lede">This MCP client is requesting access to your working.cv account.</p><p class="account">Signed in as <strong>${escapeHtml(email)}</strong></p><form method="post"><h2>Requested permissions</h2><ul>${permissions}</ul><p class="security">Optional permissions are granted only when selected. Your password and social login tokens are never shared with the client.</p><div class="actions"><button class="deny" name="decision" value="deny">Deny</button><button class="approve" name="decision" value="approve">Allow access</button></div></form>`,
+    locale,
+    copy.title,
+    `<h1>${escapeHtml(copy.connect(clientName))}</h1><p class="lede">${copy.request}</p><p class="account">${copy.account} <strong>${escapeHtml(email)}</strong></p><form method="post"><h2>${copy.requestedPermissions}</h2><ul>${permissions}</ul><p class="security">${copy.security}</p><div class="actions"><button class="deny" name="decision" value="deny">${copy.deny}</button><button class="approve" name="decision" value="approve">${copy.approve}</button></div></form>`,
     200,
     redirectOrigin,
   );
 }
 
-export function renderOAuthErrorPage(description: string) {
+export function renderOAuthErrorPage(
+  locale: Locale,
+  reason: "invalidRequest" | "unknownClient" | "noPermissions",
+) {
+  const copy = oauthMessages[locale];
   return renderOAuthPage(
-    `<h1>Authorization failed</h1><p class="lede">Return to the app that requested access and start the connection again.</p><p class="account">${escapeHtml(description)}</p>`,
+    locale,
+    `${copy[reason]} · working.cv`,
+    `<h1>${copy[reason]}</h1><p class="lede">${reason === "noPermissions" ? copy.selectPermission : copy.retry}</p>`,
     400,
   );
 }

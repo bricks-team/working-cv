@@ -20,6 +20,7 @@ export function ProfileLinkDialog({
   onSave,
   trigger,
 }: ProfileLinkDialogProps) {
+  const title = mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title();
   const form = useForm({
     defaultValues: { label: initial?.label ?? "", url: initial?.url ?? "" },
     onSubmit: ({ value }) => {
@@ -40,7 +41,7 @@ export function ProfileLinkDialog({
       open={open}
     >
       <Dialog.Content finalFocus={() => trigger ?? true} size="small">
-        <Dialog.Close />
+        <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} />
         <Box
           as="form"
           className="flex min-h-0 flex-1 flex-col"
@@ -51,9 +52,7 @@ export function ProfileLinkDialog({
           }}
         >
           <Dialog.Header>
-            <Dialog.Title>
-              {mode === "add" ? m.profile_form_add_link_title() : m.profile_form_edit_link_title()}
-            </Dialog.Title>
+            <Dialog.Title>{title}</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
             <VStack gap="x4">

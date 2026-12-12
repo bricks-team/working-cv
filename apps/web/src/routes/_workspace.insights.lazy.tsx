@@ -162,6 +162,18 @@ function RangeControls({
   );
 }
 
+function DetailsSummary({ label }: { label: string }) {
+  return (
+    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
+      {label}
+      <ChevronDownIcon
+        size={16}
+        className="shrink-0 transition-transform duration-fast ease-out group-open/details:rotate-180 motion-reduce:transition-none"
+      />
+    </summary>
+  );
+}
+
 function InsightsPanel({
   range,
   selectedPreset,
@@ -265,17 +277,11 @@ function InsightsPanel({
           loading={pending}
         />
         <details
-          className="group/history mt-4"
+          className="group/details mt-4"
           data-insights-history=""
           inert={pending || undefined}
         >
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-body-small font-medium text-text-secondary transition-colors duration-fast motion-reduce:transition-none hover:bg-background-neutral-weak hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring-color [&::-webkit-details-marker]:hidden select-none">
-            {m.insights_table_caption()}
-            <ChevronDownIcon
-              size={16}
-              className="shrink-0 transition-transform duration-fast ease-out group-open/history:rotate-180 motion-reduce:transition-none"
-            />
-          </summary>
+          <DetailsSummary label={m.insights_table_caption()} />
           <Box className="mt-3 max-h-56 overflow-auto">
             {pending ? (
               <Skeleton className="block h-32 w-full" radius="8" />
@@ -331,6 +337,8 @@ function InsightsPanel({
   );
 }
 
+const BREAKDOWN_PREVIEW_ROWS = 4;
+
 function InsightsBreakdowns({
   rows,
   loading,
@@ -356,7 +364,15 @@ function InsightsBreakdowns({
             ["browser", m.insights_browsers()],
           ] as const
         ).map(([dimension, title]) => {
-          const entries = rows.filter((row) => row.dimension === dimension);
+          const entries = (loading ? [] : rows)
+            .filter((row) => row.dimension === dimension)
+            .map((entry) => (
+              <li className="flex justify-between gap-3 text-body-small" key={entry.value}>
+                <span className="min-w-0 break-all">{labels[entry.value] ?? entry.value}</span>
+                <span className="shrink-0 tabular-nums">{entry.views.toLocaleString()}</span>
+              </li>
+            ));
+          const remaining = entries.slice(BREAKDOWN_PREVIEW_ROWS);
           return (
             <section className="min-w-0 rounded-container border border-border p-4" key={dimension}>
               <Flex align="center" gap="x1">
@@ -378,7 +394,7 @@ function InsightsBreakdowns({
                   <HelpBubble.Content>{m.insights_breakdown_note()}</HelpBubble.Content>
                 </HelpBubble.Root>
               </Flex>
-              <div className="mt-3 h-24 overflow-auto" data-insights-breakdown="">
+              <div className="mt-3 min-h-24" data-insights-breakdown="">
                 {loading ? (
                   <ul className="space-y-2" aria-hidden="true">
                     {["first", "second", "third"].map((row) => (
@@ -394,23 +410,22 @@ function InsightsBreakdowns({
                 ) : (
                   <>
                     {entries.length ? (
-                      <ul className="space-y-2">
-                        {entries.map((entry) => (
-                          <li
-                            className="flex justify-between gap-3 text-body-small"
-                            key={entry.value}
-                          >
-                            <span className="min-w-0 break-all">
-                              {labels[entry.value] ?? entry.value}
-                            </span>
-                            <span className="tabular-nums">{entry.views.toLocaleString()}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <ul className="space-y-2">{entries.slice(0, BREAKDOWN_PREVIEW_ROWS)}</ul>
                     ) : (
                       <p className="text-body-small text-text-secondary">
                         {m.insights_breakdown_empty()}
                       </p>
+                    )}
+                    {remaining.length > 0 && (
+                      <details className="group/details mt-2">
+                        <DetailsSummary
+                          label={m.insights_breakdown_more({
+                            category: title,
+                            count: remaining.length,
+                          })}
+                        />
+                        <ul className="mt-2 space-y-2">{remaining}</ul>
+                      </details>
                     )}
                   </>
                 )}

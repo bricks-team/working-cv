@@ -18,6 +18,7 @@ export function AccountDeletionDialog({
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
 
+  const title = m.account_delete_title();
   const matches = confirmation.trim() === username;
 
   return (
@@ -31,7 +32,7 @@ export function AccountDeletionDialog({
       open={open}
     >
       <Dialog.Content size="small">
-        <Dialog.Close />
+        <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} />
         <Box
           as="form"
           className="flex min-h-0 flex-1 flex-col"
@@ -43,7 +44,7 @@ export function AccountDeletionDialog({
           }}
         >
           <Dialog.Header>
-            <Dialog.Title>{m.account_delete_title()}</Dialog.Title>
+            <Dialog.Title>{title}</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
             <VStack gap="x4">

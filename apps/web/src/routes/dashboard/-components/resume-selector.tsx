@@ -114,6 +114,7 @@ export function CreateResumeDialog({
   useUnsavedWork("saving:resume-create", pending);
   const confirmLeave = useLeaveGuard();
   const controlId = useId();
+  const copySource = revision === null ? undefined : sourceName;
   function submit(copy: boolean) {
     if (!id || !name.trim() || pending || (copy && revision === null) || !confirmLeave()) return;
     setError(null);
@@ -158,8 +159,8 @@ export function CreateResumeDialog({
         <Dialog.Body>
           <VStack gap="x4">
             <Dialog.Description className="mt-0 break-words">
-              {sourceName
-                ? m.workspace_resume_copy_prompt({ name: sourceName })
+              {copySource
+                ? m.workspace_resume_copy_prompt({ name: copySource })
                 : m.workspace_resume_missing()}
             </Dialog.Description>
             <Field.Root controlId={controlId}>
@@ -183,14 +184,19 @@ export function CreateResumeDialog({
         <Dialog.Close aria-label={m.dashboard_confirm_cancel()} disabled={pending} />
         <Dialog.Footer className="flex-wrap">
           <Button
+            className="disabled:text-foreground-muted"
             disabled={pending || !name.trim()}
             variant="outline"
             onClick={() => submit(false)}
           >
             {m.workspace_resume_blank()}
           </Button>
-          {sourceName && revision !== null ? (
-            <Button disabled={pending || !name.trim()} onClick={() => submit(true)}>
+          {copySource ? (
+            <Button
+              className="disabled:bg-foreground-neutral/5 disabled:text-foreground-muted"
+              disabled={pending || !name.trim()}
+              onClick={() => submit(true)}
+            >
               {m.workspace_resume_copy()}
             </Button>
           ) : null}

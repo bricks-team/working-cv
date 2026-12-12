@@ -33,12 +33,13 @@ function Content({
         anchor={anchor}
         arrowPadding={14}
         className="z-overlay"
+        collisionPadding={12}
         side={side}
         sideOffset={sideOffset ?? (arrow ? 7 : 4)}
       >
         <BasePopover.Popup
           className={cn(
-            "z-overlay max-w-64 break-keep text-pretty rounded-control-small bg-background-neutral-inverted px-dimension-3 py-dimension-2-5 text-caption text-foreground-neutral-inverted leading-normal shadow-elevation-raised outline-none",
+            "z-overlay max-w-[min(var(--available-width),16rem)] break-keep wrap-anywhere text-pretty rounded-control-small bg-background-neutral-inverted px-dimension-3 py-dimension-2-5 text-caption text-foreground-neutral-inverted leading-normal shadow-elevation-raised outline-none",
             anchoredFloatingSurfaceMotionClassName,
             className,
           )}
@@ -57,8 +58,8 @@ function Content({
   );
 }
 
-export const HelpBubble = Object.assign(BasePopover.Root, {
+export const HelpBubble = {
   Content,
   Root: BasePopover.Root,
   Trigger: BasePopover.Trigger,
-});
+};

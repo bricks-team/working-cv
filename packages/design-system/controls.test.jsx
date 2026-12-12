@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, IconButton, SideNavigation, Spinner } from "./src/index";
+import { Button, HelpBubble, IconButton, Popover, SideNavigation, Spinner } from "./src/index";
+
+await test("help bubbles and popovers do not overwrite each other's content component", () => {
+  assert.notEqual(HelpBubble.Content, Popover.Content);
+});
 
 await test("loading prevents duplicate submission and retains the button name", () => {
   const pending = renderToStaticMarkup(
