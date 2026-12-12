@@ -10,13 +10,11 @@
 
 ## Adopt
 
-- Keep the profile first. After it, public CVs and PDFs follow the owner's order for enabled sections.
-- Keep sidebar and output order consistent so editing positions match document positions.
+Matching editor and publication order lets authors predict the result without a second ordering step.
 
 ## Do Not Adopt
 
-- Do not copy JSON Resume or Europass field names, markup, or styles.
-- Commercial claims about recruiter reading time do not establish section order. Do not use those claims to justify the order.
+Recruiter reading-time claims do not establish a universal section order. The review excludes third-party markup, styles and schema names.
 
 ## Provenance
 

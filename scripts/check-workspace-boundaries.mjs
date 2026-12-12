@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { builtinModules } from "node:module";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isValidUsername, USERNAME_PATTERN } from "../packages/username/src/index.ts";
@@ -6,6 +7,17 @@ import { parseSourceFile, repositoryFiles } from "./check-writing.mjs";
 
 const appImports = ["@working-cv/server", "@working-cv/web", "~/", "react-relay", "relay-runtime"];
 const boundaries = [
+  {
+    source: "packages/cv-document/src",
+    directories: ["apps"],
+    imports: [
+      ...appImports,
+      ...builtinModules,
+      ...builtinModules.map((name) => "node:" + name),
+      "bun",
+      "bun:sqlite",
+    ],
+  },
   {
     source: "apps/web/src",
     directories: ["apps/server"],
@@ -39,6 +51,14 @@ function findForbiddenImports(source, file, { directories, imports }) {
   const violations = [];
   const visit = (node) => {
     if (!node || typeof node.type !== "string") return;
+    if (
+      node.type === "ImportDeclaration" &&
+      node.source.value === "react-relay" &&
+      !file.endsWith(".graphql.ts") &&
+      node.specifiers.some((item) => item.imported?.name === "graphql")
+    ) {
+      violations.push(`${file}: define Relay documents in adjacent .graphql.ts files`);
+    }
     if (
       [
         "ImportDeclaration",
@@ -85,6 +105,31 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const boundary = boundaries.find(({ source }) => file.startsWith(source + "/"));
     return boundary ? findForbiddenImports(readFileSync(file, "utf8"), file, boundary) : [];
   });
+
+  const designRoot = "packages/design-system/src";
+  const exports = new Set(
+    parseSourceFile(readFileSync(designRoot + "/index.ts", "utf8"), designRoot + "/index.ts")
+      .program.body.filter(
+        (node) => node.type === "ExportAllDeclaration" || node.type === "ExportNamedDeclaration",
+      )
+      .map((node) => node.source?.value),
+  );
+  const components = new Set();
+  for (const file of files) {
+    if (/\.stories\.[jt]sx?$/.test(file) && !file.startsWith("docs/storybook/stories/"))
+      violations.push(`${file}: place stories in docs/storybook/stories`);
+    if (file.startsWith(designRoot + "/components/")) components.add(file.split("/")[4]);
+  }
+  for (const name of components) {
+    if (
+      !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name) ||
+      !files.includes(`${designRoot}/components/${name}/index.ts`) ||
+      !exports.has("./components/" + name)
+    )
+      violations.push(
+        `${designRoot}/components/${name}: use a kebab-case folder with a public index.ts export`,
+      );
+  }
 
   const routeTree = "apps/web/src/routeTree.gen.ts";
   const routes = parseSourceFile(readFileSync(routeTree, "utf8"), routeTree)

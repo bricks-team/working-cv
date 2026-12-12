@@ -46,21 +46,11 @@ Deletion blocks access before external cleanup. Failed cleanup retries every 15 
 `status: "pending"` means the server accepted the request but cleanup is incomplete.
 See [operations](OPERATIONS.md) for cleanup and recovery constraints.
 
-## Read, save, and publish
+## Editing and publishing
 
-1. Read the document and `revision` with `get_cv`.
-2. Save the edited document with `save_cv` and `expectedRevision`.
-3. For a first save, use `expectedRevision: 0`.
-4. On `CONFLICT`, read the latest document. Merge the changes, then retry the save.
+Match the résumé ID in `get_cv` and `save_cv`. Omit it for the default résumé.
+Only the account's `publicationResumeId` can publish. A null ID selects the default.
+A null share token alone does not mean a résumé is private.
 
-Omit `resumeId` to read or save the default résumé. For a named résumé, pass its ID from `savedVersions` to both tools. Only the résumé selected in account publishing settings can publish. Read its `publicationResumeId` and pass the same ID to `get_cv` and `publish_cv`; a null source means the default.
-
-`save_cv` changes only the private document.
-`publish_cv` requires the saved `expectedRevision`, explicit `publicUrlEnabled`, and the last observed `expectedPublication`.
-The publication value contains `shareToken` and `publicUrlEnabled`, or `null` for a private CV.
-Older public CVs can have a null share token without being private.
-If publication or the share token changes, read the latest state and obtain approval again.
-The server extracts public fields from the saved document. Do not send a separate public body.
-
-Agents can use `https://working.cv/llms.txt` for connection details and tool categories.
-MCP `tools/list` defines exact tool inputs.
+See the [client workflow](../apps/web/public/llms.txt) for conflicts and approval.
+MCP `tools/list` defines exact inputs.

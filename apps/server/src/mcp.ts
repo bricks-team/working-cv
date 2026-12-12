@@ -21,6 +21,7 @@ import {
   MCP_MEDIA_DELETE_SCOPE,
   MCP_PUBLISH_SCOPE,
   MCP_READ_SCOPE,
+  type MCP_SCOPES,
 } from "./oauth-permissions";
 
 interface McpPrincipal {
@@ -47,12 +48,6 @@ function encodeBase64(buffer: ArrayBuffer) {
   let binary = "";
   for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
   return btoa(binary);
-}
-
-function requireScope(principal: McpPrincipal, scope: string) {
-  if (!principal.scopes.includes(scope)) {
-    throw new PublicToolError(`The ${scope} permission is required`);
-  }
 }
 
 async function executeOperation(
@@ -88,9 +83,11 @@ function registerTools(
   principal: McpPrincipal,
   accountIsActive: (userId: string) => Promise<boolean>,
 ) {
-  const run = async (scope: string, operation: () => Promise<unknown>) => {
+  const run = async (scope: (typeof MCP_SCOPES)[number], operation: () => Promise<unknown>) => {
     try {
-      requireScope(principal, scope);
+      if (!principal.scopes.includes(scope)) {
+        throw new PublicToolError(`The ${scope} permission is required`);
+      }
       return jsonResult(await operation());
     } catch (error) {
       return errorResult(error instanceof PublicToolError ? error.message : "The operation failed");
@@ -237,7 +234,7 @@ function registerTools(
     "save_cv",
     {
       description:
-        "Save the same resumeId and revision read with get_cv. Omit resumeId for the default résumé. Use revision 0 for its first save. On conflict, read and merge again.",
+        "Save private edits using the resumeId and revision from get_cv. Omit resumeId for the default résumé. Use revision 0 for its first save.",
       inputSchema: z.object({
         document: cvDocumentSchema,
         resumeId: z.string().optional(),
@@ -261,7 +258,7 @@ function registerTools(
     "publish_cv",
     {
       description:
-        "Publish the saved revision of the account's publicationResumeId. Omit resumeId for the default résumé. Supply expectedPublication from get_cv (shareToken and publicUrlEnabled), or null when private. Hidden sections are excluded. publicUrlEnabled controls the username URL.",
+        "Publish the saved revision of publicationResumeId, excluding hidden sections. Omit resumeId for the default. Use the publication state from get_cv, or null when private. publicUrlEnabled controls the username URL.",
       inputSchema: z.object({
         expectedRevision: z.number().int().min(1),
         resumeId: z.string().optional(),
@@ -548,7 +545,7 @@ function createServer(
     { name: "working.cv", version: "1.0.0" },
     {
       instructions:
-        "Use get_cv before editing and pass its document revision as expectedRevision to save_cv; use 0 for the first save. Read and merge after a CONFLICT instead of overwriting newer changes. publish_cv publishes the saved document at expectedRevision and can enable its username URL. Ask the user before publishing, changing visibility, rotating a share token, removing media, or deleting the account. Account deletion is permanent.",
+        "Read before editing. Merge conflicts instead of overwriting newer changes. Confirm publication, withdrawal, visibility or username changes, share-token rotation, media removal and permanent account deletion with the user.",
     },
   );
   registerTools(server, bindings, principal, accountIsActive);

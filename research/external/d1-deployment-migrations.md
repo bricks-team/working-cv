@@ -11,20 +11,11 @@
 
 ## Adopt
 
-- Preserve migration order. Verify the remote baseline before you apply pending migrations. Apply the migrations before you deploy the server.
-- Replace a baseline only during an explicitly authorized remote D1 transition.
-- Verify exact owned table, index, trigger, and column inventory after migration.
-- Page remote verification by five documents or 100 images to respect the paid D1 limit of 1,000 queries per invocation.
-- Deduplicate image checks within a request. Every page must succeed before deployment.
-- Process at most 25 image cleanup entries sequentially per cron invocation. Account image quotas do not replace invocation budgets.
-- Verify stored documents and images before deployment. Schema and row counts do not establish content preservation.
-- Time Travel overwrites the operational database in place. Use a separately collected isolated backup for comparison.
-- Keep static regression checks for SQL that differs between local and remote D1.
+A migration ledger alone cannot establish that remote tables and indexes match the expected baseline.
 
 ## Do Not Adopt
 
-- Do not modify production D1 from pull-request CI.
-- Do not depend on binding names or repair schemas manually after deployment.
+Pull-request CI has no authority to modify production D1.
 
 ## Provenance
 

@@ -42,30 +42,11 @@
 
 ## Adopt
 
-- Use Oxlint's ESLint-compatible plugin API for repository-specific design checks. Verify rule changes with the installed CLI.
-- Read semantic names from the token owners. Detect undefined utilities before Tailwind silently omits them.
-- Separate static authoring checks from browser evidence for focus, reduced motion, and narrow-screen reflow.
-- Assert keyboard focus after Tab before sending Enter through the page keyboard. Locator activation can focus the target itself.
-
-- Resolve fast-uri to 3.1.9 within AJV's compatible range.
-- Miniflare still pins undici 7.29.1. Override only that descriptor with patched 7.30.1 until upstream removes the vulnerable pin.
-- Keep Wrangler, the Cloudflare Vite plugin, and Worker types compatible. Verify local D1, browser behavior, builds, and audit results.
-- Keep the release age gate. Review explicit upgrade ranges and refresh transitive resolutions only within their owning dependency contracts.
-
-- Use patched TanStack server-function boundaries. Verify `react-start` 1.168.60 and `start-server-core` 1.169.39 or later in the lockfile.
-- Keep multipart parsing disabled and update the affected dependencies. Test both the request boundary and package patch.
-- Use a narrow Bun override only when upstream pins a vulnerable range or fixes require a different major.
-- Restrict the esbuild override to Drizzle Kit's old range. Run type, unit, and D1 integration checks. When Drizzle Kit fixes the range, remove the override.
-- Use Bun workspace filters. Do not add a task runner with an unpatched vulnerable cache dependency.
+Static rules can check token names. They cannot establish keyboard behavior or visual alignment.
 
 ## Do Not Adopt
 
-- Do not use private Tailwind compiler APIs to guess every valid utility. Limit rules to owned semantic namespaces and observed failure patterns.
-- Do not turn subjective hierarchy decisions into universal lint errors or replace tokens without checking their intended role.
-
-- Do not classify test-runner promises as unhandled application promises.
-- Do not ban or automatically rewrite all type assertions at library boundaries.
-- Do not add orchestration dependencies for staged-file checks.
+Private compiler APIs, blanket assertion bans and automatic token substitutions cannot establish the intended semantic role.
 
 ## Provenance
 

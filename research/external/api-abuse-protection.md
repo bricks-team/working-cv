@@ -14,23 +14,11 @@
 
 ## Adopt
 
-- The application allowlist owns GraphQL CORS. Disable Yoga CORS and keep public image wildcard access separate.
-- Validate JSON media types and disable production introspection. Hidden schemas do not replace authorization.
-- Rate-limit requests with Cloudflare's client IP. Apply additional authentication, OAuth, and visit limits. Reject requests when limit bindings fail.
-- Session reads use the general API limit. Exclude only `GET /api/auth/get-session` from the stricter authentication limit.
-- Forward incoming `CF-Connecting-IP` to session requests and set the same `x-real-ip` for same-zone Worker subrequests.
-- Do not trust incoming `X-Forwarded-For` or `x-real-ip` as client identity.
-- Worker limits are approximate and per data center. Use WAF and monitoring for distributed attacks, not exact billing quotas.
-- The Free-plan edge rule allows 40 requests per IP per ten seconds, with a ten-second block.
-- Apply it to `/api/`, `/oauth/`, and `/mcp`, without a host condition under that plan's field limits.
-- The WAF permits only GraphQL POST and OPTIONS. Return a block response, not an HTML challenge, for development login and unused tool paths.
-- Enable zone HTTPS enforcement. Preserve Cloudflare's managed rules and DDoS protection.
-- Bound bytes while reading bodies. Bound parsing and expanded-fragment cost before GraphQL execution.
+CORS governs browser access. It cannot replace limits on request volume or query cost.
 
 ## Do Not Adopt
 
-- Do not treat CORS, Origin, or User-Agent checks as sufficient abuse protection.
-- Do not use process memory or D1 write counters as a global Worker rate limiter.
+Process memory and D1 writes are not global Worker rate limiters.
 
 ## Provenance
 

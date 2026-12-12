@@ -38,7 +38,7 @@ export function requireOwnerId(ctx: Pick<OwnerContext, "userId">): string {
 export function ownerData(ctx: OwnerContext) {
   const userId = requireOwnerId(ctx);
   const db = ctx.db;
-  const variant = (id: string) =>
+  const variant = async (id: string) =>
     db.query.cvVariant.findFirst({
       where: and(eq(cvVariant.userId, userId), eq(cvVariant.id, id)),
     });
@@ -365,5 +365,8 @@ export function ownerData(ctx: OwnerContext) {
         .returning({ id: cvVariant.id });
       return written.length > 0;
     },
-  };
+  } satisfies Record<
+    string,
+    string | ((...args: never[]) => Promise<unknown> & { toSQL?: never; getSQL?: never })
+  >;
 }

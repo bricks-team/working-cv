@@ -6,39 +6,14 @@ Use `https://api.working.cv/mcp` with Streamable HTTP. Complete browser OAuth an
 Never request passwords, social-login tokens, browser cookies, or raw access tokens in chat.
 MCP `tools/list` defines exact inputs. Do not guess omitted fields.
 
-## Permissions
+If access is denied, do not bypass the missing permission or repeatedly retry.
 
-- `working-cv:read` permits CV reads, statistics, exports, images, and directory search.
-- `working-cv:edit` permits private saves, image uploads, username changes, and language changes.
-- `working-cv:publish` permits publication, visibility changes, and share-token rotation.
-- `working-cv:media-delete` permits avatar and unreferenced image deletion.
-- `working-cv:account-delete` permits account deletion with the required confirmation.
+## Editing
 
-A missing scope causes an authorization error. Do not bypass or repeatedly retry denied access.
-
-## Workflow
-
-1. Read `get_cv` before editing to obtain the latest private document and revision.
-2. Preserve fields and order outside the user's requested changes.
-3. Use `search_companies` and `search_schools` for canonical directory data when needed.
-4. Call `save_cv` with the complete document and `expectedRevision`.
-5. For a first save, use revision zero.
-6. On `CONFLICT`, read the latest document and merge changes before retrying.
-7. Read each mutation result before reporting success.
-
-Saving does not publish.
-When publication is requested, call `publish_cv` with the saved revision, explicit `publicUrlEnabled`, and the last `expectedPublication` from `get_cv`.
-The publication value contains shareToken and publicUrlEnabled, or null for a private CV.
-After a publication conflict, read the latest state and obtain approval again.
-The server derives public content from the saved document. Do not send another public body.
-
-## Data and deletion
-
-`export_account` returns a manifest with current CV, history and copy summaries, and image IDs.
-Use `get_cv_image` for image bytes. Web export provides the complete portable backup with history, copies, avatar, and images.
-Images referenced by current documents or recoverable versions cannot be deleted.
-Account deletion requires `DELETE MY WORKING.CV ACCOUNT` and blocks access immediately.
-A deleted status means cleanup finished. A pending status means automatic cleanup retries remain.
+Read `get_cv` before editing. Preserve fields and order outside the request.
+On conflict, read and merge the latest changes. Check mutation results before reporting success.
+Saving does not publish. After a publication conflict, obtain approval again.
+A pending account deletion means cleanup is incomplete.
 
 ## Approval and privacy
 

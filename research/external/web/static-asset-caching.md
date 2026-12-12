@@ -8,12 +8,11 @@
 
 ## Adopt
 
-- Use long-lived caching only for fingerprinted assets. Changed bytes must receive a new URL.
+Only content-addressed URLs can safely outlive a deployment without revalidation.
 
 ## Do Not Adopt
 
-- Do not apply this rule to HTML, APIs, public CVs, or account images. Workers own revocation and session-specific cache boundaries.
-- Do not add unhashed files directly under /assets/.
+HTML, APIs, public CVs and account images require revocation or session-specific cache behavior.
 
 ## Provenance
 

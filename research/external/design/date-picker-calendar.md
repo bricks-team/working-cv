@@ -14,18 +14,11 @@
 
 ## Adopt
 
-- Use circular selected cells, inverted neutral colors, and connected range bands. Local CSS owns exact state styles.
-- Use a named table, roving tabindex, and day, week, month, and year keyboard navigation.
-- Use native scroll snap in month and year panels with a fixed number of choices. When a panel closes, apply its value.
-- Calculate timezone-free year, month, and day values. Use Intl for locale week starts and labels.
+Calendar-only values avoid timezone shifts across day and month boundaries.
 
 ## Do Not Adopt
 
-- Do not import SEED's DatePicker, headless hooks, or `@internationalized/date`. Local day, month, and range requirements fit Date.UTC calculations.
-- Do not add infinite wheels, pointer inertia, boundary gradients, unused layouts, or arrays of constraint functions.
-- Use local dimensions: a 36px circle in a 40px cell. Support minimum and maximum constraints only.
-- Do not preview a range on hover before the second click.
-- Cell hover uses the existing local pressed-transparent token. SEED does not establish that behavior.
+Calendar arithmetic does not require an external wheel runtime. The selected cell dimensions and hover feedback are local choices.
 
 ## Provenance
 

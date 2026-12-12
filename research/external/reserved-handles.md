@@ -8,13 +8,11 @@
 
 ## Adopt
 
-- Protect product routes, operational names, and normalized representative names from Interbrand Best Global Brands 2025.
-- Server validation remains authoritative regardless of immediate web feedback.
+A route collision is deterministic. A claim to a brand name requires human judgment.
 
 ## Do Not Adopt
 
-- Do not automate trademark ownership decisions or brand-account issuance.
-- Do not collect unlimited company names, use private lists, or permit mixed scripts through normalization alone.
+A reserved handle is not a trademark ruling or authorization to issue a brand account.
 
 ## Provenance
 

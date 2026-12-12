@@ -11,18 +11,11 @@
 
 ## Adopt
 
-- Read PDF and DOCX originals only in the browser. Never upload or store their source files.
-- Let users review and select recognized profile, experience, education, certification, and project entries before saving.
-- Recognition is provisional. Exclude entries with unreliable required fields or dates and explain the omission.
-- Query GitHub public user repositories without authentication, login linking, access tokens, or private-repository permissions.
-- Default to non-fork public repositories. Save only selected names, descriptions, URLs, languages, and topics as projects.
-- Identify rate-limit responses for unauthenticated IPs. Do not retry those requests automatically.
+Local parsing keeps originals private. Extracted entries are suggestions, not verified employment history.
 
 ## Do Not Adopt
 
-- Do not scrape LinkedIn or add extensions or archive imports.
-- Do not reproduce PDF or DOCX visual layouts, images, or tables.
-- Do not query private repositories, organization membership, or account emails.
+The import excludes private repositories, account emails, organization membership, LinkedIn scraping and visual layout reproduction.
 
 ## Provenance
 

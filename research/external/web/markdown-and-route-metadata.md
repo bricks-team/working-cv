@@ -14,22 +14,11 @@
 
 ## Adopt
 
-- Invalidate the router when retrying a failed loader. Resetting the error boundary alone does not reload route data.
-- Keep workspace authentication in the critical route. The lazy workspace layout renders the shared shell while its client query loads.
-
-- Render permitted CommonMark elements for CV descriptions and skip raw HTML.
-- Keep legal Markdown versions in filenames and render GFM tables consistently.
-- Use `HeadContent` and the route's `head` for titles, descriptions, and canonical URLs in server-rendered output.
-- Public CV loaders own Relay fetchQuery and provide serializable data for both rendering and metadata.
-- Use file routes and nearby ignored -components and -hooks folders.
-- Router, root document, and generated route-tree files own their respective Start boundaries.
+A boundary reset alone cannot retry a failed route loader. Public metadata and untrusted Markdown have different trust boundaries.
 
 ## Do Not Adopt
 
-- Do not permit arbitrary headings, images, embedded content, or raw HTML in user Markdown.
-- Do not duplicate file routes with a manual hierarchy registry.
-- Keep shared contracts outside routes when their lifetime is independent.
-- Do not move folders solely to imitate an example repository.
+Untrusted CV descriptions exclude raw HTML, embedded content, arbitrary headings and images. A second route registry risks divergence.
 
 ## Provenance
 

@@ -12,15 +12,11 @@
 
 ## Adopt
 
-- Use Embla's React cleanup and single-slide snapping for mobile dragging.
-- Use `pan-y pinch-zoom` touch behavior. A horizontal drag must not block vertical page gestures.
-- Provide arrow navigation, previous and next controls, and live position announcements in the fullscreen dialog.
-- Set API animation duration to zero for reduced motion.
+Horizontal image dragging must coexist with vertical document scrolling and pinch zoom.
 
 ## Do Not Adopt
 
-- Do not add Swiper styles, virtual slides, autoplay, or effects to a gallery limited to three images.
-- Preserve local dialog semantics and ARIA contracts without relying on a preview accessibility plugin.
+A three-image gallery does not justify virtual slides, autoplay or another carousel library.
 
 ## Provenance
 

@@ -11,14 +11,11 @@
 
 ## Adopt
 
-- Use reviewed `v3.46.0` SVG geometry for shared control icons.
-- Use filled school and award geometry for education and certification navigation.
-- Render paths through the local `Icon` wrapper. Preserve pinned source URLs for copied path data.
+Pinned geometry keeps the asset review independent of runtime wrappers and catalog changes.
 
 ## Do Not Adopt
 
-- Do not import Tabler runtime wrappers, generated styles, branding, or brand logos.
-- Do not update geometry automatically from an unpinned catalog.
+The review excluded runtime wrappers, generated styles, brand logos and unpinned updates.
 
 ## Provenance
 

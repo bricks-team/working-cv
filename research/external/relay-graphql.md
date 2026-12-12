@@ -11,15 +11,11 @@
 
 ## Adopt
 
-- Keep page queries and colocated child fragments with generated artifacts.
-- Use stable object IDs for query and mutation normalization. Node refetch preserves identity fields and applies owner authorization.
-- Keep bounded samples distinct from paginated connections.
+Stable IDs let mutation results update existing records without a second response cache.
 
 ## Do Not Adopt
 
-- Do not serialize query references through Start loaders without a retention and hydration contract.
-- Do not split the versioned CV payload without replacing its atomic revision and publication guarantees.
-- Do not add unused connection adapters to bounded lists.
+A serialized query reference lacks a defined retention lifetime. Partial document writes would need new revision and publication guarantees.
 
 ## Provenance
 
@@ -29,7 +25,6 @@
 
 ## Local Evidence
 
-- `docs/relay.md`
 - `apps/web/src/lib/relay/environment.ts`
 - `apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts`
 - `apps/server/src/graphql/types.ts`

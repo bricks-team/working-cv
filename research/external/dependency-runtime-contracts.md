@@ -21,25 +21,11 @@
 
 ## Adopt
 
-- Allow the validated OAuth callback origin in the approval form policy. Browser handling of form redirects differs.
-- Fix the OAuth canonical resource to `/mcp` on the validated `BETTER_AUTH_URL` origin.
-- Helpers and handlers for one binding share options and owner-protected KV. Require S256 PKCE and reject other resources.
-- Use `setResponseHeader` and `appendResponseHeader` for SSR session responses. Do not mutate read-only header snapshots.
-- Split React, Zod, editor, and UI primitive runtimes into explicit shared chunks to preserve bundle-size limits.
-- Retain nullable `account.password` for Better Auth's schema check. Social login does not enable password login.
-- The Node 22.22.2 minimum came from the former jsdom 30.1.3 test dependency. The root manifest retains that minimum.
-- Await Yoga request handling and use the native Fetch API. Keep the application's two-million-byte limit before Yoga parses JSON.
-- Disable Yoga request logging and request identifiers. Keep masked errors and private response headers under the application's control.
-- Use the server's ignored `.env` file for local secrets. If `.dev.vars` exists, Wrangler ignores the values in `.env`.
-- Resolve the docgen plugin's Glob 13 dependency to Glob 14.0.6 until its dependency range includes a fixed release.
-- Glob 14 supports Node 22 and depends on Minimatch 11. Verify the plugin through the Storybook build.
-- Keep Glob within its current range and update Minimatch to a patched 11.x release for the cache advisory.
+A configured resource identity keeps OAuth grants independent of untrusted request hosts.
 
 ## Do Not Adopt
 
-- Do not derive token audiences from request Host headers or accept grants for other resources.
-- Do not disable SDK schema checks.
-- Do not introduce request payload logging or client-selected correlation identifiers during dependency upgrades.
+Request headers are not authorities for OAuth audiences or correlation IDs. Schema checks and payload privacy still apply during upgrades.
 
 ## Provenance
 

@@ -18,18 +18,7 @@
 
 ## Adopt
 
-- Do not expose raw headers, visitor accounts, IPs, User-Agents, or individual events to owners.
-- Referrer, device, and browser categories are independent view aggregates without visitor-hash links.
-- The beacon's `Referer` identifies the CV page, not the external source. Send only the original `document.referrer` origin. Distinguish internal navigation.
-- Retain only registrable domains on the server. Discard personal subdomains and private-suffix tenants. Classify IPs and local hosts as other.
-- Missing referrers mean direct or unknown. Blockers, disabled scripts, privacy signals, and spoofed agents prevent exact person counts or audit use.
-- Hourly windows include 24 buckets through the current hour. Daily ranges use UTC dates and server asOf anchors.
-- Daily salt rotation means multi-day visitor totals are not unique people.
-- Use atomic D1 batches for view counts, deduplication, and category aggregates.
-- Legitimate interest is a candidate legal basis, subject to operator review of purpose, necessity, and rights balancing.
-- Do not describe all visitor analytics as contract performance. A local policy edit does not establish legality or publication approval.
-- At 03:00 UTC, delete hashes and salts before the two-day cutoff, hourly data before three days, and daily categories after 365 days.
-- Do not promise deletion exactly 48 or 72 hours after collection.
+The beacon's referrer identifies the CV page, not its original traffic source.
 
 ## Do Not Adopt
 

@@ -1,7 +1,0 @@
-# Design system guidance
-
-- Prefer Base UI primitives for focus, keyboard, dismissal, and positioning behavior.
-- Use semantic tokens and preserve `[data-theme="dark"]` behavior.
-- Preserve DOM props, refs, accessible names, and focus-visible states.
-- Put a new component and its `index.ts` in a kebab-case folder. Export the component from `src/index.ts`.
-- Add meaningful visual states to Storybook.
