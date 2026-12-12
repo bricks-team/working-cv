@@ -1,4 +1,4 @@
-import { isCvLinkProtocol } from "@working-cv/cv-document";
+import { isCvLinkProtocol } from "@working-cv/cv-document/link-protocol";
 
 export function sanitizeUrl(url: string): string {
   const trimmed = url.trim();

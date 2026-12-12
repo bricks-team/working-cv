@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCvLinkProtocol } from "./link-protocol";
 
 export const accountBackupMaxBytes = 160 * 1024 * 1024;
 
@@ -24,10 +25,6 @@ const identifier = z.string().min(1).max(128);
 const shortText = z.string().max(500).nullish();
 const description = z.string().max(50_000).nullish();
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
-export function isCvLinkProtocol(protocol: string): boolean {
-  return ["https:", "http:", "mailto:", "tel:"].includes(protocol);
-}
-
 const url = z
   .string()
   .max(2048)

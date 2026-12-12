@@ -7,13 +7,12 @@ import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { parseWebEnv } from "./src/constants/env-schema.ts";
 
+const uiPrimitives = /node_modules[\\/](?:@base-ui|@floating-ui)[\\/]/;
+
 export default defineConfig(({ command, mode }) => {
   parseWebEnv(loadEnv(mode, import.meta.dirname, "VITE_"));
   const paraglideDirectory = command === "serve" ? "./.artifacts/paraglide-dev" : "./src/paraglide";
   return {
-    build: {
-      outDir: "dist",
-    },
     environments: {
       client: {
         build: {
@@ -29,9 +28,12 @@ export default defineConfig(({ command, mode }) => {
                     name: "schema-runtime",
                     test: /node_modules[\\/]zod[\\/]/,
                   },
+                  { name: "ui-primitives", test: uiPrimitives, tags: ["$initial"] },
                   {
-                    name: "ui-primitives",
-                    test: /node_modules[\\/](?:@base-ui|@floating-ui)[\\/]/,
+                    name: "deferred-ui",
+                    test: uiPrimitives,
+                    entriesAware: true,
+                    entriesAwareMergeThreshold: 64 * 1024,
                   },
                 ],
               },
@@ -41,10 +43,11 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     plugins: [
-      cloudflare({ viteEnvironment: { name: "ssr" } }),
+      cloudflare(),
       paraglideVitePlugin({
         project: "./project.inlang",
         outdir: paraglideDirectory,
+        outputStructure: command === "build" ? "message-modules" : "locale-modules",
         strategy: ["custom-browser-language", "cookie", "preferredLanguage", "baseLocale"],
       }),
       tanstackStart({

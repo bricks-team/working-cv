@@ -1,7 +1,10 @@
 import { readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-const assetsDirectory = resolve(import.meta.dirname, "../dist/client/assets");
+const assetsDirectory = resolve(
+  import.meta.dirname,
+  "../.cloudflare/output/v1/workers/default/assets/assets",
+);
 const defaultMaxKiB = 300;
 const requiredBudgetsKiB = new Map([
   ["index.js", defaultMaxKiB],

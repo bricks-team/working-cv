@@ -28,3 +28,4 @@ opencode.json
 storybook-static/
 
 .wrangler/
+.cloudflare/

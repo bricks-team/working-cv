@@ -11,14 +11,6 @@ import { verifyAllDataPages, type DataVerificationRequest } from "./lib/data-ver
 const executeFile = promisify(execFile);
 const serverRoot = resolve(import.meta.dirname, "..");
 const controller = new AbortController();
-type VerificationConfig = {
-  name?: string;
-  account_id?: string;
-  compatibility_date?: string;
-  compatibility_flags?: string[];
-  d1_databases: Array<{ binding: string; database_id?: string; database_name?: string }>;
-  r2_buckets: Array<{ binding: string; bucket_name: string }>;
-};
 
 async function availablePort(): Promise<number> {
   const server = createServer();
@@ -57,7 +49,7 @@ function cancel() {
 
 async function main() {
   if (process.argv.length !== 2) throw new Error("This command accepts no arguments");
-  const config: VerificationConfig = unstable_readConfig(
+  const config = unstable_readConfig(
     { config: resolve(serverRoot, "wrangler.jsonc"), env: "" },
     { hideWarnings: true },
   );

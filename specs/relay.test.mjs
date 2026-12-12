@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Database } from "bun:sqlite";
-import { drizzle } from "drizzle-orm/bun-sqlite";
 import { graphql } from "graphql";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { createAvatarHandler } from "../apps/server/src/avatar.ts";
@@ -19,7 +18,7 @@ import { createCvImageLifecycle, getCvImage } from "../apps/server/src/cv-image-
 import { sourceDomain, viewDimensions } from "../apps/server/src/cv-view-dimensions.ts";
 import { createCvViewHandler } from "../apps/server/src/cv-views.ts";
 import { ownerData } from "../apps/server/src/db/owner-data.ts";
-import { cvDocument, cvVariant, publicCv } from "../apps/server/src/db/schema.ts";
+import { getDb } from "../apps/server/src/db/index.ts";
 import { createGraphQLHandler } from "../apps/server/src/graphql/handler.ts";
 import { checkGraphQLRequest } from "../apps/server/src/graphql/request-limits.ts";
 import { schema } from "../apps/server/src/graphql/schema.ts";
@@ -37,6 +36,25 @@ const migrations = readdirSync(migrationRoot)
   .toSorted()
   .map((file) => readFileSync(new URL(file, migrationRoot), "utf8"))
   .join("\n");
+
+function testDatabase(sqlite, onQuery) {
+  return getDb({
+    prepare(sql) {
+      const statement = sqlite.query(sql);
+      return {
+        bind(...params) {
+          onQuery?.(sql);
+          return {
+            raw: () => statement.values(...params),
+            run: () => statement.run(...params),
+            all: () => ({ results: statement.all(...params) }),
+          };
+        },
+      };
+    },
+    batch: sqlite.transaction((statements) => statements.map((statement) => statement.all())),
+  });
+}
 
 await test("normalized-updates", () => {
   for (const [mutation, changed] of [
@@ -61,8 +79,7 @@ await test("owner-avatar", async () => {
   try {
     sqlite.exec(migrations);
     sqlite.query("INSERT INTO user(id,name,email) VALUES (?,'Alice','a@example.test')").run(userId);
-    const db = drizzle(sqlite);
-    db.batch = (queries) => sqlite.transaction(() => queries.map((query) => query.all()))();
+    const db = testDatabase(sqlite);
     const objects = new Set();
     const bucket = {
       put: async (key) => objects.add(key),
@@ -154,14 +171,9 @@ await test("owner-identity", async () => {
       .run(payload, payload);
     let reads = 0;
     let publicationReads = 0;
-    const db = drizzle(sqlite, {
-      schema: { cvDocument, cvVariant, publicCv },
-      logger: {
-        logQuery(sql) {
-          if (/^select\b/i.test(sql)) reads++;
-          if (/^select\b.*\bfrom "public_cv"/i.test(sql)) publicationReads++;
-        },
-      },
+    const db = testDatabase(sqlite, (sql) => {
+      if (/^select\b/i.test(sql)) reads++;
+      if (/^select\b.*\bfrom "public_cv"/i.test(sql)) publicationReads++;
     });
     const published = await graphql({
       schema,
@@ -279,12 +291,8 @@ await test("public-listings", async () => {
     }
     sqlite.exec("UPDATE user SET deletion_requested_at=1 WHERE username='person25'");
     let reads = 0;
-    const db = drizzle(sqlite, {
-      logger: {
-        logQuery() {
-          reads++;
-        },
-      },
+    const db = testDatabase(sqlite, () => {
+      reads++;
     });
     const records = new Map();
     const batches = [];
@@ -361,14 +369,10 @@ await test("gallery-lifecycle", async () => {
   try {
     sqlite.exec(migrations);
     sqlite.exec("INSERT INTO user(id,name,email) VALUES ('alice','Alice','a@example.test')");
-    const db = drizzle(sqlite);
+    const db = testDatabase(sqlite);
     const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
     const bindings = {
-      DB: {
-        prepare: (sql) => ({
-          bind: (...args) => ({ raw: () => sqlite.query(sql).values(...args) }),
-        }),
-      },
+      DB: db.$client,
       BETTER_AUTH_SECRET: crypto.randomUUID(),
       BETTER_AUTH_URL: "http://localhost",
       WEB_ORIGINS: "http://localhost",
@@ -547,7 +551,7 @@ await test("private-resume", async () => {
     sqlite.exec(migrations);
     sqlite.exec(`INSERT INTO user(id,name,email) VALUES ('alice','Alice','a@example.test'),('bob','Bob','b@example.test');
       INSERT INTO cv_variant(id,user_id,name,locale,payload,version) VALUES ('selected','alice','Private','ko','secret',1);`);
-    const db = drizzle(sqlite, { schema: { cvDocument, cvVariant, publicCv } });
+    const db = testDatabase(sqlite);
     await Promise.all(
       ["alice", "bob"].map(async (userId) => {
         const result = await graphql({
@@ -708,7 +712,7 @@ await test("view-stats", async () => {
         ('bob','2025-01-02','source','other',5);`);
     const reads = [];
     const contextValue = {
-      db: drizzle(sqlite, { logger: { logQuery: (sql) => reads.push(sql) } }),
+      db: testDatabase(sqlite, (sql) => reads.push(sql)),
       userId: "alice",
     };
     const summary = await graphql({
@@ -805,7 +809,7 @@ await test("directory results use reviewed assets and public institution facts o
     const query = {
       schema,
       source: '{ companies(search: "figma") { id logoUrl } }',
-      contextValue: { db: drizzle(sqlite) },
+      contextValue: { db: testDatabase(sqlite) },
     };
     sqlite.exec(
       "UPDATE company_logo SET reviewed_at=1, next_review_at=unixepoch()+86400 WHERE company_id='figma'",
