@@ -229,11 +229,12 @@ await test("PNG canvas fallback keeps the avatar format but never becomes a gall
   const originalImage = globalThis.Image;
   const originalDocument = globalThis.document;
   let encoded = new Blob(["png"], { type: "image/png" });
-  globalThis.Image = class extends EventTarget {
+  globalThis.Image = class {
     naturalWidth = 1;
     naturalHeight = 1;
-    set src(value) {
-      if (value) this.dispatchEvent(new Event("load"));
+    decode() {
+      assert.ok(this.src);
+      return Promise.resolve();
     }
   };
   globalThis.document = {

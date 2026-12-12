@@ -79,7 +79,6 @@ interface CvViewProps {
   editable?: boolean;
   layout?: "page" | "workspace" | "dialog";
   privateImages?: boolean;
-  localImageUrls?: Readonly<Record<string, string>>;
   educations: CvEducation[];
   onEditSection?: (section: CvSection) => void;
   positions: CvPosition[];
@@ -106,7 +105,6 @@ export function CvView({
   editable = false,
   layout = "page",
   privateImages = editable,
-  localImageUrls,
   onEditSection,
 }: CvViewProps) {
   const profileHeadingId = useId();
@@ -203,7 +201,6 @@ export function CvView({
               <CvImageGallery
                 images={project.images}
                 privateImages={privateImages}
-                localImageUrls={localImageUrls}
                 title={project.title}
                 username={username}
                 shareToken={shareToken}
@@ -320,7 +317,6 @@ export function CvView({
                 <CvImageGallery
                   images={position.images}
                   privateImages={privateImages}
-                  localImageUrls={localImageUrls}
                   title={position.company}
                   username={username}
                   shareToken={shareToken}
@@ -551,21 +547,18 @@ export function CvView({
 function CvImageGallery({
   images,
   privateImages,
-  localImageUrls,
   title,
   username,
   shareToken,
 }: {
   readonly images: readonly CvGalleryImage[];
   readonly privateImages: boolean;
-  readonly localImageUrls?: Readonly<Record<string, string>>;
   readonly title: string;
   readonly username: string;
   readonly shareToken?: string;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const source = (image: CvGalleryImage) =>
-    localImageUrls?.[image.id] ??
     cvImageUrl(
       image.id,
       privateImages ? undefined : username,

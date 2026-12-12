@@ -61,7 +61,7 @@ interface ProfileSettingsFormProps {
   readonly onDeleteAccount?: () => Promise<void>;
   readonly onDiscoverabilityChange?: (discoverable: boolean) => Promise<boolean | void>;
   readonly onExportData?: () => Promise<void>;
-  readonly onExportPdf?: () => Promise<void>;
+  readonly onExportPdf?: () => void;
   readonly onExportPdfIntent?: () => void;
   readonly onImportProfileData?: (data: ProfileImportData) => Promise<boolean | void>;
   readonly onPreferredLocaleChange?: (locale: LanguagePreference) => Promise<boolean | void>;
@@ -377,7 +377,7 @@ export function ProfileSettingsForm({
                 <Button
                   className={settingsActionClassName}
                   disabled={!onExportPdf}
-                  onClick={() => void onExportPdf?.()}
+                  onClick={onExportPdf}
                   onFocus={onExportPdfIntent}
                   onPointerDown={onExportPdfIntent}
                   onPointerEnter={onExportPdfIntent}

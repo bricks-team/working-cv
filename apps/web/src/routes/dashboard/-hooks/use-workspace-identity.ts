@@ -9,6 +9,11 @@ export interface WorkspaceIdentity {
 export const WorkspaceProfileContext = createContext<
   | (WorkspaceIdentity & {
       readonly publicationResumeId?: string;
+      readonly parsed?: {
+        readonly payload: string;
+        readonly version: number;
+        readonly document: CvDocument;
+      };
       readonly previewDocument?: CvDocument;
     })
   | null

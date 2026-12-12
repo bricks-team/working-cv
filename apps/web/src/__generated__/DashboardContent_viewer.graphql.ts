@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<09a188e5f1929ca5398fb689cbc92e4d>>
+ * @generated SignedSource<<b37fca4f6e229109a96cb02d80eca807>>
  * @lightSyntaxTransform
  */
 
@@ -20,7 +20,7 @@ export type DashboardContent_viewer$data = {
   readonly publicSnapshot: {
     readonly discoverable: boolean;
     readonly documentRevision: number;
-    readonly payload: string;
+    readonly payload?: string;
     readonly publicUrlEnabled: boolean;
   } | null | undefined;
   readonly publicationResumeId: string | null | undefined;
@@ -43,6 +43,10 @@ var v0 = {
 };
 return {
   "argumentDefinitions": [
+    {
+      "kind": "RootArgument",
+      "name": "editing"
+    },
     {
       "defaultValue": null,
       "kind": "LocalArgument",
@@ -119,7 +123,14 @@ return {
       "name": "publicSnapshot",
       "plural": false,
       "selections": [
-        (v0/*:: as any*/),
+        {
+          "condition": "editing",
+          "kind": "Condition",
+          "passingValue": true,
+          "selections": [
+            (v0/*:: as any*/)
+          ]
+        },
         {
           "alias": null,
           "args": null,
@@ -157,6 +168,6 @@ return {
 };
 })();
 
-(node as any).hash = "816dea39f1746d9e90ee80f804066e70";
+(node as any).hash = "f6d5f9d1f93a2150fc254f0c3ff605da";
 
 export default node;

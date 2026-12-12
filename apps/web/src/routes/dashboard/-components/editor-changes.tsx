@@ -1,3 +1,4 @@
+import { isEqual } from "es-toolkit";
 import { useBlocker } from "@tanstack/react-router";
 import {
   createContext,
@@ -84,18 +85,18 @@ export function useUnsavedWork(key: string, dirty: boolean) {
 
 export function useEditorChanges<T extends object>(key: string, defaultValues: T) {
   const trackWork = useTrackWork(key);
-  const baseline = useRef(JSON.stringify(defaultValues));
+  const baseline = useRef(defaultValues);
   const current = useRef(defaultValues);
   const track = useCallback(
     (values: T) => {
       current.current = values;
-      trackWork(JSON.stringify(values) !== baseline.current);
+      trackWork(!isEqual(values, baseline.current));
     },
     [trackWork],
   );
   const saved = useCallback(
     (values: T) => {
-      baseline.current = JSON.stringify(values);
+      baseline.current = values;
       track(current.current);
     },
     [track],

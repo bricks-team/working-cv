@@ -1,12 +1,8 @@
-export function loadImage(source: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.addEventListener("load", () => resolve(image), { once: true });
-    image.addEventListener("error", () => reject(new Error("Image could not be decoded")), {
-      once: true,
-    });
-    image.src = source;
-  });
+export async function loadImage(source: string) {
+  const image = new Image();
+  image.src = source;
+  await image.decode();
+  return image;
 }
 
 export class UnsupportedCanvasFormatError extends Error {}

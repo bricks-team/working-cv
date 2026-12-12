@@ -1,6 +1,6 @@
 import type { CvPosition } from "@working-cv/cv-document";
 import { Box, Button, Dialog, HStack, Switch, VStack } from "@working-cv/design-system";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { ExperienceTimeline } from "~/components/experience-timeline";
 import { m } from "~/paraglide/messages";
 
@@ -15,20 +15,8 @@ export function ExperienceTimelineSetting({
   positions,
   visible,
 }: ExperienceTimelineSettingProps) {
-  const [updating, setUpdating] = useState(false);
+  const [pending, setPending] = useState<boolean | null>(null);
   const title = m.profile_form_experience_timeline_preview_title();
-
-  const updateVisibility = useCallback(
-    async (nextVisible: boolean) => {
-      setUpdating(true);
-      try {
-        await onChange(nextVisible);
-      } finally {
-        setUpdating(false);
-      }
-    },
-    [onChange],
-  );
 
   return (
     <Dialog.Root>
@@ -46,10 +34,13 @@ export function ExperienceTimelineSetting({
           </Box>
           <Switch
             aria-label={m.profile_form_experience_timeline()}
-            checked={visible}
+            checked={pending ?? visible}
             data-telemetry-click="dashboard.experience_timeline.visibility"
-            disabled={updating}
-            onCheckedChange={(checked) => void updateVisibility(checked)}
+            disabled={pending !== null}
+            onCheckedChange={(checked) => {
+              setPending(checked);
+              void onChange(checked).finally(() => setPending(null));
+            }}
           />
         </HStack>
         <Dialog.Trigger

@@ -1,7 +1,7 @@
 import { graphql } from "react-relay";
 
 export const dashboardQueryDocument = graphql`
-  query DashboardQuery($resumeId: ID) {
+  query DashboardQuery($resumeId: ID, $editing: Boolean = true) {
     viewer {
       publicationResumeId
       savedVersions {
@@ -33,7 +33,7 @@ export const dashboardContentFragment = graphql`
       version
     }
     publicSnapshot {
-      payload
+      payload @include(if: $editing)
       documentRevision
       discoverable
       publicUrlEnabled

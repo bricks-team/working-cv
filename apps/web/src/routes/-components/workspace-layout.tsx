@@ -12,7 +12,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { Suspense, useReducer, useState, type ReactNode } from "react";
+import { Suspense, useMemo, useReducer, useState, type ReactNode } from "react";
 import { MyCvPending } from "./my-cv-pending";
 import { ErrorContent } from "~/components/error-content";
 import { routes } from "~/constants/routes";
@@ -97,13 +97,29 @@ function WorkspaceNavigation({
   readonly identity: WorkspaceIdentity;
   readonly resume?: string;
 }) {
+  const editing = useRouterState({
+    select: ({ location }) => location.pathname === routes.dashboard,
+  });
   const data = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    { resumeId: resume },
+    { resumeId: resume, editing },
     { fetchKey, fetchPolicy: "store-and-network" },
   );
   const stored = data.viewer?.document;
-  const document = stored ? parseCvDocumentPayload(stored.payload, stored.version) : undefined;
+  const payload = stored?.payload;
+  const version = stored?.version;
+  const parsed = useMemo(
+    () =>
+      payload !== undefined && version !== undefined
+        ? {
+            payload,
+            version,
+            document: parseCvDocumentPayload(payload, version),
+          }
+        : undefined,
+    [payload, version],
+  );
+  const document = parsed?.document;
   const previewDocument =
     document?.profile ||
     document?.positions.length ||
@@ -119,6 +135,7 @@ function WorkspaceNavigation({
       value={{
         ...identity,
         previewDocument,
+        parsed,
         publicationResumeId: data.viewer?.publicationResumeId ?? undefined,
       }}
     >

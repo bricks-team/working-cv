@@ -94,7 +94,7 @@ export function ProfileForm({
       if (saved !== false) changes.saved(value);
     },
   });
-  const values = useStore(form.store, (state) => state.values);
+  const profileLinks = useStore(form.store, (state) => state.values.links);
   const saving = useStore(form.store, (state) => state.isSubmitting);
   useUnsavedWork("saving:profile", saving || avatarBusy);
 
@@ -141,7 +141,9 @@ export function ProfileForm({
         void form.handleSubmit();
       }}
     >
-      <ChangesTracker values={values} track={changes.track} />
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => <ChangesTracker values={values} track={changes.track} />}
+      </form.Subscribe>
       <VStack inert={saving || undefined} className="p-dimension-5" gap="x5">
         <HStack align="center" gap="x3" wrap="wrap">
           <HStack align="center" className="min-w-0 flex-auto" gap="x3">
@@ -231,57 +233,77 @@ export function ProfileForm({
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId={`${idPrefix}displayName`}>
               <Field.Label>{m.profile_form_display_name()}</Field.Label>
-              <TextField
-                onChange={(e) => form.setFieldValue("displayName", e.target.value)}
-                stretch
-                type="text"
-                value={values.displayName}
-              />
+              <form.Field name="displayName">
+                {(field) => (
+                  <TextField
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    stretch
+                    type="text"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
             </Field.Root>
             <Field.Root controlId={`${idPrefix}headline`}>
               <Field.Label>{m.profile_form_headline()}</Field.Label>
-              <TextField
-                onChange={(e) => form.setFieldValue("headline", e.target.value)}
-                placeholder={m.profile_form_headline_placeholder()}
-                stretch
-                type="text"
-                value={values.headline}
-              />
+              <form.Field name="headline">
+                {(field) => (
+                  <TextField
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder={m.profile_form_headline_placeholder()}
+                    stretch
+                    type="text"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
             </Field.Root>
           </Grid>
 
           <Field.Root controlId={`${idPrefix}bio`}>
             <MarkdownFieldHeader label={m.profile_form_bio()} />
-            <Textarea
-              onChange={(e) => form.setFieldValue("bio", e.target.value)}
-              rows={3}
-              stretch
-              value={values.bio}
-            />
+            <form.Field name="bio">
+              {(field) => (
+                <Textarea
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  rows={3}
+                  stretch
+                  value={field.state.value}
+                />
+              )}
+            </form.Field>
           </Field.Root>
 
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId={`${idPrefix}phone`}>
               <Field.Label>{m.profile_form_phone()}</Field.Label>
-              <TextField
-                onChange={(e) => form.setFieldValue("phone", e.target.value)}
-                placeholder={m.profile_form_phone_placeholder()}
-                stretch
-                type="tel"
-                value={values.phone}
-              />
+              <form.Field name="phone">
+                {(field) => (
+                  <TextField
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder={m.profile_form_phone_placeholder()}
+                    stretch
+                    type="tel"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
             </Field.Root>
             <Field.Root controlId={`${idPrefix}email`}>
               <Field.Label>{m.profile_form_email()}</Field.Label>
-              <TextField
-                aria-describedby={`${idPrefix}email-description`}
-                autoComplete="off"
-                maxLength={254}
-                onChange={(event) => form.setFieldValue("email", event.target.value)}
-                stretch
-                type="email"
-                value={values.email}
-              />
+              <form.Field name="email">
+                {(field) => (
+                  <TextField
+                    aria-describedby={`${idPrefix}email-description`}
+                    autoComplete="off"
+                    maxLength={254}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    stretch
+                    type="email"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
               <Field.Footer>
                 <Field.Description id={`${idPrefix}email-description`}>
                   {m.profile_form_email_description()}
@@ -293,24 +315,32 @@ export function ProfileForm({
           <Grid className="sm:grid-cols-2" gap="x4">
             <Field.Root controlId={`${idPrefix}contactLocation`}>
               <Field.Label>{m.profile_form_location()}</Field.Label>
-              <TextField
-                maxLength={cvContactLocationMaxLength}
-                onChange={(e) => form.setFieldValue("contactLocation", e.target.value)}
-                placeholder={m.profile_form_location_placeholder()}
-                stretch
-                type="text"
-                value={values.contactLocation}
-              />
+              <form.Field name="contactLocation">
+                {(field) => (
+                  <TextField
+                    maxLength={cvContactLocationMaxLength}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder={m.profile_form_location_placeholder()}
+                    stretch
+                    type="text"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
             </Field.Root>
             <Field.Root controlId={`${idPrefix}website`}>
               <Field.Label>{m.profile_form_website()}</Field.Label>
-              <TextField
-                onChange={(e) => form.setFieldValue("website", e.target.value)}
-                placeholder={m.profile_form_website_placeholder()}
-                stretch
-                type="url"
-                value={values.website}
-              />
+              <form.Field name="website">
+                {(field) => (
+                  <TextField
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder={m.profile_form_website_placeholder()}
+                    stretch
+                    type="url"
+                    value={field.state.value}
+                  />
+                )}
+              </form.Field>
             </Field.Root>
           </Grid>
         </VStack>
@@ -340,9 +370,9 @@ export function ProfileForm({
                 <Button.Label>{m.profile_form_add_link()}</Button.Label>
               </Button>
             </HStack>
-            {values.links.length > 0 ? (
+            {profileLinks.length > 0 ? (
               <SortableList
-                items={values.links}
+                items={profileLinks}
                 keyExtractor={(link) => String(link._id)}
                 onReorder={(from, to) =>
                   form.setFieldValue("links", (links) => arrayMove(links, from, to))
@@ -419,7 +449,7 @@ export function ProfileForm({
 
       <ProfileLinkDialog
         key={linkDialog?.session}
-        initial={values.links.find((link) => link._id === linkDialog?.linkId)}
+        initial={profileLinks.find((link) => link._id === linkDialog?.linkId)}
         mode={linkDialog?.linkId === undefined ? "add" : "edit"}
         open={linkDialog?.open ?? false}
         onClose={() => setLinkDialog((current) => current && { ...current, open: false })}
