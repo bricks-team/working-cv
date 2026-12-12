@@ -1,7 +1,9 @@
+import { Link } from "@tanstack/react-router";
 import { resolveCvSectionLayout, type CvDocument } from "@working-cv/cv-document";
 import { CheckIcon } from "@working-cv/icon";
 import { useId } from "react";
 import { Box, Button } from "@working-cv/design-system";
+import { routes } from "~/constants/routes";
 import { cvCompletionSteps } from "~/lib/cv-review";
 import { m } from "~/paraglide/messages";
 import type { DashboardEditorSection } from "./dashboard-sections";
@@ -86,9 +88,13 @@ export function DashboardPreviewTools({
             </li>
           ))}
         </ul>
-        <p className="mt-dimension-2 text-body-small text-foreground-muted">
+        <Button.Link
+          className="mt-dimension-2"
+          render={<Link to={routes.dashboard} search={{ section: "settings", tab: "data" }} />}
+          variant="outline"
+        >
           {m.dashboard_onboarding_import()}
-        </p>
+        </Button.Link>
       </section>
     </Box>
   );

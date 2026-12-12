@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { getLocale, overwriteGetLocale } from "../apps/web/src/paraglide/runtime.js";
 import { CvView } from "../apps/web/src/components/cv-view.tsx";
+import { DashboardPreviewTools } from "../apps/web/src/routes/dashboard/-components/dashboard-preview-tools.tsx";
 import { DashboardPanelSkeleton } from "../apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx";
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { Route } from "../apps/web/src/routes/_workspace.tsx";
@@ -35,6 +37,28 @@ await test("link-behavior", () => {
   assert.deepEqual(Route.options.validateSearch({ resume: "second" }), { resume: "second" });
   for (const to of ["/me", "/insights", "/mcp"]) {
     assert.equal(router.buildLocation({ to, search: {} }).href, to + "?resume=second");
+  }
+  const original = getLocale;
+  try {
+    overwriteGetLocale(() => "en");
+    const checklist = renderToStaticMarkup(
+      createElement(
+        RouterContextProvider,
+        { router },
+        createElement(DashboardPreviewTools, {
+          document: createEmptyCvDocument(),
+          onSectionChange: assert.fail,
+        }),
+      ),
+    );
+    const destination = router.buildLocation({
+      to: "/dashboard",
+      search: { section: "settings", tab: "data" },
+    });
+    assert.equal(destination.search.resume, "second");
+    assert.ok(checklist.includes(`href="${destination.href.replaceAll("&", "&amp;")}"`));
+  } finally {
+    overwriteGetLocale(original);
   }
 });
 

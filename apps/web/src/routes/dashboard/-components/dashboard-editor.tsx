@@ -481,35 +481,41 @@ function DashboardEditorContent({
 
   const deletion = match(actions.pendingDelete)
     .with({ type: "certification" }, ({ id }) => ({
+      section: m.dashboard_certifications(),
       title: m.dashboard_confirm_delete_certification(),
       message: certifications.find((item) => item.id === id)?.name,
     }))
     .with({ type: "paper" }, ({ id }) => ({
+      section: m.dashboard_papers(),
       title: m.dashboard_confirm_delete_paper(),
       message: papers.find((item) => item.id === id)?.title,
     }))
     .with({ type: "award" }, ({ id }) => ({
+      section: m.cv_awards(),
       title: m.dashboard_confirm_delete_award(),
       message: awards.find((item) => item.id === id)?.title,
     }))
     .with({ type: "education" }, ({ id }) => ({
+      section: m.dashboard_education(),
       title: m.dashboard_confirm_delete_education(),
       message: educations.find((item) => item.id === id)?.institution,
     }))
     .with({ type: "position" }, ({ id }) => {
       const position = positions.find((item) => item.id === id);
       return {
+        section: m.dashboard_experience(),
         title: m.dashboard_confirm_delete_position(),
         message: position && [position.company, position.role].join(" · "),
       };
     })
     .with({ type: "project" }, ({ id }) => {
       const project = projects.find((item) => item.id === id);
+      const isContribution = project?.section === "openSource";
       return {
-        title:
-          project?.section === "openSource"
-            ? m.dashboard_confirm_delete_contribution()
-            : m.dashboard_confirm_delete_project(),
+        section: isContribution ? m.cv_open_source() : m.dashboard_projects(),
+        title: isContribution
+          ? m.dashboard_confirm_delete_contribution()
+          : m.dashboard_confirm_delete_project(),
         message: project?.title,
       };
     })
@@ -580,6 +586,7 @@ function DashboardEditorContent({
 
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}
+        closeLabel={deletion ? m.dashboard_confirm_delete_close({ section: deletion.section }) : ""}
         confirmLabel={m.dashboard_confirm_delete()}
         message={deletion?.message ?? ""}
         onCancel={actions.cancelDelete}

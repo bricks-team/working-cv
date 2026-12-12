@@ -3,6 +3,7 @@ import { useState } from "react";
 
 interface ConfirmModalProps {
   cancelLabel: string;
+  closeLabel: string;
   confirmLabel: string;
   message: string;
   onCancel: () => void;
@@ -13,6 +14,7 @@ interface ConfirmModalProps {
 
 export function ConfirmModal({
   cancelLabel,
+  closeLabel,
   confirmLabel,
   message,
   onCancel,
@@ -20,10 +22,13 @@ export function ConfirmModal({
   open,
   title,
 }: ConfirmModalProps) {
-  const [retained, setRetained] = useState({ message, title });
+  const [retained, setRetained] = useState({ closeLabel, message, title });
 
-  if (open && (message !== retained.message || title !== retained.title))
-    setRetained({ message, title });
+  if (
+    open &&
+    (closeLabel !== retained.closeLabel || message !== retained.message || title !== retained.title)
+  )
+    setRetained({ closeLabel, message, title });
 
   return (
     <Dialog
@@ -35,7 +40,7 @@ export function ConfirmModal({
       open={open}
     >
       <Dialog.Content size="small">
-        <Dialog.Close />
+        <Dialog.Close aria-label={open ? closeLabel : retained.closeLabel} />
         <Dialog.Header>
           <Dialog.Title>{open ? title : retained.title}</Dialog.Title>
         </Dialog.Header>

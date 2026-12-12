@@ -16,6 +16,7 @@ export function ExperienceTimelineSetting({
   visible,
 }: ExperienceTimelineSettingProps) {
   const [updating, setUpdating] = useState(false);
+  const title = m.profile_form_experience_timeline_preview_title();
 
   const updateVisibility = useCallback(
     async (nextVisible: boolean) => {
@@ -39,7 +40,7 @@ export function ExperienceTimelineSetting({
         <HStack align="start" gap="x4" justify="between">
           <Box className="min-w-0 flex-1">
             <p className="text-label font-medium">{m.profile_form_experience_timeline()}</p>
-            <p className="mt-dimension-1 text-body-small text-foreground-muted">
+            <p className="mt-dimension-1 text-body-small text-foreground-muted break-keep wrap-anywhere">
               {m.profile_form_experience_timeline_description()}
             </p>
           </Box>
@@ -67,9 +68,9 @@ export function ExperienceTimelineSetting({
       </VStack>
 
       <Dialog.Content size="medium">
-        <Dialog.Close />
+        <Dialog.Close aria-label={m.accessibility_dialog_close({ title })} />
         <Dialog.Header>
-          <Dialog.Title>{m.profile_form_experience_timeline_preview_title()}</Dialog.Title>
+          <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Description>
             {m.profile_form_experience_timeline_preview_description()}
           </Dialog.Description>

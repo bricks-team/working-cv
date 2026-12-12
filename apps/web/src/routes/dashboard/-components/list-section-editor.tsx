@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Callout,
+  cn,
   Dialog,
   EmptyState,
   HStack,
@@ -37,7 +38,7 @@ interface ListSectionEditorProps<TItem extends ListItem> {
   readonly addLabel: string;
   readonly editLabel: string;
   readonly emptyLabel: string;
-  readonly getDescription?: (item: TItem) => string | null;
+  readonly getDescription?: (item: TItem) => ReactNode;
   readonly getMetadata?: (item: TItem) => string | null;
   readonly getTitle: (item: TItem) => string;
   readonly items: TItem[];
@@ -138,7 +139,12 @@ export function ListSectionEditor<TItem extends ListItem>({
                           ) : null}
                         </HStack>
                         {description ? (
-                          <span className="line-clamp-2 text-caption text-text-tertiary leading-4">
+                          <span
+                            className={cn(
+                              "text-caption text-text-tertiary leading-4",
+                              typeof description === "string" && "line-clamp-2",
+                            )}
+                          >
                             {description}
                           </span>
                         ) : null}

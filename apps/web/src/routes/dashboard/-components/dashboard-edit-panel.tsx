@@ -183,17 +183,23 @@ export function DashboardEditPanel({
                   addLabel={m.dashboard_add_education()}
                   editLabel={m.education_form_update()}
                   emptyLabel={m.cv_empty_education()}
-                  getDescription={(education) =>
-                    [
-                      education.degree,
-                      education.fieldOfStudy,
-                      education.doubleMajor
-                        ? `${m.education_form_double_major()}: ${education.doubleMajor}`
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || null
-                  }
+                  getDescription={({ degree, fieldOfStudy, doubleMajor }) => {
+                    const primary = [degree, fieldOfStudy].filter(Boolean).join(" · ");
+                    if (!primary && !doubleMajor) return null;
+                    return (
+                      <span className="break-keep">
+                        {primary}
+                        {primary && doubleMajor ? (
+                          <span className="hidden @lg:inline"> · </span>
+                        ) : null}
+                        {doubleMajor ? (
+                          <span className="block max-w-full align-top @lg:inline-block">
+                            {m.education_form_double_major()}: {doubleMajor}
+                          </span>
+                        ) : null}
+                      </span>
+                    );
+                  }}
                   getMetadata={(education) =>
                     formatCvDateRange(education, m.cv_present(), {
                       durationLabel: formatCvDuration,

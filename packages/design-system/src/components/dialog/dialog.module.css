@@ -1,11 +1,5 @@
-.scrollHint:has(~ [data-dialog-footer]) {
-  background-image:
-    linear-gradient(var(--background-layer-elevated), var(--background-layer-elevated)),
-    linear-gradient(transparent, var(--stroke-neutral));
-  background-position: bottom;
-  background-size:
-    100% var(--dimension-5),
-    100% var(--dimension-3);
-  background-repeat: no-repeat;
-  background-attachment: local, scroll;
+.scrollHint ~ [data-dialog-footer] {
+  position: relative;
+  box-shadow: 0 calc(-1 * var(--dimension-1)) var(--dimension-4)
+    color-mix(in srgb, var(--foreground-neutral) 16%, transparent);
 }

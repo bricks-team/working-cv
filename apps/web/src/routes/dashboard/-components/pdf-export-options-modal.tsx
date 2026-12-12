@@ -169,7 +169,14 @@ function AppearanceOptions({
             );
           })}
         </RadioGroup.Root>
-        <details className="mt-dimension-4">
+        <details
+          className="mt-dimension-4 scroll-mb-dimension-5"
+          onToggle={({ currentTarget }) => {
+            if (currentTarget.open) {
+              currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+          }}
+        >
           <summary className="mb-dimension-2 cursor-pointer select-none text-label font-medium">
             {m.profile_form_export_pdf_appearance_preview()}
           </summary>

@@ -3,6 +3,7 @@ import { CloseIcon } from "@working-cv/icon";
 import {
   createContext,
   forwardRef,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -139,8 +140,18 @@ const Header = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
 Header.displayName = "Dialog.Header";
 
 const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(
-  ({ className, onScroll, ...props }, ref) => {
+  ({ children, className, onScroll, ...props }, ref) => {
     const { setBodyScrolled } = useContext(DialogBodyScrollContext);
+    const [hasMoreBelow, setHasMoreBelow] = useState(false);
+    const observeEnd = useCallback((end: HTMLDivElement | null) => {
+      if (!end) return;
+      const observer = new IntersectionObserver(
+        (entries) => setHasMoreBelow(!entries.at(-1)?.isIntersecting),
+        { root: end.parentElement },
+      );
+      observer.observe(end);
+      return () => observer.disconnect();
+    }, []);
     const handleScroll: UIEventHandler<HTMLDivElement> = (event) => {
       setBodyScrolled(event.currentTarget.scrollTop > 0);
       onScroll?.(event);
@@ -150,14 +161,17 @@ const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(
       <Box
         data-dialog-body=""
         className={cn(
-          styles.scrollHint,
+          hasMoreBelow && styles.scrollHint,
           "min-h-0 flex-1 overflow-y-auto overscroll-contain px-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
           className,
         )}
         onScroll={handleScroll}
         ref={ref}
         {...props}
-      />
+      >
+        {children}
+        <div aria-hidden="true" ref={observeEnd} />
+      </Box>
     );
   },
 );

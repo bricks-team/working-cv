@@ -5,25 +5,12 @@ import {
 } from "@cloudflare/workers-oauth-provider";
 import { getActiveSession } from "./auth";
 import { parseServerEnv, type ServerBindings } from "./env";
+import { resolveRequestLocale } from "./language-preference";
 import { hasLegalAcceptance } from "./legal-acceptance";
 import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_SCOPES } from "./oauth-permissions";
-import {
-  renderOAuthConsentPage,
-  renderOAuthErrorPage,
-  renderOAuthPage,
-} from "./oauth-consent-page";
+import { renderOAuthConsentPage, renderOAuthErrorPage } from "./oauth-consent-page";
 
 export const OAUTH_AUTHORIZE_ROUTE = "/oauth/authorize";
-
-function authorizationErrorResponse(error: AuthorizationError) {
-  if (!error.redirectUri) return renderOAuthErrorPage(error.description);
-  const redirect = new URL(error.redirectUri);
-  redirect.searchParams.set("error", error.code);
-  redirect.searchParams.set("error_description", error.description);
-  if (error.state) redirect.searchParams.set("state", error.state);
-  if (error.issuer) redirect.searchParams.set("iss", error.issuer);
-  return Response.redirect(redirect, 302);
-}
 
 function denyAuthorization(request: AuthRequest) {
   const redirect = new URL(request.redirectUri);
@@ -54,8 +41,22 @@ export function createOAuthAuthorizationHandler(
       try {
         oauthRequest = await oauth.parseAuthRequest(request);
       } catch (error) {
-        if (error instanceof AuthorizationError) return authorizationErrorResponse(error);
-        throw error;
+        if (!(error instanceof AuthorizationError)) throw error;
+        if (error.redirectUri) {
+          const redirect = new URL(error.redirectUri);
+          redirect.searchParams.set("error", error.code);
+          redirect.searchParams.set("error_description", error.description);
+          if (error.state) redirect.searchParams.set("state", error.state);
+          if (error.issuer) redirect.searchParams.set("iss", error.issuer);
+          return Response.redirect(redirect, 302);
+        }
+        const session = request.headers.has("cookie")
+          ? await getActiveSession(bindings, request.headers).catch(() => null)
+          : null;
+        return renderOAuthErrorPage(
+          resolveRequestLocale(request.headers, session?.user.preferredLocale),
+          "invalidRequest",
+        );
       }
 
       const session = await getActiveSession(bindings, request.headers);
@@ -76,7 +77,8 @@ export function createOAuthAuthorizationHandler(
       }
 
       const client = await oauth.lookupClient(oauthRequest.clientId);
-      if (!client) return renderOAuthPage("<h1>Unknown OAuth client</h1>", 400);
+      const locale = resolveRequestLocale(request.headers, session.user.preferredLocale);
+      if (!client) return renderOAuthErrorPage(locale, "unknownClient");
       const requestedScopes = (
         oauthRequest.scope.length === 0 ? [MCP_READ_SCOPE, MCP_EDIT_SCOPE] : oauthRequest.scope
       ).filter((scope) => MCP_SCOPES.includes(scope as (typeof MCP_SCOPES)[number]));
@@ -85,6 +87,7 @@ export function createOAuthAuthorizationHandler(
         return renderOAuthConsentPage({
           clientName: client.clientName ?? oauthRequest.clientId,
           email: session.user.email,
+          locale,
           scopes: requestedScopes,
           redirectOrigin: new URL(oauthRequest.redirectUri).origin,
         });
@@ -101,10 +104,7 @@ export function createOAuthAuthorizationHandler(
           scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE || selectedScopes.includes(scope),
       );
       if (approvedScopes.length === 0) {
-        return renderOAuthPage(
-          '<h1>No permissions selected</h1><p class="lede">Go back and select a permission, or deny the request.</p>',
-          400,
-        );
+        return renderOAuthErrorPage(locale, "noPermissions");
       }
 
       const { redirectTo } = await oauth.completeAuthorization({
