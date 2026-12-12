@@ -2,10 +2,7 @@
 
 ## Decision
 
-During login and account updates, the server collects allowlisted provider avatars into generation-specific R2 objects at `avatars/<userId>/<generationUUID>`.
-Managed URLs use the API origin and `/avatars/<userId>?v=<generationUUID>`.
-Serve only a completed generation matching both the current account URL and avatar_object registry.
-Keep existing managed URLs unchanged. Leave external URLs unchanged when their host is unsupported or collection fails.
+Provider avatars use generation-specific managed copies when collection succeeds. Unsupported or failed imports retain the existing URL.
 
 ## Rationale
 

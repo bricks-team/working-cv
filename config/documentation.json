@@ -5,40 +5,16 @@
       "owner": "self"
     },
     {
-      "pattern": "DESIGN.md",
-      "owner": "self"
-    },
-    {
-      "pattern": "docs/README.md",
-      "owner": "docs/technical-writing.md"
-    },
-    {
       "pattern": "docs/*.md",
       "owner": "self"
-    },
-    {
-      "pattern": "research/README.md",
-      "owner": "self"
-    },
-    {
-      "pattern": "research/template.md",
-      "owner": "research/README.md"
     },
     {
       "pattern": "research/{external,internal}/**/*.md",
       "owner": "self"
     },
     {
-      "pattern": "specs/README.md",
-      "owner": "docs/technical-writing.md"
-    },
-    {
-      "pattern": "specs/*.md",
-      "owner": "self"
-    },
-    {
       "pattern": ".github/**/*.md",
-      "owner": "docs/issue-workflow.md"
+      "owner": "self"
     },
     {
       "pattern": "apps/web/public/llms.txt",

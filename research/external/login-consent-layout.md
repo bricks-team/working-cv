@@ -9,14 +9,11 @@
 
 ## Adopt
 
-- Follow Carbon's long-label guidance. Align checkboxes with the first line of each label.
-- Follow GOV.UK's consent guidance. Make labels clickable and leave consent checkboxes clear by default.
-- Separate consent and the next action with spacing.
+First-line alignment keeps a checkbox associated with the start of a wrapping consent label.
 
 ## Do Not Adopt
 
-- Use local tokens rather than external fonts, colors, or checkbox sizes.
-- Do not replace explicit consent with the login action or omit terms.
+Login alone does not establish consent. External typography, colors and dimensions are not part of the pattern.
 
 ## Provenance
 

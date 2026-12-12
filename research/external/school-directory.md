@@ -87,13 +87,7 @@
 
 ## Adopt
 
-- Verify Korean institutions through official government listings and confirm current names on school sites.
-- Cross-check US, Japanese, and Chinese schools with their education authorities and official institution sites.
-- Select recognized institutions across Korea, North America, Europe, Asia, Oceania, and Latin America. Do not reproduce rankings.
-- Distinguish vocational colleges, high schools, and non-degree programs as vocational, high-school, and other.
-- Register education providers only after verifying their current name and operator on official sites.
-- Link education to school IDs only after directory selection. Preserve free text and selected-name snapshots after later renaming.
-- Restrict status, type, source, and name-kind values. Require provenance fields with NOT NULL and CHECK constraints.
+Recognition of an institution and verification of an individual's education are distinct questions.
 
 ## Do Not Adopt
 

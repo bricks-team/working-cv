@@ -8,14 +8,11 @@
 
 ## Adopt
 
-- Use the primitive's CSS variables for toast height and stack position.
-- Animate stack movement, entry, and exit with transform and opacity only.
-- Preserve focus and hover pause, F6 navigation, and swipe dismissal.
+Stack motion must not obscure notification text or disrupt keyboard access.
 
 ## Do Not Adopt
 
-- Do not shrink overlapping notifications in ways that hide information.
-- Do not copy external colors, spacing, shadows, or class names.
+Shrinking stacked messages can obscure text. External styles and class names are outside the review.
 
 ## Provenance
 

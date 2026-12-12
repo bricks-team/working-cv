@@ -31,16 +31,4 @@ To override the API URL for one run, set `VITE_SERVER_URL` in the shell before s
 Keep the API and allowed web origins consistent.
 Never put server secrets in a `VITE_` variable.
 
-## Run the workspaces
-
-Run `bun run dev` to start the API, web application, and Storybook.
-
-| Workspace | Command                                      | Address                 |
-| --------- | -------------------------------------------- | ----------------------- |
-| API       | `bun run --filter @working-cv/server dev`    | `http://localhost:8787` |
-| Web       | `bun run --filter @working-cv/web dev`       | `http://localhost:3000` |
-| Storybook | `bun run --filter @working-cv/storybook dev` | `http://localhost:6006` |
-
-Follow the [browser verification contract](QUALITY.md#browser-evidence).
-Follow [quality](QUALITY.md) for verification and dependency maintenance.
-Follow [operations](OPERATIONS.md) for remote deployment and recovery.
+Run `bun run dev`. See [operations](OPERATIONS.md) for deployment and recovery.

@@ -85,14 +85,7 @@
 
 ## Adopt
 
-- Link experience to a company ID only after directory selection. Preserve free-text names and selected-name snapshots.
-- Show logos only for approved, unexpired rows. Require source revision, individual license, brand guidance, and review dates.
-- Use only independently permitted official symbols beside company names. Preserve Figma full-color icons and Atlassian brand-color marks unchanged.
-- Check SVG hashes and active content before R2 replication. Serve approved SVG only at fixed company paths with SVG media types.
-- Curate names and websites from official sites. Use OpenDART to cross-check Korean disclosure entities.
-- Select international companies with official sites and plausible local experience use. Do not reproduce rankings.
-- Prefer familiar experience-entry names and retain legal or brand aliases.
-- Use search priority only for stable exact-match and language ordering. Preserve name snapshots after later company renaming.
+A directory match identifies a company, not permission to display its logo.
 
 ## Do Not Adopt
 

@@ -13,22 +13,11 @@
 
 ## Adopt
 
-- Generate a client PDF Blob. Load the PDF engine and fonts only after export intent.
-- Register Fontsource V5 Japanese, Simplified Chinese, and Traditional Chinese WOFF files, with full Pretendard fallback for Latin and Korean text.
-- Register Pretendard for selectable Korean and English text on A4 pages.
-- Derive the delta-encoded character map from the compact Pretendard 1.3.9 WOFF.
-- On supported iOS and iPadOS devices, wrap the Blob in a File for the operating system share sheet.
-- Android Chrome uses Blob URL downloads regardless of native file-sharing support.
-- Other unsupported environments use an attached download link. Delay URL revocation until download starts.
-- Patch binary-image detection to use `ArrayBuffer.isView()`. Node Buffer also follows this branch without a browser Buffer global.
-- Fetch public R2 avatars without credentials and embed them as data URLs.
-- Include OAuth avatars only after server collection into R2. If collection fails or the URL remains external, export without that image.
+Local fonts make exported text selectable without depending on a third-party font server during export.
 
 ## Do Not Adopt
 
-- Keep local design-system controls rather than renderer download UI.
-- Do not depend on runtime external font URLs or capture the document as an image.
-- Check `navigator.canShare()` rather than guessing file-sharing support.
+Image capture loses selectable text. File sharing depends on the browser's capability for the actual file.
 
 ## Provenance
 

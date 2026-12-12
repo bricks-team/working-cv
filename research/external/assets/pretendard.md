@@ -10,15 +10,11 @@
 
 ## Adopt
 
-- Bundle the variable dynamic-subset stylesheet from pinned `pretendard@1.3.9` and serve it from the same origin.
-- Let the browser fetch only the character subsets that the page needs. Keep Korean and system fallbacks after `Pretendard Variable`.
-- Use `font-display: optional` so a late font download does not shift text that already uses a fallback.
-- Verify layout shifts when font requests fail.
+Optional font display avoids late layout shifts. Subsets keep unused scripts off the critical path.
 
 ## Do Not Adopt
 
-- Do not use latest-version URLs, blocking JavaScript loaders, or unmeasured metric overrides.
-- Do not copy font binaries without a license review.
+Unpinned URLs and blocking loaders defeat the delivery strategy. Font redistribution requires a license review.
 
 ## Provenance
 
@@ -30,4 +26,3 @@
 - `apps/web/src/routes/__root.tsx`
 - `apps/web/postcss.config.mjs`
 - `packages/design-system/tokens/scale.css`
-- `DESIGN.md`

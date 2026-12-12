@@ -9,16 +9,11 @@
 
 ## Adopt
 
-- Remote rotation separates SQL from parameters through the D1 Query API. Returned rows establish compare-and-update success.
-- Read Wrangler authentication inside the child process and suppress credential output and disk logs.
-- Resolve the target database from repository configuration. Require an explicit account selection when multiple accounts exist.
-- Match previous ciphertext and version before updating. Keep documents and tokens out of diagnostics.
+Bound parameters keep private payloads out of command arguments. Concurrent changes can invalidate a rotation read.
 
 ## Do Not Adopt
 
-- Remote import statistics are not SELECT or RETURNING rows.
-- Do not put document bodies in command arguments or remote SQL literals.
-- Local Wrangler uses restricted temporary SQL files. Runtime requests use D1 bindings. Only operational scripts use REST.
+Import statistics are not query results. Command arguments and SQL literals can expose document bodies.
 
 ## Provenance
 

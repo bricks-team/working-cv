@@ -13,18 +13,11 @@
 
 ## Adopt
 
-- Keep named presets together with HEX input and a color picker, following Mobbin's public color-exploration principle.
-- Separate document colors from application themes. Show text, separators, and tags in document previews and small preset previews.
-- Include light and dark choices. Define local colors and preset counts independently.
-- Distinguish public background from PDF paper color. PDF previews show only printed elements, following the scope distinction in Google Docs.
-- Apply WCAG's 4.5:1 contrast threshold to body and supporting text. Compute relative luminance and correct text colors for user-selected backgrounds.
+Document colors express the owner's choices. Application chrome and printed paper have different contrast requirements.
 
 ## Do Not Adopt
 
-- Unavailable Mobbin application screens do not establish verified settings behavior.
-- Do not adopt Reactive Resume's multi-panel editor, fonts, templates, branding, or arbitrary CSS.
-- Omit PDF circle, dot, and corner decorations under the user's local document-focused decision. Do not generalize it as an external rule.
-- Do not weaken text contrast to reproduce another interface.
+Unavailable Mobbin screens are not evidence. Omitting PDF ornament is a local choice, not an external rule.
 
 ## Provenance
 
@@ -35,7 +28,6 @@
 
 ## Local Evidence
 
-- `DESIGN.md`
 - `apps/web/src/routes/dashboard/-components/theme-settings.tsx`
 - `apps/web/src/components/cv-theme-preview.tsx`
 - `apps/web/src/routes/dashboard/-components/pdf-export-options-modal.tsx`

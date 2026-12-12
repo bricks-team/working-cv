@@ -24,26 +24,11 @@
 
 ## Adopt
 
-- D1 aggregates own displayed cumulative counts. Analytics Engine sampling and three-month retention make it unsuitable as that source.
-- Update daily rows instead of retaining raw events. D1 documentation does not define a per-second write ceiling.
-- Use a fresh 32-byte random salt per day for SHA-256 visitor hashes. Expire salts and hashes together.
-- Do not derive daily salts from a persistent server secret, which would permit past-hash reconstruction.
-- Include the owner ID to prevent correlation across CVs. Random salt rotation alone does not establish legal anonymity.
-- Use separate hourly deduplication keys. Compute window visitors with count-distinct rather than summing hourly counts.
-- Rotation means a returning visitor counts again across UTC days. Plausible has the same limitation.
-- Do not store raw IPs or User-Agents. Unsalted IPv4 hashes are reversible over the small address space.
-- Retain hashes only to detect repeat visits. Run deletion on a schedule. Do not make retention depend on traffic or make the first request clean up data.
-- Exclude prefetch headers, bots, and the owner. Repeat visits still count as views.
-- Combine public User-Agent detection with Cloudflare verified-bot signals. Do not depend on Enterprise-only bot scores.
-- Missing bot metadata alone does not exclude a request. Honor Do Not Track and Global Privacy Control.
-- Owners see aggregate counts only. Apply HTML no-transform to prevent automatic third-party analytics script injection.
+Sampled analytics cannot provide exact owner-facing totals. Daily salts limit cross-day linkage.
 
 ## Do Not Adopt
 
-- Do not use account-only Web Analytics or zone GraphQL Analytics for owner-facing counts.
-- Do not add analytics cookies, localStorage, canvas fingerprints, complete referrers, or navigation histories.
-- IP and User-Agent hashes still require tracking-law review.
-- Do not add Durable Objects or HyperLogLog for traffic that bounded D1 aggregates can handle.
+IP and User-Agent hashes still require legal review. The design excludes tracking cookies, browser fingerprints and navigation histories.
 
 ## Provenance
 

@@ -10,16 +10,11 @@
 
 ## Adopt
 
-- Use browser language when no explicit account preference exists.
-- Persist signed-in language choices on the account and prefer them across devices.
-- FAQ and legal document choices use URL search parameters for reload, sharing, and history.
-- A temporary language choice affects only that document page. Set the root `lang` attribute to the language of the content and navigation.
+Reading one translation does not imply a change to the reader's account preference.
 
 ## Do Not Adopt
 
-- Do not copy external interfaces, text, code, or URL structures.
-- Do not persist document-only choices in account preferences or global cookies.
-- Do not guess unsupported languages or add arbitrary defaults below browser preference.
+Temporary choices do not justify persistent preferences. The review excludes external interfaces, text, code and URL structures.
 
 ## Provenance
 

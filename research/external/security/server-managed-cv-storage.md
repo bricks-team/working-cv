@@ -15,21 +15,11 @@
 
 ## Adopt
 
-- Store private documents in D1 cv_document as AES-256-GCM ciphertext keyed by authenticated owner ID.
-- Use random 96-bit nonces and bind owner ID, document version, and key ID as additional authenticated data.
-- Keep active and previous decryption keys in Worker Secrets, separate from D1.
-- Enforce authentication, authorization, format versions, JSON validity, and size at server and database boundaries.
-- Anonymous reads use only public_cv snapshots created through explicit publication.
-- Retain D1 encryption at rest and TLS alongside application encryption.
-- Record Time Travel bookmarks before operational migrations. Use the paid 30-day window for data-loss recovery only.
-- Public explanations cover encryption, transport, authentication, and access restrictions without revealing key locations or internal configuration.
-- Explain database-only breach protection and the limit against full-system compromise.
+Owner-bound encryption permits recovery across browsers without making a login token a decryption key.
 
 ## Do Not Adopt
 
-- Do not require browser-specific keys or use session or OAuth tokens as encryption keys.
-- Do not expose private payloads through username or Explore queries.
-- Do not call this end-to-end encryption that survives compromise of the Cloudflare account and running Worker.
+Server-managed encryption is not end-to-end encryption. It does not protect against a compromised Worker.
 
 ## Provenance
 

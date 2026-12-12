@@ -20,22 +20,11 @@
 
 ## Adopt
 
-- Compose reusable components from semantic slots and explicit interaction states.
-- Preserve navigation current, disabled, collapsed, focus, and responsive states.
-- Structure persistent feedback with title, description, link, icon, and dismissal.
-- Use snackbars for completion and nearby feedback for errors, with pause and dismissal behavior.
-- Keep badges noninteractive. Separate size, semantic tone, and emphasis.
-- Keep selected dates separate from visible calendar ranges. Initial views prefer selection, explicit default, then today.
-- Short help opens beside field labels on hover, focus, or tap and closes on outside interaction.
-- Skeletons show structure and shimmer. Overlap fade-out and fade-in when content becomes ready.
-- Use separate entrance and exit easing. Reduced motion reveals ready content immediately.
+Semantic slots separate visual roles from a particular palette or external component API.
 
 ## Do Not Adopt
 
-- Do not copy SEED source, recipes, token names, icons, branding, package APIs, or runtime dependencies.
-- Do not add abstractions without a local control or workflow need.
-- Local design, accessibility tests, and source take precedence over external examples.
-- Do not replace the local picker with complete external wheel or calendar runtimes.
+The review excludes SEED source, recipes, token names, icons, branding, package APIs and runtime dependencies.
 
 ## Provenance
 
@@ -43,7 +32,6 @@
 
 ## Local Evidence
 
-- `DESIGN.md`
 - `packages/design-system/src/components/side-navigation/side-navigation.tsx`
 - `packages/design-system/src/components/callout/callout.tsx`
 - `packages/design-system/src/components/snackbar/snackbar.tsx`

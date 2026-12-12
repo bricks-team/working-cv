@@ -72,6 +72,53 @@ function visitEvery(value, callback) {
 
 function checkNode(node, file, violations) {
   if (
+    /^apps\/server\/src\/graphql\/(?:types|mutations|career-workflows)\.ts$/.test(file) &&
+    (node.type === "MemberExpression" || node.type === "OptionalMemberExpression") &&
+    (node.computed ? node.property.value : node.property.name) === "db"
+  ) {
+    report(
+      violations,
+      file,
+      node,
+      "resolver-db",
+      "Use ownerData or a scoped data loader in GraphQL resolvers",
+    );
+  }
+  if (
+    file === "apps/server/src/db/owner-data.ts" &&
+    (node.type === "ArrowFunctionExpression" ||
+      node.type === "ObjectMethod" ||
+      node.type === "FunctionDeclaration") &&
+    node.params.some(
+      (parameter) =>
+        ["userId", "ownerId"].includes(parameter.name) ||
+        parameter.typeAnnotation?.typeAnnotation?.typeName?.name === "SQL",
+    )
+  ) {
+    report(
+      violations,
+      file,
+      node,
+      "owner-input",
+      "Derive the owner from context and build SQL inside the data layer",
+    );
+  }
+  if (
+    file.startsWith("apps/server/src/") &&
+    file !== "apps/server/src/operation-logging.ts" &&
+    (node.type === "CallExpression" || node.type === "OptionalCallExpression") &&
+    node.callee.object?.name === "console" &&
+    node.arguments.some((argument) => argument.type !== "StringLiteral")
+  ) {
+    report(
+      violations,
+      file,
+      node,
+      "server-log-data",
+      "Use static messages or observeOperation, not runtime data",
+    );
+  }
+  if (
     (node.type === "TSAsExpression" || node.type === "TSTypeAssertion") &&
     node.typeAnnotation?.type === "TSUnknownKeyword"
   ) {

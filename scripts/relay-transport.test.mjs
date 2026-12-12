@@ -37,3 +37,24 @@ await test("cancelling a route query aborts its pending GraphQL request", async 
     else process.env.VITE_SERVER_URL = previousOrigin;
   }
 });
+
+await test("subsequent reads use the new response and expose GraphQL errors", async () => {
+  const originalFetch = globalThis.fetch;
+  const previousOrigin = process.env.VITE_SERVER_URL;
+  process.env.VITE_SERVER_URL = "http://127.0.0.1:8787";
+  try {
+    const network = getCurrentEnvironment().getNetwork();
+    const read = () => network.execute(dashboardQuery.params, {}, {}).toPromise();
+    let response = { data: { viewer: { username: "before" } } };
+    globalThis.fetch = async () => Response.json(response);
+    assert.deepEqual(await read(), response);
+    response = { data: { viewer: { username: "after" } } };
+    assert.deepEqual(await read(), response);
+    response = { errors: [{ message: "Unauthorized" }] };
+    assert.deepEqual(await read(), response);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (previousOrigin === undefined) delete process.env.VITE_SERVER_URL;
+    else process.env.VITE_SERVER_URL = previousOrigin;
+  }
+});

@@ -1,5 +1,5 @@
-# Repository guidance
+# Boundaries
 
-Use Aside CLI for browser checks. If it is unavailable, report the gap.
-Change remote data, deployments, or secrets only when explicitly requested. Preserve unrelated work.
-Do not push directly to protected branches.
+Browser checks: Aside only. Report if unavailable.
+Change remote data, deployments or secrets only on explicit request.
+Preserve unrelated work. Never push directly to protected branches.

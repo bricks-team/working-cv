@@ -10,14 +10,11 @@
 
 ## Adopt
 
-- Declare Open Graph image type, width, height, and alternate text.
-- Generate SVG, 16px and 32px PNG, ICO, and 180px Apple touch icons from the supplied vectors.
-- Generate the same raster images from the same inputs. Center the WORKING.CV wordmark on the white social preview. Use W.CV for square favicons.
+Separate square and landscape compositions preserve the supplied wordmark's proportions.
 
 ## Do Not Adopt
 
-- Do not copy third-party brand assets, composition, APIs, or visual tokens.
-- Do not stretch source vectors to fit a square.
+The review excludes third-party assets, composition, APIs and visual tokens.
 
 ## Provenance
 

@@ -9,14 +9,11 @@
 
 ## Adopt
 
-- Support pointer, touch, and keyboard adjustment of position and zoom inside a square crop.
-- Resize in the browser before upload. The processed image, not the original file size, determines R2 storage cost.
+Cropping before upload avoids transferring the original photo when only a small avatar is needed.
 
 ## Do Not Adopt
 
-- Do not add rotation, arbitrary ratios, or filters without a profile-image need.
-- Use local design tokens rather than library colors or example styles.
-- Do not retain original images separately in R2.
+A profile image does not require permanent storage of the original, filters or arbitrary aspect ratios.
 
 ## Provenance
 

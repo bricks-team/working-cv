@@ -9,13 +9,11 @@
 
 ## Adopt
 
-- Hover or click shows bucket date, weekday, and views. Hourly buckets include local time. Daily buckets retain server UTC dates.
-- Keyboard focus exposes the same information. Arrow keys select adjacent buckets.
-- Clicked information remains after pointer departure and closes on Escape or outside interaction.
+Pinned details outlive hover. Keyboard users need equivalent access to each bucket.
 
 ## Do Not Adopt
 
-- Do not add Recharts for a simple bar chart. Existing HelpBubble owns positioning and popup behavior.
+The existing popup handles positioning without a second charting library.
 
 ## Provenance
 

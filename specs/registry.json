@@ -1,10 +1,10 @@
 [
   {
     "id": "WEB-001",
-    "document": "specs/workspace-navigation.md",
+    "suite": "specs/workspace-navigation.test.mjs",
     "clauses": [
       {
-        "anchor": "persistent-shell",
+        "test": "persistent-shell",
         "source": [
           "apps/web/src/routes/_workspace.tsx",
           "apps/web/src/routes/_workspace.lazy.tsx",
@@ -12,7 +12,7 @@
         ]
       },
       {
-        "anchor": "link-behavior",
+        "test": "link-behavior",
         "source": [
           "apps/web/src/routes/_workspace.tsx",
           "apps/web/src/routes/-components/workspace-layout.tsx",
@@ -20,30 +20,81 @@
         ]
       },
       {
-        "anchor": "draft-protection",
+        "test": "draft-revision",
         "source": [
-          "apps/web/src/routes/dashboard/-components/editor-changes.tsx",
-          "apps/web/src/routes/-components/workspace-layout.tsx"
+          "apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts",
+          "apps/web/src/routes/dashboard/-components/dashboard-root.tsx"
         ]
+      },
+      {
+        "test": "noninteractive-previews",
+        "source": ["apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx"]
       }
     ]
   },
   {
     "id": "API-001",
-    "document": "specs/relay.md",
+    "suite": "specs/relay.test.mjs",
     "clauses": [
       {
-        "anchor": "normalized-updates",
+        "test": "normalized-updates",
         "source": [
-          "apps/server/src/graphql/mutations.ts",
-          "apps/web/src/routes/dashboard/-components/dashboard-root.graphql.ts",
-          "apps/web/src/routes/dashboard/-components/dashboard-editor.tsx",
-          "apps/web/src/lib/relay/environment.ts"
+          "apps/web/src/routes/dashboard/-components/dashboard-editor.graphql.ts",
+          "apps/server/src/graphql/mutations.ts"
         ]
       },
       {
-        "anchor": "owner-identity",
-        "source": ["apps/server/src/graphql/types.ts", "apps/server/src/mcp.ts"]
+        "test": "owner-identity",
+        "source": [
+          "apps/server/src/graphql/types.ts",
+          "apps/server/src/graphql/data.ts",
+          "apps/server/src/db/owner-data.ts"
+        ]
+      },
+      {
+        "test": "request-limits",
+        "source": ["apps/server/src/graphql/request-limits.ts"]
+      },
+      {
+        "test": "private-responses",
+        "source": ["apps/server/src/graphql/handler.ts"]
+      },
+      {
+        "test": "private-resume",
+        "source": [
+          "apps/server/src/graphql/career-workflows.ts",
+          "apps/server/src/db/owner-data.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "UI-001",
+    "suite": "specs/storybook.test.mjs",
+    "clauses": [
+      {
+        "test": "theme-restoration",
+        "source": ["docs/storybook/.storybook/preview.ts"]
+      }
+    ]
+  },
+  {
+    "id": "OPS-001",
+    "suite": "specs/operations.test.mjs",
+    "clauses": [
+      {
+        "test": "operation-privacy",
+        "source": ["apps/server/src/operation-logging.ts"]
+      }
+    ]
+  },
+  {
+    "id": "MCP-001",
+    "suite": "specs/mcp.test.mjs",
+    "clauses": [
+      {
+        "test": "client-contract",
+        "source": ["apps/server/src/mcp.ts", "apps/server/src/oauth-permissions.ts"]
       }
     ]
   }

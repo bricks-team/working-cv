@@ -10,16 +10,11 @@
 
 ## Adopt
 
-- Separate public URL access from Explore listing consent. Keep listing disabled by default.
-- Beside the switch, list the fields, explain who can see them, and explain how to withdraw consent.
-- Listing queries return only username, display name, headline, location, and avatar.
-- Legal policies describe listing scope and withdrawal.
-- Use 128 random bits for an unlisted share token. Do not derive the token from the username or expose it in the public payload.
+Sharing a URL and consenting to public discovery are separate decisions.
 
 ## Do Not Adopt
 
-- Do not automatically list existing public CVs or interpret a public URL as directory consent.
-- Do not send full public document payloads to listing screens.
+Neither existing visibility nor the presence of a public URL establishes consent to list the entire document.
 
 ## Provenance
 

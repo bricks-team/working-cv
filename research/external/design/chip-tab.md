@@ -12,12 +12,11 @@
 
 ## Adopt
 
-- Use the Base UI tab primitive for accessible keyboard behavior. Select theme-specific semantic pairs to avoid incorrect dark hover colors.
+Tab semantics preserve keyboard navigation without adding a second interaction model.
 
 ## Do Not Adopt
 
-- Do not add unused swipe containers, outline variants, badges, or an Embla dependency for tabs.
-- Do not copy vanilla-extract recipes, CSS layers, headless runtime, fluid font clamps, or external dimension scales.
+The review excludes external recipes, scale values, runtime code and swipe containers.
 
 ## Provenance
 

@@ -10,16 +10,11 @@
 
 ## Adopt
 
-- Store shown, clicked, and mutated events in Analytics Engine with fixed column ordering.
-- Collect event name, route, and locale only. Exclude identifiers, IPs, input values, and free text.
-- Send at most 20 browser events per batch. If analytics fails, let the product operation continue.
-- Do not send events when Do Not Track or Global Privacy Control is enabled.
-- Capture exposure and clicks through data attributes. Record mutations explicitly after successful storage.
+Feature usage can be measured without collecting document contents or replaying sessions.
 
 ## Do Not Adopt
 
-- Do not keep raw event logs in D1 or collect session replay, DOM captures, or input values.
-- Keep provider SDKs and transmission failures separate from product logic.
+Raw event logs, session replay, DOM captures and input values are outside the collection scope.
 
 ## Provenance
 

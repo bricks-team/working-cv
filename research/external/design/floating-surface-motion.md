@@ -10,16 +10,11 @@
 
 ## Adopt
 
-- Menus, selects, comboboxes, popovers, and tooltips share transform and opacity transitions.
-- Use Base UI's `--transform-origin` so the floating element appears to grow from its trigger.
-- Limit starting and ending scale to 0.98. Unmount only after exit scale and opacity finish.
-- Preserve short button press feedback, transformed snackbar stacks, and reduced-motion behavior.
+Anchoring motion to the trigger keeps the perceived origin stable when positioning flips.
 
 ## Do Not Adopt
 
-- Do not add stagger, blur, or springs to routine navigation, list hover, or inputs.
-- Product tokens take precedence over example duration, easing, radius, and shadow.
-- Do not preemptively apply will-change everywhere.
+Routine navigation does not justify stagger, blur, springs or permanent layer promotion.
 
 ## Provenance
 
