@@ -29,6 +29,10 @@
       {
         "test": "noninteractive-previews",
         "source": ["apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx"]
+      },
+      {
+        "test": "public-link-labels",
+        "source": ["apps/web/src/components/cv-view.tsx"]
       }
     ]
   },
@@ -95,6 +99,10 @@
       {
         "test": "client-contract",
         "source": ["apps/server/src/mcp.ts", "apps/server/src/oauth-permissions.ts"]
+      },
+      {
+        "test": "authorization-decisions",
+        "source": ["apps/server/src/oauth-consent-page.ts"]
       }
     ]
   }

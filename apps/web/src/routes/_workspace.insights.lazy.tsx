@@ -121,20 +121,20 @@ function RangeControls({
     void navigate({ replace: true, search, to: routes.insights });
   };
   const calendarRange = toDayRange(range) ?? toDayRange(presetRange("30d", instant()));
-  const customLabel =
-    selectedPreset === null && calendarRange
-      ? m.insights_range_custom_value(calendarRange)
-      : m.insights_range_custom();
 
   return (
     <ChipTab.Root
+      className="min-w-0 @max-md:w-full"
       onValueChange={(value) => {
         const preset = INSIGHTS_RANGE_PRESETS.find((entry) => entry === value);
         if (preset) selectRange({ preset });
       }}
       value={selectedPreset ?? CUSTOM_RANGE_VALUE}
     >
-      <ChipTab.List aria-label={m.insights_range_label()}>
+      <ChipTab.List
+        className="@max-md:grid @max-md:grid-cols-2 @max-md:[&_[role=tab]]:w-full @max-md:[&_[role=tab]]:wrap-anywhere @max-md:[&_[role=tab]]:text-balance"
+        aria-label={m.insights_range_label()}
+      >
         {INSIGHTS_RANGE_PRESETS.map((preset) => (
           <ChipTab.Trigger disabled={disabled} key={preset} value={preset}>
             {rangeLabel(preset)}
@@ -143,7 +143,7 @@ function RangeControls({
         <Suspense
           fallback={
             <ChipTab.Trigger disabled value={CUSTOM_RANGE_VALUE}>
-              {customLabel}
+              {m.insights_range_custom()}
             </ChipTab.Trigger>
           }
         >
@@ -206,10 +206,10 @@ function InsightsPanel({
 
   return (
     <Box
-      className="overflow-hidden rounded-container border border-border bg-background-layer-elevated"
+      className="@container overflow-hidden rounded-container border border-border bg-background-layer-elevated"
       data-insights-panel=""
     >
-      <Flex className="flex-col items-start gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 md:flex-row md:items-center md:justify-between">
+      <Flex className="flex-col items-start gap-dimension-3 border-border border-b px-dimension-5 py-dimension-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
         <Box className="min-w-0">
           <Flex align="center" gap="x1">
             <h2 className="font-semibold text-heading text-foreground-neutral">
@@ -241,7 +241,7 @@ function InsightsPanel({
         className="p-dimension-5"
         data-insights-busy={pending || undefined}
       >
-        <Flex className="flex-col sm:flex-row" gap="x3">
+        <Flex className="flex-col @lg:flex-row" gap="x3">
           <SummaryCard
             loading={pending}
             label={m.insights_total_views()}
@@ -304,7 +304,10 @@ function InsightsPanel({
                     <tbody>
                       {rows.map((entry) => (
                         <tr className="border-border border-b" key={entry.bucket}>
-                          <th className="py-2 font-normal text-text-primary" scope="row">
+                          <th
+                            className="py-2 text-left font-normal tabular-nums text-text-primary"
+                            scope="row"
+                          >
                             {entry.label}
                           </th>
                           <td className="py-2 text-right tabular-nums text-text-primary">

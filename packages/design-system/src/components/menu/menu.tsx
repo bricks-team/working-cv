@@ -98,7 +98,7 @@ function Item({ children, className, prefix, suffix, ...props }: ItemProps) {
 }
 
 const selectableItemClassName =
-  "grid min-h-control-height-medium min-w-52 cursor-default grid-cols-[1fr_auto] items-center gap-dimension-2 rounded-item px-dimension-3 py-dimension-2 text-body-small font-normal outline-none transition-colors duration-fast ease-easing-standard data-[disabled]:text-foreground-disabled data-[highlighted]:bg-background-transparent-pressed motion-reduce:transition-none";
+  "grid min-h-control-height-medium min-w-0 cursor-default grid-cols-[minmax(0,1fr)_auto] items-center gap-dimension-2 rounded-item px-dimension-3 py-dimension-2 text-body-small font-normal outline-none transition-colors duration-fast ease-easing-standard data-[disabled]:text-foreground-disabled data-[highlighted]:bg-background-transparent-pressed motion-reduce:transition-none";
 
 type CheckboxItemProps = ComponentProps<typeof BaseMenu.CheckboxItem> & {
   prefix?: ReactNode;
@@ -107,7 +107,7 @@ type CheckboxItemProps = ComponentProps<typeof BaseMenu.CheckboxItem> & {
 function CheckboxItem({ children, className, prefix, ...props }: CheckboxItemProps) {
   return (
     <BaseMenu.CheckboxItem className={cn(selectableItemClassName, className)} {...props}>
-      <span className="flex items-center gap-dimension-2">
+      <span className="flex min-w-0 items-center gap-dimension-2">
         {prefix ? (
           <span className="inline-flex shrink-0 text-foreground-neutral">{prefix}</span>
         ) : null}
@@ -131,7 +131,7 @@ type RadioItemProps = ComponentProps<typeof BaseMenu.RadioItem> & {
 function RadioItem({ children, className, prefix, ...props }: RadioItemProps) {
   return (
     <BaseMenu.RadioItem className={cn(selectableItemClassName, className)} {...props}>
-      <span className="flex items-center gap-dimension-2">
+      <span className="flex min-w-0 items-center gap-dimension-2">
         {prefix ? (
           <span className="inline-flex shrink-0 text-foreground-neutral">{prefix}</span>
         ) : null}

@@ -29,7 +29,7 @@ export function SupportContent({ locale }: { readonly locale: Locale }) {
         </h2>
         <p aria-hidden="true" className="mt-dimension-2 h-px bg-border" />
         <Box className="mt-dimension-4 rounded-container border border-border bg-background-layer-elevated p-5">
-          <dl className="grid grid-cols-1 gap-dimension-3 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-dimension-6">
+          <dl className="grid grid-cols-1 gap-dimension-1 text-sm max-sm:[&_dt]:mt-dimension-3 max-sm:[&>dt:first-child]:mt-0 sm:grid-cols-[max-content_1fr] sm:gap-y-dimension-3 sm:gap-x-dimension-6">
             <dt className="text-text-tertiary">{m.support_contact_email({}, { locale })}</dt>
             <dd className="m-0 text-text-primary">
               <a

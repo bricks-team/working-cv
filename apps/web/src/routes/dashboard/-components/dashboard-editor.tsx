@@ -199,7 +199,13 @@ function DashboardEditorContent({
         onAddAwardSuccess: () => create({ message: m.dashboard_snackbar_award_added() }),
         onAddEducationSuccess: () => create({ message: m.dashboard_snackbar_education_added() }),
         onAddPositionSuccess: () => create({ message: m.dashboard_snackbar_position_added() }),
-        onAddProjectSuccess: () => create({ message: m.dashboard_snackbar_project_added() }),
+        onAddProjectSuccess: () =>
+          create({
+            message:
+              activeSection === "openSource"
+                ? m.dashboard_snackbar_contribution_added()
+                : m.dashboard_snackbar_project_added(),
+          }),
         onDeleteCertificationSuccess: () =>
           create({ message: m.dashboard_snackbar_certification_deleted() }),
         onDeletePaperSuccess: () => create({ message: m.dashboard_snackbar_paper_deleted() }),
@@ -207,7 +213,13 @@ function DashboardEditorContent({
         onDeleteEducationSuccess: () =>
           create({ message: m.dashboard_snackbar_education_deleted() }),
         onDeletePositionSuccess: () => create({ message: m.dashboard_snackbar_position_deleted() }),
-        onDeleteProjectSuccess: () => create({ message: m.dashboard_snackbar_project_deleted() }),
+        onDeleteProjectSuccess: () =>
+          create({
+            message:
+              activeSection === "openSource"
+                ? m.dashboard_snackbar_contribution_deleted()
+                : m.dashboard_snackbar_project_deleted(),
+          }),
         onImportProfileDataError: (message) => create({ message, variant: "danger" }),
         onImportProfileDataSuccess: () =>
           create({ message: m.dashboard_snackbar_profile_data_imported() }),
@@ -234,7 +246,13 @@ function DashboardEditorContent({
         onUpdateEducationSuccess: () =>
           create({ message: m.dashboard_snackbar_education_updated() }),
         onUpdatePositionSuccess: () => create({ message: m.dashboard_snackbar_position_updated() }),
-        onUpdateProjectSuccess: () => create({ message: m.dashboard_snackbar_project_updated() }),
+        onUpdateProjectSuccess: () =>
+          create({
+            message:
+              activeSection === "openSource"
+                ? m.dashboard_snackbar_contribution_updated()
+                : m.dashboard_snackbar_project_updated(),
+          }),
         onPublishSuccess: (reachableAtPublicUrl: boolean) => {
           create({
             message: reachableAtPublicUrl
@@ -245,7 +263,7 @@ function DashboardEditorContent({
         onPublicationError: (message) => create({ message, variant: "danger" }),
         onUnpublishSuccess: () => create({ message: m.dashboard_snackbar_unpublished() }),
       }),
-      [create],
+      [activeSection, create],
     ),
     document,
     documentRevision,
@@ -461,14 +479,41 @@ function DashboardEditorContent({
     }
   }, [create, resetChanges]);
 
-  const confirmDeleteMessage = match(actions.pendingDelete)
-    .with({ type: "certification" }, () => m.dashboard_confirm_delete_certification())
-    .with({ type: "paper" }, () => m.dashboard_confirm_delete_paper())
-    .with({ type: "award" }, () => m.dashboard_confirm_delete_award())
-    .with({ type: "education" }, () => m.dashboard_confirm_delete_education())
-    .with({ type: "position" }, () => m.dashboard_confirm_delete_position())
-    .with({ type: "project" }, () => m.dashboard_confirm_delete_project())
-    .with(null, () => "")
+  const deletion = match(actions.pendingDelete)
+    .with({ type: "certification" }, ({ id }) => ({
+      title: m.dashboard_confirm_delete_certification(),
+      message: certifications.find((item) => item.id === id)?.name,
+    }))
+    .with({ type: "paper" }, ({ id }) => ({
+      title: m.dashboard_confirm_delete_paper(),
+      message: papers.find((item) => item.id === id)?.title,
+    }))
+    .with({ type: "award" }, ({ id }) => ({
+      title: m.dashboard_confirm_delete_award(),
+      message: awards.find((item) => item.id === id)?.title,
+    }))
+    .with({ type: "education" }, ({ id }) => ({
+      title: m.dashboard_confirm_delete_education(),
+      message: educations.find((item) => item.id === id)?.institution,
+    }))
+    .with({ type: "position" }, ({ id }) => {
+      const position = positions.find((item) => item.id === id);
+      return {
+        title: m.dashboard_confirm_delete_position(),
+        message: position && [position.company, position.role].join(" · "),
+      };
+    })
+    .with({ type: "project" }, ({ id }) => {
+      const project = projects.find((item) => item.id === id);
+      return {
+        title:
+          project?.section === "openSource"
+            ? m.dashboard_confirm_delete_contribution()
+            : m.dashboard_confirm_delete_project(),
+        message: project?.title,
+      };
+    })
+    .with(null, () => null)
     .exhaustive();
 
   let visibility: "public" | "unlisted" | "private" = "private";
@@ -536,11 +581,11 @@ function DashboardEditorContent({
       <ConfirmModal
         cancelLabel={m.dashboard_confirm_cancel()}
         confirmLabel={m.dashboard_confirm_delete()}
-        message={confirmDeleteMessage}
+        message={deletion?.message ?? ""}
         onCancel={actions.cancelDelete}
         onConfirm={actions.confirmDelete}
         open={actions.pendingDelete !== null}
-        title={m.dashboard_confirm_title()}
+        title={deletion?.title ?? ""}
       />
       {preview ? (
         <DashboardDeferredContent

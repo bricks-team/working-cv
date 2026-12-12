@@ -157,7 +157,7 @@ export function EducationForm({
             </form.Field>
             <form.Field name="doubleMajor">
               {(field) => (
-                <Field.Root controlId="education-double-major">
+                <Field.Root className="sm:col-span-2" controlId="education-double-major">
                   <Field.Label>{m.education_form_double_major()}</Field.Label>
                   <TextField
                     onChange={(event) => field.handleChange(event.target.value)}

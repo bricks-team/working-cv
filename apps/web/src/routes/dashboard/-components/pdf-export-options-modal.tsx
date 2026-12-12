@@ -130,7 +130,7 @@ function AppearanceOptions({
       <div className="mt-dimension-4">
         <RadioGroup.Root
           aria-label={m.profile_form_export_pdf_background()}
-          className="grid grid-cols-2 gap-dimension-2 @min-[24rem]:grid-cols-3 @min-[36rem]:grid-cols-5"
+          className="grid grid-cols-1 gap-dimension-2 @min-[30rem]:grid-cols-5"
           disabled={disabled}
           onValueChange={(value) => onChange({ background: value as CvPdfBackground })}
           value={appearance.background}
@@ -139,18 +139,27 @@ function AppearanceOptions({
             const optionTheme = cvPdfBackgrounds[option.value];
             return (
               <RadioGroup.Item
-                className="relative min-w-0 rounded-container border border-stroke-neutral bg-background-layer p-dimension-2 transition-[background-color,border-color] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed has-[:focus-visible]:outline has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-focus-ring-width has-[[data-checked]]:border-border-brand has-[[data-checked]]:bg-background-brand-subtle motion-reduce:transition-none [&>[role=radio]]:absolute [&>[role=radio]]:end-dimension-2 [&>[role=radio]]:bottom-dimension-2"
+                className="relative min-w-0 rounded-container border border-stroke-neutral bg-background-layer p-dimension-2 transition-[background-color,border-color] duration-fast ease-easing-standard hover:bg-background-transparent-hover active:bg-background-transparent-pressed has-[:focus-visible]:outline has-[:focus-visible]:outline-focus-ring-color has-[:focus-visible]:outline-offset-focus-ring-width has-[[data-checked]]:border-border-brand has-[[data-checked]]:bg-background-brand-subtle motion-reduce:transition-none @min-[30rem]:[&>[role=radio]]:absolute @min-[30rem]:[&>[role=radio]]:end-dimension-2 @min-[30rem]:[&>[role=radio]]:bottom-dimension-2"
                 key={option.value}
                 label={
-                  <span className="grid w-full min-w-0 gap-dimension-2">
+                  <span className="flex w-full min-w-0 items-center justify-between gap-dimension-2 @min-[30rem]:grid">
+                    <span
+                      aria-hidden="true"
+                      className="order-last h-dimension-6 w-dimension-10 shrink-0 rounded-control-small border @min-[30rem]:hidden"
+                      style={{
+                        backgroundColor: optionTheme.backgroundColor,
+                        borderColor: optionTheme.borderColor,
+                      }}
+                    />
                     <CvThemePreview
+                      className="hidden @min-[30rem]:flex"
                       backgroundColor={optionTheme.backgroundColor}
                       borderColor={optionTheme.borderColor}
                       compact
                       label={option.label}
                       subtleSurfaceColor={optionTheme.tagBackgroundColor}
                     />
-                    <span className="min-h-dimension-5 break-words pe-dimension-7 text-caption">
+                    <span className="min-h-dimension-5 wrap-anywhere text-body-small @min-[30rem]:pe-dimension-7 @min-[30rem]:text-caption">
                       {option.label}
                     </span>
                   </span>
@@ -160,7 +169,10 @@ function AppearanceOptions({
             );
           })}
         </RadioGroup.Root>
-        <div className="mt-dimension-4">
+        <details className="mt-dimension-4">
+          <summary className="mb-dimension-2 cursor-pointer select-none text-label font-medium">
+            {m.profile_form_export_pdf_appearance_preview()}
+          </summary>
           <CvThemePreview
             backgroundColor={theme.backgroundColor}
             borderColor={theme.borderColor}
@@ -169,7 +181,7 @@ function AppearanceOptions({
             name={data.profile?.displayName?.trim() || data.username}
             subtleSurfaceColor={theme.tagBackgroundColor}
           />
-        </div>
+        </details>
       </div>
     </fieldset>
   );
@@ -203,8 +215,8 @@ function OptionGroup({
             disabled={disabled}
             key={item.id}
             label={
-              <Box className="min-w-0">
-                <p className="text-label font-medium">{item.label}</p>
+              <Box className="min-w-0 wrap-anywhere">
+                <p className="text-label font-medium text-pretty break-keep">{item.label}</p>
                 {item.description ? (
                   <p className="mt-dimension-0-5 line-clamp-2 text-body-small text-foreground-muted">
                     {item.description}
@@ -307,12 +319,6 @@ export function PdfExportOptionsModal({
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="x4">
-            <AppearanceOptions
-              appearance={selection.appearance}
-              data={data}
-              disabled={exporting}
-              onChange={(appearance) => setSelection((current) => ({ ...current, appearance }))}
-            />
             {data.avatarUrl ? (
               <fieldset disabled={exporting}>
                 <legend className="mb-dimension-1 text-label font-semibold text-foreground-neutral">
@@ -345,6 +351,12 @@ export function PdfExportOptionsModal({
                 />
               );
             })}
+            <AppearanceOptions
+              appearance={selection.appearance}
+              data={data}
+              disabled={exporting}
+              onChange={(appearance) => setSelection((current) => ({ ...current, appearance }))}
+            />
           </VStack>
         </Dialog.Body>
         <Dialog.Footer>

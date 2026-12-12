@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getLocale, overwriteGetLocale } from "../apps/web/src/paraglide/runtime.js";
+import { CvView } from "../apps/web/src/components/cv-view.tsx";
 import { DashboardPanelSkeleton } from "../apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx";
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { Route } from "../apps/web/src/routes/_workspace.tsx";
@@ -66,6 +67,37 @@ await test("noninteractive-previews", () => {
       assert.match(markup, /^<[^>]+\baria-hidden="true"/);
       assert.match(markup, /^<[^>]+\binert=""/);
     }
+  } finally {
+    overwriteGetLocale(original);
+  }
+});
+
+await test("public-link-labels", () => {
+  const original = getLocale;
+  try {
+    overwriteGetLocale(() => "en");
+    const markup = renderToStaticMarkup(
+      createElement(CvView, {
+        username: "owner",
+        positions: [],
+        projects: [],
+        profile: {
+          displayName: "Owner",
+          website: "https://www.example.test/",
+          links: [
+            { label: "Portfolio", url: "https://example.test/folio" },
+            { label: "Blog", url: "https://blog.test/posts" },
+            { label: "Code", url: "https://code.test/first" },
+            { label: "Code", url: "https://code.test/second" },
+          ],
+        },
+      }),
+    );
+    assert.ok(markup.includes(">Portfolio<"));
+    assert.ok(markup.includes(">blog.test<"));
+    assert.ok(markup.includes(">code.test/first<"));
+    assert.ok(markup.includes(">code.test/second<"));
+    assert.ok(markup.includes('href="https://example.test/folio"'));
   } finally {
     overwriteGetLocale(original);
   }

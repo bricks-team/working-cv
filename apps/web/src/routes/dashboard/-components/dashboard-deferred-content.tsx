@@ -40,7 +40,7 @@ function LoadingContent({
       </Button>
     </Callout>
   ) : (
-    <output>{m.dashboard_loading()}</output>
+    <output>{onCancel ? m.cv_loading() : m.dashboard_loading()}</output>
   );
   if (!onCancel) return content;
   return (

@@ -88,17 +88,24 @@ export function CvPreviewDialog({
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="x3">
-            <Callout tone="neutral">
-              <p className="font-semibold">{m.dashboard_review_changes()}</p>
-              <p>
-                {review.changedSections.length
-                  ? review.changedSections.map((section) => labels[section]).join(" · ")
-                  : m.dashboard_review_unchanged()}
-              </p>
-              {review.hiddenCount > 0 ? (
-                <p>{m.dashboard_review_hidden({ count: review.hiddenCount })}</p>
-              ) : null}
-            </Callout>
+            <Callout
+              tone="neutral"
+              title={m.dashboard_review_changes()}
+              description={
+                <>
+                  <span className="block text-pretty break-keep wrap-anywhere">
+                    {review.changedSections.length
+                      ? review.changedSections.map((section) => labels[section]).join(" · ")
+                      : m.dashboard_review_unchanged()}
+                  </span>
+                  {review.hiddenCount > 0 ? (
+                    <strong className="mt-dimension-2 block text-pretty break-keep wrap-anywhere">
+                      {m.dashboard_review_hidden({ count: review.hiddenCount })}
+                    </strong>
+                  ) : null}
+                </>
+              }
+            />
             {status === "failed" ? (
               <Callout role="alert" tone="critical">
                 {m.dashboard_review_failed()}

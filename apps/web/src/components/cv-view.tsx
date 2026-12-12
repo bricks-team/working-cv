@@ -113,9 +113,9 @@ export function CvView({
 }: CvViewProps) {
   const profileHeadingId = useId();
   const links = profile?.links ?? [];
-  const profileLinks = profile?.website
-    ? [{ label: m.profile_form_website(), url: profile.website }, ...links]
-    : links;
+  const profileLinks = (
+    profile?.website ? [{ label: m.profile_form_website(), url: profile.website }, ...links] : links
+  ).map((link) => ({ ...link, hostname: linkHostname(link.url) }));
   const profileMetadata = [
     { kind: "location" as const, value: cvContactLocation(profile) },
     { kind: "phone" as const, value: profile?.phone },
@@ -512,9 +512,30 @@ export function CvView({
               wrap="wrap"
             >
               {withUniqueKey(profileLinks, (link) => `${link.label}:${link.url}`).map(
-                ({ key, value: link }) => (
-                  <PublicLinkMention key={key} label={link.label} url={link.url} />
-                ),
+                ({ key, value: link }) => {
+                  let displayLabel = link.hostname;
+                  if (
+                    profileLinks.some((other) => other !== link && other.hostname === link.hostname)
+                  ) {
+                    displayLabel = link.label.trim();
+                    if (
+                      !displayLabel ||
+                      profileLinks.some(
+                        (other) => other !== link && other.label.trim() === displayLabel,
+                      )
+                    ) {
+                      displayLabel = formatLinkLabel(link.url);
+                    }
+                  }
+                  return (
+                    <PublicLinkMention
+                      key={key}
+                      label={link.label}
+                      url={link.url}
+                      displayLabel={displayLabel}
+                    />
+                  );
+                },
               )}
             </Flex>
           </Tooltip.Provider>
@@ -666,8 +687,15 @@ function linkHostname(url: string) {
   }
 }
 
-function PublicLinkMention({ label, url }: { readonly label: string; readonly url: string }) {
-  const hostname = linkHostname(url);
+function PublicLinkMention({
+  label,
+  url,
+  displayLabel,
+}: {
+  readonly label: string;
+  readonly url: string;
+  readonly displayLabel: string;
+}) {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
@@ -687,7 +715,7 @@ function PublicLinkMention({ label, url }: { readonly label: string; readonly ur
             target="_blank"
           >
             <span className="min-w-0 truncate" data-public-cv-link-label="">
-              {hostname}
+              {displayLabel}
             </span>
             <ExternalLinkIcon
               aria-hidden="true"

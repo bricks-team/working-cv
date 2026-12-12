@@ -17,11 +17,12 @@ import {
   floatingSurfaceMotionClassName,
 } from "../../recipes/floating-surface";
 import { Box, HStack } from "../../layout";
+import styles from "./dialog.module.css";
 
 export type DialogSize = "large" | "medium" | "small";
 
 const sizeClassNames: Record<DialogSize, string> = {
-  large: "max-w-2xl",
+  large: "max-w-2xl max-sm:max-h-[calc(100dvh-var(--dimension-8))]",
   medium: "max-w-lg",
   small: "max-w-sm",
 };
@@ -149,6 +150,7 @@ const Body = forwardRef<HTMLDivElement, ComponentProps<"div">>(
       <Box
         data-dialog-body=""
         className={cn(
+          styles.scrollHint,
           "min-h-0 flex-1 overflow-y-auto overscroll-contain px-dimension-5 pb-[max(var(--dimension-5),env(safe-area-inset-bottom))]",
           className,
         )}
@@ -166,7 +168,7 @@ const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(({ className, .
     align="center"
     data-dialog-footer=""
     className={cn(
-      "shrink-0 border-stroke-neutral border-t bg-background-neutral px-dimension-5 py-dimension-4",
+      "shrink-0 flex-wrap border-stroke-neutral border-t bg-background-neutral px-dimension-5 py-dimension-4",
       className,
     )}
     gap="x3"
@@ -217,7 +219,12 @@ function Close({
 }
 
 function Title({ className, ...props }: ComponentProps<typeof BaseDialog.Title>) {
-  return <BaseDialog.Title className={cn("text-heading font-semibold", className)} {...props} />;
+  return (
+    <BaseDialog.Title
+      className={cn("text-heading font-semibold wrap-anywhere", className)}
+      {...props}
+    />
+  );
 }
 
 function Description({ className, ...props }: ComponentProps<typeof BaseDialog.Description>) {

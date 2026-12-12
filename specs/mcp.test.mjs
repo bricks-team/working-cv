@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  renderOAuthConsentPage,
+  renderOAuthErrorPage,
+} from "../apps/server/src/oauth-consent-page.ts";
 import { createMcpApiHandler } from "../apps/server/src/mcp.ts";
 import {
   MCP_EDIT_SCOPE,
@@ -73,4 +77,26 @@ await test("client-contract", async () => {
       );
     }),
   );
+});
+
+await test("authorization-decisions", async () => {
+  const consent = await renderOAuthConsentPage({
+    clientName: "<client>",
+    email: "viewer@example.test",
+    scopes: [MCP_EDIT_SCOPE, MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE],
+    redirectOrigin: "https://client.example.test",
+  }).text();
+  assert.ok(consent.includes("&lt;client&gt;"));
+  for (const decision of ["approve", "deny"]) {
+    assert.ok(consent.includes(`name="decision" value="${decision}"`));
+  }
+  for (const scope of [MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]) {
+    assert.ok(consent.includes(`name="scope" value="${scope}"`));
+  }
+  assert.doesNotMatch(consent, /<input\b[^>]*\bchecked\b/);
+  const error = renderOAuthErrorPage("Missing <client_id>");
+  assert.equal(error.status, 400);
+  const body = await error.text();
+  assert.ok(body.includes("Missing &lt;client_id&gt;"));
+  assert.match(body, /return to the app/i);
 });

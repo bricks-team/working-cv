@@ -41,7 +41,7 @@ function SortableRow({ children, dragHandleProps, dragLabel, compact, overlay = 
         "group/item w-full min-w-0 max-w-full bg-background-layer-elevated transition-[background-color,box-shadow,opacity] duration-fast ease-easing-standard motion-reduce:transition-none",
         compact
           ? "py-dimension-2"
-          : "h-[calc(var(--dimension-16)+var(--dimension-8))] rounded-container border border-border px-dimension-3 py-dimension-3 sm:h-dimension-16 sm:rounded-control sm:px-dimension-2 sm:py-dimension-2",
+          : "@container min-h-dimension-16 rounded-container border border-border px-dimension-3 py-dimension-2 sm:rounded-control sm:px-dimension-2",
         overlay
           ? "bg-background-layer-elevated shadow-elevation-overlay"
           : "focus-within:bg-background-neutral-weak-hover [@media(hover:hover)]:hover:bg-background-neutral-weak-hover",

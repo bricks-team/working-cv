@@ -65,7 +65,7 @@ export function CvImageLightbox({
         onKeyDown={handleKeyDown}
       >
         <Dialog.Header className="absolute inset-x-0 top-0 z-20 border-0 bg-gradient-to-b from-black/70 to-transparent px-[max(var(--dimension-5),env(safe-area-inset-left))] pt-[max(var(--dimension-5),env(safe-area-inset-top))] pr-dimension-16 pb-dimension-10">
-          <Dialog.Title className="text-white">{title}</Dialog.Title>
+          <Dialog.Title className="line-clamp-2 text-white">{title}</Dialog.Title>
           <Dialog.Description aria-live="polite" className="text-white/75">
             {positionLabel}
           </Dialog.Description>
