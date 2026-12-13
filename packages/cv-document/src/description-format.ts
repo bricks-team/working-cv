@@ -1,11 +1,6 @@
-export const cvDescriptionFormat = {
+export const cvRecognitionDescriptionFormat = {
   awards: "markdown",
-  bio: "markdown",
-  educations: "markdown",
-  openSource: "markdown",
   papers: "plain",
-  positions: "markdown",
-  projects: "markdown",
-} as const;
+} as const satisfies Record<"awards" | "papers", "markdown" | "plain">;
 
-export type CvDescriptionId = keyof typeof cvDescriptionFormat;
+export type CvRecognitionDescriptionId = keyof typeof cvRecognitionDescriptionFormat;

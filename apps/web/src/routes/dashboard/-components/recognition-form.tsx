@@ -1,4 +1,4 @@
-import { cvDescriptionFormat } from "@working-cv/cv-document/description-format";
+import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
 import type { CvAward, CvPaper } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
@@ -133,7 +133,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId={`${prefix}-description`}>
-                {cvDescriptionFormat[isAward ? "awards" : "papers"] === "markdown" ? (
+                {cvRecognitionDescriptionFormat[isAward ? "awards" : "papers"] === "markdown" ? (
                   <MarkdownFieldHeader label={m.paper_form_description()} />
                 ) : (
                   <Field.Label>{m.paper_form_description()}</Field.Label>

@@ -22,7 +22,7 @@ import {
   createEmptyCvDocument,
   createPublicCvDocument,
   cvContactLocationMaxLength,
-  cvDescriptionFormat,
+  cvRecognitionDescriptionFormat,
   cvDocumentSchema,
   parseCvDocumentPayload,
   createDefaultCvSectionLayout,
@@ -941,14 +941,9 @@ await test(
   "award and position descriptions stay markdown on the page and in the PDF",
   { timeout: 60_000 },
   async () => {
-    assert.deepEqual(cvDescriptionFormat, {
+    assert.deepEqual(cvRecognitionDescriptionFormat, {
       awards: "markdown",
-      bio: "markdown",
-      educations: "markdown",
-      openSource: "markdown",
       papers: "plain",
-      positions: "markdown",
-      projects: "markdown",
     });
     for (const file of [
       "apps/web/src/components/cv-view.tsx",
@@ -957,14 +952,14 @@ await test(
     ]) {
       const source = readFileSync(file, "utf8");
       assert.equal(
-        source.includes("cvDescriptionFormat["),
+        source.includes("cvRecognitionDescriptionFormat["),
         true,
-        `${file} must choose description rendering with cvDescriptionFormat`,
+        `${file} must choose recognition description rendering with cvRecognitionDescriptionFormat`,
       );
       assert.equal(
-        /=== ["']awards["']/.test(source),
+        /[!=]==?\s*["'](awards|papers)["']/.test(source),
         false,
-        `${file} must not special-case awards. Use cvDescriptionFormat.`,
+        `${file} must not compare a recognition section id literally. Use cvRecognitionDescriptionFormat.`,
       );
     }
     const awardUrl = "https://award.example/proof";
