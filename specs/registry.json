@@ -214,6 +214,10 @@
         ]
       },
       {
+        "test": "empty OAuth scope requests read and edit",
+        "source": ["apps/server/src/oauth-authorization.ts", "apps/server/src/oauth-permissions.ts"]
+      },
+      {
         "test": "authorization-language",
         "source": [
           "apps/server/src/language-preference.ts",

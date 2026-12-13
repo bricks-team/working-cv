@@ -14,6 +14,7 @@ import {
   MCP_PUBLISH_SCOPE,
   MCP_ACCOUNT_DELETE_SCOPE,
   MCP_READ_SCOPE,
+  resolveRequestedMcpScopes,
 } from "../apps/server/src/oauth-permissions.ts";
 
 await test("client-contract", async () => {
@@ -233,4 +234,30 @@ await test("authorization-language", async () => {
       return [...permissions, ...errors];
     }),
   );
+});
+
+function sourceWithoutComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/.*$/gm, "$1");
+}
+
+await test("empty OAuth scope requests read and edit", () => {
+  const defaults = resolveRequestedMcpScopes([]);
+  assert.deepEqual(
+    defaults,
+    [MCP_READ_SCOPE, MCP_EDIT_SCOPE],
+    "An empty scope defaults to read and edit only (RFC 6749 section 3.3). Privileged scopes stay opt-in.",
+  );
+  for (const scope of [MCP_PUBLISH_SCOPE, MCP_MEDIA_DELETE_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]) {
+    assert.equal(defaults.includes(scope), false, scope);
+  }
+  assert.deepEqual(resolveRequestedMcpScopes(["bogus"]), []);
+  assert.deepEqual(resolveRequestedMcpScopes([MCP_PUBLISH_SCOPE, "other", MCP_READ_SCOPE]), [
+    MCP_PUBLISH_SCOPE,
+    MCP_READ_SCOPE,
+  ]);
+  const source = sourceWithoutComments(
+    readFileSync(new URL("../apps/server/src/oauth-authorization.ts", import.meta.url), "utf8"),
+  );
+  assert.match(source, /resolveRequestedMcpScopes\(\s*oauthRequest\.scope\s*\)/);
+  assert.doesNotMatch(source, /scope\.length\s*===\s*0/);
 });
