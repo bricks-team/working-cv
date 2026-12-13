@@ -1,4 +1,4 @@
-import type { CvAward, CvPaper } from "@working-cv/cv-document";
+import { cvDescriptionFormat, type CvAward, type CvPaper } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -132,7 +132,7 @@ export function RecognitionForm(props: RecognitionFormProps) {
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId={`${prefix}-description`}>
-                {isAward ? (
+                {cvDescriptionFormat[isAward ? "awards" : "papers"] === "markdown" ? (
                   <MarkdownFieldHeader label={m.paper_form_description()} />
                 ) : (
                   <Field.Label>{m.paper_form_description()}</Field.Label>

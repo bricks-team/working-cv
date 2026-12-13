@@ -15,12 +15,14 @@ import {
   createCvAppearancePalette,
   cvAppearancePresets,
 } from "../apps/web/src/lib/cv-appearance.ts";
+import { CvView } from "../apps/web/src/components/cv-view.tsx";
 import { ResumeMarkdown } from "../apps/web/src/components/resume-markdown.tsx";
 import { strToU8, zipSync } from "fflate";
 import {
   createEmptyCvDocument,
   createPublicCvDocument,
   cvContactLocationMaxLength,
+  cvDescriptionFormat,
   cvDocumentSchema,
   parseCvDocumentPayload,
   createDefaultCvSectionLayout,
@@ -934,3 +936,102 @@ await test("publication review compares visible project order within each sectio
   assert.deepEqual(disabled.changedSections, []);
   assert.equal(disabled.hiddenCount, 3);
 });
+
+await test(
+  "award and position descriptions stay markdown on the page and in the PDF",
+  { timeout: 60_000 },
+  async () => {
+    assert.deepEqual(cvDescriptionFormat, {
+      awards: "markdown",
+      bio: "markdown",
+      educations: "markdown",
+      openSource: "markdown",
+      papers: "plain",
+      positions: "markdown",
+      projects: "markdown",
+    });
+    for (const file of [
+      "apps/web/src/components/cv-view.tsx",
+      "apps/web/src/lib/render-cv-pdf.tsx",
+      "apps/web/src/routes/dashboard/-components/recognition-form.tsx",
+    ]) {
+      const source = readFileSync(file, "utf8");
+      assert.equal(
+        source.includes("cvDescriptionFormat["),
+        true,
+        `${file} must choose description rendering with cvDescriptionFormat`,
+      );
+      assert.equal(
+        /=== ["']awards["']/.test(source),
+        false,
+        `${file} must not special-case awards. Use cvDescriptionFormat.`,
+      );
+    }
+    const awardUrl = "https://award.example/proof";
+    const paperUrl = "https://paper.example/proof";
+    const positionUrl = "https://job.example/proof";
+    const document = {
+      ...createEmptyCvDocument(),
+      username: "example",
+      awards: [
+        {
+          id: "award",
+          title: "Award",
+          issuer: "Org",
+          showInCv: true,
+          description: `See [proof](${awardUrl})`,
+          startDate: null,
+          url: null,
+        },
+      ],
+      papers: [
+        {
+          id: "paper",
+          title: "Paper",
+          venue: "Venue",
+          authors: null,
+          showInCv: true,
+          description: `See [proof](${paperUrl})`,
+          startDate: null,
+          url: null,
+        },
+      ],
+      positions: [
+        {
+          id: "job",
+          company: "Co",
+          role: "Engineer",
+          employmentType: "full-time",
+          showInCv: true,
+          description: `See [proof](${positionUrl})`,
+          startDate: "2020-01",
+          endDate: null,
+          location: null,
+        },
+      ],
+    };
+    const originalLocale = getLocale;
+    try {
+      overwriteGetLocale(() => "en");
+      const html = renderToStaticMarkup(createElement(CvView, document));
+      assert.match(html, new RegExp(`href="${positionUrl}"`));
+      assert.match(html, new RegExp(`href="${awardUrl}"`));
+      assert.doesNotMatch(html, new RegExp(`href="${paperUrl}"`));
+      assert.ok(html.includes(paperUrl));
+      const { getDocument } = await import("pdfjs-dist");
+      const blob = await renderCvPdfBlob(document);
+      const loading = getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+      try {
+        const page = await (await loading.promise).getPage(1);
+        assert.deepEqual(
+          (await page.getAnnotations()).map(({ url }) => url),
+          [positionUrl, awardUrl],
+        );
+      } finally {
+        await loading.destroy();
+      }
+    } finally {
+      overwriteGetLocale(originalLocale);
+    }
+  },
+);

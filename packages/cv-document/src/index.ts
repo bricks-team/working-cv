@@ -149,6 +149,18 @@ export const cvSectionIds = [
 ] as const;
 export type CvSectionId = (typeof cvSectionIds)[number];
 
+export type CvDescriptionId = Exclude<CvSectionId, "certifications"> | "bio";
+
+export const cvDescriptionFormat = {
+  awards: "markdown",
+  bio: "markdown",
+  educations: "markdown",
+  openSource: "markdown",
+  papers: "plain",
+  positions: "markdown",
+  projects: "markdown",
+} as const satisfies Record<CvDescriptionId, "markdown" | "plain">;
+
 const cvSectionLayoutSchema = z
   .array(z.strictObject({ id: z.enum(cvSectionIds), enabled: z.boolean() }))
   .length(cvSectionIds.length)

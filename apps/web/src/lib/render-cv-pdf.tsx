@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import {
+  cvDescriptionFormat,
   type CvSectionId,
   type CvSectionLayout,
   type CvAward,
@@ -545,10 +546,10 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
             {item.organization ? (
               <Text style={styles.entrySubtitle}>{item.organization}</Text>
             ) : null}
-            {item.description && id === "awards" ? (
+            {item.description && cvDescriptionFormat[id] === "markdown" ? (
               <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
             ) : null}
-            {item.description && id !== "awards" ? (
+            {item.description && cvDescriptionFormat[id] === "plain" ? (
               <Text style={styles.entrySubtitle}>{item.description}</Text>
             ) : null}
             {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
