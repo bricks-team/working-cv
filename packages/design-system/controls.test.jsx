@@ -45,10 +45,10 @@ function tokenNames(css, prefix) {
 }
 
 await test("tailwind-merge groups include every design token", () => {
-  const tokens = dirname(fileURLToPath(import.meta.url));
-  const css = readdirSync(join(tokens, "tokens"))
+  const packageDir = dirname(fileURLToPath(import.meta.url));
+  const css = readdirSync(join(packageDir, "tokens"))
     .filter((file) => file.endsWith(".css"))
-    .map((file) => readFileSync(join(tokens, "tokens", file), "utf8"))
+    .map((file) => readFileSync(join(packageDir, "tokens", file), "utf8"))
     .join("\n");
   const spacing = tokenNames(css, "spacing");
   const text = tokenNames(css, "text");
