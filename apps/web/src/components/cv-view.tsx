@@ -1,4 +1,5 @@
 import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
+import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
 import {
   type CvSectionId,
   type CvSectionLayout,
@@ -254,10 +255,10 @@ export function CvView({
             <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
               {item.organization}
             </p>
-            {item.description && section === "awards" ? (
+            {item.description && cvRecognitionDescriptionFormat[section] === "markdown" ? (
               <ResumeMarkdown className="mt-2">{item.description}</ResumeMarkdown>
             ) : null}
-            {item.description && section !== "awards" ? (
+            {item.description && cvRecognitionDescriptionFormat[section] === "plain" ? (
               <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
                 {item.description}
               </p>

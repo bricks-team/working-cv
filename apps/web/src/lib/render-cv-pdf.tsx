@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
 import {
   type CvSectionId,
   type CvSectionLayout,
@@ -545,10 +546,10 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
             {item.organization ? (
               <Text style={styles.entrySubtitle}>{item.organization}</Text>
             ) : null}
-            {item.description && id === "awards" ? (
+            {item.description && cvRecognitionDescriptionFormat[id] === "markdown" ? (
               <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
             ) : null}
-            {item.description && id !== "awards" ? (
+            {item.description && cvRecognitionDescriptionFormat[id] === "plain" ? (
               <Text style={styles.entrySubtitle}>{item.description}</Text>
             ) : null}
             {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
