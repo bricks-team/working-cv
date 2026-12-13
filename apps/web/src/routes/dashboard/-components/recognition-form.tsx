@@ -1,4 +1,5 @@
-import { cvDescriptionFormat, type CvAward, type CvPaper } from "@working-cv/cv-document";
+import { cvDescriptionFormat } from "@working-cv/cv-document/description-format";
+import type { CvAward, CvPaper } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
 import {

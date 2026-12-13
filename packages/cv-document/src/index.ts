@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { cvDescriptionFormat, type CvDescriptionId } from "./description-format";
 import { isCvLinkProtocol } from "./link-protocol";
+
+export { cvDescriptionFormat, type CvDescriptionId };
 
 export const accountBackupMaxBytes = 160 * 1024 * 1024;
 
@@ -149,17 +152,16 @@ export const cvSectionIds = [
 ] as const;
 export type CvSectionId = (typeof cvSectionIds)[number];
 
-export type CvDescriptionId = Exclude<CvSectionId, "certifications"> | "bio";
-
-export const cvDescriptionFormat = {
-  awards: "markdown",
-  bio: "markdown",
-  educations: "markdown",
-  openSource: "markdown",
-  papers: "plain",
-  positions: "markdown",
-  projects: "markdown",
-} as const satisfies Record<CvDescriptionId, "markdown" | "plain">;
+type CvDescribedSectionId = Exclude<CvSectionId, "certifications"> | "bio";
+type CvDescriptionFormatMatches = CvDescriptionId extends CvDescribedSectionId
+  ? CvDescribedSectionId extends CvDescriptionId
+    ? true
+    : never
+  : never;
+function assertCvDescriptionFormat(matches: CvDescriptionFormatMatches) {
+  return matches;
+}
+assertCvDescriptionFormat(true);
 
 const cvSectionLayoutSchema = z
   .array(z.strictObject({ id: z.enum(cvSectionIds), enabled: z.boolean() }))

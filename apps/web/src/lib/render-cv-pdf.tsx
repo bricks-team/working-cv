@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
+import { cvDescriptionFormat } from "@working-cv/cv-document/description-format";
 import {
-  cvDescriptionFormat,
   type CvSectionId,
   type CvSectionLayout,
   type CvAward,

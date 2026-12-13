@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./description-format": "./src/description-format.ts",
     "./link-protocol": "./src/link-protocol.ts"
   },
   "scripts": {

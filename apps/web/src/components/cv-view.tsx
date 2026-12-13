@@ -1,6 +1,6 @@
 import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
+import { cvDescriptionFormat } from "@working-cv/cv-document/description-format";
 import {
-  cvDescriptionFormat,
   type CvSectionId,
   type CvSectionLayout,
   type CvAward,
