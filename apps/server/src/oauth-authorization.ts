@@ -7,7 +7,7 @@ import { getActiveSession } from "./auth";
 import { parseServerEnv, type ServerBindings } from "./env";
 import { resolveRequestLocale } from "./language-preference";
 import { hasLegalAcceptance } from "./legal-acceptance";
-import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_SCOPES } from "./oauth-permissions";
+import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, resolveRequestedMcpScopes } from "./oauth-permissions";
 import { renderOAuthConsentPage, renderOAuthErrorPage } from "./oauth-consent-page";
 
 export const OAUTH_AUTHORIZE_ROUTE = "/oauth/authorize";
@@ -79,9 +79,7 @@ export function createOAuthAuthorizationHandler(
       const client = await oauth.lookupClient(oauthRequest.clientId);
       const locale = resolveRequestLocale(request.headers, session.user.preferredLocale);
       if (!client) return renderOAuthErrorPage(locale, "unknownClient");
-      const requestedScopes = (
-        oauthRequest.scope.length === 0 ? [MCP_READ_SCOPE, MCP_EDIT_SCOPE] : oauthRequest.scope
-      ).filter((scope) => MCP_SCOPES.includes(scope as (typeof MCP_SCOPES)[number]));
+      const requestedScopes = resolveRequestedMcpScopes(oauthRequest.scope);
 
       if (request.method === "GET") {
         return renderOAuthConsentPage({

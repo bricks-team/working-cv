@@ -14,6 +14,7 @@ import {
   MCP_PUBLISH_SCOPE,
   MCP_ACCOUNT_DELETE_SCOPE,
   MCP_READ_SCOPE,
+  resolveRequestedMcpScopes,
 } from "../apps/server/src/oauth-permissions.ts";
 
 await test("client-contract", async () => {
@@ -232,5 +233,22 @@ await test("authorization-language", async () => {
       });
       return [...permissions, ...errors];
     }),
+  );
+});
+
+await test("empty OAuth scope requests read and edit", () => {
+  assert.deepEqual(resolveRequestedMcpScopes([]), [MCP_READ_SCOPE, MCP_EDIT_SCOPE]);
+  assert.deepEqual(resolveRequestedMcpScopes([MCP_PUBLISH_SCOPE, "other", MCP_READ_SCOPE]), [
+    MCP_PUBLISH_SCOPE,
+    MCP_READ_SCOPE,
+  ]);
+  const source = readFileSync(
+    new URL("../apps/server/src/oauth-authorization.ts", import.meta.url),
+    "utf8",
+  );
+  assert.equal(
+    source.includes("resolveRequestedMcpScopes(oauthRequest.scope)"),
+    true,
+    "Resolve authorize scopes with resolveRequestedMcpScopes so an empty scope stays read and edit.",
   );
 });
