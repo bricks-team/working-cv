@@ -736,11 +736,11 @@
     ]
   },
   "external/web/avatar-crop-and-resize": {
-    "reviewed": "2026-08-09",
+    "reviewed": "2026-12-16",
     "sources": ["https://github.com/ValentinH/react-easy-crop", "https://github.com/nodeca/pica"],
     "licenses": {
-      "react-easy-crop@6.2.3": "MIT",
-      "pica@10.0.2": "MIT"
+      "react-easy-crop@6.2.5": "MIT",
+      "pica@10.0.3": "MIT"
     },
     "evidence": [
       "apps/web/src/routes/dashboard/-components/avatar-crop-dialog.tsx",

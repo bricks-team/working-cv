@@ -6,6 +6,12 @@ import { repositoryFiles } from "./check-writing.mjs";
 
 const ledger = JSON.parse(readFileSync("research/sources.json", "utf8"));
 const files = new Set(repositoryFiles());
+const lockedVersions = new Map();
+for (const match of readFileSync("bun.lock", "utf8").matchAll(
+  /"((?:@[^"/]+\/)?[^"]+)": \["\1@([^"]+)"/g,
+)) {
+  lockedVersions.set(match[1], match[2]);
+}
 const topics = Object.keys(ledger);
 assert(
   topics.some((key) => key.startsWith("external/")),
@@ -54,6 +60,12 @@ for (const [topic, record] of Object.entries(ledger)) {
         /^[a-z][a-z0-9.-]*(?:@[a-z0-9.-]+)?$/.test(dependency) &&
           /^[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(license),
         `${topic}: invalid license record`,
+      );
+      const versioned = /^(?<name>[a-z][a-z0-9.-]*)@(?<version>\d+\.\d+\.\d+)$/.exec(dependency);
+      const locked = versioned && lockedVersions.get(versioned.groups.name);
+      assert(
+        !versioned || !locked || versioned.groups.version === locked,
+        `${topic}: ${dependency} is not the locked ${versioned?.groups.name}@${locked}. Update the license record in research/sources.json.`,
       );
     }
   }
