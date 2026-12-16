@@ -18,7 +18,7 @@
     "format:check": "oxfmt --check .",
     "codegen": "bun run --filter @working-cv/web paraglide && bun run --filter @working-cv/web relay",
     "quality:no-excuse": "bun scripts/check-no-excuse.mjs",
-    "quality:research": "bun scripts/check-research.mjs",
+    "quality:research": "bun scripts/check-research.mjs && bun test ./scripts/research-provenance.test.mjs",
     "quality:messages": "bun scripts/check-message-catalogs.mjs",
     "quality:migrations": "bun scripts/check-applied-migrations.mjs",
     "quality:cv-properties": "bun test ./scripts/cv-properties.test.mjs",
