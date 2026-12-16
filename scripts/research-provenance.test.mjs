@@ -13,21 +13,23 @@ const lock = JSON.stringify({
 });
 const versions = lockedPackageVersions(lock);
 
-for (const [dependency, matches] of [
-  ["@react-pdf/renderer@4.9.2", true],
-  ["semver@6.3.2", true],
-  ["semver@7.8.6", true],
-  ["simple-icons", true],
-  ["unenv@2.0.0-rc.24", true],
-  ["tabler-icons@3.46.0", true],
-  ["semver@1.2.3", false],
-]) {
-  test(dependency, () => {
-    assert.equal(licenseMatchesLock(dependency, versions), matches);
-  });
-}
+await Promise.all(
+  [
+    ["@react-pdf/renderer@4.9.2", true],
+    ["semver@6.3.2", true],
+    ["semver@7.8.6", true],
+    ["simple-icons", true],
+    ["unenv@2.0.0-rc.24", true],
+    ["tabler-icons@3.46.0", true],
+    ["semver@1.2.3", false],
+  ].map(([dependency, matches]) =>
+    test(dependency, () => {
+      assert.equal(licenseMatchesLock(dependency, versions), matches);
+    }),
+  ),
+);
 
-test("empty or unreadable lockfile packages fail", () => {
+await test("empty or unreadable lockfile packages fail", () => {
   assert.throws(() => lockedPackageVersions("{"), /not readable JSON/);
   assert.throws(
     () => lockedPackageVersions(JSON.stringify({ packages: {} })),
