@@ -18,13 +18,9 @@ export function splitLicenseName(dependency) {
 export function lockedPackageVersions(lockText) {
   let lock;
   try {
-    lock = JSON.parse(lockText);
-  } catch {
-    try {
-      lock = JSON.parse(lockText.replace(/,(\s*[}\]])/g, "$1"));
-    } catch (error) {
-      throw new Error(`bun.lock is not readable JSON (${error.message})`, { cause: error });
-    }
+    lock = Bun.JSONC.parse(lockText);
+  } catch (error) {
+    throw new Error(`bun.lock is not readable JSON (${error.message})`, { cause: error });
   }
   const packages = lock?.packages;
   if (!packages || typeof packages !== "object" || Array.isArray(packages)) {
