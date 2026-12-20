@@ -29,3 +29,5 @@ storybook-static/
 
 .wrangler/
 .cloudflare/
+
+apps/web/project.inlang/cache/
