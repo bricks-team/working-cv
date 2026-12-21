@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/d1";
-import { requireDbBinding } from "../env";
+import { requireDbBinding } from "~/platform/env";
 import {
   account,
   avatarObject,

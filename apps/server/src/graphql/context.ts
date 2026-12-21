@@ -1,7 +1,7 @@
-import { getActiveSession, isActiveUser } from "~/auth";
-import { createCvDocumentCipher, type CvDocumentCipher } from "~/cv-document-crypto";
+import { getActiveSession, isActiveUser } from "~/auth/auth";
+import { createCvDocumentCipher, type CvDocumentCipher } from "~/cv/document-crypto";
 import { type Database, getDb } from "~/db";
-import { cvDocumentKeyringFromEnv, parseServerEnv, type ServerBindings } from "~/env";
+import { cvDocumentKeyringFromEnv, parseServerEnv, type ServerBindings } from "~/platform/env";
 
 type Session = Awaited<ReturnType<typeof getActiveSession>>;
 

@@ -2,7 +2,7 @@ import { ownerData } from "~/db/owner-data";
 import { normalizeUsername } from "@working-cv/username";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { company, companyLogo, companyName, publicCv, school, schoolName, user } from "~/db/schema";
-import { isAccountDeletionRecorded, recordedAccountDeletions } from "~/account-deletion-ledger";
+import { isAccountDeletionRecorded, recordedAccountDeletions } from "~/account/deletion-ledger";
 import type { GraphQLContext } from "./context";
 
 export interface CvSource {

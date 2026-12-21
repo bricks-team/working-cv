@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { createCvDocumentCipher } from "../src/cv-document-crypto";
+import { createCvDocumentCipher } from "../src/cv/document-crypto";
 import { assertD1Schema, readD1Schema } from "./lib/d1-schema-inventory.mjs";
 import {
   openRecoveryDatabase,

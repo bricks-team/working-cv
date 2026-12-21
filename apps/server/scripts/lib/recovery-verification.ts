@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { parseCvDocumentPayload, cvDocumentImageIds } from "@working-cv/cv-document";
-import { encryptedCvDocumentKeyId, type CvDocumentCipher } from "../../src/cv-document-crypto";
-import { getManagedAvatarObjectKey } from "../../src/avatar-shared";
+import { encryptedCvDocumentKeyId, type CvDocumentCipher } from "../../src/cv/document-crypto";
+import { getManagedAvatarObjectKey } from "../../src/media/avatar/shared";
 import { assertCurrentAvatar, type StoredAvatar } from "./verify-stored-avatars";
-import { isCvImageObjectKey } from "../../src/cv-image-key";
+import { isCvImageObjectKey } from "../../src/media/cv-image/key";
 import { forEachBatch } from "./for-each-batch";
 
 export const recoveryManifestSchema = z.strictObject({

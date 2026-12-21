@@ -89,8 +89,8 @@
       {
         "test": "owner-avatar",
         "source": [
-          "apps/server/src/avatar.ts",
-          "apps/server/src/avatar-lifecycle.ts",
+          "apps/server/src/media/avatar/handler.ts",
+          "apps/server/src/media/avatar/lifecycle.ts",
           "apps/web/src/lib/browser-api/client.ts"
         ]
       },
@@ -104,11 +104,11 @@
       },
       {
         "test": "public-listings",
-        "source": ["apps/server/src/graphql/data.ts", "apps/server/src/account-deletion-ledger.ts"]
+        "source": ["apps/server/src/graphql/data.ts", "apps/server/src/account/deletion-ledger.ts"]
       },
       {
         "test": "view-stats",
-        "source": ["apps/server/src/graphql/types.ts", "apps/server/src/cv-views.ts"]
+        "source": ["apps/server/src/graphql/types.ts", "apps/server/src/analytics/cv-views.ts"]
       },
       {
         "test": "directory results use reviewed assets and public institution facts only",
@@ -120,17 +120,17 @@
       },
       {
         "test": "private referral buckets and mobile browser precedence",
-        "source": ["apps/server/src/cv-view-dimensions.ts"]
+        "source": ["apps/server/src/analytics/cv-view-dimensions.ts"]
       },
       {
         "test": "view-beacon",
-        "source": ["apps/server/src/cv-views.ts", "apps/web/src/lib/cv-view-beacon.ts"]
+        "source": ["apps/server/src/analytics/cv-views.ts", "apps/web/src/lib/cv-view-beacon.ts"]
       },
       {
         "test": "gallery-lifecycle",
         "source": [
-          "apps/server/src/cv-image.ts",
-          "apps/server/src/cv-image-lifecycle.ts",
+          "apps/server/src/media/cv-image/handler.ts",
+          "apps/server/src/media/cv-image/lifecycle.ts",
           "apps/server/src/db/schema.ts",
           "apps/web/src/lib/browser-api/client.ts",
           "apps/web/src/routes/dashboard/-components/cv-gallery-field.tsx"
@@ -148,8 +148,8 @@
         "test": "private-resume",
         "source": [
           "apps/server/src/graphql/career-workflows.ts",
-          "apps/server/src/cv-documents.ts",
-          "apps/server/src/cv-variants.ts",
+          "apps/server/src/cv/documents.ts",
+          "apps/server/src/cv/variants.ts",
           "apps/server/src/db/owner-data.ts"
         ]
       }
@@ -171,14 +171,14 @@
     "clauses": [
       {
         "test": "operation-privacy",
-        "source": ["apps/server/src/operation-logging.ts"]
+        "source": ["apps/server/src/platform/operation-logging.ts"]
       },
       {
         "test": "separate application keys and owner-bound backups",
         "source": [
           "apps/web/src/constants/env-schema.ts",
-          "apps/server/src/env.ts",
-          "apps/server/src/cv-document-crypto.ts"
+          "apps/server/src/platform/env.ts",
+          "apps/server/src/cv/document-crypto.ts"
         ]
       },
       {
@@ -190,11 +190,11 @@
       },
       {
         "test": "cleanup crosses empty pages and preserves unsettled work",
-        "source": ["apps/server/src/media-write.ts"]
+        "source": ["apps/server/src/media/write-service.ts"]
       },
       {
         "test": "product metrics exclude extra fields and reject query strings atomically",
-        "source": ["apps/server/src/events.ts"]
+        "source": ["apps/server/src/analytics/events.ts"]
       }
     ]
   },
@@ -204,25 +204,25 @@
     "clauses": [
       {
         "test": "client-contract",
-        "source": ["apps/server/src/mcp.ts", "apps/server/src/oauth-permissions.ts"]
+        "source": ["apps/server/src/mcp/server.ts", "apps/server/src/oauth/permissions.ts"]
       },
       {
         "test": "authorization-decisions",
         "source": [
-          "apps/server/src/oauth-authorization.ts",
-          "apps/server/src/oauth-consent-page.ts"
+          "apps/server/src/oauth/authorization.ts",
+          "apps/server/src/oauth/consent-page.ts"
         ]
       },
       {
         "test": "empty OAuth scope requests read and edit",
-        "source": ["apps/server/src/oauth-authorization.ts", "apps/server/src/oauth-permissions.ts"]
+        "source": ["apps/server/src/oauth/authorization.ts", "apps/server/src/oauth/permissions.ts"]
       },
       {
         "test": "authorization-language",
         "source": [
-          "apps/server/src/language-preference.ts",
-          "apps/server/src/oauth-messages.ts",
-          "apps/server/src/oauth-consent-page.ts",
+          "apps/server/src/platform/language-preference.ts",
+          "apps/server/src/oauth/messages.ts",
+          "apps/server/src/oauth/consent-page.ts",
           "apps/web/src/routes/-components/mcp-panel.tsx"
         ]
       }

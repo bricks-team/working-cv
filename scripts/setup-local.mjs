@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
-import { parseServerEnv } from "../apps/server/src/env.ts";
+import { parseServerEnv } from "../apps/server/src/platform/env.ts";
 import { parseWebEnv } from "../apps/web/src/constants/env-schema.ts";
 
 const local = "apps/server/.env";

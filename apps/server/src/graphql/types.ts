@@ -1,5 +1,5 @@
 import { builder } from "./builder";
-import { isShareToken } from "~/share-token";
+import { isShareToken } from "~/cv/share-token";
 import { ownerData } from "~/db/owner-data";
 import {
   DEFAULT_VIEW_STATS_DAYS,
@@ -9,7 +9,7 @@ import {
   resolveViewStatsRange,
   type CvViewDay,
   type CvViewHour,
-} from "~/cv-views";
+} from "~/analytics/cv-views";
 import {
   type CvDocumentSource,
   type CvSource,

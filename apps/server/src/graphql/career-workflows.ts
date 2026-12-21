@@ -1,16 +1,16 @@
 import { ownerData, requireOwnerId } from "~/db/owner-data";
 import type { cvVariant } from "~/db/schema";
-import { restoreBackupDocument } from "~/account-backup";
+import { restoreBackupDocument } from "~/account/backup";
 import { CvDocumentInput } from "./inputs";
 import { builder } from "./builder";
 import { CvDocumentRef, CvRef } from "./types";
-import { loadCvHistory, loadCvRevision, restoreCvRevision } from "~/cv-documents";
-import { applyCvVariant, deleteCvVariant, listCvVariants, saveCvVariant } from "~/cv-variants";
+import { loadCvHistory, loadCvRevision, restoreCvRevision } from "~/cv/documents";
+import { applyCvVariant, deleteCvVariant, listCvVariants, saveCvVariant } from "~/cv/variants";
 import {
   listRuntimeOAuthConnections,
   revokeRuntimeOAuthConnection,
   type OAuthConnection,
-} from "~/oauth-connections";
+} from "~/oauth/connections";
 
 const HistoryRef =
   builder.objectRef<Awaited<ReturnType<typeof loadCvHistory>>[number]>("CvRevisionSummary");

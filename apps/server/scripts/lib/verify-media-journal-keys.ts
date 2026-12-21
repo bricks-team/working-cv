@@ -1,4 +1,4 @@
-import { encryptedCvDocumentKeyId, type CvDocumentCipher } from "../../src/cv-document-crypto";
+import { encryptedCvDocumentKeyId, type CvDocumentCipher } from "../../src/cv/document-crypto";
 import { forEachBatch } from "./for-each-batch";
 
 export const MEDIA_JOURNAL_PREFIX = "working-cv:media-write:";

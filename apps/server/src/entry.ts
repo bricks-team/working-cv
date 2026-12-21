@@ -3,15 +3,15 @@ import {
   OAuthProvider,
   type OAuthProviderOptions,
 } from "@cloudflare/workers-oauth-provider";
-import application from "./index";
-import { createGuardedOAuthNamespace } from "./auth-storage";
-import { isActiveUser } from "./auth";
-import { readBoundedBytes, RequestBodyTooLargeError } from "./request-body";
-import { checkRequestSecurity } from "./request-security";
-import { mcpApiHandler } from "./mcp";
-import { MCP_ROUTE, MCP_SCOPES } from "./oauth-permissions";
-import { createOAuthAuthorizationHandler, OAUTH_AUTHORIZE_ROUTE } from "./oauth-authorization";
-import { parseServerEnv, type ServerBindings } from "./env";
+import application from "./app";
+import { createGuardedOAuthNamespace } from "~/oauth/storage";
+import { isActiveUser } from "~/auth/auth";
+import { readBoundedBytes, RequestBodyTooLargeError } from "~/platform/http/request-body";
+import { checkRequestSecurity } from "~/platform/http/request-security";
+import { mcpApiHandler } from "~/mcp/server";
+import { MCP_ROUTE, MCP_SCOPES } from "~/oauth/permissions";
+import { createOAuthAuthorizationHandler, OAUTH_AUTHORIZE_ROUTE } from "~/oauth/authorization";
+import { parseServerEnv, type ServerBindings } from "~/platform/env";
 
 function createOAuthOptions(bindings: ServerBindings) {
   return {

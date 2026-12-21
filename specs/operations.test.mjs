@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { randomBytes } from "node:crypto";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { sha256, verifyRecoveryData } from "../apps/server/scripts/lib/recovery-verification.ts";
-import { buildManagedAvatarUrl } from "../apps/server/src/avatar-shared.ts";
-import { createCvDocumentCipher } from "../apps/server/src/cv-document-crypto.ts";
+import { buildManagedAvatarUrl } from "../apps/server/src/media/avatar/shared.ts";
+import { createCvDocumentCipher } from "../apps/server/src/cv/document-crypto.ts";
 import { parseWebEnv } from "../apps/web/src/constants/env-schema.ts";
-import { parseServerEnv } from "../apps/server/src/env.ts";
-import { createEventsHandler } from "../apps/server/src/events.ts";
-import { createMediaWriteService } from "../apps/server/src/media-write.ts";
-import { observeOperation } from "../apps/server/src/operation-logging.ts";
+import { parseServerEnv } from "../apps/server/src/platform/env.ts";
+import { createEventsHandler } from "../apps/server/src/analytics/events.ts";
+import { createMediaWriteService } from "../apps/server/src/media/write-service.ts";
+import { observeOperation } from "../apps/server/src/platform/operation-logging.ts";
 
 await test("operation-privacy", async () => {
   const { info, error } = console;

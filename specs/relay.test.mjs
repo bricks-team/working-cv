@@ -4,19 +4,22 @@ import { test } from "node:test";
 import { Database } from "bun:sqlite";
 import { graphql } from "graphql";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { createAvatarHandler } from "../apps/server/src/avatar.ts";
-import { createAvatarLifecycle } from "../apps/server/src/avatar-lifecycle.ts";
+import { createAvatarHandler } from "../apps/server/src/media/avatar/handler.ts";
+import { createAvatarLifecycle } from "../apps/server/src/media/avatar/lifecycle.ts";
 import {
   AvatarConflictError,
   updateAvatar,
   uploadCvImage,
 } from "../apps/web/src/lib/browser-api/client.ts";
-import { recordAccountDeletion } from "../apps/server/src/account-deletion-ledger.ts";
-import { createCvDocumentCipher } from "../apps/server/src/cv-document-crypto.ts";
-import { createCvImageHandler, isRuntimeCvImageReferenced } from "../apps/server/src/cv-image.ts";
-import { createCvImageLifecycle, getCvImage } from "../apps/server/src/cv-image-lifecycle.ts";
-import { sourceDomain, viewDimensions } from "../apps/server/src/cv-view-dimensions.ts";
-import { createCvViewHandler } from "../apps/server/src/cv-views.ts";
+import { recordAccountDeletion } from "../apps/server/src/account/deletion-ledger.ts";
+import { createCvDocumentCipher } from "../apps/server/src/cv/document-crypto.ts";
+import {
+  createCvImageHandler,
+  isRuntimeCvImageReferenced,
+} from "../apps/server/src/media/cv-image/handler.ts";
+import { createCvImageLifecycle, getCvImage } from "../apps/server/src/media/cv-image/lifecycle.ts";
+import { sourceDomain, viewDimensions } from "../apps/server/src/analytics/cv-view-dimensions.ts";
+import { createCvViewHandler } from "../apps/server/src/analytics/cv-views.ts";
 import { ownerData } from "../apps/server/src/db/owner-data.ts";
 import { getDb } from "../apps/server/src/db/index.ts";
 import { createGraphQLHandler } from "../apps/server/src/graphql/handler.ts";

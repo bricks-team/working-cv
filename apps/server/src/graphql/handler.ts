@@ -5,8 +5,8 @@ import {
   type ValidationContext,
 } from "graphql";
 import { createYoga, type Plugin } from "graphql-yoga";
-import type { ServerBindings } from "~/env";
-import { readBoundedBody, RequestBodyTooLargeError } from "../request-body";
+import type { ServerBindings } from "~/platform/env";
+import { readBoundedBody, RequestBodyTooLargeError } from "~/platform/http/request-body";
 import { createContext } from "./context";
 import { schema } from "./schema";
 import { checkGraphQLRequest } from "./request-limits";

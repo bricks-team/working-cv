@@ -11,11 +11,11 @@
       "https://the-guild.dev/graphql/yoga-server/docs/features/introspection"
     ],
     "evidence": [
-      "apps/server/src/cors.ts",
+      "apps/server/src/platform/http/cors.ts",
       "apps/server/src/graphql/handler.ts",
       "apps/server/src/graphql/request-limits.ts",
-      "apps/server/src/request-body.ts",
-      "apps/server/src/request-security.ts",
+      "apps/server/src/platform/http/request-body.ts",
+      "apps/server/src/platform/http/request-security.ts",
       "apps/server/wrangler.jsonc",
       "apps/web/src/lib/session.functions.ts"
     ]
@@ -87,7 +87,7 @@
       "@fontsource/noto-sans-tc@5.3.2": "OFL-1.1"
     },
     "evidence": [
-      "apps/server/src/avatar-ingest.ts",
+      "apps/server/src/media/avatar/ingest.ts",
       "apps/web/src/lib/export-cv-pdf.tsx",
       "apps/web/src/routes/dashboard/-components/dashboard-editor.tsx",
       "apps/web/src/lib/render-cv-pdf.tsx",
@@ -317,9 +317,9 @@
       "apps/server/drizzle/0013_auth-account-password.sql",
       "apps/server/src/db/schema.ts",
       "apps/server/src/entry.ts",
-      "apps/server/src/env.ts",
+      "apps/server/src/platform/env.ts",
       "apps/server/src/graphql/handler.ts",
-      "apps/server/src/oauth-consent-page.ts",
+      "apps/server/src/oauth/consent-page.ts",
       "apps/web/scripts/verify-client-bundle.mjs",
       "apps/web/src/lib/session.functions.ts",
       "apps/web/vite.config.ts",
@@ -456,8 +456,8 @@
       "https://developers.cloudflare.com/d1/worker-api/d1-database/"
     ],
     "evidence": [
-      "apps/server/src/cv-view-dimensions.ts",
-      "apps/server/src/cv-views.ts",
+      "apps/server/src/analytics/cv-view-dimensions.ts",
+      "apps/server/src/analytics/cv-views.ts",
       "apps/web/src/content/legals/privacy.2026-09-26.ko.md",
       "apps/web/src/lib/cv-view-beacon.ts",
       "apps/web/src/routes/_workspace.insights.lazy.tsx"
@@ -480,7 +480,7 @@
       "https://lu.ma/privacy-policy"
     ],
     "evidence": [
-      "apps/server/src/language-preference.ts",
+      "apps/server/src/platform/language-preference.ts",
       "apps/web/src/components/legal-language-selector.tsx",
       "apps/web/src/lib/i18n/document-language.ts",
       "apps/web/src/lib/i18n/language-preference.ts",
@@ -503,7 +503,7 @@
       "https://developers.cloudflare.com/analytics/analytics-engine/limits/",
       "https://developers.cloudflare.com/analytics/analytics-engine/get-started/"
     ],
-    "evidence": ["apps/server/src/events.ts", "apps/web/src/lib/telemetry.ts"]
+    "evidence": ["apps/server/src/analytics/events.ts", "apps/web/src/lib/telemetry.ts"]
   },
   "external/public-cv-discovery-privacy": {
     "reviewed": "2026-08-10",
@@ -541,7 +541,7 @@
       "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/40671.pdf"
     ],
     "evidence": [
-      "apps/server/src/cv-views.ts",
+      "apps/server/src/analytics/cv-views.ts",
       "apps/server/src/db/schema.ts",
       "apps/web/src/lib/cv-view-beacon.ts",
       "apps/web/src/lib/security-headers.ts"
@@ -566,7 +566,7 @@
     "reviewed": "2026-08-10",
     "sources": ["https://interbrand.com/best-global-brands/"],
     "evidence": [
-      "apps/server/src/auth.ts",
+      "apps/server/src/auth/auth.ts",
       "apps/server/src/graphql/mutations.ts",
       "apps/web/src/lib/forms/validators.ts",
       "packages/username/src/index.ts"
@@ -689,10 +689,10 @@
     ],
     "evidence": [
       "apps/server/package.json",
-      "apps/server/src/account.ts",
-      "apps/server/src/auth-storage.ts",
-      "apps/server/src/cleanup-progress.ts",
-      "apps/server/src/oauth-connections.ts"
+      "apps/server/src/account/handler.ts",
+      "apps/server/src/oauth/storage.ts",
+      "apps/server/src/account/cleanup-progress.ts",
+      "apps/server/src/oauth/connections.ts"
     ]
   },
   "external/security/d1-operational-queries": {
@@ -719,7 +719,7 @@
       "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281400&chrClsCd=010201"
     ],
     "evidence": [
-      "apps/server/src/cv-document-crypto.ts",
+      "apps/server/src/cv/document-crypto.ts",
       "apps/server/src/db/schema.ts",
       "apps/server/src/graphql/mutations.ts",
       "apps/server/src/graphql/types.ts",
@@ -783,12 +783,13 @@
   },
   "internal/oauth-avatar-r2-ingest": {
     "evidence": [
-      "apps/server/src/auth.ts",
-      "apps/server/src/avatar-ingest.ts",
-      "apps/server/src/avatar-lifecycle.ts",
-      "apps/server/src/avatar-shared.ts",
-      "apps/server/src/avatar.ts",
-      "apps/server/src/cors.ts",
+      "apps/server/src/auth/auth.ts",
+      "apps/server/src/media/avatar/ingest.ts",
+      "apps/server/src/media/avatar/lifecycle.ts",
+      "apps/server/src/media/avatar/shared.ts",
+      "apps/server/src/media/image-signature.ts",
+      "apps/server/src/media/avatar/handler.ts",
+      "apps/server/src/platform/http/cors.ts",
       "apps/web/src/lib/export-cv-pdf.tsx"
     ]
   },
