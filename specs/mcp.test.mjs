@@ -160,6 +160,7 @@ await test("authorization-decisions", async () => {
   const consent = await response.text();
   assert.ok(consent.includes("&lt;client&gt;"));
   assert.ok(consent.includes("&quot;viewer&amp;&lt;owner&gt;&quot;@example.test"));
+  assert.ok(consent.includes("승인하면 이동할 주소: <strong>https://client.example.test</strong>"));
   assert.ok(consent.includes('name="decision" value="approve">접근 허용'));
   assert.ok(consent.includes('name="decision" value="deny">거절'));
   assert.ok(!consent.includes(MCP_READ_SCOPE));
