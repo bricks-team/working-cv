@@ -9,7 +9,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { graphql } from "graphql";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createCvImageHandler } from "../apps/server/src/cv-image.ts";
+import { createCvImageHandler } from "../apps/server/src/media/cv-image/handler.ts";
 import { schema } from "../apps/server/src/graphql/schema.ts";
 import {
   createCvAppearancePalette,

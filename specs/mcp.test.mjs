@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
-import { resolveRequestLocale } from "../apps/server/src/language-preference.ts";
+import { resolveRequestLocale } from "../apps/server/src/platform/language-preference.ts";
 import {
   renderOAuthConsentPage,
   renderOAuthErrorPage,
-} from "../apps/server/src/oauth-consent-page.ts";
-import { createMcpApiHandler } from "../apps/server/src/mcp.ts";
+} from "../apps/server/src/oauth/consent-page.ts";
+import { createMcpApiHandler } from "../apps/server/src/mcp/server.ts";
 import {
   MCP_EDIT_SCOPE,
   MCP_MEDIA_DELETE_SCOPE,
@@ -15,7 +15,7 @@ import {
   MCP_ACCOUNT_DELETE_SCOPE,
   MCP_READ_SCOPE,
   resolveRequestedMcpScopes,
-} from "../apps/server/src/oauth-permissions.ts";
+} from "../apps/server/src/oauth/permissions.ts";
 
 await test("client-contract", async () => {
   const handler = createMcpApiHandler({
@@ -257,7 +257,7 @@ await test("empty OAuth scope requests read and edit", () => {
     MCP_READ_SCOPE,
   ]);
   const source = sourceWithoutComments(
-    readFileSync(new URL("../apps/server/src/oauth-authorization.ts", import.meta.url), "utf8"),
+    readFileSync(new URL("../apps/server/src/oauth/authorization.ts", import.meta.url), "utf8"),
   );
   assert.match(source, /resolveRequestedMcpScopes\(\s*oauthRequest\.scope\s*\)/);
   assert.doesNotMatch(source, /scope\.length\s*===\s*0/);

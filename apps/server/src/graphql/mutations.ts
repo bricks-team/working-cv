@@ -1,4 +1,4 @@
-import { publishCvDocument, saveCvDocument, setPublicationResume } from "~/cv-documents";
+import { publishCvDocument, saveCvDocument, setPublicationResume } from "~/cv/documents";
 import { ownerData } from "~/db/owner-data";
 import { builder } from "./builder";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./inputs";
 import { isValidUsername, normalizeUsername } from "@working-cv/username";
 import { CvRef } from "./types";
-import { isLanguagePreference } from "~/language-preference";
+import { isLanguagePreference } from "~/platform/language-preference";
 
 builder.mutationType({
   fields: (t) => ({

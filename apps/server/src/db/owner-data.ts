@@ -3,15 +3,15 @@ import { GraphQLError } from "graphql";
 import { cvResumeLimit, type CvDocument } from "@working-cv/cv-document";
 import type { Database } from "./index";
 import { cvDocument, cvDocumentRevision, cvVariant, publicCv, user } from "./schema";
-import { cvImagesReady, getReadableCvImage } from "../cv-image-lifecycle";
-import { createShareToken } from "../share-token";
+import { cvImagesReady, getReadableCvImage } from "~/media/cv-image/lifecycle";
+import { createShareToken } from "~/cv/share-token";
 import {
   loadCvViewTotal,
   loadCvViewDays,
   loadCvViewHours,
   loadCvViewWindowUniques,
   loadCvViewBreakdown,
-} from "../cv-views";
+} from "~/analytics/cv-views";
 
 const DOCUMENT_HISTORY_LIMIT = 50;
 const profileColumns = {

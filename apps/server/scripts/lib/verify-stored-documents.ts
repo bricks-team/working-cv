@@ -1,6 +1,6 @@
 import { cvDocumentImageIds, parseCvDocumentPayload } from "@working-cv/cv-document";
-import type { CvDocumentCipher } from "../../src/cv-document-crypto";
-import { MAX_CV_IMAGES_PER_USER } from "../../src/cv-image-lifecycle";
+import type { CvDocumentCipher } from "../../src/cv/document-crypto";
+import { MAX_CV_IMAGES_PER_USER } from "../../src/media/cv-image/lifecycle";
 
 const documentVerificationTargets = [
   { table: "cv_document", identity: "user_id", encrypted: true },

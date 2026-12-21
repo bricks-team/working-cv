@@ -105,7 +105,7 @@ function checkNode(node, file, violations) {
   }
   if (
     file.startsWith("apps/server/src/") &&
-    file !== "apps/server/src/operation-logging.ts" &&
+    file !== "apps/server/src/platform/operation-logging.ts" &&
     (node.type === "CallExpression" || node.type === "OptionalCallExpression") &&
     node.callee.object?.name === "console" &&
     node.arguments.some((argument) => argument.type !== "StringLiteral")

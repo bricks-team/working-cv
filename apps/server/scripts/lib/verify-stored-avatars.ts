@@ -1,4 +1,4 @@
-import { getManagedAvatarObjectKey } from "../../src/avatar-shared";
+import { getManagedAvatarObjectKey } from "../../src/media/avatar/shared";
 
 export interface StoredAvatar {
   userId: string;

@@ -3,7 +3,7 @@ import { devNull } from "node:os";
 import { resolve } from "node:path";
 import { getPlatformProxy } from "wrangler";
 import { z } from "zod";
-import { createCvDocumentCipher, encryptedCvDocumentKeyId } from "../src/cv-document-crypto";
+import { createCvDocumentCipher, encryptedCvDocumentKeyId } from "../src/cv/document-crypto";
 import {
   rotateCvDocuments,
   rotationTargets,

@@ -1,7 +1,7 @@
-import { createCvDocumentCipher } from "../../src/cv-document-crypto";
-import { isCvImageObjectKey } from "../../src/cv-image-key";
-import type { ServerBindings } from "../../src/env";
-import { readBoundedBody } from "../../src/request-body";
+import { createCvDocumentCipher } from "../../src/cv/document-crypto";
+import { isCvImageObjectKey } from "../../src/media/cv-image/key";
+import type { ServerBindings } from "../../src/platform/env";
+import { readBoundedBody } from "../../src/platform/http/request-body";
 import { dataVerificationRequest, verificationCursorMaxLength } from "./data-verification-protocol";
 import { verifyStoredAvatars } from "./verify-stored-avatars";
 import { verifyStoredDocuments } from "./verify-stored-documents";

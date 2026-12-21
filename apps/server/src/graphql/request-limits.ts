@@ -7,7 +7,11 @@ import {
   type DocumentNode,
   type SelectionSetNode,
 } from "graphql";
-import { MAX_VIEW_BREAKDOWN_ROWS, MAX_VIEW_STATS_DAYS, MAX_VIEW_STATS_HOURS } from "../cv-views";
+import {
+  MAX_VIEW_BREAKDOWN_ROWS,
+  MAX_VIEW_STATS_DAYS,
+  MAX_VIEW_STATS_HOURS,
+} from "~/analytics/cv-views";
 import { cvResumeLimit } from "@working-cv/cv-document";
 
 const LIST_COST: Record<string, number> = {
