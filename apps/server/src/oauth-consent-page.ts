@@ -23,6 +23,7 @@ h1{font-size:20px;font-weight:600;line-height:1.4;margin:24px 0 0;text-wrap:bala
 .lede{color:var(--foreground-muted);line-height:1.5;margin:8px 0 0}
 .account{background:var(--background-neutral);border-radius:10px;font-size:14px;margin:24px 0 0;padding:12px 16px}
 .account strong{font-weight:500}
+.account+.account{margin-top:8px}
 h2{font-size:14px;font-weight:500;line-height:1.5;margin:24px 0 0}
 ul{display:grid;gap:8px;list-style:none;margin:12px 0 0;padding:0}
 li{align-items:flex-start;border:1px solid var(--stroke-neutral);border-radius:10px;display:flex;gap:12px;padding:12px}
@@ -109,7 +110,7 @@ export function renderOAuthConsentPage({
   return renderOAuthPage(
     locale,
     copy.title,
-    `<h1>${escapeHtml(copy.connect(clientName))}</h1><p class="lede">${copy.request}</p><p class="account">${copy.account} <strong>${escapeHtml(email)}</strong></p><form method="post"><h2>${copy.requestedPermissions}</h2><ul>${permissions}</ul><p class="security">${copy.security}</p><div class="actions"><button class="deny" name="decision" value="deny">${copy.deny}</button><button class="approve" name="decision" value="approve">${copy.approve}</button></div></form>`,
+    `<h1>${escapeHtml(copy.connect(clientName))}</h1><p class="lede">${copy.request}</p><p class="account">${copy.account} <strong>${escapeHtml(email)}</strong></p><p class="account">${copy.redirect} <strong>${escapeHtml(redirectOrigin)}</strong></p><form method="post"><h2>${copy.requestedPermissions}</h2><ul>${permissions}</ul><p class="security">${copy.security}</p><div class="actions"><button class="deny" name="decision" value="deny">${copy.deny}</button><button class="approve" name="decision" value="approve">${copy.approve}</button></div></form>`,
     200,
     redirectOrigin,
   );
