@@ -1,0 +1,33 @@
+name: Pull request edits
+
+on:
+  pull_request:
+    branches: [main]
+    types: [edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  title:
+    if: github.event.pull_request.draft == false
+    name: Edited title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CI: true
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Validate pull request title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .title | bun --silent run commitlint --verbose
+
+  retargeted:
+    if: github.event.changes.base && github.event.pull_request.draft == false
+    name: Retargeted
+    uses: ./.github/workflows/ci.yml
