@@ -9,7 +9,7 @@
     "./link-protocol": "./src/link-protocol.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit --checkers 1"
   },
   "dependencies": {
     "zod": "^4.6.7"
