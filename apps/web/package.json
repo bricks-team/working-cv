@@ -15,7 +15,7 @@
     "brand:assets": "bun scripts/generate-brand-assets.mjs",
     "deploy": "VITE_SERVER_URL=https://api.working.cv bun run build:cloudflare && cf deploy --prebuilt",
     "start": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --checkers 1",
     "verify:cloudflare": "bun scripts/verify-cloudflare-build.mjs && cf deploy --prebuilt --dry-run"
   },
   "dependencies": {

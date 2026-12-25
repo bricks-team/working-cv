@@ -9,7 +9,7 @@
     "dev": "bun run db:migrate:local && wrangler dev --port 8787",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "bun run db:checkpoint:remote && bun run db:migrate:remote && bun run db:inventory:remote && bun run db:verify:remote && wrangler deploy",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --checkers 1",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply working-cv-db --local",
     "db:migrate:remote": "bun scripts/check-d1-migration-baseline.mjs --remote && wrangler d1 migrations apply working-cv-db --remote",

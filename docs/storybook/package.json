@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit --checkers 1"
   },
   "devDependencies": {
     "@storybook/react": "^11.0.5",
