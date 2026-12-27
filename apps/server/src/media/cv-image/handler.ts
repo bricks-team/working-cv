@@ -7,6 +7,7 @@ import { createGuardedMediaBucket } from "~/media/write-service";
 import { readBoundedBytes, RequestBodyTooLargeError } from "~/platform/http/request-body";
 import { createCvDocumentCipher } from "~/cv/document-crypto";
 import { isShareToken } from "~/cv/share-token";
+import { imageResponse } from "~/media/image-response";
 import { matchesImageSignature } from "~/media/image-signature";
 import { getDb } from "~/db/index";
 import { cvDocument, cvDocumentRevision, cvVariant, publicCv, user } from "~/db/schema";
@@ -54,16 +55,6 @@ function imageNotFound() {
   return new Response("Not Found", { status: 404 });
 }
 
-function imageResponse(object: R2ObjectBody, cacheControl: string) {
-  const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set("access-control-allow-origin", "*");
-  headers.set("cache-control", cacheControl);
-  headers.set("etag", object.httpEtag);
-  headers.set("x-content-type-options", "nosniff");
-  return new Response(object.body, { headers });
-}
-
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -97,8 +88,9 @@ export function createCvImageHandler({
         return imageNotFound();
       }
       const image = await getImage(cv.userId, route.imageId);
-      const object = image ? await bucket.get(image.objectKey) : null;
-      return object ? imageResponse(object, PUBLIC_CACHE_CONTROL) : imageNotFound();
+      return image
+        ? imageResponse(request, bucket, image.objectKey, PUBLIC_CACHE_CONTROL)
+        : imageNotFound();
     }
 
     const imageId = PRIVATE_ROUTE_PATTERN.exec(url.pathname)?.groups?.imageId;
@@ -175,8 +167,9 @@ export function createCvImageHandler({
     if (!imageId) return new Response("Method Not Allowed", { status: 405 });
     if (request.method === "GET") {
       const image = await getImage(session.user.id, imageId);
-      const object = image ? await bucket.get(image.objectKey) : null;
-      return object ? imageResponse(object, "private, no-cache") : imageNotFound();
+      return image
+        ? imageResponse(request, bucket, image.objectKey, "private, no-cache")
+        : imageNotFound();
     }
     if (request.method === "DELETE") {
       const status = await lifecycle.remove(session.user.id, imageId);
