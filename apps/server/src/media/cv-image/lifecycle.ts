@@ -63,7 +63,10 @@ export function createCvImageLifecycle({
     try {
       referenced = await isImageReferenced(image.userId, image.imageId);
     } catch (error) {
-      await db.update(cvImage).set({ state: "ready", updatedAt: now() }).where(checking);
+      await db
+        .update(cvImage)
+        .set({ state: "ready", draftExpiresAt: now(), updatedAt: now() })
+        .where(checking);
       throw error;
     }
     const [reserved] = await db
@@ -160,7 +163,13 @@ export function createCvImageLifecycle({
     },
     async resume(): Promise<void> {
       const cutoff = new Date(now().getTime() - INTERRUPTED_OPERATION_AGE_MS);
-      const due = or(isNotNull(cvImage.deleteRequestedAt), lte(cvImage.draftExpiresAt, now()));
+      const due = or(
+        and(
+          isNotNull(cvImage.deleteRequestedAt),
+          lte(cvImage.updatedAt, new Date(now().getTime() - 24 * 60 * 60 * 1000)),
+        ),
+        lte(cvImage.draftExpiresAt, now()),
+      );
       const images = await db
         .select()
         .from(cvImage)

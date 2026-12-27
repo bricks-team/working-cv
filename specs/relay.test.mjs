@@ -531,6 +531,7 @@ await test("gallery-lifecycle", async () => {
     assert.equal(pending.status, 202);
     assert.deepEqual(await pending.json(), { removed: false, pending: true });
     await assert.rejects(uploadCvImage(copy, file), { status: 409 });
+    time += 24 * 60 * 60 * 1000;
     await lifecycle.resume();
     assert.deepEqual(deleted, [writes[0]]);
     const copyImage = await getCvImage(db, "alice", copy);
@@ -541,6 +542,13 @@ await test("gallery-lifecycle", async () => {
     assert.equal(unchanged.status, 304);
     assert.equal(unchanged.headers.get("cache-control"), "private, no-cache");
     sqlite.exec("DELETE FROM cv_variant");
+    time += 23 * 60 * 60 * 1000;
+    await lifecycle.resume();
+    assert.deepEqual(deleted, [writes[0]]);
+    time += 60 * 60 * 1000;
+    bindings.CV_DOCUMENT_KEY_V1 = undefined;
+    await assert.rejects(lifecycle.resume(), /cleanup is incomplete/);
+    bindings.CV_DOCUMENT_KEY_V1 = key;
     unavailable = true;
     await assert.rejects(lifecycle.resume(), /cleanup is incomplete/);
     assert.equal((await viewCopy()).status, 404);
@@ -597,6 +605,23 @@ await test("gallery-lifecycle", async () => {
     );
     await checkHidden(() => ownerData({ db, userId: "alice" }).unpublish());
     assert.equal(reads, 2, "unchanged and hidden images must not be read");
+
+    assert.equal(await lifecycle.remove("alice", busy.imageId), 204);
+    assert.equal(deleted.at(-1), busy.objectKey);
+    bindings.CV_DOCUMENT_KEY_V1 = undefined;
+    await Promise.all(
+      Array.from({ length: 30 }, async () => {
+        const image = await lifecycle.reserveUpload("alice", crypto.randomUUID());
+        await lifecycle.completeUpload(image);
+        assert.equal(await lifecycle.remove("alice", image.imageId), 202);
+      }),
+    );
+    time += 15 * 60 * 1000;
+    const interrupted = await lifecycle.reserveUpload("alice", crypto.randomUUID());
+    time += 15 * 60 * 1000;
+    await assert.rejects(lifecycle.resume(), /cleanup is incomplete/);
+    await assert.rejects(lifecycle.resume(), /cleanup is incomplete/);
+    assert.equal(deleted.at(-1), interrupted.objectKey);
   } finally {
     sqlite.close();
     globalThis.fetch = originalFetch;
