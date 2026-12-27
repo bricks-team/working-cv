@@ -16,7 +16,7 @@ import { m } from "~/paraglide/messages";
 import type { ListEditorFormProps } from "./list-section-editor";
 import { EmploymentTypeSelect } from "./employment-type-select";
 import { MonthRangeFields } from "./month-range-fields";
-import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CvDescriptionFieldLabel } from "./cv-description-field-label";
 import { CompanyCombobox } from "./directory-combobox";
 import { CvGalleryField, useCvGalleryImages } from "./cv-gallery-field";
 
@@ -186,7 +186,10 @@ export function PositionForm({ initial, onSave, renderFooter }: ListEditorFormPr
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="description">
-                <MarkdownFieldHeader label={m.position_form_description()} />
+                <CvDescriptionFieldLabel
+                  label={m.position_form_description()}
+                  section="positions"
+                />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.position_form_description_placeholder()}

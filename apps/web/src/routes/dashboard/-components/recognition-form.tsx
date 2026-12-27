@@ -1,4 +1,3 @@
-import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
 import type { CvAward, CvPaper } from "@working-cv/cv-document";
 import { ChangesTracker, useEditorChanges, useUnsavedWork } from "./editor-changes";
 import { useForm, useStore } from "@tanstack/react-form";
@@ -14,7 +13,7 @@ import {
 } from "@working-cv/design-system";
 import { m } from "~/paraglide/messages";
 import type { ListEditorFormProps } from "./list-section-editor";
-import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CvDescriptionFieldLabel } from "./cv-description-field-label";
 import { MonthField } from "./month-range-fields";
 
 type RecognitionFormProps =
@@ -133,11 +132,10 @@ export function RecognitionForm(props: RecognitionFormProps) {
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId={`${prefix}-description`}>
-                {cvRecognitionDescriptionFormat[isAward ? "awards" : "papers"] === "markdown" ? (
-                  <MarkdownFieldHeader label={m.paper_form_description()} />
-                ) : (
-                  <Field.Label>{m.paper_form_description()}</Field.Label>
-                )}
+                <CvDescriptionFieldLabel
+                  label={m.paper_form_description()}
+                  section={isAward ? "awards" : "papers"}
+                />
                 <Textarea
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}

@@ -1,5 +1,8 @@
 import { DialogLoadingSkeleton } from "~/components/dialog-loading-skeleton";
-import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
+import {
+  cvDescriptionFormat,
+  type CvDescriptionSection,
+} from "@working-cv/cv-document/description-format";
 import {
   type CvSectionId,
   type CvSectionLayout,
@@ -53,6 +56,25 @@ const CvImageLightbox = lazy(async () => ({
 }));
 
 export type CvSection = "profile" | CvSectionId;
+
+function CvDescription({
+  children,
+  className,
+  section,
+}: {
+  readonly children: string | null | undefined;
+  readonly className?: string;
+  readonly section: CvDescriptionSection;
+}) {
+  if (!children) return null;
+  return cvDescriptionFormat[section] === "markdown" ? (
+    <ResumeMarkdown className={className ?? "mt-2"}>{children}</ResumeMarkdown>
+  ) : (
+    <p className={cn("whitespace-pre-wrap break-words text-sm text-text-secondary", className)}>
+      {children}
+    </p>
+  );
+}
 
 interface EditButtonProps {
   label: string;
@@ -195,9 +217,7 @@ export function CvView({
                 project.title
               )}
             </h3>
-            {project.description ? (
-              <ResumeMarkdown className="mt-2">{project.description}</ResumeMarkdown>
-            ) : null}
+            <CvDescription section={section}>{project.description}</CvDescription>
             {project.images?.length ? (
               <CvImageGallery
                 images={project.images}
@@ -255,14 +275,7 @@ export function CvView({
             <p className="mt-dimension-0-5 break-words text-sm text-text-secondary leading-relaxed">
               {item.organization}
             </p>
-            {item.description && cvRecognitionDescriptionFormat[section] === "markdown" ? (
-              <ResumeMarkdown className="mt-2">{item.description}</ResumeMarkdown>
-            ) : null}
-            {item.description && cvRecognitionDescriptionFormat[section] === "plain" ? (
-              <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
-                {item.description}
-              </p>
-            ) : null}
+            <CvDescription section={section}>{item.description}</CvDescription>
             {item.authors ? (
               <p className="mt-2 break-words text-xs text-text-tertiary leading-relaxed">
                 {item.authors}
@@ -311,9 +324,7 @@ export function CvView({
                     .join(" · ")}
                 </p>
               </div>
-              {position.description ? (
-                <ResumeMarkdown className="mt-2">{position.description}</ResumeMarkdown>
-              ) : null}
+              <CvDescription section="positions">{position.description}</CvDescription>
               {position.images?.length ? (
                 <CvImageGallery
                   images={position.images}
@@ -359,9 +370,7 @@ export function CvView({
                     .join(" · ")}
                 </p>
               ) : null}
-              {education.description ? (
-                <ResumeMarkdown className="mt-2">{education.description}</ResumeMarkdown>
-              ) : null}
+              <CvDescription section="educations">{education.description}</CvDescription>
             </CvEntry>
           ))}
         </CvEntriesSection>
@@ -459,11 +468,12 @@ export function CvView({
             ) : null}
           </Box>
         </HStack>
-        {profile?.bio ? (
-          <ResumeMarkdown className="mt-dimension-4 text-pretty sm:mt-dimension-5 sm:text-base">
-            {profile.bio}
-          </ResumeMarkdown>
-        ) : null}
+        <CvDescription
+          className="mt-dimension-4 text-pretty sm:mt-dimension-5 sm:text-base"
+          section="profile"
+        >
+          {profile?.bio}
+        </CvDescription>
 
         {profileMetadata.length > 0 ? (
           <Flex

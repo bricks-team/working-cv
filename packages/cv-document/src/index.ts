@@ -1,11 +1,5 @@
 import { z } from "zod";
-import {
-  cvRecognitionDescriptionFormat,
-  type CvRecognitionDescriptionId,
-} from "./description-format";
 import { isCvLinkProtocol } from "./link-protocol";
-
-export { cvRecognitionDescriptionFormat, type CvRecognitionDescriptionId };
 
 export const accountBackupMaxBytes = 160 * 1024 * 1024;
 
@@ -154,8 +148,6 @@ export const cvSectionIds = [
   "openSource",
 ] as const;
 export type CvSectionId = (typeof cvSectionIds)[number];
-
-export type CvRecognitionDescriptionIds<T extends CvSectionId = CvRecognitionDescriptionId> = T;
 
 const cvSectionLayoutSchema = z
   .array(z.strictObject({ id: z.enum(cvSectionIds), enabled: z.boolean() }))

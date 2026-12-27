@@ -19,7 +19,7 @@ import {
 import { omit } from "es-toolkit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProfileLinkDialog } from "./profile-link-dialog";
-import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CvDescriptionFieldLabel } from "./cv-description-field-label";
 import { SortableList } from "./sortable-list";
 import { m } from "~/paraglide/messages";
 
@@ -261,7 +261,7 @@ export function ProfileForm({
           </Grid>
 
           <Field.Root controlId={`${idPrefix}bio`}>
-            <MarkdownFieldHeader label={m.profile_form_bio()} />
+            <CvDescriptionFieldLabel label={m.profile_form_bio()} section="profile" />
             <form.Field name="bio">
               {(field) => (
                 <Textarea
