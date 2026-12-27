@@ -32,6 +32,7 @@ import type { PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { createCvAppearancePalette } from "~/lib/cv-appearance";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
+import { getCvProfileLinks } from "~/lib/cv-profile-links";
 import { cvMarkdownTypography } from "~/lib/cv-markdown-typography";
 import { formatEmploymentType } from "~/lib/employment-type";
 import { formatCvDuration } from "~/lib/i18n/cv-duration";
@@ -417,9 +418,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
   const pdfTheme = cvPdfBackgrounds[appearance.background];
   const presentLabel = m.cv_present();
   const displayName = profile?.displayName?.trim() || username;
-  const links = profile?.website
-    ? [{ label: m.profile_form_website(), url: profile.website }, ...(profile.links ?? [])]
-    : (profile?.links ?? []);
+  const links = getCvProfileLinks(profile, m.profile_form_website());
   const profileMetadata = [
     { key: "location", value: profile?.contactLocation?.trim() },
     { key: "phone", value: profile?.phone },
@@ -445,7 +444,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
       projects,
       username,
     }),
-    profile?.website && m.profile_form_website(),
+    ...links.map((link) => link.displayLabel),
     positions.length && m.cv_experience(),
     educations.length && m.cv_education(),
     educations.some((item) => item.doubleMajor) && m.education_form_double_major(),
@@ -669,7 +668,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
                     src={sanitizeUrl(link.url)}
                     style={styles.link}
                   >
-                    {link.label}
+                    {link.displayLabel}
                   </Link>
                 ))}
               </View>

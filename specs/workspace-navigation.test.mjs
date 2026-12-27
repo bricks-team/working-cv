@@ -20,6 +20,7 @@ import {
   CompanyCombobox,
   SchoolCombobox,
 } from "../apps/web/src/routes/dashboard/-components/directory-combobox.tsx";
+import { renderCvPdfBlob } from "../apps/web/src/lib/render-cv-pdf.tsx";
 import { CvView } from "../apps/web/src/components/cv-view.tsx";
 import { DashboardPreviewTools } from "../apps/web/src/routes/dashboard/-components/dashboard-preview-tools.tsx";
 import { DashboardPanelSkeleton } from "../apps/web/src/routes/dashboard/-components/dashboard-skeleton.tsx";
@@ -250,31 +251,48 @@ await test("username validation normalizes public handles and reports localized 
   }
 });
 
-await test("public-link-labels", () => {
+await test("public-link-labels", async () => {
   const original = getLocale;
   try {
     overwriteGetLocale(() => "en");
-    const markup = renderToStaticMarkup(
-      createElement(CvView, {
-        ...createEmptyCvDocument(),
-        username: "owner",
-        profile: {
-          displayName: "Owner",
-          website: "https://www.example.test/",
-          links: [
-            { label: "Portfolio", url: "https://example.test/folio" },
-            { label: "Blog", url: "https://blog.test/posts" },
-            { label: "Code", url: "https://code.test/first" },
-            { label: "Code", url: "https://code.test/second" },
-          ],
-        },
-      }),
-    );
-    assert.ok(markup.includes(">Portfolio<"));
-    assert.ok(markup.includes(">blog.test<"));
-    assert.ok(markup.includes(">code.test/first<"));
-    assert.ok(markup.includes(">code.test/second<"));
-    assert.ok(markup.includes('href="https://example.test/folio"'));
+    const document = {
+      ...createEmptyCvDocument(),
+      username: "owner",
+      profile: {
+        displayName: "Owner",
+        website: "https://www.example.test/",
+        links: [
+          { label: "Portfolio", url: "https://example.test/folio" },
+          { label: "Blog", url: "https://blog.test/posts" },
+          { label: "Code", url: "https://code.test/first" },
+          { label: "Code", url: "https://code.test/second" },
+        ],
+      },
+    };
+    const markup = renderToStaticMarkup(createElement(CvView, document));
+    const { getDocument } = await import("pdfjs-dist");
+    const blob = await renderCvPdfBlob(document);
+    const loading = getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+    try {
+      const page = await (await loading.promise).getPage(1);
+      const visibleText = (await page.getTextContent()).items.map((item) => item.str).join(" ");
+      for (const label of [
+        m.profile_form_website(),
+        "Portfolio",
+        "blog.test",
+        "code.test/first",
+        "code.test/second",
+      ]) {
+        assert.ok(markup.includes(`>${label}<`), label);
+        assert.ok(visibleText.includes(label), visibleText);
+      }
+      assert.ok(markup.includes('href="https://example.test/folio"'));
+      assert.ok(
+        (await page.getAnnotations()).some(({ url }) => url === "https://example.test/folio"),
+      );
+    } finally {
+      await loading.destroy();
+    }
   } finally {
     overwriteGetLocale(original);
   }
