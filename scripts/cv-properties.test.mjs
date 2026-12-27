@@ -144,7 +144,6 @@ await test("public CV images normalize usernames but require the exact share tok
     bucket: {
       get: async () => ({
         body: "image",
-        httpEtag: "picture",
         writeHttpMetadata: (headers) => headers.set("content-type", "image/webp"),
       }),
     },

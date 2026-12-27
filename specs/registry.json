@@ -91,6 +91,7 @@
         "source": [
           "apps/server/src/media/avatar/handler.ts",
           "apps/server/src/media/avatar/lifecycle.ts",
+          "apps/server/src/media/image-response.ts",
           "apps/web/src/lib/browser-api/client.ts"
         ]
       },
@@ -131,6 +132,7 @@
         "source": [
           "apps/server/src/media/cv-image/handler.ts",
           "apps/server/src/media/cv-image/lifecycle.ts",
+          "apps/server/src/media/image-response.ts",
           "apps/server/src/db/schema.ts",
           "apps/web/src/lib/browser-api/client.ts",
           "apps/web/src/routes/dashboard/-components/cv-gallery-field.tsx"

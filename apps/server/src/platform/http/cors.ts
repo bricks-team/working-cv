@@ -63,6 +63,7 @@ export function handleCors(request: Request, policy: CorsPolicy): Response | nul
     "access-control-allow-methods": ALLOWED_METHODS,
     "access-control-allow-headers": requestedHeaders ?? DEFAULT_ALLOWED_HEADERS,
     "access-control-allow-origin": origin,
+    "access-control-max-age": "7200",
     vary: "Origin, Access-Control-Request-Headers",
   });
   return new Response(null, { headers, status: 204 });
