@@ -11,7 +11,7 @@ Convert older snapshots with matching readers in isolation. A failed deployment 
 Keep decryption keys separate from backups. Install new keys before switching writers and running `db:encrypt-cv:remote`.
 Retain old keys until snapshots expire and cleanup records no longer need them.
 Cleanup removes an unsettled write record after 24 hours, once its ownership check and any deletion succeed.
-Requests have no hard time limit, so this is a margin. If a later write is also interrupted, the OAuth sweep still removes entries of deleted accounts, but nothing removes an image.
+Requests have no hard time limit, so this is a margin. If a later write is also interrupted, the OAuth sweep still removes entries of deleted accounts. An image stored after its account was deleted stays.
 Review a record that stays longer: confirm the writer stopped, compare D1, R2 and KV, and preserve active references.
 Obtain authorization before remote reconciliation. Clean deleted accounts before retiring their markers. Check pending cleanup even after a successful cron.
 

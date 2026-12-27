@@ -202,7 +202,8 @@ await test("cleanup crosses empty pages and preserves unsettled work for a day",
       "active-recent": recent,
       "active-old": old,
       "active-undated": "unknown",
-      orphaned: old,
+      "orphaned-recent": recent,
+      "orphaned-old": old,
       unchecked: old,
       undeletable: old,
     }).map(async ([id, createdAt]) => {
@@ -218,9 +219,9 @@ await test("cleanup crosses empty pages and preserves unsettled work for a day",
   await assert.rejects(service.resume(), /cleanup is incomplete/);
   assert.deepEqual(
     new Set([...journal.keys()].map((key) => key.split(":").at(-1))),
-    new Set(["active-recent", "active-undated", "unchecked", "undeletable"]),
+    new Set(["active-recent", "active-undated", "orphaned-recent", "unchecked", "undeletable"]),
   );
-  assert.deepEqual(new Set(deleted), new Set(["image", "orphaned"]));
+  assert.deepEqual(new Set(deleted), new Set(["image", "orphaned-recent", "orphaned-old"]));
 });
 
 await test("product metrics exclude extra fields and reject query strings atomically", async () => {
