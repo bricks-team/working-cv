@@ -8,8 +8,8 @@ A migration baseline replacement needs separate approval, a checkpoint and a rec
 Drain writers before changing storage. Deploy readers before writers. Compare owners, revisions, publication and image references before dropping data.
 Convert older snapshots with matching readers in isolation. A failed deployment after migration needs a schema compatibility decision before rollback.
 
-Avatar and CV image ETags come from the object key, so an unchanged image is confirmed without reading R2.
-Store changed bytes under a new key. Block an image in D1 before deleting its object.
+An avatar or CV image ETag is the last segment of the object key, so an unchanged image is confirmed without reading R2.
+Store changed bytes under a key with a new last segment. Block an image in D1 before deleting its object.
 
 Keep decryption keys separate from backups. Install new keys before switching writers and running `db:encrypt-cv:remote`.
 Retain old keys until snapshots expire and cleanup records no longer need them.
