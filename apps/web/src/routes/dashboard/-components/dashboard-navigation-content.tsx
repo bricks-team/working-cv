@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { routes } from "~/constants/routes";
 import {
   BriefcaseFilledIcon,
@@ -50,6 +50,14 @@ function shouldHandleInApp(event: MouseEvent): boolean {
   return !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) && event.button === 0;
 }
 
+function usePreloadEditor() {
+  const router = useRouter();
+  return () => {
+    if (router.state.location.pathname === routes.dashboard) return;
+    void router.loadRouteChunk(router.routesById["/_workspace/dashboard"])?.catch(() => undefined);
+  };
+}
+
 interface DashboardUserMenuProps {
   readonly avatarUrl?: string;
   readonly handle: string;
@@ -87,6 +95,7 @@ export function DashboardNavigationContent({
   sectionHref,
   sectionsLabel,
 }: DashboardNavigationContentProps) {
+  const preloadEditor = usePreloadEditor();
   return (
     <SideNavigation.Content>
       <SideNavigation.Group>
@@ -107,7 +116,12 @@ export function DashboardNavigationContent({
             }}
             render={
               sectionHref ? (
-                <a aria-label={action.label} href={sectionHref(action.section)} />
+                <a
+                  aria-label={action.label}
+                  href={sectionHref(action.section)}
+                  onFocus={preloadEditor}
+                  onPointerEnter={preloadEditor}
+                />
               ) : undefined
             }
           >
@@ -186,6 +200,7 @@ export function DashboardNavigationFooter({
   profileSettingsLabel,
   ...userMenuProps
 }: DashboardNavigationFooterProps) {
+  const preloadEditor = usePreloadEditor();
   return (
     <SideNavigation.Footer className="pb-[max(var(--dimension-2),env(safe-area-inset-bottom))]">
       {profileHref ? (
@@ -219,6 +234,8 @@ export function DashboardNavigationFooter({
         render={
           <Link
             aria-label={profileSettingsLabel}
+            onFocus={preloadEditor}
+            onPointerEnter={preloadEditor}
             to={routes.dashboard}
             search={{ section: "settings" }}
           />
