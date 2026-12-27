@@ -102,8 +102,8 @@ function WorkspaceNavigation({
   });
   const data = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    { resumeId: resume, editing },
-    { fetchKey, fetchPolicy: "store-and-network" },
+    { resumeId: resume },
+    { fetchKey: `${fetchKey}:${editing}`, fetchPolicy: "store-and-network" },
   );
   const stored = data.viewer?.document;
   const payload = stored?.payload;

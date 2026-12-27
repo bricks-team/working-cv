@@ -286,7 +286,9 @@ await test("owner-identity", async () => {
         contextValue,
       });
       assert.equal(result.errors, undefined);
+      assert.ok(result.data.viewer.document.payload);
       assert.equal(result.data.viewer.publicSnapshot.payload, payload);
+      assert.equal(typeof result.data.viewer.publicSnapshot.publicUrlEnabled, "boolean");
       assert.equal(
         result.data.viewer.shareToken,
         sqlite.query("SELECT share_token FROM public_cv WHERE user_id='alice'").get().share_token,
@@ -295,16 +297,6 @@ await test("owner-identity", async () => {
       assert.equal(reads, 4, "dashboard must read profile, versions, document and publication");
     }
     await checkDashboard(null);
-    const navigation = await graphql({
-      schema,
-      source: dashboard.params.text,
-      variableValues: { editing: false },
-      contextValue,
-    });
-    assert.equal(navigation.errors, undefined);
-    assert.ok(navigation.data.viewer.document.payload);
-    assert.equal("payload" in navigation.data.viewer.publicSnapshot, false);
-    assert.equal(typeof navigation.data.viewer.publicSnapshot.publicUrlEnabled, "boolean");
     await ownerData(contextValue).rotateShareToken();
     await checkDashboard("chosen");
     publicationReads = 0;

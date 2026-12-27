@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5760ae15b770a33102cefd623f94ce79>>
+ * @generated SignedSource<<b8510d7b68ecffc306d5eee63496d75c>>
  * @lightSyntaxTransform
  */
 
@@ -10,7 +10,6 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DashboardQuery$variables = {
-  editing?: boolean | null | undefined;
   resumeId?: string | null | undefined;
 };
 export type DashboardQuery$data = {
@@ -37,31 +36,28 @@ export type DashboardQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": true,
-  "kind": "LocalArgument",
-  "name": "editing"
-},
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "resumeId"
+  }
+],
 v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "resumeId"
-},
-v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "publicationResumeId",
   "storageKey": null
 },
-v3 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "concreteType": "CvVariant",
@@ -69,7 +65,7 @@ v4 = {
   "name": "savedVersions",
   "plural": true,
   "selections": [
-    (v3/*:: as any*/),
+    (v2/*:: as any*/),
     {
       "alias": null,
       "args": null,
@@ -80,29 +76,29 @@ v4 = {
   ],
   "storageKey": null
 },
-v5 = [
+v4 = [
   {
     "kind": "Variable",
     "name": "resumeId",
     "variableName": "resumeId"
   }
 ],
-v6 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "payload",
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": null,
-  "args": (v5/*:: as any*/),
+  "args": (v4/*:: as any*/),
   "concreteType": "CvDocument",
   "kind": "LinkedField",
   "name": "document",
   "plural": false,
   "selections": [
-    (v6/*:: as any*/),
+    (v5/*:: as any*/),
     {
       "alias": null,
       "args": null,
@@ -120,7 +116,7 @@ v7 = {
   ],
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -129,10 +125,7 @@ v8 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*:: as any*/),
-      (v1/*:: as any*/)
-    ],
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "DashboardQuery",
@@ -145,9 +138,9 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          (v2/*:: as any*/),
-          (v4/*:: as any*/),
-          (v7/*:: as any*/),
+          (v1/*:: as any*/),
+          (v3/*:: as any*/),
+          (v6/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -156,12 +149,12 @@ return {
             "name": "publicSnapshot",
             "plural": false,
             "selections": [
-              (v8/*:: as any*/)
+              (v7/*:: as any*/)
             ],
             "storageKey": null
           },
           {
-            "args": (v5/*:: as any*/),
+            "args": (v4/*:: as any*/),
             "kind": "FragmentSpread",
             "name": "DashboardContent_viewer"
           }
@@ -174,10 +167,7 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*:: as any*/),
-      (v0/*:: as any*/)
-    ],
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
     "name": "DashboardQuery",
     "selections": [
@@ -189,9 +179,9 @@ return {
         "name": "viewer",
         "plural": false,
         "selections": [
-          (v2/*:: as any*/),
-          (v4/*:: as any*/),
-          (v7/*:: as any*/),
+          (v1/*:: as any*/),
+          (v3/*:: as any*/),
+          (v6/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -200,15 +190,8 @@ return {
             "name": "publicSnapshot",
             "plural": false,
             "selections": [
-              (v8/*:: as any*/),
-              {
-                "condition": "editing",
-                "kind": "Condition",
-                "passingValue": true,
-                "selections": [
-                  (v6/*:: as any*/)
-                ]
-              },
+              (v7/*:: as any*/),
+              (v5/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -226,7 +209,7 @@ return {
             ],
             "storageKey": null
           },
-          (v3/*:: as any*/),
+          (v2/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -247,16 +230,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bf3b226bdd15173e6b686876016b9357",
+    "cacheID": "796101a1c2adf0db6732e6472d18d3e8",
     "id": null,
     "metadata": {},
     "name": "DashboardQuery",
     "operationKind": "query",
-    "text": "query DashboardQuery(\n  $resumeId: ID\n  $editing: Boolean = true\n) {\n  viewer {\n    publicationResumeId\n    savedVersions {\n      id\n      name\n    }\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer_3JsoTa\n    id\n  }\n}\n\nfragment DashboardContent_viewer_3JsoTa on Cv {\n  id\n  ...PublicationSource_viewer\n  publicationResumeId\n  preferredLocale\n  document(resumeId: $resumeId) {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload @include(if: $editing)\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n\nfragment PublicationSource_viewer on Cv {\n  publicationResumeId\n  savedVersions {\n    id\n    name\n  }\n  shareToken\n  publicSnapshot {\n    publicUrlEnabled\n  }\n}\n"
+    "text": "query DashboardQuery(\n  $resumeId: ID\n) {\n  viewer {\n    publicationResumeId\n    savedVersions {\n      id\n      name\n    }\n    document(resumeId: $resumeId) {\n      payload\n      version\n      revision\n    }\n    publicSnapshot {\n      publicUrlEnabled\n    }\n    ...DashboardContent_viewer_3JsoTa\n    id\n  }\n}\n\nfragment DashboardContent_viewer_3JsoTa on Cv {\n  id\n  ...PublicationSource_viewer\n  publicationResumeId\n  preferredLocale\n  document(resumeId: $resumeId) {\n    payload\n    revision\n    version\n  }\n  publicSnapshot {\n    payload\n    documentRevision\n    discoverable\n    publicUrlEnabled\n  }\n  shareToken\n}\n\nfragment PublicationSource_viewer on Cv {\n  publicationResumeId\n  savedVersions {\n    id\n    name\n  }\n  shareToken\n  publicSnapshot {\n    publicUrlEnabled\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "140ec73f0dae71e0093df467da9461f0";
+(node as any).hash = "b678bad436253b18159175cb7439e473";
 
 export default node;

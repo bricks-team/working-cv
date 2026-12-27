@@ -53,7 +53,7 @@ function loadDocument(
 function DashboardContent({ activeSection, avatarUrl, handle, resumeId }: DashboardRootProps) {
   const { viewer } = useLazyLoadQuery<DashboardQuery>(
     DashboardQueryRequest,
-    { resumeId, editing: true },
+    { resumeId },
     { fetchPolicy: "store-or-network" },
   );
 
