@@ -89,6 +89,7 @@
       {
         "test": "owner-avatar",
         "source": [
+          "apps/server/src/auth/auth.ts",
           "apps/server/src/media/avatar/handler.ts",
           "apps/server/src/media/avatar/lifecycle.ts",
           "apps/server/src/media/image-response.ts",

@@ -222,12 +222,15 @@ export async function revokeUserSessions(bindings: ServerBindings, userId: strin
 }
 
 export async function isActiveUser(bindings: ServerBindings, userId: string): Promise<boolean> {
-  const [owner] = await getDb(bindings.DB)
-    .select({ id: user.id })
-    .from(user)
-    .where(and(eq(user.id, userId), isNull(user.deletionRequestedAt)))
-    .limit(1);
-  return Boolean(owner) && !(await isAccountDeletionRecorded(bindings, userId));
+  const [[owner], deletionRecorded] = await Promise.all([
+    getDb(bindings.DB)
+      .select({ id: user.id })
+      .from(user)
+      .where(and(eq(user.id, userId), isNull(user.deletionRequestedAt)))
+      .limit(1),
+    isAccountDeletionRecorded(bindings, userId),
+  ]);
+  return Boolean(owner) && !deletionRecorded;
 }
 
 export async function getActiveSession(bindings: ServerBindings, headers: Headers) {
