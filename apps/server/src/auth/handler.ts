@@ -18,16 +18,15 @@ export function createRuntimeAuthHandler(bindings: ServerBindings) {
         const session = await response
           .clone()
           .json<Awaited<ReturnType<Auth["api"]["getSession"]>>>();
-        if (session && !(await isActiveUser(bindings, session.user.id))) {
-          return accountDeletionResponse();
-        }
         if (session) {
+          const [active, legalAccepted] = await Promise.all([
+            isActiveUser(bindings, session.user.id),
+            hasLegalAcceptance(bindings, session.user.id),
+          ]);
+          if (!active) return accountDeletionResponse();
           const headers = new Headers(response.headers);
           headers.set("cache-control", "private, no-store");
-          return Response.json(
-            { ...session, legalAccepted: await hasLegalAcceptance(bindings, session.user.id) },
-            { status: response.status, headers },
-          );
+          return Response.json({ ...session, legalAccepted }, { status: response.status, headers });
         }
       }
       return response;

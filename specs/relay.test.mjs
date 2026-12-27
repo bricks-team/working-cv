@@ -12,6 +12,7 @@ import {
   uploadCvImage,
 } from "../apps/web/src/lib/browser-api/client.ts";
 import { recordAccountDeletion } from "../apps/server/src/account/deletion-ledger.ts";
+import { isActiveUser } from "../apps/server/src/auth/auth.ts";
 import { createCvDocumentCipher } from "../apps/server/src/cv/document-crypto.ts";
 import {
   createCvImageHandler,
@@ -99,8 +100,15 @@ await test("owner-avatar", async () => {
         return { body: "image", writeHttpMetadata() {} };
       },
     };
-    let active = true;
-    const accountIsActive = async (id) => active && id === userId;
+    const ledger = new Map();
+    const bindings = {
+      DB: db.$client,
+      OAUTH_KV: {
+        get: async (key) => ledger.get(key) ?? null,
+        put: async (key, value) => ledger.set(key, value),
+      },
+    };
+    const accountIsActive = (id) => isActiveUser(bindings, id);
     const authOrigin = "https://api.example.test";
     const lifecycle = createAvatarLifecycle({ accountIsActive, authOrigin, bucket, db });
     const handle = createAvatarHandler({
@@ -166,9 +174,9 @@ await test("owner-avatar", async () => {
       views.map(({ status }) => status),
       [304, 304, 304, 200, 200, 200],
     );
-    active = false;
-    assert.equal((await view(etag)).status, 404);
-    active = true;
+    await recordAccountDeletion(bindings, userId);
+    assert.equal((await view(etag)).status, 404, "a deletion record outranks the account row");
+    ledger.clear();
 
     await updateAvatar(latest, null);
     assert.equal((await view(etag)).status, 404);
@@ -178,6 +186,8 @@ await test("owner-avatar", async () => {
       (error) => error instanceof AvatarConflictError && error.avatarUrl === null,
     );
     assert.equal(objects.size, 0);
+    sqlite.exec("DELETE FROM user");
+    assert.equal(await accountIsActive(userId), false, "an account without a row is not active");
   } finally {
     sqlite.close();
     globalThis.fetch = originalFetch;
