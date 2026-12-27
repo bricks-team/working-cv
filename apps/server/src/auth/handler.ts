@@ -11,8 +11,8 @@ function accountDeletionResponse() {
 
 export function createRuntimeAuthHandler(bindings: ServerBindings) {
   return async (request: Request): Promise<Response> => {
-    const auth = await getAuth(bindings);
     if (request.method === "GET" && new URL(request.url).pathname === "/api/auth/get-session") {
+      const auth = await getAuth(bindings, "session-read");
       const response = await auth.handler(request);
       if (response.ok) {
         const session = await response
@@ -31,6 +31,7 @@ export function createRuntimeAuthHandler(bindings: ServerBindings) {
       }
       return response;
     }
+    const auth = await getAuth(bindings);
     if (request.headers.has("cookie")) {
       const session = await auth.api.getSession({
         headers: request.headers,

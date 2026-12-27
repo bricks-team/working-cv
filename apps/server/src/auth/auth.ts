@@ -124,7 +124,7 @@ export function createAuthDatabaseHooks(bindings: ServerBindings, authOrigin: st
   };
 }
 
-async function createAuth(bindings: ServerBindings) {
+async function createAuth(bindings: ServerBindings, joins: boolean) {
   const env = parseServerEnv(bindings);
   const db = getDb(bindings.DB);
   const authOrigin = new URL(env.BETTER_AUTH_URL).origin;
@@ -133,7 +133,10 @@ async function createAuth(bindings: ServerBindings) {
     database: drizzleAdapter(db, { provider: "sqlite" }),
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.WEB_ORIGINS.split(",").map((origin) => origin.trim()),
-    advanced: createProductionCookieOptions(env.BETTER_AUTH_URL),
+    advanced: {
+      ...createProductionCookieOptions(env.BETTER_AUTH_URL),
+      database: { joins },
+    },
     databaseHooks: createAuthDatabaseHooks(bindings, authOrigin),
     session: {
       freshAge: 5 * 60,
@@ -203,17 +206,19 @@ async function createAuth(bindings: ServerBindings) {
 }
 
 const authByBindings = new WeakMap<ServerBindings, Promise<Auth>>();
+const sessionReadAuthByBindings = new WeakMap<ServerBindings, Promise<Auth>>();
 
-export function getAuth(bindings: ServerBindings): Promise<Auth> {
-  const cached = authByBindings.get(bindings);
+export function getAuth(bindings: ServerBindings, mode?: "session-read"): Promise<Auth> {
+  const cache = mode === "session-read" ? sessionReadAuthByBindings : authByBindings;
+  const cached = cache.get(bindings);
   if (cached) {
     return cached;
   }
-  const pending = createAuth(bindings).catch((error) => {
-    authByBindings.delete(bindings);
+  const pending = createAuth(bindings, mode === "session-read").catch((error) => {
+    cache.delete(bindings);
     throw error;
   });
-  authByBindings.set(bindings, pending);
+  cache.set(bindings, pending);
   return pending;
 }
 
