@@ -14,6 +14,7 @@ const JOURNAL_PREFIX = "working-cv:media-write:";
 const SETTLED_PREFIX = "working-cv:media-write-settled:";
 const CLEANUP_CURSOR_KEY = "working-cv:media-write-cursor";
 const JOURNAL_VERSION = 1;
+const INTERRUPTED_WRITE_AGE_MS = 24 * 60 * 60 * 1000;
 export const OAUTH_STATE_WRITE_PREFIX = "working-cv:oauth-state-write:";
 
 interface MediaWriteIntent {
@@ -86,10 +87,12 @@ export function createMediaWriteService({
             await (await cipher).decrypt(stored, `media-write:${id}`, JOURNAL_VERSION),
           );
 
-          const settledBeforeCleanup = await journal.get(`${SETTLED_PREFIX}${id}`);
+          const endedBeforeCleanup =
+            Date.parse(intent.createdAt) < Date.now() - INTERRUPTED_WRITE_AGE_MS ||
+            (await journal.get(`${SETTLED_PREFIX}${id}`));
           if (!(await shouldKeepObject(intent.userId, intent.objectKey)))
             await deleteObject(intent.objectKey);
-          if (settledBeforeCleanup) await clear(id);
+          if (endedBeforeCleanup) await clear(id);
         } catch {
           failed = true;
         }

@@ -141,17 +141,24 @@ await test("recovery rejects deleted owners, stale snapshots, missing keys and m
   );
 });
 
-await test("cleanup crosses empty pages and preserves unsettled work", async () => {
+await test("cleanup crosses empty pages and preserves unsettled work for a day", async () => {
   const journal = new Map();
   const deleted = [];
   let first = true;
+  const cipher = createCvDocumentCipher({
+    activeKeyId: "v1",
+    keys: { v1: randomBytes(32).toString("base64url") },
+  });
   const service = createMediaWriteService({
-    cipher: createCvDocumentCipher({
-      activeKeyId: "v1",
-      keys: { v1: randomBytes(32).toString("base64url") },
-    }),
-    shouldKeepObject: async () => false,
-    deleteObject: async (id) => deleted.push(id),
+    cipher,
+    shouldKeepObject: async (_userId, id) => {
+      if (id === "unchecked") throw new Error("Account check failed");
+      return id.startsWith("active");
+    },
+    deleteObject: async (id) => {
+      if (id === "undeletable") throw new Error("Deletion failed");
+      deleted.push(id);
+    },
     journal: {
       get: async (key) => journal.get(key) ?? null,
       put: async (key, value) => journal.set(key, value),
@@ -187,6 +194,34 @@ await test("cleanup crosses empty pages and preserves unsettled work", async () 
   assert.equal(await pending, "uploaded");
   assert.equal(journal.size, 0);
   assert.equal(deleted.at(-1), "image");
+  const [recent, old] = [23, 25].map((hours) =>
+    new Date(Date.now() - hours * 60 * 60 * 1000).toISOString(),
+  );
+  await Promise.all(
+    Object.entries({
+      "active-recent": recent,
+      "active-old": old,
+      "active-undated": "unknown",
+      "orphaned-recent": recent,
+      "orphaned-old": old,
+      unchecked: old,
+      undeletable: old,
+    }).map(async ([id, createdAt]) => {
+      const intent = JSON.stringify({ userId: "owner", objectKey: id, createdAt });
+      journal.set(
+        `working-cv:media-write:${id}`,
+        await (await cipher).encrypt(intent, `media-write:${id}`, 1),
+      );
+    }),
+  );
+  first = true;
+  await service.resume();
+  await assert.rejects(service.resume(), /cleanup is incomplete/);
+  assert.deepEqual(
+    new Set([...journal.keys()].map((key) => key.split(":").at(-1))),
+    new Set(["active-recent", "active-undated", "orphaned-recent", "unchecked", "undeletable"]),
+  );
+  assert.deepEqual(new Set(deleted), new Set(["image", "orphaned-recent", "orphaned-old"]));
 });
 
 await test("product metrics exclude extra fields and reject query strings atomically", async () => {
