@@ -189,7 +189,7 @@
         ]
       },
       {
-        "test": "cleanup crosses empty pages and preserves unsettled work",
+        "test": "cleanup crosses empty pages and preserves unsettled work for a day",
         "source": ["apps/server/src/media/write-service.ts"]
       },
       {
