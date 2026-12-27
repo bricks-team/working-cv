@@ -14,7 +14,7 @@ import {
   MCP_PUBLISH_SCOPE,
   MCP_ACCOUNT_DELETE_SCOPE,
   MCP_READ_SCOPE,
-  resolveRequestedMcpScopes,
+  resolveMcpConsentScopes,
 } from "../apps/server/src/oauth/permissions.ts";
 
 await test("client-contract", async () => {
@@ -147,7 +147,7 @@ await test("authorization-decisions", async () => {
     clientName: "<client>",
     email: '"viewer&<owner>"@example.test',
     locale: "ko",
-    scopes: [MCP_EDIT_SCOPE, MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE],
+    scopes: resolveMcpConsentScopes([MCP_EDIT_SCOPE, MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]),
     redirectOrigin: "https://client.example.test",
   });
   assert.equal(response.status, 200);
@@ -165,6 +165,7 @@ await test("authorization-decisions", async () => {
   assert.ok(consent.includes('name="decision" value="deny">거절'));
   assert.ok(!consent.includes(MCP_READ_SCOPE));
   assert.ok(!consent.includes(MCP_MEDIA_DELETE_SCOPE));
+  assert.ok(!consent.includes(`name="scope" value="${MCP_EDIT_SCOPE}"`));
   for (const scope of [MCP_PUBLISH_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]) {
     assert.ok(consent.includes(`name="scope" value="${scope}"`));
   }
@@ -215,7 +216,7 @@ await test("authorization-language", async () => {
           clientName: "Example Editor",
           email: "viewer@example.test",
           locale,
-          scopes: [scope],
+          scopes: resolveMcpConsentScopes([scope]),
           redirectOrigin: "https://client.example.test",
         }).text();
         assert.ok(consent.includes(`<html lang="${locale}">`));
@@ -237,28 +238,38 @@ await test("authorization-language", async () => {
   );
 });
 
-function sourceWithoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/.*$/gm, "$1");
-}
-
-await test("empty OAuth scope requests read and edit", () => {
-  const defaults = resolveRequestedMcpScopes([]);
-  assert.deepEqual(
-    defaults,
-    [MCP_READ_SCOPE, MCP_EDIT_SCOPE],
-    "An empty scope defaults to read and edit only (RFC 6749 section 3.3). Privileged scopes stay opt-in.",
-  );
-  for (const scope of [MCP_PUBLISH_SCOPE, MCP_MEDIA_DELETE_SCOPE, MCP_ACCOUNT_DELETE_SCOPE]) {
-    assert.equal(defaults.includes(scope), false, scope);
+await test("OAuth consent distinguishes omitted and explicit scopes", async () => {
+  const elevatedScopes = [MCP_PUBLISH_SCOPE, MCP_MEDIA_DELETE_SCOPE, MCP_ACCOUNT_DELETE_SCOPE];
+  const consent = await renderOAuthConsentPage({
+    clientName: "Example Editor",
+    email: "viewer@example.test",
+    locale: "en",
+    scopes: resolveMcpConsentScopes([]),
+    redirectOrigin: "https://client.example.test",
+  }).text();
+  assert.ok(consent.includes(`name="scope" value="${MCP_EDIT_SCOPE}" checked`));
+  assert.ok(consent.includes(`<code>${MCP_READ_SCOPE}</code>`));
+  assert.ok(!consent.includes(`name="scope" value="${MCP_READ_SCOPE}"`));
+  for (const scope of elevatedScopes) {
+    assert.ok(!consent.includes(scope), scope);
   }
-  assert.deepEqual(resolveRequestedMcpScopes(["bogus"]), []);
-  assert.deepEqual(resolveRequestedMcpScopes([MCP_PUBLISH_SCOPE, "other", MCP_READ_SCOPE]), [
-    MCP_PUBLISH_SCOPE,
-    MCP_READ_SCOPE,
-  ]);
-  const source = sourceWithoutComments(
-    readFileSync(new URL("../apps/server/src/oauth/authorization.ts", import.meta.url), "utf8"),
-  );
-  assert.match(source, /resolveRequestedMcpScopes\(\s*oauthRequest\.scope\s*\)/);
-  assert.doesNotMatch(source, /scope\.length\s*===\s*0/);
+
+  for (const [requested, selected, approved] of [
+    [[], [], [MCP_READ_SCOPE]],
+    [[], [MCP_EDIT_SCOPE], [MCP_READ_SCOPE, MCP_EDIT_SCOPE]],
+    [[], elevatedScopes, [MCP_READ_SCOPE]],
+    [["unknown"], [MCP_READ_SCOPE, MCP_EDIT_SCOPE], []],
+    [[MCP_EDIT_SCOPE], [], [MCP_EDIT_SCOPE]],
+    [[MCP_READ_SCOPE, ...elevatedScopes], [], [MCP_READ_SCOPE]],
+    [
+      [MCP_READ_SCOPE, "unknown", ...elevatedScopes],
+      ["unknown", MCP_EDIT_SCOPE, ...elevatedScopes],
+      [MCP_READ_SCOPE, ...elevatedScopes],
+    ],
+  ]) {
+    assert.deepEqual(
+      resolveMcpConsentScopes(requested, selected).map(({ scope }) => scope),
+      approved,
+    );
+  }
 });

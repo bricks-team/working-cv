@@ -1,6 +1,6 @@
 import type { Locale } from "~/platform/language-preference";
 import { oauthMessages } from "./messages";
-import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, MCP_SCOPES } from "./permissions";
+import { MCP_SCOPES, type resolveMcpConsentScopes } from "./permissions";
 
 function escapeHtml(value: string) {
   return value
@@ -92,20 +92,20 @@ export function renderOAuthConsentPage({
   readonly clientName: string;
   readonly email: string;
   readonly locale: Locale;
-  readonly scopes: readonly string[];
+  readonly scopes: ReturnType<typeof resolveMcpConsentScopes>;
   readonly redirectOrigin: string;
 }) {
   const copy = oauthMessages[locale];
-  const permissions = MCP_SCOPES.filter((scope) => scopes.includes(scope))
-    .map((scope) => {
-      const [title, description] = copy.permissions[scope];
-      const required = scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE;
-      const label = `<span class="permission-copy"><strong>${title} <span class="requirement">(${required ? copy.required : copy.optional})</span></strong><small>${description} <code>${scope}</code></small></span>`;
-      return required
-        ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span>${label}</li>`
-        : `<li><label><input type="checkbox" name="scope" value="${scope}">${label}</label></li>`;
-    })
-    .join("");
+  const permissions = MCP_SCOPES.flatMap((scope) => {
+    const permission = scopes.find((entry) => entry.scope === scope);
+    if (!permission) return [];
+    const { required, checked } = permission;
+    const [title, description] = copy.permissions[scope];
+    const label = `<span class="permission-copy"><strong>${title} <span class="requirement">(${required ? copy.required : copy.optional})</span></strong><small>${description} <code>${scope}</code></small></span>`;
+    return required
+      ? `<li><span class="permission-icon" aria-hidden="true"><span class="check">${checkIcon}</span></span>${label}</li>`
+      : `<li><label><input type="checkbox" name="scope" value="${scope}"${checked ? " checked" : ""}>${label}</label></li>`;
+  }).join("");
 
   return renderOAuthPage(
     locale,

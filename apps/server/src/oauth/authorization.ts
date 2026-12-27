@@ -7,7 +7,7 @@ import { getActiveSession } from "~/auth/auth";
 import { parseServerEnv, type ServerBindings } from "~/platform/env";
 import { resolveRequestLocale } from "~/platform/language-preference";
 import { hasLegalAcceptance } from "~/auth/legal-acceptance";
-import { MCP_EDIT_SCOPE, MCP_READ_SCOPE, resolveRequestedMcpScopes } from "./permissions";
+import { resolveMcpConsentScopes } from "./permissions";
 import { renderOAuthConsentPage, renderOAuthErrorPage } from "./consent-page";
 
 export const OAUTH_AUTHORIZE_ROUTE = "/oauth/authorize";
@@ -79,14 +79,13 @@ export function createOAuthAuthorizationHandler(
       const client = await oauth.lookupClient(oauthRequest.clientId);
       const locale = resolveRequestLocale(request.headers, session.user.preferredLocale);
       if (!client) return renderOAuthErrorPage(locale, "unknownClient");
-      const requestedScopes = resolveRequestedMcpScopes(oauthRequest.scope);
 
       if (request.method === "GET") {
         return renderOAuthConsentPage({
           clientName: client.clientName ?? oauthRequest.clientId,
           email: session.user.email,
           locale,
-          scopes: requestedScopes,
+          scopes: resolveMcpConsentScopes(oauthRequest.scope),
           redirectOrigin: new URL(oauthRequest.redirectUri).origin,
         });
       }
@@ -96,10 +95,8 @@ export function createOAuthAuthorizationHandler(
       }
       const form = await request.formData();
       if (form.get("decision") !== "approve") return denyAuthorization(oauthRequest);
-      const selectedScopes = form.getAll("scope");
-      const approvedScopes = requestedScopes.filter(
-        (scope) =>
-          scope === MCP_READ_SCOPE || scope === MCP_EDIT_SCOPE || selectedScopes.includes(scope),
+      const approvedScopes = resolveMcpConsentScopes(oauthRequest.scope, form.getAll("scope")).map(
+        ({ scope }) => scope,
       );
       if (approvedScopes.length === 0) {
         return renderOAuthErrorPage(locale, "noPermissions");
