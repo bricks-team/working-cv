@@ -263,9 +263,11 @@ await test("public-link-labels", async () => {
         website: "https://www.example.test/",
         links: [
           { label: "Portfolio", url: "https://example.test/folio" },
-          { label: "Blog", url: "https://blog.test/posts" },
+          { label: "Blog", url: "HTTPS://blog.test/posts" },
           { label: "Code", url: "https://code.test/first" },
           { label: "Code", url: "https://code.test/second" },
+          { label: "Contact", url: "mailto:owner@example.test" },
+          { label: "Phone", url: "tel:+12025550100" },
         ],
       },
     };
@@ -282,6 +284,8 @@ await test("public-link-labels", async () => {
         "blog.test",
         "code.test/first",
         "code.test/second",
+        "mailto:owner@example.test",
+        "tel:+12025550100",
       ]) {
         assert.ok(markup.includes(`>${label}<`), label);
         assert.ok(visibleText.includes(label), visibleText);

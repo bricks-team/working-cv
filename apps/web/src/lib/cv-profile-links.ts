@@ -1,6 +1,6 @@
 import type { CvProfile } from "@working-cv/cv-document";
 
-const PROTOCOL_RE = /^https?:\/\//;
+const PROTOCOL_RE = /^https?:\/\//i;
 
 export function formatLinkLabel(url: string) {
   return url.replace(PROTOCOL_RE, "").replace(/\/$/, "");
@@ -8,10 +8,10 @@ export function formatLinkLabel(url: string) {
 
 function linkHostname(url: string) {
   try {
-    const parsed = new URL(PROTOCOL_RE.test(url) ? url : `https://${url}`);
+    const parsed = new URL(url);
     return parsed.hostname.replace(/^www\./, "");
   } catch {
-    return formatLinkLabel(url);
+    return "";
   }
 }
 
@@ -22,8 +22,11 @@ export function getCvProfileLinks(profile: CvProfile | null | undefined, website
   ).map((link) => ({ ...link, hostname: linkHostname(link.url) }));
 
   return candidates.map((link) => {
-    let displayLabel = link.hostname;
-    if (candidates.some((other) => other !== link && other.hostname === link.hostname)) {
+    let displayLabel = link.hostname || formatLinkLabel(link.url);
+    if (
+      link.hostname &&
+      candidates.some((other) => other !== link && other.hostname === link.hostname)
+    ) {
       displayLabel = link.label.trim();
       if (
         !displayLabel ||
