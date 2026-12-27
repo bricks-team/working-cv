@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { themeSpacing, themeText } from "./theme-class-groups";
+import { themeSpacing, themeText } from "./theme-class-groups.gen";
 
 const twMerge = extendTailwindMerge({
   extend: {

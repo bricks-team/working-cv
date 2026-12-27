@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Button, cn, HelpBubble, IconButton, Popover, SideNavigation, Spinner } from "./src/index";
-import { themeSpacing, themeText } from "./src/theme-class-groups";
+import { themeSpacing, themeText } from "./src/theme-class-groups.gen";
 
 await test("help bubbles and popovers do not overwrite each other's content component", () => {
   assert.notEqual(HelpBubble.Content, Popover.Content);
