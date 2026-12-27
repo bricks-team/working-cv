@@ -6,6 +6,7 @@ import {
   MAX_AVATAR_BYTES,
   PUBLIC_AVATAR_CACHE_CONTROL,
 } from "./shared";
+import { imageResponse } from "~/media/image-response";
 import { matchesImageSignature } from "~/media/image-signature";
 import { createRuntimeAvatarLifecycle, type AvatarLifecycle } from "./lifecycle";
 import { requireAvatarBucket, type ServerBindings } from "~/platform/env";
@@ -46,16 +47,7 @@ export function createAvatarHandler({
       const key = avatarObjectKeyFromUrl(request.url, ownerId);
       if (!key || !(await lifecycle.isReadable(ownerId, key)))
         return new Response("Not Found", { status: 404 });
-      const object = await bucket.get(key);
-      if (!object) return new Response("Not Found", { status: 404 });
-
-      const headers = new Headers();
-      object.writeHttpMetadata(headers);
-      headers.set("access-control-allow-origin", "*");
-      headers.set("cache-control", PUBLIC_AVATAR_CACHE_CONTROL);
-      headers.set("etag", object.httpEtag);
-      headers.set("x-content-type-options", "nosniff");
-      return new Response(object.body, { headers });
+      return imageResponse(request, bucket, key, PUBLIC_AVATAR_CACHE_CONTROL);
     }
 
     if (url.pathname !== "/api/avatar") {

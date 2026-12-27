@@ -15,9 +15,14 @@ import { recordAccountDeletion } from "../apps/server/src/account/deletion-ledge
 import { createCvDocumentCipher } from "../apps/server/src/cv/document-crypto.ts";
 import {
   createCvImageHandler,
+  createRuntimeCvImageHandler,
   isRuntimeCvImageReferenced,
 } from "../apps/server/src/media/cv-image/handler.ts";
-import { createCvImageLifecycle, getCvImage } from "../apps/server/src/media/cv-image/lifecycle.ts";
+import {
+  createCvImageLifecycle,
+  getCvImage,
+  getReadableCvImage,
+} from "../apps/server/src/media/cv-image/lifecycle.ts";
 import { sourceDomain, viewDimensions } from "../apps/server/src/analytics/cv-view-dimensions.ts";
 import { createCvViewHandler } from "../apps/server/src/analytics/cv-views.ts";
 import { ownerData } from "../apps/server/src/db/owner-data.ts";
@@ -85,11 +90,17 @@ await test("owner-avatar", async () => {
     sqlite.query("INSERT INTO user(id,name,email) VALUES (?,'Alice','a@example.test')").run(userId);
     const db = testDatabase(sqlite);
     const objects = new Set();
+    let reads = 0;
     const bucket = {
       put: async (key) => objects.add(key),
       delete: async (key) => objects.delete(key),
+      get: async () => {
+        reads++;
+        return { body: "image", writeHttpMetadata() {} };
+      },
     };
-    const accountIsActive = async (id) => id === userId;
+    let active = true;
+    const accountIsActive = async (id) => active && id === userId;
     const authOrigin = "https://api.example.test";
     const lifecycle = createAvatarLifecycle({ accountIsActive, authOrigin, bucket, db });
     const handle = createAvatarHandler({
@@ -134,7 +145,34 @@ await test("owner-avatar", async () => {
     assert.equal(objects.size, 1);
     assert.ok(await lifecycle.isReadable(userId, [...objects].at(0)));
 
+    const shown = await handle(new Request(latest));
+    assert.equal(await shown.text(), "image");
+    const etag = shown.headers.get("etag");
+    const view = (ifNoneMatch) =>
+      handle(new Request(latest, { headers: { "if-none-match": ifNoneMatch } }));
+    const unchanged = await view(etag);
+    assert.equal(unchanged.status, 304);
+    assert.equal(await unchanged.text(), "");
+    assert.deepEqual(
+      ["access-control-allow-origin", "cache-control", "etag"].map((name) =>
+        unchanged.headers.get(name),
+      ),
+      ["*", "public, max-age=0, must-revalidate", etag],
+    );
+    const views = await Promise.all(
+      [`W/${etag}`, `"other", ${etag}`, "*", '"other"', etag.slice(1, -1), "%%%"].map(view),
+    );
+    assert.deepEqual(
+      views.map(({ status }) => status),
+      [304, 304, 304, 200, 200, 200],
+    );
+    active = false;
+    assert.equal((await view(etag)).status, 404);
+    active = true;
+
     await updateAvatar(latest, null);
+    assert.equal((await view(etag)).status, 404);
+    assert.equal(reads, 4, "unchanged and hidden avatars must not be read");
     await assert.rejects(
       updateAvatar(latest, file),
       (error) => error instanceof AvatarConflictError && error.avatarUrl === null,
@@ -395,11 +433,16 @@ await test("gallery-lifecycle", async () => {
     };
     const writes = [];
     const deleted = [];
+    let reads = 0;
     let unavailable = false;
     const bucket = {
       put: async (objectKey) => {
         writes.push(objectKey);
         return {};
+      },
+      get: async () => {
+        reads++;
+        return { body: "image", writeHttpMetadata() {} };
       },
       delete: async (objectKey) => {
         if (unavailable) throw new Error("Storage unavailable");
@@ -417,6 +460,7 @@ await test("gallery-lifecycle", async () => {
       bucket,
       lifecycle,
       isActiveUser: async () => true,
+      getImage: (owner, id) => getReadableCvImage(db, owner, id),
       getSession: async () => ({ user: { id: "alice" } }),
     });
     process.env.VITE_SERVER_URL = bindings.BETTER_AUTH_URL;
@@ -490,9 +534,16 @@ await test("gallery-lifecycle", async () => {
     await lifecycle.resume();
     assert.deepEqual(deleted, [writes[0]]);
     const copyImage = await getCvImage(db, "alice", copy);
+    const copyTag = (await handle(new Request(`${url}/${copy}`))).headers.get("etag");
+    const viewCopy = () =>
+      handle(new Request(`${url}/${copy}`, { headers: { "if-none-match": copyTag } }));
+    const unchanged = await viewCopy();
+    assert.equal(unchanged.status, 304);
+    assert.equal(unchanged.headers.get("cache-control"), "private, no-cache");
     sqlite.exec("DELETE FROM cv_variant");
     unavailable = true;
     await assert.rejects(lifecycle.resume(), /cleanup is incomplete/);
+    assert.equal((await viewCopy()).status, 404);
     unavailable = false;
     await lifecycle.resume();
     assert.deepEqual(deleted, [writes[0], copyImage.objectKey]);
@@ -507,6 +558,45 @@ await test("gallery-lifecycle", async () => {
         assert.equal((await getCvImage(db, "alice", id)).state, "ready");
       }),
     );
+
+    sqlite.exec("UPDATE user SET username='alice'");
+    const ledger = new Map();
+    bindings.AVATARS = bucket;
+    bindings.OAUTH_KV = {
+      get: async (name) => ledger.get(name) ?? null,
+      put: async (name, value) => ledger.set(name, value),
+    };
+    const handlePublic = createRuntimeCvImageHandler(bindings);
+    const publicUrl = `http://localhost/cv-images/alice/${published}`;
+    const publicTag = (await handlePublic(new Request(publicUrl))).headers.get("etag");
+    const viewPublic = () =>
+      handlePublic(new Request(publicUrl, { headers: { "if-none-match": publicTag } }));
+    async function checkHidden(hide, restore) {
+      assert.equal((await viewPublic()).status, 304);
+      await hide();
+      assert.equal((await viewPublic()).status, 404);
+      await restore?.();
+    }
+    const { payload } = sqlite.query("SELECT payload FROM public_cv").get();
+    const publishPayload = sqlite.query("UPDATE public_cv SET payload=?");
+    await checkHidden(
+      () => publishPayload.run(JSON.stringify(createEmptyCvDocument())),
+      () => publishPayload.run(payload),
+    );
+    await checkHidden(
+      () => sqlite.exec("UPDATE public_cv SET public_url_enabled=0"),
+      () => sqlite.exec("UPDATE public_cv SET public_url_enabled=1"),
+    );
+    await checkHidden(
+      () => sqlite.exec("UPDATE user SET deletion_requested_at=1"),
+      () => sqlite.exec("UPDATE user SET deletion_requested_at=NULL"),
+    );
+    await checkHidden(
+      () => recordAccountDeletion(bindings, "alice"),
+      () => ledger.clear(),
+    );
+    await checkHidden(() => ownerData({ db, userId: "alice" }).unpublish());
+    assert.equal(reads, 2, "unchanged and hidden images must not be read");
   } finally {
     sqlite.close();
     globalThis.fetch = originalFetch;
