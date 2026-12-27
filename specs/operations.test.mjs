@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { createEmptyCvDocument } from "@working-cv/cv-document";
 import { sha256, verifyRecoveryData } from "../apps/server/scripts/lib/recovery-verification.ts";
 import { buildManagedAvatarUrl } from "../apps/server/src/media/avatar/shared.ts";
+import { createAccountBackupStream } from "../apps/server/src/account/backup.ts";
 import { createCvDocumentCipher } from "../apps/server/src/cv/document-crypto.ts";
 import { parseWebEnv } from "../apps/web/src/constants/env-schema.ts";
 import { parseServerEnv } from "../apps/server/src/platform/env.ts";
@@ -66,6 +67,25 @@ await test("separate application keys and owner-bound backups", async () => {
   assert.equal(await cipher.decrypt(stored, "owner", 1), "private");
   await assert.rejects(cipher.decrypt(stored, "other", 1));
   await assert.rejects(cipher.decrypt(stored, "owner", 2));
+  const payload = createEmptyCvDocument();
+  const history = Array.from({ length: 11 }, (_, index) => ({ revision: index + 1 }));
+  const backup = await new Response(
+    createAccountBackupStream(
+      { version: 2, history, images: [], savedVersions: [] },
+      {
+        loadAvatar: async () => null,
+        loadHistory: async (entry) => {
+          await Bun.sleep(history.length - entry.revision);
+          return { ...entry, payload };
+        },
+      },
+    ),
+  ).json();
+  assert.deepEqual(
+    backup.history,
+    history.map((entry) => ({ ...entry, payload })),
+    "a backup must keep every revision in order when later reads finish first",
+  );
 });
 
 await test("recovery rejects deleted owners, stale snapshots, missing keys and mismatched generations", async () => {

@@ -29,6 +29,7 @@ import { createGuardedMediaBucket } from "~/media/write-service";
 
 const IMPORT_IMAGE_ROUTE =
   /^\/api\/account\/import\/images\/(?<imageId>[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
+const READ_BATCH_SIZE = 5;
 
 export interface BackupImage {
   base64: string;
@@ -82,8 +83,10 @@ async function* serializeArray<T>(
   entries: readonly T[],
   load: (entry: T) => Promise<unknown>,
 ): AsyncGenerator<string> {
-  for (const [index, entry] of entries.entries()) {
-    yield load(entry).then((value) => (index ? "," : "") + JSON.stringify(value));
+  for (let start = 0; start < entries.length; start += READ_BATCH_SIZE) {
+    yield Promise.all(entries.slice(start, start + READ_BATCH_SIZE).map(load)).then(
+      (values) => (start ? "," : "") + JSON.stringify(values).slice(1, -1),
+    );
   }
 }
 
