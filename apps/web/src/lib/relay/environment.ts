@@ -20,7 +20,7 @@ const fetchFn: FetchFunction = (params, variables, { metadata }) =>
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/graphql-response+json, application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify({ query: params.text, variables }),
       signal: controller.signal,
