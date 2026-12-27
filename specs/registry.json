@@ -12,6 +12,13 @@
         ]
       },
       {
+        "test": "the editor chunk can load without entering the authenticated route",
+        "source": [
+          "apps/web/src/routes/dashboard/-components/dashboard-navigation-content.tsx",
+          "apps/web/src/routes/_workspace.dashboard.lazy.tsx"
+        ]
+      },
+      {
         "test": "automatic and explicit language choices agree on the server and client",
         "source": [
           "apps/web/src/lib/i18n/language-preference.ts",

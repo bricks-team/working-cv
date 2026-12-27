@@ -51,6 +51,23 @@ await test("persistent-shell", () => {
   assert.equal(Route.options.shouldReload({ cause: "enter" }), true);
 });
 
+await test("the editor chunk can load without entering the authenticated route", async () => {
+  const workspace = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ["/me?resume=second"] }),
+  });
+  const session = spyOn(sessions, "getServerSession").mockImplementation(assert.fail);
+  try {
+    const editor = workspace.routesById["/_workspace/dashboard"];
+    await workspace.loadRouteChunk(editor);
+    assert.equal(typeof editor.options.component, "function");
+    assert.equal(workspace.history.location.href, "/me?resume=second");
+    assert.equal(session.mock.calls.length, 0);
+  } finally {
+    session.mockRestore();
+  }
+});
+
 await test("automatic and explicit language choices agree on the server and client", async () => {
   const cases = [
     ["PARAGLIDE_LOCALE=ja", "ko-KR", ["ko-KR"], "ko"],
