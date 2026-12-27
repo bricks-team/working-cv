@@ -180,7 +180,8 @@
         "source": [
           "apps/web/src/constants/env-schema.ts",
           "apps/server/src/platform/env.ts",
-          "apps/server/src/cv/document-crypto.ts"
+          "apps/server/src/cv/document-crypto.ts",
+          "apps/server/src/account/backup.ts"
         ]
       },
       {
