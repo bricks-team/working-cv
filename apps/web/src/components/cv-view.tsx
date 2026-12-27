@@ -40,6 +40,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { formatLinkLabel, getCvProfileLinks } from "~/lib/cv-profile-links";
 import { formatCertificationDateRange, formatCvDateRangeParts } from "~/lib/cv-date";
 import { sanitizeUrl, withUniqueKey } from "~/lib/utils";
 import { m } from "~/paraglide/messages";
@@ -50,7 +51,6 @@ import { formatCvDuration } from "~/lib/i18n/cv-duration";
 import { cvImageUrl } from "~/lib/browser-api/client";
 import { createCvAppearancePalette, defaultCvAppearance } from "~/lib/cv-appearance";
 
-const PROTOCOL_RE = /^https?:\/\//;
 const CvImageLightbox = lazy(async () => ({
   default: (await import("~/components/cv-image-lightbox")).CvImageLightbox,
 }));
@@ -131,10 +131,7 @@ export function CvView({
   onEditSection,
 }: CvViewProps) {
   const profileHeadingId = useId();
-  const links = profile?.links ?? [];
-  const profileLinks = (
-    profile?.website ? [{ label: m.profile_form_website(), url: profile.website }, ...links] : links
-  ).map((link) => ({ ...link, hostname: linkHostname(link.url) }));
+  const profileLinks = getCvProfileLinks(profile, m.profile_form_website());
   const profileMetadata = [
     { kind: "location" as const, value: profile?.contactLocation?.trim() },
     { kind: "phone" as const, value: profile?.phone },
@@ -514,30 +511,14 @@ export function CvView({
               wrap="wrap"
             >
               {withUniqueKey(profileLinks, (link) => `${link.label}:${link.url}`).map(
-                ({ key, value: link }) => {
-                  let displayLabel = link.hostname;
-                  if (
-                    profileLinks.some((other) => other !== link && other.hostname === link.hostname)
-                  ) {
-                    displayLabel = link.label.trim();
-                    if (
-                      !displayLabel ||
-                      profileLinks.some(
-                        (other) => other !== link && other.label.trim() === displayLabel,
-                      )
-                    ) {
-                      displayLabel = formatLinkLabel(link.url);
-                    }
-                  }
-                  return (
-                    <PublicLinkMention
-                      key={key}
-                      label={link.label}
-                      url={link.url}
-                      displayLabel={displayLabel}
-                    />
-                  );
-                },
+                ({ key, value: link }) => (
+                  <PublicLinkMention
+                    key={key}
+                    label={link.label}
+                    url={link.url}
+                    displayLabel={link.displayLabel}
+                  />
+                ),
               )}
             </Flex>
           </Tooltip.Provider>
@@ -671,19 +652,6 @@ function CvSectionHeader({
       {action}
     </HStack>
   );
-}
-
-function formatLinkLabel(url: string) {
-  return url.replace(PROTOCOL_RE, "").replace(/\/$/, "");
-}
-
-function linkHostname(url: string) {
-  try {
-    const parsed = new URL(PROTOCOL_RE.test(url) ? url : `https://${url}`);
-    return parsed.hostname.replace(/^www\./, "");
-  } catch {
-    return formatLinkLabel(url);
-  }
 }
 
 function PublicLinkMention({

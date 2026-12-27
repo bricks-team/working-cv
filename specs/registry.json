@@ -71,7 +71,11 @@
       },
       {
         "test": "public-link-labels",
-        "source": ["apps/web/src/components/cv-view.tsx"]
+        "source": [
+          "apps/web/src/components/cv-view.tsx",
+          "apps/web/src/lib/cv-profile-links.ts",
+          "apps/web/src/lib/render-cv-pdf.tsx"
+        ]
       }
     ]
   },
