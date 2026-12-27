@@ -181,7 +181,10 @@ try {
     ),
   );
 
-  const cvResponse = await handler.fetch(new Request("https://www.working.cv/ssr-check"));
+  const cf = { clientAcceptEncoding: "br;q=0, gzip" };
+  const cvResponse = await handler.fetch(
+    Object.assign(new Request("https://www.working.cv/ssr-check"), { cf }),
+  );
   const cvHtml = await cvResponse.text();
   if (
     cvResponse.status !== 200 ||
@@ -227,9 +230,12 @@ try {
   );
 
   const dashboardResponse = await handler.fetch(
-    new Request("https://www.working.cv/dashboard", {
-      headers: { cookie: "session=test-session" },
-    }),
+    Object.assign(
+      new Request("https://www.working.cv/dashboard", {
+        headers: { cookie: "session=test-session" },
+      }),
+      { cf },
+    ),
   );
   const dashboardHtml = await dashboardResponse.text();
   if (
@@ -244,6 +250,14 @@ try {
     !dashboardResponse.headers.get("cache-control")?.includes("no-store")
   ) {
     throw new Error("Authenticated SSR must forward all session cookies without caching them");
+  }
+  if (
+    cvResponse.headers.get("content-encoding") !== "gzip" ||
+    dashboardResponse.headers.has("content-encoding")
+  ) {
+    throw new Error(
+      "Compress public HTML as the client accepts, never signed-in HTML: size leaks session data (BREACH)",
+    );
   }
   if (apiOrigins.size !== 1 || !apiOrigins.has("https://api.working.cv")) {
     throw new Error(

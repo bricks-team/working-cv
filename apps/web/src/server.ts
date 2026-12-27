@@ -10,8 +10,25 @@ export default createServerEntry({
     if (seoResponse) {
       return applyWebSecurityHeaders(seoResponse, request.url);
     }
-    return paraglideMiddleware(request, async ({ request: localizedRequest }) =>
-      applyWebSecurityHeaders(await handler.fetch(localizedRequest), localizedRequest.url),
-    );
+    return paraglideMiddleware(request, async ({ request: localizedRequest }) => {
+      const response = await handler.fetch(localizedRequest);
+      const isPrivate = response.headers.get("cache-control")?.includes("private");
+      const secured = applyWebSecurityHeaders(response, localizedRequest.url);
+      if (secured.headers.get("cache-control")?.includes("no-transform") && !isPrivate) {
+        const { clientAcceptEncoding = "" } = (request.cf ?? {}) as IncomingRequestCfProperties;
+        const clientCodings = clientAcceptEncoding
+          .toLowerCase()
+          .split(",")
+          .map((entry) => entry.split(";").map((part) => part.trim()));
+        const encoding = ["br", "gzip"].find((coding) =>
+          clientCodings.some(
+            ([name, weight = "q=1"]) => name === coding && Number(weight.slice(2)) > 0,
+          ),
+        );
+        secured.headers.append("vary", "Accept-Encoding");
+        if (encoding) secured.headers.set("content-encoding", encoding);
+      }
+      return secured;
+    });
   },
 });
