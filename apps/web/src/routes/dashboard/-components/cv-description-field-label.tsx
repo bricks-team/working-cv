@@ -1,8 +1,19 @@
+import {
+  cvDescriptionFormat,
+  type CvDescriptionSection,
+} from "@working-cv/cv-document/description-format";
 import { Field, HelpBubble, IconButton } from "@working-cv/design-system";
 import { CircleQuestionMarkIcon } from "@working-cv/icon";
 import { m } from "~/paraglide/messages";
 
-export function MarkdownFieldHeader({ label }: { readonly label: string }) {
+export function CvDescriptionFieldLabel({
+  label,
+  section,
+}: {
+  readonly label: string;
+  readonly section: CvDescriptionSection;
+}) {
+  if (cvDescriptionFormat[section] !== "markdown") return <Field.Label>{label}</Field.Label>;
   return (
     <Field.Header gap="x1" justify="start">
       <Field.Label>{label}</Field.Label>

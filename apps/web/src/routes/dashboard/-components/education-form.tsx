@@ -15,7 +15,7 @@ import { editableCvDateRange, validateCvDateRange } from "~/lib/cv-date";
 import { m } from "~/paraglide/messages";
 import type { ListEditorFormProps } from "./list-section-editor";
 import { MonthRangeFields } from "./month-range-fields";
-import { MarkdownFieldHeader } from "./markdown-field-header";
+import { CvDescriptionFieldLabel } from "./cv-description-field-label";
 import { SchoolCombobox } from "./directory-combobox";
 
 export function EducationForm({ initial, onSave, renderFooter }: ListEditorFormProps<CvEducation>) {
@@ -183,7 +183,10 @@ export function EducationForm({ initial, onSave, renderFooter }: ListEditorFormP
           <form.Field name="description">
             {(field) => (
               <Field.Root controlId="education-description">
-                <MarkdownFieldHeader label={m.education_form_description()} />
+                <CvDescriptionFieldLabel
+                  label={m.education_form_description()}
+                  section="educations"
+                />
                 <Textarea
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={m.education_form_description_placeholder()}

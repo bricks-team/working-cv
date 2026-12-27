@@ -1,6 +1,14 @@
-export const cvRecognitionDescriptionFormat = {
+import type { CvSectionId } from "./index";
+
+export const cvDescriptionFormat = {
+  profile: "markdown",
+  positions: "markdown",
+  educations: "markdown",
+  projects: "markdown",
+  certifications: null,
   awards: "markdown",
   papers: "plain",
-} as const satisfies Record<"awards" | "papers", "markdown" | "plain">;
+  openSource: "markdown",
+} as const satisfies Record<CvSectionId | "profile", "markdown" | "plain" | null>;
 
-export type CvRecognitionDescriptionId = keyof typeof cvRecognitionDescriptionFormat;
+export type CvDescriptionSection = keyof typeof cvDescriptionFormat;

@@ -22,11 +22,11 @@ import {
   createEmptyCvDocument,
   createPublicCvDocument,
   cvContactLocationMaxLength,
-  cvRecognitionDescriptionFormat,
   cvDocumentSchema,
   parseCvDocumentPayload,
   createDefaultCvSectionLayout,
 } from "@working-cv/cv-document";
+import { cvDescriptionFormat } from "@working-cv/cv-document/description-format";
 import {
   dateRangeDurationInMonths,
   editableCvDateRange,
@@ -937,36 +937,44 @@ await test("publication review compares visible project order within each sectio
 });
 
 await test(
-  "award and position descriptions stay markdown on the page and in the PDF",
+  "CV description formats agree on the page and in the PDF",
   { timeout: 60_000 },
   async () => {
-    assert.deepEqual(cvRecognitionDescriptionFormat, {
-      awards: "markdown",
-      papers: "plain",
-    });
-    for (const file of [
-      "apps/web/src/components/cv-view.tsx",
-      "apps/web/src/lib/render-cv-pdf.tsx",
-      "apps/web/src/routes/dashboard/-components/recognition-form.tsx",
-    ]) {
-      const source = readFileSync(file, "utf8");
-      assert.equal(
-        source.includes("cvRecognitionDescriptionFormat["),
-        true,
-        `${file} must choose recognition description rendering with cvRecognitionDescriptionFormat`,
-      );
-      assert.equal(
-        /[!=]==?\s*["'](awards|papers)["']/.test(source),
-        false,
-        `${file} must not compare a recognition section id literally. Use cvRecognitionDescriptionFormat.`,
-      );
-    }
     const awardUrl = "https://award.example/proof";
     const paperUrl = "https://paper.example/proof";
     const positionUrl = "https://job.example/proof";
+    const profileUrl = "https://profile.example/proof";
+    const educationUrl = "https://school.example/proof";
+    const projectUrl = "https://project.example/proof";
+    const openSourceUrl = "https://oss.example/proof";
     const document = {
       ...createEmptyCvDocument(),
       username: "example",
+      sectionLayout: createDefaultCvSectionLayout().map(({ id }) => ({ id, enabled: true })),
+      profile: { bio: `See [proof](${profileUrl})` },
+      educations: [
+        {
+          id: "school",
+          institution: "School",
+          showInCv: true,
+          description: `See [proof](${educationUrl})`,
+        },
+      ],
+      projects: [
+        {
+          id: "project",
+          title: "Project",
+          showInCv: true,
+          description: `See [proof](${projectUrl})`,
+        },
+        {
+          id: "oss",
+          section: "openSource",
+          title: "Contribution",
+          showInCv: true,
+          description: `See [proof](${openSourceUrl})`,
+        },
+      ],
       awards: [
         {
           id: "award",
@@ -1005,26 +1013,39 @@ await test(
       ],
     };
     const originalLocale = getLocale;
-    try {
-      overwriteGetLocale(() => "en");
+    const originalPositionFormat = cvDescriptionFormat.positions;
+    const { getDocument } = await import("pdfjs-dist");
+    async function assertDescriptionLinks(linked, plain) {
       const html = renderToStaticMarkup(createElement(CvView, document));
-      assert.match(html, new RegExp(`href="${positionUrl}"`));
-      assert.match(html, new RegExp(`href="${awardUrl}"`));
-      assert.doesNotMatch(html, new RegExp(`href="${paperUrl}"`));
-      assert.ok(html.includes(paperUrl));
-      const { getDocument } = await import("pdfjs-dist");
+      for (const url of linked) assert.ok(html.includes(`href="${url}"`));
+      for (const url of plain) {
+        assert.ok(!html.includes(`href="${url}"`));
+        assert.ok(html.includes(`[proof](${url})`));
+      }
+
       const blob = await renderCvPdfBlob(document);
       const loading = getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
       try {
         const page = await (await loading.promise).getPage(1);
         assert.deepEqual(
-          (await page.getAnnotations()).map(({ url }) => url),
-          [positionUrl, awardUrl],
+          new Set((await page.getAnnotations()).map(({ url }) => url)),
+          new Set(linked),
         );
+        const text = (await page.getTextContent()).items.map(({ str }) => str).join("");
+        for (const url of plain) assert.ok(text.includes(`[proof](${url})`));
       } finally {
         await loading.destroy();
       }
+    }
+
+    try {
+      overwriteGetLocale(() => "en");
+      const linked = [awardUrl, educationUrl, openSourceUrl, profileUrl, projectUrl];
+      await assertDescriptionLinks([...linked, positionUrl], [paperUrl]);
+      Object.assign(cvDescriptionFormat, { positions: "plain" });
+      await assertDescriptionLinks(linked, [paperUrl, positionUrl]);
     } finally {
+      Object.assign(cvDescriptionFormat, { positions: originalPositionFormat });
       overwriteGetLocale(originalLocale);
     }
   },

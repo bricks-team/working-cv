@@ -1,5 +1,8 @@
 import { Fragment, type ReactNode } from "react";
-import { cvRecognitionDescriptionFormat } from "@working-cv/cv-document/description-format";
+import {
+  cvDescriptionFormat,
+  type CvDescriptionSection,
+} from "@working-cv/cv-document/description-format";
 import {
   type CvSectionId,
   type CvSectionLayout,
@@ -343,6 +346,23 @@ function PdfMarkdown({
   );
 }
 
+function PdfDescription({
+  children,
+  section,
+  style,
+}: {
+  readonly children: string | null | undefined;
+  readonly section: CvDescriptionSection;
+  readonly style?: React.ComponentProps<typeof View>["style"];
+}) {
+  if (!children) return null;
+  return cvDescriptionFormat[section] === "markdown" ? (
+    <PdfMarkdown style={style ?? styles.body}>{children}</PdfMarkdown>
+  ) : (
+    <Text style={style ?? styles.entrySubtitle}>{children}</Text>
+  );
+}
+
 function PdfTags({
   backgroundColor,
   values,
@@ -517,9 +537,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
             ) : (
               <Text style={styles.entryTitle}>{project.title}</Text>
             )}
-            {project.description ? (
-              <PdfMarkdown style={styles.body}>{project.description}</PdfMarkdown>
-            ) : null}
+            <PdfDescription section={section}>{project.description}</PdfDescription>
             {project.tags?.length ? (
               <PdfTags backgroundColor={pdfTheme.tagBackgroundColor} values={project.tags} />
             ) : null}
@@ -546,12 +564,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
             {item.organization ? (
               <Text style={styles.entrySubtitle}>{item.organization}</Text>
             ) : null}
-            {item.description && cvRecognitionDescriptionFormat[id] === "markdown" ? (
-              <PdfMarkdown style={styles.body}>{item.description}</PdfMarkdown>
-            ) : null}
-            {item.description && cvRecognitionDescriptionFormat[id] === "plain" ? (
-              <Text style={styles.entrySubtitle}>{item.description}</Text>
-            ) : null}
+            <PdfDescription section={id}>{item.description}</PdfDescription>
             {item.authors ? <Text style={styles.credential}>{item.authors}</Text> : null}
           </PdfEntry>
         ))}
@@ -574,9 +587,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
-              {position.description ? (
-                <PdfMarkdown style={styles.body}>{position.description}</PdfMarkdown>
-              ) : null}
+              <PdfDescription section="positions">{position.description}</PdfDescription>
             </PdfEntry>
           ))}
         </PdfSection>
@@ -604,9 +615,7 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
                     .join(" · ")}
                 </Text>
               ) : null}
-              {education.description ? (
-                <PdfMarkdown style={styles.body}>{education.description}</PdfMarkdown>
-              ) : null}
+              <PdfDescription section="educations">{education.description}</PdfDescription>
             </PdfEntry>
           ))}
         </PdfSection>
@@ -652,7 +661,9 @@ export async function renderCvPdfBlob(data: CvPdfData, avatar?: Blob) {
               {profile?.headline ? <Text style={styles.headline}>{profile.headline}</Text> : null}
             </View>
           </View>
-          {profile?.bio ? <PdfMarkdown style={styles.bio}>{profile.bio}</PdfMarkdown> : null}
+          <PdfDescription section="profile" style={styles.bio}>
+            {profile?.bio}
+          </PdfDescription>
           {profileMetadata.length > 0 ? (
             <View style={styles.metadata}>
               {profileMetadata.map(({ key, value }) => (
