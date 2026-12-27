@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   check,
   index,
@@ -79,6 +79,10 @@ export const session = sqliteTable(
   },
   (table) => [index("session_user_id_idx").on(table.userId)],
 );
+
+export const sessionRelations = relations(session, ({ one }) => ({
+  user: one(user, { fields: [session.userId], references: [user.id] }),
+}));
 
 export const account = sqliteTable(
   "account",

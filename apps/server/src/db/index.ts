@@ -20,6 +20,7 @@ import {
   school,
   schoolName,
   session,
+  sessionRelations,
   user,
   verification,
 } from "./schema";
@@ -44,6 +45,7 @@ const schema = {
   school,
   schoolName,
   session,
+  sessionRelations,
   user,
   verification,
 };
